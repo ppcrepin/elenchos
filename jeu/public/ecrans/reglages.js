@@ -11,7 +11,8 @@
 //   jeu, s'il y en a une ; « Signaler un problème » (sortie/juridique.md, 2.3, point 5) ; « Tout effacer » (N14), et sous
 //   lui la durée de 12 mois sans ouverture (D-045) ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
-//   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
+//   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`). Refusé faute de
+//   session (`non_connecte`), le même écran de fin dit « Rien n'a été effacé. » et comment faire ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
 //   révélation, quand le serveur l'annonce (`Etat.finDuTest`) ;
 // - « Signaler un problème » : une feuille avec l'adresse de contact de N6 (`GET /api/droits`), à copier, et un bouton
@@ -33,6 +34,7 @@ import { avis, btn1, btn2, ecran, feuille, h, label, lien, p, retour, small, t, 
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
+import { infosNommees, phrasesDuMessage } from './repondre.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -72,6 +74,15 @@ const memoire = {
   occupe: false,
   /** Ce que `POST /api/tout-effacer` a rendu. @type {ToutEfface | null} */
   efface: null,
+  /** `POST /api/tout-effacer` refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
+  rienEfface: false,
+  /** Un envoi de `POST /api/tout-effacer` est resté sans réponse (le réseau, ou une réponse perdue) : l'effacement a pu se
+   *  faire, et un refus faute de session qui suit ne prouve plus que rien n'est effacé (revue de code de « Rien n'a été
+   *  effacé », constat 1). Il vaut pour la session qui a envoyé, et s'oublie avec elle (`oublierLeCompte`). */
+  sansReponse: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
 };
 
 /** @param {Vue2} ou */
@@ -94,6 +105,10 @@ export function oublierAussi(f) {
 /** Le nombre d'oublis : une lecture partie pour l'ancien compte ne range rien pour le suivant. */
 let generation = 0;
 
+/** Le nombre de sessions rangées (`oublierLaFinDEffacement`, `nouvelleSession`) : un effacement parti pour l'ancienne
+ *  session, et revenu après la nouvelle, ne montre rien, et n'oublie pas le jeton de la nouvelle (constat 3). */
+let nouvellesSessions = 0;
+
 /** La session change, ou n'est plus un compte, ou l'effacement vient de réussir (ecrans.js, `oublierLaSession` ; revue
  *  de code de « Moi, réduit », constats 1 et 8) : ce qui vient du compte s'oublie, ici et dans les écrans inscrits par
  *  `oublierAussi` (le portrait de Moi). L'écran où l'on est ne change pas : l'écran de fin d'un effacement reste
@@ -109,12 +124,28 @@ export function oublierLeCompte() {
   memoire.emporter = { ouvert: false, fichier: null, avis: null };
   memoire.nouveauPseudo = '';
   memoire.avisChamp = null;
+  memoire.sansReponse = false;
 }
 
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. », laissé sans « Fermer », ne
- *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). */
-export function oublierLaFinDEffacement() {
-  if (memoire.ou === 'efface') oublier();
+ *  revient pas pour la personne suivante (seconde revue de code du 23 décembre 2026, constat 1). Un refus, « Rien n'a été
+ *  effacé. » ou le cas incertain, reste jusqu'à « Fermer » : l'accueil sans un mot ressemblerait à « c'est fait »
+ *  (revue de code de « Rien n'a été effacé », constat 2 ; avis d'UX, tout-effacer-cas-incertain.md, partie 2).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    memoire.sansReponse = false;
+  }
+  if (memoire.ou === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublier();
+}
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.ou === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
 
 /** Tout oublier : après l'effacement ou la déconnexion, rien de l'ancien compte ne reste dans la mémoire (P-11). */
@@ -126,6 +157,17 @@ function oublier() {
   memoire.signaler = { ouvert: false, avis: null };
   memoire.avis = null;
   memoire.efface = null;
+  memoire.rienEfface = false;
+  memoire.incertain = false;
+}
+
+/** Le titre du nouvel écran reçoit le focus, et VoiceOver le lit en premier (app.js ne le fait qu'au changement de
+ *  choix ; comme ecrans/entree.js et compte.js). */
+function focaliserTitre() {
+  requestAnimationFrame(() => {
+    const e = document.querySelector('section.ecran h1, section.ecran h2');
+    if (e instanceof HTMLElement) e.focus();
+  });
 }
 
 /** Un geste : occupé le temps de l'échange, un message neutre si rien ne revient. @param {Gestes} g @param {() => Promise<void>} f */
@@ -264,38 +306,65 @@ function changerPseudo(g) {
   });
 }
 
-/** « Me déconnecter » : la session de cet appareil part, puis le jeton du trousseau. @param {Gestes} g */
+/** « Me déconnecter » : la session de cet appareil part, puis le jeton du trousseau. Sur la porte web, le geste vaut
+ *  pour tout le navigateur, depuis n'importe quelle page, même une page qui a perdu son jeton : le jeton rangé part,
+ *  quel qu'il soit, puis l'abonnement du navigateur et la marque du garde-fou (`toutLeNavigateur` ; C6, D-109). Dans
+ *  l'application, rien ne change. @param {Gestes} g */
 function seDeconnecter(g) {
   void geste(g, async () => {
     const x = await g.appeler('POST /api/deconnexion', null);
     if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
-    await g.oublierJeton();
+    await g.oublierJeton({ toutLeNavigateur: true });
     oublier();
     await g.actualiser();
   });
 }
 
 /** « Tout effacer » (N14) : la feuille d'Apple pour un compte Apple, puis `POST /api/tout-effacer`. Fermer la feuille
- *  n'arrête rien : l'effacement se fait, sans révocation (CONTRAT.md, 2.12). @param {Gestes} g */
+ *  n'arrête rien : l'effacement se fait, sans révocation (CONTRAT.md, 2.12). Ses trois entrées (les Réglages, le refus
+ *  d'une nouvelle carte, l'écran d'arrêt) passent toutes ici. @param {Gestes} g */
 function toutEffacer(g) {
   const r = memoire.reglages;
   if (r === null) return;
   void geste(g, async () => {
+    const pour = nouvellesSessions;
     let apple = null;
     if (r.voie === 'apple') {
       const f = await natif.autorisationApple();
       if (f.issue === 'code') apple = { codeAutorisation: f.codeAutorisation };
     }
     const x = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple });
-    if (!x.joint) { memoire.avis = C.reseau.injoignable; return; }
+    // Une nouvelle session est rangée pendant l'envoi (le joueur s'est reconnecté) : la réponse est celle de l'ancienne,
+    // et rien n'en est montré ; `oublierJeton` emporterait le jeton de la nouvelle (constat 3).
+    if (pour !== nouvellesSessions) return;
+    if (!x.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
     if (!x.reponse.ok) {
-      if (x.reponse.erreur === 'non_connecte') { await g.oublierJeton(); oublier(); await g.actualiser(); return; }
+      if (x.reponse.erreur === 'non_connecte') {
+        // La session avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et c'est juste. Le jeton
+        // part, comme après tout refus de ce genre (sur la porte web, avec l'abonnement du navigateur et la marque du
+        // garde-fou, sauf si le stockage range le jeton d'une autre session : C6, C7 ; D-109). Puis l'écran de fin le dit,
+        // dans la même forme que « C'est effacé. », avec le même « Fermer » : le joueur venait de lire que tout serait
+        // effacé (avis de Juridique et d'UX, docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12).
+        // Après un envoi resté sans réponse, l'effacement a pu se faire, et fermer lui-même la session : l'écran dit qu'on
+        // ne sait pas (revue de code, constat 1). Lu avant `oublierJeton`, qui oublie la session et ce qu'elle a envoyé.
+        const incertain = memoire.sansReponse;
+        await g.oublierJeton();
+        memoire.rienEfface = true;
+        memoire.incertain = incertain;
+        aller('efface');
+        focaliserTitre();
+        return;
+      }
       memoire.avis = g.messageErreur(x.reponse.erreur);
       return;
     }
     memoire.efface = x.reponse.donnees;
+    memoire.rienEfface = false;
     await g.oublierJeton();
     aller('efface');
+    // Le titre de « C'est effacé. » reçoit la main, comme celui du refus (revue de code de « Rien n'a été effacé »,
+    // constat 5).
+    focaliserTitre();
   });
 }
 
@@ -409,12 +478,13 @@ function dessinerReglages(vue, g, r, onglets) {
   const inactif = vue.occupe || memoire.occupe;
   const m = vue.message;
   // La porte web : le garde-fou de natif-web.js ; la phrase à la place de l'interrupteur (UX, porte-web-garde-fou-ux.md).
+  // Après un refus, le chemin pour changer d'avis selon la fenêtre, onglet ou icône (ecrans/repondre.js).
   const blocMessage = !m.disponible ? null : [
     label(t(R.messageDe18h)),
     g.web && g.web.messageImpossible() ? p(t(W.message.impossible))
-      : m.accord === 'refuse' && !m.abonne ? p(t(g.web ? W.message.refuse : REP.message.refuse))
+      : m.accord === 'refuse' && !m.abonne ? p(infosNommees(t(g.web ? phrasesDuMessage(g.web).refuse : REP.message.refuse)))
         : interrupteur(R.recevoirMessage, messageAllume(vue, r), () => basculerMessage(vue, g), inactif),
-    m.avis !== null ? avis(m.avis) : null,
+    m.avis !== null ? avis(infosNommees(m.avis)) : null,
   ];
   return ecran({
     nom: 'reglages', onglets,
@@ -590,12 +660,22 @@ function dessinerEffacer(vue, g) {
   });
 }
 
-/** N14, après l'effacement : selon la voie et la révocation chez Apple. « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+/** N14, après l'effacement : selon la voie et la révocation chez Apple. « Fermer » mène à N1. Refusé faute de session,
+ *  le même écran dit « Rien n'a été effacé. » et comment faire (`rienEfface`) ; ou, après un envoi resté sans réponse,
+ *  qu'on ne sait pas, et comment le savoir (`incertain`). @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
   const E = R.effacer;
   const f = memoire.efface;
   const voie = f?.voie ?? null;
   const fermer = () => { oublier(); void g.actualiser(); };
+  if (memoire.rienEfface) {
+    const incertain = memoire.incertain;
+    return ecran({
+      nom: incertain ? 'efface_incertain' : 'rien_efface', seul: true,
+      corps: incertain ? [titre(E.incertainTitre), p(t(E.incertainPhrase))] : [titre(E.rienEfface), p(t(E.sessionFinie))],
+      bas: btn1(E.fermer, fermer, { inactif: vue.occupe }),
+    });
+  }
   return ecran({
     nom: 'efface', seul: true,
     corps: [

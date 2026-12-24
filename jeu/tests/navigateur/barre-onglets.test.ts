@@ -76,10 +76,9 @@ async function lesTroisOnglets(page: Page): Promise<{ haut: number; marge: numbe
   mesures.push(await mesurer(page));
   await page.click('.tabbar [data-onglet="moi"]');
   await attendreEcran(page, 'moi');
-  await page.waitForFunction(`(() => {
-    const e = document.querySelector('section.ecran[data-ecran="moi"]');
-    return e !== null && e.querySelector('.tabbar') !== null && e.querySelector('.bas') === null && e.textContent.includes('Thomas');
-  })()`);
+  // Un sélecteur, pas `waitForFunction` sur une chaîne : la page interdit `eval` (`script-src 'self'`), que Playwright
+  // demande à chaque essai d'une chaîne (intégration 1).
+  await page.locator('section.ecran[data-ecran="moi"]:has(.tabbar):not(:has(.bas))', { hasText: /Thomas/ }).waitFor({ state: 'attached' });
   mesures.push(await mesurer(page));
   return mesures;
 }

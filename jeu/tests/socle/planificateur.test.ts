@@ -146,7 +146,7 @@ describe('le message de 18h', () => {
     assert.equal(await compteur('message_envoye', jour), 4, 'Paul n’est pas compté');
     const { recu } = creerRoutes({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: lireConfig(envDeTest()), verificateur: null, journal,
+      config: lireConfig(envDeTest()), verificateur: null, journal, estCoupe: () => false,
     });
     const recuLe = a18h(jour, 4);
     for (const x of envoyes) await recu({ envoi: x.message.envoi }, recuLe);

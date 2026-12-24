@@ -51,7 +51,7 @@ import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteD
 /** @typedef {import('../../src/contrat.ts').TexteARepondre} TexteARepondre */
 /** @typedef {import('../../src/contrat.ts').Visage} Visage */
 
-const { commun: C, entree: E, reglages: R, compte: K } = TEXTES;
+const { commun: C, entree: E, reglages: R, compte: K, web: W } = TEXTES;
 
 /**
  * Le texte du défi à l'écran.
@@ -110,20 +110,88 @@ const memoire = {
   /** Un envoi parti sans réponse (N18) : le choix est figé, et il est renvoyé une fois, tel quel ; le serveur ne compte
    *  jamais deux fois. @type {null | { envoi: EnvoiDuDefi, renvoye: boolean }} */
   enAttente: null,
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublierLeDefi`). */
+  rienEfface: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
+  /** Le texte suivant, ou le bilan, refusé sans que l'étape ait changé (une erreur du serveur, trop de demandes) : l'écran
+   *  dit l'avis, avec « Réessayer » (`dessinerARecharger`). Rien ne le redemande en boucle : le toucher, ou un état relu
+   *  plus tard (au retour au premier plan), le redemande. Il s'oublie quand le chargement passe (revue du septième tour
+   *  de l'intégration 1, constat 1). @type {null | 'texte' | 'bilan'} */
+  aRecharger: null,
+  /** Le numéro du défi de ce module. `oublierLeDefi` l'avance (un nouveau lien, un défi fini, un refus) ; il n'est
+   *  jamais remis à zéro. Un échange le lit à son départ et s'arrête au retour s'il a changé : un autre défi a pris
+   *  l'écran entre-temps (un lien touché pendant l'échange), et la réponse de l'ancien n'y touche plus (revue du
+   *  troisième tour de l'intégration 1, constat 2).
+   *  - Les échanges : `POST /api/lien`, `GET` et `POST /api/accord`, `GET /api/entree`, `GET /api/entree/bilan`,
+   *    `POST /api/entree/repondre`, et `GET /api/droits` pour la feuille de la carte (`chargerN6`).
+   *  - Le renvoi automatique le lit à la pose de sa minuterie.
+   *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien, ni à « occupé », ni à l'avis,
+   *    ni à l'écran, qui ne se redessine pas (revue du cinquième tour, constat 1). Ce qui a pris l'écran le dessine.
+   *  - `apresRevele` le relit après son chargement : ni la main au titre, ni l'état relu pour un défi oublié.
+   *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`, qui dessine lui-même la suite).
+   *  - « Effacer mes réponses » le relit au retour : un échec ne laisse pas d'avis sur l'écran d'un autre défi ; la
+   *    marque d'un envoi sans réponse est à la session (`envoiSansReponse`). L'écran de fin se montre même si un autre
+   *    défi a pris l'écran, sauf après une nouvelle session rangée ; il se dessine lui-même, et l'ouverture d'un lien
+   *    encore en route ne le remplace pas (`ouvrirLeLien`, revue du sixième tour, constat 3).
+   *  - `relire` le pose (`oublierLeDefi`), puis le relit après l'état relu : le titre ne reçoit la main que si aucun
+   *    autre défi n'a pris l'écran entre-temps (revue du sixième tour, constat 1). Ce qu'il change l'est avant son
+   *    échange, et il ne vient qu'après le contrôle de son appelant. */
+  defi: 0,
 };
 
+/** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
+let nouvellesSessions = 0;
+
+/** Un envoi d'« Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
+ *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). La marque est celle de
+ *  la session, pas du défi : un lien touché pendant l'envoi ne l'oublie pas. Elle s'oublie avec une nouvelle session
+ *  (`oublierLaFinDEffacement`), ou sur l'écran de fin, qui l'a lue (revue du sixième tour de l'intégration 1,
+ *  constat 2). */
+let envoiSansReponse = false;
+
+/** Les envois d'« Effacer mes réponses » en route pour la session. Un refus faute de session, revenu pendant qu'un autre
+ *  envoi est en route, ne prouve rien non plus : cet autre envoi a pu effacer, sa réponse encore à venir (revue du
+ *  septième tour de l'intégration 1, constat 4). Remis à zéro avec une nouvelle session ; un envoi de l'ancienne, revenu
+ *  ensuite, ne le décompte pas. */
+let envoisEnRoute = 0;
+
+/** Les relectures de l'état en route (`relire`). Un chargement refusé pendant l'une d'elles ne relit pas l'état de
+ *  nouveau : l'état relu redemanderait le même chargement, refusé encore, en boucle (revue du septième tour de
+ *  l'intégration 1, constat 1). Un compte, pas une marque : deux relectures à la fois ne s'effacent pas l'une l'autre. */
+let relectures = 0;
+
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du défi, laissé sans « Fermer »,
- *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). */
-export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface') oublierLeDefi();
+ *  ne revient pas (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste jusqu'à « Fermer » (revue de
+ *  code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    envoiSansReponse = false;
+    envoisEnRoute = 0;
+  }
+  if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublierLeDefi();
+}
+
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEffacerMesReponses(vue, g) : null;
 }
 
 /** Tout oublier : un nouveau lien, un défi fini (le compte créé, le cercle rejoint : 2-3), un refus. */
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
-    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
+    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null, rienEfface: false,
+    incertain: false, aRecharger: null,
   });
+  memoire.defi += 1;
 }
 
 /** Le titre de l'écran reçoit le focus, et VoiceOver le lit, à chaque changement d'écran dans ce module (app.js ne le
@@ -135,19 +203,26 @@ function focaliserTitre() {
   });
 }
 
-/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. @param {Gestes} g @param {() => Promise<void>} f */
+/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. Si un autre défi a pris l'écran pendant
+ *  le geste (`memoire.defi`), sa fin ne touche à rien. Ni à « occupé » ni à l'avis : ils sont ceux du nouveau défi,
+ *  dont un geste peut être en route (revue du quatrième tour de l'intégration 1, constat 1). Ni à l'écran : redessiné,
+ *  il perdrait le défilement d'une feuille ouverte, ou la main d'un champ en cours de frappe (revue du cinquième tour,
+ *  constat 1). Ce qui a changé le numéro dessine lui-même la suite. @param {Gestes} g @param {() => Promise<void>} f */
 async function geste(g, f) {
   if (memoire.occupe) return;
+  const defi = memoire.defi;
   memoire.occupe = true;
   memoire.avis = null;
   g.rendre();
   try {
     await f();
   } catch {
-    memoire.avis = C.erreurs.neutre;
+    if (memoire.defi === defi) memoire.avis = C.erreurs.neutre;
   } finally {
-    memoire.occupe = false;
-    g.rendre();
+    if (memoire.defi === defi) {
+      memoire.occupe = false;
+      g.rendre();
+    }
   }
 }
 
@@ -159,10 +234,54 @@ function aller(etape) {
   focaliserTitre();
 }
 
-/** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). @param {Gestes} g */
+/** Le lien que l'écran montre (le choix « lien », ecran.js), ou null. Pris au moment d'un geste, avant tout échange, il
+ *  désigne le lien à rendre à la fin : un lien touché pendant l'échange en est un autre, qui doit rester (revue de code
+ *  de l'intégration 1, constat 5 ; `g.oublierLien`). Aussi pour Rejoindre (ecrans/compte.js). @param {Vue} vue */
+export function lienAffiche(vue) {
+  const c = vue.affichage.choix;
+  return c.ecran === 'lien' ? c.jeton : null;
+}
+
+/** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). Un joueur inscrit venu
+ *  par un lien le garde le temps du défi (`finirRejoindre`, ecrans/compte.js) ; sa première réponse partie, le jeton
+ *  avec elle (`jeton` à null), ce lien a servi : il est rendu ici, sans quoi l'état relu le rouvrirait, et, le défi fini
+ *  sur un autre appareil, le serveur dirait « Tu es déjà dans {cercle} … Il n'a pas servi » (revue de code de
+ *  l'intégration 1, constat 7). Avant sa première réponse, le lien reste : rouvert, il dit ce qu'il est devenu.
+ *  L'écran relu, son titre reçoit la main, comme à chaque changement d'écran de ce module : l'application ne la donne
+ *  que si le choix change, et VoiceOver ne lirait rien. Pas si un autre défi a pris l'écran pendant la relecture (revue
+ *  du sixième tour de l'intégration 1, constat 1) : la main irait au titre de son écran, derrière la feuille que le
+ *  joueur y a peut-être ouverte (revue du septième tour, remarque 1).
+ *  Pendant la relecture, `relectures` le dit : un chargement refusé ne la relance pas (même revue, constat 1).
+ *  @param {Gestes} g */
 async function relire(g) {
+  const x = memoire.texte;
+  const servi = x !== null && x.inscrit && x.jeton === null ? memoire.jeton : null;
   oublierLeDefi();
-  await g.actualiser();
+  if (servi !== null) g.oublierLien(servi);
+  const defi = memoire.defi;
+  relectures += 1;
+  try {
+    await g.actualiser();
+  } finally {
+    relectures -= 1;
+  }
+  if (memoire.defi === defi) focaliserTitre();
+}
+
+/** Les refus qui disent que l'étape a changé (CONTRAT.md, partie 6) : l'état est à relire. @param {CodeErreur} code */
+function etapeChangee(code) {
+  return code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise';
+}
+
+/** Le texte suivant, ou le bilan, refusé. L'étape a changé : l'état est relu, sauf pendant une relecture, qui le
+ *  redemanderait, refusé encore, en boucle. Tout autre refus (une erreur du serveur, trop de demandes) : l'avis, et
+ *  « Réessayer » (revue du septième tour de l'intégration 1, constat 1). Avant, tout refus relisait l'état, qui
+ *  redemandait le même texte : environ 90 paires de demandes par seconde dans les tests.
+ *  @param {Gestes} g @param {'texte' | 'bilan'} quoi @param {CodeErreur} code */
+async function refusDuChargement(g, quoi, code) {
+  if (etapeChangee(code) && relectures === 0) { await relire(g); return; }
+  memoire.avis = g.messageErreur(code);
+  memoire.aRecharger = quoi;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -170,16 +289,25 @@ async function relire(g) {
 
 /** `POST /api/lien` : ce que donne le lien. @param {Vue} vue @param {Gestes} g @param {string} jeton */
 async function ouvrirLeLien(vue, g, jeton) {
+  const defi = memoire.defi;
   const r = await g.appeler('POST /api/lien', { jeton });
+  // Un lien plus récent a pris l'écran pendant l'échange : la réponse de celui-ci ne vaut plus, elle ne remplace pas son
+  // écran (revue des corrections de l'intégration 1, constat C). Le numéro du défi couvre aussi le même lien touché de
+  // nouveau après un autre : seule sa dernière ouverture vaut (revue du troisième tour, remarque 7).
+  if (memoire.jeton !== jeton || memoire.defi !== defi) return;
+  // L'écran de fin d'« Effacer mes réponses » est venu pendant l'échange : l'effacement est fait, ou refusé, et le
+  // joueur doit le lire. Cette réponse ne le remplace pas ; « Fermer » rouvre le lien (revue du sixième tour, constat 3).
+  if (memoire.etape === 'efface') return;
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
   memoire.etatLien = 'charge';
   if (l.etat === 'entree_en_cours') {
-    // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e).
+    // Un défi à la fois : on reprend celui qui est en cours, avec un bandeau, une fois (mots-etape2.md, 4 e). Seul ce lien
+    // part : un autre, touché pendant l'échange, reste (constat 5).
     oublierLeDefi();
     memoire.unDefi = true;
-    g.oublierLien();
+    g.oublierLien(jeton);
     await g.actualiser();
     return;
   }
@@ -190,16 +318,29 @@ async function ouvrirLeLien(vue, g, jeton) {
     depuisLien: true, jeton: l.dejaInscrit ? jeton : null,
   };
   memoire.etape = 'texte';
+  // Le premier texte remplace l'attente sous le même choix (« lien ») : l'application ne donne pas la main à son titre,
+  // ce module la donne, comme à chaque changement d'écran (revue du septième tour de l'intégration 1, remarque 2).
+  focaliserTitre();
   void vue;
+}
+
+/** Le chargement est passé : « Réessayer » et son avis s'en vont. */
+function rechargePasse() {
+  if (memoire.aRecharger === null) return;
+  memoire.aRecharger = null;
+  memoire.avis = null;
 }
 
 /** `GET /api/entree` : le texte suivant du défi, ou son bilan. @param {Vue} vue @param {Gestes} g */
 async function chargerLeTexte(vue, g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/entree', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
-  if (!r.reponse.ok) { await relire(g); return; }
+  if (!r.reponse.ok) { await refusDuChargement(g, 'texte', r.reponse.erreur); return; }
   const x = r.reponse.donnees;
   if (x.etat === 'finie') { await chargerLeBilan(vue, g); return; }
+  rechargePasse();
   const meme = memoire.texte !== null && memoire.texte.texte.id === x.texte.id;
   memoire.texte = {
     mode: x.mode, invitant: x.invitant, rang: x.rang, texte: x.texte, reprise: x.reprise, inscrit: vue.etat?.session === 'compte',
@@ -211,9 +352,12 @@ async function chargerLeTexte(vue, g) {
 
 /** `GET /api/entree/bilan`. @param {Vue} vue @param {Gestes} g */
 async function chargerLeBilan(vue, g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/entree/bilan', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
-  if (!r.reponse.ok) { await relire(g); return; }
+  if (!r.reponse.ok) { await refusDuChargement(g, 'bilan', r.reponse.erreur); return; }
+  rechargePasse();
   memoire.bilan = r.reponse.donnees;
   memoire.etape = 'bilan';
   void vue;
@@ -221,7 +365,9 @@ async function chargerLeBilan(vue, g) {
 
 /** `GET /api/accord` : la carte, servie avec sa version (P-34). @param {Gestes} g */
 async function chargerLaCarte(g) {
+  const defi = memoire.defi;
   const r = await g.appeler('GET /api/accord', null);
+  if (memoire.defi !== defi) return;
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.carte = r.reponse.donnees;
@@ -245,28 +391,57 @@ async function accepter(vue, g) {
     if (c === null) return;
     const x = memoire.texte;
     const premier = x !== null && x.depuisLien && !x.inscrit;
+    // Le lien de cet accord, pris avant l'échange : seul lui sera rendu (constat 5).
+    const lien = memoire.jeton;
+    const defi = memoire.defi;
     const r = await g.appeler('POST /api/accord', { version: c.version, empreinte: c.empreinte, quinzeAnsEtPlus: true, jeton: premier ? memoire.jeton : null });
+    // Un autre défi a pris l'écran : rien de cet accord ne vaut pour lui, ni son refus, ni la session qu'il a fait naître,
+    // qui n'est pas rangée (le ménage efface un joueur provisoire au bout de 7 jours, src/base/menage.ts).
+    if (memoire.defi !== defi) return;
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
       if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(g); return; }
       if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
-      if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+      if (etapeChangee(code)) { await relire(g); return; }
       memoire.avis = g.messageErreur(code);
       return;
     }
-    if (r.reponse.donnees.jeton !== null) await g.rangerJeton(r.reponse.donnees.jeton);
+    if (r.reponse.donnees.jeton !== null) {
+      await g.rangerJeton(r.reponse.donnees.jeton);
+      // Un lien touché pendant l'écriture du trousseau s'est ouvert sans session ; celle de cet accord est maintenant
+      // rangée. Rien n'est marqué sur l'écran de ce lien : il est rouvert avec elle, et le serveur répond « un défi à la
+      // fois » (revue du quatrième tour de l'intégration 1, constat 2).
+      if (memoire.defi !== defi) { await rouvrirAvecLaSession(vue, g); return; }
+    }
     memoire.accordFait = true;
     memoire.droits = false;
     // Retour au texte, la position déjà choisie (maquette 1.3).
     aller('texte');
     if (premier) {
       if (x !== null) x.depuisLien = false;
-      g.oublierLien();
+      g.oublierLien(lien);
     }
     await g.actualiser();
     void vue;
   });
+}
+
+/** Le lien de l'écran, rouvert avec la session qui vient d'être rangée (`accepter`) : sa première ouverture, partie sans
+ *  session, ne vaut plus (`oublierLeDefi` avance le numéro). Sans lien à l'écran, l'état relu. @param {Vue} vue
+ *  @param {Gestes} g */
+async function rouvrirAvecLaSession(vue, g) {
+  const jeton = memoire.jeton;
+  oublierLeDefi();
+  if (jeton === null) { await g.actualiser(); return; }
+  memoire.jeton = jeton;
+  // La fin du geste ne redessine pas, le numéro a changé (`geste`) : l'attente du lien se dessine ici, à la place de ce
+  // que montrait sa première ouverture, puis ce que donne la seconde, sauf si un autre lien a pris l'écran entre-temps
+  // (revue du cinquième tour de l'intégration 1, constat 1).
+  g.rendre();
+  const defi = memoire.defi;
+  await ouvrirLeLien(vue, g, jeton);
+  if (memoire.defi === defi) g.rendre();
 }
 
 /** Le lien a servi à un autre, ou a expiré, pendant le défi : N13. @param {'lien_expire' | 'lien_deja_servi'} code */
@@ -295,7 +470,10 @@ async function envoyer(vue, g, renvoi = false) {
       if (x.mode === 'invite' && pari === null) return;
       envoi = { texte: x.texte.id, reponse, pari, jeton: x.jeton };
     }
+    const defi = memoire.defi;
     const r = await g.appeler('POST /api/entree/repondre', envoi);
+    // Un autre défi a pris l'écran : la révélation, ou le refus, de cette réponse n'y vient pas, et rien n'est renvoyé.
+    if (memoire.defi !== defi) return;
     if (!r.joint) {
       memoire.enAttente = { envoi, renvoye: renvoi };
       memoire.avis = C.reseau.pasEnvoye;
@@ -313,7 +491,7 @@ async function envoyer(vue, g, renvoi = false) {
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
     if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
     if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(g); return; }
-    if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
+    if (etapeChangee(code)) { await relire(g); return; }
     memoire.avis = g.messageErreur(code);
   });
 }
@@ -323,11 +501,15 @@ async function envoyer(vue, g, renvoi = false) {
  *  nouveau. @param {Vue} vue @param {Gestes} g */
 function attendreLeReseau(vue, g) {
   let fait = false;
+  const defi = memoire.defi;
   const relancer = () => {
     if (fait) return;
     fait = true;
     window.removeEventListener('online', relancer);
     clearTimeout(minuterie);
+    // Le défi a changé : l'attente à l'écran est celle d'un autre, qui a sa propre minuterie. Les trois textes d'entrée
+    // de deux cercles nés du même lot sont les mêmes : sans ce contrôle, son renvoi partait avant ses 15 secondes.
+    if (memoire.defi !== defi) return;
     const x = memoire.enAttente;
     if (x === null || x.renvoye || memoire.texte?.texte.id !== x.envoi.texte) return;
     if (memoire.occupe) { x.renvoye = true; g.rendre(); return; }
@@ -341,13 +523,18 @@ function attendreLeReseau(vue, g) {
  *  provisoire). @param {Vue} vue @param {Gestes} g */
 async function apresRevele(vue, g) {
   await geste(g, async () => {
+    const defi = memoire.defi;
     const rang = memoire.revele?.rang ?? 1;
     memoire.revele = null;
     Object.assign(memoire, { position: null, raison: null, pari: null, enAttente: null });
-    if (rang < 3) { await chargerLeTexte(vue, g); focaliserTitre(); return; }
-    await chargerLeBilan(vue, g);
+    if (rang < 3) await chargerLeTexte(vue, g);
+    else await chargerLeBilan(vue, g);
+    // Un autre défi a pris l'écran pendant le chargement : la main reste où le joueur l'a mise, un champ du compte par
+    // exemple, et l'état n'est pas relu (revue du cinquième tour de l'intégration 1, constat 1). Une relecture faite par
+    // le chargement (`relire`) a déjà relu l'état, et donné la main au titre.
+    if (memoire.defi !== defi) return;
     focaliserTitre();
-    if (vue.etat?.session !== 'compte') await g.actualiser();
+    if (rang === 3 && vue.etat?.session !== 'compte') await g.actualiser();
   });
 }
 
@@ -418,12 +605,18 @@ function dessinerTexte(vue, g, x) {
   });
 }
 
-/** Les blancs de N6 pour la feuille de la carte : `GET /api/droits`, qui ne demande aucune session. @param {Gestes} g */
+/** Les blancs de N6 pour la feuille de la carte : `GET /api/droits`, qui ne demande aucune session ; puis la feuille se
+ *  redessine. Un autre défi a pris l'écran pendant l'échange : la réponse n'y pose rien, ni son échec sur une feuille
+ *  dont la demande est en route, ni un dessin qui ferait remonter une feuille défilée (revue du cinquième tour de
+ *  l'intégration 1, constat 2). @param {Gestes} g */
 async function chargerN6(g) {
+  const defi = memoire.defi;
   memoire.avisN6 = null;
   const d = await lireDroits(g);
+  if (memoire.defi !== defi) return;
   if (d === null) memoire.avisN6 = C.reseau.injoignable;
   else memoire.n6 = d;
+  g.rendre();
 }
 
 /** La feuille « Qui, durée, droits » de la carte : N6 entier, avec ses blancs, comme dans les Réglages (revue de
@@ -449,7 +642,7 @@ function dessinerCarte(vue, g, retourAuTexte) {
     g.rendre();
     // Pas encore lue, ou « indisponible » (429 compris) : la feuille redemande à chaque ouverture, pour que « Réessaie dans
     // un moment » marche (Vérificateur, delta, correction 1).
-    if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g).then(() => g.rendre());
+    if (memoire.n6 === null || memoire.n6 === 'indisponible') void chargerN6(g);
   };
   return ecran({
     nom: 'entree_carte',
@@ -493,27 +686,71 @@ function dessinerRefus(vue, g) {
  *  accepté en session provisoire (CONTRAT.md, 2.12), puis le jeton part du trousseau et de la mémoire. @param {Gestes} g */
 function effacerMesReponses(g) {
   void geste(g, async () => {
-    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
-    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
+    const pour = nouvellesSessions;
+    const defi = memoire.defi;
+    envoisEnRoute += 1;
+    const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null })
+      .finally(() => { if (pour === nouvellesSessions) envoisEnRoute -= 1; });
+    // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
+    if (pour !== nouvellesSessions) return;
+    // Un envoi précédent resté sans réponse, ou un autre encore en route, pour cette session (`envoiSansReponse`,
+    // `envoisEnRoute`).
+    const sansReponse = envoiSansReponse || envoisEnRoute > 0;
+    // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse pas d'avis. La marque d'un envoi sans réponse,
+    // elle, se pose toujours : elle est à la session (revue du sixième tour de l'intégration 1, constat 2). L'écran de
+    // fin se montre même dans ce cas, sauf après une nouvelle session rangée (ci-dessus). Il se dessine ici : la fin du
+    // geste ne redessine pas quand le numéro a changé (revue du cinquième tour, constat 1). L'ouverture d'un lien encore
+    // en route ne le remplace pas, et l'écran du lien le montre (revue du sixième tour, constat 3).
+    const ici = memoire.defi === defi;
+    /** L'écran de fin. `rien` : refusé faute de session ; sinon, effacé, et la marque « rien effacé » d'un refus plus
+     *  ancien, restée dans la mémoire du défi, repasse à faux (revue du sixième tour, constat 3). */
+    const finir = (/** @type {boolean} */ rien) => {
+      memoire.rienEfface = rien;
+      memoire.incertain = rien && sansReponse;
+      envoiSansReponse = false;
+      aller('efface');
+      g.rendre();
+    };
+    if (!r.joint) {
+      envoiSansReponse = true;
+      if (ici) memoire.avis = C.reseau.injoignable;
+      return;
+    }
     if (!r.reponse.ok) {
-      if (r.reponse.erreur === 'non_connecte') { await g.oublierJeton(); oublierLeDefi(); await g.actualiser(); return; }
-      memoire.avis = g.messageErreur(r.reponse.erreur);
+      if (r.reponse.erreur === 'non_connecte') {
+        // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement. Le jeton part,
+        // comme avant ; puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
+        // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
+        await g.oublierJeton();
+        finir(true);
+        return;
+      }
+      if (ici) memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
     await g.oublierJeton();
-    aller('efface');
+    finir(false);
   });
 }
 
 /** Sa confirmation : le titre et les boutons de compte.js (mots-etape2.md, partie 18), et une phrase vraie à tout moment
- *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », et « Fermer » mène à
- *  N1. @param {Vue} vue @param {Gestes} g */
+ *  du défi (celle du créateur pour un invité qui n'a pas encore répondu) ; puis « C'est effacé. », ou, refusé faute de
+ *  session, « Rien n'a été effacé. » (ou, après un envoi resté sans réponse, « C'est effacé, ou ça le sera. ») ; et
+ *  « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
 function dessinerEffacerMesReponses(vue, g) {
   const occupe = vue.occupe || memoire.occupe;
   if (memoire.etape === 'efface') {
+    // Refusé faute de session : « Rien n'a été effacé. », ou, après un envoi resté sans réponse, qu'on ne sait pas.
+    const [nom, titreFin, phrase] = !memoire.rienEfface ? ['entree_efface', K.effacer.fait, K.effacer.apres]
+      : memoire.incertain ? ['entree_efface_incertain', K.effacer.incertainTitre, K.effacer.incertainPhrase]
+        : ['entree_rien_efface', K.effacer.rienEfface, K.effacer.effaceesQuandMeme];
+    // « C'est effacé. » sur la porte web : pas de « supprimer l'application de ton iPhone », mais la ligne de l'icône, et
+    // seulement si elle est sur l'écran d'accueil, comme compte.js (revue de code de « Rien n'a été effacé », constat 4).
+    const ligne = memoire.rienEfface || !g.web ? p(t(phrase)) : g.web.icone.installee() ? p(t(W.retirerIcone)) : null;
     return ecran({
-      nom: 'entree_efface', seul: true,
-      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.fait)), p(t(K.effacer.apres))],
+      nom, seul: true,
+      corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(titreFin)), ligne],
       bas: btn1(K.effacer.fermer, () => { oublierLeDefi(); void g.actualiser(); }, { inactif: vue.occupe }),
     });
   }
@@ -655,6 +892,7 @@ function dessinerLeDefi(vue, g) {
     // Les écrans de 2-3 (ecrans/compte.js) : le compte (1.8, N15), ou Rejoindre pour un joueur inscrit.
     return vue.etat?.session === 'compte' ? ecranRejoindre(vue, g) : ecranCompte(vue, g);
   }
+  if (memoire.aRecharger !== null) return dessinerARecharger(vue, g, memoire.aRecharger);
   if (memoire.etape === 'bilan') return memoire.bilan === null ? attente('entree_bilan') : dessinerBilan(vue, g, memoire.bilan);
   if (x === null) return attente('entree_texte');
   switch (memoire.etape) {
@@ -673,6 +911,26 @@ function attente(nom) {
   return ecran({ nom, corps: [h('div', { 'aria-busy': 'true' }), avis(memoire.avis)] });
 }
 
+/** Le texte suivant, ou le bilan, refusé (`aRecharger`) : à la place de l'attente, son avis et « Réessayer » (revue du
+ *  septième tour de l'intégration 1, constat 1). @param {Vue} vue @param {Gestes} g @param {'texte' | 'bilan'} quoi */
+function dessinerARecharger(vue, g, quoi) {
+  return ecran({
+    nom: quoi === 'bilan' ? 'entree_bilan' : 'entree_texte', corps: [avis(memoire.avis)],
+    bas: btn1(C.reseau.reessayer, () => recharger(vue, g, quoi), { inactif: vue.occupe || memoire.occupe }),
+  });
+}
+
+/** « Réessayer » : le même chargement, redemandé. Passé, son titre reçoit la main ; refusé ou sans réponse, l'écran
+ *  reste, avec son avis. @param {Vue} vue @param {Gestes} g @param {'texte' | 'bilan'} quoi */
+function recharger(vue, g, quoi) {
+  void geste(g, async () => {
+    const defi = memoire.defi;
+    if (quoi === 'bilan') await chargerLeBilan(vue, g);
+    else await chargerLeTexte(vue, g);
+    if (memoire.defi === defi && memoire.aRecharger === null) focaliserTitre();
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Les issues du lien (N12, N13, N15, 5.14)
 
@@ -683,10 +941,10 @@ function sortie(vue, g, connexion, petite = E.lienMort.dejaUnCompte) {
   const sansSession = vue.etat === null || vue.etat.session === 'aucune';
   if (connexion && sansSession) {
     // « Me connecter » : la feuille d'Apple, ou « Retrouver ton compte » s'il y a d'autres voies (2-3, ecrans/compte.js).
-    return [small(t(petite)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(); meConnecter(vue, g); },
+    return [small(t(petite)), btn1(E.lienMort.meConnecter, () => { oublierLeDefi(); g.oublierLien(lienAffiche(vue)); meConnecter(vue, g); },
       { inactif: vue.occupe })];
   }
-  return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(); void g.actualiser(); }, { inactif: vue.occupe });
+  return btn1(C.boutons.continuer, () => { oublierLeDefi(); g.oublierLien(lienAffiche(vue)); void g.actualiser(); }, { inactif: vue.occupe });
 }
 
 /** @param {Vue} vue @param {Gestes} g @param {Issue | { etat: 'createur_inscrit' }} i */
@@ -727,6 +985,9 @@ export const lienRecu = {
   dessiner(vue, g) {
     const c = vue.affichage.choix;
     const jeton = c.ecran === 'lien' ? c.jeton : null;
+    // L'écran de fin d'« Effacer mes réponses », revenu pendant que ce lien s'ouvrait : il passe devant, jusqu'à
+    // « Fermer », qui relit l'état et rouvre le lien (revue du sixième tour de l'intégration 1, constat 3).
+    if (memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     if (memoire.issue !== null) return dessinerIssue(vue, g, memoire.issue);
     if (jeton === null || memoire.jeton !== jeton || memoire.etatLien === 'a_charger') return attente('lien');
     if (memoire.etatLien === 'injoignable') {
@@ -752,7 +1013,8 @@ export { lienRecu as lien };
  *  sans lien ; acceptée, l'état est relu. @type {Ecran} */
 export const carte = {
   dessiner(vue, g) {
-    // N14, ouvert depuis le refus par un joueur inscrit : une fois l'effacement fait, rien du défi ne reste en mémoire.
+    // N14, ouvert depuis le refus par un joueur inscrit : une fois l'effacement fait, ou refusé faute de session (sur le
+    // même écran de fin), rien du défi ne reste en mémoire.
     const n14 = toutEffacerDepuisLaCarte();
     if (n14 === 'efface' && memoire.etape !== 'texte') oublierLeDefi();
     if (n14 !== null) return dessinerToutEffacer(vue, g);
@@ -784,7 +1046,9 @@ export const entree = {
 /** La fin du défi : 1.7 ou N16, puis le compte (2-3) ou N15. @type {Ecran} */
 export const finEntree = {
   dessiner(vue, g) {
-    if (memoire.etape !== 'suite' && memoire.bilan === null) return attente('entree_bilan');
+    if (memoire.etape !== 'suite' && memoire.bilan === null) {
+      return memoire.aRecharger !== null ? dessinerARecharger(vue, g, memoire.aRecharger) : attente('entree_bilan');
+    }
     if (memoire.etape !== 'suite') memoire.etape = 'bilan';
     return dessinerLeDefi(vue, g);
   },

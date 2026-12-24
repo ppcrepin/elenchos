@@ -33,6 +33,8 @@ import { bandeauArrivee, ouvrirInviter } from './cercles.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
+/** @typedef {import('./type.js').PorteWeb} PorteWeb */
+/** @typedef {import('../composants.js').Enfant} Enfant */
 /** @typedef {import('../../src/contrat.ts').Aujourdhui} Aujourdhui */
 /** @typedef {import('../../src/contrat.ts').EtapeRepondre} EtapeRepondre */
 /** @typedef {import('../../src/contrat.ts').EtapeEnAttendant} EtapeEnAttendant */
@@ -69,7 +71,8 @@ const memoire = {
   avis: null,
   /** Un geste de ce module est en cours : ses boutons attendent. */
   occupe: false,
-  /** Le joueur a touché « Recevoir le message de 18h » pendant cette ouverture : on lui dit ce qui s'est passé. */
+  /** Le joueur a touché « Recevoir le message de 18h » pendant cette ouverture : on lui dit ce qui s'est passé. Une
+   *  réponse « à demander » le remet à faux (`rendreLeBoutonDuMessage`). */
   messageTouche: false,
   /** La bascule pour laquelle le compte à rebours a déjà relu l'état (une fois par bascule, jamais en boucle). */
   zeroPour: /** @type {string | null} */ (null),
@@ -324,28 +327,71 @@ function dessinerIssue(vue, g, onglets, issue) {
 // ---------------------------------------------------------------------------------------------------------------
 // 2.5, 1.13 : en attendant 18h
 
+/** Le signe ⓘ des phrases de l'icône (textes-web.js, `refuseIcone`, `rienAfficheIcone`). */
+const SIGNE_INFOS = 'ⓘ';
+
+/** Les phrases du message de 18h dans le navigateur qui disent où changer d'avis : dans un onglet, par l'icône à gauche
+ *  de l'adresse ; dans la fenêtre de l'icône, qui n'en a pas, par l'icône Elenchos de l'écran d'accueil (UX,
+ *  message-18h-depuis-l-icone-ux.md, point 1). `depuisLIcone`, pas `icone.installee()`, vraie aussi dans un onglet une
+ *  fois l'icône posée. Aux trois endroits qui les posent : le bloc (ici), les Réglages (ecrans/reglages.js) et la ligne
+ *  des 5 secondes (app.js).
+ *  Pendant le chevauchement d'une mise en ligne, une page peut prendre ces écrans avec le pont en ligne avant
+ *  l'intégration 1 (`38fffe7`), qui n'a pas `depuisLIcone` : sans la garde, le dessin de l'attente levait, et l'écran
+ *  restait figé sur le précédent (revue des corrections de l'intégration 1, constat A ; revue du troisième tour,
+ *  constat 1, pour les deux autres gestes qui lui manquent, gardés dans app.js). Le jeu retombe alors sur les phrases de
+ *  l'onglet.
+ *  `rienAffiche` est typographiée ici : la ligne des 5 secondes est posée telle quelle, comme tout avis, et le « ? »
+ *  pouvait passer seul à la ligne (revue des corrections de l'intégration 1, remarque 7). Seule l'espace qui le précède
+ *  change, en fine insécable. @param {PorteWeb} web */
+export function phrasesDuMessage(web) {
+  const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
+  return {
+    refuse: icone ? W.message.refuseIcone : W.message.refuse,
+    rienAffiche: t(icone ? W.message.rienAfficheIcone : W.message.rienAffiche),
+  };
+}
+
+/** Un texte où le signe ⓘ porte son nom pour la lecture d'écran, « Infos sur l’appli » (TalkBack lirait « i cerclé »,
+ *  ou rien ; UX, même rapport, point 1). Sans le signe, le texte tel quel : les mots du navigateur ne sont lus que s'il y
+ *  est, jamais sur l'iPhone, où ils sont vides. @param {string | null} s @returns {Enfant} */
+export function infosNommees(s) {
+  if (s === null || !s.includes(SIGNE_INFOS)) return s;
+  const nom = W.message.infos;
+  return s.split(SIGNE_INFOS).flatMap((morceau, i) =>
+    i === 0 ? [morceau] : [h('span', { role: 'img', 'aria-label': nom }, SIGNE_INFOS), morceau]);
+}
+
+/** Une réponse « à demander » après le toucher : le bandeau de Chrome ignoré, ou une fenêtre fermée sans réponse. Rien
+ *  n'est décidé : le bloc revient à son état d'avant le toucher, l'explication et le bouton, sans mot nouveau (UX,
+ *  message-18h-depuis-l-icone-ux.md, point 4 ; avant, l'explication sans bouton, une impasse). Ce n'est pas une
+ *  relance : rien ne s'ouvre sans un nouveau toucher. Appelé par app.js. */
+export function rendreLeBoutonDuMessage() {
+  memoire.messageTouche = false;
+}
+
 /** N10, le bloc du message de 18h, au compte à rebours (D-005, condition 1 ; CONTRAT.md, 2.13) : le bouton tant que
- *  l'accord d'iOS n'est pas demandé ; après un toucher, ce qui s'est passé. Rien sinon : pas de relance.
+ *  l'accord d'iOS n'est pas demandé ; après un toucher, ce qui s'est passé, et le bouton de nouveau si rien n'est décidé
+ *  (`rendreLeBoutonDuMessage`). Rien sinon : pas de relance.
  *  @param {Vue} vue @param {Gestes} g */
 function blocMessage(vue, g) {
   const m = vue.message;
   if (!m.disponible) return null;
-  // La porte web : « ton téléphone », et le chemin de Chrome après un refus (textes/web.js). Le garde-fou de
-  // natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase après le toucher, puis plus de bloc,
-  // comme après un refus (UX, porte-web-garde-fou-ux.md).
+  // La porte web : « ton téléphone », et le chemin pour changer d'avis après un refus, selon la fenêtre (textes/web.js,
+  // `phrasesDuMessage`). Le garde-fou de natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase
+  // après le toucher, puis plus de bloc, comme après un refus (UX, porte-web-garde-fou-ux.md).
   const explication = g.web ? W.message.explication : R.message.explication;
-  const refuse = g.web ? W.message.refuse : R.message.refuse;
+  const refuse = g.web ? phrasesDuMessage(g.web).refuse : R.message.refuse;
   const impossible = g.web ? g.web.messageImpossible() : false;
   if (memoire.messageTouche) {
     const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
-    return boite([label(t(R.message.titre)), p(t(dit)), avis(m.avis)]);
+    return boite([label(t(R.message.titre)), p(infosNommees(t(dit))), avis(infosNommees(m.avis))]);
   }
   if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
   return boite([
     label(t(R.message.titre)),
     p(t(explication)),
     btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe }),
-    avis(m.avis),
+    avis(infosNommees(m.avis)),
   ]);
 }
 

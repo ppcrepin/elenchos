@@ -595,16 +595,24 @@ export function creerCercles(d: DependancesRoutes): {
    *  ne sont gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne
    *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
    *  La porte web (CONTRAT.md, partie 12, C8) : le même message part aussi vers chaque navigateur abonné, dans une file à
-   *  part, lancée d'abord et jamais attendue par celle d'Apple. */
+   *  part, lancée d'abord et jamais attendue par celle d'Apple.
+   *  La coupure (CONTRAT.md, partie 13 ; revue de code de l'intégration 1, constat 4) : chaque file la revoit avant de
+   *  lire les abonnements, avant chaque appareil (avant sa ligne `envoi`), et juste avant chaque envoi. Jeu coupé, aucun
+   *  envoi de plus ne commence ; coupé entre la ligne et l'envoi, la ligne reste sans réponse, et le ménage l'efface avec
+   *  les autres au bout de 7 jours. Un envoi déjà remis à Apple ou au service du navigateur va au bout, sa réponse notée.
+   *  Ce que la coupure arrête ne part plus, même rouvert : l'annonce reste à l'écran de l'invitant. */
   async function envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const parLeWeb = envoyerParLeWeb(annonce, maintenant);
     await envoyerAApple(annonce, maintenant);
     await parLeWeb;
   }
 
+  /** Vrai si le jeu est coupé, revu à l'instant (`DependancesRoutes.estCoupe`). */
+  const coupe = (): boolean => d.estCoupe();
+
   async function envoyerAApple(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeur: EnvoyeurApns | null | undefined = d.envoyeur;
-    if (!envoyeur) return;
+    if (!envoyeur || coupe()) return;
     const ctx = { maintenant, session: null, lecture: false };
     try {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton: string }>(
@@ -613,9 +621,11 @@ export function creerCercles(d: DependancesRoutes): {
           ORDER BY a.jeton, a.id`, [annonce.invitant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
+        if (coupe()) return;
         const id = randomUUID();
         await aLHeure(d.pools.envoi, ctx, (c) => c.query(
           "INSERT INTO envoi (id, abonnement_id, sorte, jour, envoye_a) VALUES ($1, $2, 'arrivee', $3, $4)", [id, ab.id, jour, maintenant]));
+        if (coupe()) return;
         const r = await envoyeur.envoyer(ab.jeton, messageApnsArrivee(annonce.texte, id));
         await aLHeure(d.pools.envoi, ctx, async (c) => {
           await c.query('UPDATE envoi SET reponse_code = $2 WHERE id = $1', [id, r.statut]);
@@ -635,7 +645,7 @@ export function creerCercles(d: DependancesRoutes): {
    *  (404, 410) est retiré. Ne lève jamais. */
   async function envoyerParLeWeb(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeurWeb = d.envoyeurWeb;
-    if (!envoyeurWeb || !d.config.voieWeb) return;
+    if (!envoyeurWeb || !d.config.voieWeb || coupe()) return;
     const ctx = { maintenant, session: null, lecture: false };
     try {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton_web: string; p256dh: string; auth: string }>(
@@ -644,9 +654,11 @@ export function creerCercles(d: DependancesRoutes): {
           ORDER BY a.jeton_web, a.id`, [annonce.invitant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
+        if (coupe()) return;
         const id = randomUUID();
         await aLHeure(d.pools.envoi, ctx, (c) => c.query(
           "INSERT INTO envoi_web (id, abonnement_web_id, sorte, jour, envoye_a) VALUES ($1, $2, 'arrivee', $3, $4)", [id, ab.id, jour, maintenant]));
+        if (coupe()) return;
         const r = await envoyeurWeb.envoyer({ jetonWeb: ab.jeton_web, p256dh: ab.p256dh, auth: ab.auth },
           messageWeb(annonce.texte, id, d.config.adressePublique));
         await aLHeure(d.pools.envoi, ctx, async (c) => {

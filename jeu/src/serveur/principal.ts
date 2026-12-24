@@ -13,11 +13,14 @@
 //    dit seulement « cles changees » avec le NOM de la clé (des clés remplacées par erreur ne rendent jamais les
 //    réponses illisibles en silence) ;
 // 4. une connexion par module (jeu, comptes, envoi, ménage), chacune sous son rôle ;
-// 5. le serveur, puis le planificateur. En local, aucun message ne part vers Apple (DECISIONS-TECHNIQUES 1.13).
+// 5. l'état de la coupure en un geste (coupure.ts ; CONTRAT.md, partie 13), lu une fois avant d'écouter : s'il ne se lit
+//    pas, le serveur ne démarre pas (il ne rouvre jamais un jeu coupé) ; un jeu coupé le dit au journal (« jeu coupe ») ;
+// 6. le serveur, puis la relecture de la coupure toutes les 10 secondes et, si le jeu est ouvert, le planificateur. En
+//    local, aucun message ne part vers Apple (DECISIONS-TECHNIQUES 1.13).
 // Aucune erreur imprévue n'écrit son message, qui pourrait contenir une donnée : seulement son type (P-07).
 //
 // Le mode préparation (16 octobre 2026 ; CONTRAT.md, 2.17) : si les trois clés manquent toutes et que rien d'autre
-// n'empêche de démarrer (`config.preparation`), les étapes 2 à 5 sont sautées. Seul le petit serveur de
+// n'empêche de démarrer (`config.preparation`), les étapes 2 à 6 sont sautées. Seul le petit serveur de
 // preparation.ts tourne : sans base, sans planificateur ni ménage, il ne sert que la page `/preparer`. Le journal dit
 // seulement « mode preparation », sans la liste des réglages manquants.
 //
@@ -35,6 +38,7 @@ import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
+import { creerCoupure } from './coupure.ts';
 import { creerEnvoyeurWeb } from './message-web.ts';
 import { creerPorteWeb, PorteWebImpossible, type PorteWeb } from './porte-web.ts';
 import { lireConfig, type Config } from './config.ts';
@@ -220,21 +224,34 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
     ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });
+  // La coupure en un geste : sous le module des comptes, déjà ouvert. Coupé, le planificateur s'arrête ; rouvert, il
+  // repart. L'état est lu avant d'écouter : sans lui, pas de démarrage, plutôt qu'un jeu rouvert par erreur.
+  const coupure = creerCoupure({ pool: pools.comptes, journal, horloge, planificateur });
+  try {
+    await coupure.lire();
+  } catch (e) {
+    journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+    process.exit(1);
+  }
+  // `estCoupe` : le message d'arrivée revoit la coupure avant chaque appareil (revue de code de l'intégration 1, constat 4).
   const { table, recu, retourGoogle } = creerRoutes({
     pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
+    estCoupe: () => coupure.estCoupe(),
   });
   // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
   const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
-  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, ...(porteWeb ? { porteWeb } : {}) });
+  const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, coupure, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });
-    planificateur.demarrer();
+    // La relecture de la coupure, et le planificateur si le jeu est ouvert.
+    coupure.demarrer();
   });
 
   // Scalingo envoie SIGTERM, puis attend 30 secondes.
   process.on('SIGTERM', () => {
     journal.ecrire({ evenement: 'arret', detail: 'signal' });
+    coupure.arreter();
     planificateur.arreter();
     serveur.close(() => {
       void Promise.all(Object.values(pools).map((p) => p.end())).finally(() => process.exit(0));

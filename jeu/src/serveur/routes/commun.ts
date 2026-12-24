@@ -32,6 +32,13 @@ export type DependancesRoutes = DependancesConnexion & {
   /** L'horloge du serveur quand on peut la régler (développement local, tests) : elle sert `POST /dev/horloge`. Absente,
    *  la route répond `introuvable`. Jamais en ligne : les routes `/dev/` n'y sont pas montées (dev.ts). */
   horlogeReglable?: Horloge & { regler(d: Date): void };
+  /** Vrai si le jeu est coupé (coupure.ts, `estCoupe` ; CONTRAT.md, partie 13). Seul le message d'arrivée le lit : il
+   *  part après la demande qui l'a fait naître, sans être attendu, et la revoit avant chaque appareil (revue de code de
+   *  l'intégration 1, constat 4). Les demandes, elles, sont arrêtées par le serveur, avant toute route. Obligatoire :
+   *  facultatif, son oubli dans principal.ts passait le typage et les tests, et le message d'arrivée serait reparti jeu
+   *  coupé (revue des corrections de l'intégration 1, constat B). Les tests qui n'en ont pas besoin passent
+   *  `() => false`. */
+  estCoupe: () => boolean;
 };
 
 // --- Les parties pas encore construites --------------------------------------------------------------------------

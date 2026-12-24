@@ -25,6 +25,7 @@ import * as client from './client.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
+import { phrasesDuMessage, rendreLeBoutonDuMessage } from './ecrans/repondre.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -39,7 +40,6 @@ import { TEXTES } from './textes.js';
 
 const C = TEXTES.commun;
 const K = TEXTES.compte.connexion;
-const W = TEXTES.web;
 
 // Le signal attendu par secours.js : le script a démarré.
 document.documentElement.dataset.demarre = 'oui';
@@ -181,7 +181,7 @@ async function actualiser() {
   rendre();
   // La porte web : l'état rangé et l'écran dessiné, l'abonnement du navigateur part, sans faire attendre l'écran. Dans
   // l'application, `web` n'existe pas : rien ne part.
-  if (disparue && gestes.web) retirerApresDisparition(gestes.web, jetons);
+  if (disparue && gestes.web) retirerApresDisparition(gestes.web, jetons, memoire.sessionVue === 'aucune');
   await charger(vueEntiere(), gestes);
   rendre();
   if (vue.etat !== null && vue.etat.session === 'compte') await preparerMessage();
@@ -310,15 +310,20 @@ async function abonner(dire) {
 }
 
 /** Le lien reçu a été ouvert jusqu'au bout de ce qu'il donne (travail 2-2) : l'écran « lien » le rend, et l'état choisit
- *  de nouveau l'écran. Rien n'en reste dans le téléphone. */
-function oublierLien() {
-  memoire.lien = null;
+ *  de nouveau l'écran. Rien n'en reste dans le téléphone. `attendu` : le lien que le geste a ouvert, pris avant son
+ *  échange ; seul celui-là part. Un autre lien, touché pendant l'échange, reste, et s'ouvre à son tour (revue de code de
+ *  l'intégration 1, constat 5). @param {string | null} attendu */
+function oublierLien(attendu) {
+  if (memoire.lien === attendu) memoire.lien = null;
 }
 
 /** Ranger le jeton d'un compte retrouvé par l'accueil (la connexion d'ici, `connecter`) : ce que les écrans gardaient de
  *  l'ancienne session s'efface, parcours compris (`oublierLaSession`, ecrans.js), avant le jeton rangé, et encore après :
  *  rien de lu pendant l'écriture du trousseau ne reste (revue de code du 23 décembre 2026, constat 4). @param {string} jeton */
 async function changerJeton(jeton) {
+  // L'écran de fin d'un effacement, même un refus gardé jusqu'à « Fermer », n'est pas celui de la nouvelle session
+  // (revue de code de « Rien n'a été effacé », constat 3).
+  oublierLesFinsDEffacement({ nouvelleSession: true });
   oublierLaSession({ parcours: true });
   memoire.sessionVue = null;
   memoire.jetons += 1;
@@ -333,6 +338,7 @@ async function changerJeton(jeton) {
 /** Ranger le jeton d'une session neuve pour le parcours qui la demande (la session provisoire du défi, travail 2-2 ; le
  *  compte créé ou retrouvé, 2-3) : la même chose, sauf le parcours lui-même, qui continue. @param {string} jeton */
 async function rangerJeton(jeton) {
+  oublierLesFinsDEffacement({ nouvelleSession: true });
   oublierLaSession();
   memoire.sessionVue = null;
   memoire.jetons += 1;
@@ -344,24 +350,35 @@ async function rangerJeton(jeton) {
 }
 
 /** Oublier la session (après « Tout effacer » ou la déconnexion, travail 2-9) : le jeton part de la mémoire et du
- *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. */
-async function oublierJeton() {
+ *  trousseau, et l'abonnement de cet appareil sera renvoyé à la prochaine connexion. `toutLeNavigateur` : « Me
+ *  déconnecter », touché et confirmé (D-109 ; C6). Dans l'application, il ne change rien (règle 0).
+ *  @param {{ toutLeNavigateur?: boolean }} [o] */
+async function oublierJeton(o = {}) {
   const ici = client.jetonActuel();
+  const toutLeNavigateur = o.toutLeNavigateur === true;
+  // La porte web, « Me déconnecter » : le jeton rangé, lu avant qu'il parte, pour fermer aussi sa session au serveur
+  // s'il n'est pas celui de cette page (revue de code de D-109, constat 4). Dans l'application, rien n'est lu.
+  const range = toutLeNavigateur && gestes.web ? await natif.lireJeton().catch(() => null) : null;
   oublierLaSession();
   memoire.sessionVue = 'aucune';
   memoire.jetons += 1;
-  await client.oublierJeton();
+  await client.oublierJeton({ toutLeNavigateur });
   memoire.jetons += 1;
   oublierLaSession();
   memoire.abonnementEnvoye = false;
   vue.message.abonne = false;
-  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7). Pas si le stockage range
-  // le jeton d'une autre session, comme dans `retirerApresDisparition` : après un `non_connecte`, `client.oublierJeton`
+  // La porte web : l'abonnement de ce navigateur part aussi (le serveur a retiré le sien, C7), et la marque du garde-fou
+  // avec lui (`desabonner`). « Me déconnecter » le retire toujours : le geste vaut pour tout le navigateur, et
+  // `client.oublierJeton` vient d'effacer le jeton rangé, quel qu'il soit. Sans ce geste, pas si le stockage range le
+  // jeton d'une autre session, comme dans `retirerApresDisparition` : après un `non_connecte`, `client.oublierJeton`
   // laisse celui d'un autre onglet ou de l'icône installée, et l'abonnement est le sien. Dans l'application, `web`
   // n'existe pas : rien n'est lu.
   if (gestes.web) {
-    const range = await natif.lireJeton().catch(() => null);
-    if (range === null || range === ici) await gestes.web.desabonner().catch(() => undefined);
+    // Une seconde fermeture, avec ce jeton : elle ne fait pas attendre l'écran, et le serveur répond `ok` même si la
+    // session n'existe plus. L'autre page suit à son retour, comme sans elle (C6).
+    if (range !== null && range !== ici) void client.appeler('POST /api/deconnexion', null, { jeton: range });
+    const reste = toutLeNavigateur ? null : await natif.lireJeton().catch(() => null);
+    if (reste === null || reste === ici) await gestes.web.desabonner().catch(() => undefined);
   }
 }
 
@@ -494,7 +511,13 @@ async function demarrerDansLeNavigateur(infos, web) {
   const google = web.retourDeGoogle();
   if (google !== null) preparerLeRetourDeGoogle(google);
   client.configurer({ serveur, fabrication: memoire.fabrication, jeton: await natif.lireJeton(), porte: 'web' });
-  natif.surRetourPremierPlan(() => void actualiser());
+  natif.surRetourPremierPlan(() => void auPremierPlan(web));
+  // Une page qui entend le stockage se vider (deux pages visibles ensemble, par exemple) suit tout de suite, si elle tient
+  // encore un jeton (C6 ; revue de code de D-109, constat 5). Une page sans jeton (l'accueil, une connexion en cours) ne
+  // bouge pas. Le pont en ligne avant l'intégration 1 (`38fffe7`) n'a pas ce geste : pendant le chevauchement d'une mise
+  // en ligne, une page peut le prendre avec cet app.js ; elle ne suit alors pas, comme avant (revue du troisième tour de
+  // l'intégration 1, constat 1).
+  if (typeof web.surJetonRetire === 'function') web.surJetonRetire(() => { if (client.jetonActuel() !== null) void suivreLaDeconnexion(); });
   natif.surToucherMessage(() => void actualiser());
   natif.surAdresseRecue(adresseRecue);
   window.addEventListener('online', () => void actualiser());
@@ -504,17 +527,22 @@ async function demarrerDansLeNavigateur(infos, web) {
 }
 
 /** « Recevoir le message de 18h », dans un navigateur : l'accord de Chrome, puis l'abonnement. L'écran ne se fige pas en
- *  attendant Chrome, qui peut ne jamais répondre si sa fenêtre est réduite. @param {PorteWeb} web */
+ *  attendant Chrome, qui peut ne jamais répondre si sa fenêtre est réduite. Au bout de 5 secondes, la ligne qui dit où
+ *  toucher, celle de l'onglet ou celle de l'icône (`phrasesDuMessage`) ; elle part à la réponse, comparée à la phrase
+ *  vraiment posée. Une réponse « à demander » (le bandeau de Chrome ignoré) rend le bouton du bloc (UX,
+ *  message-18h-depuis-l-icone-ux.md, point 4). @param {PorteWeb} web */
 async function recevoirDansLeNavigateur(web) {
   if (memoire.accordEnCours) return;
   memoire.accordEnCours = true;
   vue.message.avis = null;
   rendre();
-  const rien = setTimeout(() => { vue.message.avis = W.message.rienAffiche; rendre(); }, RIEN_AFFICHE_MS);
+  const posee = phrasesDuMessage(web).rienAffiche;
+  const rien = setTimeout(() => { vue.message.avis = posee; rendre(); }, RIEN_AFFICHE_MS);
   try {
     vue.message.accord = await natif.demanderAccordMessages();
     clearTimeout(rien);
-    if (vue.message.avis === W.message.rienAffiche) vue.message.avis = null;
+    if (vue.message.avis === posee) vue.message.avis = null;
+    if (vue.message.accord === 'a_demander') rendreLeBoutonDuMessage();
     if (vue.message.accord === 'accorde') await abonnerLeNavigateur(web, true);
   } catch {
     vue.message.avis = C.erreurs.neutre;
@@ -528,24 +556,81 @@ async function recevoirDansLeNavigateur(web) {
 /**
  * Une session disparue sans geste d'ici (échue, effacée depuis un autre appareil) : le serveur a retiré son abonnement
  * avec elle (C7), et celui du navigateur part aussi, comme à « Me déconnecter » (revue de code de l'intégration du 24
- * décembre 2026, constat 3). L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au plus, ne les fait pas
- * attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part (revue des corrections,
- * constats A et B) :
+ * décembre 2026, constat 3). Si l'état la dit `aucune`, le jeton rangé, s'il est encore celui de cette page, part
+ * d'abord : c'est la règle du `non_connecte` (C6 ; revue de code de D-109, constat 1). Une autre page qui tenait une
+ * autre session suit alors, au lieu de jouer sans message de 18h. Le jeton mort part aussi de la mémoire de la page,
+ * dans tous les cas : plus aucune demande ne le porte. Une session qui change de sorte sous le même jeton
+ * (`provisoire`, puis `compte`, puis `provisoire` si l'entrée d'un invité est refusée) vit : son jeton reste. L'état est déjà rangé et l'écran dessiné : le retrait, 5 secondes au
+ * plus, ne les fait pas attendre ; un abonnement demandé entre-temps attend sa fin (`memoire.retrait`). Rien ne part
+ * (revue des corrections, constats A et B) :
  * - si le jeton a changé ici depuis la lecture de l'état : la nouvelle session mène sa suite, son abonnement compris ;
  * - si le stockage du navigateur range un autre jeton que celui de cette page : un autre onglet, ou l'icône installée,
  *   y a ouvert une session. Ils partagent le stockage, le service worker et donc l'abonnement, qui est le sien.
  * @param {PorteWeb} web @param {number} jetons le compte des jetons à la lecture de l'état
+ * @param {boolean} morte l'état lu dit `aucune` : le jeton ne vaut plus rien
  */
-function retirerApresDisparition(web, jetons) {
+function retirerApresDisparition(web, jetons, morte) {
   const ici = client.jetonActuel();
   const retrait = (memoire.retrait ?? Promise.resolve()).then(async () => {
     const range = await natif.lireJeton().catch(() => null);
     if (jetons !== memoire.jetons) return;
+    if (morte && ici !== null) {
+      if (range === ici) await natif.effacerJeton().catch(() => undefined);
+      // Le jeton mort part aussi de la mémoire de la page (seconde revue de code de D-109, constat E) : plus aucune
+      // demande ne le porte, et une page sans jeton ne suit plus rien. Même si le stockage range celui d'une autre
+      // session, qui reste. Pas si une nouvelle session est arrivée pendant l'effacement.
+      if (jetons === memoire.jetons && client.jetonActuel() === ici) {
+        client.lacherJeton();
+        memoire.jetons += 1;
+      }
+    }
     if (range !== null && range !== ici) return;
     await web.desabonner();
   }).catch(() => undefined);
   memoire.retrait = retrait;
   void retrait.then(() => { if (memoire.retrait === retrait) memoire.retrait = null; });
+}
+
+/** Le retour au premier plan, dans un navigateur (C6 ; D-109, point 3). Un « Me déconnecter » dans une autre page (un
+ *  onglet, la fenêtre de l'icône) a pu vider le stockage : si cette page tient encore une session et que le stockage se
+ *  lit sans ranger aucun jeton, elle la quitte aussi (`suivreLaDeconnexion`). Sinon, l'état relu, comme dans
+ *  l'application. Une erreur de lecture du stockage ne déconnecte jamais (`navigateurDeconnecte`). Le pont d'avant
+ *  l'intégration 1 n'a pas ce geste (voir `demarrerDansLeNavigateur`) : l'état est alors relu, comme avant.
+ *  @param {PorteWeb} web */
+async function auPremierPlan(web) {
+  if (client.jetonActuel() !== null && typeof web.navigateurDeconnecte === 'function' && web.navigateurDeconnecte()) await suivreLaDeconnexion();
+  else await actualiser();
+}
+
+/**
+ * Le navigateur est déconnecté, et cette page tient encore une session (à son retour au premier plan, ou tout de suite si
+ * elle entend le stockage se vider, `surJetonRetire`) : elle fait ce que ferait sa prochaine ouverture à froid, qui ne
+ * trouverait aucun jeton. L'écran du jeu part tout de suite (l'état oublié : l'écran d'attente, puis
+ * l'accueil ; sans réseau, l'écran du réseau, jamais le jeu) ; la session est fermée au serveur si possible, sans faire
+ * attendre l'écran, avec le jeton que la page vient d'oublier. Rien n'est touché dans le stockage, ni l'abonnement du
+ * navigateur, ni la marque du garde-fou : la page qui a vidé le stockage s'en est chargée, et une autre a pu y ranger
+ * depuis une nouvelle session.
+ */
+async function suivreLaDeconnexion() {
+  // Ceinture (revue de code de D-109, constat 3) : `actualiser`, plus bas, oublie déjà ce que les écrans gardent de la
+  // session ; le parcours (le défi, la connexion) est oublié plus tard par un lien touché sans session (`adresseRecue`),
+  // par « J'ai déjà un compte », ou par la connexion suivante (`changerJeton`). Ici, il part avant tout toucher.
+  oublierLaSession({ parcours: true });
+  memoire.sessionVue = 'aucune';
+  // Une lecture de l'état partie avec l'ancien jeton, et revenue après celle-ci, est écartée (`actualiser`) : sans cette
+  // ligne, le jeu revient à l'écran d'une page sans jeton (test « une lecture de l'état partie avec l'ancien jeton »).
+  memoire.jetons += 1;
+  const jeton = client.lacherJeton();
+  memoire.etat = null;
+  // Ceinture : `changerJeton` et `rangerJeton` les remettent aussi à zéro à chaque nouvelle session, et rien ne les lit
+  // à l'accueil.
+  memoire.abonnementEnvoye = false;
+  vue.message.abonne = false;
+  // Ceinture : le premier dessin d'`actualiser` le fait aussi, dans le même tour. Le jeu quitte l'écran avant tout
+  // échange, même si `actualiser` change un jour.
+  rendre();
+  if (jeton !== null) void client.appeler('POST /api/deconnexion', null, { jeton });
+  await actualiser();
 }
 
 /** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le

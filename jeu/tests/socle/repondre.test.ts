@@ -171,7 +171,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     horloge = horlogeReglable(MIDI);
     const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
     const j = creerJournal((l) => journal.push(l));
-    const d: DependancesRoutes = { pools, config, verificateur: null, journal: j };
+    const d: DependancesRoutes = { pools, config, verificateur: null, journal: j, estCoupe: () => false };
     let lire: LireAujourdhui = () => Promise.reject(new Error('pas encore'));
     const rep = creerRepondre(d, { aujourdhui: (c, ctx) => lire(c, ctx) });
     const cercles = creerCercles(d);

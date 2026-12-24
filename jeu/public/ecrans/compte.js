@@ -37,7 +37,7 @@ import { avis, btn1, btn2, ecran, h, lien, p, retour, rule, small, t, titre } fr
 import * as natif from '../natif.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { defiInscrit, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
+import { defiInscrit, lienAffiche, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
 /** @typedef {import('./type.js').Gestes} Gestes */
@@ -86,6 +86,15 @@ const memoire = {
   /** @type {string | null} */
   avisChamp: null,
   occupe: false,
+  /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
+   *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
+  rienEfface: false,
+  /** Un envoi de « Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
+   *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le
+   *  parcours (`oublier`). */
+  sansReponse: false,
+  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  incertain: false,
 };
 
 /** Une connexion faite par l'accueil, ou une session disparue sans geste d'ici (ecrans.js, `oublierLaSession`, avec le
@@ -95,10 +104,28 @@ export function oublierLaConnexion() {
   oublier();
 }
 
+/** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
+let nouvellesSessions = 0;
+
 /** L'état relu ne connaît plus de session (app.js, `actualiser`) : « C'est effacé. » du parcours de compte, laissé sans
- *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). */
-export function oublierLaFinDEffacement() {
-  if (memoire.etape === 'efface') oublier();
+ *  « Fermer », ne revient pas au défi suivant (seconde revue de code du 23 décembre 2026, constat 1). Un refus reste
+ *  jusqu'à « Fermer » (revue de code de « Rien n'a été effacé », constat 2 ; reglages.js, `oublierLaFinDEffacement`).
+ *  Une nouvelle session rangée (`nouvelleSession`, app.js, `changerJeton` et `rangerJeton`) emporte l'écran de fin, quel
+ *  qu'il soit : il ne se montre jamais à un joueur reconnecté ; et un effacement encore en route pour l'ancienne session
+ *  n'y montrera rien (revue de code de « Rien n'a été effacé », constat 3). @param {{ nouvelleSession?: boolean }} [o] */
+export function oublierLaFinDEffacement(o = {}) {
+  if (o.nouvelleSession) {
+    nouvellesSessions += 1;
+    memoire.sansReponse = false;
+  }
+  if (memoire.etape === 'efface' && (o.nouvelleSession || !memoire.rienEfface)) oublier();
+}
+
+
+/** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) :
+ *  son écran, ou null. @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
+export function refusGarde(vue, g) {
+  return memoire.etape === 'efface' && memoire.rienEfface ? dessinerEfface(vue, g) : null;
 }
 
 /** Tout oublier : le compte est créé, le cercle rejoint, ou la connexion fermée. */
@@ -106,7 +133,7 @@ function oublier() {
   Object.assign(memoire, {
     compte: null, etatCompte: 'a_charger', etape: 'voies', connexionOuverte: false, pseudo: '', pseudoAccepte: null, adresse: '',
     adresseEnvoyee: null, code: '', rejoindre: null, etatRejoindre: 'a_charger', nouveauPseudo: '', refusRejoindre: null, defiOuvert: false,
-    avis: null, compteInconnu: false, avisChamp: null, occupe: false,
+    avis: null, compteInconnu: false, avisChamp: null, occupe: false, rienEfface: false, sansReponse: false, incertain: false,
   });
 }
 
@@ -385,12 +412,32 @@ async function validerLeCode(vue, g) {
 }
 
 /** « Effacer » (mots-etape2.md, partie 18) : `POST /api/tout-effacer`, accepté en session provisoire (CONTRAT.md, 2.12 ;
- *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). @param {Gestes} g */
+ *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). Sert à l'écran du
+ *  compte (1.8) et à « Ce cercle est complet » (N15). @param {Gestes} g */
 async function effacerMesReponses(g) {
   await geste(g, async () => {
+    const pour = nouvellesSessions;
     const r = await g.appeler('POST /api/tout-effacer', { confirmation: 'tout-effacer', apple: null });
-    if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
-    if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
+    // Revenu après une nouvelle session : la réponse est celle de l'ancienne, rien n'en est montré (constat 3).
+    if (pour !== nouvellesSessions) return;
+    if (!r.joint) { memoire.sansReponse = true; memoire.avis = C.reseau.injoignable; return; }
+    if (!r.reponse.ok) {
+      if (r.reponse.erreur === 'non_connecte') {
+        // La session provisoire avait pris fin avant le toucher : le serveur a refusé avant tout effacement, et le jeton
+        // est déjà oublié (client.js), si bien que « Ça n'a pas marché » reviendrait à chaque essai. Le jeton part comme
+        // dans entree.js, puis l'écran de fin le dit, dans la même forme que « C'est effacé. » (avis de Juridique et d'UX,
+        // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
+        // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
+        const incertain = memoire.sansReponse;
+        await g.oublierJeton();
+        memoire.rienEfface = true;
+        memoire.incertain = incertain;
+        aller('efface');
+        return;
+      }
+      memoire.avis = g.messageErreur(r.reponse.erreur);
+      return;
+    }
     await g.oublierJeton();
     aller('efface');
   });
@@ -399,24 +446,30 @@ async function effacerMesReponses(g) {
 // ---------------------------------------------------------------------------------------------------------------
 // Rejoindre
 
-/** `GET /api/rejoindre`. @param {Gestes} g */
-async function chargerRejoindre(g) {
+/** `GET /api/rejoindre`. `lien` : celui du défi (`finirRejoindre`). @param {Gestes} g @param {string | null} lien */
+async function chargerRejoindre(g, lien) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
-  if (!r.reponse.ok) { await finirRejoindre(g); return; }
+  if (!r.reponse.ok) { await finirRejoindre(g, lien); return; }
   memoire.rejoindre = r.reponse.donnees;
 }
 
-/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, puis relire l'état. @param {Gestes} g */
-async function finirRejoindre(g) {
+/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, lien compris, puis relire l'état. Un joueur inscrit
+ *  venu par un lien le garde jusqu'ici (ecrans/entree.js) : gardé, il se rouvrirait, et le serveur dirait « Tu es déjà
+ *  dans {cercle} … Il n'a pas servi » au joueur qui vient d'entrer. `lien` : celui du défi, que l'écran montrait au geste,
+ *  avant l'échange (`lienAffiche`) ; seul lui part. Un autre lien, touché pendant l'échange, reste, et s'ouvre ensuite
+ *  (revue de code de l'intégration 1, constat 5). @param {Gestes} g @param {string | null} lien */
+async function finirRejoindre(g, lien) {
   oublierLeDefi();
   oublier();
+  g.oublierLien(lien);
   await g.actualiser();
 }
 
-/** « Rejoindre » : `POST /api/rejoindre`, avec le pseudo gardé (null) ou le nouveau. @param {Gestes} g */
-async function rejoindre(g) {
+/** « Rejoindre » : `POST /api/rejoindre`, avec le pseudo gardé (null) ou le nouveau. `lien` : celui du défi
+ *  (`finirRejoindre`). @param {Gestes} g @param {string | null} lien */
+async function rejoindre(g, lien) {
   const e = memoire.rejoindre;
   if (e === null) return;
   await geste(g, async () => {
@@ -425,13 +478,13 @@ async function rejoindre(g) {
     if (nouveau === '') return;
     const r = await g.appeler('POST /api/rejoindre', { pseudo: nouveau });
     if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
-    if (r.reponse.ok) { await finirRejoindre(g); return; }
+    if (r.reponse.ok) { await finirRejoindre(g, lien); return; }
     const code = r.reponse.erreur;
     if (code === 'pseudo_pris') memoire.avisChamp = nouveau === null ? remplir(K.rejoindre.pseudoPris, { pseudo: e.pseudo })
       : remplir(K.rejoindre.nouveauPris, { pseudo: nouveau });
     else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
     else if (code === 'lien_expire' || code === 'cercle_complet' || code === 'trois_cercles') { memoire.refusRejoindre = code; focaliserTitre(); }
-    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g);
+    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g, lien);
     else memoire.avis = g.messageErreur(code);
   });
 }
@@ -561,13 +614,23 @@ function dessinerEffacer(vue, g, c) {
   });
 }
 
-/** Après l'effacement : « Fermer » mène à N1. @param {Vue} vue @param {Gestes} g */
+/** Après l'effacement : « Fermer » mène à N1. Refusé faute de session, le même écran dit « Rien n'a été effacé. »
+ *  (`rienEfface`) ; ou, après un envoi resté sans réponse, « C'est effacé, ou ça le sera. » (`incertain`).
+ *  @param {Vue} vue @param {Gestes} g */
 function dessinerEfface(vue, g) {
+  if (memoire.rienEfface) {
+    const incertain = memoire.incertain;
+    return ecran({
+      nom: incertain ? 'compte_efface_incertain' : 'compte_rien_efface', seul: true,
+      corps: incertain ? [titre(K.effacer.incertainTitre), p(t(K.effacer.incertainPhrase))] : [titre(K.effacer.rienEfface), p(t(K.effacer.effaceesQuandMeme))],
+      bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g, lienAffiche(vue)); }, { inactif: vue.occupe }),
+    });
+  }
   return ecran({
     nom: 'compte_efface', seul: true,
     // La porte web : la ligne de l'icône, et seulement si elle est sur l'écran d'accueil.
     corps: [titre(K.effacer.fait), g.web ? (g.web.icone.installee() ? p(t(W.retirerIcone)) : null) : p(t(K.effacer.apres))],
-    bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g); }, { inactif: vue.occupe }),
+    bas: btn1(K.effacer.fermer, () => { void finirRejoindre(g, lienAffiche(vue)); }, { inactif: vue.occupe }),
   });
 }
 
@@ -583,17 +646,19 @@ function pageObstacle(vue, g, nom, titreTexte, lignes, suite) {
 
 /** Rejoindre (règle 15 ; mots-etape2.md, partie 6), ses obstacles et ses refus. @param {Vue} vue @param {Gestes} g */
 function dessinerRejoindre(vue, g) {
+  // Le lien du défi, s'il en a un : celui que l'écran montre, pris avant chaque échange (constat 5).
+  const lien = lienAffiche(vue);
   if (memoire.rejoindre === null) {
     if (memoire.etatRejoindre === 'a_charger') {
       memoire.etatRejoindre = 'en_cours';
-      void chargerRejoindre(g).then(() => g.rendre());
+      void chargerRejoindre(g, lien).then(() => g.rendre());
     }
     return attente('rejoindre');
   }
   const e = memoire.rejoindre;
   const R = K.rejoindre;
   const invitant = e.invitant.pseudo;
-  const continuer = () => void finirRejoindre(g);
+  const continuer = () => void finirRejoindre(g, lien);
   const refus = memoire.refusRejoindre;
   if (refus === 'lien_expire') return pageObstacle(vue, g, 'rejoindre_expire', t(R.lienExpire.titre), [remplir(R.lienExpire.texte, { invitant })], continuer);
   if (e.obstacle === 'trois_cercles' || refus === 'trois_cercles') {
@@ -604,7 +669,7 @@ function dessinerRejoindre(vue, g) {
   }
   // Déjà membre (une fusion dans un compte qui y était) : « Continuer » arrête le défi (`POST /api/rejoindre`).
   if (e.obstacle === 'deja_membre') {
-    return pageObstacle(vue, g, 'rejoindre_deja_membre', remplir(R.dejaMembre.titre, { invitant }), [t(R.dejaMembre.texte)], () => void rejoindre(g));
+    return pageObstacle(vue, g, 'rejoindre_deja_membre', remplir(R.dejaMembre.titre, { invitant }), [t(R.dejaMembre.texte)], () => void rejoindre(g, lien));
   }
   const inactif = vue.occupe || memoire.occupe;
   /** @type {(HTMLElement | null)[]} */
@@ -617,7 +682,7 @@ function dessinerRejoindre(vue, g) {
     small(remplir(R.remplacera, { pseudo: e.pseudo }))));
   }
   corps.push(e.pseudoPris ? null : avis(memoire.avisChamp), avis(memoire.avis));
-  return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g), { inactif }) });
+  return ecran({ nom: 'rejoindre', corps, bas: btn1(R.bouton, () => void rejoindre(g, lien), { inactif }) });
 }
 
 // ---------------------------------------------------------------------------------------------------------------

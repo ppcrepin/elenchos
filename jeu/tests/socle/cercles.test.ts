@@ -130,6 +130,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     cercles = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: s.config, verificateur: null, journal: creerJournal((t) => lignesJournal.push(t)), envoyeur: faux.envoyeur,
+      estCoupe: () => false,
     });
     for (const [nom, pseudo] of [['thomas', 'Thomas-A7Q2'], ['marie', 'Marie-A7Q2'], ['hugo', 'Hugo-A7Q2'], ['paul', 'Paul-A7Q2'],
       ['lea', 'Lea-B7Q2'], ['ines', 'Ines-B7Q2'], ['zoe', 'Zoe-C7Q2']] as const) {
@@ -390,7 +391,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
   test('sans envoyeur, aucun message ne part ; l’entrée n’en est pas défaite', async () => {
     const sans = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: s.config, verificateur: null, journal: creerJournal(() => {}),
+      config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
     });
     const avant = (await base.admin.query('SELECT 1 FROM envoi')).rowCount;
     await sans.arrivee.envoyer({ invitant: (J.thomas as Joueur).id, texte: 'x' }, s.horloge.maintenant());

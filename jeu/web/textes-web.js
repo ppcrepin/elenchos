@@ -51,11 +51,25 @@ export const WEB = Object.freeze({
    *  Mots d'UX ; `rienAffiche` : la ligne qui vient si Chrome n'a rien montré au bout de quelques secondes (UX, parcours,
    *  « Quand demander l'accord ») ; `impossible` : le garde-fou de natif-web.js, un navigateur qui se dit Chrome mais
    *  dont l'abonnement n'est pas chez Google (UX, porte-web-garde-fou-ux.md, partie 1). Elle vient dans le bloc, à la
-   *  place de l'explication, sans bouton, sous le titre de toujours ; et dans les Réglages, à la place de l'interrupteur. */
+   *  place de l'explication, sans bouton, sous le titre de toujours ; et dans les Réglages, à la place de l'interrupteur.
+   *  `explication` : vraie dans un onglet comme dans l'icône, quelle que soit la fenêtre qui demande l'accord, celle de
+   *  Chrome ou celle du téléphone (UX, message-18h-depuis-l-icone-ux.md, point 2 ; avant : « Chaque soir à 18h, un
+   *  message : la révélation t’attend. » devant). Les mots de D-116 (point 2 g), ceux aussi de la ligne d'accord des
+   *  Réglages : « Ton téléphone va te demander ton accord. ». Le repli d'UX, « va demander » sans « te », ne valait que
+   *  s'il faisait tenir l'écran en 360 × 640. Mesuré sur cette branche, dans Chromium (24 décembre 2026) : l'une et
+   *  l'autre phrase prennent deux lignes ; l'attente tient sans « déjà joué » (640 px sur 640) ; avec trois pseudos de 24
+   *  signes au « déjà joué », elle déborde de 90 px (666 pour 576 sous le titre) avec l'une comme avec l'autre. Le repli
+   *  ne gagne rien. `refuseIcone`,
+   *  `rienAfficheIcone` : dans la fenêtre de l'icône, qui n'a pas de barre d'adresse (`depuisLIcone`, natif-web.js), à
+   *  la place de `refuse` et `rienAffiche` (même rapport, point 1). `infos` : le nom que la lecture d'écran donne au
+   *  signe ⓘ, le libellé de Google. */
   message: Object.freeze({
-    explication: 'Chaque soir à 18h, un message : la révélation t’attend. Pas de relance. Ton téléphone va te demander ton accord.',
+    explication: 'Pas de relance. Ton téléphone va te demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    refuseIcone: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+    rienAfficheIcone: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+    infos: 'Infos sur l’appli',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
   }),
 

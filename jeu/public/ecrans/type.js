@@ -35,9 +35,9 @@
  *   connexionApple: () => void,
  *   recevoirMessage: () => void,
  *   messageErreur: (code: import('../../src/contrat.ts').CodeErreur) => string,
- *   oublierLien: () => void,
+ *   oublierLien: (attendu: string | null) => void,
  *   rangerJeton: (jeton: string) => Promise<void>,
- *   oublierJeton: () => Promise<void>,
+ *   oublierJeton: (o?: { toutLeNavigateur?: boolean }) => Promise<void>,
  *   creerMonCercle: () => void,
  *   web?: PorteWeb,
  * }} Gestes
@@ -65,18 +65,30 @@
  *  @typedef {'messagerie' | 'navigateur' | null} HorsDeChrome */
 
 /**
- * Les gestes que seul un navigateur sait faire.
+ * Les gestes que seul un navigateur sait faire. `navigateurDeconnecte`, `surJetonRetire` et `depuisLIcone` sont
+ * facultatifs : le pont en ligne avant l'intégration 1 (`38fffe7`) ne les a pas, et une page peut le prendre avec les
+ * écrans d'après, pendant le chevauchement d'une mise en ligne. Leurs appels le vérifient (app.js, `auPremierPlan` et
+ * `demarrerDansLeNavigateur` ; ecrans/repondre.js, `phrasesDuMessage`).
+ * Ces gardes ne couvrent que ce mélange-là. Avec le `textes-web.js` de `38fffe7`, qui n'a ni `refuseIcone` ni
+ * `rienAfficheIcone`, la fenêtre de l'icône montre « Elenchos n'a pas pu démarrer. » jusqu'au rechargement ; un onglet
+ * marche, avec l'ancienne explication (revue du quatrième tour de l'intégration 1, remarque 3). Ce mélange n'est pas
+ * gardé : d'autres ne peuvent pas l'être du tout (un ancien écran qui n'exporte pas ce qu'importe le nouvel app.js ne
+ * se charge pas). La protection est la règle de la note de mise en ligne : mettre en ligne quand personne ne joue dans
+ * Chrome (docs/etape-6/sortie/note-mise-en-ligne.md).
  * @typedef {{
  *   messagesPossibles: () => boolean,
  *   messageImpossible: () => boolean,
  *   abonnement: (cle: string) => Promise<AbonnementWeb>,
  *   desabonner: () => Promise<void>,
+ *   navigateurDeconnecte?: () => boolean,
+ *   surJetonRetire?: (rappel: () => void) => void,
  *   garderPourGoogle: (garde: GardeGoogle) => void,
  *   retourDeGoogle: () => RetourGoogle | null,
  *   versLApplication: () => void,
  *   recharger: () => void,
  *   telecharger: (nom: string, contenu: string) => boolean,
  *   horsDeChrome: () => HorsDeChrome,
+ *   depuisLIcone?: () => boolean,
  *   icone: {
  *     proposable: () => boolean,
  *     noterProposee: () => void,

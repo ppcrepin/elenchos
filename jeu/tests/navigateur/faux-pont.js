@@ -19,6 +19,10 @@
 //                       native : l'écran passe alors à son repli (Web Share, puis la copie)
 //   adresseAuLancement  l'adresse qui a lancé l'application (un lien universel), ou null : comme dans l'application,
 //                       elle est gardée jusqu'à la première écoute de `App.appUrlOpen`, puis donnée une fois
+//   ecritureLente       le temps, en millisecondes, d'une écriture du trousseau (0 par défaut) : pour toucher un lien
+//                       pendant qu'une session s'y range (revue du quatrième tour de l'intégration 1, constat 2)
+//   ecritureRefusee     l'écriture du trousseau échoue, après ce temps, sans rien écrire (faux par défaut) : pour la
+//                       garde de l'avis d'un geste (revue du cinquième tour de l'intégration 1, constat 3)
 // Le test lit et agit par `globalThis.__fauxPont` : `appels` (« module.méthode », sans aucune valeur), `trousseau()`,
 // `emettre(module, evenement, donnees)` (un message touché, le retour au premier plan, un lien reçu),
 // `regler(reglages)`, qui change en cours de test ce que rendront les feuilles, et `partages()`, les textes passés à la
@@ -32,7 +36,7 @@
   /** @typedef {{ issue: 'retour', adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' }} FeuilleSysteme */
   /** @type {{ appareil: string, fabrication: number, jeton: string | null, accord: string, accordApresDemande: string,
    *   connexion: FeuilleApple, autorisation: FeuilleAutorisation, google: FeuilleSysteme, partage: string,
-   *   adresseAuLancement: string | null }} */
+   *   adresseAuLancement: string | null, ecritureLente: number, ecritureRefusee: boolean }} */
   const r = Object.assign({
     appareil: 'iphone', fabrication: 1, jeton: /** @type {string | null} */ (null), accord: 'prompt', accordApresDemande: 'granted',
     connexion: /** @type {FeuilleApple} */ ({ issue: 'annule' }),
@@ -40,6 +44,8 @@
     google: /** @type {FeuilleSysteme} */ ({ issue: 'annule' }),
     partage: 'echec',
     adresseAuLancement: /** @type {string | null} */ (null),
+    ecritureLente: 0,
+    ecritureRefusee: false,
   }, /** @type {{ __fauxPontReglages?: object }} */ (globalThis).__fauxPontReglages ?? {});
 
   /** @type {string[]} */
@@ -82,6 +88,8 @@
     'ElenchosNatif.lireJeton': async () => (trousseau === null ? {} : { jeton: trousseau }),
     'ElenchosNatif.ecrireJeton': async (o) => {
       if (typeof o.jeton !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(o.jeton)) throw refus('trousseau');
+      if (r.ecritureLente > 0) await new Promise((fin) => setTimeout(fin, r.ecritureLente));
+      if (r.ecritureRefusee) throw refus('trousseau');
       trousseau = o.jeton;
       return {};
     },

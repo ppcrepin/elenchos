@@ -177,6 +177,32 @@ export async function effacerJeton() {
   stockage('local')?.removeItem(CLE_JETON);
 }
 
+/** Le navigateur est-il déconnecté (C6 ; D-109, point 3) ? Vrai seulement si le stockage se lit et ne range aucun
+ *  jeton : une autre page l'a vidé (« Me déconnecter », « Tout effacer », ou le refus de son propre jeton, C6, limites).
+ *  Un stockage absent ou qui refuse la lecture, une valeur qui n'est pas un jeton : faux, car une simple erreur de
+ *  lecture ne déconnecte jamais une page. @returns {boolean} */
+function navigateurDeconnecte() {
+  try {
+    const s = globalThis.localStorage;
+    return s !== null && s !== undefined && s.getItem(CLE_JETON) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** Le jeton rangé retiré par une autre page, quand cette page peut encore l'entendre (C6 ; revue de code de D-109,
+ *  constat 5) : l'événement `storage`, que le navigateur donne aux autres pages de la même adresse, pas à celle qui a
+ *  changé le stockage. Deux pages visibles ensemble se suivent ainsi sans attendre un retour au premier plan, qui ne
+ *  viendrait pas. Le rappel ne part que pour la clé du jeton (ou le stockage vidé d'un coup, `key` nul), et seulement si
+ *  le navigateur se lit alors sans jeton (`navigateurDeconnecte`) : un jeton rangé à sa place ne fait rien suivre.
+ *  @param {() => void} rappel */
+function surJetonRetire(rappel) {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== null && e.key !== CLE_JETON) return;
+    if (navigateurDeconnecte()) rappel();
+  });
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // La connexion (CONTRAT.md 2.5 ; C6)
 
@@ -362,7 +388,9 @@ function messageImpossible() {
   }
 }
 
-/** La marque du garde-fou part : un abonnement chez Google, « Me déconnecter », « Tout effacer » (UX). */
+/** La marque du garde-fou part : un abonnement chez Google ; et, avec l'abonnement du navigateur (`desabonner`), à « Me
+ *  déconnecter », à « Tout effacer », et quand une session disparaît sans geste et que la page retire cet abonnement (UX,
+ *  porte-web-deconnexion-ux.md, partie 1 ; D-109, point 2). Règle : la marque part avec l'abonnement du navigateur. */
 function oublierLaMarque() {
   messageImpossibleIci = false;
   try {
@@ -457,8 +485,10 @@ async function retirerAbonnement(ab = null) {
   }
 }
 
-/** « Me déconnecter » et « Tout effacer » : la marque du garde-fou part (UX), puis l'abonnement de ce navigateur, 5
- *  secondes au plus ; le serveur retire déjà le sien (C7). */
+/** La page retire l'abonnement de ce navigateur : à « Me déconnecter », à « Tout effacer », et quand une session
+ *  disparaît sans geste (app.js, `oublierJeton` et `retirerApresDisparition`). La marque du garde-fou part d'abord, puis
+ *  l'abonnement, 5 secondes au plus ; le serveur retire déjà le sien (C7). Elle reste si la page ne retire rien, parce que
+ *  le navigateur garde la session d'une autre page ou de l'icône (D-109, point 2). */
 async function desabonner() {
   oublierLaMarque();
   if (!messagesPossibles()) return;
@@ -539,7 +569,10 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** Elenchos s'ouvre-t-il déjà depuis son icône ? */
+/** Elenchos s'ouvre-t-il depuis son icône, dans la fenêtre de Chrome sans barre d'adresse ? Ce test décrit la fenêtre,
+ *  pas le chemin d'entrée : un lien du jeu peut aussi s'ouvrir dans cette fenêtre, une fois l'icône posée. Les phrases du
+ *  message de 18h le lisent (ecrans/repondre.js, `phrasesDuMessage`) ; pas `ICONE.installee()`, vraie aussi dans un onglet
+ *  une fois l'icône posée, où la barre d'adresse est là (recherche, chrome-depuis-l-icone-notifications.md, 1.5). */
 function depuisLIcone() {
   return window.matchMedia('(display-mode: standalone)').matches;
 }
@@ -587,6 +620,6 @@ const ICONE = Object.freeze({
 
 /** Les gestes que seul le navigateur sait faire (type `PorteWeb`, public/ecrans/type.js). @type {PorteWeb} */
 const PORTE_WEB = Object.freeze({
-  messagesPossibles, messageImpossible, abonnement, desabonner, garderPourGoogle, retourDeGoogle, versLApplication, recharger, telecharger,
-  horsDeChrome, icone: ICONE,
+  messagesPossibles, messageImpossible, abonnement, desabonner, navigateurDeconnecte, surJetonRetire, garderPourGoogle, retourDeGoogle, versLApplication,
+  recharger, telecharger, horsDeChrome, depuisLIcone, icone: ICONE,
 });

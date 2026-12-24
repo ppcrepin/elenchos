@@ -53,7 +53,9 @@ const VERIFIER_ECRAN = readFileSync(join(import.meta.dirname, 'verifier-ecran.js
 export const TAILLES = {
   /** iPhone 15 : 393 × 852 points, écran 3×. */
   iphone15: devices['iPhone 15'],
-  /** iPhone SE (2e et 3e générations) : 375 × 667 points, écran 2×. Le plus petit iPhone qu'iOS 15 fait tourner. */
+  /** iPhone SE de première génération, celui du profil « iPhone SE » de Playwright : 320 × 568 points, écran 2×. Le
+   *  plus petit iPhone qu'iOS 15, la version minimale de l'application, fait tourner (l'iPhone SE de 2e et 3e
+   *  générations fait 375 × 667 : profil « iPhone SE (3rd gen) »). */
   iphoneSE: devices['iPhone SE'],
   /** La porte web : Pixel 7, 412 × 915, Chrome pour Android. */
   pixel7: devices['Pixel 7'],
@@ -78,6 +80,10 @@ export type ReglagesPont = {
   google?: { issue: 'retour'; adresseRetour: string } | { issue: 'annule' } | { issue: 'echec' };
   partage?: 'partage' | 'annule' | 'echec';
   adresseAuLancement?: string | null;
+  /** Le temps d'une écriture du trousseau, en millisecondes (faux-pont.js). */
+  ecritureLente?: number;
+  /** L'écriture du trousseau échoue, après ce temps (faux-pont.js). */
+  ecritureRefusee?: boolean;
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée ; sur la
@@ -98,6 +104,9 @@ export type OptionsPage = {
    *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`. Les
    *  tests ne s'en servent pas. Pas avec `porte: 'web'` (refusé, voir `ouvrirPage`). */
   ecran?: { width: number; height: number };
+  /** L'horloge simulée de Playwright, posée avant le chargement de la page : le temps y coule comme d'habitude, et le test
+   *  l'avance d'un coup (`page.clock.runFor`), au lieu d'attendre une minuterie en temps réel. */
+  horloge?: boolean;
   /** La densité de l'écran, à la place de celle de l'appareil (« Moi, réduit » et « Ta journée », 23 décembre 2026 :
    *  les captures pour le porteur, en 2×). Pas avec `porte: 'web'`. */
   echelle?: number;
@@ -118,8 +127,14 @@ export type ReglagesWeb = {
   /** La fabrication minimale écrite par le serveur dans la page (C1) ; 0 par défaut. */
   fabrication?: number;
   /** La fenêtre d'accord de Chrome : déjà accordé (`accordees`) ; à demander, puis accordé (`a_demander`, par défaut) ou
-   *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`). */
-  notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes';
+   *  refusé (`refusees`) ; ou jamais de réponse, la fenêtre réduite à une icône (`muettes`) ; ou une réponse que le test
+   *  donne quand il veut (`retenues`) : `repondreALAccord(page, 'granted' | 'denied' | 'default')`. « default » est la
+   *  réponse du bandeau de Chrome 155 ignoré (recherche, chrome-depuis-l-icone-notifications.md, 1.4). */
+  notifications?: 'accordees' | 'a_demander' | 'refusees' | 'muettes' | 'retenues';
+  /** La fenêtre de l'icône de l'écran d'accueil, sans barre d'adresse : `matchMedia('(display-mode: standalone)')` y
+   *  répond vrai (natif-web.js, `depuisLIcone`). Chromium n'émule pas ce mode (essayé par son protocole,
+   *  `Emulation.setEmulatedMedia`, le 24 décembre 2026 : accepté, sans effet) : le faux le pose avant la page. */
+  depuisLIcone?: boolean;
   /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
    *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
    *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
@@ -139,6 +154,15 @@ export type ReglagesWeb = {
   abonnement?: { adresse: string; cles: { p256dh: string; auth: string } };
   /** Le retrait de l'abonnement (`unsubscribe`) ne répond jamais : un réseau qui hésite. Il est compté quand même. */
   desabonnementMuet?: boolean;
+  /** Les pages de ce contexte n'entendent pas l'événement `storage` (porte-web.test.ts, `deuxPages`) : un écouteur posé
+   *  avant chaque page, le premier à la cible, l'arrête. */
+  sourdeAuStockage?: boolean;
+  /** Un `natif-web.js` d'une version passée, qui n'a pas encore ces gestes : le chevauchement d'une mise en ligne, où une
+   *  page prend les écrans d'après avec le pont d'avant (revue des corrections de l'intégration 1, constat A). Le vrai
+   *  fichier est servi, ces gestes retirés de `PORTE_WEB` au chargement. Un nom que le pont d'aujourd'hui n'a pas fait
+   *  lever le fichier : la page ne se dessine pas, et le test échoue au lieu d'essayer autre chose. Une liste vide, qui
+   *  ne retirerait rien, est refusée avant d'ouvrir quoi que ce soit (revue du troisième tour, remarque 4). */
+  sansLesGestes?: readonly string[];
 };
 
 export type PageOuverte = {
@@ -279,6 +303,7 @@ export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
       erreurs.push(`console (${m.type()}) : ${m.text()}`);
     }
   });
+  if (o.horloge) await page.clock.install();
   await page.goto(`${ADRESSE}/index.html`, { waitUntil: 'load' });
   if (o.theme === 'soir') await page.evaluate("document.documentElement.dataset.palette = 'soir'");
   return { page, contexte, demandes, refusees, erreurs, adresse: ADRESSE, google: [], entetes: [], fermer: () => contexte.close() };
@@ -420,7 +445,7 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
  *  Google), et la fenêtre d'accord de Chrome. `globalThis.__porteWeb` les compte, et garde la clé d'envoi reçue (`cle`). */
 function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications']>, abonnement: ReglagesWeb['abonnement'] | undefined, muet: boolean): string {
   return `(() => {
-  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null };
+  const compte = globalThis.__porteWeb = { abonnements: 0, desabonnements: 0, demandes: 0, installations: 0, cle: null, repondre: null };
   const donne = ${JSON.stringify(abonnement ?? null)};
   const muet = ${JSON.stringify(muet)};
   let actuel = null;
@@ -455,6 +480,9 @@ function fauxDuNavigateur(notifications: NonNullable<ReglagesWeb['notifications'
     Notification.requestPermission = () => {
       compte.demandes += 1;
       if (reglage === 'muettes') return new Promise(() => {});
+      if (reglage === 'retenues') {
+        return new Promise((r) => { compte.repondre = (x) => { etat = x; compte.repondre = null; r(x); }; });
+      }
       etat = reglage === 'a_demander' ? 'granted' : 'denied';
       return Promise.resolve(etat);
     };
@@ -468,6 +496,7 @@ const attribut = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 /** Ouvre la page de la porte web (`porte: 'web'`), au vrai serveur (`api: { serveur }`) ou au répondeur. */
 async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
   const w = o.web ?? {};
+  if (w.sansLesGestes !== undefined && w.sansLesGestes.length === 0) throw new Error('harnais : sansLesGestes vide ne retire rien');
   const demandes: string[] = [];
   const entetes: Record<string, string>[] = [];
   const refusees: string[] = [];
@@ -521,7 +550,33 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
     refusees.push(`${route.request().method()} ${u.origin}`);
     return route.abort('blockedbyclient');
   });
+  if (w.sansLesGestes !== undefined) {
+    const noms = JSON.stringify(w.sansLesGestes);
+    await contexte.route((u) => u.origin === adresse && u.pathname === '/jouer/natif-web.js', async (route) => {
+      const r = await route.fetch();
+      const corps = await r.text();
+      const debut = 'const PORTE_WEB = Object.freeze({';
+      if (corps.split(debut).length !== 2) {
+        erreurs.push(`harnais : « ${debut} » doit être une fois exactement dans natif-web.js`);
+        return route.fulfill({ status: 500, body: '' });
+      }
+      // `Object.freeze({ … });` devient `((o) => { … })({ … });` : la fin du fichier ne change pas.
+      const retire = `const PORTE_WEB = ((o) => { for (const n of ${noms}) { if (!(n in o)) throw new Error('harnais : pas de geste ' + n); delete o[n]; } return Object.freeze(o); })({`;
+      return route.fulfill({ response: r, body: corps.replace(debut, retire) });
+    });
+  }
   await contexte.addInitScript({ content: fauxDuNavigateur(w.notifications ?? 'a_demander', w.abonnement, w.desabonnementMuet === true) });
+  if (w.depuisLIcone) {
+    await contexte.addInitScript({ content: `(() => {
+  const vrai = window.matchMedia.bind(window);
+  window.matchMedia = (q) => {
+    const r = vrai(q);
+    if (String(q).replace(/\\s+/g, '') !== '(display-mode:standalone)') return r;
+    return Object.create(r, { matches: { value: true }, media: { value: String(q) } });
+  };
+})();` });
+  }
+  if (w.sourdeAuStockage) await contexte.addInitScript({ content: "addEventListener('storage', (e) => e.stopImmediatePropagation(), true)" });
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
   if (Object.keys(rangees).length > 0) {
@@ -568,6 +623,12 @@ export async function livrerMessage(o: PageOuverte, contenu: unknown): Promise<v
   }
   await cdp.send('ServiceWorker.deliverPushMessage', { origin: o.adresse, registrationId: id, data: typeof contenu === 'string' ? contenu : JSON.stringify(contenu) });
   await cdp.detach();
+}
+
+/** La réponse de la fenêtre d'accord, avec `notifications: 'retenues'` : attend que la page l'ait demandée, puis la donne. */
+export async function repondreALAccord(page: Page, etat: 'granted' | 'denied' | 'default'): Promise<void> {
+  await page.waitForFunction('typeof globalThis.__porteWeb.repondre === "function"');
+  await page.evaluate(`globalThis.__porteWeb.repondre(${JSON.stringify(etat)})`);
 }
 
 /** Les notifications affichées par le service worker de /jouer/. */

@@ -38,6 +38,10 @@ import { ADRESSE_PUBLIQUE, CLE_APPLE, envDeTest } from './aides-serveur.ts';
 
 /** Ce qui n'existe que porte web allumée (CONTRAT.md, partie 12) : réglage éteint, une adresse inconnue. */
 const ROUTES_DE_LA_PORTE_WEB = ['POST /api/abonnement/web', 'GET /jouer/', 'GET /jouer/connexion', 'GET /preparer-message'];
+/** Les deux routes de la coupure en un geste (D-102, après la porte web) : ces serveurs de test n'ont pas de coupure
+ *  (dépendance absente), elles y sont des adresses inconnues, comme avant. Que la coupure servie, jeu ouvert, ne
+ *  change rien au reste : coupure-sans-base.test.ts (« règle 0 »). */
+const ROUTES_DE_LA_COUPURE = ['GET /coupure', 'POST /coupure'];
 /** Avant la porte web, le journal connaissait 62 routes, sans « (autre) » ni « GET (fichier) » (relevé sur ce64baf). */
 const ROUTES_SERVIES_AVANT = 62;
 
@@ -65,7 +69,7 @@ async function monter(base: BaseDeTest, complements: Record<string, string | und
   const cles = fauxServiceDeCles(() => [CLE_APPLE]);
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
-  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge });
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, estCoupe: () => false });
   const allumee = (config as { voieWeb?: boolean }).voieWeb === true;
   const pages = await creerPages({ config, lienAppStore: null, ...(allumee ? { porteWeb: true } : {}) });
   // La porte web n'existe pas dans le code d'avant : importée seulement si elle est là.
@@ -131,7 +135,7 @@ describe('la règle 0 de la porte web, contre le serveur d’avant (VOIE_WEB abs
           : { ...(page ? { origine: null } : {}), ...(methode === 'POST' ? { corps: chemin === '/api/recu' ? '{"envoi":"00000000-0000-4000-8000-000000000000"}' : '{}' } : {}) };
         const rep = await s.demande(methode, chemin, o);
         const ecrite = derniereRoute(s);
-        if (ROUTES_DE_LA_PORTE_WEB.includes(r)) {
+        if (ROUTES_DE_LA_PORTE_WEB.includes(r) || ROUTES_DE_LA_COUPURE.includes(r)) {
           assert.equal(ecrite, '(autre)', `${nom} : ${r}`);
           assert.equal(rep.statut, 404, `${nom} : ${r}`);
         } else {
