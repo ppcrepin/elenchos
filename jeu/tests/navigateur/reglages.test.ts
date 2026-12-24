@@ -411,6 +411,16 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       return mode === 'muet' ? null : new Promise((rendre) => { retenues.push(rendre); });
     } });
     const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    const nombre = (route: string) => srv.routes().filter((x) => x === route).length;
+    // Les Réglages lisent eux aussi la liste des cercles (reglages.js, `chargerReglages`), à chaque retour par Moi : leur
+    // lecture doit être arrivée au serveur avant que le test retienne celle de « Changer ». Sinon, c'est elle qui serait
+    // retenue (revue de la phase 11, constat 1 : 2 échecs sur 33).
+    const versLesReglages = async (geste: () => Promise<void>) => {
+      const [reglages, cercles] = [nombre('GET /api/reglages'), nombre('GET /api/cercles')];
+      await geste();
+      await attendreEcran(p.page, 'reglages');
+      while (nombre('GET /api/reglages') === reglages || nombre('GET /api/cercles') === cercles) await p.page.waitForTimeout(20);
+    };
     const changer = async (n: number) => {
       mode = 'retenir';
       await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
@@ -421,14 +431,14 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       await attendreEcran(p.page, 'aujourdhui');
       await p.page.getByRole('button', { name: 'Le Cercle' }).click();
       await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas' }).waitFor({ timeout: 10_000 });
-      await p.page.getByRole('button', { name: 'Moi' }).click();
-      await attendreEcran(p.page, 'moi');
-      await p.page.getByRole('button', { name: /^Réglages/ }).click();
-      await attendreEcran(p.page, 'reglages');
+      await versLesReglages(async () => {
+        await p.page.getByRole('button', { name: 'Moi' }).click();
+        await attendreEcran(p.page, 'moi');
+        await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      });
       await changer(1);
       // Moi rouvre les Réglages, la sous-page laissée.
-      await p.page.getByRole('button', { name: 'Moi' }).click();
-      await attendreEcran(p.page, 'reglages');
+      await versLesReglages(() => p.page.getByRole('button', { name: 'Moi' }).click());
       await changer(2);
       // La première échoue (une coupure), et l'application a le temps d'en tirer ce qu'elle veut ; puis la seconde réussit.
       retenues[0]!(null);
