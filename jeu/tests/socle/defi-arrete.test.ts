@@ -6,7 +6,10 @@
 //   `parcoursProvisoire`) ; l'état est le même, que l'invitant ait quitté le cercle ou tout effacé, et rien dans
 //   `GET /api/etat` ne dit pourquoi ; sans aucune réponse d'entrée, il reste `dehors`, comme avant ;
 // - ses réponses d'entrée restent ; il les efface lui-même depuis cet état (`POST /api/tout-effacer`, sa session
-//   provisoire) ; sinon le ménage les efface avec lui, 7 jours après son accord, et pas avant.
+//   provisoire) ; sinon le ménage les efface avec lui, 7 jours après son accord, et pas avant ;
+// - l'état n'est servi qu'aux écrans qui le connaissent (revue de code du lot 7, second tour, constat 3) : la porte web
+//   toujours ; une application installée, seulement à partir de la première fabrication qui le connaît
+//   (`PREMIERE_FABRICATION_DEFI_ARRETE`, encore aucune) ; aux autres, `dehors`, comme avant lui.
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
@@ -21,16 +24,29 @@ import { b64url } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
+import { connaitDefiArrete } from '../../src/serveur/routes/entree.ts';
 import {
   baseDeTest, CLE_REPONSES_TEST, commeJoueur, creerCercle, entrer, inviter, nouveauJoueur, repondre,
   type BaseDeTest, type Cercle, type Joueur,
 } from './aides.ts';
-import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const P = '2027-02-08'; // le premier jour du calendrier du lot inventé
 const MERCREDI_11H = instantParis('2027-02-10', 11, 0);
 const JOUR_MS = 86_400_000;
 const RESPONSABLE = 'Prénom Testeur-D7A';
+/** Les en-têtes qu'écrit la page du navigateur (CONTRAT.md, partie 12, C3) et le navigateur lui-même (C4). */
+const ENTETES_WEB = { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' } as const;
+
+test('`connaitDefiArrete` : la porte web toujours ; une application à partir de la première fabrication qui le connaît ; sans numéro, jamais', () => {
+  assert.equal(connaitDefiArrete({ porte: 'web' }, null), true);
+  assert.equal(connaitDefiArrete({}, null), false);
+  assert.equal(connaitDefiArrete({ fabrication: 999_999_999 }, null), false, 'aucune fabrication ne le connaît encore');
+  assert.equal(connaitDefiArrete({ fabrication: 41 }, 42), false);
+  assert.equal(connaitDefiArrete({ fabrication: 42 }, 42), true);
+  assert.equal(connaitDefiArrete({ fabrication: 43 }, 42), true);
+  assert.equal(connaitDefiArrete({}, 42), false, 'sans numéro');
+});
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`L'invité dont le défi s'arrête : son invitant part pendant le défi (lot 7), mode « ${mode} »`, () => {
@@ -65,8 +81,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     };
     const repondreA = (jeton: string, texte: string, pari: number) =>
       s.demande('POST', '/api/entree/repondre', { jeton, corps: { texte, reponse: { position: 4, raison: 2 }, pari, jeton: null } });
+    /** `GET /api/etat` par la porte web, qui connaît `defi_arrete`. */
     const etat = async (jeton: string) => {
-      const r = await s.demande('GET', '/api/etat', { jeton });
+      const r = await s.demande('GET', '/api/etat', { jeton, origine: ADRESSE_PUBLIQUE, entetes: ENTETES_WEB });
+      assert.equal(r.statut, 200, JSON.stringify(r.json));
+      return r.json.donnees;
+    };
+    /** `GET /api/etat` par l'application, avec ou sans son numéro de fabrication. */
+    const etatApplication = async (jeton: string, fabrication?: string) => {
+      const r = await s.demande('GET', '/api/etat', { jeton, ...(fabrication === undefined ? {} : { fabrication }) });
       assert.equal(r.statut, 200, JSON.stringify(r.json));
       return r.json.donnees;
     };
@@ -89,7 +112,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       });
       assert.equal(r.issue, 'importe');
       assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 1);
-      s = await serveurDeTest(base, MERCREDI_11H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST), RESPONSABLE });
+      // La porte web allumée : `defi_arrete` n'est servi aujourd'hui qu'à elle.
+      s = await serveurDeTest(base, MERCREDI_11H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST), RESPONSABLE, VOIE_WEB: 'oui' });
       for (const [nom, pseudo] of [['thomas', 'Thomas-D7A'], ['paul', 'Paul-D7A'], ['lea', 'Lea-D7A']] as const) {
         J[nom] = await nouveauJoueur(base, pseudo, pseudo.charAt(0));
         await commeJoueur(base, (J[nom] as Joueur).id, async (c) => {
@@ -135,6 +159,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await repondreA(marie.jeton, 'T02', 1)).json.erreur, 'etape_incorrecte');
       assert.equal((await s.demande('GET', '/api/entree/bilan', { jeton: marie.jeton })).json.erreur, 'etape_incorrecte');
       assert.deepEqual(await sesReponses(marie.id), ['T01'], 'aucun refus n’a rien écrit');
+    });
+
+    test('une application installée ne connaît pas encore `defi_arrete` : Marie y reçoit `dehors`, comme avant cet état, quel que soit son numéro ; la porte web, `defi_arrete`', async () => {
+      for (const fabrication of [undefined, '1', '999999999']) {
+        assert.deepEqual((await etatApplication(marie.jeton, fabrication)).parcours, { etape: 'dehors' }, String(fabrication));
+      }
+      assert.deepEqual((await etat(marie.jeton)).parcours, { etape: 'defi_arrete' });
     });
 
     test('Zoé finit les trois textes du défi de Léa, puis Léa efface tout : le même état que Marie, mot pour mot', async () => {

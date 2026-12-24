@@ -365,9 +365,14 @@ export function creerServeur(d: DependancesServeur): Server {
 
     // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
     // seule (transaction.ts ; CONTRAT.md, 1.5).
-    const ctx: Contexte = porte === 'web'
-      ? { maintenant, session, lecture: estUneLecture(route as NomRoute), porte }
-      : { maintenant, session, lecture: estUneLecture(route as NomRoute) };
+    // Le numéro de fabrication, lu pour toute route, `GET /api/etat` compris (qui ne refuse jamais un numéro trop petit :
+    // plus haut) ; mal formé, il n'est pas lu (lot 7, `defi_arrete` : routes/entree.ts).
+    const enteteFabrication = req.headers['elenchos-fabrication'];
+    const fabrication = typeof enteteFabrication === 'string' && /^[0-9]{1,9}$/.test(enteteFabrication) ? Number(enteteFabrication) : undefined;
+    const ctx: Contexte = {
+      maintenant, session, lecture: estUneLecture(route as NomRoute),
+      ...(porte === 'web' ? { porte } : {}), ...(fabrication !== undefined ? { fabrication } : {}),
+    };
     let r: { donnees: unknown } | { erreur: CodeErreur };
     try {
       r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
