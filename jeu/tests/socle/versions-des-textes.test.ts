@@ -4,7 +4,9 @@
 // - une correction faite le lundi à 20h (un retrait et une étiquette corrigée) compte à partir du jour de jeu du mardi :
 //   Le Pas de Côté de la révélation du lundi est le même dans un cercle lu à 18h05, dans un cercle ouvert pour la
 //   première fois à 21h et dans un cercle que le planificateur fige le mardi à 4h, sans la correction ; Moi la prend
-//   tout de suite (le piège 1 de Back-end) ;
+//   tout de suite (le piège 1 de Back-end) ; la même correction faite la nuit, le mardi à 2h, compte aussi à partir du
+//   mardi : le même Pas de Côté dans un cercle ouvert pour la première fois à 2h30 (Tim ; revue du lot 3, huitième
+//   tour, remarque 5) ;
 // - un retrait fait le samedi à 20h compte à partir du jour de jeu du dimanche : la révélation du samedi ne le voit
 //   dans aucun cercle (lu à 18h05, ouvert à 21h, figé par le planificateur le dimanche à 4h), la phrase du dimanche le
 //   voit (Back-end, relecture de la règle 20, Limites) ;
@@ -253,6 +255,34 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     // Les deux sont datées du jour de jeu du mardi : le retrait, et la version remplacée de chaque texte.
     assert.equal(await retire(73), JOUR(75));
     assert.deepEqual(await versions(), [{ texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }]);
+  });
+
+  test('la même correction faite la nuit, le mardi à 2h, compte aussi à partir du mardi : le même Pas de Côté dans un cercle lu à 18h05, un cercle ouvert à 2h30 et un cercle figé par le planificateur à 4h ; Moi la prend tout de suite (Tim ; remarque 5)', async () => {
+    // Le cas de Tom, la correction faite le mardi à 2h au lieu du lundi à 20h : elle tombe dans le même jour de jeu,
+    // celui du mardi. Le cercle ouvert pour la première fois à 2h30 voit encore la révélation du lundi.
+    const lundi = JOUR(74);
+    const mardi = JOUR(75);
+    await joueurs('Tim', 'Yann', 'Axel', 'Zoe', 'Bob', 'Carl', 'Dan');
+    await cercle('Lu-a-18h05', ['Tim', 'Yann', 'Axel']);
+    await cercle('Ouvert-a-2h30', ['Tim', 'Zoe', 'Bob']);
+    await cercle('Fige-a-4h', ['Tim', 'Carl', 'Dan']);
+    await repondre('Tim', 'T01', await arbitrage('T01', 0));
+    for (const k of RANGS_S(65)) await repondre('Tim', T(k), await arbitrage(T(k), 0));
+    await repondre('Tim', T(73), await arbitrage(T(73), 1));
+    for (const x of ['Yann', 'Axel', 'Zoe', 'Bob', 'Carl', 'Dan']) await repondre(x, T(73), await arbitrage(T(73), 0));
+    const attendu = [['Fige-a-4h', 'Tim'], ['Lu-a-18h05', 'Tim'], ['Ouvert-a-2h30', 'Tim']].map(([cercle, joueur]) => ({ cercle, joueur, texte: T(73) }));
+
+    assert.deepEqual(pasDeCote(await revelation('Yann', A_PARIS(lundi, 18, 5))), [['Lu-a-18h05', ['Tim']]]);
+    await corriger(A_PARIS(mardi, 2), [
+      { rang: 73, sorte: 'repondu', changer: (t) => { t.lignes[1] = 'Une ligne vraiment corrigée, la nuit.'; } },
+      { rang: 65, sorte: 'etiquette', changer: CROISEE },
+    ]);
+    assert.deepEqual(await curseurDeMoi('Tim', 'S', A_PARIS(mardi, 2, 30)), curseurAffiche('S', curseurDepuis(9, 0)));
+    assert.deepEqual(pasDeCote(await revelation('Zoe', A_PARIS(mardi, 2, 30))), [['Ouvert-a-2h30', ['Tim']]]);
+    await planificateur(A_PARIS(mardi, 4, 5));
+    assert.deepEqual(await titres(lundi), attendu);
+    assert.equal(await retire(73), mardi);
+    assert.deepEqual(await versions(), [{ texte: T(65), le: mardi }, { texte: T(73), le: mardi }]);
   });
 
   test('un retrait fait le samedi à 20h compte à partir du dimanche : la révélation du samedi ne le voit dans aucun cercle, la phrase du dimanche le voit (Raoul, Quentin)', async () => {
