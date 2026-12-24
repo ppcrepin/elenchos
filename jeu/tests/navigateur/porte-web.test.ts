@@ -897,6 +897,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       : document.querySelector('section.ecran');
     return zone ? Array.from(zone.querySelectorAll('p')).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
   })()`) as Promise<string[]>;
+  /** Le texte du bloc du message, tel quel, ses espaces insécables gardées. */
+  const brut = (page: Page) => page.evaluate(`Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))?.textContent ?? ''`) as Promise<string>;
   /** ⓘ nommé pour la lecture d'écran, autant de fois que la phrase l'écrit, et rien d'autre sous ce nom. */
   const infosNommees = async (page: Page, combien: number) => {
     assert.equal(await page.getByRole('img', { name: 'Infos sur l’appli', exact: true }).count(), combien, 'ⓘ, « Infos sur l’appli »');
@@ -965,6 +967,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(async () => (await phrases(page, 'bloc')).includes(attendues.rienAffiche), 9000);
       assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION, attendues.rienAffiche], 'la ligne des 5 secondes');
       await infosNommees(page, attendues.rienAffiche.includes('ⓘ') ? 1 : 0);
+      // Le « ? » ne passe pas seul à la ligne : une fine insécable avant lui (revue des corrections, remarque 7).
+      assert.ok((await brut(page)).includes('affiché\u202f? '), 'une fine insécable avant « ? »');
       assert.deepEqual(await verifierEcran(page), []);
       if (mesures) { await mesurer(page, 'attente, la ligne des 5 secondes', attendues.rienAffiche, 'attente'); await capture(page, 'android360', 'icone-rien-affiche'); }
       // La réponse arrive : la ligne posée part (app.js la compare à la phrase vraiment posée), le refus prend sa place.
@@ -1011,6 +1015,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await interrupteurDuMessage(page).click();
       await attendre(async () => (await phrases(page, 'reglages')).includes(ICONE.rienAffiche), 9000);
       await infosNommees(page, 1);
+      assert.ok((await page.locator('section.ecran').textContent() ?? '').includes('affiché\u202f? '), 'une fine insécable avant « ? »');
       assert.deepEqual(await verifierEcran(page), []);
       await mesurer(page, 'Réglages, la ligne des 5 secondes', ICONE.rienAffiche, 'reglages');
       await capture(page, 'android360', 'icone-reglages-rien-affiche');

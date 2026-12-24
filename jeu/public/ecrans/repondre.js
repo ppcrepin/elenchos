@@ -337,12 +337,15 @@ const SIGNE_INFOS = 'ⓘ';
  *  des 5 secondes (app.js).
  *  Pendant le chevauchement d'une mise en ligne, une page peut prendre ces écrans avec le `natif-web.js` d'avant, qui n'a
  *  pas `depuisLIcone` : sans la garde, le dessin de l'attente levait, et l'écran restait figé sur le précédent (revue des
- *  corrections de l'intégration 1, constat A). Le jeu retombe alors sur les phrases de l'onglet. @param {PorteWeb} web */
+ *  corrections de l'intégration 1, constat A). Le jeu retombe alors sur les phrases de l'onglet.
+ *  `rienAffiche` est typographiée ici : la ligne des 5 secondes est posée telle quelle, comme tout avis, et le « ? »
+ *  pouvait passer seul à la ligne (revue des corrections de l'intégration 1, remarque 7). Seule l'espace qui le précède
+ *  change, en fine insécable. @param {PorteWeb} web */
 export function phrasesDuMessage(web) {
   const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
   return {
     refuse: icone ? W.message.refuseIcone : W.message.refuse,
-    rienAffiche: icone ? W.message.rienAfficheIcone : W.message.rienAffiche,
+    rienAffiche: t(icone ? W.message.rienAfficheIcone : W.message.rienAffiche),
   };
 }
 
