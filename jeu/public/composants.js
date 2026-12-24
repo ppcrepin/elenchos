@@ -154,12 +154,22 @@ export const boite = (contenu) => bloc('box', contenu);
 /** Les trois lignes d'un texte. @param {readonly string[]} l */
 export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
 /** Les phrases d'un état du système (N18) : le réseau, l'envoi, le serveur muet, trop de demandes. Posées dans une ligne
- *  qui existe (la ligne d'avis, la ligne de l'en-tête), elles prennent le dessin du bandeau, `.reseau-sur-place`
+ *  qui existe, aux places que la Direction artistique a dessinées (la ligne de l'en-tête d'Aujourd'hui, la ligne d'avis
+ *  d'Aujourd'hui, du défi et des écrans de passage), elles prennent le dessin du bandeau, `.reseau-sur-place`
  *  (lotA-captures-da.md, partie 2) ; jamais une phrase du jeu, jamais une ligne vide. */
 const PHRASES_DU_SYSTEME = new Set([COMMUN.reseau.bandeau, COMMUN.reseau.injoignable, COMMUN.reseau.pasEnvoye,
   COMMUN.reseau.pasEnvoyeReessaie, COMMUN.erreurs.tropDeDemandes].flatMap((s) => [s, typographier(s)]));
-/** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {string | null} s */
-export const avis = (s) => h('p', { classe: s !== null && PHRASES_DU_SYSTEME.has(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne', role: 'status' }, s ?? '');
+/**
+ * Une ligne d'avis, lue par VoiceOver dès qu'elle change. `bande` : la ligne est à une place que la Direction artistique
+ * a dessinée (Aujourd'hui, le défi, un écran de passage) ; un état du système y prend le dessin du bandeau. Ailleurs (la
+ * carte du soir, une feuille, l'entrée, le compte, les Réglages, les cercles, Moi), la ligne reste nue : la bande
+ * pleine largeur déborderait d'une carte arrondie, ou serait rognée par la zone qui défile d'une feuille (revue de code
+ * du quatrième tour du lot A, constat 1).
+ * @param {string | null} s @param {{ bande?: boolean }} [o]
+ */
+export const avis = (s, o = {}) => h('p', {
+  classe: o.bande === true && s !== null && PHRASES_DU_SYSTEME.has(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne', role: 'status',
+}, s ?? '');
 
 // ---------------------------------------------------------------------------------------------------------------
 // La liste des cinq positions, les raisons

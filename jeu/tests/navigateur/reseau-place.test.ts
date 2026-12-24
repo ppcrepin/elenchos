@@ -372,6 +372,35 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
     // La ligne rendue vide ne garde pas le dessin.
     assert.deepEqual(await bandes(page), [], nom);
   };
+  test('le pari du défi : « Voir sa réponse » qui ne part pas ; « Pas encore envoyé… » dans la ligne d’avis, avec la bande', async () => {
+    // Une ligne du défi est une place dessinée par la Direction artistique : la bande y vaut (revue de code du quatrième
+    // tour du lot A, constat 1).
+    const lien = `#lien=${'L'.repeat(43)}`;
+    const base = defi(null);
+    const api = (d: Demande) => (d.route === 'POST /api/entree/repondre' ? null : base(d));
+    const o = await ouvrir(SE, api, { ouvrir: `/jouer/${lien}` }, { adresseAuLancement: `${ADRESSE}/invitation${lien}` });
+    try {
+      await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: 'Très favorable' }).click();
+      await attendreEcran(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreEcran(o.page, 'entree_avis');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcran(o.page, 'entree_raison');
+      await o.page.locator('section.ecran .opt').nth(1).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'entree_pari');
+      await o.page.locator('section.ecran .opt').nth(1).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await attendre(o.page, `[...document.querySelectorAll('section.ecran .avis-ligne')].some((l) => l.textContent === ${JSON.stringify(PAS_ENVOYE)})`);
+      assert.deepEqual(await bandes(o.page), [{ texte: PAS_ENVOYE, dessin: true }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   for (const f of [SE, A640]) {
     test(`${f.nom} : le défi, au pire ; la raison, le pari, la révélation, puis la réponse reprise`, async () => {
       const lien = `#lien=${'L'.repeat(43)}`;

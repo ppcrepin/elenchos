@@ -77,7 +77,7 @@ const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 
 
 /** Ouvre Aujourd'hui sur `a`. `accord` : l'accord d'iOS (ou de Chrome) pour le message de 18h, à demander par défaut ;
  *  `apresDemande` : la réponse de la fenêtre d'accord. */
-async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; journal?: string[] } = {}): Promise<PageOuverte> {
+async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; journal?: string[]; coupees?: string[] } = {}): Promise<PageOuverte> {
   const f = o.format ?? I15;
   const web = f.porte === 'web';
   const ETAT: Etat = {
@@ -88,6 +88,8 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord
   };
   const api = (d: Demande) => {
     o.journal?.push(d.route === 'POST /api/vu' ? `${d.route} ${JSON.stringify(d.corps)}` : d.route);
+    // Une route coupée : le serveur ne répond pas.
+    if (o.coupees?.includes(d.route)) return null;
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(ETAT);
       case 'GET /api/aujourdhui': return enveloppe(a);
@@ -396,6 +398,29 @@ describe('la frise (parties 1.2 et 1.3)', () => {
         const fond = await o.page.evaluate("getComputedStyle(document.querySelector('.frise .station.soir .rond-etape')).backgroundColor") as string;
         const ecran = await o.page.evaluate("getComputedStyle(document.querySelector('section.ecran')).backgroundColor") as string;
         if (x.allume === 2) assert.equal(fond, 'rgb(28, 22, 18)'); else assert.equal(fond, ecran);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+describe('la carte du soir, quand l’abonnement ne part pas : sa ligne reste nue', () => {
+  // La bande des états du système n'est dessinée qu'aux lignes d'Aujourd'hui, du défi et des écrans de passage : dans la
+  // carte du soir, arrondie, elle débordait de 3 px de chaque côté (revue de code du quatrième tour du lot A, constat 1).
+  for (const f of [SE, A640]) {
+    test(`${f.nom} : « Recevoir le message de 18h », le serveur muet ; « Elenchos ne répond pas… » dans la carte, sans bande`, async () => {
+      const o = await ouvrir(attente(), { format: f, apresDemande: 'accepte', coupees: ['POST /api/abonnement', 'POST /api/abonnement/web'] });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+        await o.page.locator('section.ecran .soiree .avis-ligne', { hasText: 'Elenchos ne répond pas. Réessaie dans un moment.' }).waitFor();
+        assert.equal(await o.page.locator('section.ecran .reseau-sur-place').count(), 0);
+        // La ligne reste dans la carte : rien ne déborde de ses bords.
+        const debord = await o.page.evaluate(`(() => { const c = document.querySelector('section.ecran .soiree').getBoundingClientRect();
+          const l = document.querySelector('section.ecran .soiree .avis-ligne'); const r = l.getBoundingClientRect(); const s = getComputedStyle(l);
+          return { dedans: r.left >= c.left && r.right <= c.right, fond: s.backgroundColor, filet: s.outlineStyle }; })()`);
+        assert.deepEqual(debord, { dedans: true, fond: 'rgba(0, 0, 0, 0)', filet: 'none' });
       } finally {
         await o.fermer();
       }

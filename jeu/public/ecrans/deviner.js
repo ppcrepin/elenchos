@@ -173,7 +173,7 @@ export function annoncerSurDeviner(phrase) {
  */
 function ligneDAvis(a) {
   const r = memoire.retour;
-  if (memoire.avis !== null) return avis(memoire.avis);
+  if (memoire.avis !== null) return avis(memoire.avis, { bande: true });
   if (r === null) {
     const vides = memoire.rien.parti ? [] : a.repere.cercles.filter((c) => c.etat === 'rien');
     return vides.length > 0 ? ligneRien(vides.map((c) => c.nom)) : avis(null);

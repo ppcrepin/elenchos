@@ -443,10 +443,12 @@ button.listrow { cursor: pointer; min-height: 44px; }
    −9 et −14 px du titre, elle grandissait d'1 px sous 660 px (mesuré) : la phrase est plus petite que le titre, sa
    ligne de base plus haute. */
 .hd > .entete-arrivee ~ .rouvrir { margin-block: -11.5px; }
-/* Un état du système posé dans une ligne existante (la ligne de l'en-tête, la ligne d'avis) : le dessin du bandeau (N18),
-   fond de carte et filet fin d'un bord de l'écran à l'autre, peint hors du flux, la ligne garde sa hauteur
+/* Un état du système posé dans une ligne existante, aux places que la Direction artistique a dessinées (la ligne de
+   l'en-tête d'Aujourd'hui, la ligne d'avis d'Aujourd'hui, du défi et des écrans de passage) : le dessin du bandeau
+   (N18), fond de carte et filet fin d'un bord de l'écran à l'autre, peint hors du flux, la ligne garde sa hauteur
    (lotA-captures-da.md, partie 2). Le réseau, « Pas encore envoyé… », le serveur muet, « Trop de demandes » ; jamais une
-   phrase du jeu, jamais une ligne vide (composants.js, `avis` et `placerLeReseau`). */
+   phrase du jeu, jamais une ligne vide, jamais la carte du soir ni une feuille (composants.js, `avis` et
+   `placerLeReseau`). */
 .reseau-sur-place {
   margin-inline: calc(-1 * var(--gouttiere)); padding-inline: var(--gouttiere);
   background: var(--fill); color: var(--ink);

@@ -427,7 +427,7 @@ function dessinerTexte(vue, g, x) {
     return ecran({
       nom: 'entree_reprise',
       corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
-        small(t(E.reprise.vautAussi)), avis(memoire.avis)],
+        small(t(E.reprise.vautAussi)), avis(memoire.avis, { bande: true })],
       bas: btn1(C.boutons.suivant, () => {
         if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
         aller('pari');
@@ -437,7 +437,7 @@ function dessinerTexte(vue, g, x) {
   }
   return ecran({
     nom: 'entree_texte',
-    corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), avis(memoire.avis)],
+    corps: [bandeauUnDefi(), ...enteteDuDefi(x), blocDuTexte(x.texte), avis(memoire.avis, { bande: true })],
     // Rien ne part : ni brouillon, ni « écran ouvert » (condition 4).
     bas: btn1(RP.donnerAvis, () => { aller('avis'); g.rendre(); }, { inactif: occupe }),
   });
@@ -463,7 +463,7 @@ function dessinerAvis(vue, g, x) {
         if (carteAMontrer(vue)) { ouvrirLaCarte(g); return; }
         g.rendre();
       }),
-      avis(memoire.avis),
+      avis(memoire.avis, { bande: true }),
     ],
     bas: btn1(C.boutons.suivant, () => {
       if (memoire.position === null) return;
@@ -623,7 +623,7 @@ function dessinerRaison(vue, g, x) {
       small(t(E.definitive)),
     ],
     bas: [
-      avis(memoire.avis),
+      avis(memoire.avis, { bande: true }),
       btn1(C.boutons.valider, () => {
         if (memoire.raison === null) return;
         if (x.mode === 'createur') { void envoyer(vue, g); return; }
@@ -652,7 +652,7 @@ function dessinerPari(vue, g, x) {
       positions(memoire.pari, (pos) => { if (!occupe && !fige) { memoire.pari = pos; g.rendre(); } }),
     ],
     bas: [
-      avis(memoire.avis),
+      avis(memoire.avis, { bande: true }),
       btn1(E.voirSaReponse, () => void envoyer(vue, g), { inactif: memoire.pari === null || occupe || attend }),
     ],
   });
@@ -683,7 +683,7 @@ function dessinerRevele(vue, g, x, r) {
       r.taRaison === null ? null : p(r.taRaison),
     ],
     bas: [
-      avis(memoire.avis),
+      avis(memoire.avis, { bande: true }),
       btn1(r.rang < 3 ? R.texteSuivant : C.boutons.continuer, () => void apresRevele(vue, g), { inactif: vue.occupe || memoire.occupe }),
     ],
   });

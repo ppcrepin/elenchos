@@ -267,7 +267,7 @@ function dessinerRaison(vue, g, a, etape, onglets, position) {
     ],
     bas: [
       small(t(R.definitive)),
-      avis(memoire.avis),
+      avis(memoire.avis, { bande: true }),
       btn1(C.boutons.valider, () => void valider(g, x.id), { inactif: memoire.raison === null || occupe || attend }),
     ],
   });

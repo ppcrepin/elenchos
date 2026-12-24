@@ -349,6 +349,9 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       lacher();
       await o.page.locator('.feuille .avis-ligne', { hasText: 'Elenchos ne répond pas.' }).waitFor();
       assert.ok((await texteFeuille(o.page)).includes(m('Elenchos ne répond pas. Réessaie dans un moment.')));
+      // Dans une feuille, la ligne reste nue : la bande des états du système n'y est pas dessinée, la zone qui défile la
+      // rognerait (revue de code du quatrième tour du lot A, constat 1).
+      assert.equal(await o.page.locator('.feuille .reseau-sur-place').count(), 0, 'pas de bande dans une feuille');
       assert.equal(await o.page.locator('.feuille [aria-busy="true"]').count(), 0, 'l’attente est finie');
       assert.deepEqual(await verifierEcran(o.page), []);
       assert.equal(await fermerLaFeuille(o.page).count(), 1, '« Fermer » avec le message du réseau');
