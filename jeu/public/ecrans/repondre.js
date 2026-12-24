@@ -402,7 +402,12 @@ function blocMessage(vue, g) {
   const panne = memoire.messageTouche && etatDuSysteme(m.avis);
   if (memoire.messageTouche && (impossible || m.abonne || m.accord === 'refuse')) {
     const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : refuse;
-    return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(etatDuSysteme(m.avis) ? null : m.avis));
+    // Ce qui s'est passé (« C'est fait. À 18h. », le refus, ou le navigateur qui ne peut pas) prend la ligne d'annonce
+    // de la carte, que VoiceOver lit quand elle paraît, et la main du bouton parti : la ligne porte sa marque (app.js,
+    // `retrouverOuvreur`). Sans cela, la main tombait sur la page (revue de code du cinquième tour du lot A, constat 4).
+    // Le dessin ne change pas : celui de la petite phrase de la carte.
+    const ligne = h('p', { classe: 'p', role: 'status', tabindex: -1, 'data-ouvre': 'message-18h' }, t(dit));
+    return h('div', { classe: 'soiree-message' }, ligne, avis(etatDuSysteme(m.avis) ? null : m.avis));
   }
   if (!memoire.messageTouche && (impossible || m.accord !== 'a_demander' || m.abonne)) return null;
   // La ligne sous le bouton, qui le décrit (aria-describedby) : VoiceOver la lit avec lui, avant le toucher
@@ -418,7 +423,9 @@ function blocMessage(vue, g) {
     ligne.setAttribute('aria-hidden', 'true');
   } else ligne = small(t(explication));
   ligne.setAttribute('id', 'message-explication');
-  const bouton = btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe });
+  // Le bouton prend la main à son toucher : sur iPhone, toucher ne la donne pas, et elle ne pourrait ni rester sur lui
+  // pendant l'essai, ni passer à la ligne qui dit ce qui s'est passé.
+  const bouton = btn2(R.message.bouton, () => { memoire.messageTouche = true; bouton.focus({ preventScroll: true }); g.recevoirMessage(); }, { inactif: vue.occupe });
   if (m.accord !== 'accorde' || panne) bouton.setAttribute('aria-describedby', 'message-explication');
   bouton.setAttribute('data-ouvre', 'message-18h');
   return h('div', { classe: 'soiree-message' }, bouton, ligne, panne ? null : avis(m.avis));

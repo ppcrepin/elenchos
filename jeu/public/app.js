@@ -166,7 +166,10 @@ function repererOuvreur(b, racine) {
 }
 /** @param {NonNullable<typeof ouvreur>} o @param {HTMLElement} racine */
 function retrouverOuvreur(o, racine) {
-  const marques = o.marque === null ? [] : boutonsHorsFeuille(racine).filter((x) => x.getAttribute('data-ouvre') === o.marque);
+  // La marque peut passer à autre chose qu'un bouton : la ligne qui dit ce qu'a fait le bouton parti (ecrans/repondre.js,
+  // `blocMessage`).
+  const marques = o.marque === null ? [] : [...racine.querySelectorAll('[data-ouvre]')]
+    .filter((x) => x.getAttribute('data-ouvre') === o.marque && x.closest('.feuille-fond') === null);
   const memes = boutonsHorsFeuille(racine).filter((x) => nomDuChoix(x) === o.nom);
   return marques[0] ?? memes[o.rang] ?? memes[0] ?? null;
 }

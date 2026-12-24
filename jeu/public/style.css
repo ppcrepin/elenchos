@@ -405,6 +405,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .soiree .soiree-message { width: 100%; display: grid; gap: 4px; margin-top: 6px; }
 .soiree .soiree-message .btn2 { border-color: var(--soiree-accent, var(--ink)); }
 .soiree .soiree-message .small, .soiree .soiree-message .p { color: var(--muted); font-size: 0.85rem; margin: 0; }
+/* La ligne qui dit ce qu'a fait le bouton prend sa main, comme un titre : sans contour (h1:focus, h2:focus). */
+.soiree .soiree-message .p[tabindex]:focus { outline: none; }
 /* la ligne d'avis reste dans la page (VoiceOver la lit quand elle change), sans hauteur tant qu'elle est vide */
 .soiree .avis-ligne:empty { min-height: 0; }
 /* Un état du système dans la carte du soir : sans bande, à l'encre de la carte, en romain, à la taille de sa petite

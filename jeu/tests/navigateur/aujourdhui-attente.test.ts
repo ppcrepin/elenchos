@@ -552,6 +552,50 @@ describe('la carte du soir, quand l’abonnement ne part pas : l’état du syst
   });
 });
 
+describe('le message de 18h réussi ou refusé : la ligne d’annonce de la carte le dit, et prend la main (revue de code du cinquième tour du lot A, constat 4)', () => {
+  // Au succès, le bouton s'en va : la main tombait sur la page, et « C'est fait. À 18h. » était un paragraphe ordinaire,
+  // que VoiceOver n'entendait pas. La ligne qui le dit est une ligne d'annonce, et prend la main du bouton parti.
+  const lire = (page: Page) => page.evaluate(`(() => {
+    const a = document.activeElement; const l = document.querySelector('section.ecran .soiree .soiree-message p[role="status"]');
+    return { main: a === null || a === document.body ? 'la page' : a === l ? 'la ligne' : a.tagName + ' « ' + a.textContent.trim() + ' »',
+      texte: l === null ? null : l.textContent.replace(/\\s+/g, ' ').trim(), contour: l === null ? null : getComputedStyle(l).outlineStyle,
+      bouton: document.querySelectorAll('section.ecran .soiree-message button').length };
+  })()`) as Promise<{ main: string; texte: string | null; contour: string | null; bouton: number }>;
+  const BOUTON = 'Recevoir le message de 18h';
+  test('iPhone SE : un toucher, qui ne donne pas la main sur iPhone ; « C’est fait. À 18h. » l’a ; refusé, « Pas de message, c’est noté. » l’a', async () => {
+    for (const [apresDemande, dit] of [['accepte', 'C’est fait. À 18h.'], ['refuse', 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.']] as const) {
+      const o = await ouvrir(attente(), { format: SE, apresDemande });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        // Sur iPhone, toucher un bouton ne lui donne pas la main : le clic est donné sans elle.
+        await o.page.evaluate(`(() => { document.activeElement?.blur?.(); [...document.querySelectorAll('section.ecran .soiree-message button')].find((b) => b.textContent.trim() === '${BOUTON}').click(); })()`);
+        await o.page.locator('.soiree-message p[role="status"]', { hasText: dit.slice(0, 20) }).waitFor({ timeout: 3000 });
+        await o.page.waitForTimeout(200);
+        assert.deepEqual(await lire(o.page), { main: 'la ligne', texte: dit, contour: 'none', bouton: 0 }, apresDemande);
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
+  test('Android 360 × 640, dans Chrome : au clavier, Entrée sur le bouton ; « C’est fait. À 18h. » a la main, sans contour', async () => {
+    const o = await ouvrir(attente(), { format: A640, apresDemande: 'accepte' });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await o.page.getByRole('button', { name: BOUTON }).focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.locator('.soiree-message p[role="status"]', { hasText: 'C’est fait. À 18h.' }).waitFor({ timeout: 3000 });
+      await o.page.waitForTimeout(200);
+      assert.deepEqual(await lire(o.page), { main: 'la ligne', texte: 'C’est fait. À 18h.', contour: 'none', bouton: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('sur l’attente, « Tu as rejoint {nom}. » prend la ligne de l’en-tête (lotA-trois-defilements-ux.md, cas 3)', () => {
   /** La ligne de l'en-tête : sa hauteur, le titre (lu par VoiceOver, vu ou non), la phrase d'arrivée (texte, voix,
    *  coupée, une ligne), « Revoir / Finir › » (sur la même ligne de base), et ce qui reste ailleurs. */
