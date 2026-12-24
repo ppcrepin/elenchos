@@ -13,7 +13,7 @@
 - **D-137 est suivi sur le fond**, sans son statut ni la condition de Juridique (correction 3).
 - **« devinettes » dans les Réglages ne se corrige pas** : ce sont des mots décidés. Ma correction 11 de la première partie avait tort sur sa raison (voir « À ne pas corriger »).
 
-Je n'ai pas pu lire la copie de l'intégration 3 : je ne l'ai pas trouvée sous `/home/user/elenchos`. Tout ce qui suit repose sur le diff, le rapport de l'intégrateur et le journal.
+Je n'ai pas pu lire la copie de l'intégration 3 : je ne l'ai pas trouvée dans le dépôt. Tout ce qui suit repose sur le diff, le rapport de l'intégrateur et le journal.
 
 ## Réponses aux cinq questions
 
