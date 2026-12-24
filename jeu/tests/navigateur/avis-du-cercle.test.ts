@@ -1,0 +1,384 @@
+// L'avis du cercle sur les écrans du vote, dans Chromium, avec un répondeur à la place du serveur (D-128 ; D-130 ;
+// public/ecrans/revelation.js, `graphiqueDeLAvis`, `legendeDeLAvis`, `dessinGrec`, `dessinSiLaPlace`, `avisLu`) :
+// - la barre : un morceau par réponse donnée, dans l'ordre de Répondre, sa longueur selon le nombre de proches, des
+//   fentes de 2 px, le trait au milieu, « le milieu du cercle » au-dessus, la réponse où il tombe ou « entre … et … »
+//   dessous ; aucun chiffre, ni « contre » ni « pour » ;
+// - la légende : les seules réponses données, dans l'ordre de la barre, une rangée jusqu'à trois, deux au-delà, chaque
+//   nom d'un seul tenant (espaces insécables) ;
+// - le dessin : sur chaque écran du vote quand tous gardent 112 px libres, sur aucun quand un seul en manque ; il suit
+//   l'avis (UX, avis-cercle-dessin-sous-le-seuil-ux.md) : un vote sans avis n'a ni barre ni dessin, et un cercle sans
+//   avis n'ôte pas le dessin à celui qui en a un ;
+// - aucun défilement, en 375 × 667 et 360 × 640, palettes claire et sombre du téléphone, un, deux ou trois cercles, et
+//   le pire cas de la troisième série (le titre long, l'amendement qui fait tomber le texte, deux noms de 42 signes,
+//   cinq réponses) ;
+// - les couleurs et les contrastes rendus, lus dans une capture (pixels.ts) ;
+// - ce que lit VoiceOver, à la lettre d'UX, dans ses trois cas ; la ligne « aussi » ou « lui » à l'écran ;
+// - chaque comportement avec sa contre-épreuve : la même page, une ligne du code changée (`remplacer`), et le test qui
+//   devait le voir le voit.
+// `ELENCHOS_CAPTURES=<dossier>` : les captures des quatre cercles des images validées (famille, bureau, voisins, cousins),
+// en 375 × 667, densité 1, y sont écrites.
+
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import type { CarteRevelee, EtapeRevelation, Etat, Position, Revelation, VoteDuTexte } from '../../src/contrat.ts';
+import { avisDuCercle } from '../../src/regles/revelation.ts';
+import { typographier, voteAffiche } from '../../src/serveur/phrases.ts';
+import { attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type OptionsPage, type Theme } from './harnais.ts';
+import { contraste, hex, lirePng, pixel, type Couleur } from './pixels.ts';
+
+after(fermerLesNavigateurs);
+
+const NBSP = '\u00a0';
+const ETAT: Etat = {
+  session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: true, annonces: [], defi: null,
+  voies: { apple: true, google: false, email: false }, message: { disponible: true },
+};
+const vote = (objet: VoteDuTexte['objet'], issue: VoteDuTexte['issue'], etape: VoteDuTexte['etape'], date: string, suite: VoteDuTexte['suite'] = null): VoteDuTexte =>
+  ({ objet, issue, etape, date, suite, rejetDeProcedure: false });
+// Les textes des images validées (docs/etape-6/captures/barre-cinq-nuances/) et du pire cas de la troisième série.
+const VELO = { titre: 'Le vélo remboursé pour aller au travail', vote: vote('texte', 'rejete', 'aucune', '2025-03-14') };
+const SPORT = { titre: 'Une heure de sport de plus au collège', vote: vote('texte', 'adopte', 'definitif', '2025-06-05') };
+const DIMANCHE = { titre: 'Les magasins ouverts tous les dimanches', vote: vote('texte', 'adopte', 'navette', '2025-11-20') };
+const TITRE_LONG = 'Les trains régionaux gratuits pour les moins de vingt-six ans le week-end et pendant les vacances';
+const LONG = { titre: TITRE_LONG, vote: vote('amendement', 'rejete', 'navette', '2025-11-20', 'texte_tombe') };
+/** Le titre long sur deux lignes, avec un vote court : la place libre entre celle d'un nom court et celle d'un nom long. */
+const LONG_COURT = { titre: TITRE_LONG, vote: VELO.vote };
+
+type Cercle = { readonly nom: string; readonly niveaux: readonly Position[] };
+type Scenario = { readonly texte: { titre: string; vote: VoteDuTexte }; readonly cercles: readonly Cercle[]; readonly sansAvis?: readonly string[] };
+const FAMILLE: Cercle = { nom: 'Famille', niveaux: [4, 5, 4, 2] };
+const BUREAU: Cercle = { nom: 'Bureau', niveaux: [4, 1, 2] };
+const VOISINS: Cercle = { nom: 'Voisins', niveaux: [4, 2, 4, 2] };
+const COUSINS: Cercle = { nom: 'Cousins', niveaux: [4, 1, 2, 3, 4, 4, 5] };
+// Deux noms de 42 signes, comme la maquette ; le jeu en refuse plus de 40 (`normaliserNom`) : c'est plus serré que le vrai.
+const LONGS: readonly Cercle[] = [
+  { nom: 'Les cousins de Saint-Malo et leurs voisins', niveaux: [5, 1, 5, 1] },
+  { nom: 'Les anciens du lycée Jean-Moulin de Rennes', niveaux: [4, 1, 2, 3, 5] },
+];
+const SC = {
+  famille: { texte: VELO, cercles: [FAMILLE] },
+  bureau: { texte: DIMANCHE, cercles: [BUREAU] },
+  voisins: { texte: SPORT, cercles: [VOISINS] },
+  cousins: { texte: SPORT, cercles: [COUSINS] },
+  deux: { texte: VELO, cercles: [FAMILLE, BUREAU] },
+  trois: { texte: VELO, cercles: [FAMILLE, BUREAU, VOISINS] },
+  pire: { texte: LONG, cercles: [...LONGS, BUREAU] },
+  // Un soir à deux cercles : l'un garde 112 px, l'autre (un nom de 40 signes sur deux lignes, cinq réponses) non.
+  mixte: { texte: LONG_COURT, cercles: [BUREAU, { nom: 'Les cousins de Montmorency-sur-Garonne W', niveaux: [4, 1, 2, 3, 5] }] },
+  // Sous le seuil (règle 10) : aucun avis ; puis deux cercles, dont un seul a l'avis.
+  aucun: { texte: VELO, cercles: [], sansAvis: ['Famille'] },
+  unSurDeux: { texte: VELO, cercles: [FAMILLE], sansAvis: ['Amis'] },
+} satisfies Record<string, Scenario>;
+
+/** La révélation que le serveur enverrait : l'avis calculé par la règle 10 (`avisDuCercle`), la ligne typographiée. Un
+ *  cercle sans avis n'a que ses cartes : le serveur n'envoie pas son avis (`sansAvis`). */
+function revelationDe(s: Scenario): Revelation {
+  const carte: CarteRevelee = { position: 2, raison: 'aucune', pari: null, auteur: { id: 'm-ana', pseudo: 'Ana', rond: 'A' }, verdict: 'passe', saRaison: null };
+  const cartes: EtapeRevelation[] = [...s.cercles.map((k) => k.nom), ...(s.sansAvis ?? [])].map((nom, i) =>
+    ({ id: `a-${i}`, type: 'attribution', cercle: { id: `c-${i}`, nom }, rang: 1, total: 1, carte, points: { aujourdhui: 0, semaine: 0 } }));
+  const avis = s.cercles.map((k, i) => {
+    const a = avisDuCercle(k.niveaux, s.texte.vote.issue);
+    assert.ok(a !== null);
+    return { cercle: { id: `c-${i}`, nom: k.nom }, avis: { ligne: typographier(a.phrase), comptes: a.comptes, milieu: a.milieu as Position[] } };
+  });
+  return {
+    texte: { id: 'X01', titre: s.texte.titre }, jour: '2026-12-15', reprise: 'vote',
+    etapes: [...cartes, { id: 'vote', type: 'vote', vote: voteAffiche(s.texte.vote), avis },
+      { id: 'auteurs', type: 'auteurs', auteurTexte: 'Proposé par le Gouvernement.', taRaison: null }],
+  };
+}
+
+const TAILLES = {
+  '375x667': { ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } },
+  '360x640': { ecran: { width: 360, height: 640 }, zones: { top: 0, bottom: 0 } },
+} as const;
+type Mesure = {
+  ligne: string | null; label: string | null; mots: string | null; nom: string | null; lu: string | null;
+  morceaux: number[]; parts: number[]; rangees: string[][]; dessin: boolean; libre: number; libreSansDessin: number;
+  deborde: number; dernier: string; defauts: string[];
+};
+
+/** Ouvre la révélation à son vote et mesure chacun de ses écrans, un par cercle qui a un avis. */
+async function ecransDuVote(s: Scenario, o: { taille?: keyof typeof TAILLES; theme?: Theme; remplacer?: OptionsPage['remplacer']; capture?: string; echelle?: number } = {}) {
+  const rev = revelationDe(s);
+  const api = (d: Demande) => {
+    switch (d.route) {
+      case 'GET /api/etat': return enveloppe(ETAT);
+      case 'GET /api/revelation': return enveloppe(rev);
+      case 'POST /api/vu': case 'POST /api/revelation/etape': return enveloppe({ note: true });
+      default: return erreur('introuvable', 404);
+    }
+  };
+  const t = TAILLES[o.taille ?? '375x667'];
+  const p = await ouvrirPage({ taille: 'iphoneSE', theme: o.theme ?? 'soir', ecran: t.ecran, echelle: o.echelle ?? 1, pont: { jeton: 'j'.repeat(43) }, api,
+    ...(o.remplacer ? { remplacer: o.remplacer } : {}) });
+  const cdp = await p.contexte.newCDPSession(p.page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: t.zones } as never);
+  // La reprise est le vote : la révélation s'y rouvre (E3), au premier de ses écrans.
+  await attendreEcran(p.page, 'revelation_vote');
+  const mesures: Mesure[] = [];
+  const pngs: Buffer[] = [];
+  const points: Points[] = [];
+  const nombre = Math.max(1, s.cercles.length);
+  for (let k = 0; k < nombre; k++) {
+    if (k > 0) {
+      await p.page.getByRole('button', { name: 'Suivant' }).click();
+      await p.page.locator('.corps > .label', { hasText: `cercle ${k + 1} sur` }).waitFor();
+    }
+    await p.page.evaluate('document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r(undefined))))');
+    const m = await p.page.evaluate(MESURE) as Mesure;
+    m.defauts = await verifierEcran(p.page);
+    mesures.push(m);
+    points.push(await p.page.evaluate(POINTS) as Points);
+    pngs.push(await p.page.screenshot(o.capture ? { path: `${o.capture}${nombre > 1 ? `-${k + 1}` : ''}.png` } : {}));
+  }
+  assert.deepEqual(p.erreurs, []);
+  await p.fermer();
+  return { mesures, pngs, points };
+}
+
+type Point = { x: number; y: number };
+type Points = { morceaux: Point[]; fente: Point; trait: Point; liseré: Point; pastilles: Point[]; fondLegende: Point; caillou: Point | null; fondDessin: Point | null } | null;
+/** Les points où lire les couleurs d'un écran du vote, en px CSS : le centre de chaque morceau, de la première fente,
+ *  du trait et de son liseré, de chaque pastille ; le fond entre la première pastille et son nom ; le caillou ; un coin
+ *  vide du dessin. À lire dans une capture en densité 2, où le liseré de 1 px fait deux pixels pleins. */
+const POINTS = `(() => {
+  if (document.querySelector('.avis') === null) return null;
+  const c = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  const m = [...document.querySelectorAll('.avis-morceau')].map((e) => e.getBoundingClientRect());
+  const t = document.querySelector('.avis-trait').getBoundingClientRect();
+  const pastilles = [...document.querySelectorAll('.avis-pastille')].map((e) => e.getBoundingClientRect());
+  const d = document.querySelector('.avis-dessin');
+  const svg = d === null || d.hidden ? null : d.querySelector('svg').getBoundingClientRect();
+  return {
+    morceaux: m.map(c), fente: { x: m[0].right + 1, y: c(m[0]).y }, trait: c(t), liseré: { x: t.left - 0.5, y: c(t).y },
+    pastilles: pastilles.map(c), fondLegende: { x: pastilles[0].right + 3, y: c(pastilles[0]).y },
+    caillou: svg === null ? null : { x: svg.left + 22, y: svg.top + 3.6 },
+    fondDessin: svg === null ? null : { x: svg.left + 2, y: svg.top + 2 },
+  };
+})()`;
+
+/** Ce qu'on mesure d'un écran du vote, dans la page. `libreSansDessin` : la place sous le dernier bloc, le dessin
+ *  caché le temps de la mesure (rien n'est peint entre deux). */
+const MESURE = `(() => {
+  const corps = document.querySelector('section.ecran > .corps');
+  const texte = (s) => document.querySelector(s)?.textContent ?? null;
+  const place = () => {
+    const blocs = [...corps.children].filter((x) => !x.hidden);
+    return corps.getBoundingClientRect().bottom - parseFloat(getComputedStyle(corps).paddingBottom) - Math.max(...blocs.map((x) => x.getBoundingClientRect().bottom));
+  };
+  const d = document.querySelector('.avis-dessin');
+  const dessin = d !== null && !d.hidden;
+  const libre = place();
+  if (d) d.hidden = true;
+  const libreSansDessin = place();
+  if (d) d.hidden = !dessin;
+  const barre = document.querySelector('.avis-barre');
+  const l = barre?.getBoundingClientRect().width ?? 1;
+  const morceaux = [...document.querySelectorAll('.avis-morceau')];
+  const visibles = [...corps.children].filter((x) => !x.hidden);
+  return {
+    ligne: texte('.corps > .ttl'), label: texte('.corps > .label'), mots: texte('.avis-mots'), nom: texte('.avis-nom'),
+    lu: document.querySelector('.avis')?.getAttribute('aria-label') ?? null,
+    morceaux: morceaux.map((m) => Number(m.dataset.position)),
+    // la part de chaque morceau, sa fente comprise (1 px de chaque côté intérieur)
+    parts: morceaux.map((m, i) => (m.getBoundingClientRect().width + (i > 0 ? 1 : 0) + (i < morceaux.length - 1 ? 1 : 0)) / l),
+    rangees: [...document.querySelectorAll('.avis-rangee')].map((r) => [...r.querySelectorAll('.avis-entree')].map((e) => e.textContent)),
+    dessin, libre: Math.round(libre * 10) / 10, libreSansDessin: Math.round(libreSansDessin * 10) / 10,
+    deborde: corps.scrollHeight - corps.clientHeight, dernier: visibles[visibles.length - 1]?.className ?? '', defauts: [],
+  };
+})()`;
+
+const nb = (s: string) => s.replace(/ /g, NBSP);
+const PALETTE = { 1: '#9A7640', 2: '#B38A48', 3: '#CD9F51', 4: '#E9B45A', 5: '#F2CF8E' } as const;
+const LIT = '#1C1612';
+/** Ce que les tests ont mesuré et qu'on veut lire (les contrastes de la légende et du dessin sur leur fond, où le halo
+ *  du soir varie ; la place libre), écrit à la fin. */
+const MESURES_DE_CONTRASTE: string[] = [];
+after(() => { if (MESURES_DE_CONTRASTE.length > 0) console.log(`# mesures : ${MESURES_DE_CONTRASTE.join(' | ')}`); });
+
+describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin (D-128 ; D-130)', () => {
+  test('la barre : un morceau par réponse donnée, dans l’ordre, à sa longueur ; le trait, le milieu, « entre … et … » ; aucun chiffre', async () => {
+    const famille = (await ecransDuVote(SC.famille)).mesures[0]!;
+    assert.deepEqual(famille.defauts, []);
+    // Famille : Favorable deux fois, Défavorable et Très favorable une fois ; Très défavorable et Neutre, personne.
+    assert.deepEqual(famille.morceaux, [2, 4, 5]);
+    assert.deepEqual(famille.parts.map((x) => Math.round(x * 4 * 100) / 100), [1, 2, 1]);
+    assert.equal(famille.mots, 'le milieu du cercle');
+    assert.equal(famille.nom, 'Favorable');
+    const voisins = (await ecransDuVote(SC.voisins)).mesures[0]!;
+    assert.deepEqual(voisins.defauts, []);
+    assert.deepEqual(voisins.morceaux, [2, 4]);
+    assert.equal(voisins.nom, `entre ${'Défavorable'} et ${'Favorable'}`);
+    const cousins = (await ecransDuVote(SC.cousins)).mesures[0]!;
+    assert.deepEqual(cousins.defauts, []);
+    assert.deepEqual(cousins.morceaux, [1, 2, 3, 4, 5]);
+    assert.deepEqual(cousins.parts.map((x) => Math.round(x * 7 * 100) / 100), [1, 1, 1, 3, 1]);
+    assert.equal(cousins.nom, 'Favorable');
+    for (const m of [famille, voisins, cousins]) assert.ok(!/\d/.test(`${m.mots} ${m.nom} ${m.rangees.flat().join(' ')} ${m.lu}`));
+  });
+
+  test('contre-épreuve de la barre : un morceau pour une réponse que personne n’a donnée, le trait déplacé, un chiffre', async () => {
+    const vide = (await ecransDuVote(SC.famille, { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'if (n === 0 || total === 0) return;', par: 'if (total === 0) return;' }] })).mesures[0]!;
+    assert.ok(vide.defauts.includes('un morceau sans largeur : 1'), vide.defauts.join(' ; '));
+    const trait = (await ecransDuVote(SC.famille, { remplacer: [{ fichier: 'style.css', de: 'left: calc(50% - 1px)', par: 'left: calc(52% - 1px)' }] })).mesures[0]!;
+    assert.ok(trait.defauts.includes('le trait hors du milieu de la barre'), trait.defauts.join(' ; '));
+    const chiffre = (await ecransDuVote(SC.famille, { remplacer: [{ fichier: 'textes/revelation.js', de: "leMilieuDuCercle: 'le milieu du cercle'", par: "leMilieuDuCercle: 'le milieu du cercle (2)'" }] })).mesures[0]!;
+    assert.ok(chiffre.defauts.includes('un chiffre dans l’avis du cercle'), chiffre.defauts.join(' ; '));
+  });
+
+  test('la légende : les seules réponses données, dans l’ordre de la barre ; une rangée jusqu’à trois, deux au-delà ; chaque nom d’un seul tenant', async () => {
+    const famille = (await ecransDuVote(SC.famille)).mesures[0]!;
+    assert.deepEqual(famille.rangees, [['Défavorable', 'Favorable', nb('Très favorable')]]);
+    const bureau = (await ecransDuVote(SC.bureau)).mesures[0]!;
+    assert.deepEqual(bureau.rangees, [[nb('Très défavorable'), 'Défavorable', 'Favorable']]);
+    const voisins = (await ecransDuVote(SC.voisins)).mesures[0]!;
+    assert.deepEqual(voisins.rangees, [['Défavorable', 'Favorable']]);
+    const cousins = (await ecransDuVote(SC.cousins)).mesures[0]!;
+    assert.deepEqual(cousins.rangees, [[nb('Très défavorable'), 'Défavorable', 'Neutre'], ['Favorable', nb('Très favorable')]]);
+    for (const m of [famille, bureau, voisins, cousins]) assert.deepEqual(m.defauts, []);
+    // Contre-épreuve : cinq entrées par rangée ; le vérificateur le voit, et la légende des cousins tient sur une rangée.
+    const cinq = (await ecransDuVote(SC.cousins, { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'k += 3) {', par: 'k += 5) {' }, { fichier: 'ecrans/revelation.js', de: 'donnees.slice(k, k + 3)', par: 'donnees.slice(k, k + 5)' }] })).mesures[0]!;
+    assert.equal(cinq.rangees.length, 1);
+    assert.ok(cinq.defauts.includes('plus de trois entrées sur une rangée'), cinq.defauts.join(' ; '));
+    // Contre-épreuve : la légende dans l'ordre de Répondre à l'envers ; le vérificateur le voit.
+    const envers = (await ecransDuVote(SC.famille, { remplacer: [{ fichier: 'ecrans/revelation.js', de: "(n > 0 ? [i] : []));\n  /** @type {HTMLElement[]} */", par: "(n > 0 ? [i] : [])).reverse();\n  /** @type {HTMLElement[]} */" }] })).mesures[0]!;
+    assert.ok(envers.defauts.includes('une légende qui ne suit pas la barre'), envers.defauts.join(' ; '));
+  });
+
+  test('le dessin : sur chaque écran du vote quand tous gardent 112 px libres ; sur aucun quand un seul en manque', async () => {
+    for (const taille of ['375x667', '360x640'] as const) {
+      for (const s of [SC.famille, SC.cousins, SC.deux, SC.trois]) {
+        const { mesures } = await ecransDuVote(s, { taille });
+        for (const m of mesures) {
+          assert.deepEqual(m.defauts, [], `${taille} ${m.label}`);
+          assert.ok(m.libreSansDessin >= 112, `${taille} ${m.label} : ${m.libreSansDessin} px`);
+          assert.equal(m.dessin, true, `${taille} ${m.label}`);
+          assert.ok(m.libre >= 24, `${taille} ${m.label} : ${m.libre} px sous le dessin`);
+        }
+      }
+    }
+    // Le pire cas : aucun des trois écrans ne garde 112 px ; aucun ne montre le dessin.
+    const pire = (await ecransDuVote(SC.pire)).mesures;
+    assert.ok(pire.every((m) => m.libreSansDessin < 112), pire.map((m) => m.libreSansDessin).join(' '));
+    assert.deepEqual(pire.map((m) => m.dessin), [false, false, false]);
+    // Un soir où un seul des deux écrans manque de place : le dessin n'est sur aucun des deux.
+    const mixte = (await ecransDuVote(SC.mixte)).mesures;
+    assert.ok(mixte[0]!.libreSansDessin >= 112 && mixte[1]!.libreSansDessin < 112, mixte.map((m) => m.libreSansDessin).join(' '));
+    assert.deepEqual(mixte.map((m) => m.dessin), [false, false]);
+    MESURES_DE_CONTRASTE.push(`place sans dessin, pire cas : ${pire.map((m) => m.libreSansDessin).join(', ')} ; soir mixte : ${mixte.map((m) => m.libreSansDessin).join(', ')}`);
+    for (const m of [...pire, ...mixte]) assert.deepEqual(m.defauts, [], `${m.label}`);
+  });
+
+  test('contre-épreuves du dessin : la règle mesurée sur le seul écran montré ; aucune place demandée', async () => {
+    const seul = (await ecransDuVote(SC.mixte, { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'dessin.hidden = !(Math.min(...places) >= PLACE_DU_DESSIN);', par: 'dessin.hidden = !(placeLibre(corps) >= PLACE_DU_DESSIN);' }] })).mesures;
+    assert.deepEqual(seul.map((m) => m.dessin), [true, false]);
+    // Sans la règle des 112 px, le pire cas défile, et le vérificateur le voit.
+    const sansRegle = (await ecransDuVote(SC.pire, { taille: '360x640', remplacer: [{ fichier: 'ecrans/revelation.js', de: 'export const PLACE_DU_DESSIN = 112;', par: 'export const PLACE_DU_DESSIN = -1000;' }] })).mesures;
+    assert.ok(sansRegle.some((m) => m.deborde > 0 || m.defauts.some((x) => x.includes('sous le dessin') || x.includes('défile'))), JSON.stringify(sansRegle.map((m) => [m.deborde, m.defauts])));
+    MESURES_DE_CONTRASTE.push(`sans la règle, pire cas en 360 × 640 : ${JSON.stringify(sansRegle.map((m) => [m.deborde, m.defauts]))}`);
+  });
+
+  test('sous le seuil : un vote sans avis n’a ni barre ni dessin ; un cercle sans avis n’ôte pas le dessin à celui qui en a un', async () => {
+    // Aucun cercle au seuil : le vote, sa ligne datée, puis rien jusqu'à « Suivant ».
+    const aucun = (await ecransDuVote(SC.aucun)).mesures;
+    assert.equal(aucun.length, 1);
+    assert.deepEqual(aucun[0]!.defauts, []);
+    assert.equal(aucun[0]!.lu, null);
+    assert.equal(aucun[0]!.dessin, false);
+    assert.equal(aucun[0]!.ligne, null);
+    assert.equal(aucun[0]!.dernier, 'small');
+    // Deux cercles, un seul au seuil : le serveur n'envoie que son avis ; un seul écran du vote, le sien, avec le dessin.
+    const un = (await ecransDuVote(SC.unSurDeux)).mesures;
+    assert.equal(un.length, 1);
+    assert.deepEqual(un[0]!.defauts, []);
+    assert.equal(un[0]!.label, 'Famille');
+    assert.equal(un[0]!.dessin, true);
+    // Contre-épreuve : le dessin sous un vote sans avis ; le vérificateur le voit.
+    const seul = (await ecransDuVote(SC.aucun, { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'ici.length === 0 ? null : [rule(), ...ici, dessin],', par: 'ici.length === 0 ? Object.assign(dessinGrec(), { hidden: false }) : [rule(), ...ici, dessin],' }] })).mesures;
+    assert.equal(seul[0]!.dessin, true);
+    assert.ok(seul[0]!.defauts.includes('le dessin sans l’avis du cercle'), seul[0]!.defauts.join(' ; '));
+    // Contre-épreuve : le dessin refusé quand un cercle du soir n'a pas d'avis.
+    const ote = (await ecransDuVote(SC.unSurDeux, { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'if (dessin !== null) dessinSiLaPlace(',
+      par: "if (dessin !== null && new Set(rev.etapes.flatMap((x) => (x.type === 'attribution' ? [x.cercle.id] : []))).size <= e.avis.length) dessinSiLaPlace(" }] })).mesures;
+    assert.equal(ote[0]!.dessin, false);
+  });
+
+  test('aucun défilement : 375 × 667 et 360 × 640, palettes claire et sombre, un, deux, trois cercles et le pire cas', async () => {
+    for (const taille of ['375x667', '360x640'] as const) {
+      for (const theme of ['clair', 'sombre'] as const) {
+        for (const [nom, s] of Object.entries({ un: SC.cousins, deux: SC.deux, trois: SC.trois, pire: SC.pire })) {
+          const { mesures } = await ecransDuVote(s, { taille, theme });
+          for (const [k, m] of mesures.entries()) {
+            const ici = `${taille} ${theme} ${nom} écran ${k + 1}`;
+            assert.deepEqual(m.defauts, [], ici);
+            assert.ok(m.deborde <= 0, `${ici} : ${m.deborde} px de défilement`);
+            assert.equal(m.dessin, nom !== 'pire', ici);
+          }
+        }
+      }
+    }
+  });
+
+  test('les couleurs et les contrastes rendus : les cinq nuances sur leur lit, le trait et son liseré, la légende, le dessin', async () => {
+    const { pngs, points } = await ecransDuVote(SC.cousins, { echelle: 2 });
+    const im = lirePng(pngs[0]!);
+    const o = points[0]!;
+    assert.ok(o !== null && o.caillou !== null && o.fondDessin !== null);
+    const lire = (q: Point) => pixel(im, Math.floor(q.x * 2), Math.floor(q.y * 2));
+    const lit = lire(o.fente);
+    assert.equal(hex(lit), LIT);
+    const nuances = o.morceaux.map(lire);
+    assert.deepEqual(nuances.map(hex), Object.values(PALETTE));
+    // Les contrastes de la Direction artistique, de Très défavorable à Très favorable, mesurés sur le lit.
+    assert.deepEqual(nuances.map((c) => Math.round(contraste(c, lit) * 100) / 100), [4.3, 5.67, 7.4, 9.5, 12.01]);
+    // Le trait d'encre, et son liseré de la couleur du lit qui le détache du morceau Favorable.
+    assert.equal(hex(lire(o.trait)), '#F2ECE3');
+    assert.equal(hex(lire(o.liseré)), LIT);
+    // La légende : chaque pastille de sa nuance ; les mots en étain, sur le fond du soir à cet endroit.
+    assert.deepEqual(o.pastilles.map((x) => hex(lire(x))), Object.values(PALETTE));
+    const etain: Couleur = [0xb8, 0xac, 0xa2];
+    const fondLegende = lire(o.fondLegende);
+    assert.ok(contraste(etain, fondLegende) >= 4.5, `${hex(fondLegende)} : ${contraste(etain, fondLegende)}`);
+    // Le dessin : le caillou plein, en étain ; le fond autour, assez loin de l'étain pour un trait (3:1 au moins).
+    assert.equal(hex(lire(o.caillou)), '#B8ACA2');
+    const fondDessin = lire(o.fondDessin);
+    assert.ok(contraste(etain, fondDessin) >= 3, `${hex(fondDessin)} : ${contraste(etain, fondDessin)}`);
+    MESURES_DE_CONTRASTE.push(`légende : étain sur ${hex(fondLegende)}, ${contraste(etain, fondLegende).toFixed(2)} ; dessin : étain sur ${hex(fondDessin)}, ${contraste(etain, fondDessin).toFixed(2)}`);
+    // Contre-épreuve : sans lit sous la barre, la fente montre le halo du soir, et la mesure le voit.
+    const sansLit = await ecransDuVote(SC.cousins, { echelle: 2, remplacer: [{ fichier: 'style.css', de: 'inset: -2px; border-radius: 9px; background: var(--screen);', par: 'inset: -2px; border-radius: 9px; background: transparent;' }] });
+    assert.notEqual(hex(pixel(lirePng(sansLit.pngs[0]!), Math.floor(o.fente.x * 2), Math.floor(o.fente.y * 2))), LIT);
+  });
+
+  test('ce que lit VoiceOver, à la lettre d’UX : une seule réponse ; toutes à parts égales ; sinon, l’ordre des parts', async () => {
+    // Les espaces insécables de la typographie (avant « : ») se lisent comme des espaces.
+    const lu = async (niveaux: Position[]) => (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
+    assert.equal(await lu([4, 4, 4]), 'Au milieu du cercle : Favorable. Toutes les réponses : Favorable.');
+    assert.equal(await lu([1, 2, 3, 4, 5]), 'Au milieu du cercle : Neutre. À parts égales : Très défavorable, Défavorable, Neutre, Favorable et Très favorable.');
+    assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : entre Défavorable et Favorable. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
+    assert.equal(await lu([4, 5, 4, 2]), 'Au milieu du cercle : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
+    // Contre-épreuve : sans le cas d'une seule réponse, la phrase dirait « Le plus souvent » et « Aucune réponse ».
+    const sans = (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux: [4, 4, 4] }] },
+      { remplacer: [{ fichier: 'ecrans/revelation.js', de: 'if (donnees.length === 1) return', par: 'if (donnees.length === -1) return' }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
+    assert.notEqual(sans, 'Au milieu du cercle : Favorable. Toutes les réponses : Favorable.');
+  });
+
+  test('la ligne au-dessus de la barre, à l’écran : « aussi » du côté du vote, « lui » de l’autre, « partagé »', async () => {
+    const ligne = async (texte: Scenario['texte'], niveaux: Position[]) => (await ecransDuVote({ texte, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.ligne;
+    assert.equal(await ligne(SPORT, [4, 1, 2, 3, 4, 4, 5]), typographier("Ton cercle aussi l'aurait adopté."));
+    assert.equal(await ligne(VELO, [1, 2, 2]), typographier("Ton cercle aussi l'aurait rejeté."));
+    assert.equal(await ligne(VELO, [4, 5, 4, 2]), typographier("Ton cercle, lui, l'aurait adopté."));
+    assert.equal(await ligne(DIMANCHE, [4, 1, 2]), typographier("Ton cercle, lui, l'aurait rejeté."));
+    assert.equal(await ligne(SPORT, [4, 2, 4, 2]), typographier('Ton cercle, lui, était partagé.'));
+    assert.equal(await ligne(VELO, [4, 2, 4, 2]), typographier('Ton cercle, lui, était partagé.'));
+  });
+
+  test('les captures des images validées, dans le jeu construit (si ELENCHOS_CAPTURES)', { skip: !process.env.ELENCHOS_CAPTURES }, async () => {
+    const dossier = process.env.ELENCHOS_CAPTURES as string;
+    for (const nom of ['famille', 'bureau', 'voisins', 'cousins'] as const) {
+      const { mesures } = await ecransDuVote(SC[nom], { capture: join(dossier, `${nom}-375x667`) });
+      assert.deepEqual(mesures[0]!.defauts, []);
+    }
+  });
+});
