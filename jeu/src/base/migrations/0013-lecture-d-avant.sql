@@ -1,0 +1,19 @@
+-- Migration 0013 : la lecture d'avant de la phrase de la semaine (règle 18 ; Game design, 23 décembre 2026,
+-- docs/etape-6/rapports/lot3-questions-game-design.md, partie C ; lot 3, revue).
+--
+-- Elle ne fait qu'ajouter une colonne facultative. L'ancien code ne la lit ni ne l'écrit : il nomme ses colonnes. Le
+-- code de main ne fait que lire la ligne (« Emporter mes données ») ; celui du lot 3 d'avant cette migration, s'il
+-- remplaçait la ligne, laisserait la colonne telle quelle.
+--
+-- Une phrase que le joueur n'a pas reçue ne lui fait rien perdre : la phrase du dimanche D compare son portrait à la
+-- dernière lecture gardée (`portrait_dimanche.nettes`, celle du dernier dimanche où sa phrase a été figée), sinon à son
+-- arrivée, jamais au dimanche D − 7 recalculé. Mais la ligne passe au dimanche D dès que sa phrase se fige (18h11), et
+-- la révélation, relue jusqu'au lundi 18h, doit refaire la même phrase : il faut donc garder aussi la lecture à
+-- laquelle elle s'est comparée.
+--
+-- `nettes_avant` : les tensions nettes à la lecture à laquelle la phrase du dimanche `jour` s'est comparée (la dernière
+-- gardée avant lui, sinon l'arrivée), dans les mêmes huit bits que `nettes`. Nulle pour une ligne écrite avant cette
+-- migration : la phrase se compare alors à l'arrivée. Même durée que la ligne :
+-- remplacée avec elle chaque dimanche, effacée avec le joueur (ON DELETE CASCADE de la ligne). Donnée dans « Emporter
+-- mes données », à côté de `nettes` (`tensions_comparees`).
+ALTER TABLE portrait_dimanche ADD COLUMN nettes_avant smallint CHECK (nettes_avant BETWEEN 0 AND 255);

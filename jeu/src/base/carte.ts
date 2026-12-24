@@ -26,8 +26,10 @@
 //   titulaire (D-066, point 1) ; premier candidat au chiffrement à la version publique ;
 // - temperament : une part des réponses d'un joueur sur deux mois (règle 13 : L'Original, souvent seul de son côté ;
 //   Le Pont, souvent neutre sur les textes qui divisent ; Le Mesuré, souvent neutre ; Le Tranché, souvent « Très … ») ;
-// - portrait_dimanche.nettes : quelles tensions étaient nettes au dernier dimanche, sans leur sens (une ligne par
-//   joueur) ;
+// - portrait_dimanche.nettes : les tensions que la phrase de la semaine a déjà annoncées au joueur (« tu choisis le
+//   plus souvent… », règle 18, D-122), encore nettes à la lecture qui les écrit, sans leur sens (une ligne par joueur ;
+//   le nom de la colonne date d'avant D-122) ; portrait_dimanche.nettes_avant : celles d'entre elles annoncées avant le
+//   dimanche de la ligne, même durée que la ligne ;
 // - compte_semaine, compte_texte_cercle : des comptes de cartes justes, fausses ou passées, sans aucune position.
 // - miroir.trouves (migration 0006) : combien des trois réponses d'entrée de l'invité le créateur a trouvées, par leur
 //   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
@@ -67,6 +69,14 @@ export const CARTE: Record<string, Table> = {
       empreinte: 'empreinte', erratum: 'contenu_public', retire_des_portraits_le: 'date' },
   },
   calendrier: { usage: 'public', duree: 'Tant que le texte est gardé', colonnes: { jour: 'date', texte_id: 'texte_id' } },
+  // Les versions remplacées d'un texte ouvert (la migration des versions ; règle 20) : la ligne de `texte` telle
+  // qu'elle était avant une correction, et le jour de jeu de cette correction. Un calcul daté lit la version de son
+  // jour (badges.ts, `texteAu`).
+  texte_version: {
+    usage: 'public', duree: 'Tant que le texte est gardé',
+    colonnes: { texte_id: 'texte_id', remplacee_le: 'date', tension: 'liste', sens: 'entier', contenu: 'contenu_public',
+      empreinte: 'empreinte', erratum: 'contenu_public' },
+  },
   carte_accord: {
     usage: 'public', duree: 'Tant qu’un accord s’y rapporte',
     colonnes: { version: 'entier', empreinte: 'empreinte', nouvel_accord: 'booleen' },
@@ -184,8 +194,8 @@ export const CARTE: Record<string, Table> = {
       membre_id: 'reference', depuis: 'date' },
   },
   portrait_dimanche: {
-    usage: 1, duree: 'Une seule lecture par joueur, remplacée chaque dimanche',
-    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
+    usage: 1, duree: 'Une ligne par joueur, réécrite à chaque révélation du dimanche qu’il ouvre. nettes : les tensions que sa phrase de la semaine lui a déjà annoncées, encore nettes à cette lecture ; une tension qui ne l’est plus en sort à la réécriture suivante. nettes_avant : celles d’entre elles annoncées avant le dimanche de la ligne, qui ne servent que jusqu’au lundi 18h. Effacée avec le joueur',
+    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier', nettes_avant: 'entier' },
   },
   vu: {
     usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe',
@@ -272,7 +282,7 @@ export const CARTE: Record<string, Table> = {
 export const VUES = ['mesure_aucune', 'mesure_compteurs', 'mesure_histogramme', 'mesure_totaux'];
 
 /** Les tables sans aucune donnée de joueur. */
-export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'carte_accord', 'compte_aucune', 'compteur',
+export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'texte_version', 'carte_accord', 'compte_aucune', 'compteur',
   'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'coupure', 'migration'];
 
 /** Les colonnes réelles d'un schéma : { table: [colonnes] }, vues comprises. */

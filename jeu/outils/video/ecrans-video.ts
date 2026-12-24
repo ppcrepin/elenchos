@@ -184,7 +184,7 @@ const ETAPES = (avecAvis: boolean): EtapeRevelation[] => [
     avis: avecAvis ? [{ cercle: FAMILLE, avis: { ligne: typographier(AVIS.phrase), comptes: AVIS.comptes, milieu: AVIS.milieu } }] : [],
   },
 ];
-const revelation = (avecAvis: boolean): Revelation => ({ texte: { id: TEXTE.id, titre: TEXTE.titre }, etapes: ETAPES(avecAvis), reprise: null });
+const revelation = (avecAvis: boolean): Revelation => ({ texte: { id: TEXTE.id, titre: TEXTE.titre }, etapes: ETAPES(avecAvis), reprise: null, jour: '2026-12-15' });
 const APRES = base({ type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] }, { deviner: 'fait', repondre: 'fait', cercles: [] });
 
 type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation; horloge?: string };

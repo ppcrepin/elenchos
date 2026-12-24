@@ -1,8 +1,8 @@
 // @ts-check
-// La révélation de 18h, les titres du dimanche, la fiche d'un texte : écrans 2.7a à 2.7f, 3.3a à 3.3d, 5.4 ; la
-// ligne « Finir / Revoir la révélation › » (CONTRAT.md, 2.9). Gardien : travail 2-7. Le vote, les auteurs, la ligne de
-// l'avis du cercle et les dates sont des phrases du serveur (src/serveur/phrases.ts) ; les badges rares (3.2) et la
-// phrase de la semaine (3.3e) viennent à l'étape 3, leurs mots sont déjà là.
+// La révélation de 18h, les badges rares, les titres du dimanche, la phrase de la semaine, la fiche d'un texte : écrans
+// 2.7a à 2.7f, 3.2, 3.3a à 3.3e, 5.4 ; la ligne « Finir / Revoir la révélation › » (CONTRAT.md, 2.9). Gardien : travail
+// 2-7 ; les badges et la phrase : lot 3 du jeu entier. Le vote, les auteurs, la ligne de l'avis du cercle, les dates et
+// la phrase de la semaine elle-même sont des phrases du serveur (src/serveur/phrases.ts, src/regles/phrases.ts).
 // Sources : maquettes finales (D-014) ; produit.md (D-024, D-067, R5, E3) ; CONTRAT.md, partie 11 ;
 // docs/etape-6/mots-etape2.md, partie 15 (l'avis du cercle : proposé par UX, pas encore relu).
 
@@ -31,6 +31,12 @@ export const REVELATION = Object.freeze({
 
   /** 2.7d : le vote, et l'avis de chaque cercle (sa forme : mots-etape2.md, partie 15 ; D-025). */
   etLAssemblee: 'Et l’Assemblée ?',
+  /** Avec plusieurs cercles, un écran par cercle, sous le vote : « Famille · cercle 1 sur 2 » (UX, 23 décembre 2026,
+   *  docs/etape-6/rapports/mots-dimanche-soir-ux.md, point 4 ; D-112). Espaces insécables dans « cercle 1 sur 2 », pour
+   *  qu'il ne soit jamais coupé en fin de ligne. Le vote seulement : Deviner garde « Famille · 1 sur 2 »
+   *  (deviner.js, `cercleRang`). Le joueur connaît le nombre de ses cercles : ce repère n'est pas un total interdit
+   *  (CONTRAT.md, 2.10). */
+  avisDuCercle: '{nom} · cercle\u00a0{n}\u00a0sur\u00a0{total}',
   avis: Object.freeze({
     /** Écrit au bout de la rangée du milieu (mots-etape2.md, partie 15). */
     leMilieu: 'le milieu',
@@ -51,13 +57,23 @@ export const REVELATION = Object.freeze({
     sources: 'Le texte et ses sources',
   }),
 
-  /** 3.2 : badge rare (étape 3). */
+  /** 3.2 : badge rare. */
   badge: Object.freeze({
     etiquette: 'Badge rare',
+    /** L'étiquette de l'écran, avec le nom du cercle, comme « Les titres de la semaine · {nom} » (3.3a) : à plusieurs
+     *  cercles, elle dit lequel (composé de mots validés, comme `titres.surpriseDuCercle` ; à confirmer par UX). */
+    etiquetteDuCercle: 'Badge rare · {nom}',
     decroche: '{pseudo} décroche {badge}.',
-    sansFaute: 'Sept jours sans erreur, sans rien passer.',
+    /** Plusieurs titulaires le même soir (règle 14) : « Inès et Paul décrochent Le Sans-Faute. » (UX,
+     *  docs/etape-6/mots-jeu-entier.md, 9.2 : nouveau, à relire). */
+    decrochentPlusieurs: '{noms} décrochent {badge}.',
+    /** Sous les deux phrases, au singulier comme au pluriel (UX, 23 décembre 2026, mots-dimanche-soir-ux.md, point 1). */
+    sansFaute: 'Une semaine sans erreur, sans rien passer.',
     // Sous « {pseudo} décroche Le Pas de Côté. » (règle 14 ; UX, 21 décembre 2026).
     pasDeCote: 'Une réponse nettement contre son penchant habituel.',
+    /** Sous « {noms} décrochent Le Pas de Côté. » (UX, 23 décembre 2026, mots-dimanche-soir-ux.md, point 3 : chacun a
+     *  le sien, on ne lit plus un penchant commun). */
+    pasDeCotePlusieurs: 'Des réponses nettement contre leurs penchants habituels.',
   }),
   /** 3.3a à 3.3d : les titres de la semaine. Un seul titulaire, ou plusieurs (R6). */
   titres: Object.freeze({
@@ -65,7 +81,8 @@ export const REVELATION = Object.freeze({
     titreEtNoms: '{titre} : {noms}',
     devin: Object.freeze({ un: 'a le mieux deviné les autres cette semaine', plusieurs: 'ont le mieux deviné les autres cette semaine' }),
     mystere: Object.freeze({ un: 'le plus difficile à deviner cette semaine', plusieurs: 'les plus difficiles à deviner cette semaine' }),
-    fidele: Object.freeze({ un: 'a répondu les sept jours', plusieurs: 'ont répondu les sept jours' }),
+    // Le Fidèle : chaque texte que la semaine a eu (règle 12 ; UX, 23 décembre 2026, mots-dimanche-soir-ux.md, point 2).
+    fidele: Object.freeze({ un: 'a répondu à chaque texte cette semaine', plusieurs: 'ont répondu à chaque texte cette semaine' }),
     surprise: 'La surprise de la semaine',
     /** Avec le nom du cercle, comme l'étiquette des titres (3.3a) : à plusieurs cercles, « le cercle » serait ambigu
      *  (composé de mots validés ; à confirmer par UX). */

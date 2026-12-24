@@ -35,6 +35,9 @@ export const DROITS: Record<Module, DroitsModule> = {
     tables: {
       texte: ['SELECT'],
       calendrier: ['SELECT'],
+      // Les versions remplacées d'un texte ouvert (la migration des versions) : les calculs datés les lisent
+      // (badges.ts, `texteAu`).
+      texte_version: ['SELECT'],
       carte_accord: ['SELECT'],
       joueur: ['SELECT', 'INSERT', 'UPDATE(pseudo, pseudo_comparaison)'],
       consentement: ['SELECT', 'INSERT'],
@@ -56,7 +59,10 @@ export const DROITS: Record<Module, DroitsModule> = {
       compte_texte_cercle: ['SELECT', 'INSERT', 'UPDATE(attributions, fausses)'],
       titre: ['SELECT', 'INSERT'],
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
-      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes)'], // une ligne, remplacée chaque dimanche
+      // Une ligne par joueur, réécrite à chaque révélation du dimanche qu'il ouvre : les tensions que sa phrase de la
+      // semaine lui a annoncées (nettes), et celles d'entre elles annoncées avant ce dimanche (nettes_avant, la
+      // migration de la lecture d'avant ; règle 18, D-122).
+      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes, nettes_avant)'],
       vu: ['SELECT', 'INSERT'],
       // La marque de l'écran Répondre ; « consommée » une fois (sa date devient celle de la fermeture du texte) par la
       // durée de la raison ou par un refus après 18h, pour les compter une fois par joueur et par texte (2-6).

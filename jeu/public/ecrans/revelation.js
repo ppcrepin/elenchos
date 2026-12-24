@@ -1,6 +1,7 @@
 // @ts-check
-// La révélation de 18h, les titres du dimanche, la fiche d'un texte : 2.7a à 2.7f, 3.3a à 3.3d, 5.4 (CONTRAT.md, 2.9 ;
-// E3, E10 ; D-011, D-024, D-025, D-067 ; R5, R6). Travail 2-7 : seul auteur de ce fichier pendant l'étape 2. Le temps de
+// La révélation de 18h, les badges rares, les titres du dimanche, la phrase de la semaine, la fiche d'un texte : 2.7a à
+// 2.7f, 3.2, 3.3a à 3.3e, 5.4 (CONTRAT.md, 2.9 ; E3, E10 ; D-011, D-024, D-025, D-067, D-112 ; R5, R6). Travail 2-7 ;
+// les badges, la phrase et le vote en plusieurs écrans : lot 3 du jeu entier. Le temps de
 // la révélation, la palette du soir (`data-palette="soir"` sur <html>, style.css), posée en entrant et ôtée en sortant.
 // Les mots : textes/revelation.js. Les blocs : composants.js.
 //
@@ -12,12 +13,16 @@
 //   `ouvrirRevelation(g, sorte)`, posée par ecrans/aujourdhui.js. « Finir » reprend à la dernière étape vue ; « Revoir »,
 //   au début ;
 // - une étape à la fois, dans l'ordre que donne le serveur. Chaque étape montrée est signalée
-//   (`POST /api/revelation/etape`), puis « fin » à 2.7f ;
+//   (`POST /api/revelation/etape`), puis « fin » à 2.7f. Une étape tient d'un bloc (D-112), sauf le vote avec plusieurs
+//   avis : un écran par cercle, le vote en tête de chacun (audit du défilement, 23 décembre 2026 : deux avis débordent
+//   de 73 px sur l'iPhone SE ; maquette UX/DA, aujourdhui-revu-ux-da-2.md, 1.5). Ces écrans portent l'identifiant du
+//   vote : la reprise revient au premier ; les points en comptent un par écran ;
 // - une carte s'ouvre fermée et se retourne d'un toucher sur son rond « ? » (E10). « Suivant », sur une carte encore
 //   fermée, la retourne d'abord : on ne passe jamais une carte sans l'avoir vue ;
 // - la croix et « Jouer » ramènent à Aujourd'hui (l'état relu) ; « Le texte et ses sources » et « Voir le texte »
 //   ouvrent la fiche (5.4), dont « ← Retour » ramène à la révélation.
-// La fiche s'ouvre aussi d'ailleurs (Le Cercle, l'historique à l'étape 3) : `ouvrirFiche(g, texte)`.
+// La fiche s'ouvre aussi d'ailleurs (Le Cercle, l'historique de Moi) : `ouvrirFiche(g, texte, retour)`, où `retour`,
+// s'il est donné, est appelé quand « ← Retour » la ferme (l'historique y revient à sa page).
 //
 // Ce que ce module garde, dans la mémoire du script seulement (P-11) : la révélation reçue, l'étape montrée, la carte
 // retournée ou non, la dernière étape signalée ; la fiche ouverte. Rien d'autre.
@@ -59,7 +64,13 @@ const memoire = {
   etat: /** @type {'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'rien'} */ ('a_charger'),
   /** @type {Revelation | null} */
   revelation: null,
-  /** L'étape montrée ; `etapes.length` : la fin (2.7f). */
+  /** Le 18h qui suivait son chargement (`horloge.bascule` de la réponse, l'heure du serveur, jamais celle du téléphone) :
+   *  un état relu après lui dit qu'elle est d'hier (`oublierUneRevelationPassee`). @type {string | null} */
+  jusquA: /** @type {string | null} */ (null),
+  /** Les écrans de la révélation reçue (`ecransDe`) : une étape, un écran, sauf le vote à plusieurs avis.
+   *  @type {readonly EcranDeRevelation[]} */
+  ecrans: /** @type {readonly EcranDeRevelation[]} */ ([]),
+  /** L'écran montré ; `ecrans.length` : la fin (2.7f). */
   index: 0,
   /** La carte montrée est retournée. */
   retournee: false,
@@ -70,8 +81,9 @@ const memoire = {
   /** Refermée par la croix ou « Jouer » : tant que l'état n'est pas relu (`vue.occupe`), l'état d'avant, qui la demandait
    *  encore, ne la rouvre pas. */
   refermee: false,
-  /** La fiche ouverte (5.4). « ← Retour » ramène à ce qui était dessous : la révélation, ou l'onglet.
-   *  @type {{ texte: IdTexte, etat: 'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'refus', fiche: Fiche | null } | null} */
+  /** La fiche ouverte (5.4). « ← Retour » ramène à ce qui était dessous : la révélation, ou l'onglet ; puis appelle
+   *  `retour`, s'il a été donné à l'ouverture.
+   *  @type {{ texte: IdTexte, etat: 'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'refus', fiche: Fiche | null, retour: (() => void) | null } | null} */
   fiche: null,
   /** La porte web : la proposition de l'icône, à la fin de cette révélation (`montree`), puis après le toucher sur
    *  « Ajouter » (`touchee`) ; `non` sinon. Elle ne se fait qu'une fois par téléphone (`g.web.icone`). */
@@ -85,6 +97,22 @@ let generation = 0;
  *  constat 1) : la révélation et la fiche de l'ancienne se ferment, sans rien garder, et la palette du soir part. */
 export function oublierLaRevelation() {
   generation += 1;
+  fermer();
+  memoire.mode = 'auto';
+  memoire.index = 0;
+  memoire.retournee = false;
+  memoire.focus = null;
+  memoire.refermee = false;
+  paletteDuSoir(false);
+}
+
+/** L'état relu (au retour au premier plan, au toucher d'un message, au retour du réseau : app.js, `actualiser`) donne
+ *  l'heure du serveur. Si elle a passé le 18h qui suivait le chargement de la révélation, celle-ci est d'hier : elle se
+ *  ferme, avec la fiche ouverte par-dessus, sans rien garder, et l'état décide s'il en ouvre une autre (E3). Marie
+ *  l'avait rouverte à 17h58 : de retour à 18h05, elle voit celle du jour, pas la fin de celle d'hier (revue du lot 3,
+ *  constat 2). @param {import('../../src/contrat.ts').Horloge} horloge */
+export function oublierUneRevelationPassee(horloge) {
+  if (memoire.jusquA === null || Date.parse(horloge.instant) < Date.parse(memoire.jusquA)) return;
   fermer();
   memoire.mode = 'auto';
   memoire.index = 0;
@@ -154,9 +182,11 @@ export function ouvrirRevelation(g, sorte) {
 }
 
 /** Ouvre la fiche d'un texte (5.4) : depuis la révélation, ou d'ailleurs (la surprise de la semaine dans Le Cercle,
- *  l'historique à l'étape 3). @param {Gestes} g @param {IdTexte} texte */
-export function ouvrirFiche(g, texte) {
-  memoire.fiche = { texte, etat: 'a_charger', fiche: null };
+ *  l'historique de Moi). `retour` : appelé quand « ← Retour » ferme la fiche, juste avant que l'écran se redessine (par
+ *  exemple, l'historique y remet sa page) ; sans lui, on retrouve simplement ce qui était dessous.
+ *  @param {Gestes} g @param {IdTexte} texte @param {(() => void) | null} [retour] */
+export function ouvrirFiche(g, texte, retour = null) {
+  memoire.fiche = { texte, etat: 'a_charger', fiche: null, retour };
   memoire.focus = 'titre';
   g.rendre();
   void chargerFiche(g).then(() => g.rendre());
@@ -179,6 +209,7 @@ async function chargerRevelation(g) {
       // l'état. Jamais de nouvelle demande d'elle-même, pour ne pas tourner en rond.
       memoire.etat = 'rien';
       memoire.revelation = null;
+      memoire.ecrans = [];
       memoire.index = 0;
       return;
     }
@@ -192,8 +223,10 @@ async function chargerRevelation(g) {
   }
   const rev = r.reponse.donnees;
   memoire.revelation = rev;
+  memoire.jusquA = r.reponse.horloge.bascule;
+  memoire.ecrans = ecransDe(rev);
   memoire.etat = 'chargee';
-  const reprise = memoire.mode === 'revoir' || rev.reprise === null ? -1 : rev.etapes.findIndex((e) => e.id === rev.reprise);
+  const reprise = memoire.mode === 'revoir' || rev.reprise === null ? -1 : memoire.ecrans.findIndex((x) => x.etape.id === rev.reprise);
   memoire.signalee = null;
   aller(Math.max(0, reprise), g, false);
   // La première ouverture après 18h (E3) : la base note « vu », sans heure, et compte le soir même (D-066, point 4).
@@ -212,18 +245,30 @@ async function chargerFiche(g) {
   else if (r.reponse.ok) { f.fiche = r.reponse.donnees; f.etat = 'chargee'; } else f.etat = 'refus';
 }
 
-/** Montre l'étape `i` (ou la fin), carte fermée, et la signale au serveur (E3). @param {number} i @param {Gestes} g
- *  @param {boolean} [rendre] */
+/** Les écrans d'une révélation : une étape, un écran, sauf le vote avec plusieurs avis, qui en prend un par cercle
+ *  (D-112 ; la maquette gardait l'avis montré à part, `avisMontre`, remis à zéro dans `aller` : ici, c'est l'écran).
+ *  @typedef {{ etape: EtapeRevelation, avis: number }} EcranDeRevelation
+ *  @param {Revelation} rev @returns {EcranDeRevelation[]} */
+function ecransDe(rev) {
+  return rev.etapes.flatMap((etape) => (etape.type === 'vote' && etape.avis.length > 1
+    ? etape.avis.map((_x, avis) => ({ etape, avis }))
+    : [{ etape, avis: 0 }]));
+}
+
+/** Montre l'écran `i` (ou la fin), carte fermée, et signale son étape au serveur (E3), avec le jour de la révélation :
+ *  le serveur ne garde pas le signal d'une révélation d'hier (revue du lot 3, constat 2). @param {number} i
+ *  @param {Gestes} g @param {boolean} [rendre] */
 function aller(i, g, rendre = true) {
   const rev = memoire.revelation;
   if (rev === null) return;
-  memoire.index = Math.min(Math.max(0, i), rev.etapes.length);
+  const n = memoire.ecrans.length;
+  memoire.index = Math.min(Math.max(0, i), n);
   memoire.retournee = false;
   memoire.focus = 'titre';
-  const id = memoire.index < rev.etapes.length ? (rev.etapes[memoire.index]?.id ?? null) : 'fin';
+  const id = memoire.index < n ? (memoire.ecrans[memoire.index]?.etape.id ?? null) : 'fin';
   if (id !== null && id !== memoire.signalee) {
     memoire.signalee = id;
-    void g.appeler('POST /api/revelation/etape', { etape: id });
+    void g.appeler('POST /api/revelation/etape', { etape: id, jour: rev.jour });
   }
   if (rendre) g.rendre();
 }
@@ -231,6 +276,8 @@ function aller(i, g, rendre = true) {
 function fermer() {
   memoire.ouverte = false;
   memoire.revelation = null;
+  memoire.jusquA = null;
+  memoire.ecrans = [];
   memoire.etat = 'a_charger';
   memoire.fiche = null;
   memoire.signalee = null;
@@ -388,7 +435,7 @@ function graphiqueDeLAvis(a) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les écrans
 
-/** Les points de progression (maquettes) : une par étape, et la fin. @param {number} total @param {number} i */
+/** Les points de progression (maquettes) : un par écran, et la fin. @param {number} total @param {number} i */
 function points(total, i) {
   return h('div', { classe: 'dots', 'aria-hidden': 'true' }, Array.from({ length: total }, (_x, k) => h('i', k === i ? { classe: 'on' } : null)));
 }
@@ -396,8 +443,7 @@ function points(total, i) {
 /** Un écran de la révélation : sous la lampe (palette du soir), la croix, les points, le geste principal.
  *  @param {Gestes} g @param {{ nom: string, corps: readonly Morceau[], bas?: HTMLElement | null }} o */
 function ecranDuSoir(g, o) {
-  const rev = memoire.revelation;
-  const total = rev === null ? 1 : rev.etapes.length + 1;
+  const total = memoire.revelation === null ? 1 : memoire.ecrans.length + 1;
   const e = ecran({
     nom: o.nom,
     corps: aplatir([points(total, Math.min(memoire.index, total - 1)), ...o.corps]),
@@ -457,10 +503,15 @@ function ecranAttribution(g, e) {
   });
 }
 
-/** 2.7d : le vote, et l'avis de chaque cercle (un graphique par cercle, jamais additionnés). @param {Gestes} g
- *  @param {Extract<EtapeRevelation, { type: 'vote' }>} e */
-function ecranVote(g, e) {
+/** 2.7d : le vote, et l'avis de chaque cercle (un graphique par cercle, jamais additionnés : D-025). Avec plusieurs
+ *  cercles, un écran par cercle, le vote en tête de chacun, et le repère « Famille · cercle 1 sur 2 » (maquette UX/DA,
+ *  aujourdhui-revu-ux-da-2.md, 1.5 ; D-112 ; ses mots : mots-dimanche-soir-ux.md, point 4). « Suivant » montre l'avis du cercle suivant, puis passe aux auteurs.
+ *  @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'vote' }>} e @param {number} rang l'avis montré */
+function ecranVote(g, e, rang) {
   const rev = /** @type {Revelation} */ (memoire.revelation);
+  const x = e.avis[rang];
+  const nom = x === undefined ? '' : e.avis.length > 1
+    ? remplir(R.avisDuCercle, { nom: x.cercle.nom, n: String(rang + 1), total: String(e.avis.length) }) : x.cercle.nom;
   return ecranDuSoir(g, {
     nom: 'revelation_vote',
     corps: [
@@ -468,7 +519,7 @@ function ecranVote(g, e) {
       q(t(R.etLAssemblee)),
       titreDEtape('big', e.vote.titre),
       small(e.vote.ligne),
-      e.avis.map((x) => [rule(), label(x.cercle.nom), p(x.avis.ligne), graphiqueDeLAvis(x.avis)]),
+      x === undefined ? null : [rule(), label(nom), p(x.avis.ligne), graphiqueDeLAvis(x.avis)],
     ],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
   });
@@ -495,6 +546,62 @@ const noms = (v) => enUneListe(v.map((x) => x.pseudo));
  *  @param {readonly Visage[]} v */
 const visagesDes = (v) => visages(v.map((x) => visage(x, { taille: 'L', sansNom: v.length === 1 })));
 
+/**
+ * Un titre ou un badge à plusieurs titulaires tient sans défiler (D-112). Les maquettes (3.2, 3.3a à 3.3c) montrent
+ * deux et trois titulaires, en grand et nommés ; Le Fidèle et Le Sans-Faute peuvent en avoir dix, aux pseudos de
+ * 24 lettres. Tant que la page défilerait, elle se serre, un cran après l'autre, avant d'être peinte : les visages
+ * petits et sans nom (le titre les nomme tous), puis le titre à la taille d'un titre d'écran, puis plus de visages. Le
+ * premier cran qui tient reste : dix pseudos courts gardent la forme des maquettes. Rien n'est retiré que le titre ne
+ * dise. Mesuré juste après le dessin, avant toute image : `rendre` (app.js) remplace l'écran d'un coup, puis appelle
+ * `ajusterApresLeDessin` (revue du lot 3, constat 9) ; si les polices n'étaient pas encore chargées, mesuré de nouveau
+ * une fois qu'elles le sont, depuis la forme des maquettes.
+ * @param {HTMLElement} rangee les visages @param {HTMLElement} titre
+ */
+function tenirSansDefiler(rangee, titre) {
+  /** Le cran `n` (0 : la maquette), posé sur l'écran tel qu'il est. @param {number} n */
+  const cran = (n) => {
+    for (const f of rangee.querySelectorAll('.face')) {
+      f.classList.toggle('L', n < 1);
+      f.classList.toggle('S', n >= 1);
+    }
+    for (const x of rangee.querySelectorAll('.nom')) if (x instanceof HTMLElement) x.hidden = n >= 1;
+    titre.classList.toggle('big', n < 2);
+    titre.classList.toggle('ttl', n >= 2);
+    if (n >= 3) rangee.remove();
+    else if (!rangee.isConnected) titre.before(rangee);
+  };
+  const ajuster = () => {
+    const corps = titre.closest('.corps');
+    if (!(corps instanceof HTMLElement) || !corps.isConnected) return;
+    for (let n = 0; n <= 3; n++) {
+      cran(n);
+      if (corps.scrollHeight <= corps.clientHeight) return;
+    }
+  };
+  aAjuster.push(() => {
+    ajuster();
+    if (document.fonts.status !== 'loaded') void document.fonts.ready.then(ajuster);
+  });
+}
+
+/** Les écrans dessinés à serrer (`tenirSansDefiler`), en attendant d'être dans la page. @type {(() => void)[]} */
+const aAjuster = [];
+
+/** Juste après le dessin (app.js, `rendre`) : serre ce qui vient d'être dessiné, avant que l'image soit peinte. Un écran
+ *  dessiné puis remplacé sans être posé n'est pas mesuré (`ajuster` le voit hors de la page). */
+export function ajusterApresLeDessin() {
+  for (const f of aAjuster.splice(0)) f();
+}
+
+/** Les titulaires et le titre d'un titre ou d'un badge, qui tiennent sans défiler (`tenirSansDefiler`).
+ *  @param {readonly Visage[]} v @param {string} texte @returns {[HTMLElement, HTMLElement]} */
+function titulairesEtTitre(v, texte) {
+  const rangee = visagesDes(v);
+  const titre = titreDEtape('big', texte);
+  if (v.length > 1) tenirSansDefiler(rangee, titre);
+  return [rangee, titre];
+}
+
 /** 3.3a à 3.3c : un titre de la semaine, avec au moins un titulaire (R6). @param {Gestes} g
  *  @param {Extract<EtapeRevelation, { type: 'titre' }>} e */
 function ecranTitre(g, e) {
@@ -503,8 +610,7 @@ function ecranTitre(g, e) {
     nom: 'revelation_titre',
     corps: [
       label(remplir(T.etiquette, { nom: e.cercle.nom })),
-      visagesDes(e.titulaires),
-      titreDEtape('big', remplir(T.titreEtNoms, { titre: t(C.titres[e.titre]), noms: noms(e.titulaires) })),
+      ...titulairesEtTitre(e.titulaires, remplir(T.titreEtNoms, { titre: t(C.titres[e.titre]), noms: noms(e.titulaires) })),
       p(t(T[e.titre][e.titulaires.length > 1 ? 'plusieurs' : 'un'])),
     ],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
@@ -527,27 +633,35 @@ function ecranSurprise(g, e) {
   });
 }
 
-/** 3.2 (étape 3) : un badge rare. @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'badge' }>} e */
+/** 3.2 : un badge rare, Le Pas de Côté (le soir de la révélation du texte) ou Le Sans-Faute (le dimanche, avant les
+ *  titres). Une seule étiquette, « Badge rare » avec le nom du cercle : à plusieurs cercles, elle dit lequel, et le Pas
+ *  de Côté d'un mardi n'est pas un des « titres de la semaine ». Un titulaire : son visage en grand, sans nom ;
+ *  plusieurs (règle 14 : « plusieurs le même soir sont possibles ») : leurs visages avec leur nom, et le pluriel ;
+ *  serrés s'il le faut pour ne pas défiler (`tenirSansDefiler`).
+ *  @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'badge' }>} e */
 function ecranBadge(g, e) {
   const B = R.badge;
+  const plusieurs = e.titulaires.length > 1;
+  const badge = t(C.badges[e.badge]);
   return ecranDuSoir(g, {
     nom: 'revelation_badge',
     corps: [
-      label(remplir(R.titres.etiquette, { nom: e.cercle.nom })),
-      label(t(B.etiquette)),
-      visagesDes(e.titulaires),
-      titreDEtape('big', remplir(B.decroche, { pseudo: noms(e.titulaires), badge: t(C.badges[e.badge]) })),
-      p(t(e.badge === 'sans_faute' ? B.sansFaute : B.pasDeCote)),
+      label(remplir(B.etiquetteDuCercle, { nom: e.cercle.nom })),
+      ...titulairesEtTitre(e.titulaires, plusieurs ? remplir(B.decrochentPlusieurs, { noms: noms(e.titulaires), badge })
+        : remplir(B.decroche, { pseudo: noms(e.titulaires), badge })),
+      p(t(e.badge === 'sans_faute' ? B.sansFaute : plusieurs ? B.pasDeCotePlusieurs : B.pasDeCote)),
     ],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
   });
 }
 
-/** 3.3e (étape 3) : la phrase de la semaine, pour soi seul. @param {Gestes} g @param {Extract<EtapeRevelation, { type: 'phrase_semaine' }>} e */
+/** 3.3e : la phrase de la semaine, pour soi seul, et son curseur ; sans curseur quand la phrase ne parle d'aucune
+ *  tension (le portrait encore flou, règle 18). @param {Gestes} g
+ *  @param {Extract<EtapeRevelation, { type: 'phrase_semaine' }>} e */
 function ecranPhrase(g, e) {
   return ecranDuSoir(g, {
     nom: 'revelation_phrase',
-    corps: [label(t(R.phraseSemaine)), titreDEtape('big', e.phrase), curseur(e.curseur)],
+    corps: [label(t(R.phraseSemaine)), titreDEtape('big', e.phrase), e.curseur === null ? null : curseur(e.curseur)],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
   });
 }
@@ -611,6 +725,7 @@ function ecranFiche(g) {
   const revenir = () => {
     memoire.fiche = null;
     memoire.focus = 'titre';
+    f.retour?.();
     g.rendre();
   };
   const haut = retour(C.boutons.retour, revenir);
@@ -655,11 +770,12 @@ function ecranDeLEtape(g) {
   const rev = memoire.revelation;
   if (memoire.etat === 'rien') return ecranFin(g);
   if (rev === null || memoire.etat !== 'chargee') return ecranAttente(g);
-  const e = rev.etapes[memoire.index];
-  if (e === undefined) return ecranFin(g);
+  const x = memoire.ecrans[memoire.index];
+  if (x === undefined) return ecranFin(g);
+  const e = x.etape;
   switch (e.type) {
     case 'attribution': return ecranAttribution(g, e);
-    case 'vote': return ecranVote(g, e);
+    case 'vote': return ecranVote(g, e, x.avis);
     case 'auteurs': return ecranAuteurs(g, e);
     case 'titre': return ecranTitre(g, e);
     case 'surprise_semaine': return ecranSurprise(g, e);

@@ -74,7 +74,7 @@ test('témoin : la base refuse une adresse e-mail, une adresse internet ou une a
   const client = await base.admin.connect();
   try {
     for (const { table_name: t, column_name: c } of r.rows) {
-      if (t === 'migration' || ['texte', 'calendrier', 'carte_accord'].includes(t)) continue;
+      if (t === 'migration' || ['texte', 'calendrier', 'texte_version', 'carte_accord'].includes(t)) continue;
       const n = await client.query(`SELECT 1 FROM "${t}" LIMIT 1`);
       assert.equal(n.rowCount, 1, `le monde inventé doit remplir ${t} pour que ${t}.${c} soit essayée`);
       for (const v of valeurs) {

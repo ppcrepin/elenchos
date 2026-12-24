@@ -26,6 +26,7 @@ import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
 import { phrasesDuMessage, rendreLeBoutonDuMessage } from './ecrans/repondre.js';
+import { ajusterApresLeDessin, oublierUneRevelationPassee } from './ecrans/revelation.js';
 import * as natif from './natif.js';
 import { TEXTES } from './textes.js';
 
@@ -128,6 +129,8 @@ function rendre() {
   const titreAvant = racine.querySelector('h1, h2');
   const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
   racine.replaceChildren(dessiner(v, gestes));
+  // Un titre à dix titulaires se serre avant d'être peint (D-112 ; ecrans/revelation.js).
+  ajusterApresLeDessin();
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
   if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
@@ -173,6 +176,8 @@ async function actualiser() {
     } else if (session !== 'compte') oublierLaSession();
     memoire.etat = r.reponse;
     memoire.horloge = { horloge: r.reponse.horloge, recuA: performance.now() };
+    // Une révélation chargée avant le dernier 18h se ferme ; l'état dit s'il en ouvre une autre (ecrans/revelation.js).
+    oublierUneRevelationPassee(r.reponse.horloge);
     memoire.reseau = 'ok';
   } else {
     memoire.reseau = navigator.onLine ? 'injoignable' : 'hors_ligne';

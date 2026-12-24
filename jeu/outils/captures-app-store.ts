@@ -115,7 +115,7 @@ const ETAPES: EtapeRevelation[] = [
     carte: { position: 2, raison: RAISONS_HIER[1], pari: { visage: PAUL, pourquoi: null }, auteur: HUGO, verdict: 'faux', saRaison: null },
   },
 ];
-const REVELATION: Revelation = { texte: { id: HIER.id, titre: HIER.titre }, etapes: ETAPES, reprise: null };
+const REVELATION: Revelation = { texte: { id: HIER.id, titre: HIER.titre }, etapes: ETAPES, reprise: null, jour: '2026-12-15' };
 const APRES_REVELATION = aujourdhuiBase(
   { type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] },
   { deviner: 'fait', repondre: 'fait', cercles: [] },
@@ -148,7 +148,7 @@ const TITRES_DU_DIMANCHE: Revelation = {
     { id: 't-mystere', type: 'titre', cercle: FAMILLE, titre: 'mystere', titulaires: [HUGO] },
     { id: 't-fidele', type: 'titre', cercle: FAMILLE, titre: 'fidele', titulaires: [MOI, INES] },
   ],
-  reprise: null,
+  reprise: null, jour: '2026-12-15',
 };
 
 type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation };

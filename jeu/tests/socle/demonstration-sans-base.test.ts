@@ -21,7 +21,7 @@ import { normaliserNom } from '../../src/serveur/routes/cercles.ts';
 import { raisonsDansLOrdre, type TexteGarde } from '../../src/serveur/textes.ts';
 
 const TEXTES: TexteGarde[] = lotInvente({ jours: 63, reserves: 0 }).textes.map((t) => ({
-  ...t, ordreRaisons: ['r3', 'r1', 'r4', 'r2'], retireDesPortraitsLe: null,
+  ...t, ordreRaisons: ['r3', 'r1', 'r4', 'r2'], retireDesPortraitsLe: null, versions: [],
 }) as unknown as TexteGarde);
 const GRAINES = ['demonstration:11111111-2222-3333-4444-555555555555', 'demonstration:99999999-8888-7777-6666-555555555555'];
 

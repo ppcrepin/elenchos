@@ -3,7 +3,7 @@
 //
 // Ce que le fichier contient : tout ce que la base garde sous son identifiant (la carte des données, src/base/carte.ts ;
 // donnees.md, P-36) : son compte (pseudo, voie, date), ses accords, ses cercles et sa place, ses réponses (ouvertes avec
-// la clé des réponses), ses devinettes, ses titres, ses tempéraments, ses tensions nettes, son portrait recalculé (une
+// la clé des réponses), ses devinettes, ses titres, ses tempéraments, les tensions que sa phrase de la semaine a déjà annoncées, son portrait recalculé (une
 // donnée tirée de ses réponses : article 15 seulement), ses comptes de la semaine, les liens qu'il a envoyés, son défi en
 // cours, ses « déjà vu », ses réglages (message, refus des mesures), ses appareils et leurs envois du message encore
 // gardés, ses verrous de mesure encore gardés.
@@ -55,6 +55,9 @@ const ENTETE = [
   // Pas « tous les comptes » : `textes_repondus` est tenu à chaque réponse et donné tel quel (il ne dit rien des autres ;
   // voir plus bas). La phrase le dit, pour rester vraie.
   'Les comptes de la semaine s’arrêtent à la dernière révélation de 18h, sauf « textes_repondus », à jour à chaque réponse. Les devinettes faites depuis, les tiennes comme celles des autres sur tes réponses, y entreront à la prochaine.',
+  // Des clés qui dépendent d'une règle du jeu, qu'aucun nom ne porte seul (Juridique, 24 décembre, mot pour mot,
+  // noms-export-d122-juridique-suite.md ; RGPD, art. 12.1 et 15.3 ; règle 18, D-122).
+  '« tensions_deja_annoncees » donne les tensions sur lesquelles ta phrase de la semaine a déjà dit « tu choisis le plus souvent… », encore nettes au « dimanche » indiqué. « tensions_annoncees_avant_ce_dimanche » : parmi elles, celles dites avant ce dimanche-là. Le jeu les garde pour ne pas le redire.',
 ].map(typographier);
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
@@ -200,7 +203,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     const temperaments = await q<{ sorte: string; cercle: string | null; depuis: string }>(
       `SELECT sorte, cercle_id AS cercle, depuis::text AS depuis FROM temperament
         WHERE joueur_id = $1 OR membre_id = ANY ($2::uuid[]) ORDER BY depuis, sorte`, [joueur, membres]);
-    const nettes = (await q<{ jour: string; nettes: number }>('SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1'))[0] ?? null;
+    const nettes = (await q<{ jour: string; nettes: number; avant: number | null }>(
+      'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1'))[0] ?? null;
     const semaines = await comptesReveles(c, cle, joueur, membres, places.map((p) => p.cercle), jourDeJeu(maintenant));
     const liens = await q<{ cercle: string; version: number; le: Date; echeance: Date; servi: boolean }>(
       `SELECT cercle_id AS cercle, accord_invitant_version AS version, accord_invitant_le AS le, expire_le AS echeance,
@@ -285,9 +289,16 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     };
   });
 
-  const nettesDuDimanche = jeu.nettes === null ? null : {
+  const tensionsDes = (bits: number): string[] => (Object.keys(TENSIONS) as CodeTension[]).filter((_x, i) => (bits >> i) & 1).map(tension);
+  // La lecture gardée de la phrase de la semaine (règle 18, D-122 ; badges.ts), copiée telle quelle (Juridique, 24
+  // décembre, noms-export-d122-juridique.md et sa suite) : `tensions_deja_annoncees`, la colonne `nettes`, les tensions
+  // que la phrase a déjà annoncées, encore nettes au dimanche de la ligne ; `tensions_annoncees_avant_ce_dimanche`, la
+  // colonne `nettes_avant` (la migration de la lecture d'avant), celles d'entre elles annoncées avant ce dimanche ;
+  // null pour une ligne écrite sans elle. L'en-tête les explique.
+  const phraseDeLaSemaine = jeu.nettes === null ? null : {
     dimanche: jeu.nettes.jour,
-    tensions: (Object.keys(TENSIONS) as CodeTension[]).filter((_x, i) => ((jeu.nettes?.nettes ?? 0) >> i) & 1).map(tension),
+    tensions_deja_annoncees: tensionsDes(jeu.nettes.nettes),
+    tensions_annoncees_avant_ce_dimanche: jeu.nettes.avant === null ? null : tensionsDes(jeu.nettes.avant),
   };
   const abonnees = new Set(jeu.abonnements.map((a) => a.session));
   const dateDuFichier = partiesParis(maintenant).dateISO;
@@ -318,7 +329,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
     })),
     temperaments: jeu.temperaments.map((te) => ({ temperament: TEMPERAMENTS[te.sorte] ?? te.sorte, cercle: cercle(te.cercle), depuis: te.depuis })),
     portrait: { curseurs, barre: { crans: b.crans, sur: b.sur } },
-    tensions_nettes_au_dernier_dimanche: nettesDuDimanche,
+    phrase_de_la_semaine: phraseDeLaSemaine,
     comptes_de_la_semaine: jeu.semaines.map(({ cercle: id, ...reste }) => ({ cercle: cercle(id), ...reste })),
     defi_en_cours: jeu.defi === null ? null : { textes_devines: jeu.defi.faits },
     deja_vu: jeu.vus.map((v) => ({ quoi: VUS[v.objet] ?? v.objet, jour: v.jour, cercle: cercle(v.cercle) })),

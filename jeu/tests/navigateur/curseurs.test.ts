@@ -42,7 +42,7 @@ const REGLAGES: Reglages = {
 };
 /** 3.3e : un dimanche où seule la phrase de la semaine tombe, le curseur le plus large (des Neutre seulement). */
 const PHRASE: Revelation = {
-  texte: null, reprise: null,
+  texte: null, reprise: null, jour: '2026-12-15',
   etapes: [{ id: 'phrase', type: 'phrase_semaine', phrase: 'Entre précaution et innovation, tu ne tranches pas.', curseur: { tension: 'P', net: false, centre: 500, largeur: 950 } }],
 };
 
@@ -363,7 +363,7 @@ describe('« Augmenter le contraste » (prefers-contrast: more, DA 1.4)', () => 
         assert.deepEqual(await verifierEcran(p.page), []);
         const ms = await mesurer(p);
         assert.equal(ms.length, 1);
-        const c = PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : assert.fail();
+        const c = (PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : null) ?? assert.fail();
         verifierTouche(ms[0] as Mesure, c, 'soir', true);
         assert.equal(ms[0]?.bande?.opacite, 1);
         const r = await contrasteRendu(p, 0, 12);
@@ -401,7 +401,7 @@ describe('la phrase de la semaine (3.3e) : la palette du soir, sur la lueur', ()
         const ms = await mesurer(p);
         assert.equal(ms.length, 1);
         assert.equal(ms[0]?.lu.replace(/\u00a0/g, ' '), 'Précaution ou Innovation : encore flou, entre les deux');
-        verifierTouche(ms[0] as Mesure, PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : assert.fail(), 'soir');
+        verifierTouche(ms[0] as Mesure, (PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : null) ?? assert.fail(), 'soir');
         // Le contraste réel, au plus faible (au milieu de la lueur), écrit au journal du test : la Direction artistique
         // le demande « quand 3.3e sera posé ». 3:1 au moins là aussi.
         const r = await contrasteRendu(p, 0, 12);

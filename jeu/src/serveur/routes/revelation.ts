@@ -20,10 +20,13 @@
 // 2. le vote, si le joueur avait des cartes ou avait répondu à X (E1), avec l'avis de chacun de ses cercles qui compte
 //    au moins trois réponses (D-025, règle 10, D-065 point 4) ;
 // 3. les auteurs, dans le même cas ;
-// 4. le dimanche, les titres de la semaine de chacun de ses cercles : Le Devin, Le Mystère, Le Fidèle, puis la surprise
-//    de la semaine ; un titre sans titulaire n'a pas d'étape (R6).
-// Les badges rares (3.2) et la phrase de la semaine (3.3e) viennent à l'étape 3 (plan-etape2.md, 2-7) : ce module n'en
-// sert pas encore ; le contrat et l'application les portent déjà.
+// 4. les badges rares (3.2 ; règle 14), cercle par cercle : Le Pas de Côté, avec le vote et les auteurs, dans chaque
+//    cercle où l'avis se montre ; le dimanche, Le Sans-Faute, dans chaque cercle dont les titres tombent ;
+// 5. le dimanche, les titres de la semaine de chacun de ses cercles : Le Devin, Le Mystère, Le Fidèle, puis la surprise
+//    de la semaine ; un titre sans titulaire n'a pas d'étape (R6) ;
+// 6. le dimanche, la phrase de la semaine (3.3e ; règle 18), pour lui seul, après tout le reste ; pas d'étape les
+//    dimanches sans phrase. Elle s'ajoute à une révélation qui a déjà une étape, et n'en fait pas une à elle seule.
+// Le Pas de Côté et la phrase se calculent dans ../badges.ts (lot 3 du jeu entier), qui dit ses lectures.
 //
 // Lectures tranchées ici (Game design ; proposées, à faire relire) :
 // - « Un texte se répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), appliqué à ce que
@@ -40,20 +43,31 @@
 //   B2 : sinon le total bougerait avec chaque visage posé après 18h). Si l'auteur d'une carte révélée part après 18h,
 //   sa carte part avec lui (règle 4 : « ses réponses partent avec lui ») et le point du jour disparaît de l'écran ;
 //   celui de la semaine reste (« scores figés ») ;
-// - les titres se figent à la première lecture de la révélation à partir de 18h10, et non 18h : une réponse en retard au
-//   texte du dimanche, jusqu'à 18h10, compte pour Le Fidèle (règles 6 et 12). Entre 18h et 18h10, ils se calculent de la
-//   même façon, sans être écrits ; seul Le Fidèle peut encore y gagner un titulaire. Le planificateur les fige au plus
-//   tard avant le ménage du lundi (`figerLesTitresEnAttente`), le ménage du mardi effaçant les comptes d'attributions par
-//   texte. Le tirage des départages est celui du serveur : rejoué, il rend le même titulaire (R6) ;
-// - « éveillé » le dimanche : la ligne de `journee_cercle` si elle existe (../eveil.ts, lot 2, l'écrit avec la pause, à
-//   la première lecture d'Aujourd'hui à partir du samedi 18h11) ; sinon, ici encore sans la pause, trois membres
-//   arrivés avant la fermeture du texte du samedi. Le lot 3 remplace ce calcul par `eveilleLeDimanche` (../eveil.ts),
-//   celui de Deviner. Un cercle qui dormait n'a pas de titres (règle 5), Le Fidèle compris ;
+// - les titres se figent à la première lecture de la révélation à partir de 18h11, et non 18h : une réponse en retard au
+//   texte du dimanche, jusqu'à 18h10, compte pour Le Fidèle (règles 6 et 12), et la minute de plus laisse s'écrire celle
+//   arrivée à 18:09:59 (revue du lot 2 : le même instant pour l'éveil). Entre 18h et 18h11, ils se calculent de la même
+//   façon, sans être écrits ; seul Le Fidèle peut encore y gagner un titulaire. Le Sans-Faute se fige avec eux,
+//   dans la même prise (règle 14 : « annoncé le dimanche avec la révélation, avant les titres, puis vit comme un
+//   titre ») ; la phrase de la semaine garde sa lecture au même moment (../badges.ts) ; les tempéraments de chaque
+//   cercle se figent dans la même prise (règle 13 ; ../temperaments.ts, à part : leur échec ne retient pas les titres).
+//   Le planificateur les fige au plus tard avant le ménage du lundi (`figerLesTitresEnAttente`), le ménage du mardi
+//   effaçant les comptes d'attributions par texte. Le tirage des départages est celui du serveur : rejoué, il rend le
+//   même titulaire (R6) ;
+// - « éveillé » le dimanche, pause comprise : la ligne de `journee_cercle` si elle existe (../eveil.ts, lot 2, l'écrit
+//   avec la pause, à la première lecture d'Aujourd'hui à partir du samedi 18h11), sinon le jugement de samedi 18h
+//   (règle 5), calculé par `eveilleLeDimanche` (../eveil.ts), celui de Deviner. Un cercle qui dormait n'a pas de titres (règle 5), Le Fidèle compris, ni de Sans-Faute
+//   (le moteur les calcule ensemble, `titresDuDimanche`) ; il a ses tempéraments ;
 // - Le Fidèle se lit dans les comptes tenus à chaque réponse (`compte_semaine.textes_repondus`, 2-6), qui ne comptent un
-//   texte que dans les cercles où le joueur était membre à sa fermeture : sept, ce sont les sept textes de la semaine ;
+//   texte que dans les cercles où le joueur était membre à sa fermeture : « tous les textes de la semaine » (règle 12),
+//   ce sont ceux que le calendrier a eus, du lundi au dimanche ; six, s'il y a eu un jour sans texte (D-077 point 3) ;
+//   une semaine sans aucun texte n'a pas de Fidèle (Game design, 23 décembre, partie 3, décidé par délégation) ;
 // - l'identifiant d'une étape dit ce qui la place (le cercle et le rang de la carte, ou le titre), pour qu'une étape
 //   disparue (un départ) se remplace par la suivante (E3 ; CONTRAT.md, 2.9). Il ne dit rien que le joueur ne sache déjà ;
 // - « Finir la révélation › » tant que la révélation n'a pas été lue jusqu'à 2.7f ; « Revoir la révélation › » ensuite.
+//   La marque (`reprise_revelation`) garde l'étape vue la plus avancée : elle ne recule pas quand « Revoir » repart du
+//   début, ni sous un appareil resté sur une étape d'avant. « Finir » reprend donc au plus loin, et une révélation lue
+//   jusqu'à la fin le reste. C'est elle qui dit ce que le joueur a vu annoncé, ou le verdict d'une de ses cartes
+//   (`aVuLAnnonce`, `aVuLeVerdict` ; Game design, 23 décembre, partie 4, et lot 4, lectures 3 et 4) ;
 //
 // La fiche d'un texte (5.4) : un texte du calendrier déjà ouvert, ou un texte d'entrée auquel le joueur a répondu, se
 // lit ; avant la révélation, seulement le texte et la réponse du joueur (P-26). Un texte à venir ou de réserve :
@@ -61,9 +75,12 @@
 
 import type pg from 'pg';
 import type {
-  AvisCercle, CarteRevelee, CercleCourt, EtapeRevelation, Fiche, IdTexte, Position, RaisonAffichee, RangRaison, ReponseAffichee,
+  AvisCercle, Badge, CarteRevelee, CercleCourt, EtapeRevelation, Fiche, IdTexte, Position, RaisonAffichee, RangRaison, ReponseAffichee,
   Revelation, Titre, Verdict, Visage,
 } from '../../contrat.ts';
+import { pasDeCoteDuCercle, phraseDuDimanche, verrouillerLeCercle } from '../badges.ts';
+import { eveilleLeDimanche, MARGE_APRES_LE_RETARD_MS } from '../eveil.ts';
+import { figerLesTemperaments } from '../temperaments.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
 import { REGLES } from '../../regles/constantes.ts';
 import { jourDeJeu as jourDuMoteur, jourSemaine } from '../../regles/heure.ts';
@@ -93,7 +110,11 @@ const ID_TEXTE = /^T[0-9]{2,4}$/;
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 /** Une étape telle que l'application la renvoie (la forme de `reprise_revelation.etape`, migration 0001). */
 const ETAPE = /^[A-Za-z0-9_-]{1,64}$/;
+/** Un jour de jeu, tel que `Revelation.jour` le donne. */
+const JOUR_ISO = /^\d{4}-\d{2}-\d{2}$/;
 const TITRES: readonly Titre[] = ['devin', 'mystere', 'fidele'];
+/** Les badges rares d'un cercle, dans l'ordre de la révélation (CONTRAT.md, 2.9, étape 4). */
+const BADGES: readonly Badge[] = ['pas_de_cote', 'sans_faute'];
 
 // --- Le moment ---------------------------------------------------------------------------------------------------
 
@@ -105,9 +126,68 @@ export function jourRevele(maintenant: Date): string {
 /** Vrai si le jour de jeu (« AAAA-MM-JJ ») est un dimanche : ses titres tombent à sa fin (règle 12). */
 const estDimanche = (jour: string): boolean => jourSemaine(jourDeDateISO(jour)) === 6;
 
-/** Les titres d'un dimanche se figent à partir de 18h10 : la fin du retard permis au texte du dimanche (règle 6). */
+/** Les titres d'un dimanche se figent à partir de 18h11 : la fin du retard permis au texte du dimanche (règle 6), et
+ *  la minute de marge de l'éveil (`MARGE_APRES_LE_RETARD_MS`, eveil.ts) : une réponse en retard arrivée à 18:09:59
+ *  s'écrit dans sa propre transaction, qui peut finir après 18h10 ; figer une minute plus tard la compte, très
+ *  probablement (sans borne sur la durée de cette transaction, ce n'est pas une garantie : revue du lot 3, constat 5).
+ *  Le Sans-Faute et les tempéraments se figent avec eux. (La lecture de la phrase, elle, se garde dès 18h, ../badges.ts.) */
 export function titresFigeables(dimanche: string, maintenant: Date): boolean {
-  return maintenant.getTime() >= fermetureDuJour(dimanche).getTime() + REGLES.retardMs;
+  return maintenant.getTime() >= fermetureDuJour(dimanche).getTime() + REGLES.retardMs + MARGE_APRES_LE_RETARD_MS;
+}
+
+/**
+ * L'ORDRE DES VERROUS, l'ordre complet du serveur (précisé par le lot 7 serveur, accepté par délégation) :
+ *   1. joueurs, classe 1811 ;
+ *   2. cercles, en ordre croissant, sur la clé canonique `hashtextextended('cercle:' || $1::uuid::text, 0)` ;
+ *   3. la clé `'joueur:'` du déclencheur d'entrée ;
+ *   4. les lignes.
+ * Ce qui se fige ici les prend ainsi. 1 : les joueurs dont les tempéraments peuvent s'écrire
+ * (`verrouillerLesTemperaments`, en ordre croissant). 2 : les cercles où la transaction écrit (`verrouillerLeCercle`,
+ * la clé du déclencheur d'entrée, de « Quitter » et de « Tout effacer »). 3 : jamais, car rien ici n'écrit un membre ;
+ * c'est la seconde clé du déclencheur `membre_avant_entree` (migration 0002), que « Quitter » et « Tout effacer »
+ * prennent aussi, après le cercle ; la prendre avant créerait un cycle. 4 : les lignes de `journee_cercle` (le jour,
+ * puis le cercle, comme eveil.ts, revue du lot 2), des titres, des tempéraments, de `portrait_dimanche`.
+ * Aucun verrou ne se prend après une ligne, sauf à se reprendre (sans attendre). Ainsi deux lectures, le planificateur
+ * et un départ ne peuvent s'attendre en cycle. D'où les deux temps de `GET /api/revelation` : un calcul sans rien
+ * écrire qui relève ce qu'il y aurait à écrire, puis, s'il y en a, les verrous dans l'ordre et le même calcul, qui
+ * écrit. Les autres demandes ne prennent ces verrous qu'une à la fois : le planificateur, un cercle par transaction
+ * (les joueurs, puis le cercle) ; un départ, ses cercles (en ordre croissant, s'il en quitte plusieurs), puis sa clé
+ * `'joueur:'`, avant toute écriture, `avantDepart` compris.
+ * Les cercles s'ordonnent par identifiant, en texte (la forme canonique, en minuscules) : c'est l'ordre de la base
+ * (uuid), celui d'eveil.ts et celui des départs.
+ */
+const parCercle = <T extends { readonly id: string }>(l: readonly T[]): T[] => [...l].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
+/** Les erreurs de la base après lesquelles `GET /api/revelation` se rejoue une fois : un interblocage, une clé étrangère
+ *  disparue (un départ pendant l'écriture d'un badge). */
+const REJOUABLES: ReadonlySet<string> = new Set(['40P01', '23503']);
+const codeSql = (e: unknown): string | null =>
+  (e !== null && typeof e === 'object' && 'code' in e && typeof e.code === 'string' ? e.code : null);
+
+/** La classe du verrou à deux clés (`pg_advisory_xact_lock(int, int)`, un espace à part des verrous à une clé du
+ *  serveur) que prend, par joueur, toute transaction qui va figer les tempéraments d'un cercle. */
+const VERROU_DES_TEMPERAMENTS = 1811;
+
+/** Ce qu'une lecture qui fige aurait à écrire : les cercles (Le Pas de Côté, les titres), les joueurs dont les
+ *  tempéraments s'écriraient, la lecture gardée de la phrase. */
+export type Besoins = { readonly cercles: Set<string>; readonly joueurs: Set<string>; phrase: boolean };
+
+/** Les membres dont un figeage du dimanche écrit les tempéraments : ceux du cercle à 18h ce dimanche (temperaments.ts). */
+const presentsAuDimanche = (membres: readonly MembreLu[], dimanche: string): string[] =>
+  membres.filter((m) => m.arrive.getTime() < fermetureDuJour(dimanche).getTime()).map((m) => m.joueur);
+
+/**
+ * Verrouille chacun des joueurs dont les tempéraments peuvent s'écrire (classe 1811, le premier de « L'ORDRE DES
+ * VERROUS ») : avant les cercles, la clé `'joueur:'` du déclencheur d'entrée et toute ligne. Le Mesuré et Le Tranché sont des lignes par personne, que la prise de chacun de ses
+ * cercles écrit (temperaments.ts) : sans ce verrou, une lecture qui fige deux cercles tiendrait les lignes de Marie
+ * après le premier et attendrait le second, qu'une autre lecture tiendrait en attendant les lignes de Marie. Les clés
+ * se prennent en ordre croissant. Deux joueurs qui partagent une clé (32 bits de leur identifiant) partagent un verrou :
+ * une attente de plus, jamais un cycle. Un membre arrivé après le dimanche 18h n'en a pas besoin : ses tempéraments ne
+ * s'écrivent pas ce soir-là, et la liste relue après le verrou du cercle ne peut donc pas en demander un nouveau.
+ */
+async function verrouillerLesTemperaments(c: pg.ClientBase, joueurs: Iterable<string>): Promise<void> {
+  const cles = [...new Set([...joueurs].map((j) => Number.parseInt(j.replace(/-/g, '').slice(0, 8), 16) | 0))].sort((a, b) => a - b);
+  for (const k of cles) await c.query('SELECT pg_advisory_xact_lock($1::int, $2::int)', [VERROU_DES_TEMPERAMENTS, k]);
 }
 
 /** Le tirage du serveur, celui de Deviner : sa graine vient du secret de session (crypto.ts, « tirage » ; P-26). */
@@ -180,6 +260,8 @@ type TitresDuCercle = {
   readonly mystere: string | null;
   readonly fideles: readonly string[];
   readonly surprise: string | null;
+  /** Le Sans-Faute (règle 14) : tous ceux qui le décrochent, dans l'ordre d'arrivée ; il se fige avec les titres. */
+  readonly sansFaute: readonly string[];
 };
 
 /** Les comptes de la semaine d'un cercle, tels que Deviner (2-5) et Répondre (2-6) les ont tenus au geste, et le calcul
@@ -196,6 +278,9 @@ async function calculerLesTitres(c: pg.ClientBase, hasard: Hasard, cercle: strin
             textes_repondus AS repondus
        FROM compte_semaine WHERE cercle_id = $1 AND semaine = $2`, [cercle, dimanche])).rows;
   // Les textes devinés pendant la semaine : ceux des jours de jeu du dimanche d'avant au samedi (calendrier.jour + 1).
+  // « Tous les textes de la semaine » (règle 12) : ceux du calendrier, du lundi au dimanche (dimancheDeLaSemaine).
+  const textesDeLaSemaine = (await c.query<{ n: number }>(
+    'SELECT count(*)::int AS n FROM calendrier WHERE jour BETWEEN $1::date - 6 AND $1::date', [dimanche])).rows[0]?.n ?? 0;
   const textes = (await c.query<{ texte: string; attributions: number; fausses: number }>(
     `SELECT t.texte_id AS texte, t.attributions, t.fausses FROM compte_texte_cercle t JOIN calendrier k ON k.texte_id = t.texte_id
       WHERE t.cercle_id = $1 AND k.jour BETWEEN $2::date - 7 AND $2::date - 1`, [cercle, dimanche])).rows;
@@ -212,20 +297,13 @@ async function calculerLesTitres(c: pg.ClientBase, hasard: Hasard, cercle: strin
     cercle, dimanche: D, eveilleDimanche: eveille,
     membres: membres.map((m): MembreCercle => ({ id: m.membre, jourArrivee: jourArrivee(m.arrive) })),
     comptes: { parDevineur, parAuteur, parTexte },
-    // Les sept textes de la semaine, comptés au moment de chaque réponse (2-6).
-    aRepondu: (m) => (repondus.get(m) ?? 0) >= 7,
+    // Tous les textes de la semaine, comptés au moment de chaque réponse (2-6) ; aucun, s'il n'y en a pas eu. Le moteur
+    // le demande jour par jour : la réponse est la même chaque jour.
+    aRepondu: (m) => textesDeLaSemaine > 0 && (repondus.get(m) ?? 0) >= textesDeLaSemaine,
     hasard,
   });
   if (t === null) return null;
-  return { devin: t.devin.titulaire, mystere: t.mystere.titulaire, fideles: t.fideles, surprise: t.surprise.texte };
-}
-
-/** Éveillé pendant le jour de jeu du dimanche (règle 5, sans la pause à l'étape 2 : voir l'en-tête). */
-async function eveilleLeDimanche(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], dimanche: string): Promise<{ ligne: boolean; eveille: boolean }> {
-  const l = (await c.query<{ eveille: boolean }>('SELECT eveille FROM journee_cercle WHERE cercle_id = $1 AND jour = $2', [cercle, dimanche])).rows[0];
-  if (l !== undefined) return { ligne: true, eveille: l.eveille };
-  const D = jourDeDateISO(dimanche);
-  return { ligne: false, eveille: membres.filter((m) => jourArrivee(m.arrive) <= D - 1).length >= REGLES.membresEveilles };
+  return { devin: t.devin.titulaire, mystere: t.mystere.titulaire, fideles: t.fideles, surprise: t.surprise.texte, sansFaute: t.sansFaute };
 }
 
 /** Les titres figés d'un cercle, ou null s'ils ne le sont pas encore. */
@@ -235,29 +313,41 @@ async function lireTitresFiges(c: pg.ClientBase, cercle: string, dimanche: strin
   if (fige === undefined || !fige.fige) return 'pas_encore';
   const lignes = (await c.query<{ sorte: string; membre: string | null; texte: string | null }>(
     `SELECT sorte, membre_id AS membre, texte_id AS texte FROM titre
-      WHERE cercle_id = $1 AND jour = $2 AND sorte IN ('devin', 'mystere', 'fidele', 'surprise')`, [cercle, dimanche])).rows;
+      WHERE cercle_id = $1 AND jour = $2 AND sorte IN ('devin', 'mystere', 'fidele', 'surprise', 'sans_faute')`, [cercle, dimanche])).rows;
   if (!fige.eveille && lignes.length === 0) return null;
   // Un titulaire parti : membre_id vide (« un ancien membre », D-045) ; il n'a plus d'étape (R6).
   const un = (sorte: string): string | null => lignes.find((l) => l.sorte === sorte)?.membre ?? null;
+  const tous = (sorte: string): string[] => lignes.filter((l) => l.sorte === sorte && l.membre !== null).map((l) => l.membre as string);
   return {
-    devin: un('devin'), mystere: un('mystere'),
-    fideles: lignes.filter((l) => l.sorte === 'fidele' && l.membre !== null).map((l) => l.membre as string),
-    surprise: lignes.find((l) => l.sorte === 'surprise')?.texte ?? null,
+    devin: un('devin'), mystere: un('mystere'), fideles: tous('fidele'),
+    surprise: lignes.find((l) => l.sorte === 'surprise')?.texte ?? null, sansFaute: tous('sans_faute'),
   };
 }
 
 /**
- * Les titres d'un cercle pour un dimanche : figés s'ils le sont ; sinon calculés, et écrits si `figer` (à partir de
- * 18h10). L'écriture passe par la ligne de `journee_cercle`, prise une fois : deux lectures en même temps n'écrivent
- * qu'une fois (la seconde attend la première, puis relit ce qu'elle a écrit).
+ * Les titres d'un cercle pour un dimanche, Le Sans-Faute compris : figés s'ils le sont ; sinon calculés, et écrits si
+ * `figer` est donné (à partir de 18h11 ; il porte la clé des réponses, que demandent les tempéraments, et le journal).
+ * null : calculer sans rien écrire. L'écriture passe par la ligne de `journee_cercle`, prise une fois : deux lectures
+ * en même temps n'écrivent qu'une fois (la seconde attend la première, puis relit ce qu'elle a écrit). Avant elle, les
+ * verrous des membres (`verrouillerLesTemperaments`) ; une lecture de plusieurs cercles les a déjà tous pris.
  */
-async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, membres: readonly MembreLu[], dimanche: string,
-  figer: boolean): Promise<TitresDuCercle | null> {
+async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, membresLus: readonly MembreLu[], dimanche: string,
+  maintenant: Date, figer: { readonly cle: Buffer; readonly journal: Journal; readonly rejeu?: boolean } | null): Promise<TitresDuCercle | null> {
   const lus = await lireTitresFiges(c, cercle, dimanche);
   if (lus !== 'pas_encore') return lus;
-  const { eveille } = await eveilleLeDimanche(c, cercle, membres, dimanche);
+  let membres = membresLus;
+  if (figer !== null) {
+    // Les joueurs, puis le cercle (« L'ORDRE DES VERROUS » ; déjà pris par la lecture, ils se reprennent sans attendre).
+    // Un départ attendu ici est fait : les membres se relisent.
+    await verrouillerLesTemperaments(c, presentsAuDimanche(membresLus, dimanche));
+    await verrouillerLeCercle(c, cercle);
+    membres = await lireMembres(c, [cercle]);
+  }
+  // L'éveil du jour de jeu du dimanche, pause comprise (règle 5 ; lot 2, eveil.ts) : la ligne du dimanche si elle
+  // existe ; sinon le jugement de samedi 18h, écrit ici seulement quand les titres se figent (la ligne garde l'éveil).
+  const eveille = await eveilleLeDimanche(c, cercle, dimanche, maintenant, figer !== null);
   const calcules = await calculerLesTitres(c, hasard, cercle, membres, dimanche, eveille);
-  if (!figer) return calcules;
+  if (figer === null) return calcules;
   const pris = await c.query(
     `INSERT INTO journee_cercle (cercle_id, jour, eveille, titres_calcules) VALUES ($1, $2, $3, true)
      ON CONFLICT (cercle_id, jour) DO UPDATE SET titres_calcules = true WHERE NOT journee_cercle.titres_calcules
@@ -274,6 +364,37 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
     if (calcules.mystere !== null) await ecrire('mystere', calcules.mystere, null);
     for (const f of calcules.fideles) await ecrire('fidele', f, null);
     if (calcules.surprise !== null) await ecrire('surprise', null, calcules.surprise);
+    for (const m of calcules.sansFaute) await ecrire('sans_faute', m, null);
+  }
+  // Les tempéraments (règle 13 ; lot 1, temperaments.ts) se figent ici, une fois par cercle et par dimanche, dans la
+  // prise et la transaction des titres, au nom du même membre, à la première lecture comme au planificateur ; que des
+  // titres existent ou non, que le cercle ait dormi ou non (« chaque dimanche » ; temperaments.ts, en-tête, F).
+  // Seulement pour le dernier dimanche du cercle : leur table ne garde que l'état courant, et figer un dimanche plus
+  // ancien défairait le plus récent (garantie 1 de temperaments.ts, qui lève au dimanche suivant 18h). La révélation et
+  // le planificateur ne figent que le dernier dimanche révélé ; une horloge d'essai qui revient en arrière, si.
+  // À part, derrière un point de reprise : s'ils échouent (une réponse qui ne s'ouvre pas), les tempéraments de la
+  // semaine d'avant restent, les titres se figent quand même, et le journal reçoit une ligne sans identifiant ni position
+  // (revue du lot 1, constat 4). La prise ne se refait pas : ce dimanche-là, ils ne se refigeront pas. Sauf un
+  // interblocage ou une place effacée (`REJOUABLES`) : l'erreur remonte, toute la transaction s'annule, et la lecture se
+  // rejoue entière (`GET /api/revelation`) ; au planificateur, le cercle se reprend au passage suivant (revue du lot 3,
+  // second tour, constat 6). Au rejeu (`rejeu`), même ces deux-là sont avalées, comme avant : la révélation du dimanche
+  // ne tombe jamais pour eux (troisième tour, F, décidé par délégation). Limite (quatrième tour, J) : `rejeu` dit
+  // « seconde lecture », pas « ce point a déjà échoué ». Une première lecture tombée sur un titre, puis un premier
+  // interblocage ici au rejeu : il est avalé sans avoir été rejoué, et les tempéraments restent ceux de la semaine
+  // d'avant jusqu'au dimanche suivant (la prise ne se refait pas). La ligne de la phrase (`lecture_gardee`, plus bas) a
+  // le même cas, en plus court : la lecture suivante du joueur la réécrit.
+  const plusRecent = await c.query('SELECT 1 FROM journee_cercle WHERE cercle_id = $1 AND jour > $2 AND titres_calcules', [cercle, dimanche]);
+  if (maintenant.getTime() < fermetureDuJour(ajouterJours(dimanche, 7)).getTime() && plusRecent.rowCount === 0) {
+    await c.query('SAVEPOINT temperaments');
+    try {
+      await figerLesTemperaments(c, cercle, dimanche, figer.cle);
+      await c.query('RELEASE SAVEPOINT temperaments');
+    } catch (e) {
+      await c.query('ROLLBACK TO SAVEPOINT temperaments');
+      const code = codeSql(e);
+      if (code !== null && REJOUABLES.has(code) && figer.rejeu !== true) throw e;
+      figer.journal.ecrire({ evenement: 'erreur', erreur: `temperaments:${typeErreur(e)}` });
+    }
   }
   return calcules;
 }
@@ -291,6 +412,9 @@ function placeDe(id: string, cercles: readonly string[]): number[] | null {
   if (m) return [5, rang(m[1] as string), TITRES.indexOf(m[2] as Titre)];
   m = new RegExp(`^s-(${UUID})$`).exec(id);
   if (m) return [5, rang(m[1] as string), 3];
+  m = new RegExp(`^b-(${UUID})-(pas_de_cote|sans_faute)$`).exec(id);
+  if (m) return [4, rang(m[1] as string), m[2] === 'pas_de_cote' ? 0 : 1];
+  if (id === 'phrase') return [6];
   return null;
 }
 
@@ -309,13 +433,81 @@ const avant = (a: readonly number[], b: readonly number[]): boolean => {
   return false;
 };
 
+/** La place de la marque gardée. Une étape d'un cercle qui n'est plus dans la révélation du moment (`presente`, vrai
+ *  pour les étapes de cette révélation) n'a plus de rang sûr : elle se place avant tous les cercles de sa sorte, pour ne jamais
+ *  faire croire vu ce qui ne l'est pas. Un cercle quitté, bien sûr ; mais aussi un cercle quitté puis retrouvé le même
+ *  soir : il passe au dernier rang (le rang d'un cercle est sa place dans l'ordre d'arrivée), et sa marque, restée à
+ *  son ancien rang, ferait croire vus les titres des cercles d'avant lui (revue du lot 3, second tour, constat 5). Une
+ *  étape partie d'un cercle resté (un titulaire parti) se place de même : la révélation peut alors redire comme non vu
+ *  ce qui l'était, jamais l'inverse. */
+function placeDeLaMarque(vue: string, cercles: readonly string[], presente: (id: string) => boolean): number[] | null {
+  const place = placeDe(vue, cercles);
+  if (place === null || place.length === 1 || (desMiens(vue, cercles) && presente(vue))) return place;
+  return [place[0] as number, -1];
+}
+
+/** La marque ne recule pas : `nouvelle` remplace `gardee` si elle est au moins aussi loin. « fin » reste. `presente` :
+ *  vrai pour les étapes de la révélation du moment (`placeDeLaMarque`). */
+export function remplaceLaMarque(nouvelle: string, gardee: string, cercles: readonly string[], presente: (id: string) => boolean): boolean {
+  if (gardee === 'fin') return false;
+  if (nouvelle === 'fin') return true;
+  const g = placeDeLaMarque(gardee, cercles, presente);
+  const n = placeDe(nouvelle, cercles);
+  if (g === null) return true;
+  return n !== null && !avant(n, g);
+}
+
+/** Ce que la révélation annonce, et qui ne se montre ailleurs qu'une fois vu annoncé (`aVuLAnnonce`). */
+export type Annonce = 'devin' | 'mystere' | 'fidele' | 'titres' | 'surprise' | 'sans_faute' | 'pas_de_cote';
+
+/** Les étapes qui annoncent `quoi` dans ce cercle. `titres` : les trois titres de la semaine ensemble (vus à la dernière
+ *  de leurs étapes). */
+function annonce(id: string, cercle: string, quoi: Annonce): boolean {
+  switch (quoi) {
+    case 'devin': case 'mystere': case 'fidele': return id === `t-${cercle}-${quoi}`;
+    case 'titres': return TITRES.some((t) => id === `t-${cercle}-${t}`);
+    case 'surprise': return id === `s-${cercle}`;
+    case 'sans_faute': return id === `b-${cercle}-sans_faute`;
+    case 'pas_de_cote': return id === `b-${cercle}-pas_de_cote`;
+  }
+}
+
+/** Ce que la semaine close d'un dimanche annonce dans un cercle, pour les titres passés : ses titres, sa surprise, Le
+ *  Sans-Faute, ceux qu'elle a (une semaine peut n'avoir qu'une surprise, ou qu'un Sans-Faute). Le Pas de Côté est d'un
+ *  texte, pas de la semaine : il se demande pour son jour (`pas_de_cote`). */
+const SEMAINE: readonly Annonce[] = ['titres', 'surprise', 'sans_faute'];
+
+/** Ce que le joueur a vu de ce que la révélation annonce (`ceQueLeJoueurAVu`), interrogé sans rien relire. */
+export type CeQueLeJoueurAVu = {
+  /** Le jour révélé à cet instant. */
+  readonly jour: string;
+  /** Ce que `quoi` nomme dans ce cercle, annoncé par la révélation de `jour`, vu. */
+  annonce(cercle: string, jour: string, quoi: Annonce): boolean;
+  /** La semaine close le dimanche `jour` dans ce cercle, vue : tout ce qu'elle annonce (`SEMAINE`), pour les titres passés,
+   *  au même moment que sous les visages. */
+  semaine(cercle: string, jour: string): boolean;
+  /** Le verdict de sa carte `ordre` (1 à 3) de sa manche de `jour` dans ce cercle, vu. */
+  verdict(cercle: string, jour: string, ordre: number): boolean;
+};
+
+/** Le cercle d'une étape qui en porte un (une attribution, un titre, une surprise, un badge), sinon null. */
+const cercleDeLEtape = (id: string): string | null => new RegExp(`^[atsb]-(${UUID})(?:-|$)`).exec(id)?.[1] ?? null;
+
 /** Où reprendre (E3) : la dernière étape vue ; si elle a disparu, la suivante (ou la dernière) ; null au début, et après
- *  la fin (« Revoir » reprend au début). */
+ *  la fin (« Revoir » reprend au début).
+ *  Quand le cercle de l'étape disparue n'a plus aucune étape dans la révélation (un cercle quitté, ou quitté puis
+ *  retrouvé le même soir, qui passe alors au dernier rang), son ancien rang ne dit plus rien : la reprise repart au
+ *  premier écran de la même sorte, par exemple le premier titre du premier cercle. Revoir un écran déjà vu ne coûte
+ *  rien ; en sauter un, c'est une fuite, car l'écran suivant le ferait compter comme vu (revue du lot 3, second tour,
+ *  constat 5 ; D-115, point 22). Avant : « on reprend au vote » pour les attributions d'un cercle quitté. */
 export function repriseDans(vue: string | null, etapes: readonly EtapeRevelation[], cercles: readonly string[]): string | null {
   if (vue === null || vue === 'fin') return null;
   if (etapes.some((e) => e.id === vue)) return vue;
-  const place = placeDe(vue, cercles);
-  if (place === null) return null;
+  const exacte = placeDe(vue, cercles);
+  if (exacte === null) return null;
+  const sonCercle = cercleDeLEtape(vue);
+  const sansEtape = sonCercle !== null && !etapes.some((e) => cercleDeLEtape(e.id) === sonCercle);
+  const place = sansEtape ? [exacte[0] as number, -1] : exacte;
   const suivante = etapes.find((e) => { const p = placeDe(e.id, cercles); return p !== null && avant(place, p); });
   return suivante?.id ?? etapes.at(-1)?.id ?? null;
 }
@@ -354,7 +546,13 @@ type CarteLue = {
 };
 
 /** Ce que le calcul rend : la révélation (null si elle n'a aucune étape), et ce que la reprise et « vu » lisent. */
-type Calcul = { readonly jour: string; readonly revelation: Revelation | null; readonly fin: boolean; readonly cercles: readonly string[] };
+type Calcul = {
+  readonly jour: string; readonly revelation: Revelation | null; readonly fin: boolean; readonly cercles: readonly string[];
+  /** La marque gardée, telle quelle (`reprise_revelation`). */
+  readonly vue: string | null;
+  /** Les cercles où Le Pas de Côté peut se montrer : ceux où l'avis se montre (règle 14). Calculés sans `badges`. */
+  readonly pasDeCoteIci: ReadonlySet<string>;
+};
 
 export type OptionsRevelation = {
   /** Le tirage des départages : par défaut, celui du serveur (`tirageDuServeur`). Les tests des journées donnent le leur. */
@@ -366,6 +564,10 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   aOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean>;
   revoir: PartieRevoir;
   vu: GestesVu<'revelation'>;
+  /** Ce que le joueur a vu de ce que la révélation annonce, en une lecture (D-115 point 22 ; à brancher à l'intégration). */
+  ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu>;
+  aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean>;
+  aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean>;
 } {
   let tirage: Hasard | null = o.hasard ?? null;
   const hasard = (): Hasard => (tirage ??= tirageDuServeur(d.config.secretSession));
@@ -374,16 +576,23 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     return d.config.cleReponses;
   };
 
-  /** La révélation du joueur à cet instant, toutes étapes comprises. `figer` : écrire les titres du dimanche s'ils ne le
-   *  sont pas encore, à partir de 18h10 (seulement dans une lecture qui le dit : `GET /api/revelation`). */
-  async function calculer(c: pg.ClientBase, joueur: string, maintenant: Date, figer: boolean): Promise<Calcul> {
+  /** La révélation du joueur à cet instant. `figer` : écrire les titres du dimanche, Le Sans-Faute, Le Pas de Côté et la
+   *  lecture de la phrase s'ils ne le sont pas encore, les titres à partir de 18h11, la lecture de la phrase dès 18h
+   *  (seulement dans une lecture qui le dit : `GET /api/revelation`). `badges` : calculer aussi Le Pas de Côté et la phrase de la semaine,
+   *  qui lisent toutes les réponses passées. Sans eux, la révélation existe ou non de la même façon (l'un vient avec le
+   *  vote, l'autre s'ajoute à une révélation qui a déjà une étape), et leurs étapes se reconnaissent à leur forme
+   *  (`desMiens`) : « vu », la reprise et « Finir / Revoir » n'en ont pas besoin. `besoins` (sans `figer`) relève ce
+   *  qu'une lecture qui fige aurait à écrire, et les verrous qu'elle devrait prendre d'abord (« L'ORDRE DES VERROUS »). */
+  async function calculer(c: pg.ClientBase, joueur: string, maintenant: Date,
+    o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins; readonly rejeu?: boolean }): Promise<Calcul> {
+    const { figer } = o;
     const jour = jourRevele(maintenant);
     const jourTexte = ajouterJours(jour, -1);
     const fermeture = fermetureDuJour(jourTexte);
     const cercles = await lireMesCercles(c, joueur);
     const reprise = (await c.query<{ etape: string }>('SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rows[0]?.etape ?? null;
     const ids = cercles.map((k) => k.id);
-    if (cercles.length === 0) return { jour, revelation: null, fin: false, cercles: ids };
+    if (cercles.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise, pasDeCoteIci: new Set() };
     const texte = await texteDuJour(c, jourTexte);
     const etapes: EtapeRevelation[] = [];
     const personnes = [...new Set(cercles.flatMap((k) => k.membres.map((m) => m.joueur)))];
@@ -450,11 +659,25 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     // 2 et 3. Le vote et les auteurs, s'il avait des cartes ou avait répondu (E1).
     const maReponse = reponses.get(joueur) ?? null;
     const voteEtAuteurs = texte !== null && (avecCartes.size > 0 || maReponse !== null);
+    /** Le Pas de Côté de chaque cercle où l'avis se montre (règle 14, ../badges.ts). */
+    const pasDeCote = new Map<string, readonly string[]>();
+    const pasDeCoteIci = new Set<string>();
     if (texte !== null && voteEtAuteurs) {
       const avis: { cercle: CercleCourt; avis: AvisCercle }[] = [];
+      // Montré à qui était membre à la fermeture, ou a deviné ce texte ici (en-tête).
+      const montre = (k: CercleLu) => k.monArrivee.getTime() < fermeture.getTime() || avecCartes.has(k.id);
+      for (const k of cercles) if (montre(k)) pasDeCoteIci.add(k.id);
+      // Le Pas de Côté d'abord, cercle par cercle dans l'ordre des verrous (`parCercle`).
+      if (o.badges) {
+        for (const k of parCercle(cercles.filter(montre))) {
+          pasDeCote.set(k.id, await pasDeCoteDuCercle(c, cle(), {
+            cercle: k.id, membres: k.membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer,
+            ...(o.besoins ? { besoin: () => o.besoins?.cercles.add(k.id) } : {}),
+          }));
+        }
+      }
       for (const k of cercles) {
-        // Montré à qui était membre à la fermeture, ou a deviné ce texte ici (en-tête).
-        if (!(k.monArrivee.getTime() < fermeture.getTime() || avecCartes.has(k.id))) continue;
+        if (!montre(k)) continue;
         // Règle 10 et D-065, point 4 : les membres actuels qui l'étaient déjà à la fermeture, réponses en retard comprises.
         const niveaux = k.membres.filter((m) => m.arrive.getTime() < fermeture.getTime())
           .map((m) => reponses.get(m.joueur)?.niveau).filter((n): n is Niveau => n !== undefined);
@@ -466,29 +689,84 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       etapes.push({ id: 'auteurs', type: 'auteurs', auteurTexte: proposePar(texte.auteur), taRaison: taRaison(raison) });
     }
 
-    // 4. Le dimanche, les titres de la semaine, cercle par cercle.
-    if (estDimanche(jour)) {
-      const figeable = figer && titresFigeables(jour, maintenant);
-      for (const k of cercles) {
-        if (!(k.monArrivee.getTime() < fermetureDuJour(jour).getTime())) continue;
-        const t = await titresDuCercle(c, hasard(), k.id, k.membres, jour, figeable);
-        if (t === null) continue;
-        const titulaires = (ids: readonly (string | null)[]): Visage[] =>
-          k.membres.filter((m) => ids.includes(m.membre)).map(visageDe);
-        const listes: Record<Titre, Visage[]> = {
-          devin: titulaires([t.devin]), mystere: titulaires([t.mystere]), fidele: titulaires(t.fideles),
-        };
-        for (const titre of TITRES) {
-          if (listes[titre].length > 0) etapes.push({ id: `t-${k.id}-${titre}`, type: 'titre', cercle: cercleCourt(k), titre, titulaires: listes[titre] });
+    // Le dimanche, les titres de la semaine de chaque cercle où le joueur était à 18h (en-tête), et leur Sans-Faute.
+    const dimanche = estDimanche(jour);
+    const aFiger = dimanche && titresFigeables(jour, maintenant);
+    const figeable = figer && aFiger;
+    const titres = new Map<string, TitresDuCercle>();
+    if (dimanche) {
+      const presents = parCercle(cercles.filter((k) => k.monArrivee.getTime() < fermetureDuJour(jour).getTime()));
+      const prise = figeable ? { cle: cle(), journal: d.journal, rejeu: o.rejeu === true } : null;
+      if (o.besoins && aFiger) {
+        // Chaque cercle encore à figer : son verrou, et ceux de ses membres de 18h (« L'ORDRE DES VERROUS »).
+        const figes = new Set((await c.query<{ cercle: string }>(
+          'SELECT cercle_id AS cercle FROM journee_cercle WHERE jour = $1 AND cercle_id = ANY ($2::uuid[]) AND titres_calcules',
+          [jour, presents.map((k) => k.id)])).rows.map((l) => l.cercle));
+        for (const k of presents.filter((x) => !figes.has(x.id))) {
+          o.besoins.cercles.add(k.id);
+          for (const j of presentsAuDimanche(k.membres, jour)) o.besoins.joueurs.add(j);
         }
-        if (t.surprise !== null) {
-          const s = await lireTexte(c, t.surprise);
-          if (s !== null) etapes.push({ id: `s-${k.id}`, type: 'surprise_semaine', cercle: cercleCourt(k), texte: texteNomme(s) });
-        }
+      }
+      for (const k of presents) {
+        const t = await titresDuCercle(c, hasard(), k.id, k.membres, jour, maintenant, prise);
+        if (t !== null) titres.set(k.id, t);
+      }
+    }
+    const titulaires = (k: CercleLu, ids: readonly (string | null)[]): Visage[] => k.membres.filter((m) => ids.includes(m.membre)).map(visageDe);
+
+    // 4. Les badges rares, cercle par cercle : Le Pas de Côté, puis Le Sans-Faute (CONTRAT.md, 2.9 ; règle 14).
+    for (const k of cercles) {
+      const badges: Record<Badge, Visage[]> = {
+        pas_de_cote: titulaires(k, pasDeCote.get(k.id) ?? []), sans_faute: titulaires(k, titres.get(k.id)?.sansFaute ?? []),
+      };
+      for (const badge of BADGES) {
+        if (badges[badge].length > 0) etapes.push({ id: `b-${k.id}-${badge}`, type: 'badge', badge, cercle: cercleCourt(k), titulaires: badges[badge] });
       }
     }
 
-    if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids };
+    // 5. Le dimanche, les titres de la semaine, cercle par cercle.
+    for (const k of cercles) {
+      const t = titres.get(k.id);
+      if (t === undefined) continue;
+      const listes: Record<Titre, Visage[]> = {
+        devin: titulaires(k, [t.devin]), mystere: titulaires(k, [t.mystere]), fidele: titulaires(k, t.fideles),
+      };
+      for (const titre of TITRES) {
+        if (listes[titre].length > 0) etapes.push({ id: `t-${k.id}-${titre}`, type: 'titre', cercle: cercleCourt(k), titre, titulaires: listes[titre] });
+      }
+      if (t.surprise !== null) {
+        const s = await lireTexte(c, t.surprise);
+        if (s !== null) etapes.push({ id: `s-${k.id}`, type: 'surprise_semaine', cercle: cercleCourt(k), texte: texteNomme(s) });
+      }
+    }
+
+    // 6. Le dimanche, la phrase de la semaine, pour lui seul, ajoutée à une révélation qui a déjà une étape (en-tête).
+    // Sa lecture se garde à chaque lecture qui montre la révélation, dès 18h, phrase ou non : la première garde la ligne
+    // de ce dimanche, les suivantes en retirent les tensions qui ne sont plus nettes, sans jamais en ajouter (../badges.ts ;
+    // revue du lot 3, second tour, constat 1 ; D-122 ; Game design, 24 décembre, option 1). Sans autre étape, pas de révélation : rien n'est gardé, et rien n'avance (D-122,
+    // point 1). Derrière un point de reprise, comme les tempéraments : si elle échoue (un droit retiré par un
+    // code d'avant qui a démarré après celui-ci, une erreur 42501), la révélation est servie, la ligne ne bouge pas, et le
+    // journal reçoit une ligne sans identifiant ; relue, la phrase reste la même. Un interblocage ou une place effacée
+    // remonte, et la lecture se rejoue (constats 2 et 6) ; au rejeu, il est avalé aussi (troisième tour, F).
+    if (dimanche && o.badges && etapes.length > 0) {
+      const ph = await phraseDuDimanche(c, cle(), joueur, jour);
+      if (ph.garde !== null && o.besoins) o.besoins.phrase = true;
+      if (ph.garde !== null && figer) {
+        await c.query('SAVEPOINT lecture_gardee');
+        try {
+          await c.query(ph.garde.texte, [...ph.garde.valeurs]);
+          await c.query('RELEASE SAVEPOINT lecture_gardee');
+        } catch (e) {
+          await c.query('ROLLBACK TO SAVEPOINT lecture_gardee');
+          const code = codeSql(e);
+          if (code !== null && REJOUABLES.has(code) && o.rejeu !== true) throw e;
+          d.journal.ecrire({ evenement: 'erreur', erreur: `lecture_gardee:${typeErreur(e)}` });
+        }
+      }
+      if (ph.phrase !== null) etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
+    }
+
+    if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise, pasDeCoteIci };
     return {
       jour,
       cercles: ids,
@@ -496,21 +774,80 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         texte: texte !== null && voteEtAuteurs ? texteNomme(texte) : null,
         etapes,
         reprise: repriseDans(reprise, etapes, ids),
+        jour,
       },
       fin: reprise === 'fin',
+      vue: reprise,
+      pasDeCoteIci,
     };
   }
+
+  /** Les lectures qui n'écrivent rien : « vu », la reprise, l'état et Aujourd'hui. */
+  const SANS_ECRIRE = { figer: false, badges: false } as const;
 
   /** Une révélation attend, et n'a pas encore été ouverte (E3). Une lecture. */
   async function aOuvrir(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<boolean> {
     const jour = jourRevele(ctx.maintenant);
     const vu = (await c.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'revelation' AND jour = $2", [ctx.session.joueur, jour])).rowCount === 1;
     if (vu) return false;
-    return (await calculer(c, ctx.session.joueur, ctx.maintenant, false)).revelation !== null;
+    return (await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE)).revelation !== null;
+  }
+
+  /**
+   * Ce que le joueur a vu de ce que la révélation annonce (D-115 point 22 ; Game design, 23 décembre, partie 4 ; lot 4,
+   * lectures 3 et 4), pour chaque cercle et chaque jour, en une seule lecture : sa révélation du moment, recalculée sans
+   * rien écrire, une fois. Les cinq endroits de la règle (sous les visages, la surprise dans Le Cercle, l'écran d'un
+   * proche, Mes titres, les titres passés) la demandent une fois par demande, puis l'interrogent autant qu'il faut.
+   *
+   * Un jour d'avant le jour révélé : tout est vu (le 18h suivant est passé). Un jour d'après : rien. Le jour révélé,
+   * selon sa marque (l'étape vue la plus avancée, ou « fin ») par rapport à la dernière étape qui le montre dans sa
+   * révélation : l'atteindre suffit pour une annonce (l'application signale une étape quand elle l'affiche, et les
+   * écrans des titres et des badges n'ont rien à retourner) ; pour un verdict, il faut l'avoir passée (l'étape d'une
+   * carte se signale carte fermée, et « Suivant » la retourne avant d'aller plus loin). Ce que sa révélation ne montre
+   * pas : faux jusqu'au 18h suivant, à la lettre de la règle (Le Pas de Côté d'un proche, pour qui n'a pas répondu au
+   * texte ; tout, pour qui est arrivé dans le cercle après le 18h du jour ; ce qui n'existe pas, sans effet).
+   *
+   * Limite acceptée (revue du lot 3, constat 6) : Le Fidèle arrivé entre 18h00 et 18h11 se voit sans annonce. Lue
+   * jusqu'à la fin à 18h03 (« fin » : tout est vu), la révélation n'avait pas encore Le Fidèle que la réponse en retard
+   * d'un proche, à 18h08, lui donne ; figé à 18h11, il paraît sous son visage sans avoir été annoncé, et « Finir » ne le
+   * montre pas. Le fermer demanderait de n'annoncer les titres qu'à 18h11 : un choix de jeu.
+   */
+  async function ceQueLeJoueurAVu(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<CeQueLeJoueurAVu> {
+    const revele = jourRevele(maintenant);
+    const r = await calculer(c, joueur, maintenant, { figer: false, badges: true });
+    const etapes = r.revelation?.etapes ?? [];
+    const ici = new Set(etapes.map((e) => e.id));
+    const vue = r.vue === null ? null : placeDeLaMarque(r.vue, r.cercles, (id) => ici.has(id));
+    const atteinte = (estLEtape: (id: string) => boolean, passee: boolean): boolean => {
+      const derniere = etapes.filter((e) => estLEtape(e.id)).at(-1);
+      if (derniere === undefined) return false;
+      if (r.fin) return true;
+      const cible = placeDe(derniere.id, r.cercles);
+      if (vue === null || cible === null) return false;
+      return passee ? avant(cible, vue) : !avant(vue, cible);
+    };
+    const auJour = (jour: string, leJourRevele: () => boolean): boolean => (jour < revele ? true : jour > revele ? false : leJourRevele());
+    return {
+      jour: revele,
+      annonce: (cercle, jour, quoi) => auJour(jour, () => atteinte((id) => annonce(id, cercle, quoi), false)),
+      semaine: (cercle, jour) => auJour(jour, () => atteinte((id) => SEMAINE.some((q) => annonce(id, cercle, q)), false)),
+      verdict: (cercle, jour, ordre) => auJour(jour, () => atteinte((id) => id === `a-${cercle}-${ordre}`, true)),
+    };
+  }
+
+  /** Une seule question à `ceQueLeJoueurAVu` : ce que `quoi` nomme pour ce cercle, dans la révélation de `jour`. */
+  async function aVuLAnnonce(c: pg.ClientBase, joueur: string, cercle: string, jour: string, quoi: Annonce, maintenant: Date): Promise<boolean> {
+    return (await ceQueLeJoueurAVu(c, joueur, maintenant)).annonce(cercle, jour, quoi);
+  }
+
+  /** Une seule question à `ceQueLeJoueurAVu` : le verdict de sa carte `ordre` (`carte.ordre`, de 1 à 3) dans sa manche de
+   *  `jour` dans ce cercle (une surprise du soir sur l'écran d'un proche, lot 4, lecture 4). */
+  async function aVuLeVerdict(c: pg.ClientBase, joueur: string, cercle: string, jour: string, ordre: number, maintenant: Date): Promise<boolean> {
+    return (await ceQueLeJoueurAVu(c, joueur, maintenant)).verdict(cercle, jour, ordre);
   }
 
   const revoir: PartieRevoir = async (c, ctx) => {
-    const r = await calculer(c, ctx.session.joueur, ctx.maintenant, false);
+    const r = await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE);
     if (r.revelation === null) return null;
     return r.fin ? 'revoir' : 'finir';
   };
@@ -518,7 +855,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
   const vu: GestesVu<'revelation'> = {
     async revelation(c, ctx, cercle) {
       if (cercle !== null) return 'introuvable';
-      const r = await calculer(c, ctx.session.joueur, ctx.maintenant, false);
+      const r = await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE);
       if (r.revelation === null) return 'introuvable';
       // « Déjà vu », sans heure (D-066, point 4) ; la première ouverture seulement compte, au jour de la révélation.
       const note = await c.query(
@@ -562,29 +899,79 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       lire: rien,
       async traiter(ctx) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
-        // Une lecture qui fige un calcul (transaction.ts) : les titres du dimanche, écrits une fois, à la première lecture
-        // à partir de 18h10, puis relus tels quels.
-        const r = await commeLeJoueur(d.pools.jeu, ctx, (c) => calculer(c, ctx.session.joueur, ctx.maintenant, true), { figerUnCalcul: true });
+        // Une lecture qui fige un calcul (transaction.ts) : les titres du dimanche et Le Sans-Faute, écrits une fois, à la
+        // première lecture à partir de 18h11, puis relus tels quels ; de même Le Pas de Côté, dès 18h. La lecture de la
+        // phrase de la semaine se garde dès 18h ; ensuite, une relecture en retire seulement les tensions qui ne sont plus
+        // nettes (../badges.ts). Rejouée, la lecture n'écrit plus rien.
+        // En deux temps (« L'ORDRE DES VERROUS ») : le calcul sans rien écrire ; s'il y a à écrire, les verrous des joueurs,
+        // puis des cercles, chacun en ordre croissant, puis le même calcul, qui écrit. Le plus souvent, rien n'est à écrire.
+        // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état
+        // changé entre les deux temps peut finir en interblocage (40P01) ou sur une place effacée (23503) : la base annule
+        // tout ; la lecture se rejoue une fois, et le journal le dit, sans rien du joueur (revue du lot 3, constat 3).
+        const lire = (rejeu: boolean) => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+          const besoins: Besoins = { cercles: new Set(), joueurs: new Set(), phrase: false };
+          const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins });
+          if (besoins.cercles.size === 0 && !besoins.phrase) return lu;
+          await verrouillerLesTemperaments(c, besoins.joueurs);
+          for (const k of [...besoins.cercles].sort()) await verrouillerLeCercle(c, k);
+          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu });
+        }, { figerUnCalcul: true });
+        let r: Calcul;
+        try {
+          r = await lire(false);
+        } catch (e) {
+          const code = codeSql(e);
+          if (code === null || !REJOUABLES.has(code)) throw e;
+          d.journal.ecrire({ evenement: 'erreur', route: 'GET /api/revelation', erreur: `rejouee:${code}` });
+          r = await lire(true);
+        }
         return r.revelation === null ? { erreur: 'rien_a_reveler' } : { donnees: r.revelation };
       },
     },
     'POST /api/revelation/etape': {
       lire(corps) {
-        if (!champsExacts(corps, ['etape']) || typeof corps.etape !== 'string') return undefined;
-        return corps.etape === 'fin' || ETAPE.test(corps.etape) ? { etape: corps.etape } : undefined;
+        // `{ etape }` (une application d'avant la revue du lot 3) ou `{ etape, jour }` ; rien d'autre.
+        const cles = corps === null ? '' : Object.keys(corps).sort().join(',');
+        const etape = corps?.etape;
+        if ((cles !== 'etape' && cles !== 'etape,jour') || typeof etape !== 'string' || !(etape === 'fin' || ETAPE.test(etape))) return undefined;
+        if (cles === 'etape') return { etape };
+        const jour = corps?.jour;
+        return typeof jour === 'string' && JOUR_ISO.test(jour) ? { etape, jour } : undefined;
       },
       async traiter(ctx, e) {
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         const issue = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
-          const r = await calculer(c, ctx.session.joueur, ctx.maintenant, false);
+          const r = await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE);
           if (r.revelation === null) return 'rien' as const;
+          // Le signal d'une révélation d'un autre jour (restée ouverte à travers 18h : Marie touche « Suivant » à 18h00:30
+          // sur celle d'hier) ne déplace pas la reprise de celle du jour (revue du lot 3, constat 2).
+          if (e.jour !== undefined && e.jour !== r.jour) return 'note' as const;
           // Une étape qui vient de disparaître (un départ) se garde quand même, si elle est de ses cercles : la reprise
           // donnera la suivante. Une autre forme n'est pas gardée.
           const connue = e.etape === 'fin' || r.revelation.etapes.some((x) => x.id === e.etape) || desMiens(e.etape, r.cercles);
+          // La marque ne recule pas (`remplaceLaMarque`) : la gardée se relit sous verrou, pour que deux signaux en même
+          // temps (deux « Suivant » rapides) ne la fassent pas reculer.
           if (connue) {
-            await c.query(
-              `INSERT INTO reprise_revelation (joueur_id, jour, etape) VALUES ($1, $2, $3)
-               ON CONFLICT (joueur_id, jour) DO UPDATE SET etape = EXCLUDED.etape`, [ctx.session.joueur, r.jour, e.etape]);
+            const posee = await c.query(
+              `INSERT INTO reprise_revelation (joueur_id, jour, etape) VALUES ($1, $2, $3) ON CONFLICT (joueur_id, jour) DO NOTHING`,
+              [ctx.session.joueur, r.jour, e.etape]);
+            if (posee.rowCount === 0) {
+              const gardee = (await c.query<{ etape: string }>(
+                'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2 FOR UPDATE', [ctx.session.joueur, r.jour])).rows[0]?.etape;
+              // Cette lecture ne calcule pas Le Pas de Côté (`SANS_ECRIRE`) : le sien se prend à son rang s'il peut se montrer
+              // dans son cercle (`pasDeCoteIci`), sinon avant tous les cercles, comme une étape absente ; « vu »
+              // (`ceQueLeJoueurAVu`) le calcule, lui. Ainsi la marque restée sur Le Pas de Côté d'un cercle quitté puis
+              // retrouvé le même soir cède aux badges des autres cercles (troisième tour, C). Limite (quatrième tour, I) : Le
+              // Pas de Côté d'un titulaire parti, dans un cercle resté. Le cercle est dans `pasDeCoteIci`, mais l'étape n'existe
+              // plus : la marque garde son rang ici, alors que « vu » la place avant tous les cercles. Les badges des cercles
+              // d'avant, remontrés par la reprise, ne la remplacent pas, et restent « non vus » jusqu'au premier titre ou à
+              // « fin ». C'est le sens sûr ; le fermer demanderait de calculer les badges ici.
+              const ici = new Set(r.revelation.etapes.map((x) => x.id));
+              const presente = (id: string) => ici.has(id) || (id.endsWith('-pas_de_cote') && r.pasDeCoteIci.has(cercleDeLEtape(id) ?? ''));
+              if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles, presente)) {
+                await c.query('UPDATE reprise_revelation SET etape = $3 WHERE joueur_id = $1 AND jour = $2', [ctx.session.joueur, r.jour, e.etape]);
+              }
+            }
           }
           return 'note' as const;
         });
@@ -603,7 +990,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
     },
   };
 
-  return { table, aOuvrir, revoir, vu };
+  return { table, aOuvrir, revoir, vu, ceQueLeJoueurAVu, aVuLAnnonce, aVuLeVerdict };
 }
 
 // --- Le dimanche, avant 18h : des titres ce soir ? -----------------------------------------------------------------
@@ -619,8 +1006,8 @@ export async function titresCeSoir(c: pg.ClientBase, hasard: Hasard, joueur: str
   const dimanche = jourDeJeu(maintenant);
   if (!estDimanche(dimanche)) return false;
   for (const k of await lireMesCercles(c, joueur)) {
-    const t = await titresDuCercle(c, hasard, k.id, k.membres, dimanche, false);
-    if (t !== null && (t.devin !== null || t.mystere !== null || t.fideles.length > 0 || t.surprise !== null)) return true;
+    const t = await titresDuCercle(c, hasard, k.id, k.membres, dimanche, maintenant, null);
+    if (t !== null && (t.devin !== null || t.mystere !== null || t.fideles.length > 0 || t.surprise !== null || t.sansFaute.length > 0)) return true;
   }
   return false;
 }
@@ -651,9 +1038,9 @@ export function ligneErratum(e: TexteGarde['erratum']): string | null {
   return typographier(`Corrigé le ${dateCourte(e.date)} : ${ce}`);
 }
 
-// --- Les titres figés avant le lundi 18h, par le planificateur ------------------------------------------------------
+// --- Les titres figés avant le lundi 18h, et Le Pas de Côté de la veille, par le planificateur ----------------------
 
-/** Le dernier dimanche dont les titres sont tombés à cet instant (à 18h10 au moins), ou null s'il n'y en a pas encore. */
+/** Le dernier dimanche dont les titres sont tombés à cet instant (à 18h11 au moins). */
 export function dernierDimanche(maintenant: Date): string {
   const d = jourRevele(maintenant);
   const z = jourDeDateISO(d);
@@ -675,6 +1062,9 @@ export async function figerLesTitresEnAttente(x: {
   hasard: Hasard;
   journal: Journal;
   maintenant: Date;
+  /** La clé des réponses (`config.cleReponses`) : les tempéraments la demandent (`titresDuCercle`), et
+   *  Le Pas de Côté de la dernière révélation se fige ici aussi (`figerLesPasDeCoteEnAttente`). */
+  cle: Buffer;
 }): Promise<number> {
   const dimanche = dernierDimanche(x.maintenant);
   const ctx: Contexte = { maintenant: x.maintenant, session: null, lecture: false };
@@ -689,12 +1079,71 @@ export async function figerLesTitresEnAttente(x: {
     try {
       await commeJoueurDesigne(x.pools.jeu, ctx, a.joueur, async (c) => {
         const membres = await lireMembres(c, [a.cercle]);
-        await titresDuCercle(c, x.hasard, a.cercle, membres, dimanche, true);
+        await titresDuCercle(c, x.hasard, a.cercle, membres, dimanche, x.maintenant, { cle: x.cle, journal: x.journal });
       });
       figes += 1;
     } catch (e) {
       x.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
     }
   }
+  await figerLesPasDeCoteEnAttente({ pools: x.pools, cle: x.cle, journal: x.journal, maintenant: x.maintenant });
   return figes;
+}
+
+/** Les révélations d'avant la dernière que le planificateur rattrape : un serveur arrêté deux ou trois jours (revue du
+ *  lot 3, constat 10). */
+const PAS_DE_COTE_RATTRAPES = 3;
+
+/**
+ * Fige Le Pas de Côté de la dernière révélation dans chaque cercle (règle 14 : « ensuite, il vit comme un titre ») :
+ * sous les visages, dans Mes titres et dans les titres passés, même si personne du cercle n'a ouvert la révélation
+ * avant le 18h suivant. Appelé avec les titres, chaque jour avant le ménage (le matin : la révélation de la veille vaut
+ * encore jusqu'à 18h). Rattrape aussi les trois révélations d'avant (`PAS_DE_COTE_RATTRAPES`), si le planificateur n'a
+ * pas tourné : déjà figées, elles se relisent sans rien écrire. Comme pour les titres, chaque cercle se calcule au nom
+ * d'un de ses membres, exactement comme à sa première lecture : le calcul rend ce que la révélation a montré ou
+ * montrera (../badges.ts, « tel qu'il était »). Rend le nombre de cercles où un Pas de Côté de la dernière révélation est
+ * écrit ou déjà là ; le journal ne reçoit aucun identifiant (P-07).
+ */
+export async function figerLesPasDeCoteEnAttente(x: {
+  pools: { jeu: pg.Pool; menage: pg.Pool };
+  cle: Buffer;
+  journal: Journal;
+  maintenant: Date;
+}): Promise<number> {
+  let derniere = 0;
+  for (let k = 0; k <= PAS_DE_COTE_RATTRAPES; k++) {
+    const n = await figerLesPasDeCoteDuJour(x, ajouterJours(jourRevele(x.maintenant), -k));
+    if (k === 0) derniere = n;
+  }
+  return derniere;
+}
+
+/** Les Pas de Côté de la révélation du jour `jour` (celle du texte de la veille), dans chaque cercle. */
+async function figerLesPasDeCoteDuJour(x: Parameters<typeof figerLesPasDeCoteEnAttente>[0], jour: string): Promise<number> {
+  const jourTexte = ajouterJours(jour, -1);
+  const ctx: Contexte = { maintenant: x.maintenant, session: null, lecture: false };
+  const cercles = await aLHeure(x.pools.menage, ctx, async (c) => (await c.query<{ cercle: string; joueur: string }>(
+    `SELECT k.id AS cercle, (SELECT m.joueur_id FROM membre m WHERE m.cercle_id = k.id ORDER BY m.arrive_le, m.id LIMIT 1) AS joueur
+       FROM cercle k
+      WHERE EXISTS (SELECT 1 FROM calendrier WHERE jour = $2)
+        AND EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = k.id AND m.arrive_le < $1)`,
+    [fermetureDuJour(jourTexte), jourTexte])).rows);
+  let avec = 0;
+  for (const a of cercles) {
+    try {
+      const n = await commeJoueurDesigne(x.pools.jeu, ctx, a.joueur, async (c) => {
+        const texte = await texteDuJour(c, jourTexte);
+        if (texte === null) return 0;
+        const membres = await lireMembres(c, [a.cercle]);
+        const reponses = await lireReponses(c, x.cle, texte.id, membres.map((m) => m.joueur));
+        return (await pasDeCoteDuCercle(c, x.cle, {
+          cercle: a.cercle, membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer: true,
+        })).length;
+      });
+      if (n > 0) avec += 1;
+    } catch (e) {
+      x.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+    }
+  }
+  return avec;
 }

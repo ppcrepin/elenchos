@@ -99,8 +99,9 @@ export type JugementDuCercle = {
   readonly membres: number;
 };
 
-/** La minute laissée après la fin du retard (18h10) à l'écriture d'une réponse acceptée à 18:09:59 (en-tête, « QUAND »). */
-const MARGE_APRES_LE_RETARD_MS = 60_000;
+/** La minute laissée après la fin du retard (18h10) à l'écriture d'une réponse acceptée à 18:09:59 (en-tête, « QUAND »).
+ *  La même marge fige les titres du dimanche à 18h11 (routes/revelation.ts, `titresFigeables`). */
+export const MARGE_APRES_LE_RETARD_MS = 60_000;
 
 /** Vrai si l'éveil du jour de jeu `jour` peut se figer : à partir de 18h11 la veille (la fin du retard permis au texte
  *  de la veille, règle 6, et une minute). */
