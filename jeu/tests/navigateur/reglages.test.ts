@@ -342,6 +342,28 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
+  // Revue de la phase 8, constat 1 : la liste des cercles jamais lue, et muette. « Changer » mène à l'écran en échec, sans
+  // « Tes cercles » : vide, elle aurait laissé croire qu'il n'y a aucun cercle. Le serveur revenu, « Réessayer » montre le
+  // premier cercle, sans la feuille.
+  test('« Changer », la liste des cercles muette : l’écran en échec, sans « Tes cercles » vide ; le serveur revenu, le premier cercle', async () => {
+    let muet = true;
+    const srv = serveur({ panne: (d) => (muet && d.route === 'GET /api/cercles' ? null : undefined) });
+    const p = await versLesReglages({ srv });
+    try {
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas' }).waitFor({ timeout: 10_000 });
+      assert.equal(await p.page.getByRole('dialog').count(), 0, 'aucune feuille');
+      await verifie(p.page, 'cercle');
+      muet = false;
+      await p.page.getByRole('button', { name: 'Réessayer' }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Famille' }).waitFor();
+      await verifie(p.page, 'cercle');
+      assert.equal(await p.page.getByRole('dialog').count(), 0, 'la feuille ne revient pas');
+    } finally {
+      await p.fermer();
+    }
+  });
+
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
   test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {
