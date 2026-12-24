@@ -780,7 +780,11 @@ function feuilleN6EnPages(g) {
   const d = memoire.n6;
   const l = lectureN6;
   const rendre = () => g.rendre();
-  const fermer = () => { memoire.droits = false; memoire.avisN6 = null; lectureN6 = nouvelleLecture(); g.rendre(); };
+  // Comme la feuille d'un seul tenant : la feuille partie, les boutons de la carte reprennent sa garde, grisés
+  // (lotA-garde-arrivee-serveur-muet-ux.md, partie 1 ; condition 6 de la carte).
+  const fermer = () => {
+    memoire.droits = false; memoire.avisN6 = null; lectureN6 = nouvelleLecture(); memoire.carteOuverteA = performance.now(); g.rendre();
+  };
   const boutonFermer = h('button', { type: 'button', classe: 'plain fermer-n6', geste: fermer }, t(C.boutons.fermer));
   const o = { fermer, nomFermer: C.boutons.fermer, nom: E.carte.droits };
   const titreFeuille = h('h2', { classe: 'ttl', tabindex: -1 }, t(E.carte.droits));

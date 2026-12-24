@@ -245,7 +245,12 @@ describe('un compte sans cercle : « Réglages › » sur 5.1', () => {
       await p.page.getByText('Camille Exemple', { exact: false }).first().waitFor();
       contient(await texte(p), ['Tes réponses révèlent tes opinions politiques.', 'Tes droits']);
       assert.equal(await p.page.locator('.tabbar').count(), 0);
-      await p.page.getByRole('button', { name: '← Retour' }).click();
+      // En pages depuis l'intégration 3 (`QDD_EN_PAGES`) : « Tes droits » s'ouvre depuis l'ouverture, puis le retour.
+      await p.page.locator('.sommaire-n6').getByRole('button', { name: 'Tes droits', exact: true }).click();
+      await p.page.getByText('Tout effacer, quand tu veux : Moi › Réglages › Tout effacer.', { exact: false }).first().waitFor();
+      await p.page.getByRole('button', { name: '← Qui, durée, droits' }).click();
+      await p.page.locator('.sommaire-n6').waitFor();
+      await p.page.getByRole('button', { name: '← Tes données' }).click();
       await attendreEcran(p.page, 'tes_donnees');
       await p.page.getByRole('button', { name: '← Réglages' }).click();
       await attendreEcranCharge(p.page, 'reglages');

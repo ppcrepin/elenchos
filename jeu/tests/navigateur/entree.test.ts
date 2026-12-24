@@ -200,8 +200,11 @@ const fermerLaFeuille = (page: import('playwright-core').Page) => page.locator('
  *  « en pages, le serveur en erreur, puis sans réponse »). */
 const N6_ENTIER = { fichier: 'ecrans/droits-pages.js', de: 'export const QDD_EN_PAGES = true;', par: 'export const QDD_EN_PAGES = false;' };
 
+/** La feuille « Qui, durée, droits » chargée, telle qu'elle part (en pages : son ouverture et ses onze titres). */
+const feuilleN6Chargee = (page: import('playwright-core').Page) => page.locator('.feuille .sommaire-n6').waitFor();
+
 /** « Qui, durée, droits » sur la carte : N6 entier, ses blancs remplis, ses parties sous le titre de la feuille ; plus le
- *  mot de transition d'avant (`droitsAVenir`). */
+ *  mot de transition d'avant (`droitsAVenir`). La forme d'un seul tenant : les tests qui l'appellent passent `N6_ENTIER`. */
 async function verifierN6(page: import('playwright-core').Page): Promise<void> {
   await page.getByRole('button', { name: 'Qui, durée, droits' }).click();
   await page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
@@ -453,7 +456,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
   // Le lien d'un joueur provisoire, que ce téléphone ne suit pas : N13 (UX, defi-arrete-lien-cinq-questions-ux.md,
   // question 2 ; le lien suivi d'un compte : defi-arrete-lien.test.ts).
 
-  test('en pages, tel qu’il part : « Qui, durée, droits », sans réponse du serveur, puis le serveur en erreur ; « Fermer » en haut dans les deux ; rouverte, la feuille redemande et montre l’ouverture, ses onze titres', async () => {
+  test('en pages, tel qu’il part : « Qui, durée, droits », sans réponse du serveur, puis le serveur en erreur ; « Fermer » en haut dans les deux ; rouverte, la feuille redemande et montre l’ouverture, ses onze titres ; fermée depuis une partie, la carte reprend sa garde', async () => {
     const srv = serveur({ lien: OUVERT });
     let droits = 0;
     let lacher = () => {};
@@ -501,8 +504,17 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
       assert.equal(droits, 3, 'chaque réouverture redemande');
       assert.ok(!(await texteFeuille(o.page)).includes(m('pas encore prête')));
       assert.equal(await o.page.locator('.feuille .sommaire-n6 li > button').count(), 11);
+      // Une partie ouverte, puis « Fermer » : la carte, ses boutons repris par sa garde, gris, puis ils répondent
+      // (lotA-garde-arrivee-serveur-muet-ux.md, partie 1 : un accord ne part jamais d'un toucher égaré).
+      await o.page.locator('.feuille .sommaire-n6').getByRole('button', { name: 'Tes droits', exact: true }).click();
+      await o.page.locator('.feuille').getByRole('button', { name: '← Qui, durée, droits' }).waitFor();
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      const accepter = o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' });
+      assert.deepEqual([await accepter.getAttribute('aria-disabled'), await o.page.getByRole('button', { name: 'Non merci' }).getAttribute('aria-disabled')],
+        ['true', 'true'], 'gris à la fermeture');
+      for (let i = 0; i < 50 && (await accepter.getAttribute('aria-disabled')) !== null; i += 1) await o.page.waitForTimeout(50);
+      assert.equal(await accepter.getAttribute('aria-disabled'), null, 'la garde finie, il répond');
       await apresLaFeuille(o.page);
       await verifie(o.page, 'entree_carte');
     } finally {
@@ -670,7 +682,7 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
 
   test('« Créer mon cercle », à l’accueil (A1 ; D-075) : le lien tiré par le serveur ouvre le défi du créateur, sans rien garder', async () => {
     const srv = serveur({ lien: { ...OUVERT, mode: 'createur', invitant: null }, mode: 'createur' });
-    const o = await ouvrirPage({ taille: 'iphoneSE', api: srv.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], taille: 'iphoneSE', api: srv.repondre });
     try {
       await verifie(o.page, 'accueil');
       assert.equal(srv.corpsDe('POST /api/creer').length, 0, 'rien avant le toucher');
@@ -2021,7 +2033,7 @@ describe('la main au titre après une relecture de l’état, et à l’ouvertur
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await verifie(o.page, 'entree_carte');
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
-      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      await feuilleN6Chargee(o.page);
       await fermerLaFeuille(o.page).focus();
       const etats = srv.corpsDe('GET /api/etat').length;
       v.lacher('etat');
@@ -2167,7 +2179,7 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
       await pause(300);
       // Un dessin sans changement d'étape (`aller` efface l'avis) : la feuille de la carte, ouverte puis fermée.
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
-      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      await feuilleN6Chargee(o.page);
       assert.ok(!(await texte(o.page)).includes(m(INJOIGNABLE)), 'l’échec de l’envoi ne laisse pas d’avis sur la carte');
       await fermerLaFeuille(o.page).click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
@@ -2708,7 +2720,7 @@ describe('la carte sur le défi en deux écrans : les six conditions (defi-carte
       await o.page.getByRole('button', { name: 'Très favorable' }).click();
       await carteOuverte(o.page);
       await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
-      await o.page.locator('.feuille h3').first().waitFor();
+      await feuilleN6Chargee(o.page);
       await o.page.getByRole('button', { name: 'Fermer' }).last().click();
       await o.page.locator('.feuille').waitFor({ state: 'detached' });
       await apresLaFeuille(o.page);
@@ -3188,7 +3200,7 @@ describe('une nouvelle carte publiée pendant le défi d’un compte : la répon
 describe('une nouvelle carte, refusée par un joueur qui a déjà une session (revue de Cohérence, écart 7)', () => {
   test('inscrit : « Non merci », puis « Tout effacer » mène à N14, sans accepter ; « Annuler » ramène au refus ; « Fermer », à l’accueil', async () => {
     const srv = serveur({ lien: OUVERT, session: 'compte', accordAJour: false });
-    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: COMPTE, autorisation: { issue: 'code', codeAutorisation: 'code-k9' } }, api: srv.repondre });
+    const o = await ouvrirPage({ remplacer: [N6_ENTIER], taille: 'iphoneSE', pont: { jeton: COMPTE, autorisation: { issue: 'code', codeAutorisation: 'code-k9' } }, api: srv.repondre });
     try {
       await verifie(o.page, 'entree_carte');
       // N6 entier aussi avec une session.
