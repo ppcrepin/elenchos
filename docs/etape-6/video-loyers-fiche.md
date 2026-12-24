@@ -34,6 +34,8 @@
 
 *24 décembre* : la barre de l'avis du cercle montre aussi les quatre avis, un morceau par personne, de 50,0 à 58,0 s.
 
+*24 décembre, deuxième version (D-133 point 3, demandée par le porteur ; `rapports/video-barre-2-construit.md`)* : la carte 3 passe de « Très défavorable » à « Favorable ». Elle affiche « Favorable · raison cachée » dans Deviner (29,40 à 38,88 s). Sa raison reste cachée : ce serait une raison « pour », la 1 ou la 2. Les quatre avis deviennent (4, 5, 2, 4). Les comptes sont [0, 1, 0, 2, 1], et le milieu est Favorable : la barre a trois morceaux, un quart Défavorable, la moitié Favorable, un quart Très favorable, et « Favorable » s'écrit seul sous le trait. Calculé par `avisDuCercle`. Avec ce cercle, la ligne du cercle serait « Ton cercle aussi l'aurait adopté. » (D-130 point 3, texte adopté) ; elle n'est toujours pas dans la vidéo. Le reste de cette partie décrit la première version.
+
 *Écart à la fiche révisée* : elle mettait la raison 4 sur la carte 2 et cachait la 3. La nouvelle raison 4 (74 signes) prend trois lignes sur la carte, et la carte 3 passe alors en partie sous « Valider ». Les deux raisons ont donc été échangées. L'avis du cercle ne dépend que des avis : il ne change pas.
 
 **Phrase du jour de « Toi »**, calculée par `phraseDuJour` (Favorable, raison 1, pôle l'État) : « Aujourd'hui, tu as fait passer l'État avant le privé. ». Si la raison 1 se lisait sans pôle, elle deviendrait « Aujourd'hui, tu as penché vers l'État. ».
