@@ -2829,6 +2829,180 @@ Aucune revue n'a trouvé de défaut bloquant. Rien n'est poussé, rien n'est en 
 
 **À dire au porteur après coup.** Un message court, à part, rédigé après la relecture de cette entrée (Cohérence, puis Vérificateur). Il dit, en exemples : après une panne, lancer une restauration reste sa décision, et deux gestes sont sur son compte (le conteneur des migrations, la mesure d'une restauration, prix dit d'abord) ; ce qu'une restauration ne refait pas (un refus d'être compté, un appareil déconnecté) ; on ne rouvre pas le jeu de 17h30 à 18h30 après une restauration, au prix d'un soir sans message ; la question de la fuite pendant cette heure, qui lui revient ; une perte de données se note dans un registre, à confirmer par l'avocat ; il faut une nouvelle version pour l'iPhone ; le défi arrêté venu d'un lien, et sa phrase sur « Nomme ton cercle » ; la phrase du serveur muet, qui change dans tout le jeu ; le tiers de seconde après une feuille ; que chaque écran qui entame sa marge lui sera présenté. Les questions viennent en QCM, à part.
 
+### D-120 — Jeu entier : les choix qu'une restauration perd, qui peut restaurer, le registre des violations, les phrases de Juridique, le score dans « Emporter mes données », les deux miroirs, l'écran « déjà membre » et les corrections des deux revues · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Source : les choix faits par l'orchestrateur après la relecture de D-119, le 24 décembre, au titre de D-102 point 1 : là où l'équipe aurait posé un QCM, l'option recommandée vaut décision. Ils viennent de quatre rapports de `docs/etape-6/rapports/`, cités point par point : l'avis de Juridique (`restauration-choix-miroir-juridique.md`), la revue du huitième tour du lot 7 serveur (`lot7-serveur-tour8-revue-code.md`), la revue de la phase 6 du lot 7 écrans (`lot7-ecrans-phase6-revue-code.md`) et l'avis d'UX sur l'écran « déjà membre » (`deja-membre-premier-dessin-ux.md`). S'y ajoute, pour le point 5, l'avis de Juridique sur le score (`score-defi-emporter-juridique.md`), arrivé après la relecture, vu par l'orchestrateur seul. D-119 renvoyait à « l'entrée suivante » pour le rejeu des choix et pour les deux miroirs (« Ne décide pas »). Aucun rapport de Cohérence ni du Vérificateur n'existe sous les noms des deux avis (Juridique, UX). Les deux revues sont elles-mêmes des relectures, sur un autre modèle. Juridique n'est pas avocat, et cite ses textes de mémoire : le site du comité européen ne répondait pas. Brouillon relu par Cohérence (`d120-coherence.md` : compatible avec réserves), puis par le Vérificateur (`d120-verificateur.md` : OK avec corrections mineures) ; les corrections des deux sont appliquées.
+
+**État au 24 décembre.** Rien de cette entrée n'est construit.
+- Les deux tours que les points 7 et 8 corrigent sont construits et relus (OK avec corrections, aucun défaut bloquant) : lot 7 serveur, huitième tour (`93497de`) ; lot 7 écrans, phase 6 (`51c6259`).
+- En construction, demandés au neuvième tour du lot 7 serveur : points 1, 3, 4, 5, 6 et 7.
+- En construction, demandés à la phase 7 du lot 7 écrans : points 8 et 9.
+- Une règle de conduite, sans rien à construire : point 2. L'outil de restauration et le pas-à-pas du porteur n'existent pas. Cette entrée ne demande ni l'un ni l'autre. L'orchestrateur les demandera après le neuvième tour du lot 7 serveur ; ils seront relus. Niveau, d'après Juridique : à traiter avant la sortie publique. D-043 point 2 demande une procédure « que le porteur peut jouer seul » : pour la restauration, elle manque.
+- À présenter au porteur : qui appeler si une restauration bloque (point 2, quand l'outil existera, prix d'abord) ; la répétition sur une base d'essai, prix dit d'abord s'il y en a un (point 2).
+
+**Lecture de l'équipe.**
+- D-102 point 3 tient.
+  - Lancer une restauration reste une décision du porteur (D-119).
+  - Rejouer les gestes des joueurs n'efface rien pour de bon (Juridique) : on ne fait que rétablir des refus et des coupures, et retirer des sessions et des abonnements qui n'existaient plus dans la base perdue, retirés par le joueur ou coupés par le serveur.
+  - « Tout déconnecter » en relève s'il supprime les abonnements (Juridique, d'après D-117 point 7 a). C'est donc la décision du porteur, au moment de l'opération (point 1).
+  - Un développeur humain est une dépense ; la répétition en est peut-être une : accord du porteur, prix dit d'abord (D-063).
+- D-110 point 3 tient : aucune règle du jeu ne change. La correction des deux miroirs fait faire au jeu ce que D-006 et D-011 disent déjà (point 6). Le point 9 change des mots d'écran, pas une règle.
+- D-048 et D-043 point 3 sont précisés pour la restauration, pas modifiés (Juridique, repris par l'orchestrateur) : qui agit, et ce que le porteur peut transmettre à l'équipe.
+- D-043 point 2 fait du porteur « le seul recours humain ». Un développeur appelé pour une restauration n'est pas décidé ici : c'est la question « qui appelle-t-on ? », posée au porteur plus tard (point 2).
+- Appliqués, d'après Juridique : D-029, D-066 point 3, D-117 point 7 a, D-118 point 4. Leur promesse tient après une panne.
+- D-118 point 3 reste non tranché. La phrase du miroir en dépend (point 4).
+- Une nuance, pas un désaccord (point 1) : Juridique veut les cinq choix rejoués en un seul pas de l'opération ; la revue construirait d'abord, seule, la part des sessions et des abonnements. L'orchestrateur retient les deux : un seul pas dans l'opération ; le brief du neuvième tour demande d'abord la suppression des sessions et des abonnements, seule, puis les refus et la marque.
+- Ce que cette entrée fait de D-119 :
+  - précise le point 1 h (le registre, point 3), et corrige sa lettre ;
+  - précise le point 1 f (la répétition, point 2) ;
+  - précise le point 1 j (les phrases, points 4 et 5), et modifie sa lettre (la ligne 125, point 4 ; la phrase du score, point 5) ;
+  - précise le point 3 a (points 8 et 9) ;
+  - modifie le point 3 g, quatrième tiret, et confirme ses autres règles (point 9) ;
+  - consigne deux lignes de « Ne décide pas » : ce que la restauration ne rejoue pas (point 1) et les deux miroirs (point 6) ;
+  - répond à une troisième, « qui tient le clavier pendant une restauration », sans rien décider de neuf (point 2), et en partie à une quatrième, le membre qui retouche le lien qui l'a fait entrer (point 9).
+
+**La restauration après une panne (lot 7, serveur)**
+
+1. **Les choix perdus à une restauration sont rejoués, en un seul pas.**
+   - Le cas (fictif, Juridique) : Marie perd son téléphone et le déconnecte à 20h. La base tombe dans la nuit, et on restaure la copie de la nuit d'avant. Sans ce pas, qui trouve le téléphone rouvre le jeu, et lit ses réponses, son portrait et les révélations de son cercle. Le cas suppose qu'un geste déconnecte un autre appareil : à confirmer par Back-end (Juridique). Joué par la revue : après une restauration, le jeton d'un appareil déconnecté ouvre de nouveau une session.
+   - **La règle** (Juridique) : on ne rétablit que des refus et des coupures. On ne recrée jamais un accord, une session ni un abonnement. Revenir à moins de traitement n'est pas un problème de droit ; revenir à plus, contre la volonté du joueur, en est un.
+   - **Les cinq choix**, rejoués dans le même pas : le refus d'être compté, le message de 18h coupé, l'appareil retiré, l'appareil déconnecté, la carte refusée.
+   - **La liste « choix »** : lue sur la base perdue au pas 1, elle porte les numéros des joueurs qui ont refusé, et ceux des sessions et des abonnements encore là. Les pas 0 à 5 sont ceux de D-119 point 1.
+   - **Les huit conditions de Juridique** :
+     1. La liste « choix » ne porte que des numéros de lignes : jamais un jeton, une empreinte de jeton, une adresse d'envoi, leurs clés ni un pseudo. Back-end teste qu'un numéro de session ne permet pas de se connecter, ni un numéro d'abonnement d'envoyer un message.
+     2. Elle suit le régime des journaux : étiquetée, datée, comptée, avec son empreinte ; refusée si elle est coupée, échangée ou retouchée ; dans le même fichier, effacée au pas 5 ; jamais dans un ticket, une messagerie, un journal ou un assistant d'IA (D-043 point 3, D-048).
+     3. Elle est lue au pas 1, serveurs arrêtés, à la même date que les journaux et la liste « en service ».
+     4. Un seul sens, inscrit dans le code : ajouter des refus, jamais en retirer ; supprimer des sessions et des abonnements, jamais en créer.
+     5. Seulement pour les joueurs encore là après les deux rejeux.
+     6. Avant la réouverture, après les rejeux et l'effacement des cercles disparus, avant le pas 4 ; la vérification contrôle que chaque refus de la liste est en base, et qu'il n'y a aucune session ni aucun abonnement hors de la liste ; on s'arrête si elle ne rend pas `ok`.
+     7. Aucune marque « restaurée » sur les lignes.
+     8. Si la liste manque : tout déconnecter avant de rouvrir, sur décision du porteur, et noter au registre les refus perdus.
+   - **D'abord la suppression des sessions et des abonnements, seule, puis les refus et la marque** (revue, point 5 ; retenu par l'orchestrateur, et demandé ainsi au neuvième tour). Cette suppression ne peut que déconnecter ou taire, et ne dépend pas de Juridique.
+   - **La marque de la carte ne s'ajoute que si l'accord n'est pas à jour dans la base restaurée** (revue, point 5). Sinon, le fichier du joueur dirait à tort une carte « montrée sans être acceptée ». Juridique, condition 4, dit seulement qu'une marque ajoutée ne coupe jamais quelqu'un qui a accepté.
+   - **Le repli « tout déconnecter »** est une décision du porteur, au moment de l'opération. Juridique le recommande aussi comme parade d'attente, tant que ce pas n'est pas construit. Son coût : chaque joueur se reconnecte une fois.
+   - Le niveau (Juridique) : les sessions sont bloquantes avant la sortie ; la carte, avant la première nouvelle carte servie à des comptes existants, ce qui s'ajoute à la condition de D-118 point 4 ; le reste, à traiter avant la sortie. Pour la base d'aujourd'hui, rien ne bloque.
+   - Écartés (Juridique) : rejouer aussi le pseudo et l'accord ; rejouer les sessions seules ; un journal des choix tenu en continu.
+   - À vérifier en mode « roles » avant de le promettre : qu'aucune migration n'est nécessaire (revue).
+   - En construction : neuvième tour du lot 7 serveur.
+   - Source : `restauration-choix-miroir-juridique.md`, parties 1 et 2 ; `lot7-serveur-tour8-revue-code.md`, point 5.
+
+2. **Qui peut restaurer la vraie base : le porteur seul, avec un outil.**
+   - **Le porteur** lance chaque pas. Lui seul prend les décisions que la procédure réserve : restaurer quand même, tout déconnecter, la branche sans journaux (Juridique). Cette dernière, jamais sans l'avis de Juridique, et si possible de l'avocat (D-119 point 1 a) : elle n'est toujours pas décidée.
+   - **Un développeur humain**, seulement si le porteur en appelle un, et sous engagement écrit avant tout accès : les instructions, la confidentialité, rien de gardé, le fichier effacé. Un accès à son nom, retiré à la fin. Établi en Europe (D-043 point 3). C'est une dépense : accord du porteur, prix d'abord (D-063). Non décidé ici. D-043 point 2 fait du porteur « le seul recours humain, y compris le soir », et le porteur n'y a pas retenu l'option « agents et un développeur ». Appeler un développeur rouvrirait ce choix : cela ne se fait que sur sa décision (D-102 point 3).
+   - **Jamais un agent**, ni directement, ni par le porteur (D-048, D-043 point 3) : ni la liste, ni le fichier, ni une capture d'écran, ni un refus qui donne des numéros de cercles.
+   - **Ce que le porteur peut transmettre à l'équipe** : `ok` vrai ou faux, un code d'erreur, le nom d'une garde qui refuse, le nombre de migrations jouées. Les nombres de cercles du passage à blanc (le passage à blanc : le calcul des cercles à effacer, joué sans rien effacer, qui rend la liste visée et des nombres ; LISEZMOI, pas des cercles disparus) ne se transmettent pas tant que la base est petite : « 1 cercle effacé » désigne quelqu'un (Juridique). Juridique les admettait « seulement si nécessaire » : non retenu ici, à cause de D-043 point 3.
+   - Les précautions de Juridique, conseillées au porteur : la machine du porteur, chiffrée, hors de tout dossier synchronisé ; les secrets hors du dépôt et des messages ; les 72 heures, comptées dès la découverte de la panne ; les décisions qui effacent pour de bon, ou qui font revenir des personnes effacées, prises par écrit, après un avis de Juridique donné sans aucune donnée.
+   - **Dit franchement (Juridique) : aujourd'hui, personne ne peut mener une restauration sans risque.** Aucun outil n'enchaîne les gestes : chacun est une fonction « appelée par un développeur » (LISEZMOI), et le projet n'a pas de développeur. La conduite sûre, conseillée au porteur tant que l'outil et son pas-à-pas n'existent pas et n'ont pas été répétés : couper le jeu, arrêter les serveurs, ne pas restaurer, puis appeler un humain sous contrat ou le support de l'hébergeur.
+   - **Le QCM « Si une restauration bloque un soir, qui appelle-t-on ? »** est prêt (Juridique). Il est à poser au porteur quand l'outil existera, prix d'abord. Sa première option rouvrirait D-043 point 2 : le QCM le dira.
+   - **La répétition** : une restauration complète, chronométrée, sur une base d'essai chez l'hébergeur, avec des données inventées, jamais une copie de la vraie base. **Précise D-119 point 1 f** : c'est la mesure qu'il demandait. Une dépense d'après Juridique ; non vérifié chez l'hébergeur. Au porteur, prix dit d'abord s'il y en a un (D-063).
+   - **Précise D-048 et D-043 point 3, ne les modifie pas** (Juridique, repris par l'orchestrateur) : c'est la relecture par Juridique que D-048 demandait. **Répond à la ligne de D-119 « qui tient le clavier pendant une restauration »**, sans rien décider de neuf : le porteur, jamais un agent, découle de D-048, de D-043 point 2 et de D-102 point 3. Reste au porteur : quel humain l'aide, s'il en faut un (le QCM).
+   - Source : `restauration-choix-miroir-juridique.md`, partie 6.
+
+3. **Le registre des violations est la note datée que le porteur tient chez lui, d'après Juridique, à confirmer par l'avocat.**
+   - C'est celle de `docs/etape-6/sortie/si-les-donnees-fuient.md`, parties 1 et 3 : ni dans le dépôt, ni chez l'équipe.
+   - La ligne du LISEZMOI est remplacée par le texte exact de Juridique. Ce texte dit :
+     - la violation, c'est la panne ; la restauration est la mesure prise ;
+     - on décide dans les 72 heures qui suivent la découverte de la panne s'il faut notifier la CNIL, et on note pourquoi ;
+     - aucun nom, pseudo ni identifiant : des nombres suffisent ;
+     - la note seule suffit si la panne n'a rien laissé voir ni copier, si chaque vérification a rendu `ok`, et si aucune session supprimée depuis la copie n'a pu revenir. D'après Juridique, cette dernière condition pousse à tout déconnecter tant que le pas du point 1 n'existe pas.
+   - La ligne se place avant l'effacement du fichier des listes (revue, remarque ; point 7).
+   - **Précise D-119 point 1 h** (qui tient le registre) **et corrige sa lettre** sur trois mots : la violation est la panne, pas la restauration ; on ne présume plus « rien à déclarer à la CNIL » ; « qui est touché » devient un nombre, sans nom, pseudo ni identifiant.
+   - En construction : neuvième tour du lot 7 serveur.
+   - Source : `restauration-choix-miroir-juridique.md`, question 4 c.
+
+4. **Les phrases de Juridique.**
+   - **Le miroir, dans `lire_ce_fichier`**, juste après la phrase du score : la phrase de Juridique, mot pour mot (question 3). Le test des 7 jours la vérifie, avec sa contre-épreuve.
+   - Sa réserve : elle vaut tant que D-118 point 3 reste tel quel. Si le porteur choisit l'option de Game design, la phrase des 7 jours devient fausse, et Juridique est reconsulté.
+   - **`carte.ts`, lignes 125 et 132** : les deux chaînes proposées par Juridique, facultatives, retenues (questions 4 a et 4 b). Il confirme « premier passage du ménage » et la ligne du défi d'un compte. Aucun joueur ne voit ces phrases.
+   - **Précise D-119 point 1 j** : les trois points qu'il laissait « à faire confirmer par Juridique ». Modifie la lettre de D-119 point 1 j pour la ligne 125 : « jusqu'au ménage » devient « entre ces 7 jours et ce passage ».
+   - En construction : neuvième tour du lot 7 serveur.
+   - Source : `restauration-choix-miroir-juridique.md`, questions 3, 4 a et 4 b.
+
+**« Emporter mes données » et le miroir**
+
+5. **Le score d'un compte lié, pas encore entré dans le cercle, est donné dans « Emporter mes données », aussi passé 7 jours.**
+   - Le cas (revue, constat 2, joué) : un compte répond au premier texte d'un défi, ce qui lie le lien. Il ne touche pas encore « Rejoindre ». Son score est en base, mais son fichier ne le donne pas : le fichier ne montre le score que cercle par cercle.
+   - La règle : le score est donné à côté du défi en cours. **Choix de l'orchestrateur, par délégation**, entre les deux voies de la revue (donner le score ; à défaut, corriger les phrases). L'appui : D-119 point 1 i (« le fichier dit ce que la base garde »).
+   - **Juridique confirme le choix**, et l'étend : le score est donné **aussi passé 7 jours, tant qu'il est en base** (art. 15 ; lignes directrices 01/2022, citées de mémoire).
+   - Passé 7 jours, il passe par une lecture à part, en lecture seule, sous cinq conditions (Juridique) : elle ne rend que le score et l'heure de liaison, sur les lignes où le joueur est l'invité ; elle n'élargit pas la règle de lecture du lien ; chaque score paraît une fois, et une seule ; sous une clé de premier niveau, pas dans `defi_en_cours` ; trois tests (à 7 jours et 1 ms, après le ménage, rien d'un autre joueur ni aucune réponse).
+   - **La phrase de l'orchestrateur est écartée** : elle est fausse pour un compte qui n'a pas rejoint (Juridique). On prend la phrase de Juridique, question 2, mot pour mot :
+     > « score_de_ton_defi » : combien de réponses de la personne qui t'invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu'elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.
+   - **Modifie D-119 point 1 j** : la phrase de Juridique pour `score_de_ton_defi` est désormais celle-ci. La contre-épreuve « phrase de Juridique retouchée » se recale sur elle (Juridique).
+   - Décidé par délégation, en construction : l'heure de liaison est donnée à côté du score ; la phrase de `defi_en_cours` est celle de Juridique, question 3 b, placée avant celle du score.
+   - **Précise aussi D-119 point 1 j** : « seul le fichier « Emporter mes données » de l'invité le donne encore » devient vrai dans ce cas.
+   - En construction : neuvième tour du lot 7 serveur.
+   - Source : `lot7-serveur-tour8-revue-code.md`, constat 2 et point 4 ; `score-defi-emporter-juridique.md`, questions 1, 2 et 3 b.
+
+6. **Les deux miroirs : c'est un défaut, et il est corrigé.**
+   - Le cas (fictif, revue, joué) : Thomas crée deux cercles. Marie entre dans l'un, Nina dans l'autre. Le serveur ne montre qu'un miroir à la fois. Au « Retour au cercle » du miroir de Marie, l'écran envoie la lecture sans cercle, et le serveur efface les scores et les miroirs des deux cercles. Thomas perd l'annonce de Nina, son miroir, et leur trace dans son fichier.
+   - La correction : « Retour au cercle » envoie le cercle du miroir fini, puis l'annonce ou le miroir suivant se montre (revue, constat 1). Le serveur sait déjà n'effacer qu'un cercle. Elle couvre aussi une simple annonce sans miroir, dans un autre cercle, qui partait de la même façon (revue, point 6).
+   - **Les règles de D-006 et de D-011 tiennent** : être prévenu à chaque arrivée (D-006 point 4), et le miroir. La correction les rend vraies dans ce cas. Lecture de l'orchestrateur, d'après la revue. Juridique renvoyait le jugement à Game design, Back-end et Front-end ; Game design n'a pas été consulté. À faire confirmer par Game design avant la mise en ligne.
+   - Les deux conditions de Juridique s'appliquent : la lecture porte le cercle de ce qui a été montré, et n'efface que cela ; la borne des 7 jours reste, cercle par cercle, sans rien garder plus longtemps pour attendre le second miroir.
+   - Juridique : un enjeu de jeu, pas de droit. Ce qui partait trop tôt partait dans le bon sens, et ce n'est pas une violation.
+   - **Met à jour la ligne de D-119 « Ne décide pas »** sur ce cas : la correction est retenue.
+   - En construction : neuvième tour du lot 7 serveur, demandé par l'orchestrateur. La correction touche l'écran (`finirLesAnnonces`, `jeu/public/ecrans/cercles.js`), et le serveur s'il le faut ; le constructeur a reçu cet écran dans son brief, avec le test navigateur. La revue situait le lieu « hors du lot 7 serveur » et la confiait à Front-end, avec un test navigateur.
+   - Source : `lot7-serveur-tour8-revue-code.md`, constat 1 et point 6 ; `restauration-choix-miroir-juridique.md`, question 5.
+
+**Les corrections des deux revues, et l'écran « déjà membre »**
+
+7. **Lot 7 serveur, neuvième tour : les corrections de la revue du huitième tour.**
+   - `verifierLaRestauration` est appelé une fois au pas 2, après le pas des migrations et avant tout rejeu. Il applique toutes les gardes, dates comprises, et ne change rien : s'il refuse, la branche se choisit avec le porteur, avant de rejouer (D-119 points 1 a et 1 f). Le cas découvert trop tard est écrit aussi. Non joué par la revue ; un test le fixe (constat 3).
+   - La vérification du commit (le commit installé, un dossier sans modification) vaut pour tous les gestes, pas seulement pour le pas des migrations (constat 4).
+   - Une ligne au pas 5 nomme ce qui reste perdu (constat 5). Une fois le pas des choix construit : le pseudo changé, l'accord à redonner, et les pertes de « Ne décide pas ». Tant que ce pas manque, ou si la liste « choix » manque : les cinq choix aussi, dont l'appareil déconnecté redevenu connecté. Le porteur, qui mène l'opération, la lit avant de rouvrir.
+   - Trois tests qui mordent : un journal des effacements coupé, refusé ; un joueur effacé dont une ligne est restée ; un journal des départs refusé avant que ses lignes soient en base (constat 6).
+   - Les remarques : les mots du lien de coupure ; les nombres notés au registre avant d'effacer le fichier des listes ; le cercle gardé vide, que le ménage efface interrupteur des cercles vides allumé ; l'arrêt si la commande des migrations échoue ou n'écrit pas sa ligne. La ligne 413 de `donnees.md` : la revue la dit encore ouverte, dans sa copie ; elle est faite dans le dépôt (D-119 point 6).
+   - En construction.
+   - Source : `lot7-serveur-tour8-revue-code.md`, constats 3 à 6 et « Remarques ».
+
+8. **Lot 7 écrans, phase 7 : les corrections de la revue de la phase 6.**
+   - Constat 1, l'instant de la demande : un état demandé avant la fin conclue, et arrivé après, ne remontre plus le défi. Sinon, dans un ordre rare, la phrase sort après un défi rejoint.
+   - Constat 2, le test de `svh` : il lit la règle entière, vérifie que `.corps.seul` porte `svh` dans ses deux blocs, et refuse aussi `var(`.
+   - Constat 3 : les faux serveurs répondent « déjà membre » à qui vient d'entrer, comme le vrai (voir aussi le point 9).
+   - Constat 4, le test de « Changer » : il attend la demande du cercle choisi avant de vérifier.
+   - Remarques :
+     - 5 : seul « étape incorrecte » compte comme un arrêt à l'ouverture de Rejoindre, pas « trop de demandes » ;
+     - 6 : l'écran d'attente vide avant le premier dessin avec la phrase « Ton défi s'arrête là. Il faudra une nouvelle invitation. » (D-119 point 3 a) ; UX a répondu (point 9) ;
+     - 8 : le relevé encore en route à l'arrêt perd la phrase, à écrire dans les limites ;
+     - 9 : le commentaire d'`app.js` est corrigé : le jeton du lien reste en mémoire du script jusqu'à la fin de la session ;
+     - 12 : « Changer » montre un instant le premier cercle avant le cercle choisi.
+   - **Précise D-119 point 3 a** : un état « lu avant la fin conclue » devient « demandé avant » (constat 1) ; « l'ouverture de Rejoindre refusée » ne vaut que pour « étape incorrecte » (remarque 5).
+   - En construction : phase 7 du lot 7 écrans.
+   - Source : `lot7-ecrans-phase6-revue-code.md`, constats 1 à 4, remarques 5, 6, 8, 9 et 12 ; les remarques 7 et 10 sont traitées au point 9.
+
+9. **L'écran « déjà membre » et trois précisions du défi arrêté : met à jour D-119 point 3 g (« déjà servi »), et confirme ses règles du lien retouché et de N13.** Décidé par délégation, en construction (lot 7 écrans, phase 7).
+   - **« L'ouvrir ne change rien. » remplace « Il n'a pas servi. »**, un seul texte pour tous les cas : le téléphone ne sait pas toujours si le lien a servi, et ouvrir un lien n'écrit rien. Pour un lien suivi, « déjà membre » vaut une entrée : pas de phrase, ni tout de suite ni au lien retouché.
+     - Hauteur : calculée, pas mesurée (UX). Le texte passe de 60 à 67 signes et tient sur deux lignes d'après le calcul. À mesurer en 360 × 640, avec un nom de cercle de 60 signes (D-112).
+   - **L'écran vide avant la phrase est acceptable, à trois conditions** : il est vraiment vide (jamais « Bientôt ici », jamais l'étape d'avant) ; VoiceOver se pose sur le titre du premier écran qui a du contenu ; le test regarde chaque dessin, du geste jusqu'à la phrase.
+     - **Précise D-119 point 3 a** (« Quand : dès le premier dessin d'Aujourd'hui ») : le premier dessin qui a du contenu. D-117 point 3 b, tel que D-118 point 9 c le modifie, tient (UX).
+   - **Pas de phrase quand un cercle est nouveau au lien retouché** : c'est le cas de Marie, entrée par une nouvelle invitation, qui touche l'ancien lien. UX confirme sa réponse que D-119 point 3 g consigne.
+   - **Pas de N13 pour un lien suivi qui a échu au premier texte** : la phrase, comme pour tout arrêt. Cela corrige un choix du constructeur, qui montre encore N13 à `51c6259`.
+   - **Décisions touchées** :
+     - précise D-118 point 7 d (UX) : pour un lien suivi, « déjà membre » est un signe d'entrée, comme un cercle nouveau ;
+     - UX retire sa réponse 4 d'avant (« Déjà servi » sur un lien suivi) : avec le vrai serveur, un joueur entré ailleurs reçoit « déjà membre », jamais « déjà servi » ;
+     - **modifie D-119 point 3 g, quatrième tiret** (entrée par délégation, comme D-102 point 1 le permet) : la règle « déjà servi sur un lien suivi » est retirée, et rien n'est à construire pour elle. Tombent avec elle, dans le même point : « et pour « déjà servi » » (ce que le point précise), le test « rejoint ailleurs, puis un geste » tel qu'écrit, et « déjà servi » dans la liste des réponses qui valent sur la porte web ;
+     - 5.14 tient, avec ses mots (D-014). Aucune décision du porteur n'est modifiée. La lettre des mots proposés de `mots-etape2.md`, partie 1 a, change (UX ; non vérifié ici).
+   - Répond en partie à la ligne de D-119 « Ne décide pas » sur le membre qui retouche le lien qui l'a fait entrer : le vrai serveur répond « déjà membre » à celui qui vient d'entrer (revue de la phase 6, joué), et le nouveau texte dit vrai. Non établi : ce qu'il répond une fois le lien échu ou effacé (UX n'a pas lu l'ordre du serveur).
+   - Source : `deja-membre-premier-dessin-ux.md`, questions 1 à 4.
+
+**Ne décide pas** :
+- les autres pertes d'une restauration, à établir au neuvième tour (revue, point 5) : l'annonce lue depuis la copie, qui revient ; l'entrée dans un cercle ; le lien servi, qui redevient ouvert ; le joueur provisoire devenu compte, qui redevient provisoire ;
+- sur les autres pertes : Juridique n'a pas été consulté. L'une va vers le plus : l'annonce relue depuis la copie laisse l'invitant rejouer le miroir, donc revoir les trois réponses de l'invitée (revue, point 5) ;
+- restaurer sans les journaux : toujours non décidé (D-119). Juridique : « toujours non traité, et grave » ;
+- les questions de Juridique pour Back-end : un geste qui déconnecte un autre appareil existe-t-il ; la validité d'une session dépend-elle d'un secret hors de la base ; les abonnements partent-ils avec les sessions ; les totaux de gestes sont-ils calculés aujourd'hui ; « Me déconnecter » sur iPhone efface-t-il le jeton ; que fait Apple d'une adresse d'envoi morte ; que fait la restauration de l'hébergeur ;
+- le fichier du joueur provisoire (Juridique, question 3 c) : la base garde de lui, jusqu'à 7 jours, son accord, son pseudo, ses trois réponses et son score, et il n'a aucun fichier. L'ouvrir touche le contrat et deux écrans du parcours d'entrée validé : à UX, puis à l'orchestrateur ou au porteur. Pour l'avocat : le fichier dans le jeu est-il exigé, ou une voie de demande suffit-elle ?
+- deux hypothèses de Juridique, à établir au neuvième tour : la désignation de l'invité par le lien, passé 7 jours, que le ménage effacerait avec le score (question 3 a) ; le score d'un compte qui rejoint un cercle de trois membres ou plus, sans annonce, effacé ou non à « Rejoindre » (question 3 d) ;
+- un doute d'UX, non lu, non joué : un défi de compte qui atteint ses 7 jours pendant qu'il est ouvert, après le premier texte, pourrait montrer N13 ou 5.14 au lieu de la phrase, contre D-117 point 3 d ;
+- l'ordre des deux annonces quand deux cercles en ont une : à Game design avant la mise en ligne ; un écran corrigé par le lot du serveur pendant que la phase 7 du lot des écrans tourne : à surveiller à la fusion ;
+- non repris ici : la phrase facultative de Juridique pour « Qui, durée, droits » (à mesurer, D-112) ; ses questions « pour l'avocat » ; l'hébergeur qui restaure lui-même (contrat à vérifier) ; « Bientôt ici » à chaque ouverture (UX, lu, non joué) ; le cas « si l'hébergeur restaure toujours sans les droits » (revue) ; un trou de la revue de la phase 6, lu, non joué : un obstacle de Rejoindre, puis le défi rouvert depuis Aujourd'hui, puis un retour au premier plan pendant le relevé de l'arrêt, et le lien retouché donnerait « Ce lien ne marche pas » (revue, point 2) ; les essais avec de vraies personnes demandés par UX (l'invitant qui touche son propre lien, le lien pris comme raccourci, l'écran vide) et par Juridique (« textes_devines », « trouvees », « quand tu reviens au cercle ») ; l'invitant qui ouvre son propre lien, à vérifier contre le vrai serveur (UX).
+
+**À aligner** :
+- `docs/etape-6/donnees.md`, l. 412 : « 7 jours au plus », borne que le ménage ne tient pas à l'heure près (Juridique, question 4 b).
+- Les limites du lot 7, écrans : le relevé encore en route à l'arrêt (point 8, remarque 8) ; sans réseau à l'arrêt, l'écran vide reste (UX).
+- Le commentaire de `finirRejoindre`, et la question 4 du rapport de la phase 6 (revue, constat 3).
+- D-119 point 1 h, « Qui tient ce registre […] : à voir avec Juridique » : répondu au point 3.
+
+**À dire au porteur après coup.** Le message de D-119 porte : le registre est la note qu'il tient chez lui, à confirmer par l'avocat ; dit franchement, personne ne peut aujourd'hui mener une restauration sans risque ; la correction des choix perdus est demandée. Il porte aussi, en une ligne chacun : les deux miroirs ; le score dans « Emporter mes données » ; « L'ouvrir ne change rien. » sur l'écran « déjà membre ».
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
