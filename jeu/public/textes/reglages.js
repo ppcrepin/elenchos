@@ -270,6 +270,9 @@ export const REGLAGES = Object.freeze({
           // Le jour où la voie s'allume, cette ligne repasse au présent, avec les deux lignes de la voie e-mail (2.1).
           'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.',
           'Ton accord : sa date et la version de la carte.',
+          // La marque de la carte refusée, qui coupe tout message du jeu (UX, reglages-aucun-message-ux.md, 3 ; confirmée
+          // par Juridique, reglages-aucun-message-juridique.md, 2).
+          'Si tu n’as pas accepté une nouvelle carte d’accord, une marque qui le dit, pour ne plus t’envoyer de message. Elle est effacée dès que tu acceptes la carte.',
           'Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.',
           // « Déjà vu » (table vu : les six objets d'OBJETS_VU, barre pleine comprise ; sans heure) : Juridique, 23 décembre 2026.
           'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.',

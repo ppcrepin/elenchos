@@ -16,7 +16,9 @@
 // dans leur chemin (D-115, point 3 ; mots-jeu-entier.md, partie 6.1). L'empreinte de `/confidentialite` est relevée de
 // nouveau ; rien d'autre ne change dans la page (comparée ligne à ligne à celle de 593e3cf). Puis, à la phase 3 du lot 7,
 // la 2e ligne de « Tes droits » est coupée en deux paragraphes, sans changer un mot (D-115, point 2) : relevée de
-// nouveau, seule cette coupe change la page.
+// nouveau, seule cette coupe change la page. Puis, à la phase 4, « Ce qui est gardé » reçoit, après la ligne de l'accord,
+// celle de la marque de la carte refusée (reglages-aucun-message-ux.md, 3 ; reglages-aucun-message-juridique.md, 2) :
+// relevée de nouveau, seule cette ligne change la page.
 //
 // Sans base : il tourne aussi dans `npm run build`, chez Scalingo, avant chaque installation. La partie qui demande une
 // base (les 62 routes, les en-têtes des échanges, le vrai démarrage) est dans porte-web-eteinte.test.ts.
@@ -77,7 +79,7 @@ const fichier = (type: string) => ({ ...COMMUNS, 'content-security-policy': CSP_
  *  `Strict-Transport-Security` en plus), et l'empreinte SHA-256 de son corps, la même en local et en ligne. */
 const AVANT: readonly { chemin: string; route: string; statut: number; entetes: Record<string, string>; empreinte: string }[] = [
   { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: 'ecc919905deee088985273914e42714ffec8f53415ea2bf9af91c98928b3b061' },
-  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: '2e820f706b21c8e86287647f0ef7e3e00a778b0180f4bb0478dcc9b20f31c1d5' },
+  { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: 'f6db795ec88d302d25754964c3d8f00da36ccb31e80bb684dd23738198909043' },
   { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: '02ef59af654be7f709b6e61088f0b93a760d981233341d4b57988791cdd915cd' },
   { chemin: '/pages/pages.css', route: 'GET (fichier)', statut: 200, entetes: fichier('text/css; charset=utf-8'), empreinte: 'a61d8d4f05967fa503c91b25fcbb62b05899cf0bb68c74908990a52bc5b553ce' },
   { chemin: '/pages/invitation.js', route: 'GET (fichier)', statut: 200, entetes: fichier('text/javascript; charset=utf-8'), empreinte: '552c0c512b15d0dc1b8b7142024adf0622014f4f45b719215693b416d39edbde' },

@@ -145,13 +145,15 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 69 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 70 lignes, 6 contacts, le limiteur, le « déjà vu » et la marque de la carte refusée à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
   const R = TEXTES.reglages as { n6: N6; titre: string; tesDonnees: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
   // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »),
-  // plus la 2e ligne de « Tes droits », coupée en deux pour l'écran (D-115, point 2 ; test suivant).
-  assert.equal(lignes.length, 69);
+  // plus la 2e ligne de « Tes droits », coupée en deux pour l'écran (D-115, point 2 ; test suivant), plus la marque de la
+  // carte refusée (reglages-aucun-message-ux.md, 3 ; reglages-aucun-message-juridique.md, 2), pas encore dans
+  // sortie/juridique.md.
+  assert.equal(lignes.length, 70);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
@@ -166,6 +168,10 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   const j = garde.indexOf('Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.');
   assert.ok(j >= 0, 'la ligne des réponses est dans « Ce qui est gardé »');
   assert.equal(garde[j + 1], 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.');
+  // La marque de la carte refusée, mot pour mot, juste après l'accord, dont elle parle.
+  const k = garde.indexOf('Ton accord : sa date et la version de la carte.');
+  assert.ok(k >= 0, 'la ligne de l’accord est dans « Ce qui est gardé »');
+  assert.equal(garde[k + 1], 'Si tu n’as pas accepté une nouvelle carte d’accord, une marque qui le dit, pour ne plus t’envoyer de message. Elle est effacée dès que tu acceptes la carte.');
   // Le code par e-mail n'est pas dans la 1.0 : rien n'en parle au présent.
   assert.ok(!lignes.some((l) => l.includes('si tu choisis le code par e-mail') || l.includes('n’est jamais gardée')));
   // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne, de la
