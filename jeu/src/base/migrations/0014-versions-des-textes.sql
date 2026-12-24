@@ -16,9 +16,10 @@
 -- le même jour de jeu : la première version remplacée reste ; celle d'entre les deux n'a été la version d'aucun jour de
 -- jeu fini.
 --
--- Des données publiques de l'Assemblée, aucune donnée de joueur, comme `texte`. Lue par le jeu et le ménage, écrite par
--- le propriétaire seul, à l'import. Gardée tant que le texte l'est : effacée avec lui (un texte ouvert ne quitte jamais
--- le lot, C30). L'ancien code ne la lit ni ne l'écrit : une correction qu'il importerait ne garderait pas sa version.
+-- Des données publiques de l'Assemblée, aucune donnée de joueur, comme `texte`. Lue par le jeu seul (le planificateur
+-- lit les textes en son nom ; aucun code du ménage ne la lit), écrite par le propriétaire seul, à l'import. Gardée tant
+-- que le texte l'est : effacée avec lui (un texte ouvert ne quitte jamais le lot, C30). L'ancien code ne la lit ni ne
+-- l'écrit : une correction qu'il importerait ne garderait pas sa version.
 --
 -- Un retour en arrière (avis de Back-end du 24 décembre 2026, voie (a), sans code) : en mode « roles », un serveur
 -- d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au jeu le droit de lire
@@ -39,6 +40,6 @@ CREATE TABLE texte_version (
 ALTER TABLE texte_version ENABLE ROW LEVEL SECURITY;
 ALTER TABLE texte_version FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE texte_version FROM PUBLIC;
-CREATE POLICY texte_version_lecture ON texte_version FOR SELECT USING (module_courant() IN ('jeu', 'menage', 'proprietaire'));
+CREATE POLICY texte_version_lecture ON texte_version FOR SELECT USING (module_courant() IN ('jeu', 'proprietaire'));
 CREATE POLICY texte_version_proprietaire ON texte_version FOR ALL USING (module_courant() = 'proprietaire')
   WITH CHECK (module_courant() = 'proprietaire');

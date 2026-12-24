@@ -119,7 +119,6 @@ export const DROITS: Record<Module, DroitsModule> = {
     tables: {
       texte: ['SELECT'],
       calendrier: ['SELECT'],
-      texte_version: ['SELECT'],
       carte_accord: ['SELECT'],
       ...Object.fromEntries(['joueur', 'identite', 'session', 'connexion_en_cours', 'code_retour', 'code_email',
         'consentement', 'cercle', 'membre', 'miroir', 'defi_en_cours', 'reponse', 'manche', 'carte', 'journee_cercle', 'compte_semaine',

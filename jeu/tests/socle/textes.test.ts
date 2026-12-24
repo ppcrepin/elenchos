@@ -224,7 +224,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await refuse(importer(etiquette, instantParis('2027-02-24', 10, 0)), 'C30', 'erratum repondu changé de sorte');
     });
 
-    test('les versions remplacées : une ligne par version ; deux corrections le même jour de jeu gardent la première ; un import relancé n’en ajoute pas ; le jeu les lit sans pouvoir les écrire', async () => {
+    test('les versions remplacées : une ligne par version ; deux corrections le même jour de jeu gardent la première ; un import relancé n’en ajoute pas ; le jeu les lit sans pouvoir les écrire ; le ménage ne les lit pas', async () => {
       // T04 : l'étiquette, le mardi 16 à 10h, puis l'erratum « revele », le même jour de jeu, puis le « repondu », le
       // mardi 23 à 10h (les deux tests d'avant). Le mardi 16 garde la version d'avant l'étiquette, pas celle d'entre les
       // deux ; le mardi 23, la version d'avant le « repondu », qui porte l'erratum « revele ».
@@ -248,6 +248,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.equal(n, 0, sql);
       }
       assert.deepEqual(await lignes(), avant);
+      // Le ménage ne les lit pas : aucun de ses codes ne s'en sert (revue du huitième tour, remarque 1). Refusé par ses
+      // droits en mode « roles », par la règle de lecture en mode « repli ». Témoin : il lit `texte`.
+      const commeLeMenage = (sql: string) => enTransaction(base.module('menage'), {}, async (c) => (await c.query(sql)).rows,
+        { lectureSeule: true });
+      assert.ok((await commeLeMenage('SELECT id FROM texte')).length > 0);
+      if (mode === 'roles') {
+        await assert.rejects(commeLeMenage('SELECT * FROM texte_version'), (e: unknown) => (e as { code?: string }).code === '42501');
+      } else {
+        assert.deepEqual(await commeLeMenage('SELECT * FROM texte_version'), []);
+      }
     });
 
     test('un texte ouvert ne quitte ni le lot, ni son jour ; un texte d’entrée est ouvert dès qu’il est en base', async () => {
