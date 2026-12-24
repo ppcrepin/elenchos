@@ -1251,7 +1251,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans l’effacement des cercles disparus, « Atelier » reviendrait, vide');
       // La vérification, faite trop tôt, le dit (revue du cinquième tour, constat 3).
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
       // L'effacement des cercles disparus : le passage à blanc, ses nombres, puis le geste confirmé.
       const p = await viserLesCerclesDisparus(menage, listes);
       assert.deepEqual([p.vises.sorte, p.vises.ids, p.nombres], ['vises', [atelier], { copie: 2, enService: service.nombre, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
@@ -1261,7 +1261,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin », vide mais encore en service, reste');
       // Geste 4.
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
       assert.deepEqual(await restesDuJoueur(menage, J.Eve.id), []);
       // Rejoué : plus rien n'est visé, et le geste, confirmé sur cette liste vide, n'efface rien.
       const encore = await viserLesCerclesDisparus(menage, listes);
@@ -1347,7 +1347,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, enService, avantDepart), { refaits: 0, cerclesEffaces: 0 });
       assert.deepEqual((await viserLesCerclesDisparus(menage, listes)).vises.ids, [], 'rien à effacer de plus');
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
       assert.deepEqual([await restesDuJoueur(menage, J.Ana.id), await restesDuJoueur(menage, J.Zoe.id)], [[], []]);
     });
 
@@ -1360,7 +1360,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('un cercle de la liste « en service » absent de la base : la vérification le dit, et n’est pas en ordre', async () => {
       await base.admin.query('DELETE FROM cercle WHERE id = $1', [solo]); // ce que faisait le rejeu sans la liste
       assert.deepEqual(await verifierLaRestauration(base.module('menage'), listes),
-        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [solo], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [solo], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
     });
   });
 }
@@ -1426,7 +1426,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(clan), await membres(clan)], [true, 0], '« Clan », encore en service, reste, vide');
       assert.deepEqual((await viserLesCerclesDisparus(menage, listes)).vises.ids, []);
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
     });
   });
 }
@@ -1772,7 +1772,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const p = await viserLesCerclesDisparus(m, avec);
         assert.deepEqual([p.vises.ids, p.nombres], [[vieux], { copie: 1, enService: 1, absentsDuService: 1, dejaPartis: 0, vises: 1 }]);
         assert.equal(await effacerLesCerclesDisparus(m, { ...avec, confirmes: p.vises }, plusTard), 1);
-        await rejouerLesChoix(m, avec, plusTard); // la session de Vito, née dans la copie seule
+        await rejouerLesChoix({ jeu: b.module('jeu'), menage: m }, avec, plusTard); // la session de Vito, née dans la copie seule
         assert.equal((await verifierLaRestauration(m, avec)).ok, true);
       } finally {
         await b.fin();
@@ -1792,7 +1792,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(p.vises.ids, [], '« Atelier » est en service ici ; « Verger » est habité');
       assert.deepEqual([await existe(verger), await existe(atelier)], [true, true]);
       // La vérification le dit, avec les numéros, et n'est en ordre qu'avec la demande (revue du sixième tour, constat 5).
-      await rejouerLesChoix(menage(), { ...listes, expres: { habitesHorsService: true } }, plusTard); // la session de Vera
+      await rejouerLesChoix({ jeu: base.module('jeu'), menage: menage() }, { ...listes, expres: { habitesHorsService: true } }, plusTard); // la session de Vera
       const sans = await verifierLaRestauration(menage(), listes);
       assert.deepEqual([sans.ok, sans.habitesHorsService], [false, [verger]]);
       const avec = await verifierLaRestauration(menage(), { ...listes, expres: { habitesHorsService: true } });
@@ -1815,7 +1815,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(p.vises.ids, [atelier]);
       assert.equal(await effacerLesCerclesDisparus(menage(), { ...avec, confirmes: p.vises }, plusTard), 1);
       assert.deepEqual([await existe(vide), await existe(atelier)], [true, false], 'le cercle déjà vide reste');
-      await rejouerLesChoix(menage(), avec, plusTard); // les sessions de Vic et d'Ada, nés dans la copie seule
+      await rejouerLesChoix({ jeu: base.module('jeu'), menage: menage() }, avec, plusTard); // les sessions de Vic et d'Ada, nés dans la copie seule
       const v = await verifierLaRestauration(menage(), avec);
       assert.deepEqual([v.ok, v.revenusVides, v.videsDeLaCopieHorsService], [true, [], [vide]]);
       assert.equal((await verifierLaRestauration(menage(), listes)).ok, false, 'sans la demande, la vérification le dit');
@@ -2094,7 +2094,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, enService, avantDepart), { refaits: 1, cerclesEffaces: 0 });
       assert.deepEqual(await places(), [J.Max.id]);
       assert.deepEqual(await verifierLaRestauration(menage, listes),
-        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0 });
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [], effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0 });
     });
   });
 }

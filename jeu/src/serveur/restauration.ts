@@ -19,7 +19,8 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-//    enfin le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou retirés depuis la copie, ou,
+//    enfin le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou retirés depuis la copie et
+//    remet les refus posés depuis, ou,
 //    s'il ne peut pas se faire, la décision du porteur de tout déconnecter (`toutDeconnecter`) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées. De 17h30 à 18h30, ni
@@ -215,17 +216,38 @@ export async function lireLesCerclesEnService(menage: pg.Pool, lecture: Date = n
 }
 
 /** Les parties de la liste des choix : les appareils encore là dans la base perdue (ses sessions, ses abonnements
- *  d'Apple, ses abonnements des navigateurs), chacun par son seul numéro de ligne. */
-const PARTIES_DES_CHOIX = ['sessions', 'abonnements', 'abonnementsWeb'] as const;
+ *  d'Apple, ses abonnements des navigateurs), chacun par son seul numéro de ligne ; puis les trois refus, chacun par le
+ *  numéro de son joueur : le refus d'être compté (`mesures_refusees`), le message de 18h coupé (`message_coupe`), la
+ *  nouvelle carte d'accord vue et pas acceptée (la marque `vu` « carte »). */
+const APPAREILS = ['sessions', 'abonnements', 'abonnementsWeb'] as const;
+const REFUS = ['mesuresRefusees', 'messagesCoupes', 'cartesRefusees'] as const;
+const PARTIES_DES_CHOIX = [...APPAREILS, ...REFUS] as const;
 type PartieDesChoix = (typeof PARTIES_DES_CHOIX)[number];
+type Refus = (typeof REFUS)[number];
+
+/** Où se lit chaque refus, sous le module du ménage (qui voit toutes les lignes). */
+const LECTURE_DU_REFUS: Record<Refus, string> = {
+  mesuresRefusees: 'SELECT joueur_id AS id FROM mesures_refusees ORDER BY joueur_id',
+  messagesCoupes: 'SELECT joueur_id AS id FROM message_coupe ORDER BY joueur_id',
+  cartesRefusees: "SELECT DISTINCT joueur_id AS id FROM vu WHERE objet = 'carte' ORDER BY joueur_id",
+};
+
+/** Le joueur `j` est un compte qui a déjà donné un accord, et cet accord n'est pas à jour : les conditions mêmes de la
+ *  route qui pose la marque de la carte (routes/reglages.ts, `carte` ; routes/etat.ts, `accordAJour`). Hors d'elles, la
+ *  marque ne s'ajoute pas : à un accord à jour, elle couperait le message à qui a accepté (Juridique, partie 2,
+ *  condition 4). */
+const CARTE_A_MARQUER = `j.etat = 'compte'
+  AND EXISTS (SELECT 1 FROM consentement c WHERE c.joueur_id = j.id AND c.donne_le <= instant_du_jeu())
+  AND NOT EXISTS (SELECT 1 FROM consentement c WHERE c.joueur_id = j.id AND c.donne_le <= instant_du_jeu()
+    AND c.version >= coalesce((SELECT max(a.version) FROM carte_accord a WHERE a.nouvel_accord), 0))`;
 
 /** Geste 1, aussi : les choix des joueurs dans la base perdue, que la copie n'a pas forcément (Juridique,
  *  docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 2 ; revue de code du huitième tour, point 5).
- *  Ici, les appareils encore là : un appareil déconnecté depuis la copie (« Me déconnecter » ; sa session part, son
+ *  Les appareils encore là : un appareil déconnecté depuis la copie (« Me déconnecter » ; sa session part, son
  *  abonnement avec elle), ou retiré (Apple ou le navigateur refusent son adresse ; l'abonnement part), n'y est plus, et
- *  la copie le ramène. Étiquetée comme les listes de cercles (sa sorte « choix », la date de sa lecture, son nombre, son
+ *  la copie le ramène. Les trois refus : un refus posé depuis la copie n'y est pas, et la copie le perd. Étiquetée comme les listes de cercles (sa sorte « choix », la date de sa lecture, son nombre, son
  *  empreinte), et gardée de même, dans le fichier des listes, effacé au pas 5. **Seulement des numéros de lignes**,
- *  tirés au hasard à leur création : jamais un jeton, une empreinte de jeton, une adresse d'envoi, une clé ni un pseudo.
+ *  tirés au hasard à leur création (ceux des joueurs, pour les refus) : jamais un jeton, une empreinte de jeton, une adresse d'envoi, une clé ni un pseudo.
  *  Un numéro de session n'ouvre aucune session (la base ne reconnaît un appareil qu'à l'empreinte de son jeton, faite
  *  avec un secret hors de la base), et un numéro d'abonnement n'envoie aucun message (l'adresse d'envoi est une autre
  *  colonne) : tests/socle/restauration-choix.test.ts. */
@@ -276,8 +298,13 @@ function verifierLesChoix(choix: unknown): ChoixLus {
 export async function lireLesChoix(menage: pg.Pool, lecture: Date = new Date()): Promise<ChoixLus> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la liste des choix');
-    const ids = async (table: string) => (await c.query<{ id: string }>(`SELECT id FROM ${table} ORDER BY id`)).rows.map((l) => l.id);
-    return etiqueterLesChoix({ sessions: await ids('session'), abonnements: await ids('abonnement'), abonnementsWeb: await ids('abonnement_web') }, lecture);
+    const ids = async (sql: string) => (await c.query<{ id: string }>(sql)).rows.map((l) => l.id);
+    const table = (t: string) => `SELECT id FROM ${t} ORDER BY id`;
+    return etiqueterLesChoix({
+      sessions: await ids(table('session')), abonnements: await ids(table('abonnement')), abonnementsWeb: await ids(table('abonnement_web')),
+      mesuresRefusees: await ids(LECTURE_DU_REFUS.mesuresRefusees), messagesCoupes: await ids(LECTURE_DU_REFUS.messagesCoupes),
+      cartesRefusees: await ids(LECTURE_DU_REFUS.cartesRefusees),
+    }, lecture);
   }, { lectureSeule: true });
 }
 
@@ -612,22 +639,51 @@ export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesD
 }
 
 /** Ce que rend le rejeu des choix : combien de lignes il a supprimées, partie par partie (les abonnements d'une session
- *  supprimée partent avec elle, sans être comptés). */
-export type ChoixRejoues = { readonly sessions: number; readonly abonnements: number; readonly abonnementsWeb: number };
+ *  supprimée partent avec elle, sans être comptés) ; combien de refus il a ajoutés, refus par refus ; et `sansJoueur`,
+ *  les refus de la liste dont le joueur n'est pas dans la base (effacé depuis la copie, ou venu après elle) : rien n'est
+ *  écrit pour eux. */
+export type ChoixRejoues = {
+  readonly sessions: number; readonly abonnements: number; readonly abonnementsWeb: number;
+  readonly mesuresRefusees: number; readonly messagesCoupes: number; readonly cartesRefusees: number; readonly sansJoueur: number;
+};
+
+/** Ajoute, sous le module du jeu, comme le joueur, les refus de la liste qui manquent à ce joueur : les écritures
+ *  mêmes des routes (routes/reglages.ts), sans rien retirer. Rend ce qui a été ajouté. */
+async function ajouterLesRefus(jeu: pg.Pool, joueur: string, refus: ReadonlySet<Refus>, instant: Date): Promise<Record<Refus, number>> {
+  return enTransaction(jeu, { joueur, instant }, async (c) => {
+    const n = async (sql: string) => ((await c.query(sql, [joueur])).rowCount ?? 0);
+    const ajoutes: Record<Refus, number> = { mesuresRefusees: 0, messagesCoupes: 0, cartesRefusees: 0 };
+    if (refus.has('mesuresRefusees')) ajoutes.mesuresRefusees = await n('INSERT INTO mesures_refusees (joueur_id) VALUES ($1) ON CONFLICT (joueur_id) DO NOTHING');
+    if (refus.has('messagesCoupes')) ajoutes.messagesCoupes = await n('INSERT INTO message_coupe (joueur_id) VALUES ($1) ON CONFLICT (joueur_id) DO NOTHING');
+    if (refus.has('cartesRefusees')) {
+      // Sous la clé « carte: » du joueur, comme la route et le déclencheur qui efface la marque à l'accord.
+      await c.query("SELECT pg_advisory_xact_lock(hashtextextended('carte:' || $1::uuid::text, 0))", [joueur]);
+      ajoutes.cartesRefusees = await n(`INSERT INTO vu (joueur_id, objet) SELECT j.id, 'carte' FROM joueur j
+        WHERE j.id = $1 AND ${CARTE_A_MARQUER} ON CONFLICT DO NOTHING`);
+    }
+    return ajoutes;
+  });
+}
 
 /** Geste 3, après l'effacement des cercles disparus et avant la vérification : le rejeu des choix des joueurs (Juridique,
  *  docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 2, ses huit conditions). La copie ramène les
- *  appareils déconnectés ou retirés depuis : le rejeu supprime chaque session, chaque abonnement d'Apple et chaque
- *  abonnement d'un navigateur de la base restaurée qui n'est pas dans la liste des choix (`listes.choix`, geste 1).
- *  **Un seul sens, inscrit ici** : il supprime, et ne crée jamais rien. Une session ou un abonnement de la liste absent
- *  de la base (ouvert depuis la copie) ne revient pas : l'appareil se reconnecte. Une session prolongée depuis la copie
- *  garde l'échéance de la copie. Il ne touche que les joueurs encore là : ceux que les rejeux ont effacés n'ont plus
- *  d'appareil. Aucune marque sur aucune ligne.
+ *  appareils déconnectés ou retirés depuis, et perd les refus posés depuis.
+ *  - Les appareils : le rejeu supprime chaque session, chaque abonnement d'Apple et chaque abonnement d'un navigateur de
+ *    la base restaurée qui n'est pas dans la liste des choix (`listes.choix`, geste 1). **Un seul sens, inscrit ici** :
+ *    il supprime, et ne crée jamais rien. Une session ou un abonnement de la liste absent de la base (ouvert depuis la
+ *    copie) ne revient pas : l'appareil se reconnecte. Une session prolongée depuis la copie garde l'échéance de la copie.
+ *  - Les trois refus : il ajoute chaque refus de la liste qui manque, **et n'en retire jamais aucun** : un refus levé
+ *    depuis la copie revient (le moins, accepté par Juridique). La marque de la carte ne s'ajoute que si l'accord du
+ *    joueur n'est pas à jour dans la base restaurée (`CARTE_A_MARQUER`).
+ *  Il ne touche que les joueurs encore là : ceux que les rejeux ont effacés n'ont plus d'appareil, et rien n'est écrit
+ *  pour eux. Aucune marque « restaurée » sur aucune ligne.
  *  Les mêmes listes et les mêmes demandes que la vérification, avec les mêmes gardes communes (`lesListesEtLaBase`) ; et
- *  refusé, sans rien supprimer, si les deux rejeux ne sont pas faits en entier. En une transaction du ménage, à l'heure
- *  `instant`. Rejoué, sans effet. `menage` : le module du ménage ; sous un autre, une erreur. */
-export async function rejouerLesChoix(menage: pg.Pool, listes: ListesDeLaRestauration, instant: Date): Promise<ChoixRejoues> {
-  return enTransaction(menage, { instant }, async (c) => {
+ *  refusé, sans rien changer, si les deux rejeux ne sont pas faits en entier. Les appareils en une transaction du ménage,
+ *  qui a ces droits ; puis les refus, joueur par joueur, sous le module du jeu, comme le joueur lui-même (les écritures
+ *  mêmes des routes : le ménage ne crée aucune ligne), à l'heure `instant`. Rejoué, sans effet ; interrompu, il se
+ *  rejoue. `pools.menage` : le module du ménage ; sous un autre, une erreur. */
+export async function rejouerLesChoix(pools: { jeu: pg.Pool; menage: pg.Pool }, listes: ListesDeLaRestauration, instant: Date): Promise<ChoixRejoues> {
+  const { appareils, refus, sansJoueur } = await enTransaction(pools.menage, { instant }, async (c) => {
     const { journaux, choix } = await lesListesEtLaBase(c, listes, 'le rejeu des choix');
     const pas = await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes });
     if (pas.effaces.length > 0 || pas.places.length > 0) {
@@ -639,8 +695,27 @@ export async function rejouerLesChoix(menage: pg.Pool, listes: ListesDeLaRestaur
     const abonnements = await supprimer('abonnement', choix.abonnements);
     const abonnementsWeb = await supprimer('abonnement_web', choix.abonnementsWeb);
     const sessions = await supprimer('session', choix.sessions);
-    return { sessions, abonnements, abonnementsWeb };
+    // Les joueurs des refus encore là, et leurs refus ; les autres, seulement comptés.
+    const tous = [...new Set(REFUS.flatMap((k) => choix[k]))];
+    const la = new Set((await c.query<{ id: string }>('SELECT id FROM joueur WHERE id = ANY ($1::uuid[])', [tous])).rows.map((l) => l.id));
+    const parJoueur = new Map<string, Set<Refus>>();
+    let absents = 0;
+    for (const k of REFUS) {
+      for (const j of choix[k]) {
+        if (!la.has(j)) { absents += 1; continue; }
+        const r = parJoueur.get(j) ?? new Set<Refus>();
+        r.add(k);
+        parJoueur.set(j, r);
+      }
+    }
+    return { appareils: { sessions, abonnements, abonnementsWeb }, refus: [...parJoueur].sort(([a], [b]) => (a < b ? -1 : 1)), sansJoueur: absents };
   });
+  const ajoutes: Record<Refus, number> = { mesuresRefusees: 0, messagesCoupes: 0, cartesRefusees: 0 };
+  for (const [joueur, siens] of refus) {
+    const a = await ajouterLesRefus(pools.jeu, joueur, siens, instant);
+    for (const k of REFUS) ajoutes[k] += a[k];
+  }
+  return { ...appareils, ...ajoutes, sansJoueur };
 }
 
 /** Le repli, quand la liste des choix manque ou que le rejeu des choix ne peut pas se faire (Juridique, même partie,
@@ -679,6 +754,10 @@ export type Verification = {
   readonly sessionsHorsChoix: number;
   /** Abonnements, d'Apple et des navigateurs, absents de la liste des choix : de même, des appareils retirés depuis. */
   readonly abonnementsHorsChoix: number;
+  /** Refus de la liste des choix absents de la base, pour un joueur encore là : un refus d'être compté, un message
+   *  coupé, ou une marque de la carte quand l'accord du joueur n'est pas à jour. Le rejeu des choix n'est pas fait
+   *  (Juridique, partie 2, condition 6). */
+  readonly refusPasRetablis: number;
 };
 
 /** Les joueurs du journal des effacements pas encore en ordre : ceux que `rejeuxPasFaits` a rendus, et ceux dont une
@@ -721,7 +800,12 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
     const enBase = new Set(cercles.map((l) => l.id));
     const hors = async (table: string, garder: readonly string[]) => (await c.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM ${table} WHERE NOT (id = ANY ($1::uuid[]))`, [garder])).rows[0]?.n ?? 0;
+    const manquants = async (ids: readonly string[], manque: string) => (await c.query<{ n: number }>(
+      `SELECT count(*)::int AS n FROM joueur j WHERE j.id = ANY ($1::uuid[]) AND ${manque}`, [ids])).rows[0]?.n ?? 0;
     return {
+      refusPasRetablis: await manquants(choix.mesuresRefusees, 'NOT EXISTS (SELECT 1 FROM mesures_refusees r WHERE r.joueur_id = j.id)')
+        + await manquants(choix.messagesCoupes, 'NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = j.id)')
+        + await manquants(choix.cartesRefusees, `${CARTE_A_MARQUER} AND NOT EXISTS (SELECT 1 FROM vu v WHERE v.joueur_id = j.id AND v.objet = 'carte')`),
       sessionsHorsChoix: await hors('session', choix.sessions),
       abonnementsHorsChoix: await hors('abonnement', choix.abonnements) + await hors('abonnement_web', choix.abonnementsWeb),
       pas: await rejeuxPasFaits(c, { effacements: journaux.effacements.lignes, departs: journaux.departs.lignes }), expres,
@@ -733,12 +817,12 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
   }, { lectureSeule: true });
   const avecRestes = await effacesAvecRestes(menage, r.pas.effaces, r.effacements);
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
-    && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0
+    && r.sessionsHorsChoix === 0 && r.abonnementsHorsChoix === 0 && r.refusPasRetablis === 0
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
     && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
   return {
     ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length, revenusVides: r.revenusVides,
     videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, habitesHorsService: r.habitesHorsService, effacesEnService: r.effacesEnService,
-    sessionsHorsChoix: r.sessionsHorsChoix, abonnementsHorsChoix: r.abonnementsHorsChoix,
+    sessionsHorsChoix: r.sessionsHorsChoix, abonnementsHorsChoix: r.abonnementsHorsChoix, refusPasRetablis: r.refusPasRetablis,
   };
 }

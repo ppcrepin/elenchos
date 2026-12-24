@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
+import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
 import type { EnvoyeurApns } from '../../src/serveur/apns.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
@@ -36,10 +37,11 @@ import {
 import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
-const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) };
+const RESPONSABLE = 'Prénom Testeur-C9';
+const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE };
 /** Aucune manche dans ces bases : l'accroche des départs n'est jamais appelée. */
 const jamais: AvantDepart = () => Promise.reject(new Error('jamais appelée'));
-const AUCUN = { sessions: 0, abonnements: 0, abonnementsWeb: 0 };
+const AUCUN = { sessions: 0, abonnements: 0, abonnementsWeb: 0, mesuresRefusees: 0, messagesCoupes: 0, cartesRefusees: 0, sansJoueur: 0 };
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`Le rejeu des choix : les appareils déconnectés ou retirés depuis la copie (Juridique ; revue du huitième tour, point 5), mode « ${mode} »`, () => {
@@ -50,6 +52,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let eli: Joueur;
     const plusTard = instantParis(JOURS.mardi, 22, 0);
     const menage = () => base.module('menage');
+    const pools = () => ({ jeu: base.module('jeu'), menage: menage() });
     /** Un appareil de plus pour ce joueur : une vraie session, son jeton, et son numéro de ligne. */
     const appareil = async (j: Joueur) => {
       const jeton = await enTransaction(base.module('comptes'), {}, (c) =>
@@ -119,7 +122,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
       // Pas 1 : les deux journaux, la liste « en service », la liste des choix.
       const lu = await pas1();
-      assert.deepEqual([lu.choix.sorte, lu.choix.nombre], ['choix', lu.choix.sessions.length + lu.choix.abonnements.length + lu.choix.abonnementsWeb.length]);
+      assert.deepEqual([lu.choix.sorte, lu.choix.nombre], ['choix', lu.choix.sessions.length + lu.choix.abonnements.length + lu.choix.abonnementsWeb.length
+        + lu.choix.mesuresRefusees.length + lu.choix.messagesCoupes.length + lu.choix.cartesRefusees.length]);
       assert.ok([B.session, C.session, D.session, dan.sessionId, eli.sessionId].every((k) => lu.choix.sessions.includes(k)));
       assert.ok(!lu.choix.sessions.includes(A.session) && !lu.choix.abonnements.includes(abA) && !lu.choix.abonnements.includes(abC));
       assert.ok(lu.choix.abonnementsWeb.includes(webB) && lu.choix.abonnements.includes(eli.abonnement));
@@ -139,7 +143,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 0);
       const tot = await verifierLaRestauration(menage(), listes);
       assert.deepEqual([tot.ok, tot.sessionsHorsChoix, tot.abonnementsHorsChoix], [false, 1, 2], 'avant le rejeu des choix, la vérification le dit');
-      assert.deepEqual(await rejouerLesChoix(menage(), listes, plusTard), { sessions: 1, abonnements: 2, abonnementsWeb: 0 });
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, sessions: 1, abonnements: 2 });
 
       // Le jeton de l'appareil déconnecté n'ouvre plus rien ; B et C restent connectés, C sans abonnement ; D n'est pas
       // recréé : un seul sens, supprimer.
@@ -148,9 +152,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await existe('abonnement', eli.abonnement)], [false, false, true, true]);
       assert.deepEqual(await verifierLaRestauration(menage(), listes), {
         ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [],
-        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0,
+        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0,
       });
-      assert.deepEqual(await rejouerLesChoix(menage(), listes, plusTard), AUCUN, 'rejoué, sans effet');
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), AUCUN, 'rejoué, sans effet');
     });
 
     test('la liste des choix coupée, recomptée, passée d’une partie à l’autre, redatée, échangée, mal recopiée, absente, ou lue hors du pas 1 : refusée par le rejeu, le passage à blanc et la vérification ; rien n’est supprimé', async () => {
@@ -174,13 +178,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       ];
       for (const [choix, motif] of fausses) {
         const l = { ...lu, ...copie, choix: choix as ChoixLus };
-        await assert.rejects(rejouerLesChoix(menage(), l, plusTard), motif, 'rejeu des choix');
+        await assert.rejects(rejouerLesChoix(pools(), l, plusTard), motif, 'rejeu des choix');
         await assert.rejects(viserLesCerclesDisparus(menage(), l), motif, 'passage à blanc');
         await assert.rejects(verifierLaRestauration(menage(), l), motif, 'vérification');
       }
       assert.equal(await etat(neuf.jeton), 'compte', 'rien n’est supprimé');
       // Les bonnes listes passent : la session née après le pas 1 part.
-      assert.deepEqual(await rejouerLesChoix(menage(), { ...lu, ...copie }, plusTard), { sessions: 1, abonnements: 0, abonnementsWeb: 0 });
+      assert.deepEqual(await rejouerLesChoix(pools(), { ...lu, ...copie }, plusTard), { ...AUCUN, sessions: 1 });
       assert.equal(await etat(neuf.jeton), 'aucune');
     });
 
@@ -192,12 +196,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const lu = await pas1();
         const copie = await lireLesCerclesDeLaCopie(menage());
         const neuf = await appareil(eli);
-        await assert.rejects(rejouerLesChoix(menage(), { ...lu, ...copie }, plusTard),
+        await assert.rejects(rejouerLesChoix(pools(), { ...lu, ...copie }, plusTard),
           /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\) : le rejeu des choix vient après eux/);
         assert.equal(await etat(neuf.jeton), 'compte', 'rien n’est supprimé');
         for (const m of ['jeu', 'comptes', 'envoi'] as const) {
           await assert.rejects(lireLesChoix(base.module(m)), /sous le module du ménage/, m);
-          await assert.rejects(rejouerLesChoix(base.module(m), { ...lu, ...copie }, plusTard), /sous le module du ménage/, m);
+          await assert.rejects(rejouerLesChoix({ jeu: base.module('jeu'), menage: base.module(m) }, { ...lu, ...copie }, plusTard), /sous le module du ménage/, m);
           await assert.rejects(toutDeconnecter(base.module(m)), /sous le module du ménage/, m);
         }
         assert.equal(await etat(neuf.jeton), 'compte');
@@ -211,7 +215,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const abA = await abonner(dan, A.session);
       const choix = await lireLesChoix(menage());
       const texte = JSON.stringify(choix);
-      assert.deepEqual(Object.keys(choix).sort(), ['abonnements', 'abonnementsWeb', 'empreinte', 'lecture', 'nombre', 'sessions', 'sorte']);
+      assert.deepEqual(Object.keys(choix).sort(), ['abonnements', 'abonnementsWeb', 'cartesRefusees', 'empreinte', 'lecture', 'messagesCoupes', 'mesuresRefusees', 'nombre', 'sessions', 'sorte']);
       // Aucun secret de la base : ni l'empreinte d'un jeton, ni une adresse d'envoi, ni une clé, ni un pseudo, ni un jeton.
       const valeurs = async (sql: string) => (await base.admin.query<{ v: string }>(sql)).rows.map((l) => l.v).filter((v) => v !== null);
       const secrets = [
@@ -252,6 +256,124 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok((await toutDeconnecter(menage())) > 0);
       assert.deepEqual([await compter('session'), await compter('abonnement'), await compter('abonnement_web')], [0, 0, 0]);
       assert.equal(await etat(A.jeton), 'aucune');
+    });
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`Le rejeu des choix : les trois refus posés depuis la copie, et dans un seul sens (Juridique, partie 2, conditions 4 et 5), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let dossier = '';
+    const J = {} as Record<'Hugo' | 'Marie' | 'Olga' | 'Lea', Joueur>;
+    const plusTard = instantParis(JOURS.mardi, 22, 0);
+    const menage = () => base.module('menage');
+    const pools = () => ({ jeu: base.module('jeu'), menage: menage() });
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-04-01T00:00:00Z')));
+    const demander = async (j: Joueur, chemin: string, corps: unknown) => {
+      const r = await s.demande('POST', chemin, { jeton: await jeton(j), corps });
+      assert.equal(r.statut, 200, r.texte);
+      return r.json.donnees;
+    };
+    /** Ce que la base garde des trois refus de ce joueur (lu sous le propriétaire, sans ouvrir de session). */
+    const refus = async (j: Joueur) => {
+      const n = async (sql: string) => (await base.admin.query(sql, [j.id])).rowCount;
+      return {
+        mesures: await n('SELECT 1 FROM mesures_refusees WHERE joueur_id = $1'), message: await n('SELECT 1 FROM message_coupe WHERE joueur_id = $1'),
+        carte: await n("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'"),
+      };
+    };
+    const pas1 = async () => ({
+      journaux: await lireLesJournaux(base.module('proprietaire')), enService: await lireLesCerclesEnService(menage()), choix: await lireLesChoix(menage()),
+    });
+    /** Sauvegarder maintenant ; `apres` se joue sur la base perdue ; puis le pas 1, la restauration, les listes de la
+     *  copie, les deux rejeux et l'effacement des cercles disparus (rien à rejouer ici). Rend le pas 1 et les listes. */
+    const restaurer = async (nom: string, apres: () => Promise<void>) => {
+      const copie = join(dossier, `${nom}.dump`);
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie]);
+      await apres();
+      const lu = await pas1();
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
+      const listes: ListesDeLaRestauration = { ...lu, ...(await lireLesCerclesDeLaCopie(menage())) };
+      assert.deepEqual(await rejouerLesEffacements(menage(), lu.journaux.effacements, plusTard, lu.enService), []);
+      assert.deepEqual(await rejouerLesDeparts(pools(), lu.journaux.departs, plusTard, lu.enService, jamais), { refaits: 0, cerclesEffaces: 0 });
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 0);
+      return { lu, listes };
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, instantParis(JOURS.mardi, 10, 0), CLES);
+      dossier = mkdtempSync(join(tmpdir(), 'elenchos-lot7-refus-'));
+      for (const nom of ['Hugo', 'Marie', 'Olga', 'Lea'] as const) J[nom] = await nouveauJoueur(base, `${nom}-C9R`, nom[0] as string);
+      const cercle = await creerCercle(base, J.Hugo, 'Cercle C9R');
+      await entrer(base, cercle, await inviter(base, cercle, J.Hugo), J.Marie);
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+      if (dossier !== '') rmSync(dossier, { recursive: true, force: true });
+    });
+
+    test('la nouvelle carte rangée après la copie : Olga la voit et ne l’accepte pas ; dans la base restaurée, sans cette carte, son accord est à jour : la marque ne s’ajoute pas, et la vérification ne l’attend pas', async () => {
+      const { lu, listes } = await restaurer('carte-apres', async () => {
+        assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+        assert.deepEqual(await demander(J.Olga, '/api/vu', { objet: 'carte', cercle: null }), { note: true });
+      });
+      assert.deepEqual(lu.choix.cartesRefusees, [J.Olga.id]);
+      const avant = await verifierLaRestauration(menage(), listes);
+      assert.deepEqual([avant.ok, avant.refusPasRetablis], [true, 0]);
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), AUCUN);
+      assert.deepEqual(await refus(J.Olga), { mesures: 0, message: 0, carte: 0 });
+      assert.equal((await verifierLaRestauration(menage(), listes)).ok, true);
+      // Au redémarrage, le serveur range de nouveau la carte qu'il sert (principal.ts) : l'accord d'Olga n'est plus à
+      // jour, et elle n'a pas de marque ; elle la retrouvera en rouvrant le jeu (la limite, dite au rapport).
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+      assert.equal((await s.demande('GET', '/api/reglages', { jeton: await jeton(J.Olga) })).json.donnees.carteRefusee, false);
+    });
+
+    test('après la copie, Hugo refuse d’être compté, Marie coupe le message, Olga voit la nouvelle carte et ne l’accepte pas, Léa lève son refus, Nina arrive et coupe le message ; restaurée, la copie perd les trois refus ; le rejeu les remet, garde celui de Léa, n’écrit rien pour Nina', async () => {
+      // La nouvelle carte est rangée avant la copie (le test d'avant) : l'accord de chacun n'est plus à jour. Léa a
+      // refusé d'être comptée avant la copie.
+      assert.deepEqual(await demander(J.Lea, '/api/reglages/mesures', { compter: false }), { compter: false });
+      let nina: Joueur | undefined;
+      const { lu, listes } = await restaurer('trois-refus', async () => {
+        assert.deepEqual(await demander(J.Hugo, '/api/reglages/mesures', { compter: false }), { compter: false });
+        assert.deepEqual(await demander(J.Marie, '/api/message', { actif: false }), { actif: false });
+        assert.deepEqual(await demander(J.Olga, '/api/vu', { objet: 'carte', cercle: null }), { note: true });
+        assert.deepEqual(await demander(J.Lea, '/api/reglages/mesures', { compter: true }), { compter: true });
+        nina = await nouveauJoueur(base, 'Nina-C9R', 'N');
+        assert.deepEqual(await demander(nina, '/api/message', { actif: false }), { actif: false });
+      });
+      assert.ok(nina);
+      assert.deepEqual([lu.choix.mesuresRefusees, lu.choix.messagesCoupes, lu.choix.cartesRefusees],
+        [[J.Hugo.id], [J.Marie.id, nina.id].sort(), [J.Olga.id]]);
+      // La copie : les trois refus perdus, celui de Léa revenu, Nina absente.
+      assert.deepEqual([await refus(J.Hugo), await refus(J.Marie), await refus(J.Olga), await refus(J.Lea)], [
+        { mesures: 0, message: 0, carte: 0 }, { mesures: 0, message: 0, carte: 0 }, { mesures: 0, message: 0, carte: 0 },
+        { mesures: 1, message: 0, carte: 0 }]);
+      assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [nina.id])).rowCount, 0);
+      const avant = await verifierLaRestauration(menage(), listes);
+      assert.deepEqual([avant.ok, avant.refusPasRetablis, avant.sessionsHorsChoix], [false, 3, 0], 'avant le rejeu des choix, la vérification le dit');
+
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, mesuresRefusees: 1, messagesCoupes: 1, cartesRefusees: 1, sansJoueur: 1 });
+      assert.deepEqual([await refus(J.Hugo), await refus(J.Marie), await refus(J.Olga), await refus(J.Lea)], [
+        { mesures: 1, message: 0, carte: 0 }, { mesures: 0, message: 1, carte: 0 }, { mesures: 0, message: 0, carte: 1 },
+        { mesures: 1, message: 0, carte: 0 }], 'un seul sens : le refus levé par Léa depuis la copie revient, il n’est pas retiré');
+      assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [nina.id])).rowCount, 0, 'rien pour Nina');
+      assert.deepEqual(await verifierLaRestauration(menage(), listes), {
+        ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [], habitesHorsService: [],
+        effacesEnService: [], sessionsHorsChoix: 0, abonnementsHorsChoix: 0, refusPasRetablis: 0,
+      });
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, sansJoueur: 1 }, 'rejoué, sans effet');
+      // Ce que chacun voit dans ses Réglages (des sessions ouvertes après la vérification).
+      const reglages = async (j: Joueur) => (await s.demande('GET', '/api/reglages', { jeton: await jeton(j) })).json.donnees;
+      const [h, m, o, l] = [await reglages(J.Hugo), await reglages(J.Marie), await reglages(J.Olga), await reglages(J.Lea)];
+      assert.deepEqual([h.mesures, m.message, o.carteRefusee, l.mesures], [{ compter: false }, { actif: false }, true, { compter: false }]);
     });
   });
 }
