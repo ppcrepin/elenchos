@@ -948,6 +948,34 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
     }
   });
 
+  // Trop de demandes : la phrase prévue pour elles, et non celle du serveur muet (revue de code du sixième tour du lot A,
+  // remarque 5). « Réessayer » reste : la phrase demande de réessayer plus tard, l'écran en offre le geste.
+  test('iPhone SE, trop de demandes (429) : « Trop de demandes. Réessaie dans un quart d’heure. » pour titre, « Réessayer »', async () => {
+    const TROP = 'Trop de demandes. Réessaie dans un quart d’heure.';
+    let trop = true;
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': return trop ? erreur('trop_de_demandes', 429) : enveloppe(attente());
+        case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await o.page.locator('section.ecran[data-ecran="aujourdhui"] h1', { hasText: TROP }).waitFor({ timeout: 5000 });
+      await o.page.waitForTimeout(300);
+      assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: TROP, titreVu: true, vus: [TROP, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+      assert.deepEqual(await verifierEcran(o.page), []);
+      trop = false;
+      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      await attendreEcran(o.page, 'en_attendant');
+      assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   for (const cas of ['une erreur 500', 'le serveur muet'] as const) {
     test(`iPhone SE, ${cas} : la phrase pour titre, « Réessayer », les onglets ; le réseau tombé dit la phrase une fois ; « Réessayer » mène à l’attente`, async () => {
       let jour: 'panne' | 'ok' = 'panne';

@@ -40,9 +40,11 @@ const memoire = {
   /** @type {{ aujourdhui: Aujourdhui, horloge: Horloge, recuA: number } | null} */
   reponse: null,
   pasEncoreServi: false,
-  /** La dernière demande d'Aujourd'hui n'a pas abouti : le serveur n'a pas répondu, ou a répondu par une erreur (une
-   *  panne, trop de demandes). Sans réponse gardée, l'onglet le dit ; avec une, le dernier état connu reste. */
-  panne: false,
+  /** La dernière demande d'Aujourd'hui n'a pas abouti : la phrase qui le dit, celle du serveur muet (le serveur n'a pas
+   *  répondu, ou a répondu par une panne), ou celle de trop de demandes (revue de code du sixième tour du lot A,
+   *  remarque 5) ; null si elle a abouti. Sans réponse gardée, l'onglet le dit ; avec une, le dernier état connu reste.
+   *  @type {string | null} */
+  panne: null,
   /** Le serveur a refusé Aujourd'hui (`etape_incorrecte`, `non_connecte`) : la réponse gardée n'est plus sûre, le point
    *  de l'onglet s'éteint jusqu'à la prochaine réponse. Sans réseau, rien ne change : le dernier état connu reste. */
   refuse: false,
@@ -74,10 +76,10 @@ async function demander(g) {
  *  @param {Awaited<ReturnType<typeof demander>>['r']} r */
 function ranger(r) {
   if (!r.joint) {
-    memoire.panne = true;
+    memoire.panne = C.reseau.injoignable;
     return false;
   }
-  memoire.panne = false;
+  memoire.panne = null;
   if (r.reponse.ok) {
     memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.pasEncoreServi = false;
@@ -89,7 +91,7 @@ function ranger(r) {
     memoire.refuse = true;
     return true;
   } else {
-    memoire.panne = true;
+    memoire.panne = r.reponse.erreur === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable;
   }
   return false;
 }
@@ -106,7 +108,7 @@ export async function chargerAujourdhui(_vue, g) {
 export function oublierAujourdhui() {
   memoire.reponse = null;
   memoire.pasEncoreServi = false;
-  memoire.panne = false;
+  memoire.panne = null;
   memoire.refuse = false;
   memoire.demandeA = null;
   memoire.numero++;
@@ -187,7 +189,8 @@ function prendreLeRetourDuDefi() {
 }
 
 /**
- * Aujourd'hui n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis
+ * Aujourd'hui n'est pas venu, et rien n'en est su : l'état du système (celui du serveur muet, ou de trop de demandes),
+ * et « Réessayer », qui relit l'état, puis
  * Aujourd'hui (socle.js, `injoignable`, avec la barre des onglets : Le Cercle et Moi restent). Le message du réseau,
  * quand il est là, est seul à se voir : le titre reste pour VoiceOver, comme sur les trois étapes. Sans cela, hors
  * ligne, « Pas de connexion. Elenchos réessaie tout seul. » et « Elenchos ne répond pas. Réessaie dans un moment. » se
@@ -197,7 +200,7 @@ function prendreLeRetourDuDefi() {
 function enPanne(vue, g, onglets) {
   const e = ecran({
     nom: 'aujourdhui', onglets,
-    corps: [titre(C.reseau.injoignable)],
+    corps: [titre(memoire.panne ?? C.reseau.injoignable)],
     bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
   });
   if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
@@ -224,7 +227,7 @@ export function ongletAujourdhui(vue, g, onglets) {
   const defi = ecranDuDefiOuvert(vue, g);
   if (defi !== null) return defi;
   const r = memoire.reponse;
-  if (r === null && memoire.panne && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets));
+  if (r === null && memoire.panne !== null && !memoire.pasEncoreServi) return avecLaLigneDuDefi(vue, g, enPanne(vue, g, onglets));
   if (r === null && !memoire.pasEncoreServi) return enChargement(onglets);
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
   const etape = r.aujourdhui.etape;
