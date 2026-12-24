@@ -1157,9 +1157,10 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
     });
   }
   // Deux cas joués par la revue, que rien ne gardait (revue de code du huitième tour du lot A, remarque 5).
-  // Une 429 au milieu de la boucle n'est pas un refus : rien ne se relit après elle, sa phrase est dite, et « Réessayer »
-  // repart de zéro.
-  test('iPhone SE, un refus, puis une 429 : aucune relecture après elle, « Trop de demandes… » ; « Réessayer », refusé sans fin : trois demandes, puis la panne', async () => {
+  // Une 429 au milieu de la boucle n'est pas un refus : rien ne se relit après elle, sa phrase est dite, et le compte repart
+  // de zéro. Le réseau revenu, seule la 429 l'a remis à zéro : c'est ce qui garde cette remise (revue de code du neuvième
+  // tour du lot A, remarque 1). Avec « Réessayer », qui remet aussi le compte à zéro, le geste est joué après la 429.
+  for (const suite of ['le réseau revenu', 'Réessayer'] as const) test(`iPhone SE, un refus, puis une 429 : aucune relecture après elle, « Trop de demandes… » ; ${suite}, refusé sans fin : trois demandes, puis la panne`, async () => {
     const TROP = 'Trop de demandes. Réessaie dans un quart d’heure.';
     const reponses: ('refus' | 'trop')[] = ['refus', 'trop'];
     const compte = { etat: 0, jour: 0 };
@@ -1176,19 +1177,21 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       await o.page.waitForTimeout(2500);
       assert.deepEqual(compte, { etat: 2, jour: 2 }, 'le refus relit l’état ; la 429, non');
       assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: TROP, titreVu: true, vus: [TROP, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
-      await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      if (suite === 'Réessayer') await o.page.getByRole('button', { name: 'Réessayer' }).click();
+      else await o.page.evaluate("window.dispatchEvent(new Event('online'))");
       await attendre(async () => compte.jour > 2, 3000);
       await o.page.waitForTimeout(2500);
-      assert.deepEqual(compte, { etat: 5, jour: 5 }, '« Réessayer » : trois demandes de plus, le compte reparti de zéro');
+      assert.deepEqual(compte, { etat: 5, jour: 5 }, `${suite} : trois demandes de plus, le compte reparti de zéro`);
       assert.equal((await lire(o.page)).titre, MUET);
       assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
     } finally {
       await o.fermer();
     }
   });
-  // « Réessayer » touché deux fois dans la même tâche (le second toucher arrive avant que l'écran ne grise le bouton) :
-  // deux lectures de plus, mais un seul compte de relectures, partagé. Quatre demandes de chaque, puis la panne.
-  test('iPhone SE, la panne de la borne, puis « Réessayer » deux fois dans la même tâche : quatre demandes de plus, un seul compte, puis la panne', async () => {
+  // « Réessayer », puis le réseau revenu dans la même tâche : deux relectures de l'état en même temps, mais un seul compte
+  // de relectures, partagé. Quatre demandes de chaque, puis la panne. Un double toucher au doigt, lui, ne peut pas arriver :
+  // le premier redessine l'écran, et le bouton est grisé dès lors (revue de code du neuvième tour du lot A, constat 1).
+  test('iPhone SE, la panne de la borne, puis « Réessayer » et le réseau revenu dans la même tâche : quatre demandes de plus, un seul compte, puis la panne', async () => {
     const compte = { etat: 0, jour: 0 };
     const api = (d: Demande) => {
       switch (d.route) {
@@ -1204,10 +1207,10 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       assert.deepEqual(compte, { etat: 3, jour: 3 }, 'la borne');
       assert.equal((await lire(o.page)).titre, MUET);
       await o.page.evaluate(`(() => { const b = [...document.querySelectorAll('section.ecran button')].find((x) => x.textContent.trim() === 'Réessayer');
-        b.click(); b.click(); })()`);
+        b.click(); window.dispatchEvent(new Event('online')); })()`);
       await attendre(async () => compte.jour > 3, 3000);
       await o.page.waitForTimeout(2500);
-      assert.deepEqual(compte, { etat: 7, jour: 7 }, 'deux lectures, puis les deux relectures d’un seul compte');
+      assert.deepEqual(compte, { etat: 7, jour: 7 }, 'deux lectures en même temps, puis les deux relectures d’un seul compte');
       assert.equal((await lire(o.page)).titre, MUET);
       assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
     } finally {
