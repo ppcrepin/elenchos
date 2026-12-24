@@ -378,7 +378,11 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
   // interblocage ou une place effacée (`REJOUABLES`) : l'erreur remonte, toute la transaction s'annule, et la lecture se
   // rejoue entière (`GET /api/revelation`) ; au planificateur, le cercle se reprend au passage suivant (revue du lot 3,
   // second tour, constat 6). Au rejeu (`rejeu`), même ces deux-là sont avalées, comme avant : la révélation du dimanche
-  // ne tombe jamais pour eux (troisième tour, F, décidé par délégation).
+  // ne tombe jamais pour eux (troisième tour, F, décidé par délégation). Limite (quatrième tour, J) : `rejeu` dit
+  // « seconde lecture », pas « ce point a déjà échoué ». Une première lecture tombée sur un titre, puis un premier
+  // interblocage ici au rejeu : il est avalé sans avoir été rejoué, et les tempéraments restent ceux de la semaine
+  // d'avant jusqu'au dimanche suivant (la prise ne se refait pas). La ligne de la phrase (`lecture_gardee`, plus bas) a
+  // le même cas, en plus court : la lecture suivante du joueur la réécrit.
   const plusRecent = await c.query('SELECT 1 FROM journee_cercle WHERE cercle_id = $1 AND jour > $2 AND titres_calcules', [cercle, dimanche]);
   if (maintenant.getTime() < fermetureDuJour(ajouterJours(dimanche, 7)).getTime() && plusRecent.rowCount === 0) {
     await c.query('SAVEPOINT temperaments');
@@ -956,7 +960,11 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
               // Cette lecture ne calcule pas Le Pas de Côté (`SANS_ECRIRE`) : le sien se prend à son rang s'il peut se montrer
               // dans son cercle (`pasDeCoteIci`), sinon avant tous les cercles, comme une étape absente ; « vu »
               // (`ceQueLeJoueurAVu`) le calcule, lui. Ainsi la marque restée sur Le Pas de Côté d'un cercle quitté puis
-              // retrouvé le même soir cède aux badges des autres cercles (troisième tour, C).
+              // retrouvé le même soir cède aux badges des autres cercles (troisième tour, C). Limite (quatrième tour, I) : Le
+              // Pas de Côté d'un titulaire parti, dans un cercle resté. Le cercle est dans `pasDeCoteIci`, mais l'étape n'existe
+              // plus : la marque garde son rang ici, alors que « vu » la place avant tous les cercles. Les badges des cercles
+              // d'avant, remontrés par la reprise, ne la remplacent pas, et restent « non vus » jusqu'au premier titre ou à
+              // « fin ». C'est le sens sûr ; le fermer demanderait de calculer les badges ici.
               const ici = new Set(r.revelation.etapes.map((x) => x.id));
               const presente = (id: string) => ici.has(id) || (id.endsWith('-pas_de_cote') && r.pasDeCoteIci.has(cercleDeLEtape(id) ?? ''));
               if (gardee !== undefined && remplaceLaMarque(e.etape, gardee, r.cercles, presente)) {
