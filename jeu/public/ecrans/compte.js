@@ -747,16 +747,18 @@ export function ecranDuDefiOuvert(vue, g) {
   return defiInscrit.dessiner(vue, g);
 }
 
-/** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de l'écran d'Aujourd'hui : sous
+/** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de Répondre et de l'attente : sous
  *  l'en-tête, qui porte à sa droite la ligne de la révélation (E3 ; ecrans/aujourdhui.js, depuis le 24 décembre 2026) ;
  *  sans en-tête (l'écran provisoire), sous la ligne de la révélation s'il y en a une, sinon en premier. Rend l'écran.
  *  @param {Vue} vue @param {Gestes} g @param {HTMLElement} e */
 export function avecLaLigneDuDefi(vue, g, e) {
   const c = vue.affichage.choix;
   const defi = c.ecran === 'jeu' ? c.defi : null;
-  // Sur les trois étapes d'Aujourd'hui (et l'écran provisoire), pas sur leurs écrans de passage (comme la ligne de la
-  // révélation, ecrans/aujourdhui.js).
-  if (defi === null || !['deviner', 'repondre', 'en_attendant', 'aujourdhui'].includes(e.dataset.ecran ?? '')) return e;
+  // Sur Répondre et l'attente (et l'écran provisoire), pas sur leurs écrans de passage (comme la ligne de la révélation,
+  // ecrans/aujourdhui.js). Plus sur Deviner : elle y coûtait 50 px sur un écran qui n'en a plus, et le défi, trois
+  // textes dans un autre cercle, couperait la manche ; Répondre vient juste après, et l'invitation vaut 7 jours (revue de
+  // code du lot A, constat 2 ; lotA-revue-reponses-ux.md, 2 b, qui modifie D-117, point 3 a).
+  if (defi === null || !['repondre', 'en_attendant', 'aujourdhui'].includes(e.dataset.ecran ?? '')) return e;
   const ligne = h('button', {
     type: 'button', classe: 'rouvrir', 'aria-label': remplir(K.ligneDefi.lu, { pseudo: defi.invitant.pseudo }),
     'data-ligne': 'defi',

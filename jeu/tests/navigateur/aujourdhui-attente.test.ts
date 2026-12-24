@@ -270,8 +270,22 @@ describe('l’attente de 18h, revue (partie 1.4)', () => {
 });
 
 describe('l’en-tête d’Aujourd’hui : la ligne de la révélation à droite, celle du défi dessous (partie 1.6)', () => {
-  for (const [nom, a] of [['deviner', deviner({ revoirRevelation: 'finir' })], ['repondre', repondre({ revoirRevelation: 'finir' })],
-    ['en_attendant', attente({}, { revoirRevelation: 'finir' })]] as const) {
+  // La ligne du défi sur Répondre et l'attente, plus sur Deviner (lotA-revue-reponses-ux.md, 2 b).
+  test('deviner : « Finir la révélation › » sur la rangée de l’en-tête, et pas de ligne du défi', async () => {
+    const o = await ouvrir(deviner({ revoirRevelation: 'finir' }), { format: SE, accord: 'deja', defi: true });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await posee(o.page);
+      assert.equal(un(await o.page.locator('.corps > .hd > .rouvrir').innerText()), 'Finir la révélation ›');
+      assert.equal(await o.page.locator('[data-ligne="defi"]').count(), 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Finir le défi de Thomas' }).count(), 0);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+  for (const [nom, a] of [['repondre', repondre({ revoirRevelation: 'finir' })], ['en_attendant', attente({}, { revoirRevelation: 'finir' })]] as const) {
     test(`${nom} : « Finir la révélation › » sur la rangée de l’en-tête, « Défi de Thomas à finir › » juste dessous`, async () => {
       const o = await ouvrir(a, { format: SE, accord: 'deja', defi: true });
       try {
