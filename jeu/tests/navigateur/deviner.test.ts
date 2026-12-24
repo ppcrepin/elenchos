@@ -832,14 +832,30 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
   // garde-passer-game-design.md, point 3).
   /** Ce que montre chaque visage : son nom visible, son pseudo entier (lu par VoiceOver), ses initiales, s'il déborde,
    *  et sa colonne. */
+  // `deborde` : une ligne de trop, ou une lettre hors de la place du nom sans sa marge de 4 px de chaque côté
+  // (lotA-captures-da.md, partie 3) ; `texte`, l'étendue des lettres ; `colle`, l'écart entre le rond et le nom.
   const lireVisages = async (page: import('playwright-core').Page) => page.evaluate(`[...document.querySelectorAll('.guess .faces > .face')].map((f) => {
-    const n = f.querySelector('.nom'); const d = f.querySelector('.dot');
+    const n = f.querySelector('.nom'); const d = f.querySelector('.dot'); const s = getComputedStyle(n);
+    const bord = n.getBoundingClientRect().left + n.clientLeft;
+    const [gauche, droite] = [bord + parseFloat(s.paddingLeft), bord + n.clientWidth - parseFloat(s.paddingRight)];
+    const r = document.createRange(); r.selectNodeContents(n); const rs = [...r.getClientRects()].filter((x) => x.width > 0);
+    const texte = { gauche: Math.min(...rs.map((x) => x.left)), droite: Math.max(...rs.map((x) => x.right)) };
     return { vu: n.textContent, pseudo: f.getAttribute('aria-label'), rond: d.textContent, ligne: Math.round(f.getBoundingClientRect().top),
       largeur: Math.round(f.getBoundingClientRect().width * 10) / 10,
-      lignes: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)),
-      deborde: n.scrollWidth > n.clientWidth + 0.5 || n.scrollHeight > n.clientHeight + 0.5,
+      lignes: Math.round((n.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)) / parseFloat(s.lineHeight)),
+      deborde: n.scrollHeight > n.clientHeight + 0.5 || texte.gauche < gauche - 0.5 || texte.droite > droite + 0.5,
+      texte, colle: Math.round((n.getBoundingClientRect().top - d.getBoundingClientRect().bottom) * 10) / 10,
       rondEntier: d.scrollWidth <= d.clientWidth + 0.5 };
-  })`) as Promise<{ vu: string; pseudo: string; rond: string; ligne: number; largeur: number; lignes: number; deborde: boolean; rondEntier: boolean }[]>;
+  })`) as Promise<{ vu: string; pseudo: string; rond: string; ligne: number; largeur: number; lignes: number; deborde: boolean;
+    texte: { gauche: number; droite: number }; colle: number; rondEntier: boolean }[]>;
+  /** Entre deux noms voisins d'une même rangée, 8 px au moins ; chaque nom collé à son rond. */
+  const airEtColle = (l: Awaited<ReturnType<typeof lireVisages>>, cas: string) => {
+    for (const [i, a] of l.entries()) {
+      assert.ok(Math.abs(a.colle) <= 0.5, `${cas} : ${a.pseudo} à ${a.colle} px de son rond`);
+      const b = l[i + 1];
+      if (b !== undefined && b.ligne === a.ligne) assert.ok(b.texte.gauche - a.texte.droite >= 7.5, `${cas} : ${b.texte.gauche - a.texte.droite} px entre « ${a.vu} » et « ${b.vu} »`);
+    }
+  };
   /** Deux noms coupés se lisent pareil : le même, ou le même début à une lettre près (« Jean-Ba… », « Jean-Be… »). */
   const confondus = (a: string, b: string) => {
     if (a === b) return true;
@@ -874,6 +890,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
           // L'ordre d'arrivée, le pseudo entier pour VoiceOver, les initiales entières, une ligne, rien qui déborde.
           assert.deepEqual(l.map((x) => x.pseudo), pseudos);
           for (const x of l) assert.ok(!x.deborde && x.rondEntier && x.lignes <= 1, `${pseudos.join(',')} : ${JSON.stringify(x)}`);
+          airEtColle(l, pseudos.join(','));
           // Cinq colonnes égales : cinq visages sur la première rangée, tous de même largeur.
           assert.equal(l.filter((x) => x.ligne === l[0]?.ligne).length, 5, JSON.stringify(l));
           assert.equal(new Set(l.map((x) => x.largeur)).size, 1, JSON.stringify(l.map((x) => x.largeur)));
@@ -900,6 +917,7 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
       const l = await lireVisages(o.page);
       assert.deepEqual(l.map((x) => x.pseudo), pseudos);
       for (const x of l) assert.ok(!x.deborde && x.lignes <= 2, JSON.stringify(x));
+      airEtColle(l, pseudos.join(','));
       assert.equal(l.find((x) => x.pseudo === 'Hugo')?.vu, 'Hugo');
       // Chaque passage à la ligne tombe après une espace ou un trait d'union : aucun mot coupé d'une ligne à l'autre.
       const sauts = await o.page.evaluate(`[...document.querySelectorAll('.guess .faces .nom')].flatMap((n) => {

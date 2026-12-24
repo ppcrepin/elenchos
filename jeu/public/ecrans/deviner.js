@@ -426,7 +426,17 @@ function couperLesNoms(racine) {
   for (const groupe of racine.querySelectorAll('.guess .faces')) {
     const noms = /** @type {HTMLElement[]} */ ([...groupe.querySelectorAll('.face > .nom')]);
     const pleins = noms.map((n) => [...(n.parentElement?.getAttribute('aria-label') ?? n.textContent ?? '')]);
-    const deborde = (/** @type {HTMLElement} */ n) => n.scrollWidth > n.clientWidth + 0.5 || n.scrollHeight > n.clientHeight + 0.5;
+    // Le nom déborde s'il prend plus de lignes que permis, ou si une lettre sort de sa place sans la marge de 4 px de
+    // chaque côté (lotA-captures-da.md, partie 3) : sinon « … » tomberait dans la marge, contre le nom voisin.
+    const deborde = (/** @type {HTMLElement} */ n) => {
+      if (n.scrollHeight > n.clientHeight + 0.5) return true;
+      const s = getComputedStyle(n);
+      const bord = n.getBoundingClientRect().left + n.clientLeft;
+      const [gauche, droite] = [bord + parseFloat(s.paddingLeft), bord + n.clientWidth - parseFloat(s.paddingRight)];
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      return [...r.getClientRects()].some((x) => x.width > 0 && (x.left < gauche - 0.5 || x.right > droite + 0.5));
+    };
     const essayer = (/** @type {HTMLElement} */ n, /** @type {string} */ s) => { n.textContent = s; return !deborde(n); };
     /** Le plus long début qui tient avec « … », puis les `fin` dernières lettres s'il en faut ; null si, avec cette
      *  fin, même une lettre de début ne tient pas. @param {number} i @param {number} fin @returns {string | null} */

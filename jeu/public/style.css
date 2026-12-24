@@ -511,6 +511,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .guess .face .nom { max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   line-clamp: 2; }
 .guess .faces.une-ligne .face .nom { display: block; white-space: nowrap; text-overflow: ellipsis; }
+/* 8 px au moins entre deux noms voisins, pris dans la colonne ; le nom colle à son rond : les 2 px du visage passent
+   entre les rangées (lotA-captures-da.md, partie 3). La coupe mesure le nom sans cette marge (`couperLesNoms`). */
+.guess .face .nom { padding-inline: 4px; box-sizing: border-box; }
+.guess .faces .face { row-gap: 0; }
+.guess .faces { row-gap: 6px; }
 /* la carte « qui et pourquoi » : la devinette sur une ligne, et « Changer » */
 .why-ligne { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -6px; }
 .why-ligne .why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
