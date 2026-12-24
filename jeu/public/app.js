@@ -327,10 +327,14 @@ function rendre() {
     else if (titre instanceof HTMLElement) titre.focus();
   } else if (ouvreurAttendu !== null && ouvreurAttendu.nom === nom && !aFeuille) {
     const b = retrouverOuvreur(ouvreurAttendu.o, racine);
-    if (b instanceof HTMLElement) {
-      ouvreurAttendu = null;
-      b.focus({ preventScroll: true });
-    }
+    // L'écran n'attend plus, et le bouton n'y est pas : le chargement a échoué (« Elenchos ne répond pas. »,
+    // « Réessayer »). L'attente tombe, et la main va au titre de l'écran, jamais sur la page ; le cercle revenu plus tard
+    // ne la donne pas au bouton (revue de la seconde partie de l'intégration 3, constat 3).
+    const echoue = !(b instanceof HTMLElement) && racine.querySelector('section.ecran [aria-busy="true"]') === null;
+    const titre = echoue ? racine.querySelector('h1, h2') : null;
+    if (b instanceof HTMLElement || echoue) ouvreurAttendu = null;
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
+    else if (titre instanceof HTMLElement) titre.focus();
   } else if (choix !== null) {
     const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
     const b = memes[choix.rang] ?? memes[0];

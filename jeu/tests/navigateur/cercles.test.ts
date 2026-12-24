@@ -96,7 +96,7 @@ const texte = async (page: import('playwright-core').Page) => (await page.locato
 
 /** Attend qu'une condition lue dans la page devienne vraie (la règle de chargement de la page interdit d'y évaluer un
  *  texte : on lit, on attend, on relit). */
-/** La garde après une feuille qui monte du bas : 0,6 s pendant lesquelles l'écran ignore les touchers (app.js ;
+/** La garde après une feuille qui monte du bas : 0,3 s pendant lesquelles l'écran ignore les touchers (app.js ;
  *  deux-touchers-choisir-ux.md). Un test qui touche juste après en attend la fin. */
 const apresLaFeuille = (page: import('playwright-core').Page) => page.waitForTimeout(650);
 async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
@@ -292,6 +292,65 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await apresLaFeuille(o.page);
       assert.equal(await actif(), 'cercle:Amis ▾');
       assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  // Revue de la seconde partie de l'intégration 3, constat 3 : le chargement du cercle choisi échoue. Le bouton attendu
+  // ne viendra pas : la main va au titre de l'écran, celui qui dit la panne, et l'attente du bouton tombe. Le cercle
+  // revenu par « Réessayer », touché avec VoiceOver (sans touche ni appui sur la page), la main ne passe pas par
+  // « Amis ▾ ».
+  test('« Tes cercles », au clavier : « Amis » choisi, son chargement échoue ; la main va au titre de la panne, et le bouton attendu ne la reprend pas ensuite', async () => {
+    const amis = cercleDe([{ visage: v('m-lea', 'Léa', 'L'), moi: false, distinctions: [] }, { visage: v('m-moi', 'Thomas', 'T'), moi: true, distinctions: [] }],
+      { cercle: AMIS });
+    let lacher = () => {};
+    const suspens = new Promise<void>((r) => { lacher = r; });
+    let echecs = 0;
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE, AMIS], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]), [AMIS.id]: amis },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: async (d) => {
+      // Le cercle choisi, la première fois : en route, puis sans réponse (le serveur muet).
+      if (d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === AMIS.id && echecs === 0) {
+        echecs += 1;
+        await suspens;
+        return null;
+      }
+      return srv.repondre(d);
+    } });
+    const actif = () => o.page.evaluate(`(() => { const a = document.activeElement;
+      return a === null || a === document.body ? 'la page' : a.tagName + ' ' + a.textContent.trim(); })()`);
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.locator('.hd-titre button').focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.waitForSelector('.feuille');
+      await o.page.locator('.feuille .opt', { hasText: 'Amis' }).focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      await verifieAttente(o.page);
+      lacher();
+      await o.page.locator('section[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas.' }).waitFor();
+      await o.page.waitForTimeout(100);
+      assert.equal(await actif(), 'H1 Elenchos ne répond pas. Réessaie dans un moment.', 'la main au titre de la panne');
+      // « Réessayer » vient de paraître : la garde de 0,3 s passée (composants.js, `garde`).
+      await apresLaFeuille(o.page);
+      // VoiceOver passe à « Réessayer » et le touche deux fois : ni touche ni appui du doigt sur la page, seulement le
+      // bouton qui prend la main, puis un clic. Dès lors, chaque élément qui prend la main est noté : VoiceOver lirait
+      // chacun.
+      await o.page.evaluate(`(() => { const b = [...document.querySelectorAll('section.ecran button')].find((x) => x.textContent.trim() === 'Réessayer');
+        b.focus(); globalThis.__mains = []; document.addEventListener('focusin', (e) => {
+        const a = e.target; globalThis.__mains.push(a.tagName + ' ' + a.textContent.trim()); }, true); b.click(); })()`);
+      await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
+      await o.page.waitForTimeout(100);
+      const mains = await o.page.evaluate('globalThis.__mains') as string[];
+      assert.ok(!mains.some((x) => x.includes('Amis ▾') && x.startsWith('BUTTON')), `jamais sur le bouton attendu : ${JSON.stringify(mains)}`);
+      assert.equal(echecs, 1);
+      assert.deepEqual(o.erreurs, ['console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED']);
     } finally {
       await o.fermer();
     }
