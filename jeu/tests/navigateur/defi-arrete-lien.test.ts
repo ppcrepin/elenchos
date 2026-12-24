@@ -773,9 +773,11 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
   });
 
   // Revue de la phase 6, remarque 5 : un refus passager de l'ouverture de Rejoindre n'est pas un arrêt. Le défi reste en
-  // cours ; rejoint ensuite, puis l'invitant parti, le lien retouché ne dit pas la phrase.
-  test('l’ouverture de Rejoindre refusée pour « trop de demandes » : le défi reste en cours ; rejoint ensuite, l’invitant parti, le lien retouché sans phrase', async () => {
-    const srv = serveur({ ouvertureTrop: true });
+  // cours ; rejoint ensuite, puis l'invitant parti, le lien retouché ne dit pas la phrase. Le relevé des cercles figé, pour
+  // essayer la règle seule (revue de la phase 7, constat 4) : sinon, le relevé du lien retouché voit le cercle rejoint et
+  // tait la phrase, même quand ce refus est compté comme un arrêt.
+  test('l’ouverture de Rejoindre refusée pour « trop de demandes » : le défi reste en cours ; rejoint ensuite, l’invitant parti, le lien retouché sans phrase ; le relevé des cercles figé', async () => {
+    const srv = serveur({ ouvertureTrop: true, figer: true });
     const p = await ouvrirEtCommencer(srv);
     try {
       await jusquAuBilan(p);
