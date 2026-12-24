@@ -1118,6 +1118,44 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       await o.fermer();
     }
   });
+  // Le compte des relectures repart de zéro à toute réponse qui n'est pas un refus : une réponse normale, ou une coupure
+  // (`ranger`). Sans cela, les refus se comptaient sur toute la vie de l'onglet, et le troisième refus légitime (une
+  // session échue) montrait la panne au lieu de relire l'état (revue de code du huitième tour du lot A, constat 1).
+  for (const milieu of ['servi', 'coupé'] as const) {
+    test(`iPhone SE, Aujourd’hui refusé une fois, puis ${milieu} : deux demandes ; puis refusé sans fin, le réseau revenu : trois demandes de plus, le compte reparti de zéro`, async () => {
+      const reponses: ('refus' | 'servi' | 'coupé')[] = ['refus', milieu];
+      const compte = { etat: 0, jour: 0 };
+      const api = (d: Demande) => {
+        switch (d.route) {
+          case 'GET /api/etat': compte.etat += 1; return enveloppe(ETAT);
+          case 'GET /api/aujourdhui': {
+            compte.jour += 1;
+            const r = reponses.shift() ?? 'refus';
+            return r === 'servi' ? enveloppe(attente()) : r === 'coupé' ? null : erreur('etape_incorrecte', 409);
+          }
+          case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+          default: return erreur('introuvable', 404);
+        }
+      };
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+      try {
+        // Un refus, une relecture, puis la réponse du milieu : l'attente, ou la panne du serveur muet.
+        if (milieu === 'servi') await attendreEcran(o.page, 'en_attendant');
+        else await o.page.locator('section.ecran[data-ecran="aujourdhui"] h1', { hasText: MUET }).waitFor({ timeout: 5000 });
+        await o.page.waitForTimeout(500);
+        assert.deepEqual(compte, { etat: 2, jour: 2 }, 'un refus, une relecture');
+        // Le réseau revenu, l'état se relit ; Aujourd'hui est refusé à chaque fois : deux relectures permises, pas une.
+        await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await attendre(async () => compte.jour > 2, 3000);
+        await o.page.waitForTimeout(2500);
+        assert.deepEqual(compte, { etat: 5, jour: 5 }, 'trois demandes de plus : le compte est reparti de zéro');
+        assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: MUET, titreVu: true, vus: [MUET, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+        assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
 });
 
 describe('le premier chargement d’Aujourd’hui : un écran vide, un titre pour VoiceOver seul, jamais « Bientôt ici » (revue de code du sixième tour du lot A, constat 2)', () => {
