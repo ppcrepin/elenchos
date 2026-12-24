@@ -208,6 +208,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(json.appareils.length >= 1, true);
       assert.equal(json.defi_en_cours.textes_devines, 0);
       assert.equal(json.portrait.curseurs.length, 8);
+      // L'en-tête explique la clé de la lecture d'avant, juste après les comptes (Juridique, 23 décembre, mot pour mot).
+      const entete = json.lire_ce_fichier as string[];
+      const comptes = entete.findIndex((l) => l.startsWith(typographier('Les comptes de la semaine')));
+      assert.notEqual(comptes, -1);
+      assert.equal(entete[comptes + 1], typographier('« tensions_la_fois_d_avant » donne les tensions sur lesquelles tes réponses étaient nettes au précédent dimanche que le jeu a gardé, ou à ton arrivée. La phrase sur ton portrait, à la révélation du dernier dimanche, s’est comparée à elles.'));
       // Une lecture gardée sans celle d'avant (écrite avant la migration 0013) : `tensions_la_fois_d_avant` vaut null.
       const deMarie = (await fichierDe(await sessionDe(m.marie.id))).json.tensions_nettes_au_dernier_dimanche;
       assert.deepEqual(Object.keys(deMarie), ['dimanche', 'tensions', 'tensions_la_fois_d_avant']);

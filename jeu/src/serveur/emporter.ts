@@ -55,6 +55,9 @@ const ENTETE = [
   // Pas « tous les comptes » : `textes_repondus` est tenu à chaque réponse et donné tel quel (il ne dit rien des autres ;
   // voir plus bas). La phrase le dit, pour rester vraie.
   'Les comptes de la semaine s’arrêtent à la dernière révélation de 18h, sauf « textes_repondus », à jour à chaque réponse. Les devinettes faites depuis, les tiennes comme celles des autres sur tes réponses, y entreront à la prochaine.',
+  // Une clé qui dépend d'une règle du jeu, qu'aucun nom ne porte seul (Juridique, 23 décembre, mot pour mot ; RGPD,
+  // art. 12.1 et 15.3).
+  '« tensions_la_fois_d_avant » donne les tensions sur lesquelles tes réponses étaient nettes au précédent dimanche que le jeu a gardé, ou à ton arrivée. La phrase sur ton portrait, à la révélation du dernier dimanche, s’est comparée à elles.',
 ].map(typographier);
 
 const iso = (d: Date | null): string | null => (d === null ? null : d.toISOString());
