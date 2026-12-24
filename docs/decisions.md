@@ -3505,6 +3505,24 @@ Revue de code de la barre, tours 1 et 2 (`docs/etape-6/rapports/lot-barre-tours1
    - Puis, en toutes lettres, après la relecture de Cohérence : « La teinte plus claire de « le milieu du cercle » change bien l'image que vous aviez validée, pour cette seule mention. […] Si vous préférez l'ancienne teinte, dites-le : on la remet. »
    - Le point 3 ne demande rien au porteur.
 
+### D-137 — La page « Si les données fuient » : la clé des connexions changée, on rouvre sans supprimer les sessions ; la clé de la version Chrome entre au tableau · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-end (`docs/etape-6/rapports/fuite-page-24-decembre-construit.md`) ; avis de Back-end (`rapports/fuite-page-backend.md`) ; avis de Juridique (`rapports/fuite-page-juridique.md`) ; relu par Cohérence (`rapports/fuite-page-coherence.md`, compatible avec réserves, corrections 1 à 9 faites), puis par le Vérificateur.
+
+1. **Si `SECRET_SESSION` a fui, on change la clé, puis on rouvre le jeu sans supprimer les sessions.** La page le dit dans la ligne `SECRET_SESSION` (`docs/etape-6/sortie/si-les-donnees-fuient.md`, partie 2).
+   - Pourquoi (Back-end) : la clé changée rend déjà toutes les anciennes sessions inutilisables. Supprimer n'apporte rien contre l'intrus. Cela priverait l'avis aux joueurs, qui passe par le message de 18h (D-078 point 2), de presque tous ses destinataires. Aucune commande ne le fait, et une ligne tapée dans la base est à écarter (D-048, D-120 point 2).
+   - Juridique proposait d'abord de supprimer, puis s'y est rangé : supprimer détruirait le seul canal individuel, et l'article 34.3.c n'admet la communication publique que si prévenir chacun demanderait des efforts disproportionnés. Juridique ajoute une phrase : noter ce choix et le dire à la CNIL.
+   - Le seul cas où supprimer servirait : la base elle-même a pu être modifiée. La page dit de nous le signaler avant de rouvrir. Supprimer viendrait alors après l'avis (Back-end, Juridique).
+   - **Modifie D-126, « À aligner », dernière puce** : l'étape « supprimer les sessions » n'est pas ajoutée. La puce pour `jeu/DECISIONS-TECHNIQUES.md` (l. 154, aujourd'hui l. 177 sur l'intégration 3) reste due, avec ce choix.
+   - Tiennent : D-102 point 3 et D-117 point 7 a (rien n'est effacé, donc rien n'est demandé au porteur) ; D-078 point 2 et D-101 ; D-120 ; D-125 point 1.
+   - **Une limite, rare** : après ce changement de clé, un iPhone qui se reconnecte puis touche « Me déconnecter » reçoit encore le message de 18h, jusqu'à 30 jours, par sa vieille ligne. L'écran dit pourtant : « Sur cet iPhone, le jeu et le message de 18h s’arrêtent jusqu’à ta prochaine connexion. » Dans Chrome, ce défaut n'existe pas. Correction possible plus tard : à l'abonnement, retirer les doublons du même joueur sur le même appareil. Pour Juridique, ce n'est pas « effacer pour de bon », mais c'est à confirmer par Cohérence.
+2. **La ligne `VAPID_CLE_PRIVEE` entre au tableau** (Back-end, texte complété par Cohérence). Avec la base, cette clé permet d'envoyer un faux message « Elenchos » aux joueurs de Chrome. On la change par le guide « Allumer la version navigateur », avec deux exceptions à ce guide (« Ne créez pas d'autres clés », et sa liste « jamais »). Rien n'est essayé sur un vrai téléphone Android.
+3. **Reste dû** :
+   - le jour de la mise en ligne de l'intégration 3 : la phrase que lisent les joueurs, jeu coupé (D-118 point 10 a), la ligne `ALERTE_PORTEUR` dans « À laisser tels quels », l'alerte du nettoyage dans les parties 1 et 2, et « les départs des cercles » dans la partie 3 (rapport de l'auteur, partie 4 ; Back-end, point 5) ;
+   - les codes de décision encore dans le corps de la page, d'avant le 24 décembre : à renvoyer en fin de page au prochain passage (D-082 ; Cohérence) ;
+   - `COMPTE_PORTEUR` : s'il est encore posé chez Scalingo, il est à retirer (D-068). À demander au porteur, par oui ou par non.
+4. **Dit au porteur après coup**, en une ligne, avec la phrase du message à part : « Si la clé des connexions fuit, on rouvre le jeu sans déconnecter tout le monde ; vous pouvez revenir sur ce choix. »
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
