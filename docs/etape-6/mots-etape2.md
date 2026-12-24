@@ -317,7 +317,7 @@ Le réglage tient en une seule propriété : revenir en arrière coûte une lign
 
 **La confirmation** (Moi › Réglages › Tout effacer)
 - titre « Tout effacer ? »
-- « Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu'un y est encore. Un Pas de Côté, lui, est effacé. » (D-139 point 3)
+- « Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu'un y est encore. Un Pas de Côté, lui, est effacé. » (D-139 point 3 ; posé dans l'application avec « Quitter », D-139 point 4)
 - « Les copies de secours de l'hébergeur s'effacent d'elles-mêmes en quatre semaines environ. Elles ne servent qu'en cas de panne. »
 - *pour un compte Apple* : « Apple va te demander de confirmer : cela retire aussi Elenchos de ton compte Apple. Si tu fermes sa fenêtre, tout est quand même effacé. »
 - boutons « Tout effacer » · « Annuler »
