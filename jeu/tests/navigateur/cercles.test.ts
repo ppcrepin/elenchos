@@ -225,7 +225,8 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
       await attendreEcran(o.page, 'nommer_cercle');
       const champ = o.page.locator('section.ecran input');
       assert.equal(await champ.count(), 1);
-      assert.notEqual(await o.page.evaluate('document.activeElement?.tagName'), 'INPUT', 'le champ n’a pas encore la main');
+      // Le bouton qui a ouvert la feuille n'est plus là : la main va au titre, jamais sur la page.
+      assert.equal(await o.page.evaluate(`document.activeElement?.tagName + ' ' + document.activeElement?.textContent`), 'H1 Nomme ton cercle');
       await o.page.waitForTimeout(Math.max(0, 400 - (Date.now() - t0)));
       await champ.click();
       assert.ok(Date.now() - t0 < 560, `le toucher est venu à ${Date.now() - t0} ms`);

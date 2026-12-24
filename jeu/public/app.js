@@ -226,7 +226,11 @@ function rendre() {
   } else if (fermee || (!aFeuille && ouvreurTenu !== null)) {
     const o = fermee ? ouvreur : ouvreurTenu;
     const b = o !== null ? retrouverOuvreur(o, racine) : null;
+    // La feuille a mené ailleurs dans le même onglet (« + Créer un cercle » ouvre « Nomme ton cercle ») : son bouton n'est
+    // plus là, la main va au titre, comme à un changement d'écran, jamais sur la page.
+    const titre = fermee && !(b instanceof HTMLElement) ? racine.querySelector('h1, h2') : null;
     if (b instanceof HTMLElement) b.focus({ preventScroll: true });
+    else if (titre instanceof HTMLElement) titre.focus();
   } else if (choix !== null) {
     const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
     const b = memes[choix.rang] ?? memes[0];
