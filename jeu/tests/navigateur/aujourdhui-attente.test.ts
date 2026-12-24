@@ -921,6 +921,33 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       bouton: [...s.querySelectorAll('button')].filter((b) => b.closest('.tabbar') === null).map((b) => b.textContent.trim() + (b.getAttribute('aria-disabled') === 'true' ? ' (gris)' : '')),
       main: a === h ? 'le titre' : a === document.body || a === null ? 'la page' : a.tagName };
   })()`) as Promise<{ ecran: string; titre: string | null; titreVu: boolean | null; vus: string[]; onglets: number; bouton: string[]; main: string }>;
+  // Hors ligne, le message du réseau dit d'attendre, le titre de réessayer : seul le message se voit, le titre reste pour
+  // VoiceOver, « Réessayer » reste (revue de code du sixième tour du lot A, constat 1).
+  test('iPhone SE, le serveur muet, puis hors ligne : « Pas de connexion. Elenchos réessaie tout seul. » seul à se voir ; « Réessayer » reste', async () => {
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'GET /api/etat': return enveloppe(ETAT);
+        case 'GET /api/aujourdhui': return null;
+        default: return erreur('introuvable', 404);
+      }
+    };
+    const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+    try {
+      await o.page.locator('section.ecran[data-ecran="aujourdhui"] h1', { hasText: MUET }).waitFor({ timeout: 5000 });
+      // Le téléphone perd le réseau : le navigateur le dit à la page (`offline`).
+      await o.contexte.setOffline(true);
+      assert.equal(await o.page.evaluate('navigator.onLine'), false);
+      const HORS_LIGNE = 'Pas de connexion. Elenchos réessaie tout seul.';
+      await o.page.locator('section.ecran .bandeau-reseau', { hasText: HORS_LIGNE }).waitFor({ timeout: 3000 });
+      await o.page.waitForTimeout(300);
+      const vu = await lire(o.page);
+      assert.deepEqual([vu.titre, vu.titreVu, vu.vus, vu.bouton], [MUET, false, [HORS_LIGNE, 'Réessayer'], ['Réessayer']]);
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   for (const cas of ['une erreur 500', 'le serveur muet'] as const) {
     test(`iPhone SE, ${cas} : la phrase pour titre, « Réessayer », les onglets ; le réseau tombé dit la phrase une fois ; « Réessayer » mène à l’attente`, async () => {
       let jour: 'panne' | 'ok' = 'panne';

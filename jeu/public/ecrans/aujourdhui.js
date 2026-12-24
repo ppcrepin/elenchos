@@ -189,7 +189,9 @@ function prendreLeRetourDuDefi() {
 /**
  * Aujourd'hui n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis
  * Aujourd'hui (socle.js, `injoignable`, avec la barre des onglets : Le Cercle et Moi restent). Le message du réseau,
- * s'il dit la même phrase, la montre seul : le titre reste pour VoiceOver, comme sur les trois étapes.
+ * quand il est là, est seul à se voir : le titre reste pour VoiceOver, comme sur les trois étapes. Sans cela, hors
+ * ligne, « Pas de connexion. Elenchos réessaie tout seul. » et « Elenchos ne répond pas. Réessaie dans un moment. » se
+ * voyaient ensemble, et se contredisaient (revue de code du sixième tour du lot A, constat 1). « Réessayer » reste.
  * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets
  */
 function enPanne(vue, g, onglets) {
@@ -198,7 +200,7 @@ function enPanne(vue, g, onglets) {
     corps: [titre(C.reseau.injoignable)],
     bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
   });
-  if (vue.affichage.bandeau === 'injoignable') e.querySelector('h1')?.classList.add('cache-a-l-oeil');
+  if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
   return e;
 }
 
