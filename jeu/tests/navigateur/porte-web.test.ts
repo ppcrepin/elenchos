@@ -954,8 +954,9 @@ describe('le message de 18h dans Chrome (C7)', () => {
     if (ecran === 'attente') assert.deepEqual(r.defauts, [], `${nom}, 360 × 640`);
   };
   /** Le bloc touché, la fenêtre d'accord retenue : au bout de 5 secondes, la ligne qui dit où toucher ; puis le refus. Les
-   *  phrases du bloc, et celles des Réglages ensuite. */
-  const ligneDesCinqSecondesPuisRefus = async (web: ReglagesWeb, attendues: typeof ONGLET, mesures: boolean) => {
+   *  phrases du bloc, et celles des Réglages ensuite ; puis `ensuite`, s'il est donné, sur les Réglages. */
+  const ligneDesCinqSecondesPuisRefus = async (web: ReglagesWeb, attendues: typeof ONGLET, mesures: boolean,
+    ensuite?: (o: Awaited<ReturnType<typeof ouvrirPage>>, srv: ReturnType<typeof serveur>) => Promise<void>) => {
     const srv = serveur({ depart: 'compte' });
     const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'retenues', ...web } });
     try {
@@ -984,6 +985,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
       assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
       await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
       if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.refuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
+      if (ensuite) await ensuite(o, srv);
       assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
@@ -1029,11 +1031,23 @@ describe('le message de 18h dans Chrome (C7)', () => {
     }
   });
 
-  test('le chevauchement d’une mise en ligne : les écrans d’après avec le natif-web.js d’avant, sans `depuisLIcone` ; l’attente se dessine, avec les phrases de l’onglet aux trois endroits', async () => {
-    // Revue des corrections de l'intégration 1, constat A : sans la garde de `phrasesDuMessage`, le dessin de l'attente
-    // levait, et l'écran restait figé. Dans la fenêtre de l'icône, le pont d'avant ne sait pas la reconnaître : le jeu
-    // retombe sur les phrases de l'onglet, fausses là, mais l'écran vit ; un rechargement après la mise en ligne répare.
-    await ligneDesCinqSecondesPuisRefus({ depuisLIcone: true, sansLesGestes: ['depuisLIcone'] }, ONGLET, false);
+  /** Les gestes que n'a pas le pont en ligne avant l'intégration 1 (`git show 38fffe7:jeu/web/natif-web.js`, comparé geste
+   *  par geste le 24 décembre 2026 : les exports et ceux de l'icône sont les mêmes ; ceux de `PORTE_WEB` qu'il a n'ont
+   *  changé que dans leurs commentaires). */
+  const ABSENTS_DE_38FFFE7 = ['depuisLIcone', 'surJetonRetire', 'navigateurDeconnecte'];
+
+  test('le chevauchement d’une mise en ligne : les écrans d’après avec le pont en ligne avant (`38fffe7`), sans ses trois gestes ; l’attente se dessine, les phrases de l’onglet aux trois endroits, le retour au premier plan relit l’état', async () => {
+    // Revue des corrections de l'intégration 1, constat A ; revue du troisième tour, constat 1 : sans les gardes de
+    // `phrasesDuMessage` et d'app.js, la page levait, au démarrage ou au dessin de l'attente. Dans la fenêtre de l'icône,
+    // le pont d'avant ne sait pas la reconnaître : le jeu retombe sur les phrases de l'onglet, fausses là, mais l'écran
+    // vit ; un rechargement après la mise en ligne répare.
+    await ligneDesCinqSecondesPuisRefus({ depuisLIcone: true, sansLesGestes: ABSENTS_DE_38FFFE7 }, ONGLET, false, async (o, srv) => {
+      // Au retour au premier plan, sans `navigateurDeconnecte` : l'état est relu, comme avant.
+      const avant = srv.recus.filter((x) => x.route === 'GET /api/etat').length;
+      await o.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      await attendre(() => srv.recus.filter((x) => x.route === 'GET /api/etat').length > avant);
+      await attendreEcranCharge(o.page, 'reglages');
+    });
   });
 
   test('une réponse « à demander » (le bandeau de Chrome ignoré) : le bloc revient à l’explication et au bouton ; rien ne s’ouvre sans un nouveau toucher', async () => {
@@ -2052,6 +2066,16 @@ describe('le harnais de la porte web (revue de code de l’intégration du 24 d�
       assert.match(issue.erreur.message, new RegExp(`\\b${nom}\\b`));
     });
   }
+
+  test('« sansLesGestes » vide : refusé avant d’ouvrir quoi que ce soit (revue du troisième tour, remarque 4)', async () => {
+    const issue = await ouvrirPage({ porte: 'web', api: () => null, web: { sansLesGestes: [] } }).then((ouverte) => ({ ouverte }), (erreur: unknown) => ({ erreur }));
+    if ('ouverte' in issue) {
+      await issue.ouverte.fermer();
+      assert.fail('« sansLesGestes: [] » a été accepté sans rien retirer');
+    }
+    assert.ok(issue.erreur instanceof Error);
+    assert.match(issue.erreur.message, /sansLesGestes vide/);
+  });
 
   test('« sansLesGestes » : un geste que le pont n’a pas fait lever le fichier, nommé ; la page ne se dessine pas', async () => {
     // Sinon un test du chevauchement passerait sans avoir rien retiré (revue des corrections de l'intégration 1, constat A).

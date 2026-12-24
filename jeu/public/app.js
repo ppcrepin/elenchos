@@ -514,8 +514,10 @@ async function demarrerDansLeNavigateur(infos, web) {
   natif.surRetourPremierPlan(() => void auPremierPlan(web));
   // Une page qui entend le stockage se vider (deux pages visibles ensemble, par exemple) suit tout de suite, si elle tient
   // encore un jeton (C6 ; revue de code de D-109, constat 5). Une page sans jeton (l'accueil, une connexion en cours) ne
-  // bouge pas.
-  web.surJetonRetire(() => { if (client.jetonActuel() !== null) void suivreLaDeconnexion(); });
+  // bouge pas. Le pont en ligne avant l'intégration 1 (`38fffe7`) n'a pas ce geste : pendant le chevauchement d'une mise
+  // en ligne, une page peut le prendre avec cet app.js ; elle ne suit alors pas, comme avant (revue du troisième tour de
+  // l'intégration 1, constat 1).
+  if (typeof web.surJetonRetire === 'function') web.surJetonRetire(() => { if (client.jetonActuel() !== null) void suivreLaDeconnexion(); });
   natif.surToucherMessage(() => void actualiser());
   natif.surAdresseRecue(adresseRecue);
   window.addEventListener('online', () => void actualiser());
@@ -592,9 +594,11 @@ function retirerApresDisparition(web, jetons, morte) {
 /** Le retour au premier plan, dans un navigateur (C6 ; D-109, point 3). Un « Me déconnecter » dans une autre page (un
  *  onglet, la fenêtre de l'icône) a pu vider le stockage : si cette page tient encore une session et que le stockage se
  *  lit sans ranger aucun jeton, elle la quitte aussi (`suivreLaDeconnexion`). Sinon, l'état relu, comme dans
- *  l'application. Une erreur de lecture du stockage ne déconnecte jamais (`navigateurDeconnecte`). @param {PorteWeb} web */
+ *  l'application. Une erreur de lecture du stockage ne déconnecte jamais (`navigateurDeconnecte`). Le pont d'avant
+ *  l'intégration 1 n'a pas ce geste (voir `demarrerDansLeNavigateur`) : l'état est alors relu, comme avant.
+ *  @param {PorteWeb} web */
 async function auPremierPlan(web) {
-  if (client.jetonActuel() !== null && web.navigateurDeconnecte()) await suivreLaDeconnexion();
+  if (client.jetonActuel() !== null && typeof web.navigateurDeconnecte === 'function' && web.navigateurDeconnecte()) await suivreLaDeconnexion();
   else await actualiser();
 }
 

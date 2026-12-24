@@ -153,7 +153,8 @@ export type ReglagesWeb = {
   /** Un `natif-web.js` d'une version passée, qui n'a pas encore ces gestes : le chevauchement d'une mise en ligne, où une
    *  page prend les écrans d'après avec le pont d'avant (revue des corrections de l'intégration 1, constat A). Le vrai
    *  fichier est servi, ces gestes retirés de `PORTE_WEB` au chargement. Un nom que le pont d'aujourd'hui n'a pas fait
-   *  lever le fichier : la page ne se dessine pas, et le test échoue au lieu d'essayer autre chose. */
+   *  lever le fichier : la page ne se dessine pas, et le test échoue au lieu d'essayer autre chose. Une liste vide, qui
+   *  ne retirerait rien, est refusée avant d'ouvrir quoi que ce soit (revue du troisième tour, remarque 4). */
   sansLesGestes?: readonly string[];
 };
 
@@ -487,6 +488,7 @@ const attribut = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 /** Ouvre la page de la porte web (`porte: 'web'`), au vrai serveur (`api: { serveur }`) ou au répondeur. */
 async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
   const w = o.web ?? {};
+  if (w.sansLesGestes !== undefined && w.sansLesGestes.length === 0) throw new Error('harnais : sansLesGestes vide ne retire rien');
   const demandes: string[] = [];
   const entetes: Record<string, string>[] = [];
   const refusees: string[] = [];

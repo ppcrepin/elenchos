@@ -335,9 +335,11 @@ const SIGNE_INFOS = 'ⓘ';
  *  message-18h-depuis-l-icone-ux.md, point 1). `depuisLIcone`, pas `icone.installee()`, vraie aussi dans un onglet une
  *  fois l'icône posée. Aux trois endroits qui les posent : le bloc (ici), les Réglages (ecrans/reglages.js) et la ligne
  *  des 5 secondes (app.js).
- *  Pendant le chevauchement d'une mise en ligne, une page peut prendre ces écrans avec le `natif-web.js` d'avant, qui n'a
- *  pas `depuisLIcone` : sans la garde, le dessin de l'attente levait, et l'écran restait figé sur le précédent (revue des
- *  corrections de l'intégration 1, constat A). Le jeu retombe alors sur les phrases de l'onglet.
+ *  Pendant le chevauchement d'une mise en ligne, une page peut prendre ces écrans avec le pont en ligne avant
+ *  l'intégration 1 (`38fffe7`), qui n'a pas `depuisLIcone` : sans la garde, le dessin de l'attente levait, et l'écran
+ *  restait figé sur le précédent (revue des corrections de l'intégration 1, constat A ; revue du troisième tour,
+ *  constat 1, pour les deux autres gestes qui lui manquent, gardés dans app.js). Le jeu retombe alors sur les phrases de
+ *  l'onglet.
  *  `rienAffiche` est typographiée ici : la ligne des 5 secondes est posée telle quelle, comme tout avis, et le « ? »
  *  pouvait passer seul à la ligne (revue des corrections de l'intégration 1, remarque 7). Seule l'espace qui le précède
  *  change, en fine insécable. @param {PorteWeb} web */

@@ -65,16 +65,17 @@
  *  @typedef {'messagerie' | 'navigateur' | null} HorsDeChrome */
 
 /**
- * Les gestes que seul un navigateur sait faire. `depuisLIcone` est facultatif : le `natif-web.js` d'avant ne l'a pas, et
- * une page peut le prendre avec les écrans d'après, pendant le chevauchement d'une mise en ligne (ecrans/repondre.js,
- * `phrasesDuMessage`, qui le vérifie).
+ * Les gestes que seul un navigateur sait faire. `navigateurDeconnecte`, `surJetonRetire` et `depuisLIcone` sont
+ * facultatifs : le pont en ligne avant l'intégration 1 (`38fffe7`) ne les a pas, et une page peut le prendre avec les
+ * écrans d'après, pendant le chevauchement d'une mise en ligne. Leurs appels le vérifient (app.js, `auPremierPlan` et
+ * `demarrerDansLeNavigateur` ; ecrans/repondre.js, `phrasesDuMessage`).
  * @typedef {{
  *   messagesPossibles: () => boolean,
  *   messageImpossible: () => boolean,
  *   abonnement: (cle: string) => Promise<AbonnementWeb>,
  *   desabonner: () => Promise<void>,
- *   navigateurDeconnecte: () => boolean,
- *   surJetonRetire: (rappel: () => void) => void,
+ *   navigateurDeconnecte?: () => boolean,
+ *   surJetonRetire?: (rappel: () => void) => void,
  *   garderPourGoogle: (garde: GardeGoogle) => void,
  *   retourDeGoogle: () => RetourGoogle | null,
  *   versLApplication: () => void,
