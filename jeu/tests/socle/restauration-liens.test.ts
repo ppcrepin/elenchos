@@ -356,7 +356,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.ok([...liens.servis, ...liens.scores].every((x) => /^[0-9a-f-]{36}$/.test(x)));
     });
 
-    test('le sens unique, tenu aussi par la base : sous le ménage, rouvrir un lien, lui donner une heure, un score ou un invité, toucher une autre colonne, créer un lien, ou effacer un lien servi puis le recréer ouvert est refusé ; fermer, effacer un score, effacer l’invité désigné et effacer un lien passent', async () => {
+    test('le sens unique, tenu aussi par la base : sous le ménage, rouvrir un lien, lui donner une heure, un score ou un invité, toucher une autre colonne, créer un lien, ou effacer un lien servi puis le recréer ouvert est refusé ; fermer, effacer un score, effacer l’invité désigné et effacer un lien passent ; le déclencheur nomme chaque colonne de la table', async () => {
       const ecrire = (sql: string, id: string) => enTransaction(menage(), {}, (c) => c.query(sql, [id]));
       const refuse = async (sql: string, id: string, motif?: RegExp) => {
         await assert.rejects(ecrire(sql, id), (e: { code?: string; message?: string }) => {
@@ -433,6 +433,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await refuseDeCreer((c) => c.query(remettre, serviAvant));
       assert.equal(await ligne(servi), undefined, 'pas recréé, pas rouvert');
       assert.equal(await combien(), total - 1);
+      // Le déclencheur nomme chaque colonne de la table, en NEW comme en OLD (revue du onzième tour, remarque 6) : une
+      // colonne ajoutée un jour sans lui serait écrite par le ménage sans garde.
+      const source = (await base.admin.query<{ src: string }>(`SELECT p.prosrc AS src FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+        WHERE n.nspname = $1 AND p.proname = 'invitation_sens_unique_du_menage'`, [base.schema])).rows[0]?.src ?? '';
+      const nommees = (cote: 'NEW' | 'OLD') => [...new Set([...source.matchAll(new RegExp(`\\b${cote}\\.([a-z_]+)`, 'g'))].map((x) => x[1]))].sort();
+      const colonnesDeLaTable = (await base.admin.query<{ c: string }>(
+        "SELECT column_name AS c FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'invitation' ORDER BY 1",
+        [base.schema])).rows.map((x) => x.c).sort();
+      assert.ok(colonnesDeLaTable.length >= 11, 'la table est lue');
+      assert.deepEqual([nommees('NEW'), nommees('OLD')], [colonnesDeLaTable, colonnesDeLaTable]);
       // Les autres modules ne sont pas bornés par ce déclencheur : le jeu crée et lie toujours un lien (les scènes plus haut).
     });
 
