@@ -26,7 +26,7 @@
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
 import { enTransaction } from '../base/connexion.ts';
-import { effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides, restesDuJoueur } from '../base/effacement.ts';
+import { cerclesVidesEffaces, effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides, restesDuJoueur } from '../base/effacement.ts';
 import { partiesParis } from './horloge.ts';
 import { partir, type Depart } from './routes/quitter.ts';
 import type { AvantDepart } from './routes/reglages.ts';
@@ -282,7 +282,10 @@ export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }
 }
 
 /** Les demandes expresses de l'effacement des cercles disparus, chacune nommée, chacune refusée si son cas n'est pas
- *  là (une demande « au cas où » ne passe pas). Sans elles, le geste refuse dans ces quatre cas. */
+ *  là (une demande « au cas où » ne passe pas). Sans elles, le geste refuse dans ces quatre cas. Chacune fait continuer
+ *  sur une liste que le geste juge suspecte : les cercles qu'elle laisse passer ne sont jamais visés, mais les autres
+ *  cercles vides absents de cette liste seront effacés (revue de code du sixième tour, constat 7 ; LISEZMOI, pas 3, ce
+ *  qu'il faut vérifier avant chacune). */
 export type DemandesExpresses = {
   /** La base perdue n'avait aucun cercle : accepter une liste « en service » vide. */
   readonly enServiceVide?: true;
@@ -297,11 +300,18 @@ export type DemandesExpresses = {
   /** Des cercles déjà vides dans la copie sont absents de la liste « en service » : l'interrupteur éteint, ils n'ont pas
    *  pu être effacés en service, et c'est le signe d'une liste fausse, ou des listes de la copie lues après les rejeux.
    *  Continuer quand même : l'interrupteur des cercles vides allumé depuis la copie, le ménage les a effacés en service,
-   *  et les effacera de nouveau à son passage. Ces cercles ne sont jamais visés. */
+   *  et les effacera de nouveau à son passage. Refusée tant que l'interrupteur est éteint, comme aujourd'hui : elle n'a
+   *  alors aucun cas ordinaire. Ces cercles ne sont jamais visés. */
   readonly videsHorsService?: true;
 };
 
 const DEMANDES = ['enServiceVide', 'aucunCercleCommun', 'habitesHorsService', 'videsHorsService'] as const;
+
+/** La fin d'un refus qui a sa demande expresse : elle se nomme, mais ne se donne pas par réflexe (revue de code du
+ *  sixième tour, constat 7). */
+function avantLaDemande(demande: (typeof DEMANDES)[number]): string {
+  return `avant toute demande expresse (« ${demande} »), lire le LISEZMOI de src/base, pas 3 : elle ferait effacer les autres cercles vides absents de la liste`;
+}
 
 function verifierLesDemandes(expres: unknown): DemandesExpresses {
   if (expres === undefined) return {};
@@ -418,9 +428,10 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
   const expres = verifierLesDemandes(listes.expres);
   verifierLesLectures([journaux.effacements, journaux.departs, enService], [habites, dejaVides]);
-  if (enService.nombre === 0 && expres.enServiceVide !== true) {
-    refuser('la liste « en service » est vide ; sans la demande expresse « enServiceVide », rien n’est visé');
+  if (expres.videsHorsService === true && !cerclesVidesEffaces()) {
+    refuser('« videsHorsService » est refusé : l’interrupteur des cercles vides est éteint (src/base/effacement.ts), et un cercle déjà vide dans la copie n’a pas pu être effacé en service');
   }
+  if (enService.nombre === 0 && expres.enServiceVide !== true) refuser(`la liste « en service » est vide ; ${avantLaDemande('enServiceVide')}`);
   if (enService.nombre > 0 && expres.enServiceVide === true) refuser('« enServiceVide » est demandé, mais la liste « en service » n’est pas vide');
   const V = new Set(dejaVides.ids);
   if (habites.ids.some((k) => V.has(k))) refuser('un cercle est à la fois habité et déjà vide : les deux listes de la copie ne viennent pas de la même lecture');
@@ -432,7 +443,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
   const S = new Set(enService.ids);
   const sansCommun = habites.nombre + dejaVides.nombre > 0 && enService.nombre > 0 && ![...habites.ids, ...dejaVides.ids].some((k) => S.has(k));
   if (sansCommun && expres.aucunCercleCommun !== true) {
-    refuser('aucun cercle de la copie n’est dans la liste « en service » : elle a sans doute été lue sur une autre base (demande expresse : « aucunCercleCommun »)');
+    refuser(`aucun cercle de la copie n’est dans la liste « en service » : elle a sans doute été lue sur une autre base ; ${avantLaDemande('aucunCercleCommun')}`);
   }
   if (!sansCommun && expres.aucunCercleCommun === true) refuser('« aucunCercleCommun » est demandé sans objet');
   const habitesHors = cercles.filter((l) => l.membres > 0 && !S.has(l.id)).map((l) => l.id);
@@ -457,10 +468,11 @@ async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): P
   const S = new Set(enService.ids);
   const H = new Set(habites.ids);
   if (habitesHors.length > 0 && expres.habitesHorsService !== true) {
-    refuser(`${habitesHors.length} cercles habités sont absents de la liste « en service » : elle est sans doute fausse (demande expresse : « habitesHorsService »)`);
+    refuser(`${habitesHors.length} cercles habités sont absents de la liste « en service » (${habitesHors.join(', ')}) : elle est sans doute fausse ; ${avantLaDemande('habitesHorsService')}`);
   }
   if (videsHors.length > 0 && expres.videsHorsService !== true) {
-    refuser(`${videsHors.length} cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux (demande expresse : « videsHorsService »)`);
+    refuser(`${videsHors.length} cercles déjà vides dans la copie sont absents de la liste « en service » (${videsHors.join(', ')}) : une liste est fausse, ou celles de la copie ont été lues après les rejeux ; ${
+      cerclesVidesEffaces() ? avantLaDemande('videsHorsService') : 'l’interrupteur des cercles vides éteint, aucune demande expresse ne le permet'}`);
   }
   const vises = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && H.has(l.id)).map((l) => l.id);
   const enBase = new Set(cercles.map((l) => l.id));
