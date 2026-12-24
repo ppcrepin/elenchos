@@ -4,12 +4,15 @@
 // la phrase « Ton cercle… » suit le mot, D-134 point 5) ont chacun ce tableau : ils doivent dire le même mot, pour que
 // la phrase et le mot ne se contredisent jamais. Puis ce que VoiceOver lit de la barre (`avisLu`), à la lettre d'UX
 // et de Game design (voiceover-barre-d134-ux.md, parties 2 à 4). Le même mot et la même lecture à l'écran, dans
-// Chromium : tests/navigateur/avis-du-cercle.test.ts.
+// Chromium : tests/navigateur/avis-du-cercle.test.ts. Enfin, les quatre nuances nouvelles de la barre restent dans la
+// barre (D-128 modifie D-012 pour la barre et sa légende seulement).
 
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
 import { test } from 'node:test';
 import { avisDuCercle, MOT_DU_MILIEU as MOT_DU_SERVEUR, motDuMilieu } from '../../src/regles/revelation.ts';
-import { interfaceJs } from './aides.ts';
+import { interfaceJs, PUBLIC } from './aides.ts';
 
 type Position = 1 | 2 | 3 | 4 | 5;
 type Avis = { ligne: string; comptes: readonly [number, number, number, number, number]; milieu: readonly Position[] };
@@ -136,4 +139,41 @@ test('VoiceOver, tous les cercles de 3 à 7 réponses : le mot sous le trait d�
     }
   }
   assert.ok(vues > 400, String(vues));
+});
+
+// Les quatre nuances que D-128 ajoute pour la barre (Très défavorable, Défavorable, Neutre, Très favorable) ne servent
+// que dans la barre et sa légende (D-012, modifiée par D-128 ; la revue de code, lot-barre-tours1-2-revue-code.md,
+// partie 4, remarque 7) : dans style.css, dans les seules règles `.avis-n1` à `.avis-n5`, et dans aucun autre fichier
+// de l'interface. Le miel (#E9B45A, Favorable) servait déjà ailleurs : il n'est pas compté ici.
+const NUANCES = { '#9A7640': [154, 118, 64], '#B38A48': [179, 138, 72], '#CD9F51': [205, 159, 81], '#F2CF8E': [242, 207, 142] } as const;
+/** Le texte porte-t-il une des quatre nuances, en hexadécimal (toute casse) ou en rgb() ? */
+const porteUneNuance = (texte: string) => Object.entries(NUANCES).some(([h, [r, v, b]]) =>
+  texte.toUpperCase().includes(h) || new RegExp(`rgba?\\(\\s*${r}[\\s,]+${v}[\\s,]+${b}(?!\\d)`).test(texte));
+/** Les sélecteurs des règles de la feuille, hors commentaires, qui portent une des quatre nuances hors de la barre. */
+function horsDeLaBarre(css: string): string[] {
+  const fautes: string[] = [];
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selecteur = (m[1] ?? '').trim();
+    if (porteUneNuance(m[2] ?? '') && !/^\.avis-n[1-5]$/.test(selecteur)) fautes.push(selecteur);
+  }
+  return fautes;
+}
+
+test('les quatre nuances nouvelles restent dans la barre : style.css, règles .avis-n1 à .avis-n5 ; aucun autre fichier', () => {
+  const css = readFileSync(join(PUBLIC, 'style.css'), 'utf8');
+  assert.deepEqual(horsDeLaBarre(css), []);
+  // Chacune est bien dans sa règle.
+  for (const [k, h] of [[1, '#9A7640'], [2, '#B38A48'], [3, '#CD9F51'], [5, '#F2CF8E']] as const) {
+    assert.match(css, new RegExp(`\\.avis-n${k} \\{ background: ${h}; \\}`), `.avis-n${k}`);
+  }
+  // Aucun autre fichier de l'interface (scripts, page, mots) ne les reprend.
+  const autres = readdirSync(PUBLIC, { recursive: true, encoding: 'utf8' })
+    .filter((f) => ['.js', '.html', '.json', '.txt'].includes(extname(f)) && porteUneNuance(readFileSync(join(PUBLIC, f), 'utf8')));
+  assert.deepEqual(autres, []);
+  // Contre-épreuves : une nuance reprise dans une autre règle, en hexadécimal ou en rgb(), se voit ; dans un
+  // commentaire, non.
+  assert.deepEqual(horsDeLaBarre(`${css}\n.ttl { color: #b38a48; }`), ['.ttl']);
+  assert.deepEqual(horsDeLaBarre(`${css}\n@media (min-width: 400px) { .avis-nom { border-color: rgb(205, 159, 81); } }`), ['.avis-nom']);
+  assert.deepEqual(horsDeLaBarre(`${css}\n/* .ttl { color: #9A7640; } */`), []);
+  assert.ok(porteUneNuance('const c = "#F2CF8E";'));
 });
