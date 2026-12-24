@@ -111,10 +111,13 @@ const PHRASE_DE_TOI = typographier(DU_JOUR.phrase);
 const RAISON_D_INES = R[1]!;
 // La ligne du vote (E4) et l'avis du cercle (règle 10), calculés par les règles du jeu sur les réponses du cercle.
 const VOTE = voteAffiche(FICHE.vote);
-// Les noms des cinq positions, ceux de l'application (chargés comme le fait le serveur, src/serveur/pages.ts).
+// Les noms des cinq positions et les mots de la barre, ceux de l'application (chargés comme le fait le serveur,
+// src/serveur/pages.ts).
 const { COMMUN } = (await import(pathToFileURL(resolve(import.meta.dirname, '../../public/textes/commun.js')).href)) as { COMMUN: { positions: readonly string[] } };
 const POSITIONS = COMMUN.positions;
-// Le cercle entier (main) et l'issue du vote, que la règle demande depuis le lot 3 (lot-barre ; intégration 3).
+const { REVELATION } = (await import(pathToFileURL(resolve(import.meta.dirname, '../../public/textes/revelation.js')).href)) as { REVELATION: { avis: { leMilieuDuCercle: string } } };
+// Le cercle entier, et l'issue du vote : la phrase au-dessus de la barre en dépend (« aussi » du côté du vote, « lui »
+// de l'autre ; D-130 point 3, D-134 point 5).
 const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3, ...FICHE.cercle.autres], FICHE.vote.issue);
 if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
 
@@ -126,12 +129,11 @@ if (AVIS === null) throw new Error('avis du cercle absent : moins de trois répo
 //   sort ; elle ne sort jamais avant la barre (D-103 point 3, D-132).
 // - Le premier curseur du portrait : la tension du texte, dans l'ordre de ses deux valeurs (E2), et le pôle vers lequel
 //   la réponse de « Toi » le fait pencher.
-// - La barre de l'avis du cercle (plan 10 de la version « cercle » ; D-128 point 1, D-130 points 1 et 4) : les comptes
-//   et le milieu, calculés par avisDuCercle sur les réponses du cercle ; le nom sous le trait, fait des noms des positions
-//   de l'application (public/textes/commun.js), « entre … et … » quand le milieu tombe entre deux morceaux.
-//   « le milieu du cercle » et « entre … et … » sont les mots validés par D-130 point 1, sur les images du porteur
-//   (docs/etape-6/captures/barre-cinq-nuances/) : le jeu ne les a pas encore (D-130 point 6, la construction à faire).
-//   Ils sont écrits ici, une seule fois ; quand le jeu les aura, les prendre dans ses textes.
+// - La barre de l'avis du cercle (plan 10 de la version « cercle » ; D-128 point 1, D-130 points 1 et 4) : les comptes,
+//   le milieu et le mot sous le trait, calculés par avisDuCercle sur les réponses du cercle. Le mot est toujours un seul
+//   niveau, jamais « entre … et … » : entre deux réponses, celui du tableau de D-134 (`motDuMilieu`) ; l'écran du jeu
+//   écrit le même (public/ecrans/revelation.js, `motSousLeTrait`). Son nom et « le milieu du cercle » sont ceux du jeu
+//   (public/textes/commun.js, public/textes/revelation.js).
 const majuscule = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 // L'issue dite par la mention : seulement pour un texte adopté au vote définitif (le seul cas de la vidéo).
 if (FICHE.vote.issue !== 'adopte' || FICHE.vote.etape !== 'definitif') throw new Error('la mention de la vidéo suppose un texte adopté définitivement');
@@ -151,8 +153,8 @@ const VIDEO = {
   cercle: {
     comptes: AVIS.comptes,
     milieu: AVIS.milieu,
-    auDessus: typographier('le milieu du cercle'),
-    nom: typographier(AVIS.milieu.length === 1 ? POSITIONS[AVIS.milieu[0]! - 1]! : `entre ${POSITIONS[AVIS.milieu[0]! - 1]!} et ${POSITIONS[AVIS.milieu[1]! - 1]!}`),
+    auDessus: typographier(REVELATION.avis.leMilieuDuCercle),
+    nom: typographier(POSITIONS[AVIS.mot - 1]!),
   },
 };
 if (VIDEO.portrait.pole === null) throw new Error('la réponse de « Toi » ne penche pas : le portrait de la vidéo suppose un pôle');
