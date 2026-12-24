@@ -224,13 +224,29 @@ async function chargerLeBilan(vue, g) {
   void vue;
 }
 
-/** `GET /api/accord` : la carte, servie avec sa version (P-34). @param {Gestes} g */
-async function chargerLaCarte(g) {
+/** `GET /api/accord` : la carte, servie avec sa version (P-34) ; puis sa marque, s'il y a lieu. @param {Vue} vue @param {Gestes} g */
+async function chargerLaCarte(vue, g) {
   const r = await g.appeler('GET /api/accord', null);
   if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
   if (!r.reponse.ok) { memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   memoire.carte = r.reponse.donnees;
+  marquerLaCarte(vue, g);
 }
+
+/** La marque de la carte refusée (CONTRAT.md, 2.3, du lot 7 serveur ; revue des phases 3 et 4, constat 2) :
+ *  `POST /api/vu { objet: 'carte', cercle: null }`, chaque fois que la carte s'affiche pour un compte dont l'accord n'est
+ *  plus à jour. Tant que la marque est là et l'accord pas à jour, aucun message ne lui part, ni de 18h ni d'arrivée ; elle
+ *  part avec l'accord. Le refus lui-même n'envoie rien ; la route supporte la marque renvoyée (`{ note: true }` à chaque
+ *  fois), et l'écran ne fait rien de sa réponse. Un joueur provisoire, ou sans accord antérieur : la route répond
+ *  `introuvable` ; on ne l'envoie qu'à un compte. Le contrat de cette branche ne porte pas encore l'objet `carte`
+ *  (`OBJETS_VU`, src/contrat.ts) : à la fusion avec le lot 7 serveur, la conversion d'`OBJET_CARTE` part.
+ *  @param {Vue} vue @param {Gestes} g */
+function marquerLaCarte(vue, g) {
+  if (vue.etat === null || vue.etat.session !== 'compte' || vue.etat.accordAJour) return;
+  void g.appeler('POST /api/vu', { objet: OBJET_CARTE, cercle: null });
+}
+/** @type {import('../../src/contrat.ts').ObjetVu} */
+const OBJET_CARTE = /** @type {import('../../src/contrat.ts').ObjetVu} */ (/** @type {unknown} */ ('carte'));
 
 /** La carte est-elle à montrer avant la première réponse ? Pour qui entre par un lien sans compte (le premier accord), et
  *  pour une session dont l'accord n'est plus à jour. @param {Vue} vue */
@@ -254,7 +270,7 @@ async function accepter(vue, g) {
     if (!r.joint) { memoire.avis = C.reseau.injoignable; return; }
     if (!r.reponse.ok) {
       const code = r.reponse.erreur;
-      if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(g); return; }
+      if (code === 'accord_perime') { memoire.carte = null; await chargerLaCarte(vue, g); return; }
       if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
       if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
       memoire.avis = g.messageErreur(code);
@@ -317,7 +333,7 @@ async function envoyer(vue, g, renvoi = false) {
     const code = r.reponse.erreur;
     if (code === 'deja_repondu') { await chargerLeTexte(vue, g); return; }
     if (code === 'lien_expire' || code === 'lien_deja_servi') { montrerLienMort(code); return; }
-    if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(g); return; }
+    if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(vue, g); return; }
     if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
     memoire.avis = g.messageErreur(code);
   });
@@ -395,7 +411,7 @@ function dessinerTexte(vue, g, x) {
       corps: [bandeauUnDefi(), ...enteteDuDefi(x), ...blocDuTexte(x.texte), label(t(E.reprise.etiquette)), p(ligneDeReponse(x.reprise)),
         small(t(E.reprise.vautAussi)), avis(memoire.avis)],
       bas: btn1(C.boutons.suivant, () => {
-        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(vue, g)); return; }
         aller('pari');
         g.rendre();
       }, { inactif: occupe }),
@@ -409,14 +425,14 @@ function dessinerTexte(vue, g, x) {
         memoire.position = pos;
         memoire.unDefi = false;
         // Au premier toucher sur une position, la carte s'ouvre, avant tout enregistrement (maquette 1.2).
-        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+        if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(vue, g)); return; }
         g.rendre();
       }),
       avis(memoire.avis),
     ],
     bas: btn1(C.boutons.suivant, () => {
       if (memoire.position === null) return;
-      if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(g)); return; }
+      if (carteAMontrer(vue)) { aller('carte'); g.rendre(); void geste(g, () => chargerLaCarte(vue, g)); return; }
       aller('raison');
       g.rendre();
     }, { inactif: memoire.position === null || occupe }),
@@ -530,6 +546,8 @@ function dessinerRefus(vue, g) {
     bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
       if (sansSession) memoire.position = null;
       aller(sansSession ? 'texte' : 'carte');
+      // La carte, déjà chargée, s'affiche de nouveau : sa marque repart (CONTRAT.md, 2.12, du lot 7 serveur).
+      if (!sansSession && memoire.carte !== null) marquerLaCarte(vue, g);
       g.rendre();
     }),
   });
@@ -810,8 +828,8 @@ export const carte = {
     if (memoire.etape === 'effacer' || memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     return dessinerCarte(vue, g, false);
   },
-  async charger(_vue, g) {
-    if (memoire.carte === null && !memoire.occupe) await chargerLaCarte(g);
+  async charger(vue, g) {
+    if (memoire.carte === null && !memoire.occupe) await chargerLaCarte(vue, g);
   },
 };
 

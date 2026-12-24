@@ -55,6 +55,9 @@ type Options = {
   cercles?: CercleCourt[]; premierCercle?: boolean; accordAJour?: boolean; nomRefuse?: boolean;
   /** Le pseudo, et le message de 18h de notre côté (`Reglages.message.actif`) ; la porte web (la clé de Chrome). */
   pseudo?: string; actif?: boolean; web?: boolean;
+  /** La marque de la carte refusée (CONTRAT.md 2.3 et 2.12, du lot 7 serveur) : `sansAccordAnterieur`, la route répond
+   *  `introuvable` et ne marque rien ; `ancien`, un serveur plus ancien, sans `carteRefusee`. */
+  marque?: 'sansAccordAnterieur' | 'ancien';
 };
 
 function serveur(o: Options = {}) {
@@ -65,12 +68,17 @@ function serveur(o: Options = {}) {
   let actif = o.actif ?? true;
   /** La marque du départ (`cercle_quitte`) : posée au départ du dernier cercle. */
   let quitte = o.premierCercle === false && cercles.length === 0;
+  /** La marque de la carte refusée : posée par `POST /api/vu { objet: 'carte' }`, partie avec l'accord. */
+  let carteVue = false;
   const etat = (): Etat => ({
     session, accordAJour, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
     message: o.web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true }, finDuTest: null,
     parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 ? { etape: 'nommer_cercle', premierCercle: !quitte && o.premierCercle !== false } : { etape: 'jeu' },
   });
-  const reglages = (): Reglages => ({ pseudo: o.pseudo ?? 'Marie', voie: o.web ? 'google' : 'apple', cercles, message: { actif }, mesures: { compter: true }, finDuTest: null });
+  // `carteRefusee` : la marque et l'accord pas à jour, à l'instant de la lecture ; absent d'un serveur plus ancien. Le
+  // contrat de cette branche ne le porte pas encore (src/contrat.ts) : il s'ajoute au type ici.
+  const reglages = (): Reglages & { carteRefusee?: boolean } => ({ pseudo: o.pseudo ?? 'Marie', voie: o.web ? 'google' : 'apple', cercles, message: { actif },
+    mesures: { compter: true }, finDuTest: null, ...(o.marque === 'ancien' ? {} : { carteRefusee: carteVue && !accordAJour }) });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
     if (d.route !== 'GET /api/etat' && d.route !== 'GET /api/droits' && session === 'aucune') return erreur('non_connecte', 401);
@@ -95,14 +103,30 @@ function serveur(o: Options = {}) {
       case 'GET /api/reglages/donnees': return enveloppe({ nom: 'elenchos-mes-donnees-2026-12-24.json',
         contenu: JSON.stringify({ format: 'elenchos-mes-donnees/1', ...(quitte ? { cercle_quitte: 'tu as quitté au moins un cercle (le jeu ne garde ni lequel ni quand)' } : {}) }, null, 2) });
       case 'GET /api/accord': return enveloppe({ version: '2', empreinte: 'f'.repeat(64), titre: 'Avant ta première réponse', paragraphes: ['Tes réponses révèlent tes opinions politiques.'] });
-      case 'POST /api/accord': accordAJour = true; return enveloppe({ jeton: null });
+      case 'POST /api/accord': accordAJour = true; carteVue = false; return enveloppe({ jeton: null });
+      case 'POST /api/vu': {
+        // CONTRAT.md, 2.3 : la marque, pour un compte qui a déjà donné un accord et dont l'accord n'est plus à jour.
+        const c = d.corps as { objet: string; cercle: string | null };
+        if (c.objet !== 'carte' || c.cercle !== null || accordAJour || o.marque === 'sansAccordAnterieur') return erreur('introuvable', 404);
+        carteVue = true;
+        return enveloppe({ note: true });
+      }
       case 'POST /api/message': actif = (d.corps as { actif: boolean }).actif; return enveloppe({ actif });
-      case 'POST /api/tout-effacer': session = 'aucune'; return enveloppe({ efface: true, voie: 'apple', revoque: (d.corps as { apple: unknown }).apple !== null });
+      case 'POST /api/tout-effacer': session = 'aucune'; carteVue = false; return enveloppe({ efface: true, voie: 'apple', revoque: (d.corps as { apple: unknown }).apple !== null });
       case 'POST /api/deconnexion': session = 'aucune'; return enveloppe({ deconnecte: true });
       default: return erreur('introuvable', 404);
     }
   };
   return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps), routes: () => recus.map((x) => x.route) };
+}
+
+/** Attendre qu'une condition sur le répondeur soit vraie (5 s au plus). */
+async function jusqua(f: () => boolean) {
+  const fin = Date.now() + 5000;
+  while (!f()) {
+    if (Date.now() > fin) throw new Error('jamais vrai');
+    await new Promise((r) => setTimeout(r, 20));
+  }
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
@@ -554,6 +578,7 @@ describe('la ligne de la carte refusée, dans la rangée du message de 18h (regl
     const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
     const p = await versLesReglagesDuRefus(srv);
     try {
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'carte', cercle: null }], 'la marque, la carte montrée');
       const avant = srv.routes().length;
       assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true', 'allumé, actif');
       assert.equal(await interrupteur(p).getAttribute('aria-disabled'), null);
@@ -580,8 +605,9 @@ describe('la ligne de la carte refusée, dans la rangée du message de 18h (regl
     }
   });
 
-  test('l’accord à jour : pas de ligne, l’interrupteur allumé (contre-épreuve)', async () => {
-    const p = await ouvrir(serveur({ cercles: [FAMILLE, AMIS] }));
+  test('l’accord à jour : pas de ligne, l’interrupteur allumé, aucune marque (contre-épreuve)', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS] });
+    const p = await ouvrir(srv);
     try {
       await attendreEcran(p.page, 'aujourdhui');
       await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
@@ -590,6 +616,67 @@ describe('la ligne de la carte refusée, dans la rangée du message de 18h (regl
       assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true');
       assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
       assert.ok(!(await texte(p)).includes(m('nouvelle carte')));
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), []);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('la marque : envoyée quand la carte s’affiche, à chaque affichage (« Retour » depuis le refus, l’application relancée) ; jamais au refus', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    let p = await ouvrir(srv);
+    try {
+      await attendreEcranCharge(p.page, 'entree_carte');
+      await jusqua(() => srv.corpsDe('POST /api/vu').length > 0);
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), [{ objet: 'carte', cercle: null }]);
+      await p.page.getByRole('button', { name: 'Non merci' }).click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+      assert.equal(srv.corpsDe('POST /api/vu').length, 1, 'le refus n’envoie rien');
+      // « Retour » : la carte de nouveau, sans la recharger ; la marque repart.
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Retour', exact: true }).click();
+      await attendreEcranCharge(p.page, 'entree_carte');
+      await jusqua(() => srv.corpsDe('POST /api/vu').length > 1);
+      assert.equal(srv.routes().filter((x) => x === 'GET /api/accord').length, 1);
+    } finally {
+      await p.fermer();
+    }
+    p = await ouvrir(srv);
+    try {
+      await attendreEcranCharge(p.page, 'entree_carte');
+      await jusqua(() => srv.corpsDe('POST /api/vu').length > 2);
+      assert.deepEqual(srv.corpsDe('POST /api/vu'), Array(3).fill({ objet: 'carte', cercle: null }));
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  for (const [nom, marque] of [['la marque refusée par le serveur (un compte sans accord antérieur)', 'sansAccordAnterieur'],
+    ['un serveur plus ancien, sans `carteRefusee`', 'ancien']] as const) {
+    test(`${nom} : l’accord pas à jour, l’interrupteur allumé, mais pas de ligne`, async () => {
+      const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false, marque });
+      const p = await versLesReglagesDuRefus(srv);
+      try {
+        assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true');
+        assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
+        assert.ok(!(await texte(p)).includes(m(CARTE)));
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+
+  test('la carte acceptée : la marque part avec l’accord, plus de ligne', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    const p = await ouvrir(srv);
+    try {
+      await attendreEcranCharge(p.page, 'entree_carte');
+      await p.page.getByRole('button', { name: /accepte/ }).click();
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      assert.equal(await interrupteur(p).getAttribute('aria-checked'), 'true');
+      assert.deepEqual(await laLigne(p), { texte: null, petites: 0 });
     } finally {
       await p.fermer();
     }

@@ -641,15 +641,17 @@ function dessinerReglages(vue, g, r, onglets) {
   //   en attendant qu'UX revoie les phrases de Chrome depuis l'icône (« touche l'icône à gauche de l'adresse » est faux
   //   depuis l'icône). À REVOIR : la forme courte de Chrome n'est pas construite ;
   // - jamais demandé : l'interrupteur, avec la ligne qui prévient de la demande d'accord, dans sa rangée ;
-  // - l'accord du compte n'est plus à jour (la nouvelle carte refusée) : l'interrupteur reste tel qu'il l'a mis, allumé
-  //   et actif ; allumé, sa deuxième ligne dit que le message ne part pas tant que la carte attend (UX,
-  //   reglages-carte-refusee-ux.md). Elle se lit sur l'état que l'écran connaît (`Etat.accordAJour`, celui qui mène à la
-  //   carte), pas sur l'écran d'où l'on vient. Éteint, elle part ; rallumé, elle revient. La ligne d'accord ne se montre
-  //   qu'interrupteur éteint, celle-ci qu'allumé : jamais les deux.
+  // - la nouvelle carte refusée : l'interrupteur reste tel qu'il l'a mis, allumé et actif ; allumé, sa deuxième ligne dit
+  //   que le message ne part pas tant que la carte attend (UX, reglages-carte-refusee-ux.md, reglages-aucun-message-ux.md).
+  //   Elle se lit sur `Reglages.carteRefusee` (CONTRAT.md, 2.12, du lot 7 serveur) : la marque posée par l'écran de la
+  //   carte (ecrans/entree.js, `marquerLaCarte`) et l'accord pas à jour, la règle même qui retient les messages ; jamais
+  //   sur l'état seul, qui ne dit pas si la marque est posée (revue des phases 3 et 4, constat 2). Absent (le contrat de
+  //   cette branche, un serveur plus ancien), il se lit faux. Éteint, elle part ; rallumé, elle revient. La ligne
+  //   d'accord ne se montre qu'interrupteur éteint, celle-ci qu'allumé : jamais les deux.
   const allume = messageAllume(vue, r);
   const ligneAccord = m.accord === 'a_demander' && !m.abonne ? { ligne: g.web ? W.reglages.messageAccord : R.messageAccord, id: 'message-18h' } : null;
-  const carteAttend = vue.etat !== null && vue.etat.session !== 'aucune' && !vue.etat.accordAJour;
-  const ligneCarte = carteAttend && allume ? { ligne: R.messageCarte, id: 'message-18h' } : null;
+  const carteRefusee = /** @type {Reglages & { readonly carteRefusee?: boolean }} */ (r).carteRefusee === true;
+  const ligneCarte = carteRefusee && allume ? { ligne: R.messageCarte, id: 'message-18h' } : null;
   const blocMessage = !m.disponible ? null : [
     g.web && g.web.messageImpossible() ? small(t(W.reglages.messageImpossible))
       : m.accord === 'refuse' && !m.abonne ? (g.web ? p(t(W.message.refuse)) : small(t(R.messageRefuse)))
