@@ -31,7 +31,7 @@
 // maquettes (2.7a : « C'était … » en grand, puis « Ça alors ! » ; 2.7b : le verdict seul en grand quand le pari est
 // juste ; 2.7c : « Tu avais passé. », puis « C'était … ») et regles.md, J2, pour le jumeau (le verdict, « C'était … »,
 // puis « … avait répondu la même chose. ») ; la carte d'un membre parti après 18h (D-067) se lit comme 2.7a, sans
-// pari. L'avis du cercle suit mots-etape2.md, partie 15 : cinq rangées d'une seule teinte, sans chiffre, le milieu écrit.
+// pari. L'avis du cercle : une barre en cinq nuances d'un seul miel, sans chiffre, le milieu écrit (D-128, D-130).
 
 import {
   band, big, boite, btn1, btn2, curseur, ecran, h, label, lien, lignes, nomPosition, p, q, raisonCitee, retour, rouvrir, rule,
@@ -389,7 +389,7 @@ function rondQuiSeRetourne(c, geste) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// L'avis du cercle (D-025 ; règle 10 ; mots-etape2.md, partie 15)
+// L'avis du cercle (D-025 ; règle 10 ; D-128 ; D-130)
 
 /** « A », « A et B », « A, B et C ». @param {readonly string[]} noms */
 function enUneListe(noms) {
@@ -415,21 +415,51 @@ export function avisLu(a) {
   ].filter((x) => x !== null).join(' ');
 }
 
-/** Cinq rangées d'une seule teinte, une par position, dans l'ordre de Répondre ; aucune n'est la réponse du joueur
- *  (règle 10) ; la longueur dit la part, sans chiffre ; le milieu en gras, « le milieu » écrit au bout.
- *  @param {AvisCercle} a */
+/** Le nom d'une réponse, de 0 (Très défavorable) à 4 (Très favorable), ses espaces insécables : « Très favorable » ne
+ *  se coupe jamais (UX, avis-cercle-cinq-nuances-legende-ux.md, point 1). @param {number} i */
+const nomInsecable = (i) => t(nomPosition(/** @type {Position} */ (i + 1))).replace(/ /g, '\u00a0');
+
+/** Sous le trait : la réponse où il tombe, ou « entre {A} et {B} » quand il tombe entre deux morceaux. @param {AvisCercle} a */
+function nomDuMilieu(a) {
+  const [x, y] = a.milieu;
+  if (x === undefined) return '';
+  return y === undefined ? nomInsecable(x - 1) : remplir(R.avis.entre, { premiere: nomInsecable(x - 1), seconde: nomInsecable(y - 1) });
+}
+
+/**
+ * La barre de l'avis du cercle (D-128 ; D-130 points 1 et 5 ; les images validées, docs/etape-6/captures/barre-cinq-nuances/) :
+ * - un morceau par réponse donnée dans le cercle, dans l'ordre de Répondre : Très défavorable à gauche, la nuance la plus
+ *   foncée ; Très favorable à droite, la plus claire. Sa longueur : le nombre de proches qui ont donné cette réponse,
+ *   sans chiffre. Une réponse que personne n'a donnée ne prend aucune place. Aucun morceau n'est la réponse du joueur
+ *   (règle 10) ;
+ * - entre deux morceaux, une fente de 2 px ; sous la barre, un lit de la couleur du fond, qui la déborde de 2 px et se
+ *   voit dans les fentes (style.css) ;
+ * - le trait, au milieu de la barre : autant de proches de chaque côté. Au-dessus, « le milieu du cercle » ; dessous, la
+ *   réponse où il tombe, ou « entre … et … » quand il tombe dans une fente (règle 10 : nombre pair, deux réponses
+ *   différentes au milieu).
+ * VoiceOver lit le bloc d'une phrase (`avisLu`) ; ce qu'il montre lui est caché.
+ * @param {AvisCercle} a
+ */
 function graphiqueDeLAvis(a) {
   const total = a.comptes.reduce((x, y) => x + y, 0);
+  const barre = h('div', { classe: 'avis-barre', 'aria-hidden': 'true' });
+  let avant = 0;
+  a.comptes.forEach((n, i) => {
+    if (n === 0 || total === 0) return;
+    // Les bords du morceau tombent aux parts cumulées ; chaque fente se prend à moitié sur ses deux voisins.
+    const gauche = avant === 0 ? 0 : 1;
+    const droite = avant + n === total ? 0 : 1;
+    const m = h('span', { classe: `avis-morceau avis-n${i + 1}`, 'data-position': i + 1 });
+    m.style.left = `calc(${(avant / total) * 100}% + ${gauche}px)`;
+    m.style.width = `calc(${(n / total) * 100}% - ${gauche + droite}px)`;
+    barre.append(m);
+    avant += n;
+  });
+  barre.append(h('span', { classe: 'avis-trait' }));
   return h('div', { classe: 'avis', role: 'img', 'aria-label': avisLu(a) },
-    a.comptes.map((n, i) => {
-      const milieu = a.milieu.includes(/** @type {Position} */ (i + 1));
-      const barre = h('span', { classe: 'avis-barre' });
-      barre.style.width = `${total === 0 ? 0 : (n / total) * 100}%`;
-      return h('div', { classe: `avis-rang${milieu ? ' milieu' : ''}`, 'aria-hidden': 'true' },
-        h('span', { classe: 'avis-nom' }, t(nomPosition(/** @type {Position} */ (i + 1)))),
-        h('span', { classe: 'avis-piste' }, barre),
-        h('span', { classe: 'avis-milieu' }, milieu ? t(R.avis.leMilieu) : ''));
-    }));
+    h('div', { classe: 'avis-mots', 'aria-hidden': 'true' }, t(R.avis.leMilieuDuCercle)),
+    barre,
+    h('div', { classe: 'avis-nom', 'aria-hidden': 'true' }, nomDuMilieu(a)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -519,7 +549,8 @@ function ecranVote(g, e, rang) {
       q(t(R.etLAssemblee)),
       titreDEtape('big', e.vote.titre),
       small(e.vote.ligne),
-      x === undefined ? null : [rule(), label(nom), p(x.avis.ligne), graphiqueDeLAvis(x.avis)],
+      // La ligne en second titre, au-dessus de la barre (les images validées par D-130 ; UX, avis-du-cercle-barre-ux.md).
+      x === undefined ? null : [rule(), label(nom), h('p', { classe: 'ttl' }, x.avis.ligne), graphiqueDeLAvis(x.avis)],
     ],
     bas: btn1(C.boutons.suivant, () => aller(memoire.index + 1, g)),
   });

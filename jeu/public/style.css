@@ -8,10 +8,10 @@
     l'application sur <html data-palette="soir"> le temps de la révélation (D-014) ;
   - les polices Alegreya et Alegreya Sans sont des fichiers de l'application (polices/, licence SIL OFL 1.1), et non
     plus des données insérées dans la page ;
-  - l'avis du cercle (l'escalier de l'essai) n'est pas repris : sa forme se décide avec 2-7 (une barre en cinq parts,
-    d'une seule teinte, DECISIONS-TECHNIQUES 2.2 ; UX et Direction artistique).
+  - l'avis du cercle (l'escalier de l'essai) n'est pas repris : sa forme est la barre en cinq nuances (D-128, D-130).
   Les blocs que ces classes habillent sont dans composants.js. Aucune couleur, police ni taille nouvelle : celles des
-  maquettes finales, telles que l'essai les a mesurées.
+  maquettes finales, telles que l'essai les a mesurées ; seules exceptions, les quatre nuances de miel de la barre de
+  l'avis du cercle, réservées à elle et à sa légende (D-128, D-130).
 */
 
 @font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("polices/alegreya-700.woff2") format("woff2"); }
@@ -277,15 +277,30 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .rond-verso { transform: rotateX(180deg); font: italic 500 1.7rem/1 var(--ft); }
 @media (prefers-reduced-motion: reduce) { .rond-interieur { transition: none; } }
 
-/* L'avis du cercle, sur la carte du vote (2.7d ; D-025 ; mots-etape2.md, partie 15 ; ajout de 2-7) : cinq rangées d'une
-   seule teinte (D-012), sans chiffre ; la longueur dit la part ; la rangée du milieu a son nom en gras et « le milieu »
-   au bout. Les trois colonnes ont la même largeur dans chaque rangée : les longueurs se comparent d'une rangée à l'autre. */
-.avis { display: grid; gap: 4px; }
-.avis-rang { display: grid; grid-template-columns: 7.6em 1fr 4.6em; align-items: center; gap: 8px; font-size: 0.85rem; min-height: 22px; }
-.avis-rang.milieu .avis-nom { font-weight: 700; }
-.avis-piste { position: relative; height: 12px; border-bottom: 1.5px solid var(--line); }
-.avis-barre { position: absolute; left: 0; top: 1px; bottom: 1px; border-radius: 3px; background: var(--caramel); }
-.avis-milieu { font-size: 0.78rem; font-style: italic; color: var(--muted); }
+/* L'avis du cercle, sur l'écran du vote (2.7d ; D-025 ; D-128 ; D-130 ; les images validées,
+   docs/etape-6/captures/barre-cinq-nuances/). Une barre d'un seul miel, en cinq nuances, une par réponse : D-128 modifie
+   D-012 pour cette barre et sa légende seulement. La longueur de chaque morceau dit le nombre de proches, sans chiffre.
+   Les nuances, de Très défavorable à Très favorable, sont celles de la Direction artistique
+   (rapports/avis-cercle-cinq-nuances-dessin-da.md) ; Favorable est le miel du jeu. Avec le fond, l'encre et l'étain,
+   elles supposent la palette du soir, où la révélation se lit toujours (D-014, D-123). */
+.avis { display: grid; }
+.avis-mots { text-align: center; font-size: 0.78rem; line-height: 1.2; color: var(--muted); }
+/* La barre : 28 px de haut ; la marge laisse dépasser le trait de 5 px. Le lit, de la couleur du fond, la déborde de
+   2 px sans prendre de place et se voit dans les fentes : chaque nuance n'a que lui pour voisin, de 4,30 à 12,01 pour 1,
+   quel que soit le halo (D-130 point 5). */
+.avis-barre { position: relative; height: 28px; margin: 7px 0; }
+.avis-barre::before { content: ""; position: absolute; inset: -2px; border-radius: 9px; background: var(--screen); }
+.avis-morceau { position: absolute; top: 0; bottom: 0; border-radius: 7px; }
+.avis-n1 { background: #9A7640; }
+.avis-n2 { background: #B38A48; }
+.avis-n3 { background: #CD9F51; }
+.avis-n4 { background: #E9B45A; }
+.avis-n5 { background: #F2CF8E; }
+/* Le trait : 2 px d'encre, un liseré de 1 px de la couleur du fond (sur la nuance la plus claire, c'est lui qui le
+   dessine), 5 px au-dessus et au-dessous de la barre. */
+.avis-trait { position: absolute; left: calc(50% - 1px); width: 2px; top: -5px; bottom: -5px; border-radius: 1px;
+  background: var(--ink); box-shadow: 0 0 0 1px var(--screen); }
+.avis-nom { text-align: center; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
 
 /* Les champs, le code à six chiffres */
 .field { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }

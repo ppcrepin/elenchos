@@ -5,7 +5,8 @@
 //   communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque bouton, aucun « % ») ;
 // - la carte s'ouvre fermée et se retourne d'un toucher (E10) ; « Suivant » sur une carte fermée la retourne d'abord ;
 //   le jumeau (D-024), « Sa raison » (R5), les points du jour et de la semaine, la carte d'un membre parti (D-067) ;
-// - l'avis de chaque cercle : cinq rangées sans chiffre, le milieu écrit, ce que VoiceOver en lit (mots-etape2.md, 15) ;
+// - l'avis de chaque cercle : la barre en cinq nuances, sans chiffre, le milieu écrit, ce que VoiceOver en lit (D-130 ;
+//   la barre en détail : avis-du-cercle.test.ts) ;
 //   à deux cercles, un écran par cercle, le vote en tête de chacun (D-112 ; maquette UX/DA, aujourdhui-revu-ux-da-2.md) ;
 // - « vu », chaque étape signalée, puis « fin » (E3) ; la croix et « Jouer » ramènent à Aujourd'hui ; « Finir la
 //   révélation › » reprend à la dernière étape vue, « Revoir la révélation › » au début ;
@@ -198,7 +199,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
     }
   });
 
-  test('le vote et l’avis de chaque cercle : cinq rangées sans chiffre, le milieu écrit, ce que lit VoiceOver ; les auteurs ; les titres', async () => {
+  test('le vote et l’avis de chaque cercle : la barre sans chiffre, le milieu écrit, ce que lit VoiceOver ; les auteurs ; les titres', async () => {
     const srv = serveur({ revelation: { ...REVELATION, reprise: null } });
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
     try {
@@ -207,7 +208,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       await attendreEcran(o.page, 'revelation_vote');
       let tout = await texte(o.page);
       for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', 'Le 9 octobre 2024. Le Sénat devait encore voter.', 'Ton cercle, lui, l’aurait adopté.',
-        'le milieu']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+        'le milieu du cercle']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       // Un graphique par cercle, nommé, dans l'ordre d'entrée, un écran chacun, le vote en tête de chacun (D-112 ;
       // l'étiquette s'écrit en capitales par le style).
       assert.deepEqual(await etiquettes(o.page), ['Famille · cercle 1 sur 2']);
@@ -215,11 +216,17 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       assert.equal(await graphe.count(), 1);
       const lu = async () => (await graphe.getAttribute('aria-label'))?.replace(/\s+/g, ' ');
       assert.equal(await lu(), 'Au milieu : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
-      // Les longueurs disent la part ; aucun chiffre dans le graphique ; le milieu en gras.
-      const largeurs = await graphe.locator('.avis-barre').evaluateAll((l) => l.map((e) => e.getAttribute('style')));
-      assert.deepEqual(largeurs, ['width: 0%;', 'width: 20%;', 'width: 0%;', 'width: 60%;', 'width: 20%;']);
+      // Un morceau par réponse donnée, dans l'ordre, sa longueur selon le nombre de proches ; aucun chiffre ; le nom sous
+      // le trait (D-130 point 1 ; la barre elle-même : avis-du-cercle.test.ts).
+      const parts = await graphe.locator('.avis-barre').evaluate((b) => {
+        const l = b.getBoundingClientRect().width;
+        // la part de chaque morceau, sa fente comprise (1 px de chaque côté intérieur), en cinquièmes
+        return [...b.querySelectorAll('.avis-morceau')].map((e) => [e.getAttribute('data-position'),
+          Math.round(((e.getBoundingClientRect().width + (e.previousElementSibling ? 1 : 0) + (e.nextElementSibling?.classList.contains('avis-morceau') ? 1 : 0)) / l) * 5 * 100) / 100]);
+      });
+      assert.deepEqual(parts, [['2', 1], ['4', 3], ['5', 1]]);
       assert.ok(!/\d/.test(await graphe.innerText()));
-      assert.deepEqual(await graphe.locator('.avis-rang.milieu .avis-nom').allInnerTexts(), ['Favorable']);
+      assert.equal((await graphe.locator('.avis-nom').innerText()).trim(), 'Favorable');
       assert.deepEqual(await verifierEcran(o.page), []);
       await suivant(o.page);
       await attendre(async () => ((await etiquettes(o.page)).join('')) === 'Amis · cercle 2 sur 2');

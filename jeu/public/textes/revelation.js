@@ -38,8 +38,11 @@ export const REVELATION = Object.freeze({
    *  (CONTRAT.md, 2.10). */
   avisDuCercle: '{nom} · cercle\u00a0{n}\u00a0sur\u00a0{total}',
   avis: Object.freeze({
-    /** Écrit au bout de la rangée du milieu (mots-etape2.md, partie 15). */
-    leMilieu: 'le milieu',
+    /** Au-dessus du trait de la barre, centré : le trait marque le milieu des proches, pas celui de l'échelle (D-130
+     *  point 1 ; UX, docs/etape-6/rapports/avis-cercle-cinq-nuances-legende-ux.md, point 3). */
+    leMilieuDuCercle: 'le milieu du cercle',
+    /** Sous le trait, en gras, quand il tombe entre deux morceaux : « entre Défavorable et Favorable » (D-130 point 1). */
+    entre: 'entre {premiere} et {seconde}',
     /** Ce que VoiceOver lit du graphique, à la place des cinq rangées : l'ordre des parts, sans nombre (partie 15). */
     lu: Object.freeze({
       auMilieu: 'Au milieu : {positions}.',
