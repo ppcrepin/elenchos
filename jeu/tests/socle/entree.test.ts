@@ -470,6 +470,30 @@ describe('le lien, la carte, le défi (2-2)', () => {
     }
   });
 
+  test('le bilan d’un joueur provisoire, passé 7 jours : sa session ne dure pas plus que la lecture de son lien ; il ne lit plus rien, et le score attend le ménage (huitième tour ; Juridique, la phrase de la 2.4)', async () => {
+    // Marie a accepté la carte et répondu au premier texte à MERCREDI_11H : sa session et la lecture de son lien lié
+    // finissent au même instant, 7 jours plus tard. En vrai, l'accord précède la première réponse, qui lie le lien : la
+    // session finit avant. Passé ce terme, seul le fichier de l'invité donnerait le score (CONTRAT, 2.4) : un joueur
+    // provisoire n'en a pas, et ne lit plus rien. Une session plus longue ne lirait pas davantage : la base ne montre le
+    // lien lié que 7 jours (contre-épreuve du huitième tour : `etape_incorrecte`).
+    const h = empreinteDuLien(s.config.secretSession as Buffer, lienMarie);
+    const SEPT_JOURS = 7 * 86_400_000;
+    s.horloge.regler(new Date(MERCREDI_11H.getTime() + SEPT_JOURS - 1));
+    try {
+      const b = await entrant(marie, 'GET', '/api/entree/bilan');
+      assert.equal(b.statut, 200, b.texte);
+      assert.equal(b.json.donnees.trouves, 2, 'à la milliseconde d’avant, le bilan est là');
+      s.horloge.regler(new Date(MERCREDI_11H.getTime() + SEPT_JOURS));
+      const apres = await entrant(marie, 'GET', '/api/entree/bilan');
+      assert.equal(apres.json.erreur, 'non_connecte', 'à l’instant exact, sa session est finie');
+      assert.equal((await entrant(marie, 'GET', '/api/etat')).json.donnees.session, 'aucune');
+    } finally {
+      s.horloge.regler(MERCREDI_11H);
+    }
+    assert.equal((await base.admin.query<{ s: number }>('SELECT score_entree AS s FROM invitation WHERE empreinte_jeton = $1', [h])).rows[0]?.s, 2,
+      'le score attend le ménage');
+  });
+
   test('le joueur provisoire part à 7 jours (ménage) ; son lien reste servi, et ne s’ouvre pas à un autre', async () => {
     const h = empreinteDuLien(s.config.secretSession as Buffer, lienMarie);
     const avant = (await base.admin.query("SELECT count(*)::int AS n FROM joueur WHERE etat = 'provisoire'")).rows[0]?.n as number;
