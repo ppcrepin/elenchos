@@ -12,7 +12,8 @@
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
-//    rejeux (revue de code du sixième tour, constat 2) ;
+//    rejeux (revue de code du sixième tour, constat 2). De préférence chez l'hébergeur, dans un conteneur d'une seule
+//    commande, qui porte le code installé ; le nombre de migrations jouées se lit (septième tour, constat 2) ;
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
