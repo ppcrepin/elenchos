@@ -16,6 +16,11 @@ export const CERCLES = Object.freeze({
     aide: 'Famille, amis… Tes invités le verront.',
     creer: 'Créer le cercle',
     apresQuitter: 'Tu n’es plus dans aucun cercle. Crée-en un pour rejouer, puis invite tes proches.',
+    // Sur Le Cercle, la liste des cercles revenue vide, l'état n'étant plus à jour (le dernier cercle quitté, ici ou sur
+    // un autre appareil) : le titre de l'écran, sous le bouton « Continuer » (`commun.boutons.continuer`), qui relit
+    // l'état et mène à 5.1. Les premiers mots de `apresQuitter`, que l'écran suivant complète ; rien n'a échoué, donc
+    // pas « Réessayer » (avis d'UX du 24 décembre 2026 : docs/etape-6/rapports/cercle-liste-vide-ux.md).
+    plusAucunCercle: 'Tu n’es plus dans aucun cercle.',
     // Sous le champ, quand le serveur refuse le nom (`nom_invalide`) : 40 caractères au plus, sans @ / : < >, pas une
     // adresse internet (les limites de la base, migration 0001).
     nomRefuse: 'Ce nom ne convient pas : 40 caractères au plus, sans les signes @ / : < >.',

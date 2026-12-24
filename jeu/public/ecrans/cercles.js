@@ -82,8 +82,10 @@ const memoire = {
   cercle: null,
   /** Le serveur ne sert pas encore Le Cercle (`introuvable`) : l'écran provisoire. */
   pasEncoreServi: false,
-  /** La lecture de Le Cercle n'a pas abouti, et rien n'en est su : la phrase de l'écran qui le dit (`enPanne`), ou null.
-   *  @type {string | null} */
+  /** La lecture de Le Cercle n'a pas abouti, et rien n'en est su : ce que dit l'écran (`enPanne`), ou null. `phrase` :
+   *  son titre ; `bouton` : le libellé de son bouton, qui relit l'état ; `systeme` : vrai pour une panne du système,
+   *  que le bandeau du réseau redit, faux pour la liste des cercles revenue vide (`noterLaPanne`).
+   *  @type {null | { phrase: string, bouton: string, systeme: boolean }} */
   panne: null,
   /** La feuille « Tes cercles » (5.6) est ouverte. */
   feuille: false,
@@ -424,12 +426,13 @@ export async function chargerCercle(_vue, g) {
   memoire.choisi = choisi;
   if (choisi === null) {
     // Plus aucun cercle : l'état n'est plus à jour, par exemple quand le joueur a quitté son dernier cercle sur un autre
-    // appareil. Le cercle à l'écran part d'abord, puis la panne se note, sans quoi `noterLaPanne` le garderait ; son
-    // « Réessayer » relit l'état, qui mène à « nommer un cercle ». Jamais de relecture de l'état d'ici : elle relancerait
-    // ce chargement, en boucle, si l'état disait encore « jeu ». « Tes cercles » ne proposerait aucun cercle : sa
-    // demande tombe (revue de la phase 13, remarque 1).
+    // appareil. Le cercle à l'écran part d'abord, puis l'écran se note, sans quoi `noterLaPanne` garderait le cercle :
+    // « Tu n'es plus dans aucun cercle. », et « Continuer », qui relit l'état et mène à « nommer un cercle » (avis d'UX
+    // du 24 décembre 2026). Jamais de relecture de l'état d'ici : elle relancerait ce chargement, en boucle, si l'état
+    // disait encore « jeu ». « Tes cercles » ne proposerait aucun cercle : sa demande tombe (revue de la phase 13,
+    // remarque 1).
     Object.assign(memoire, { cercle: null, feuille: false });
-    noterLaPanne(null);
+    noterLaPanne('plus_de_cercle');
     return;
   }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
@@ -469,14 +472,17 @@ export async function chargerCercle(_vue, g) {
 /** La lecture de Le Cercle n'a pas abouti (le serveur muet, une erreur) : si rien n'est su du cercle, l'onglet le dit
  *  (`enPanne`), et la main ira à ce titre ; un cercle déjà à l'écran y reste, comme avant (revue de la phase 7 du lot 7
  *  écrans, constat 3 ; revue du tour 6 du lot A, constat 3). « Trop de demandes » a sa phrase (même revue, remarque 5).
- *  @param {CodeErreur | null} code */
+ *  `plus_de_cercle`, que ce module seul emploie : la liste des cercles revenue vide, qui n'est pas une panne du
+ *  système ; sa phrase et « Continuer » (avis d'UX du 24 décembre 2026). @param {CodeErreur | null | 'plus_de_cercle'} code */
 function noterLaPanne(code) {
   if (memoire.cercle !== null) return;
   // La liste des cercles jamais lue : « Tes cercles », demandée par « Changer », n'aurait rien à montrer ; la demande
   // tombe ici, quand la panne est constatée, et non au dessin, qui passe aussi par une panne ancienne avant la relecture
   // (revue de la phase 8, constat 1 ; revue de la phase 9, constat 1).
   if (memoire.mesCercles === null) memoire.feuille = false;
-  memoire.panne = code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable;
+  memoire.panne = code === 'plus_de_cercle'
+    ? { phrase: M.nommer.plusAucunCercle, bouton: C.boutons.continuer, systeme: false }
+    : { phrase: code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable, bouton: C.reseau.reessayer, systeme: true };
   memoire.focus = 'titre';
 }
 
@@ -1115,19 +1121,22 @@ function dessinerLeCercle(vue, g, onglets, c) {
 /**
  * Le Cercle n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis Le Cercle,
  * comme Aujourd'hui (lot A, `enPanne` d'ecrans/aujourdhui.js) et les écrans entiers (socle.js, `injoignable`) ; la barre
- * des onglets reste. Sous un message du réseau, le titre reste pour VoiceOver seul : la classe `cache-a-l-oeil` vient
- * avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot A, constat 1). « Changer » des
- * Réglages y ouvre « Tes cercles », pour choisir un autre cercle, si la liste des cercles est lue : sans elle, la
- * feuille ne montrerait aucun cercle, et laisserait croire qu'il n'y en a pas (revue de la phase 8, constat 1). Le dessin
- * ne change pas la mémoire : la demande de feuille attend la relecture (`noterLaPanne`).
- * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {string} phrase
+ * des onglets reste. La liste des cercles revenue vide passe par le même écran, avec sa phrase et « Continuer », pour le
+ * même geste (`noterLaPanne`). Sous un message du réseau, le titre d'une panne du système reste pour VoiceOver seul : la
+ * classe `cache-a-l-oeil` vient avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot
+ * A, constat 1). « Changer » des Réglages y ouvre « Tes cercles », pour choisir un autre cercle, si la liste des
+ * cercles est lue : sans elle, la feuille ne montrerait aucun cercle, et laisserait croire qu'il n'y en a pas (revue de
+ * la phase 8, constat 1). Le dessin ne change pas la mémoire : la demande de feuille attend la relecture
+ * (`noterLaPanne`).
+ * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {{ phrase: string, bouton: string, systeme: boolean }} panne
  */
-function enPanne(vue, g, onglets, phrase) {
+function enPanne(vue, g, onglets, panne) {
   const e = ecran({
-    nom: 'cercle', onglets, corps: [titre(phrase)], bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
+    nom: 'cercle', onglets, corps: [titre(panne.phrase)], bas: btn1(panne.bouton, () => void g.actualiser(), { inactif: vue.occupe }),
     feuille: memoire.feuille && memoire.mesCercles !== null ? feuilleCercles(g) : null,
   });
-  if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
+  // « Tu n'es plus dans aucun cercle. » reste à l'œil : le bandeau ne la redit pas (avis d'UX du 24 décembre 2026).
+  if (vue.affichage.bandeau !== null && panne.systeme) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
   return e;
 }
 

@@ -717,26 +717,34 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
   });
 
   // Revue de la phase 13, remarque 1 : une liste des cercles vide, quand l'état n'est plus à jour (le joueur a quitté son
-  // dernier cercle sur un autre appareil). La dernière lecture la note en panne : « Réessayer » relit l'état, qui mène à
-  // « nommer un cercle ». Une lecture plus ancienne ne la range pas.
+  // dernier cercle sur un autre appareil). La dernière lecture la note : « Tu n'es plus dans aucun cercle. », et
+  // « Continuer », qui relit l'état et mène à « nommer un cercle » (avis d'UX du 24 décembre 2026). Une lecture plus
+  // ancienne ne la range pas.
   const VIDE = enveloppe({ cercles: [], peutCreer: true });
+  const SANS_CERCLE = 'Tu n’es plus dans aucun cercle.';
   const lesEtats = (c: { srv: ReturnType<typeof serveur> }) => c.srv.routes().filter((x) => x === 'GET /api/etat').length;
-  test('Famille à l’écran, une relecture dont la liste revient vide : la panne et « Réessayer », qui relit l’état', async () => {
+  /** Le titre de Le Cercle : son texte, la main dessus, caché à l'œil (`cache-a-l-oeil`) ; et ses deux boutons possibles. */
+  const lEcranDuCercle = (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const s = document.querySelector('#application section.ecran[data-ecran="cercle"]'); const h = s?.querySelector('h1') ?? null;
+    const b = [...(s?.querySelectorAll('button') ?? [])].map((x) => x.textContent);
+    return { titre: h === null ? null : h.textContent, main: h !== null && document.activeElement === h,
+      cache: h !== null && h.classList.contains('cache-a-l-oeil'), continuer: b.includes('Continuer'), reessayer: b.includes('Réessayer') }; })()`) as
+    Promise<{ titre: string | null; main: boolean; cache: boolean; continuer: boolean; reessayer: boolean }>;
+  test('Famille à l’écran, une relecture dont la liste revient vide : « Tu n’es plus dans aucun cercle. » et « Continuer », qui relit l’état', async () => {
     const c = await leCercleQuiRetient();
     try {
       await c.retenirPendant(c.laListe, 1, c.premierPlan);
       const etats = lesEtats(c);
       c.retenues[0]!(VIDE);
-      await c.attendreLeTitre('Elenchos ne répond pas');
-      assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true });
-      assert.equal(await c.page.evaluate("document.activeElement === document.querySelector('section.ecran[data-ecran=\"cercle\"] h1')"), true, 'la main sur la panne');
+      await c.attendreLeTitre('Tu n’es plus dans aucun cercle');
+      assert.deepEqual(await lEcranDuCercle(c.page), { titre: SANS_CERCLE, main: true, cache: false, continuer: true, reessayer: false });
       await verifie(c.page, 'cercle');
-      // Le chargement ne relit pas l'état de lui-même : c'est « Réessayer » qui le fait.
+      // Le chargement ne relit pas l'état de lui-même : c'est « Continuer » qui le fait.
       await c.page.waitForTimeout(300);
-      assert.equal(lesEtats(c), etats, 'aucune relecture de l’état avant « Réessayer »');
+      assert.equal(lesEtats(c), etats, 'aucune relecture de l’état avant « Continuer »');
       // L'état relu est à jour : le joueur n'a plus de cercle (le faux serveur dirait encore « jeu »).
-      await c.retenirPendant((d) => d.route === 'GET /api/etat', 2, () => c.page.getByRole('button', { name: 'Réessayer' }).click());
-      assert.equal(lesEtats(c), etats + 1, '« Réessayer » relit l’état');
+      await c.retenirPendant((d) => d.route === 'GET /api/etat', 2, () => c.page.getByRole('button', { name: 'Continuer' }).click());
+      assert.equal(lesEtats(c), etats + 1, '« Continuer » relit l’état');
       const sansCercle: Etat = {
         session: 'compte', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
         message: { disponible: true }, parcours: { etape: 'nommer_cercle', premierCercle: false }, finDuTest: null,
@@ -749,15 +757,16 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
-  test('« Tes cercles » ouverte, une relecture dont la liste revient vide : la panne, sans la feuille', async () => {
+  test('« Tes cercles » ouverte, une relecture dont la liste revient vide : « Tu n’es plus dans aucun cercle. », sans la feuille', async () => {
     const c = await leCercleQuiRetient();
     try {
       await c.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
       await c.page.getByRole('dialog', { name: 'Tes cercles' }).waitFor();
       await c.retenirPendant(c.laListe, 1, c.premierPlan);
       c.retenues[0]!(VIDE);
-      await c.attendreLeTitre('Elenchos ne répond pas');
+      await c.attendreLeTitre('Tu n’es plus dans aucun cercle');
       assert.equal(await c.page.getByRole('dialog', { name: 'Tes cercles' }).count(), 0);
+      assert.deepEqual(await lEcranDuCercle(c.page), { titre: SANS_CERCLE, main: true, cache: false, continuer: true, reessayer: false });
       await verifie(c.page, 'cercle');
     } finally {
       await c.fermer();
@@ -774,12 +783,49 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       c.retenues[0]!(VIDE);
       await c.page.waitForTimeout(300);
       assert.deepEqual(await etatDuCercle(c.page), { h1: 'Famille ▾', occupe: false, reessayer: false });
+      assert.equal(await c.page.getByRole('button', { name: 'Continuer' }).count(), 0, 'pas de « Continuer »');
       await verifie(c.page, 'cercle');
       // Preuve sans attente : la liste ancienne n'a rien rangé, « Tes cercles » propose toujours Famille et Amis.
       await c.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
       const feuille = c.page.getByRole('dialog', { name: 'Tes cercles' });
       await feuille.waitFor();
       for (const nom of ['Famille', 'Amis']) assert.equal(await feuille.getByRole('button', { name: nom, exact: true }).count(), 1, nom);
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  // Le bandeau du réseau ne redit pas « Tu n'es plus dans aucun cercle. » : le titre reste à l'œil, au contraire de
+  // celui d'une panne du système (avis d'UX du 24 décembre 2026).
+  test('la liste vide, puis le réseau perdu : le bandeau, et « Tu n’es plus dans aucun cercle. » reste à l’œil, avec « Continuer »', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      c.retenues[0]!(VIDE);
+      await c.attendreLeTitre('Tu n’es plus dans aucun cercle');
+      await c.page.context().setOffline(true);
+      await c.page.locator('.bandeau-reseau').waitFor({ timeout: 10_000 });
+      const e = await lEcranDuCercle(c.page);
+      assert.deepEqual({ ...e, main: undefined }, { titre: SANS_CERCLE, main: undefined, cache: false, continuer: true, reessayer: false });
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  test('une vraie panne garde « Elenchos ne répond pas… » et « Réessayer » ; sous le bandeau du réseau, son titre se cache à l’œil', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      // Amis choisi : Famille quitte l'écran, et rien n'est su d'Amis quand la lecture échoue.
+      await c.retenirPendant(c.laListe, 1, () => c.choisir('Amis'));
+      c.retenues[0]!(null);
+      await c.attendreLeTitre('Elenchos ne répond pas');
+      assert.deepEqual(await lEcranDuCercle(c.page), { titre: INJOIGNABLE, main: true, cache: false, continuer: false, reessayer: true });
+      await verifie(c.page, 'cercle');
+      await c.page.context().setOffline(true);
+      await c.page.locator('.bandeau-reseau').waitFor({ timeout: 10_000 });
+      const e = await lEcranDuCercle(c.page);
+      assert.deepEqual({ ...e, main: undefined }, { titre: INJOIGNABLE, main: undefined, cache: true, continuer: false, reessayer: true });
     } finally {
       await c.fermer();
     }
