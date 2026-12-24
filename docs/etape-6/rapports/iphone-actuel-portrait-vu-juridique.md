@@ -94,3 +94,30 @@ Si Back-end choisit (b) à cause de la phrase du dimanche, c'est aussi la meille
 - À tester avec de vraies personnes : un joueur qui lit « Avec une prochaine mise à jour… » comprend-il « mise à jour du jeu » ou « mise à jour de mon application » ? Cela décide si la règle de la condition 4 est indispensable, ou seulement prudente.
 
 Fichiers lus : `docs/etape-6/rapports/annonce-integration3-frontend.md`, `(copie de la version en ligne, 077b7c0)/jeu/public/textes/reglages.js` (l. 150-259), `(copie de la version en ligne, 077b7c0)/jeu/src/serveur/accord.ts` (l. 31-39), `docs/etape-6/mots-jeu-entier.md` (partie 10), `docs/etape-6/donnees.md` (l. 270-274, 318-341, 496), `docs/decisions.md` (D-075 à D-083, D-098, D-110, D-111, D-116 point 3, D-117 point 7, D-118 point 4).
+
+---
+
+## Suite, le même soir : le défi arrêté sur iPhone
+
+# Le défi arrêté sur iPhone : la suite de l'avis de Juridique
+
+**Aujourd'hui, aucun invité ne peut être au milieu d'un défi dans l'application iPhone.** L'écran du défi arrêté ne s'adresse qu'à un invité sans compte. Or le porteur est le seul à avoir l'application d'essai (décision du 23 décembre, D-098 point 1), et il a un compte. S'il avait lui-même un défi en cours dans un autre cercle, il verrait la ligne une fois sur Aujourd'hui, pas cet écran (D-117 point 3). Le relecteur d'Apple ne peut pas non plus tomber sur cet écran : son lien mène à un cercle de démonstration dont l'invitant ne part jamais (D-065 point 3).
+
+**Ma condition est donc tenue en fait.** Les deux lignes « Si ton entrée s'arrête… » ne sont fausses pour personne aujourd'hui. Dans Chrome, l'écran existe. Sur iPhone, aucun invité ne peut être concerné. « Quitter » peut partir avec cette mise en ligne. Une seule réserve, sous forme d'hypothèse : une page Chrome ouverte avant la mise en ligne reçoit l'accueil elle aussi (`entree.ts`, l. 93-97). Personne ne semble être en plein défi dans Chrome, puisque le père a déjà un compte. À confirmer si une invitation est en cours.
+
+**On peut l'ajouter à la même question, sans nouvelle option.** La réponse « Moi seul » couvre les deux points. Je propose de compléter les lignes de justification ainsi :
+- « Moi seul » (Recommandé) : la mise en ligne peut partir, et personne ne peut être au milieu d'un défi sur iPhone.
+- « Quelqu'un d'autre aussi » : on exige la nouvelle version dès la mise en ligne, et le numéro de fabrication doit être écrit avant.
+- « Je ne sais pas » : on fait comme pour « quelqu'un d'autre ».
+
+Attention : exiger la nouvelle version ne suffit pas à lui seul. Tant que `PREMIERE_FABRICATION_DEFI_ARRETE` vaut `null`, même la nouvelle application reçoit l'accueil, et l'invité n'a pas « Effacer mes réponses ».
+
+**Quand écrire le numéro de fabrication.**
+- Ce n'est pas bloquant pour la mise en ligne d'aujourd'hui.
+- C'est bloquant avant tout autre testeur sur iPhone, et en tout cas avant la sortie sur l'App Store. Le relecteur d'Apple ne compte pas, son cercle étant de démonstration.
+- Mon conseil : l'écrire dans la version du serveur qui suit l'arrivée de la nouvelle application dans TestFlight, puis faire le test demandé (partie 17.2) sur l'iPhone du porteur. Un invité est en plein défi, son invitant quitte le cercle, et on vérifie que l'écran s'affiche et que « Effacer mes réponses » marche.
+- Jamais trop tôt : un numéro écrit avant la fabrication qui contient l'écran ferait recevoir à l'application un état qu'elle ne sait pas afficher. Elle montrerait un écran vide.
+
+**Décisions touchées :** aucune. La réponse s'appuie sur D-098 point 1, D-117 point 3 et D-065 point 3, et sur la partie 17.2 de `mots-jeu-entier.md`.
+
+**Limites :** j'ai lu seulement les lignes 84-107 de `(copie de sonde de la revue) jeu/src/serveur/routes/entree.ts` et les parties 10.1 et 17.2 de `docs/etape-6/mots-jeu-entier.md`. Je n'ai pas lu le rapport de Cohérence. « Aucun invité en plein défi dans Chrome » est une hypothèse, que je n'ai pas vérifiée dans la base.
