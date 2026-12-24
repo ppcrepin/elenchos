@@ -114,6 +114,12 @@ function reponsesBrutes(t: string, membres: readonly MembreCercle[]): Map<IdMemb
 function niveauxDuCercle(t: string, membres: readonly MembreCercle[]): (1 | 2 | 3 | 4 | 5)[] {
   return [...reponsesBrutes(t, membres).values()].map((r) => r.niveau);
 }
+/** Le vote de l'Assemblée sur chaque texte. regles.md (section 6) ne le donne pas : ce sont ceux du lot inventé que lit
+ *  la même semaine servie par le serveur (tests/socle/revelation.test.ts : A à H sont T04 à T11, adoptés et rejetés en
+ *  alternance, outils/lot-invente.ts). */
+const VOTE: Record<string, 'adopte' | 'rejete'> = { A: 'adopte', B: 'rejete', C: 'adopte', D: 'rejete', E: 'adopte', F: 'rejete', G: 'adopte', H: 'rejete' };
+/** L'avis du cercle sur le texte `t` (règle 10), avec le vote de ce texte. */
+const avisDe = (t: string, membres: readonly MembreCercle[]) => avisDuCercle(niveauxDuCercle(t, membres), VOTE[t] as 'adopte' | 'rejete');
 
 function cles(cercle: string, jour: Jour): { surprise: string; hasard: string; cachee: string; ordre: string } {
   const s = `|${cercle}|Marie|${jour}|`;
@@ -234,9 +240,11 @@ describe('J1 · Lundi : une manche ordinaire, curseurs flous', () => {
     assert.equal(r.points, 2);
     assert.equal(r.raisonCacheeTrouvee, true);
     assert.equal(r.hasard.toString(), '3/4');
-    const avis = avisDuCercle(niveauxDuCercle('A', FAMILLE_MEMBRES));
+    // Le cercle penche contre ; l'Assemblée a adopté A : « lui » (D-130 point 3).
+    const avis = avisDe('A', FAMILLE_MEMBRES);
     assert.deepEqual(avis?.milieu, [2]);
     assert.equal(avis?.phrase, "Ton cercle, lui, l'aurait rejeté.");
+    assert.equal(avis?.aussi, false);
     assert.equal(phraseDe('Marie', 'B'), "Aujourd'hui, tu as fait passer l'innovation avant la précaution.");
   });
 });
@@ -283,7 +291,8 @@ describe('J2 · Mardi : deux réponses identiques, puis un jumeau', () => {
       r.cartes.map((c) => c.h.toString()),
       ['1/2', '1/4', '1/4'],
     );
-    assert.equal(avisDuCercle(niveauxDuCercle('B', FAMILLE_MEMBRES))?.ligne, 'adopte');
+    // Le cercle l'aurait adopté ; l'Assemblée a rejeté B : « lui ».
+    assert.deepEqual([avisDe('B', FAMILLE_MEMBRES)?.ligne, avisDe('B', FAMILLE_MEMBRES)?.phrase], ['adopte', "Ton cercle, lui, l'aurait adopté."]);
     assert.equal(phraseDe('Marie', 'C'), "Aujourd'hui, tu as fait passer la tradition avant le changement.");
   });
 });
@@ -318,9 +327,11 @@ describe('J3 · Mercredi : deux cartes identiques servies ensemble', () => {
         ['Ines', 'Hugo', 'juste_et_raison'],
       ],
     );
-    const avis = avisDuCercle(niveauxDuCercle('C', FAMILLE_MEMBRES));
+    // Partagé : la phrase ne change pas, quel que soit le vote (l'Assemblée a adopté C).
+    const avis = avisDe('C', FAMILLE_MEMBRES);
     assert.deepEqual(avis?.milieu, [2, 3]);
     assert.equal(avis?.phrase, 'Ton cercle, lui, était partagé.');
+    assert.equal(avis?.aussi, false);
     assert.equal(phraseDe('Marie', 'D'), "Aujourd'hui, tu as fait passer la décision locale avant la décision nationale.");
   });
 });
@@ -374,8 +385,8 @@ describe('J4 · Jeudi : deux cercles, et Hugo dans les deux', () => {
     );
     assert.equal(rf.points, 1);
     assert.equal(ra.points, 1);
-    assert.equal(avisDuCercle(niveauxDuCercle('D', FAMILLE_MEMBRES))?.ligne, 'adopte');
-    assert.equal(avisDuCercle(niveauxDuCercle('D', AMIS_MEMBRES)), null);
+    assert.equal(avisDe('D', FAMILLE_MEMBRES)?.phrase, "Ton cercle, lui, l'aurait adopté.");
+    assert.equal(avisDe('D', AMIS_MEMBRES), null);
     assert.equal(phraseDe('Marie', 'E'), "Aujourd'hui, tu as fait passer l'innovation avant la précaution.");
   });
 });
@@ -436,10 +447,13 @@ describe('J5 · Vendredi : 18h arrive en pleine manche', () => {
       ['juste_et_raison'],
     );
   });
-  test('avis du cercle : « partagé » dans « Famille », « adopté » dans « Amis » (trois réponses)', () => {
-    assert.equal(avisDuCercle(niveauxDuCercle('E', FAMILLE_MEMBRES))?.ligne, 'partage');
-    const a = avisDuCercle(niveauxDuCercle('E', AMIS_MEMBRES));
+  test('avis du cercle : « partagé » dans « Famille », « adopté » dans « Amis » (trois réponses), « aussi » : l’Assemblée l’a adopté', () => {
+    assert.equal(avisDe('E', FAMILLE_MEMBRES)?.ligne, 'partage');
+    assert.equal(avisDe('E', FAMILLE_MEMBRES)?.phrase, 'Ton cercle, lui, était partagé.');
+    const a = avisDe('E', AMIS_MEMBRES);
     assert.equal(a?.ligne, 'adopte');
+    assert.equal(a?.aussi, true);
+    assert.equal(a?.phrase, "Ton cercle aussi l'aurait adopté.");
   });
   test('les quatre phrases du jour (texte F)', () => {
     assert.equal(phraseDe('Thomas', 'F'), "Aujourd'hui, tu as fait passer la liberté avant la sécurité.");
@@ -509,10 +523,10 @@ describe('J6 · Samedi : une manche à deux cartes', () => {
       ra.cartes.map((c) => c.verdict),
       ['juste'],
     );
-    const avis = avisDuCercle(niveauxDuCercle('F', FAMILLE_MEMBRES));
+    const avis = avisDe('F', FAMILLE_MEMBRES);
     assert.deepEqual(avis?.comptes, [0, 2, 1, 1, 1]);
     assert.equal(avis?.ligne, 'partage');
-    assert.equal(avisDuCercle(niveauxDuCercle('F', AMIS_MEMBRES)), null);
+    assert.equal(avisDe('F', AMIS_MEMBRES), null);
     assert.equal(phraseDe('Marie', 'G'), "Aujourd'hui, tu as fait passer la décision locale avant la décision nationale.");
   });
 });
@@ -544,8 +558,9 @@ describe('J7 · Dimanche : les titres et la phrase de la semaine', () => {
     );
     assert.equal(r.points, 3);
     assert.equal(r.raisonCacheeTrouvee, true);
-    assert.equal(avisDuCercle(niveauxDuCercle('G', FAMILLE_MEMBRES))?.ligne, 'adopte');
-    assert.equal(avisDuCercle(niveauxDuCercle('G', AMIS_MEMBRES)), null);
+    assert.equal(avisDe('G', FAMILLE_MEMBRES)?.ligne, 'adopte');
+    assert.equal(avisDe('G', FAMILLE_MEMBRES)?.phrase, "Ton cercle aussi l'aurait adopté.");
+    assert.equal(avisDe('G', AMIS_MEMBRES), null);
     assert.equal(phraseDe('Marie', 'H'), "Aujourd'hui, tu n'as penché ni vers la tradition ni vers le changement.");
     assert.deepEqual(formeMessage18h({ avaitDesCartes: true, avaitReponduAuTexteRevele: true, titresCeSoir: true }), { forme: 'cartes', titres: true });
   });
@@ -916,7 +931,7 @@ describe('J10 · Semaine 14 : un départ, une arrivée, un texte corrigé', () =
     assert.equal(validee.cartes[0]?.visage, null);
     assert.deepEqual(appliquerGeste(validee, { type: 'poser', carte: 0, visage: 'Hugo' }), { refus: 'deja_validee' });
     // L'avis du cercle sur M compte quatre réponses.
-    assert.equal(avisDuCercle([...repApres.values()].map((x) => x.niveau))?.comptes.reduce((a, b) => a + b, 0), 4);
+    assert.equal(avisDuCercle([...repApres.values()].map((x) => x.niveau), 'adopte')?.comptes.reduce((a, b) => a + b, 0), 4);
   });
 
   test('« Semaine 13 · Le Devin : un ancien membre » ; Paul ne peut plus être Le Mystère', () => {

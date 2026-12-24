@@ -1,8 +1,9 @@
 // Comparaison avec le moteur du second essai (docs/essai/a-ne-pas-ouvrir-2/outillage/page/moteur.js et noyau.js, lus
 // pour leur code seulement), sur des milliers de cas tirés au hasard, pour les fonctions communes. Là où regles.md
 // change un chiffre (seuil net, largeur, Pas de Côté), le moteur reçoit les chiffres de l'essai pour la comparaison ;
-// là où regles.md change une règle (carte « qui et pourquoi », ordre, seuils des tempéraments, « Entre … »), la
-// comparaison porte sur la partie commune et l'écart est dit en tête du fichier du moteur.
+// là où regles.md change une règle (carte « qui et pourquoi », ordre, seuils des tempéraments, « Entre … », le côté de
+// l'avis du cercle pour deux milieux, D-134), la comparaison porte sur la partie commune et l'écart est dit en tête du
+// fichier du moteur.
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -239,15 +240,31 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
 
   test('l’avis du cercle : 10 000 répartitions', () => {
     const r = alea(6);
+    let ecarts = 0;
     for (let i = 0; i < 10_000; i++) {
       const niveaux = Array.from({ length: r.entier(0, 10) }, () => r.entier(1, 5) as Niveau);
       const membres = niveaux.map((_, k) => `m${k}`);
       const ctx = { scelle: { textes: { X: {} } }, estEntree: () => false, membres, reponse: (m: string) => ({ niveau: niveaux[membres.indexOf(m)] }) };
-      const a = avisDuCercle(niveaux);
+      // Le vote de l'Assemblée ne change que la phrase (« aussi », D-130 point 3), que l'essai n'avait pas.
+      const vote = i % 2 === 0 ? 'adopte' : 'rejete';
+      const a = avisDuCercle(niveaux, vote);
       const b = R.avisCercle(ctx, 'X');
       if (b === null) assert.equal(a, null);
-      else assert.deepEqual([a?.comptes, a?.milieu, a?.ligne], [b.comptes, b.milieu, b.ligne]);
+      else {
+        assert.deepEqual([a?.comptes, a?.milieu], [b.comptes, b.milieu]);
+        // D-134 point 5 change la règle pour deux milieux, dit en tête de src/regles/revelation.ts : le côté suit le mot
+        // sous le trait, Défavorable pour Très défavorable et Neutre, Favorable pour Neutre et Très favorable.
+        const ecart = ({ '1,3': 'rejete', '3,5': 'adopte' } as const)[String(a?.milieu) as '1,3' | '3,5'];
+        if (ecart === undefined) assert.equal(a?.ligne, b.ligne);
+        else {
+          assert.equal(a?.ligne, ecart, String(a?.milieu));
+          ecarts += 1;
+        }
+        assert.equal(a?.aussi, a?.ligne === vote);
+      }
     }
+    // Les deux milieux de l'écart ont bien été rencontrés.
+    assert.ok(ecarts > 50, `milieux de l'écart : ${ecarts}`);
   });
 
   test('les titres de la semaine : 1 000 semaines (Le Devin, Le Mystère, Le Fidèle, la surprise, Le Sans-Faute)', () => {

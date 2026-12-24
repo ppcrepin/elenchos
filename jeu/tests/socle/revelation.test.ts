@@ -125,8 +125,11 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     assert.equal(r.statut, 409, r.texte);
     assert.equal(r.json.erreur, 'rien_a_reveler');
   };
-  const avisLigne = (x: 'adopte' | 'rejete' | 'partage') => typographier({
+  /** La ligne au-dessus de la barre (règle 10 ; D-130 point 3) : « aussi » quand le cercle penche du côté du vote du
+   *  texte (A, C, E et G adoptés, B, D, F et H rejetés : le lot inventé), « lui » de l'autre côté, « partagé » inchangé. */
+  const avisLigne = (x: 'adopte' | 'rejete' | 'partage' | 'aussi_adopte') => typographier({
     adopte: "Ton cercle, lui, l'aurait adopté.", rejete: "Ton cercle, lui, l'aurait rejeté.", partage: 'Ton cercle, lui, était partagé.',
+    aussi_adopte: "Ton cercle aussi l'aurait adopté.",
   }[x]);
   const raison = (t: Lettre, k: 1 | 2 | 3 | 4) => ({ rang: k, texte: typographier(`Raison ${k} du texte ${t}.`) });
   /** Les étapes « vote » et « auteurs » attendues, pour la réponse de `nom` à ce texte. */
@@ -471,7 +474,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const r = await revelation('Marie');
       const avis = [
         { cercle: FAMILLE, avis: { ligne: avisLigne('partage'), comptes: [1, 1, 1, 2, 0], milieu: [3] } },
-        { cercle: AMIS, avis: { ligne: avisLigne('adopte'), comptes: [0, 1, 0, 2, 0], milieu: [4] } },
+        { cercle: AMIS, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 1, 0, 2, 0], milieu: [4] } },
       ];
       assert.deepEqual(r.etapes, [
         attribution(FAMILLE, 1, 1, 3, carte(FAMILLE.id, 'E', 'Ines', { pari: 'Ines', verdict: 'juste' }), null),
@@ -520,7 +523,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         attribution(FAMILLE, 1, 1, 3, carte(FAMILLE.id, 'G', 'Paul', { pari: 'Paul', verdict: 'juste' }), null),
         attribution(FAMILLE, 2, 2, 3, carte(FAMILLE.id, 'G', 'Ines', { pari: 'Ines', verdict: 'juste' }), null),
         attribution(FAMILLE, 3, 3, 3, carte(FAMILLE.id, 'G', 'Thomas', { pari: 'Thomas', pourquoi: 3, verdict: 'juste_et_raison', cachee: true }), [3, 14]),
-        ...voteEtAuteurs('G', 'Marie', [{ cercle: FAMILLE, avis: { ligne: avisLigne('adopte'), comptes: [0, 1, 0, 3, 0], milieu: [4] } }]),
+        ...voteEtAuteurs('G', 'Marie', [{ cercle: FAMILLE, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 1, 0, 3, 0], milieu: [4] } }]),
         // Le Devin : Marie (14 points, comme Paul ; 4 raisons cachées contre 3). Le Mystère : Inès (1/3, comme Paul ; 6 erreurs
         // contre 5). Le Fidèle : Marie, Inès, Paul, dans l'ordre d'arrivée. La surprise : D (1/2, comme E ; 5 erreurs contre 4).
         { id: `t-${FAMILLE.id}-devin`, type: 'titre', cercle: FAMILLE, titre: 'devin', titulaires: [visage(FAMILLE.id, 'Marie')] },
@@ -621,7 +624,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const z = await revelation('Zoe');
       assert.deepEqual(z.etapes, [
         { id: 'vote', type: 'vote', vote: voteAffiche((textes.get('A') as TexteGarde).vote),
-          avis: [{ cercle: AUTRE, avis: { ligne: avisLigne('adopte'), comptes: [0, 0, 0, 3, 0], milieu: [4] } }] },
+          avis: [{ cercle: AUTRE, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 0, 0, 3, 0], milieu: [4] } }] },
         { id: 'auteurs', type: 'auteurs', auteurTexte: proposePar((textes.get('A') as TexteGarde).auteur), taRaison: taRaison(raisonDeRang(textes.get('A') as TexteGarde, 1)) },
       ]);
       const tout = JSON.stringify(z) + (await appel('Zoe', 'POST', '/api/fiche', { texte: id('A') })).texte + (await appel('Zoe', 'GET', '/api/etat')).texte;

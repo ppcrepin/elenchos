@@ -38,11 +38,19 @@ export const REVELATION = Object.freeze({
    *  (CONTRAT.md, 2.10). */
   avisDuCercle: '{nom} · cercle\u00a0{n}\u00a0sur\u00a0{total}',
   avis: Object.freeze({
-    /** Écrit au bout de la rangée du milieu (mots-etape2.md, partie 15). */
-    leMilieu: 'le milieu',
-    /** Ce que VoiceOver lit du graphique, à la place des cinq rangées : l'ordre des parts, sans nombre (partie 15). */
+    /** Au-dessus du trait de la barre, centré : le trait marque le milieu des proches, pas celui de l'échelle (D-130
+     *  point 1 ; UX, docs/etape-6/rapports/avis-cercle-cinq-nuances-legende-ux.md, point 3). */
+    leMilieuDuCercle: 'le milieu du cercle',
+    /** Ce que VoiceOver lit de la barre : le milieu, puis l'ordre des parts, sans nombre, puis les réponses absentes
+     *  (mots-etape2.md, partie 15 ; la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2, et
+     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : le mot écrit sous le trait, jamais
+     *  « entre » (D-134 ; UX et Game design, voiceover-barre-d134-ux.md, partie 2). */
     lu: Object.freeze({
-      auMilieu: 'Au milieu : {positions}.',
+      auMilieu: 'Au milieu du cercle : {milieu}.',
+      /** Une seule réponse dans le cercle : « Aucune réponse : … » n'est pas dite, la phrase la contient déjà. */
+      toutes: 'Toutes les réponses : {position}.',
+      /** Plusieurs réponses, toutes à parts égales : dans l'ordre de la barre, sans « à égalité ». */
+      partsEgales: 'À parts égales : {positions}.',
       plusSouvent: 'Le plus souvent : {groupes}.',
       puis: 'puis {positions}',
       egalite: '{positions}, à égalité',

@@ -776,7 +776,10 @@ export type CarteRevelee = {
 
 /** L'avis du cercle (D-025), dès trois réponses (règle 10) ; jamais un pourcentage, jamais la réponse du joueur marquée. */
 export type AvisCercle = {
-  /** « Ton cercle, lui, l'aurait adopté. » (ou « rejeté », ou « était partagé »). */
+  /** « Ton cercle aussi l'aurait adopté. » quand le côté du mot sous le trait est celui du vote de l'Assemblée, « Ton
+   *  cercle, lui, l'aurait adopté. » quand il est l'autre (de même pour « rejeté ») ; « Ton cercle, lui, était
+   *  partagé. » quand ce mot est Neutre, quel que soit le vote (règle 10 ; D-130 point 3 ; D-134 point 5 ;
+   *  src/regles/revelation.ts, `phraseDuMot`). L'écran calcule le même mot à partir de `milieu`. */
   readonly ligne: string;
   /** Le nombre de réponses à chaque position, de Très défavorable à Très favorable. */
   readonly comptes: readonly [number, number, number, number, number];

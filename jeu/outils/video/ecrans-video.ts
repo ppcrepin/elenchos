@@ -114,7 +114,8 @@ const VOTE = voteAffiche(FICHE.vote);
 // Les noms des cinq positions, ceux de l'application (chargés comme le fait le serveur, src/serveur/pages.ts).
 const { COMMUN } = (await import(pathToFileURL(resolve(import.meta.dirname, '../../public/textes/commun.js')).href)) as { COMMUN: { positions: readonly string[] } };
 const POSITIONS = COMMUN.positions;
-const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3, ...FICHE.cercle.autres]);
+// Le cercle entier (main) et l'issue du vote, que la règle demande depuis le lot 3 (lot-barre ; intégration 3).
+const AVIS = avisDuCercle([FICHE.cercle.toi, FICHE.cercle.ines, FICHE.cercle.carte2, FICHE.cercle.carte3, ...FICHE.cercle.autres], FICHE.vote.issue);
 if (AVIS === null) throw new Error('avis du cercle absent : moins de trois réponses');
 
 // Ce que la vidéo dessine hors du téléphone, à partir du texte (clé « video » d'ecrans.json).
