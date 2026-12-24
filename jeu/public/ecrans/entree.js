@@ -119,12 +119,15 @@ const memoire = {
   sansReponse: false,
   /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
   incertain: false,
-  /** Le numéro du défi de ce module, avancé à chaque oubli (`oublierLeDefi`) : un nouveau lien, un défi fini, un refus.
-   *  Un geste le lit avant son échange (`POST /api/lien`, `/api/accord`, `/api/entree/repondre`, `GET /api/entree`,
-   *  `/api/entree/bilan`, `/api/accord`), et le renvoi automatique avant sa minuterie ; revenu, s'il a changé, un autre défi a pris l'écran entre-temps (un lien
-   *  touché pendant l'échange), et la réponse, celle de l'ancien, n'y touche plus (revue du troisième tour de
-   *  l'intégration 1, constat 2). `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne
-   *  vient qu'après le contrôle de son appelant. Jamais remis à zéro. */
+  /** Le numéro du défi de ce module. `oublierLeDefi` l'avance (un nouveau lien, un défi fini, un refus) ; il n'est
+   *  jamais remis à zéro. Un échange le lit à son départ et s'arrête au retour s'il a changé : un autre défi a pris
+   *  l'écran entre-temps (un lien touché pendant l'échange), et la réponse de l'ancien n'y touche plus (revue du
+   *  troisième tour de l'intégration 1, constat 2).
+   *  - Les échanges : `POST /api/lien`, `GET` et `POST /api/accord`, `GET /api/entree`, `GET /api/entree/bilan`,
+   *    `POST /api/entree/repondre`.
+   *  - Le renvoi automatique le lit à la pose de sa minuterie.
+   *  - `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne vient qu'après le contrôle de
+   *    son appelant. */
   defi: 0,
 };
 
