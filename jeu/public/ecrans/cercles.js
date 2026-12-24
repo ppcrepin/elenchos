@@ -433,6 +433,10 @@ export async function chargerCercle(_vue, g) {
  *  @param {CodeErreur | null} code */
 function noterLaPanne(code) {
   if (memoire.cercle !== null) return;
+  // La liste des cercles jamais lue : « Tes cercles », demandée par « Changer », n'aurait rien à montrer ; la demande
+  // tombe ici, quand la panne est constatée, et non au dessin, qui passe aussi par une panne ancienne avant la relecture
+  // (revue de la phase 8, constat 1 ; revue de la phase 9, constat 1).
+  if (memoire.mesCercles === null) memoire.feuille = false;
   memoire.panne = code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable;
   memoire.focus = 'titre';
 }
@@ -1075,14 +1079,14 @@ function dessinerLeCercle(vue, g, onglets, c) {
  * des onglets reste. Sous un message du réseau, le titre reste pour VoiceOver seul : la classe `cache-a-l-oeil` vient
  * avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot A, constat 1). « Changer » des
  * Réglages y ouvre « Tes cercles », pour choisir un autre cercle, si la liste des cercles est lue : sans elle, la
- * feuille ne montrerait aucun cercle, et laisserait croire qu'il n'y en a pas (revue de la phase 8, constat 1).
+ * feuille ne montrerait aucun cercle, et laisserait croire qu'il n'y en a pas (revue de la phase 8, constat 1). Le dessin
+ * ne change pas la mémoire : la demande de feuille attend la relecture (`noterLaPanne`).
  * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {string} phrase
  */
 function enPanne(vue, g, onglets, phrase) {
-  if (memoire.mesCercles === null) memoire.feuille = false;
   const e = ecran({
     nom: 'cercle', onglets, corps: [titre(phrase)], bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
-    feuille: memoire.feuille ? feuilleCercles(g) : null,
+    feuille: memoire.feuille && memoire.mesCercles !== null ? feuilleCercles(g) : null,
   });
   if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
   return e;

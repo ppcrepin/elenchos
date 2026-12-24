@@ -364,6 +364,39 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
+  // Revue de la phase 9, constat 1 : une panne ancienne. Le Cercle ouvert pendant que la liste des cercles est muette,
+  // puis Moi, Réglages. Le serveur revenu, « Changer » ouvre « Tes cercles », avec les deux cercles : la panne d'avant,
+  // dessinée le temps de la relecture, n'efface plus la demande de feuille, et ne montre jamais de feuille vide.
+  test('une panne ancienne de Le Cercle, le serveur revenu : « Changer » ouvre « Tes cercles », avec les deux cercles, jamais vide', async () => {
+    let muet = true;
+    const srv = serveur({ panne: (d) => (muet && d.route === 'GET /api/cercles' ? null : undefined) });
+    const p = await ouvrirPage({ pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
+    try {
+      await attendreEcran(p.page, 'aujourdhui');
+      await p.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: 'Elenchos ne répond pas' }).waitFor({ timeout: 10_000 });
+      await p.page.getByRole('button', { name: 'Moi' }).click();
+      await attendreEcran(p.page, 'moi');
+      await p.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcran(p.page, 'reglages');
+      muet = false;
+      // Chaque feuille posée : les cercles qu'elle propose.
+      await p.page.evaluate(`(() => { const vues = globalThis.__feuilles = [];
+        new MutationObserver(() => { for (const f of document.querySelectorAll('[role="dialog"]'))
+          vues.push([...f.querySelectorAll('button.opt')].map((b) => b.textContent).join(',')); })
+          .observe(document.getElementById('application'), { childList: true, subtree: true }); })()`);
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      assert.deepEqual(await feuille.locator('button.opt').allInnerTexts(), ['Famille', 'Amis']);
+      const vues = await p.page.evaluate('globalThis.__feuilles') as string[];
+      assert.deepEqual(vues.filter((x) => x !== 'Famille,Amis'), [], `jamais une feuille vide : ${JSON.stringify(vues)}`);
+      await verifie(p.page, 'cercle');
+    } finally {
+      await p.fermer();
+    }
+  });
+
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
   test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {
