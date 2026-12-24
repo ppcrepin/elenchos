@@ -2,6 +2,8 @@
 
 *Recopié par l'orchestrateur, d'après le rapport de l'intégration 1 du 24 décembre 2026. Travaux en cours, non relus.*
 
+*Erratum de l'orchestrateur (24 décembre) : deux phrases de ce rapport sont dépassées. Le mélange de versions ne « casserait » pas seulement « le bloc au toucher » : il figeait l'écran d'attente (revue `integration1-corrections-revue-code.md`, corrigé au troisième tour). La phrase courte de Chrome n'est plus prise : « Pas de relance. Ton téléphone va te demander ton accord. » est revenue (`integration1-tour3-construit.md`).*
+
 ## En bref
 
 - Sept corrections de la revue sont faites, plus le défaut de Chrome ouvert depuis l'icône, demandé en cours de route. Six commits sur `integration-1-porte-web`, après `69591f4`. Rien n'est poussé, aucun historique réécrit, chaque fichier ajouté par son nom.
