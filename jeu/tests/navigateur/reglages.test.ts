@@ -206,11 +206,16 @@ async function leCercleQuiRetient() {
   await page.locator(h1, { hasText: 'Famille' }).waitFor();
   return {
     ...p, srv, retenues,
-    /** Retient les demandes que `f` désigne pendant le geste, jusqu'à en tenir `n` en tout. */
+    /** Retient les demandes que `f` désigne pendant le geste, jusqu'à en tenir `n` en tout. Une demande qui ne part pas
+     *  fait tomber le test en dix secondes, au lieu de l'arrêter pour toujours. */
     retenirPendant: async (f: (d: Demande) => boolean, n: number, geste: () => Promise<unknown>) => {
       retenir = f;
       await geste();
-      while (retenues.length < n) await page.waitForTimeout(20);
+      const fin = Date.now() + 10_000;
+      while (retenues.length < n) {
+        if (Date.now() > fin) throw new Error(`${n} demandes retenues attendues, ${retenues.length} parties`);
+        await page.waitForTimeout(20);
+      }
       retenir = () => false;
     },
     voirDe: (id: string) => (d: Demande) => d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === id,
@@ -682,6 +687,29 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       c.retenues[0]!(LISTE);
       await c.attendreLeTitre('Famille');
       assert.deepEqual(await etatDuCercle(c.page), { h1: 'Famille ▾', occupe: false, reessayer: false });
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  // Revue de la phase 13, remarque 4 : le chemin de la correction du constat 1 où tout réussit. La panne est à l'écran,
+  // la liste ancienne arrive sans y toucher, puis son cercle réussit : il remplace la panne, et la main va à son titre.
+  // Le test (b) ne le joue pas : la liste de sa lecture ancienne est rangée avant l'échec.
+  test('la panne à l’écran, la liste ancienne arrive, puis son cercle réussit : Amis remplace la panne, la main sur son titre', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, () => c.choisir('Amis'));
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(null);
+      await c.attendreLeTitre('Elenchos ne répond pas');
+      // La main de VoiceOver posée sur « Réessayer », qui part avec la panne : elle doit aller au titre du cercle.
+      await c.page.getByRole('button', { name: 'Réessayer' }).focus();
+      await c.retenirPendant(c.voirDe('c-amis'), 3, async () => { c.retenues[0]!(LISTE); });
+      c.retenues[2]!(enveloppe(cercleVu('c-amis', 'Amis')));
+      await c.attendreLeTitre('Amis');
+      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Amis ▾', occupe: false, reessayer: false });
+      assert.equal(await c.page.evaluate("document.activeElement === document.querySelector('section.ecran[data-ecran=\"cercle\"] h1')"), true, 'la main sur le titre');
       await verifie(c.page, 'cercle');
     } finally {
       await c.fermer();
