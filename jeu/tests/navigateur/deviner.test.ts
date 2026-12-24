@@ -485,6 +485,57 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  // La réponse montrée est gardée par manche : son texte d'hier et son cercle (revue de code du lot A, constat 8 et la
+  // contre-épreuve sans test) ; « Valider » efface l'entrée.
+  test('la manche du second cercle s’ouvre sur sa première réponse, même après la dernière du premier', async () => {
+    const amis = aujourdhui(manche({ cercle: AMIS, rang: 2, total: 2 }), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'fait' }, { nom: 'Amis', etat: 'en_cours' }] } });
+    const srv = serveur({ avant: aujourdhui(manche({ rang: 1, total: 2 })), apresValider: amis });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => un(await o.page.locator('section.ecran .corps > .hier > span').first().innerText()).startsWith('Amis · 2 sur 2'));
+      assert.equal((await lireRangee(o.page)).courante, 0);
+      assert.equal(await o.page.getByRole('button', { name: 'Réponse suivante' }).count(), 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('une autre semaine, le même jour : la manche d’un autre texte d’hier s’ouvre sur sa première réponse', async () => {
+    let courant = aujourdhui(manche());
+    const srv = serveur({ avant: courant });
+    const api = (d: Demande) => (d.route === 'GET /api/aujourdhui' ? enveloppe(courant) : srv.repondre(d));
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      // Sept jours plus tard, l'application jamais fermée : encore un jeudi, le même cercle, un autre texte d'hier.
+      courant = aujourdhui(manche({ texteHier: { ...HIER, id: 'T11', titre: 'Le vélo à l’école' } }));
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => (await texte(o.page)).includes('Hier : Le vélo à l’école'));
+      assert.equal((await lireRangee(o.page)).courante, 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('« Valider » efface la réponse montrée de sa manche : servie de nouveau, elle s’ouvre sur la première', async () => {
+    // La même manche ne revient jamais après « Valider » ; le répondeur la sert de nouveau pour voir l'entrée effacée.
+    const srv = serveur({ avant: aujourdhui(manche()), apresValider: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => srv.corpsDe('POST /api/deviner/valider').length === 1);
+      await attendre(async () => (await lireRangee(o.page)).courante === 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('la réponse montrée ne passe pas d’une session à la suivante : Léa commence à la première', async () => {
     let etat: Etat = ETAT;
     const srv = serveur({ avant: aujourdhui(manche()) });

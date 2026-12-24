@@ -68,7 +68,8 @@ const memoire = {
   enAttente: null,
   /** L'avis, au-dessus du bouton. @type {string | null} */
   avis: null,
-  /** La réponse montrée, par manche (« jour:cercle »), à partir de 0. @type {Map<string, number>} */
+  /** La réponse montrée, par manche (« texte d'hier:cercle »), à partir de 0 ; « Valider » efface l'entrée de sa
+   *  manche. @type {Map<string, number>} */
   pages: new Map(),
 };
 
@@ -127,6 +128,10 @@ async function envoyer(g, route, envoi, renvoi = false) {
     }
     memoire.enAttente = null;
     if (r.reponse.ok) {
+      // La manche validée ne se rouvre plus : sa réponse montrée s'efface (revue de code du lot A, constat 8).
+      if (route === 'POST /api/deviner/valider') {
+        for (const c of [...memoire.pages.keys()]) if (c.endsWith(`:${envoi.cercle}`)) memoire.pages.delete(c);
+      }
       const a = /** @type {Aujourdhui} */ (r.reponse.donnees);
       if (a.etape.type !== 'deviner') {
         // Plus rien à deviner : la suite (Répondre, En attendant) est un autre écran. L'état est relu en entier.
@@ -339,9 +344,11 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
   // nouveau, comme « Valider » dans Répondre et le bouton du défi (N18) : sans cela, la manche restait figée sous une
   // ligne qui promettait un renvoi déjà passé.
   const inactif = vue.occupe || memoire.occupe || (memoire.enAttente !== null && !memoire.enAttente.renvoye);
-  // Une réponse par écran (D-114, point 2) : la réponse montrée est gardée par manche ; « Réponse suivante » et la
-  // rangée y mènent ; « Passer » mène à la suivante, sauf sur la dernière.
-  const cle = `${a.jour}:${e.cercle.id}`;
+  // Une réponse par écran (D-114, point 2) : la réponse montrée est gardée par manche, sous son texte d'hier et son
+  // cercle. Pas sous le jour : « jeudi » revient chaque semaine, et une application restée ouverte sept jours rouvrait
+  // la manche sur sa dernière réponse, « Valider » sous le doigt (revue de code du lot A, constat 8). « Réponse
+  // suivante » et la rangée y mènent ; « Passer » mène à la suivante, sauf sur la dernière.
+  const cle = `${e.texteHier.id}:${e.cercle.id}`;
   const total = e.cartes.length;
   const n = Math.min(memoire.pages.get(cle) ?? 0, Math.max(0, total - 1));
   const aller = (/** @type {number} */ i) => { memoire.pages.set(cle, i); g.rendre(); focaliserQuestion(); };
