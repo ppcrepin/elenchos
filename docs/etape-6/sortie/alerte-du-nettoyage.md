@@ -100,6 +100,7 @@ Le jeu réessaie seul jusqu'à 17h30. Si nous réparons avant, le nettoyage du j
 3. **Écrivez-nous, dans la journée, ce mot seul.** Ni capture, ni ligne entière.
 
 Ensuite :
+- Si le nettoyage passe plus tard ce jour-là, parce que nous avons réparé ou que le jeu a réessayé seul, gardez votre ligne telle quelle. N'en ajoutez pas : un jour de message, une ligne.
 - Ne coupez pas le jeu pour ce message : coupé, il ne nettoie plus.
 - Si le message revient le lendemain, la panne dure : refaites les trois gestes. Une ligne par jour de message : leur nombre dit la durée.
 - Si un joueur vous dit avoir vu ce qui aurait dû partir, ce n'est plus seulement un retard. Suivez la page « Si les données fuient ».
