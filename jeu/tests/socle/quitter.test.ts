@@ -26,7 +26,10 @@
 //   revenu par un lien, un autre jour ou le même, la nouvelle place reste ; entré puis parti, la copie prise entre les
 //   deux, la place est retirée (revue du second tour, constat 1) ; un cercle effacé depuis la copie, vide après les deux
 //   rejeux, repart, l'interrupteur des cercles vides éteint, et un cercle vide encore en service reste (revue du
-//   troisième tour, constat 1) ; « Tout effacer » emporte ses lignes ; sa migration, sur une base amenée juste avant elle ;
+//   troisième tour, constat 1) ; ce dernier geste a ses gardes, une par test : sous le seul module du ménage, jamais
+//   sur une liste « en service » vide sans demande expresse, seulement sur la liste confirmée par le passage à blanc, et
+//   seulement sur des cercles qui avaient un membre dans la copie (revue du quatrième tour, constat 1) ;
+//   « Tout effacer » emporte ses lignes ; sa migration, sur une base amenée juste avant elle ;
 // - le dernier membre parti, par « Quitter » ou par « Tout effacer », pendant qu'un invité entre : le ménage attend
 //   l'entrée, et l'invité reste dans son cercle (revue de code du lot 7, constat 1) ; de même pour le ménage de chaque
 //   jour, qui efface un cercle resté sans membre, et rattrape le second temps de « Quitter » quand le ménage était en
@@ -80,7 +83,8 @@ import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { Depart } from '../../src/serveur/routes/quitter.ts';
 import {
-  effacerLesCerclesDisparus, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements, type Effacement,
+  effacerLesCerclesDisparus, lireLesCerclesEnService, lireLesCerclesHabites, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
+  viserLesCerclesDisparus, type Effacement, type ListesDesCercles,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
@@ -1202,7 +1206,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin » reste, vide : l’interrupteur est éteint');
     });
 
-    test('restaurée, rejouée : les deux rejeux laissent « Atelier », vide ; le dernier geste l’efface, et laisse « Témoin » ; une seconde fois, rien', async () => {
+    test('restaurée, rejouée : les deux rejeux laissent « Atelier », vide ; le passage à blanc le vise, seul ; le dernier geste l’efface, et laisse « Témoin » ; une seconde fois, rien', async () => {
       // Geste 1 : les journaux, et les numéros des cercles en service.
       lus = await lireLesJournaux(base.module('proprietaire'));
       enService = await lireLesCerclesEnService(base.module('menage'));
@@ -1211,6 +1215,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.deepEqual([await membres(atelier), await membres(temoin)], [2, 2], 'la copie ramène les deux cercles, pleins');
+      // Puis, avant tout rejeu, les cercles qui ont un membre dans la copie.
+      const habites = await lireLesCerclesHabites(base.module('menage'));
+      assert.ok(habites.includes(atelier) && habites.includes(temoin), JSON.stringify(habites));
       // Geste 3 : les effacements (Eve ; « Atelier » reste, Quentin y est encore), puis les départs (Quentin, Tom, Ugo).
       assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard), [J.Eve.id]);
       assert.equal(await existe(atelier), true, 'Quentin y est encore');
@@ -1219,14 +1226,113 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, plusTard, avantDepart),
         { refaits: 3, cerclesEffaces: 0 });
       assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans le dernier geste, « Atelier » reviendrait, vide');
-      // Puis les cercles que la base perdue n'avait plus, s'ils sont vides.
-      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), enService, plusTard), 1);
+      // Puis les cercles que la base perdue n'avait plus, s'ils sont vides : le passage à blanc, puis le geste confirmé.
+      const vises = await viserLesCerclesDisparus(base.module('menage'), { enService, habites });
+      assert.deepEqual(vises, [atelier]);
+      assert.equal(await existe(atelier), true, 'le passage à blanc n’efface rien');
+      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), { enService, habites, confirmes: vises }, plusTard), 1);
       assert.equal(await existe(atelier), false, '« Atelier » repart, avec son histoire');
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin », vide mais encore en service, reste');
       // Geste 4.
       assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Eve.id), []);
-      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), enService, plusTard), 0, 'rejoué, sans effet');
+      assert.deepEqual(await viserLesCerclesDisparus(base.module('menage'), { enService, habites }), [], 'rejoué, plus rien n’est visé');
+      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), { enService, habites, confirmes: [] }, plusTard), 0);
       assert.equal(await existe(temoin), true);
+    });
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+// La garde du dernier geste de la restauration (revue de code du lot 7, quatrième tour, constat 1). Ce geste efface pour
+// de bon des cercles et leur histoire, ce que l'interrupteur garde pour le porteur : une liste fausse ne doit rien
+// effacer. Sans sauvegarde : chaque test fait ses propres cercles, les vide à la main comme le feraient les rejeux, et
+// compose la liste « en service » à partir de la vraie, sans ses cercles « disparus ». Chaque test est indépendant des
+// autres. Une garde par test, chacune avec sa contre-épreuve (rapport du cinquième tour).
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`La garde du dernier geste de la restauration (revue du quatrième tour, constat 1), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let n = 0;
+    const menage = () => base.module('menage');
+    const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
+    /** Un cercle habité (son créateur, tiré pour lui), que `vider` videra comme un rejeu. */
+    const habite = async (nom: string) => {
+      n += 1;
+      const j = await nouveauJoueur(base, `${nom}-G5-${n}`, nom[0] as string);
+      return (await creerCercle(base, j, `${nom} G5 ${n}`)).id;
+    };
+    const vider = (cercle: string) => base.admin.query('DELETE FROM membre WHERE cercle_id = $1', [cercle]);
+    /** La liste « en service » : la vraie, sans les cercles donnés pour disparus. */
+    const enServiceSans = async (...disparus: string[]) => (await lireLesCerclesEnService(menage())).filter((k) => !disparus.includes(k));
+    const refus = (motif: RegExp) => (e: unknown) => { assert.match((e as Error).message, motif); return true; };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+    });
+    after(async () => {
+      await base?.fin();
+    });
+
+    test('les deux listes ne se lisent que sous le module du ménage ; les deux gestes aussi : sous un autre, une erreur, rien n’est lu ni effacé', async () => {
+      const a = await habite('Abel');
+      const habites = await lireLesCerclesHabites(menage());
+      await vider(a);
+      const enService = await enServiceSans(a);
+      for (const module of ['proprietaire', 'jeu', 'comptes', 'envoi', 'mesures'] as const) {
+        await assert.rejects(lireLesCerclesEnService(base.module(module)), refus(/sous le module du ménage/), module);
+        await assert.rejects(lireLesCerclesHabites(base.module(module)), refus(/sous le module du ménage/), module);
+        await assert.rejects(viserLesCerclesDisparus(base.module(module), { enService, habites }), refus(/sous le module du ménage/), module);
+        await assert.rejects(effacerLesCerclesDisparus(base.module(module), { enService, habites, confirmes: [a] }, new Date(MARDI_MIDI)),
+          refus(/sous le module du ménage/), module);
+      }
+      assert.equal(await existe(a), true);
+      assert.ok(habites.includes(a) && (await lireLesCerclesEnService(menage())).includes(a), 'sous le ménage, les deux listes le voient');
+    });
+
+    test('une liste « en service » vide est refusée, sauf demande expresse : « Témoin », vide et en service, reste', async () => {
+      const t = await habite('Tess');
+      const habites = await lireLesCerclesHabites(menage());
+      await vider(t);
+      const vide: ListesDesCercles = { enService: [], habites };
+      await assert.rejects(viserLesCerclesDisparus(menage(), vide), refus(/liste des cercles en service est vide/));
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...vide, confirmes: [t] }, new Date(MARDI_MIDI)), refus(/liste des cercles en service est vide/));
+      assert.equal(await existe(t), true, '« Témoin » reste');
+      // Avec la demande expresse, le passage à blanc vise ce que la liste vide désigne : ici « Témoin ».
+      assert.deepEqual(await viserLesCerclesDisparus(menage(), { ...vide, enServiceVide: true }), [t]);
+      assert.equal(await existe(t), true);
+    });
+
+    test('le geste n’efface que la liste confirmée par le passage à blanc : une autre liste est refusée, rien n’est effacé', async () => {
+      const d = await habite('Dora');
+      const autre = await habite('Otto');
+      const habites = await lireLesCerclesHabites(menage());
+      await vider(d);
+      const listes = { enService: await enServiceSans(d), habites };
+      const vises = await viserLesCerclesDisparus(menage(), listes);
+      assert.deepEqual(vises, [d]);
+      for (const confirmes of [[], [d, autre], [autre]]) {
+        await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes }, new Date(MARDI_MIDI)),
+          refus(/ne sont plus ceux du passage à blanc/), JSON.stringify(confirmes));
+      }
+      assert.deepEqual([await existe(d), await existe(autre)], [true, true], 'rien n’est effacé');
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: vises }, new Date(MARDI_MIDI)), 1);
+      assert.deepEqual([await existe(d), await existe(autre)], [false, true]);
+    });
+
+    test('seuls les cercles qui avaient un membre dans la copie sont visés : un cercle déjà vide, absent d’une liste fausse, reste', async () => {
+      const h = await habite('Hugo');
+      // « Vide G5 » : déjà sans membre dans la copie (l'interrupteur éteint, il n'a pas pu être effacé en service).
+      const v = randomUUID();
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Vide G5', 'T01', 'T02', 'T03')", [v]);
+      const habites = await lireLesCerclesHabites(menage());
+      assert.ok(habites.includes(h) && !habites.includes(v));
+      await vider(h);
+      // Une liste « en service » fausse, à qui il manque aussi « Vide G5 ».
+      const listes = { enService: await enServiceSans(h, v), habites };
+      assert.deepEqual(await viserLesCerclesDisparus(menage(), listes), [h]);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: [h] }, new Date(MARDI_MIDI)), 1);
+      assert.deepEqual([await existe(h), await existe(v)], [false, true], '« Vide G5 » reste');
     });
   });
 }
