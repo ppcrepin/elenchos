@@ -323,7 +323,7 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await verifie(page, 'en_attendant');
         tout = await texte(page);
         // Le bloc, dans la carte du soir depuis le 24 décembre 2026 (lot A) : le bouton, puis la phrase courte.
-        contient(tout, ['Recevoir le message de 18h', 'Pas de relance. Ton téléphone va demander ton accord.']);
+        contient(tout, ['Recevoir le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.']);
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
@@ -651,20 +651,22 @@ describe('le message de 18h dans Chrome (C7)', () => {
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
 
-  // La phrase d'accord de Chrome, sans « te », tient sur une ligne en 360 de large (derniers-defilements-ux.md, partie 2).
-  test('360 × 640 : sous le bouton, « Pas de relance. Ton téléphone va demander ton accord. », sur une ligne, avec sa marge', async () => {
+  // La phrase d'accord de Chrome, celle de D-116 (point 2 g) : « te » reste. En 360 × 640, deux lignes, et l'attente ne
+  // défile pas ; le repli sans « te » (derniers-defilements-ux.md, partie 2) ne valait que si l'écran débordait.
+  test('360 × 640 : sous le bouton, « Pas de relance. Ton téléphone va te demander ton accord. » ; l’attente ne défile pas', async () => {
     const srv = serveur({ depart: 'compte' });
     const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'a_demander' } });
     try {
+      await o.page.setViewportSize({ width: 360, height: 640 });
       await verifie(o.page, 'en_attendant');
       await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      await o.page.waitForTimeout(100);
       const l = await o.page.evaluate(`(() => { const p = document.getElementById('message-explication'); const r = document.createRange(); r.selectNodeContents(p);
-        const lignes = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
-        return { texte: p.textContent, lignes, largeur: r.getBoundingClientRect().width, place: p.clientWidth }; })()`) as { texte: string; lignes: number; largeur: number; place: number };
-      assert.equal(l.texte, 'Pas de relance. Ton téléphone va demander ton accord.');
-      assert.equal(l.lignes, 1, JSON.stringify(l));
-      // Le rendu du texte varie d'un appareil à l'autre : au moins 8 px d'avance sur la place.
-      assert.ok(l.place - l.largeur >= 8, JSON.stringify(l));
+        const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+        const c = document.querySelector('section.ecran > .corps');
+        return { texte: p.textContent, lignes, deborde: c.scrollHeight - c.clientHeight }; })()`) as { texte: string; lignes: number; deborde: number };
+      assert.deepEqual(l, { texte: 'Pas de relance. Ton téléphone va te demander ton accord.', lignes: 2, deborde: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();
     }
