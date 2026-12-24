@@ -1,7 +1,6 @@
 -- La migration des versions : les versions remplacées d'un texte ouvert (règle 20 ; règle 18 ; Back-end, 24 décembre
--- 2026, second avis sur les corrections du lundi, voie (c), retenue par délégation ; lot 3, huitième tour). Son numéro :
--- le premier numéro libre à l'intégration (D-126 prévoit 0020, à confirmer). Celui du nom de ce fichier ne vaut que
--- dans la copie du lot 3.
+-- 2026, second avis sur les corrections du lundi, voie (c), retenue par délégation ; lot 3, huitième tour). Son numéro,
+-- fixé à l'intégration (D-126 point 5 e), n'est écrit nulle part ailleurs que dans le nom de ce fichier.
 --
 -- Un erratum sur un texte déjà ouvert (règle 20) remplace sa ligne de `texte` sur place. Jusqu'ici, la version remplacée
 -- ne se gardait nulle part : un calcul refait après une correction d'étiquette lisait l'étiquette corrigée, même pour

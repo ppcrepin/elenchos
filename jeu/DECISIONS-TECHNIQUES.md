@@ -4,17 +4,20 @@
 
 ## Les numéros de migration réservés (le jeu entier avant la sortie)
 
-*Lot 0, le socle, 23 décembre 2026 (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie C). Le lot 0, puis l'intégration, sont les gardiens de ces numéros.*
+*Lot 0, le socle, 23 décembre 2026 (`docs/etape-6/plan-jeu-entier-avant-sortie.md`, partie C). Le lot 0, puis l'intégration, sont les gardiens de ces numéros. Table mise à jour à l'intégration 3, le 24 décembre 2026 : les numéros y sont fixés (D-126 point 5 e).*
 
 | Numéro | Pour | Certitude |
 |---|---|---|
-| 0013 | la coupure (son chantier, hors des lots) | réservée à ce chantier, pas encore sur `main` |
-| 0014 | Quitter un cercle (lot 7) : la marque de `premierCercle` dans `vu` | sûre |
-| 0015 | la pause et le sommeil (lot 2) | seulement si le lot en a besoin |
-| 0016 | les tempéraments (lot 1) | seulement si le lot en a besoin |
-| 0017 | le dimanche soir (lot 3) | seulement si le lot en a besoin |
-| 0018 | le cercle vu (lot 4) | seulement si le lot en a besoin |
+| 0013 | la coupure (son chantier, hors des lots) | sur `main` |
+| 0014 | Quitter un cercle (lot 7) : la marque de `premierCercle` dans `vu` | fixé à l'intégration 3 |
+| 0015 | les départs (lot 7) | fixé à l'intégration 3 |
+| 0016 | le score du défi dans « Emporter mes données » (lot 7) | fixé à l'intégration 3 |
+| 0017 | le sens unique des liens (lot 7) | fixé à l'intégration 3 |
+| 0018 | l'alerte au porteur (lot 7) | fixé à l'intégration 3 |
+| 0019 | la lecture d'avant de la phrase de la semaine (lot 3) | fixé à l'intégration 3 |
+| 0020 | les versions des textes (lot 3) | fixé à l'intégration 3 |
 
+- Les numéros d'abord réservés aux lots 1, 2, 3 et 4 (0015 à 0018) sont libérés : les lots 1, 2 et 4 n'ont pas eu de migration (intégration 2), et le lot 3 prend les deux numéros qui suivent ceux du lot 7.
 - Un lot ne prend que son numéro, et aucun autre. Les lots 0, 5 et 6 n'ont pas de migration.
 - Le chargeur refuse les trous (`lireMigrations`, `src/base/migrations.ts`). Une migration ne fusionne donc qu'une fois toutes les plus basses sur `main`.
 - Si un numéro reste inutilisé, le gardien le libère et renumérote les suivants avant leur fusion. C'est permis tant qu'aucune de ces migrations n'a été jouée en ligne. Une migration jouée ne change plus.

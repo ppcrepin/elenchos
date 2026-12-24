@@ -1,5 +1,6 @@
--- Migration 0013 : la lecture d'avant de la phrase de la semaine (règle 18 ; Game design, 23 décembre 2026,
--- docs/etape-6/rapports/lot3-questions-game-design.md, partie C ; lot 3, revue).
+-- Migration : la lecture d'avant de la phrase de la semaine (règle 18 ; Game design, 23 décembre 2026,
+-- docs/etape-6/rapports/lot3-questions-game-design.md, partie C ; lot 3, revue). Son numéro, fixé à l'intégration
+-- (D-126 point 5 e), n'est écrit nulle part ailleurs que dans le nom de ce fichier.
 --
 -- Elle ne fait qu'ajouter une colonne facultative. L'ancien code ne la lit ni ne l'écrit : il nomme ses colonnes. Le
 -- code de main ne fait que lire la ligne (« Emporter mes données ») ; celui du lot 3 d'avant cette migration, s'il
