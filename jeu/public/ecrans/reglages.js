@@ -24,7 +24,7 @@
 //   ce qui part : les tempéraments de ce cercle, lus par `POST /api/cercle/voir` avant que « Quitter » soit touchable
 //   (l'écran ne cache pas une perte), et toujours la ligne des invitations. `POST /api/cercle/quitter` ; s'il reste un cercle, les Réglages avec « Tu as quitté le
 //   cercle. » ; sinon, l'état relu mène à 5.1 (`nommer_cercle`, `premierCercle` faux). Les lignes des points A et C de
-//   D-115 attendent le porteur : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
+//   D-115, retenus par le porteur (D-121 points 2 et 3), se montrent : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
 // - les Réglages hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md ;
 //   cinq-ecarts-construits-ux.md, point 4) : la ligne « Réglages › » (`ligneReglages`) sur 5.1 du parcours (un compte
 //   sans cercle n'a pas d'onglet Moi) et sur le refus d'une nouvelle carte (un compte garde ses droits sans accepter) ;
@@ -83,13 +83,16 @@ const SANS_QUITTER = Object.freeze({ choisir: false, cercle: null, miennes: null
 
 const { commun: C, reglages: R, repondre: REP, compte: K, web: W, cercles: CE, revelation: RV } = TEXTES;
 
-/** Les lignes de la confirmation de « Quitter » qui attendent le porteur (D-115, « En attente du porteur ») : faux, elles
- *  ne s'affichent pas. Le point A : un cercle dont le dernier membre part est effacé ; l'écran le dit au joueur seul
- *  dans le cercle (`REGLAGES.quitter.texteVide`, `gardeVide`, `gardeSeulVide`). Le point C : Le Mesuré et Le Tranché
- *  partent avec le dernier cercle (`dernierTemperament`, `dernierTemperaments`, à la place de la ligne du cercle).
- *  Chacun s'allume seul, le jour où le porteur retient le point et où le serveur le fait. */
-export const QUITTER_POINT_A = false;
-export const QUITTER_POINT_C = false;
+/** Les lignes de la confirmation de « Quitter » des points A et C de D-115 : faux, elles ne s'affichent pas. Le point A :
+ *  un cercle dont le dernier membre part est effacé ; l'écran le dit au joueur seul dans le cercle
+ *  (`REGLAGES.quitter.texteVide`, `gardeVide`, `gardeSeulVide`). Le point C : Le Mesuré et Le Tranché partent avec le
+ *  dernier cercle (`dernierTemperament`, `dernierTemperaments`, à la place de la ligne du cercle). Le porteur a retenu
+ *  les deux (D-121 points 2 et 3 : « Le dernier à partir en est prévenu sur l'écran de départ », « L'écran de départ le
+ *  prévient ») : allumés avec la version qui met « Quitter » en ligne, en même temps que l'effacement des cercles vides
+ *  du serveur (`EFFACER_LES_CERCLES_VIDES`, src/base/effacement.ts) ; le serveur efface déjà Le Mesuré et Le Tranché au
+ *  départ du dernier cercle (routes/quitter.ts). */
+export const QUITTER_POINT_A = true;
+export const QUITTER_POINT_C = true;
 
 const memoire = {
   /** @type {Vue2} */

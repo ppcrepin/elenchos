@@ -4,15 +4,15 @@
 // - un seul cercle : la confirmation tout de suite ; plusieurs : la feuille « Quel cercle quitter ? » d'abord ;
 // - ce que dit la confirmation : les tempéraments du cercle, seulement s'il les tient (L'Original, Le Pont, au singulier
 //   ou au pluriel) ; la ligne des invitations, toujours ; `garde` ou `gardeSeul` ; les variantes des points A et C de
-//   D-115, cachées tant que leurs réglages sont éteints, et ce qu'elles disent une fois allumées : seule dans le cercle,
-//   `texteVide` et `gardeVide` ou `gardeSeulVide` ; au départ du dernier cercle, une seule ligne des tempéraments, à la
-//   place de celle du cercle ;
+//   D-115, allumées avec la mise en ligne de « Quitter » (D-121 points 2 et 3) : seule dans le cercle, `texteVide` et
+//   `gardeVide` ou `gardeSeulVide` ; au départ du dernier cercle, une seule ligne des tempéraments, à la place de celle
+//   du cercle ; et, leurs réglages éteints pour un essai, les lignes d'avant ;
 // - « Quitter » n'est pas touchable avant que l'écran dise tout, ni si la lecture du cercle échoue ;
 // - après le départ : les Réglages avec « Tu as quitté le cercle. », ou 5.1 avec la phrase d'après Quitter ; un refus
 //   ramène aux Réglages, avec le message, et l'état relu ;
 // - le pire cas (nom de 42 signes larges, dernier cercle, quatre tempéraments) tient sur l'iPhone SE, barre d'état
-//   comprise, avec la marge du garde-fou de D-112 : tel qu'il part, et points A et C allumés, seule ou non ; les autres
-//   mesures sont dans le rapport du lot.
+//   comprise, avec la marge du garde-fou de D-112 : tel qu'il part (points A et C allumés), seule ou non, et points A et
+//   C éteints ; les autres mesures sont dans le rapport du lot.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
@@ -25,9 +25,10 @@ const COMPTE = 'C'.repeat(43);
 const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
 const AMIS: CercleCourt = { id: 'c-amis', nom: 'Amis' };
 
-/** Les deux réglages des points A et C (public/ecrans/reglages.js), allumés pour un essai. */
-const POINT_A = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_A = false;', par: 'export const QUITTER_POINT_A = true;' };
-const POINT_C = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_C = false;', par: 'export const QUITTER_POINT_C = true;' };
+/** Les deux réglages des points A et C (public/ecrans/reglages.js) : allumés depuis la mise en ligne de « Quitter »
+ *  (D-121 points 2 et 3), éteints pour un essai, comme avant. */
+const ETEINT_A = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_A = true;', par: 'export const QUITTER_POINT_A = false;' };
+const ETEINT_C = { fichier: 'ecrans/reglages.js', de: 'export const QUITTER_POINT_C = true;', par: 'export const QUITTER_POINT_C = false;' };
 
 function cercleVu(c: CercleCourt, siennes: readonly Distinction[], autres: readonly string[] = ['Hugo', 'Paul']): Cercle {
   return {
@@ -104,7 +105,7 @@ const TEXTE_VIDE = 'Personne d’autre n’est dans ce cercle : il est effacé, 
 const GARDE_VIDE = 'Ton compte, ton portrait et tes autres cercles restent.';
 const GARDE_SEUL_VIDE = 'Ton compte et ton portrait restent.';
 
-async function versLesReglages(srv: ReturnType<typeof serveur>, o: { taille?: Taille; ecran?: { width: number; height: number }; theme?: Theme; remplacer?: typeof POINT_A[] } = {}) {
+async function versLesReglages(srv: ReturnType<typeof serveur>, o: { taille?: Taille; ecran?: { width: number; height: number }; theme?: Theme; remplacer?: typeof ETEINT_A[] } = {}) {
   const p = await ouvrirPage({ taille: o.taille, ecran: o.ecran, theme: o.theme, remplacer: o.remplacer, pont: { jeton: COMPTE, accord: 'granted' }, api: srv.repondre });
   await attendreEcran(p.page, 'aujourdhui');
   await p.page.getByRole('button', { name: 'Moi' }).click();
@@ -163,14 +164,14 @@ describe('« Quitter un cercle » : la confirmation', () => {
     }
   });
 
-  test('un seul cercle : la confirmation tout de suite, `gardeSeul`, L’Original et Le Pont au pluriel', async () => {
+  test('un seul cercle, les points A et C éteints : la confirmation tout de suite, `gardeSeul`, L’Original et Le Pont au pluriel', async () => {
     const srv = serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'pont', 'mesure', 'tranche'] } });
-    const p = await versLesReglages(srv);
+    const p = await versLesReglages(srv, { remplacer: [ETEINT_A, ETEINT_C] });
     try {
       await versLaConfirmation(p);
       const tout = await texte(p.page);
       contient(tout, ['Quitter Famille ?', TEXTE, 'L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL]);
-      // Les points A et C attendent le porteur : leurs lignes ne sont pas là.
+      // Les points A et C éteints, comme avant la mise en ligne de « Quitter » : leurs lignes ne sont pas là.
       absent(tout, ['Le Mesuré', 'Le Tranché', 'dernier cercle', DERNIER, GARDE, TEXTE_VIDE]);
     } finally {
       await p.fermer();
@@ -190,10 +191,10 @@ describe('« Quitter un cercle » : la confirmation', () => {
     }
   });
 
-  test('le point C allumé : au départ du dernier cercle, s’il tient Le Mesuré ou Le Tranché, une seule ligne, à la place de celle du cercle', async () => {
+  test('le point C, allumé : au départ du dernier cercle, s’il tient Le Mesuré ou Le Tranché, une seule ligne, à la place de celle du cercle', async () => {
     // Quatre tempéraments : la ligne d'UX, mot pour mot.
     const srv = serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'pont', 'mesure', 'tranche'] } });
-    const p = await versLesReglages(srv, { remplacer: [POINT_C] });
+    const p = await versLesReglages(srv);
     try {
       await versLaConfirmation(p);
       const tout = await texte(p.page);
@@ -206,7 +207,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
     }
     // Un seul, au singulier ; Le Mesuré sans L'Original ni Le Pont.
     for (const [siennes, ligne] of [[['mesure'], 'Le Mesuré part avec ton dernier cercle.'], [['pont', 'tranche'], 'Le Pont et Le Tranché partent avec ton dernier cercle.']] as const) {
-      const p2 = await versLesReglages(serveur({ cercles: [FAMILLE], siennes: { 'c-famille': siennes } }), { remplacer: [POINT_C] });
+      const p2 = await versLesReglages(serveur({ cercles: [FAMILLE], siennes: { 'c-famille': siennes } }));
       try {
         await versLaConfirmation(p2);
         const tout = await texte(p2.page);
@@ -217,7 +218,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
       }
     }
     // Ni Le Mesuré ni Le Tranché : la ligne du cercle, comme sans le point C.
-    const p3 = await versLesReglages(serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'pont'] } }), { remplacer: [POINT_C] });
+    const p3 = await versLesReglages(serveur({ cercles: [FAMILLE], siennes: { 'c-famille': ['original', 'pont'] } }));
     try {
       await versLaConfirmation(p3);
       const tout = await texte(p3.page);
@@ -227,7 +228,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
       await p3.fermer();
     }
     // Un autre cercle reste : jamais la ligne du dernier cercle.
-    const p4 = await versLesReglages(serveur({ siennes: { 'c-famille': ['original', 'mesure', 'tranche'] } }), { remplacer: [POINT_C] });
+    const p4 = await versLesReglages(serveur({ siennes: { 'c-famille': ['original', 'mesure', 'tranche'] } }));
     try {
       await versLaConfirmation(p4, 'Famille');
       const tout = await texte(p4.page);
@@ -238,9 +239,9 @@ describe('« Quitter un cercle » : la confirmation', () => {
     }
   });
 
-  test('le point A allumé : seul dans le cercle, `texteVide`, puis `gardeSeulVide` ou `gardeVide` ; avec un autre membre, même en pause, les lignes de toujours', async () => {
+  test('le point A, allumé : seul dans le cercle, `texteVide`, puis `gardeSeulVide` ou `gardeVide` ; avec un autre membre, même en pause, les lignes de toujours', async () => {
     // Seul, dernier cercle.
-    const p = await versLesReglages(serveur({ cercles: [FAMILLE], seule: true, siennes: { 'c-famille': ['original'] } }), { remplacer: [POINT_A] });
+    const p = await versLesReglages(serveur({ cercles: [FAMILLE], seule: true, siennes: { 'c-famille': ['original'] } }));
     try {
       await versLaConfirmation(p);
       const tout = await texte(p.page);
@@ -253,7 +254,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
       await p.fermer();
     }
     // Seul, un autre cercle reste.
-    const p2 = await versLesReglages(serveur({ seule: true }), { remplacer: [POINT_A] });
+    const p2 = await versLesReglages(serveur({ seule: true }));
     try {
       await versLaConfirmation(p2, 'Famille');
       const tout = await texte(p2.page);
@@ -264,7 +265,7 @@ describe('« Quitter un cercle » : la confirmation', () => {
     }
     // Un autre membre dans la liste : pas seul. La liste de `POST /api/cercle/voir` ne dit jamais la pause ; un membre en
     // pause y est, comme les autres (le serveur, routes/cercles.ts, `membresDuCercle` ; tests/socle/pause.test.ts).
-    const p3 = await versLesReglages(serveur({ cercles: [FAMILLE], membres: ['Hugo'] }), { remplacer: [POINT_A] });
+    const p3 = await versLesReglages(serveur({ cercles: [FAMILLE], membres: ['Hugo'] }));
     try {
       await versLaConfirmation(p3);
       const tout = await texte(p3.page);
@@ -391,22 +392,23 @@ describe('« Quitter un cercle » : après le geste', () => {
   });
 });
 
-describe('« Quitter un cercle » : le pire cas tient sur l’iPhone SE et à 360 × 640 (D-112), tel qu’il part et points A et C allumés', () => {
+describe('« Quitter un cercle » : le pire cas tient sur l’iPhone SE et à 360 × 640 (D-112), tel qu’il part (points A et C allumés) et points A et C éteints', () => {
   // Nom de 42 signes larges (titre sur quatre lignes), dernier cercle, les quatre tempéraments. La règle du garde-fou de
   // D-112 : le contenu tient dans la hauteur visible, moins 24 px de marge, à 1 px près ; la barre d'état de l'iPhone SE
-  // compte (20 px en haut). Trois formes : telle qu'elle part (A et C éteints) ; A et C allumés, d'autres membres restent
-  // (le cas serré d'UX, reglages-qui-tiennent-ux.md, point 3) ; A et C allumés, Marie seule. Aussi à 360 × 640, le petit
+  // compte (20 px en haut). Trois formes : telle qu'elle part, A et C allumés (D-121 points 2 et 3), d'autres membres
+  // restent (le cas serré d'UX, reglages-qui-tiennent-ux.md, point 3) ; telle qu'elle part, Marie seule ; A et C éteints,
+  // comme avant. Aussi à 360 × 640, le petit
   // Android, depuis que le haut des écrans seuls y est de 6 % (UX, reglages-derniers-pixels-ux.md, point 4 ; Direction
   // artistique, reglages-rangees-ecrans-seuls-da.md, question 2) : le dessin de l'application, sans zone sûre (la porte
-  // web refuse les remplacements qui allument A et C ; « Quitter » n'y a pas de mots à lui). Mesuré : 2 px de reste,
+  // web refuse les remplacements, ceux qui éteignent A et C compris ; « Quitter » n'y a pas de mots à lui). Mesuré : 2 px de reste,
   // A et C allumés, d'autres membres ; 26 avec le resserrement du lot A.
   const nom = 'MWMWMWMWMW MWMWMWMWMW MWMWMWMWMW MWMWMWMWM';
-  const cas: { nom: string; remplacer: typeof POINT_A[]; seule: boolean; lignes: string[] }[] = [
-    { nom: 'tel qu’il part', remplacer: [], seule: false, lignes: ['L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL] },
-    { nom: 'A et C allumés, d’autres membres restent', remplacer: [POINT_A, POINT_C], seule: false,
+  const cas: { nom: string; remplacer: typeof ETEINT_A[]; seule: boolean; lignes: string[] }[] = [
+    { nom: 'tel qu’il part (A et C allumés), d’autres membres restent', remplacer: [], seule: false,
       lignes: [TEXTE, 'L’Original, Le Pont, Le Mesuré et Le Tranché partent avec ton dernier cercle.', INVITATIONS, GARDE_SEUL] },
-    { nom: 'A et C allumés, seule', remplacer: [POINT_A, POINT_C], seule: true,
+    { nom: 'tel qu’il part (A et C allumés), seule', remplacer: [], seule: true,
       lignes: [TEXTE_VIDE, 'L’Original, Le Pont, Le Mesuré et Le Tranché partent avec ton dernier cercle.', INVITATIONS, GARDE_SEUL_VIDE] },
+    { nom: 'A et C éteints', remplacer: [ETEINT_A, ETEINT_C], seule: false, lignes: ['L’Original et Le Pont partent avec ce cercle.', INVITATIONS, GARDE_SEUL] },
   ];
   const tailles = [{ nom: 'iPhone SE', ecran: { width: 375, height: 667 }, zoneHaut: 20 }, { nom: '360 × 640', ecran: { width: 360, height: 640 }, zoneHaut: 0 }];
   for (const taille of tailles) for (const c of cas) for (const theme of ['clair', 'sombre'] as Theme[]) {

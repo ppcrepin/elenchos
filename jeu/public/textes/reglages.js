@@ -75,10 +75,10 @@ export const REGLAGES = Object.freeze({
    *  - `garde` ou, pour le dernier cercle, `gardeSeul` ; seul dans le cercle, `gardeVide` ou `gardeSeulVide` : « Pour
    *    revenir… » serait faux, il ne reste rien où revenir (point A).
    *  « Seul » : la liste des membres de `POST /api/cercle/voir`, que l'écran lit déjà, ne contient que lui ; les membres
-   *  en pause y sont (Juridique, 4). Plusieurs noms se joignent comme `enUneListe` (`REVELATION.avis.lu.et`). `texte` est
-   *  la réponse A au point des titres (le serveur fait A) ; la réponse B attend le porteur (D-115, point B). Les lignes des
-   *  points A et C ne s'affichent pas tant que le porteur n'a pas répondu (ecrans/reglages.js, `QUITTER_POINT_A`,
-   *  `QUITTER_POINT_C`). Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec
+   *  en pause y sont (Juridique, 4). Plusieurs noms se joignent comme `enUneListe` (`REVELATION.avis.lu.et`). `texte` dit
+   *  la réponse du porteur au point des titres (D-121 point 1 : ils quittent Moi ; le serveur le fait). Les lignes des
+   *  points A et C se montrent depuis que le porteur les a retenus (D-121 points 2 et 3 ; ecrans/reglages.js,
+   *  `QUITTER_POINT_A`, `QUITTER_POINT_C`). Après le départ, s'il reste un cercle, `fait` aux Réglages ; sinon 5.1, avec
    *  `CERCLES.nommer.apresQuitter`. */
   quitter: Object.freeze({
     choisir: 'Quel cercle quitter ?',

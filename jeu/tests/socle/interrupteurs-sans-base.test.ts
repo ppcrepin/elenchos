@@ -3,11 +3,12 @@
 // - « Qui, durée, droits » en pages (`QDD_EN_PAGES`, public/ecrans/droits-pages.js ; D-115, point 2) ne s'allume
 //   qu'avec ses onze parties ouvertes, condition de Juridique (rapports/qui-duree-droits-pages-juridique.md, 1.2 et
 //   1.4) : un titre du sommaire qui ne mène nulle part rendrait sa partie inaccessible (RGPD, articles 12.1 et 13) ;
-// - les points A et C de « Quitter un cercle » (`QUITTER_POINT_A`, `QUITTER_POINT_C`, public/ecrans/reglages.js)
-//   attendent la réponse du porteur (D-115, « En attente du porteur ») : le point A efface pour de bon le cercle vide et
-//   son histoire, et le point C Le Mesuré et Le Tranché avec le dernier cercle, deux effacements de données de joueurs
-//   que D-102, point 3, lui réserve sans exception. Ils restent éteints tant qu'il n'a pas répondu ; ce test s'en va,
-//   point par point, avec sa réponse.
+// - les points A et C de « Quitter un cercle » (`QUITTER_POINT_A`, `QUITTER_POINT_C`, public/ecrans/reglages.js) : le
+//   point A dit au dernier à partir que le cercle vide est effacé avec son histoire, et le point C, à qui quitte son
+//   dernier cercle, que Le Mesuré et Le Tranché partent avec lui. Le porteur a retenu les deux (D-121 points 2 et 3 :
+//   « L'écran de départ le prévient ») : ils sont livrés allumés avec la mise en ligne de « Quitter », comme
+//   l'effacement des cercles vides du serveur (tests/socle/cercles-vides-sans-base.test.ts). Éteints, le serveur
+//   effacerait sans que l'écran ait prévenu.
 // tests/interface/textes.test.ts vérifie déjà le premier, mais ne tourne pas à la fabrication.
 
 import assert from 'node:assert/strict';
@@ -25,8 +26,10 @@ test('« Qui, durée, droits » en pages : jamais allumé avec moins de onze par
   }
 });
 
-test('« Quitter un cercle » : les points A et C restent éteints, en attente du porteur (D-102, point 3 ; D-115, « En attente du porteur »)', async () => {
+test('« Quitter un cercle » : les points A et C sont allumés, comme l’effacement des cercles vides (D-121 points 2 et 3)', async () => {
   const { QUITTER_POINT_A, QUITTER_POINT_C } = await interfaceJs<{ QUITTER_POINT_A: boolean; QUITTER_POINT_C: boolean }>('ecrans/reglages.js');
-  assert.equal(QUITTER_POINT_A, false, 'le point A (le cercle vide effacé, avec son histoire) attend la réponse du porteur : D-102, point 3, lui réserve ce qui efface pour de bon des données de joueurs');
-  assert.equal(QUITTER_POINT_C, false, 'le point C (Le Mesuré et Le Tranché effacés avec le dernier cercle) attend la réponse du porteur : D-102, point 3');
+  const { EFFACER_LES_CERCLES_VIDES } = await import('../../src/base/effacement.ts');
+  assert.equal(QUITTER_POINT_A, true, 'le point A : le dernier à partir est prévenu que le cercle vide est effacé (D-121 point 2)');
+  assert.equal(QUITTER_POINT_A, EFFACER_LES_CERCLES_VIDES, 'le point A et l’effacement des cercles vides vont ensemble : jamais l’un sans l’autre');
+  assert.equal(QUITTER_POINT_C, true, 'le point C : qui quitte son dernier cercle est prévenu que Le Mesuré et Le Tranché partent (D-121 point 3), que le serveur efface déjà');
 });

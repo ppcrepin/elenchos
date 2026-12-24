@@ -158,16 +158,20 @@ export async function toutEffacer(pool: pg.Pool, joueur: string, instant: Date, 
 /**
  * L'INTERRUPTEUR DES CERCLES VIDES (D-115, « En attente du porteur », point A ; D-102, point 3 ; revue de code du lot 7,
  * second tour, constat 7). Il coupe les deux seuls chemins nouveaux du lot 7 qui effacent un cercle resté sans membre :
- * le second temps de « Quitter » (`effacerCercleQuitte`, plus bas) et la passe du ménage (menage.ts). Éteint tant que
- * le porteur n'a pas répondu : un cercle quitté par son dernier membre reste alors, vide, avec son histoire (titres
- * passés, manches, comptes) ; aucun lien n'y mène plus (les liens partent avec la place de qui les a envoyés). Allumé, le
- * ménage qui suit efface ceux qui sont restés. Il ne touche pas l'effacement d'un cercle laissé vide par un joueur
- * effacé (« Tout effacer », un joueur provisoire échu : `effacerJoueurs`), qui existait avant le lot 7.
- * Une constante du code, pas un réglage de l'hébergeur : l'allumer est un changement relu et livré, en même temps que
- * `QUITTER_POINT_A` des écrans (la ligne `REGLAGES.quitter.dernier`, « Si personne d'autre n'est dans ce cercle, il est
- * effacé, avec ses titres. », cachée tant qu'il est éteint).
+ * le second temps de « Quitter » (`effacerCercleQuitte`, plus bas) et la passe du ménage (menage.ts). **Allumé** depuis
+ * la version qui met « Quitter » en ligne : le porteur a retenu « Effacer le cercle vide » (D-121 point 2), et
+ * l'effacement « s'allume avec elle, pas avant » (D-121, « Ce qui en découle »). Éteint, un cercle quitté par son
+ * dernier membre restait, vide, avec son histoire (titres passés, manches, comptes) ; aucun lien n'y mène (les liens
+ * partent avec la place de qui les a envoyés). Allumé, le ménage qui suit efface aussi ceux qui étaient restés vides
+ * avant, quelle qu'en soit la cause (un second temps de « Tout effacer » qui a échoué, par exemple). Il ne touche pas
+ * l'effacement d'un cercle laissé vide par un joueur effacé (« Tout effacer », un joueur provisoire échu :
+ * `effacerJoueurs`), qui existait avant le lot 7.
+ * Une constante du code, pas un réglage de l'hébergeur : l'éteindre ou l'allumer est un changement relu et livré, en
+ * même temps que `QUITTER_POINT_A` des écrans (public/ecrans/reglages.js), qui montre au joueur seul dans le cercle les
+ * lignes `REGLAGES.quitter.texteVide` (« Personne d’autre n’est dans ce cercle : il est effacé, avec ses titres. Tes
+ * réponses restent dans ton compte. »), puis `gardeVide` ou `gardeSeulVide`.
  */
-export const EFFACER_LES_CERCLES_VIDES = false;
+export const EFFACER_LES_CERCLES_VIDES = true;
 let cerclesVidesAllumes: boolean = EFFACER_LES_CERCLES_VIDES;
 /** La position de l'interrupteur, que lisent ses deux chemins. */
 export function cerclesVidesEffaces(): boolean {

@@ -34,8 +34,8 @@
 //   point 3), sous le verrou du cercle, pris au début de la passe avec ceux des joueurs échus, avant toute écriture de
 //   la passe (l'ordre des verrous du lot 3, src/base/effacement.ts) : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
 //   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`). Seulement
-//   l'interrupteur des cercles vides allumé (effacement.ts, `EFFACER_LES_CERCLES_VIDES` : éteint tant que le porteur n'a
-//   pas répondu, D-115, point A). À part du reste, sous un point de reprise : s'il échoue, la passe garde tout le reste,
+//   l'interrupteur des cercles vides allumé (effacement.ts, `EFFACER_LES_CERCLES_VIDES` : allumé avec la mise en ligne
+//   de « Quitter », D-121 point 2). À part du reste, sous un point de reprise : s'il échoue, la passe garde tout le reste,
 //   le journal le dit après la passe (« cercles vides non effaces »), et le ménage suivant réessaie (revue de code du
 //   lot 7, second tour, note 5 : sinon, un cercle qui ne s'efface pas ferait échouer toute la passe, chaque jour).
 //
