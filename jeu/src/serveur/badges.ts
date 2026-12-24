@@ -306,14 +306,23 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   // celle qui l'a annoncée. Ainsi deux relectures en même temps ne s'écrasent pas : aucune ne remet une tension que
   // l'autre vient de retirer, aucune ne retire une tension que la première lecture vient d'annoncer (revue du lot 3,
   // sixième tour, constat 3). La relecture ordinaire ne nomme pas `nettes_avant`, et n'a pas besoin de son droit (second
-  // tour, constat 2). Sauf un cas rare : une tension de `nettes_avant` qui n'est plus nette (une correction d'étiquette
-  // entre le dimanche 18h et la relecture). La relecture la retire alors aussi de `nettes_avant`, pour que celles d'avant
-  // restent parmi les annoncées (Juridique, 24 décembre, noms-export-d122-juridique-suite.md, partie 4). Seule cette
-  // écriture-là nomme `nettes_avant` : sans son droit, elle échoue en bloc, la ligne reste telle quelle jusqu'à la
-  // lecture gardée suivante, et la route le journalise (constat 4). Limite (troisième tour, E) : deux premières lectures
-  // au même instant, de part et d'autre d'une réponse en retard du joueur ; celle qui l'a vue ne trouve plus de ligne
-  // d'avant et n'écrit rien. Si sa phrase annonçait une autre tension que la ligne, celle-ci est redite le dimanche
-  // suivant ; les relectures, elles, redisent celle de la ligne.
+  // tour, constat 2). Sauf un cas rare : une tension de `nettes_avant` qui n'est plus nette à la relecture. La relecture
+  // la retire alors aussi de `nettes_avant`, pour que celles d'avant restent parmi les annoncées (Juridique, 24 décembre,
+  // noms-export-d122-juridique-suite.md, partie 4). Seule cette écriture-là nomme `nettes_avant` : sans son droit, elle
+  // échoue en bloc, la ligne reste telle quelle jusqu'à la lecture gardée suivante, et la route le journalise (constat
+  // 4). Limite (troisième tour, E) : deux premières lectures au même instant, de part et d'autre d'une réponse en retard
+  // du joueur ; celle qui l'a vue ne trouve plus de ligne d'avant et n'écrit rien. Si sa phrase annonçait une autre
+  // tension que la ligne, celle-ci est redite le dimanche suivant ; les relectures, elles, redisent celle de la ligne.
+  // Limite (revue du lot 3, septième tour, constat 2) : un retrait décidé sur une vue périmée. Une tension annoncée cesse
+  // d'être nette ; une relecture A le voit et prépare son retrait ; la tension redevient nette ; une relecture B la redit,
+  // et n'écrit rien ; l'écriture de A arrive et la retire. La ligne ne la porte plus, alors que le joueur vient de la
+  // relire : elle lui est annoncée de nouveau le dimanche suivant, une redite. Le fermer demanderait un verrou sur la
+  // ligne dès sa lecture. Il faut une perte et un retour de netteté du portrait du dimanche entre deux demandes du même
+  // joueur. Depuis les versions datées (migration 0014) et le retrait daté par jour de jeu, plus rien dans le jeu ne
+  // fait perdre sa netteté à une tension de ce portrait après sa première lecture : une réponse en retard ne fait
+  // qu'ajouter du poids (W ne baisse pas), et une correction de jour de jeu D ou d'avant est faite avant le dimanche 18h. Restent un changement de code mis en ligne entre deux
+  // lectures, et une base changée à la main. Il en va de même du « cas rare » plus haut, et d'une tension qui cesse
+  // d'être nette puis le redevient le même soir (revue du septième tour, remarque 1).
   const avant = enBits(r.nettes.filter((t) => annonceesAvant.includes(t)));
   const nonNettes = (bits: number | null) => enBits(bits === null ? [] : depuisBits(bits).filter((t) => !r.nettes.includes(t)));
   const garde: Garde | null = ligne === undefined

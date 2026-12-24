@@ -6,16 +6,19 @@
 //   l'ordre des tensions) ; un dimanche sans révélation ne garde rien et ne fait rien avancer (Bea) ;
 // - une tension annoncée qui cesse d'être nette (un texte sorti des portraits, comme J10) sort de la lecture gardée ;
 //   redevenue nette, elle est annoncée de nouveau (Cléo ; D-122, lecture retenue par délégation le 24 décembre) ;
-// - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina) ;
+// - un curseur net de centre exactement 1/2 n'entre pas en lice ; il y entre quand il s'en écarte (Dina). Relue, une
+//   tension que la réponse en retard met exactement à 1/2 n'est pas redite, et reste annoncée (Odile ; revue du lot 3,
+//   septième tour, remarque 3) ;
 // - seule la première lecture du dimanche annonce une tension. Relue, la phrase redit cette tension, encore nette ; une
 //   tension rendue nette par une réponse en retard attend le dimanche suivant (Éli ; Game design, 24 décembre, option 1).
 //   Le même cas après un résumé de la semaine, Hugo, est dans badges.test.ts ;
 // - une tension annoncée à 18h qui n'est plus nette à la relecture : aucune autre n'est annoncée ce dimanche-là (Kim) ;
 // - « encore flou » à 18h05, puis une réponse en retard : relue, la révélation n'a plus de phrase, et sa reprise tient
 //   (Léa) ;
-// - deux lectures en même temps, rejouées pas à pas, sans minuterie : une relecture ne retire jamais la tension que la
-//   première lecture vient d'annoncer (Ivo), ni ne remet une tension qu'une autre vient de retirer (Jo) ; revue du lot
-//   3, sixième tour, constat 3 ;
+// - deux lectures en même temps, rejouées pas à pas, sans minuterie : une lecture commencée avant la première lecture
+//   qui annonce une tension, sur un portrait d'avant une réponse en retard, ne la retire pas (Ivo : deux premières
+//   lectures) ; une relecture ne remet pas une tension qu'une autre vient de retirer (Jo) ; revue du lot 3, sixième
+//   tour, constat 3, et septième tour, remarque 2 ;
 // - une ligne que le code n'écrit pas (deux tensions du jour, ou sans liste d'avant) : relue, aucune tension n'est
 //   annoncée (Rémi) ;
 // - le même dimanche, une tension d'avant qui n'est plus nette sort aussi de la liste d'avant, qui reste ainsi parmi les
@@ -376,12 +379,14 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.deepEqual(await x.gardee(), ligne(57, BIT.P, 0));
   });
 
-  test('une lecture dont le portrait date d’avant une réponse en retard ne retire pas la tension que la première lecture vient d’annoncer : la ligne se lit d’abord (Ivo, constat 3)', async () => {
+  test('deux premières lectures en même temps, de part et d’autre d’une réponse en retard : celle qui a lu la ligne du dimanche d’avant n’écrit rien sur celle que l’autre vient d’écrire, et ne retire pas sa tension ; la ligne se lit d’abord (Ivo, constat 3)', async () => {
     // Égalité annoncée le 22 novembre ; sécurité : sept réponses (rangs 1 à 29). Le 29 novembre, Répondre ouvert à 17h58.
-    // Une lecture A lit sa ligne (celle du 22), puis ses réponses ; juste après, sa réponse en retard au texte du jour
-    // (rang 43, sécurité) rend la sécurité nette, et la première lecture B, à 18h09, l'annonce. A finit ensuite, sur un
-    // portrait d'avant la réponse. Si A lisait la ligne après ses réponses, elle y verrait la sécurité, pas nette à ses
-    // yeux, et la retirerait : la sécurité, que le joueur a lue, serait redite le 6 décembre.
+    // Une lecture A lit sa ligne, celle du 22 : c'est donc une première lecture. Puis elle lit ses réponses ; juste après,
+    // sa réponse en retard au texte du jour (rang 43, sécurité) rend la sécurité nette, et une autre première lecture B,
+    // à 18h09, l'annonce et écrit la ligne du 29. A finit ensuite, sur un portrait d'avant la réponse : son écriture de
+    // première lecture ne fait rien (la ligne n'est plus d'un dimanche d'avant). Si A lisait la ligne après ses réponses,
+    // elle serait une relecture : elle y verrait la sécurité, pas nette à ses yeux, et la retirerait ; la sécurité, que
+    // le joueur a lue, serait redite le 6 décembre (revue du lot 3, septième tour, remarque 2).
     const x = await joueur('Ivo', 12, [...tout('EM', 34), ...tout('S', 29), [35, 0], [42, 0], [49, 0]]);
     assert.equal(await x.lire(36), NETTE.EM);
     await ouvrir('Ivo', 43);
@@ -434,6 +439,22 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
       [n('Remi').id, JOUR(50), BIT.S]);
     assert.equal(await x.lire(50, 18, 20), null);
     assert.deepEqual(await x.gardee(), [{ jour: JOUR(50), nettes: BIT.S, avant: null }]);
+  });
+
+  test('relue, une tension dont la réponse en retard a mis le centre exactement à 1/2 n’est pas redite ; elle reste annoncée (Odile ; revue du lot 3, septième tour, remarque 3)', async () => {
+    // Le cas de Game design (Nadia) : neuf réponses, cinq sécurités, quatre libertés (rangs 1 à 38), c = 6/13, à 0,46 :
+    // annoncée à 18h05 le 29 novembre. Sa réponse en retard, à 18h08, vers la liberté : W = 10, c = 7/14, exactement 1/2.
+    // Relue à 21h, « le plus souvent » serait faux : la forme 2 (une sécurité, le 38, et une liberté, le 43, dans la
+    // semaine). Encore nette, elle reste annoncée : le dimanche suivant ne la dit pas de nouveau.
+    const x = await joueur('Odile', 19, [[1, 0], [5, 0], [10, 0], [15, 0], [38, 0], [19, 1], [24, 1], [29, 1], [33, 1], [42, 0]]);
+    await ouvrir('Odile', 43);
+    assert.equal(await x.lire(43), NETTE.S);
+    await enRetard('Odile', 43, 1);
+    assert.equal(await x.lire(43, 21), typographier('Cette semaine, entre sécurité et liberté, tu as penché autant d’un côté que de l’autre.'));
+    assert.deepEqual(await x.gardee(), ligne(43, BIT.S, 0));
+    await x.repondre([[49, 0]]);
+    assert.equal(await x.lire(50), null);
+    assert.deepEqual(await x.gardee(), ligne(50, BIT.S, BIT.S));
   });
 
   test('un premier dimanche qui donne « Cette semaine, … » : rien n’est annoncé, les deux listes sont vides (Gil)', async () => {
