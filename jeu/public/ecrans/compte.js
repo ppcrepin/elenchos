@@ -445,7 +445,15 @@ async function chargerRejoindre(g) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
-  if (!r.reponse.ok) { await finirRejoindre(g, memoire.rejoindreSansReponse ? 'inconnue' : 'arrete'); return; }
+  if (!r.reponse.ok) {
+    // Comme pour « Rejoindre » : seul « étape incorrecte » (ou la session partie) dit le défi fini. Un refus passager
+    // (« trop de demandes ») le laisse en cours, comme un obstacle : retour sur Aujourd'hui, avec sa ligne (revue de la
+    // phase 6, remarque 5).
+    const code = r.reponse.erreur;
+    const fini = code === 'etape_incorrecte' || code === 'non_connecte';
+    await finirRejoindre(g, !fini ? 'reste' : memoire.rejoindreSansReponse ? 'inconnue' : 'arrete');
+    return;
+  }
   memoire.rejoindre = r.reponse.donnees;
   // Venu d'un lien : les cercles se relèvent de nouveau, Rejoindre chargé (UX, defi-arrete-lien-rangee-ux.md, 3).
   releverLesCerclesDuLien(g);
@@ -455,7 +463,8 @@ async function chargerRejoindre(g) {
  *  l'état. `fin` : `rejoint`, ou `dit` (« Ce lien ne marche plus » montré) : le joueur sait, la ligne du défi arrêté ne
  *  le lui redit pas ; `inconnue` : plus rien à rejoindre, mais « Rejoindre » était parti sans réponse, et le joueur est
  *  peut-être entré : mieux vaut se taire qu'une phrase fausse (revue des phases 3 et 4, 1) ; `arrete` : plus rien à
- *  rejoindre, il s'est arrêté pendant qu'il était ouvert (D-117 point 3 d) ; `reste` : un obstacle le laisse en cours ;
+ *  rejoindre, il s'est arrêté pendant qu'il était ouvert (D-117 point 3 d) ; `reste` : un obstacle, ou un refus passager
+ *  de l'ouverture de Rejoindre, le laisse en cours ;
  *  rien, après « Effacer mes réponses » d'un joueur provisoire, qui n'a pas de défi suivi. Les marques ne se posent que
  *  sur un défi qu'Aujourd'hui suit : posées sans lui (Rejoindre ouvert tout droit, après une connexion), elles
  *  resteraient pour le défi suivant (revue, 6). @param {Gestes} g @param {'rejoint' | 'dit' | 'inconnue' | 'arrete' | 'reste'} [fin] */

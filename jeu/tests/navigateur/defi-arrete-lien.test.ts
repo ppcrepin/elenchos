@@ -74,8 +74,10 @@ const ATTENTE: Aujourdhui = {
  *  - `rejoindre: 'perdue'` : la réponse de « Rejoindre » se perd en route, Léa entrée ; `'expire'` : le lien a plus de
  *    7 jours, « Rejoindre » le dit (`lien_expire`) ;
  *  - `couper()` : le relevé des cercles ne répond plus ; `cercles: 'coupe'` : jamais ; `figer` : il ne change plus
- *    (pour essayer seule la règle de la réponse perdue). */
-function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean } = {}) {
+ *    (pour essayer seule la règle de la réponse perdue) ;
+ *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes ». */
+function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean } = {}) {
+  let trop = o.ouvertureTrop === true;
   let faits = 0;
   let arrete = false;
   let rejoint = false;
@@ -121,6 +123,7 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
         return enveloppe(faits < 3 ? { etat: 'texte', mode: 'invite', invitant: THOMAS, rang: faits + 1, texte: texteDe(faits + 1), reprise: REPRISE } : { etat: 'finie' });
       case 'GET /api/entree/bilan': return enDefi() && faits === 3 ? enveloppe(BILAN) : erreur('etape_incorrecte', 409);
       case 'GET /api/rejoindre':
+        if (trop) { trop = false; return erreur('trop_de_demandes', 429); }
         return enDefi() && faits === 3 ? enveloppe({ invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null }) : erreur('etape_incorrecte', 409);
       case 'POST /api/rejoindre':
         if (!enDefi() || faits < 3) return erreur('etape_incorrecte', 409);
@@ -476,6 +479,33 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
       }
     });
   }
+
+  // Revue de la phase 6, remarque 5 : un refus passager de l'ouverture de Rejoindre n'est pas un arrêt. Le défi reste en
+  // cours ; rejoint ensuite, puis l'invitant parti, le lien retouché ne dit pas la phrase.
+  test('l’ouverture de Rejoindre refusée pour « trop de demandes » : le défi reste en cours ; rejoint ensuite, l’invitant parti, le lien retouché sans phrase', async () => {
+    const srv = serveur({ ouvertureTrop: true });
+    const p = await ouvrirEtCommencer(srv);
+    try {
+      await jusquAuBilan(p);
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => continuerDuBilan(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: 'Défi de Thomas à finir ›' });
+      await p.page.getByRole('button', { name: 'Finir le défi de Thomas' }).click();
+      await attendreEcranCharge(p.page, 'entree_bilan');
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      srv.arreter();
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      const d = await dessins(p);
+      assert.deepEqual(d.filter((x) => x.arret || x.ecran === 'lien_illisible'), [], JSON.stringify(d));
+      assert.deepEqual(p.erreurs, []);
+    } finally {
+      await p.fermer();
+    }
+  });
 
   for (const figer of [false, true]) {
     test(`la réponse de « Rejoindre » perdue, puis un second toucher refusé (test 4)${figer ? ', le relevé des cercles figé : la règle de la réponse perdue, seule' : ''}`, async () => {
