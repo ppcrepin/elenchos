@@ -18,7 +18,7 @@
 //   le Vérificateur) : dans un onglet, les phrases de l'onglet, mot pour mot, même une fois l'icône posée ; dans la
 //   fenêtre de l'icône (`display-mode: standalone`, simulé par le harnais), celles de l'icône, aux trois endroits (le
 //   bloc, les Réglages, la ligne des 5 secondes, qui part à la réponse), ⓘ nommé « Infos sur l’appli », et chaque écran
-//   tenu d'un bloc en 360 × 640 ; l'explication courte ; une réponse « à demander » (le bandeau de Chrome ignoré) rend
+//   tenu d'un bloc en 360 × 640 ; l'explication sans « Chaque soir à 18h » ; une réponse « à demander » (le bandeau de Chrome ignoré) rend
 //   le bouton, et rien ne s'ouvre sans un nouveau toucher ;
 // - le garde-fou du message de 18h (un abonnement hors de chez Google ; UX, porte-web-garde-fou-ux.md, partie 1) : la
 //   phrase dans le bloc, tout de suite, sans bouton, et dans les Réglages ; l'abonnement retiré, rien d'envoyé ; une
@@ -329,7 +329,7 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await verifie(page, 'en_attendant');
         tout = await texte(page);
         contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
-        assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication courte (UX, message-18h-depuis-l-icone-ux.md, point 2)');
+        assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication sans « Chaque soir à 18h » (UX, message-18h-depuis-l-icone-ux.md, point 2)');
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
         await attendre(async () => (await texte(page)).includes(m('C’est fait. À 18h.')));
@@ -962,7 +962,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
     try {
       const page = o.page;
       await verifie(page, 'en_attendant');
-      assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION], 'l’explication courte, seule');
+      assert.deepEqual(await phrases(page, 'bloc'), [EXPLICATION], 'l’explication sans « Chaque soir à 18h », seule');
       if (mesures) await mesurer(page, 'attente, avant le toucher (l’explication)', EXPLICATION, 'attente');
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await phrases(page, 'bloc')).includes(attendues.rienAffiche), 9000);
