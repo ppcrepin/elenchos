@@ -126,6 +126,7 @@ const memoire = {
    *  - Les échanges : `POST /api/lien`, `GET` et `POST /api/accord`, `GET /api/entree`, `GET /api/entree/bilan`,
    *    `POST /api/entree/repondre`.
    *  - Le renvoi automatique le lit à la pose de sa minuterie.
+   *  - La fin d'un geste aussi (`geste`) : celle d'un défi oublié ne touche plus à rien.
    *  - `relire` n'a pas à le lire : tout ce qu'il change l'est avant son échange, et il ne vient qu'après le contrôle de
    *    son appelant. */
   defi: 0,
@@ -174,18 +175,22 @@ function focaliserTitre() {
   });
 }
 
-/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. @param {Gestes} g @param {() => Promise<void>} f */
+/** Un geste de ce module : les boutons attendent, puis l'écran se redessine. Si un autre défi a pris l'écran pendant
+ *  le geste (`memoire.defi`), sa fin ne touche ni à « occupé » ni à l'avis : ils sont ceux du nouveau défi, dont un
+ *  geste peut être en route (revue du quatrième tour de l'intégration 1, constat 1). @param {Gestes} g
+ *  @param {() => Promise<void>} f */
 async function geste(g, f) {
   if (memoire.occupe) return;
+  const defi = memoire.defi;
   memoire.occupe = true;
   memoire.avis = null;
   g.rendre();
   try {
     await f();
   } catch {
-    memoire.avis = C.erreurs.neutre;
+    if (memoire.defi === defi) memoire.avis = C.erreurs.neutre;
   } finally {
-    memoire.occupe = false;
+    if (memoire.defi === defi) memoire.occupe = false;
     g.rendre();
   }
 }

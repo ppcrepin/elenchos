@@ -993,6 +993,103 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
   });
 });
 
+/** Le jeton de lien porté par le corps d'une demande (`POST /api/lien`, `/api/accord`, `/api/entree/repondre`), ou null. */
+const jetonDuCorps = (d: Demande) => (d.corps as { jeton?: string | null } | null)?.jeton ?? null;
+type Vanne = { quand: (d: Demande) => boolean; reponse?: (d: Demande) => Reponse };
+
+/** Des demandes retenues (revue du quatrième tour de l'intégration 1) : autour du répondeur `srv`, chaque vanne retient
+ *  la première demande qui lui convient jusqu'à `lacher(nom)`, puis répond `reponse(d)`, ou ce que répond `srv`.
+ *  L'ouverture du lien de Léa répond `lea(d)`, selon la session qu'elle porte. `compter` : les demandes arrivées, retenues
+ *  ou non, pour une route et un jeton de lien. */
+function vannes<N extends string>(srv: ReturnType<typeof serveur>, o: { lea: (d: Demande) => Reponse; vannes: Record<N, Vanne> }) {
+  const noms = Object.keys(o.vannes) as N[];
+  const etat = {} as Record<N, { enRoute: boolean; lacher: () => void; attente: Promise<void> }>;
+  for (const nom of noms) {
+    let lacher = () => {};
+    const attente = new Promise<void>((r) => { lacher = r; });
+    etat[nom] = { enRoute: false, lacher, attente };
+  }
+  const arrivees: Demande[] = [];
+  const repondre = async (d: Demande) => {
+    arrivees.push(d);
+    if (d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA) {
+      srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+      return o.lea(d);
+    }
+    for (const nom of noms) {
+      const v = o.vannes[nom];
+      if (etat[nom].enRoute || !v.quand(d)) continue;
+      etat[nom].enRoute = true;
+      await etat[nom].attente;
+      if (!v.reponse) return srv.repondre(d);
+      srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+      return v.reponse(d);
+    }
+    return srv.repondre(d);
+  };
+  return {
+    repondre,
+    lacher: (nom: N) => etat[nom].lacher(),
+    enRoute: (nom: N) => etat[nom].enRoute,
+    compter: (route: string, jeton: string | null) => arrivees.filter((d) => d.route === route && jetonDuCorps(d) === jeton).length,
+  };
+}
+
+/** Attend que `vrai()` le soit, 5 secondes au plus. */
+async function attendreQue(vrai: () => boolean, quoi: string): Promise<void> {
+  const debut = Date.now();
+  while (!vrai() && Date.now() - debut < 5_000) await new Promise((r) => setTimeout(r, 10));
+  assert.ok(vrai(), quoi);
+}
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tour de l’intégration 1)', () => {
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+
+  test('l’accord de Thomas revient pendant celui de Léa : les boutons de Léa attendent toujours, et un seul accord part pour son lien', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: {
+        thomas: { quand: (d) => d.route === 'POST /api/accord' && jetonDuCorps(d) === JETON },
+        lea: { quand: (d) => d.route === 'POST /api/accord' && jetonDuCorps(d) === LIEN_DE_LEA, reponse: () => enveloppe({ jeton: PROVISOIRE_LEA }) },
+      },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      const accepter = o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' });
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await accepter.click();
+      await attendreQue(() => v.enRoute('thomas'), 'l’accord de Thomas en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await accepter.click();
+      await attendreQue(() => v.enRoute('lea'), 'l’accord de Léa en route');
+      assert.equal(await accepter.getAttribute('aria-disabled'), 'true', 'l’accord de Léa en route : le bouton attend');
+      // L'accord de Thomas revient : la fin de son geste ne rend pas les boutons de Léa.
+      v.lacher('thomas');
+      await pause(300);
+      assert.equal(await accepter.getAttribute('aria-disabled'), 'true', 'le bouton attend toujours l’accord de Léa');
+      // Un toucher, comme celui du joueur : Playwright, lui, attendrait que le bouton redevienne actif.
+      await accepter.click({ force: true });
+      await pause(300);
+      assert.equal(v.compter('POST /api/accord', LIEN_DE_LEA), 1, 'un seul accord pour le lien de Léa');
+      v.lacher('lea');
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m('Défi de Léa · Texte 1 sur 3')));
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), PROVISOIRE_LEA);
+      assert.equal(v.compter('POST /api/accord', LIEN_DE_LEA), 1);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
