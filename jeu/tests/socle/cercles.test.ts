@@ -588,11 +588,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       };
     };
     /** Le score que donne, pour chacun de ses cercles, le fichier « Emporter mes données » du joueur. */
-    const emporte = async (j: Joueur) => {
+    type Fichier = { lire_ce_fichier: string[]; cercles: { score_de_ton_defi: number | null }[];
+      miroir: { textes_devines: number; trouvees: number }[] };
+    const fichier = async (j: Joueur): Promise<Fichier> => {
       const r = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(j) });
       assert.equal(r.statut, 200, r.texte);
-      return (JSON.parse(r.json.donnees.contenu).cercles as { score_de_ton_defi: number | null }[]).map((x) => x.score_de_ton_defi);
+      return JSON.parse(r.json.donnees.contenu) as Fichier;
     };
+    const emporte = async (j: Joueur) => (await fichier(j)).cercles.map((x) => x.score_de_ton_defi);
 
     before(async () => {
       base = await baseDeTest(mode);
@@ -630,6 +633,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         { annonces: 0, miroir: 'rien_a_deviner', pari: 'rien_a_deviner', enBase: { score: 2, miroirs: 1 } });
       // D'ici le ménage, le fichier « Emporter mes données » de Marie le donne encore ; celui de Thomas, non (CONTRAT, 2.4).
       assert.deepEqual([await emporte(marie), await emporte(thomas)], [[2], [null]]);
+      // Le miroir, à l'inverse : dans le seul fichier de Thomas, son créateur (carte des données, `miroir` ; huitième tour).
+      const [deMarie, deThomas] = [await fichier(marie), await fichier(thomas)];
+      assert.deepEqual([deMarie.miroir.length, deThomas.miroir.length], [0, 1]);
+      // Et le fichier de Marie dit ce qu'est son score, et quand il part (mots de Juridique, huitième tour).
+      assert.ok(deMarie.lire_ce_fichier.includes(typographier(
+        '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il ne sert qu’à l’annonce de ton arrivée, faite à cette personne. Il est effacé dès qu’elle l’a vue. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.')));
     });
   });
 }

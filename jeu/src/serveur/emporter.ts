@@ -73,6 +73,9 @@ const ENTETE = [
   // Le journal des départs (lot 7), mots de Juridique, mot pour mot : la place quittée y entre, et le fichier dit qu'il
   // ne recopie pas les identifiants (docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 2).
   'Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
+  // Le score du défi (lot 7, huitième tour), mots de Juridique, mot pour mot ; la clé recalée sur ce fichier, la même
+  // (docs/etape-6/rapports/duree-score-verrou-soir-juridique.md, partie 3 b).
+  '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il ne sert qu’à l’annonce de ton arrivée, faite à cette personne. Il est effacé dès qu’elle l’a vue. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
 ].map(typographier);
 /** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
 const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
