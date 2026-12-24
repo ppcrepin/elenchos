@@ -26,7 +26,8 @@
 //    scores du défi déjà lus depuis (neuvième tour, constat 4) ; enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
 //    neuvième tour, constat 1), puis le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
 //    retirés depuis la copie et remet les refus posés depuis, ou, s'il ne peut pas se faire faute de liste, la décision
-//    du porteur de tout déconnecter (`toutDeconnecter`) ;
+//    du porteur de tout déconnecter (`toutDeconnecter`) ; faute de liste des liens, de même, sa décision d'effacer les
+//    liens d'invitation jamais servis (`effacerLesLiensOuverts` ; Juridique, ajout B) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », celle des choix ou celle des liens, les seuls
 //    rejeux (`verifierLesRejeux`) ;
 // 5. prévenir le porteur de ce qui reste perdu (huitième tour, constat 5) ; rouvrir le jeu : redémarrer les serveurs,
@@ -907,6 +908,23 @@ export async function toutDeconnecter(menage: pg.Pool): Promise<number> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la déconnexion de tous');
     return (await c.query('DELETE FROM session')).rowCount ?? 0;
+  });
+}
+
+/** Le repli des liens, quand le rejeu des liens ne peut pas se faire faute de liste (Juridique,
+ *  docs/etape-6/rapports/liens-servis-restauration-juridique.md, partie 3, ajout B ; la branche « avec les journaux,
+ *  sans la liste ») : effacer les liens d'invitation jamais servis de la base restaurée, ouverts ou échus. Tout
+ *  déconnecter ne suffit pas : un lien se lit sans session, et un lien servi depuis la copie, rouvert par elle, montrerait
+ *  les trois réponses de l'invitant à qui en garde l'adresse. On les efface, on ne les ferme pas : fermé, un lien jamais
+ *  servi resterait aussi longtemps que son invitant dans le cercle, et le fichier de l'invitant le dirait servi, à tort.
+ *  Un défi en cours sur l'un d'eux part avec lui (clé étrangère). Ni les liens de créateur ni ceux de relecture, qui
+ *  n'ouvrent les réponses de personne, ni un lien servi, ni un score. **Une décision du porteur, au moment de
+ *  l'opération** (LISEZMOI de src/base, pas 3), pour de bon (D-102 point 3). `menage` : le module du ménage ; sous un
+ *  autre, une erreur. Rend le nombre de liens effacés ; rejoué, 0. */
+export async function effacerLesLiensOuverts(menage: pg.Pool): Promise<number> {
+  return enTransaction(menage, {}, async (c) => {
+    await exigerLeMenage(c, 'le repli des liens');
+    return (await c.query("DELETE FROM invitation WHERE sorte = 'invite' AND lie_le IS NULL")).rowCount ?? 0;
   });
 }
 

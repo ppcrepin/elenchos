@@ -15,6 +15,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
+import { fabriquerLienDeCreateur } from '../../outils/lien-createur.ts';
+import { fabriquerLienDeRelecture } from '../../outils/lien-relecture.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
 import { effacerJoueurs } from '../../src/base/effacement.ts';
@@ -26,9 +28,9 @@ import { instantParis } from '../../src/serveur/horloge.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
-  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens,
+  effacerLesCerclesDisparus, effacerLesLiensOuverts, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesChoix, lireLesJournaux, lireLesLiens,
   rangerLaCarteEnService, rejouerLesChoix, rejouerLesDeparts, rejouerLesEffacements, rejouerLesLiens, verifierLaRestauration,
-  viserLesCerclesDisparus, type LiensLus, type ListesDeLaRestauration,
+  verifierLesRejeux, viserLesCerclesDisparus, type LiensLus, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
@@ -58,9 +60,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date(MERCREDI_11H.getTime() + 60 * 86_400_000)));
     const demande = (jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown) =>
       s.demande(methode, chemin, { ...(jeton ? { jeton } : {}), ...(corps === undefined ? {} : { corps }) });
-    /** Un lien de Thomas pour « Famille », par la route : son jeton (la partie après « #lien= »). */
-    const lienDe = async (j: Joueur) => {
-      const r = await demande(jeton[j === J.lea ? 'lea' : 'thomas'], 'POST', '/api/inviter', { cercle: famille.id, accordVersion: '1' });
+    /** Un lien de Thomas (ou de Léa) pour « Famille » (ou un autre de ses cercles), par la route : son jeton (la partie
+     *  après « #lien= »). */
+    const lienDe = async (j: Joueur, cercle: Cercle = famille) => {
+      const r = await demande(jeton[j === J.lea ? 'lea' : 'thomas'], 'POST', '/api/inviter', { cercle: cercle.id, accordVersion: '1' });
       assert.equal(r.statut, 200, r.texte);
       return (r.json.donnees.lien as string).split('#lien=')[1] as string;
     };
@@ -73,6 +76,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const r = await demande(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: lien });
       return r.statut === 200 ? { jeton: r.json.donnees.jeton as string } : { refus: r.json.erreur as string };
     };
+    /** Un lien fabriqué par l'outil du porteur, de créateur ou de relecture : son jeton. */
+    const lienDOutil = async (fabriquer: typeof fabriquerLienDeCreateur) => (await fabriquer(base.module('proprietaire'),
+      { secret: s.config.secretSession as Buffer, adressePublique: 'https://jeu.invalid', maintenant: MERCREDI_11H })).split('#lien=')[1] as string;
     /** Le pas 1, sur la base telle qu'elle est (la base perdue). */
     const pas1 = async (lecture?: Date) => ({
       journaux: await lireLesJournaux(base.module('proprietaire'), lecture), enService: await lireLesCerclesEnService(menage(), lecture),
@@ -349,6 +355,54 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await enTransaction(menage(), {}, (c) => effacerJoueurs(c, [J.hugo.id], '2027-02-10'));
       assert.deepEqual([(await ligne(servi))?.invite, (await ligne(servi))?.lie?.getTime()], [null, avant?.lie?.getTime()]);
       // Les autres modules ne sont pas bornés par ce déclencheur : le jeu lie toujours un lien (les scènes plus haut).
+    });
+
+    test('le repli des liens, faute de liste (Juridique, ajout B) : les liens d’invitation jamais servis de la base restaurée sont effacés, pas fermés ; le lien servi depuis la copie, rouvert, ne s’ouvre plus à personne ; le défi en cours sur un lien en attente part avec lui ; ni les liens de créateur et de relecture, ni un lien servi, ni un score ne changent', async () => {
+      const servi = await lienDe(J.thomas); // pris depuis la copie
+      const enDefi = await lienDe(J.thomas); // la carte acceptée par lui avant la copie : un défi en cours
+      const enAttente = await lienDe(J.thomas); // jamais ouvert
+      assert.ok((await accepter(enDefi)).jeton, 'avant la copie : une personne accepte la carte par ce lien');
+      const createur = await lienDOutil(fabriquerLienDeCreateur);
+      const relecture = await lienDOutil(fabriquerLienDeRelecture);
+      // Un lien servi avant la copie, avec son score : Gaël, un compte, relève un lien de Thomas.
+      const gael = await nouveauJoueur(base, 'Gael-L10', 'G');
+      const r = await demande(await sessionDe(gael), 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 2, jeton: await lienDe(J.thomas) });
+      assert.equal(r.statut, 200, r.texte);
+      const { lu } = await restaurer('repli-des-liens', async () => {
+        const marie = (await accepter(servi)).jeton as string;
+        const r1 = await demande(marie, 'POST', '/api/entree/repondre', { texte: 'T01', reponse: { position: 4, raison: 2 }, pari: 1, jeton: null });
+        assert.equal(r1.statut, 200, r1.texte);
+      });
+      // La branche « avec les journaux, sans la liste » : ni rejeu des liens, ni vérification du pas 4.
+      const lignes = async (sql: string) => (await base.admin.query(`${sql.replace('FROM invitation', `FROM ${base.schema}.invitation`)} ORDER BY 1`)).rows;
+      const ouverts = await lignes("SELECT id FROM invitation WHERE sorte = 'invite' AND lie_le IS NULL");
+      const servis = await lignes('SELECT id, lie_le FROM invitation WHERE lie_le IS NOT NULL');
+      const scores = await lignes('SELECT id, score_entree FROM invitation WHERE score_entree IS NOT NULL');
+      const autres = await lignes("SELECT id, sorte, expire_le FROM invitation WHERE sorte <> 'invite'");
+      const defi = async () => (await base.admin.query(`SELECT 1 FROM ${base.schema}.defi_en_cours WHERE empreinte_jeton = $1`,
+        [empreinteDuLien(s.config.secretSession as Buffer, enDefi)])).rowCount;
+      assert.deepEqual([await etatDuLien(servi), await etatDuLien(enDefi), await etatDuLien(enAttente), await defi()], ['ouvert', 'ouvert', 'ouvert', 1],
+        'restaurée : le lien servi depuis la copie est rouvert');
+      const outils = [await etatDuLien(createur), await etatDuLien(relecture)];
+      assert.deepEqual(outils, ['ouvert', 'ouvert']);
+      assert.ok(ouverts.length >= 3 && scores.length >= 1 && autres.length >= 2);
+
+      for (const m of ['jeu', 'comptes', 'envoi'] as const) await assert.rejects(effacerLesLiensOuverts(base.module(m)), /sous le module du ménage/, m);
+      assert.equal(await effacerLesLiensOuverts(menage()), ouverts.length);
+      assert.deepEqual([await etatDuLien(servi), await etatDuLien(enDefi), await etatDuLien(enAttente)], ['inconnu', 'inconnu', 'inconnu'],
+        'effacés, pas fermés : aucun ne se dit « déjà servi »');
+      // Un tiers qui a gardé l'adresse du lien servi : refusé comme pour un lien qui n'a jamais existé.
+      assert.deepEqual(await accepter(servi), await accepter('lien-qui-n-a-jamais-existe-L10'));
+      assert.equal(await defi(), 0, 'le défi en cours part avec son lien');
+      assert.deepEqual([await etatDuLien(createur), await etatDuLien(relecture)], outils, 'les liens de créateur et de relecture restent');
+      assert.deepEqual([
+        await lignes('SELECT id, lie_le FROM invitation WHERE lie_le IS NOT NULL'),
+        await lignes('SELECT id, score_entree FROM invitation WHERE score_entree IS NOT NULL'),
+        await lignes("SELECT id, sorte, expire_le FROM invitation WHERE sorte <> 'invite'"),
+      ], [servis, scores, autres], 'ni un lien servi, ni un score, ni un lien d’outil ne change');
+      assert.equal(await effacerLesLiensOuverts(menage()), 0, 'rejoué, sans effet');
+      assert.deepEqual(await verifierLesRejeux(menage(), lu.journaux), { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0 },
+        'la branche se conclut comme sans le repli');
     });
   });
 }
