@@ -3335,6 +3335,8 @@ Aucune revue n'a trouvé de défaut bloquant. En ligne : l'intégration 1 seulem
 4. **L'écran**, en une phrase commune : les fenêtres qui s'ouvrent par-dessus l'écran se lisent mieux au clavier et avec VoiceOver, et Aujourd'hui en panne propose « Réessayer ».
 5. **L'alerte d'un jour sans nettoyage** : le texte que le porteur recevra, mot pour mot ; ce jour-là, noter la ligne du registre, puis écrire à l'équipe, dans la journée, le seul mot qui suit « erreur » dans le journal. Et ce que l'alerte ne voit pas : si le serveur est arrêté ou le jeu coupé, aucun message ne part ; l'absence de message ne prouve donc pas que le nettoyage est passé.
 
+*Précision, 24 décembre 2026, soir : le message d'après coup est parti le 24 décembre (`docs/etape-6/message-d126-apres-coup.md`). Le porteur a poursuivi l'échange sans écrire « J'ai lu » pour ce message. La fenêtre du dimanche 18h au lundi 18h (5 e) est écrite depuis dans la note de mise en ligne (règle 4) et dans `CLAUDE.md`, relue par Cohérence et le Vérificateur (`rapports/fenetre-dimanche-note-coherence.md`, `rapports/fenetre-dimanche-note-verificateur.md`). Le porteur l'a su le même soir, dans un point d'étape : « Elle ne vous demande aucun geste. » Le renvoi « entrée au journal à venir » de la note devient un renvoi à D-126 (point 1).*
+
 ### D-127 — « Oui, allez-y » : la mise à jour du jeu dans Chrome part (`b2ca1f0`) · Décidé (24 décembre 2026, 11h30)
 
 Message « Mise à jour du jeu dans Chrome, sur Android : ce qu'elle contient » (`docs/etape-6/annonce-chrome-24.md`), rédigé par UX, relu par Cohérence (`rapports/annonce-chrome-24-coherence.md`, compatible avec réserves) puis par le Vérificateur (`rapports/annonce-chrome-24-verificateur.md`, OK avec corrections) ; corrections faites. La note « Mise en ligne » était jointe. Le porteur : « J'ai lu, merci. » Puis, au QCM « Le moment », « Oui, allez-y (Recommandé) », dont la justification disait : « À choisir si personne ne joue dans Chrome en ce moment et si Apple ne relit aucune version. Je l'envoie tout de suite, et votre contrôle dans Scalingo suit. » C'est l'« allez-y » écrit du jour (D-075 ; D-102 point 2 ; D-124 point 2).
@@ -3471,6 +3473,35 @@ Le porteur, après la deuxième version, mot pour mot : « je t'avais dit pourta
    - Garde-fous de Juridique (`rapports/video-barre-2-juridique.md`, partie 3) : le cercle n'est pas unanime, la carte « Défavorable » reste, aucune phrase n'oppose deux proches, la ligne « Ton cercle aussi l'aurait adopté. » reste hors de la vidéo.
 3. **Ne changent pas** : D-076 point 2, D-103, D-128, D-130 points 1 et 4, D-132, D-133 points 1 et 2, D-134 points 1 à 5, et le « Reste dû pour la deuxième version ».
 4. **Relu** par le Vérificateur (`docs/etape-6/rapports/video-barre-3-verificateur.md`, OK avec corrections mineures, appliquées au message). Juridique confirme sur huit réponses : ses conclusions tiennent, rien ne bloque l'envoi à la famille (`docs/etape-6/rapports/video-barre-3-juridique.md`).
+
+### D-136 — « Le milieu du cercle » un cran plus clair ; la liste des cercles vide dit « Tu n’es plus dans aucun cercle. » ; ce que D-134 laissait dû est fait · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Revue de code de la barre, tours 1 et 2 (`docs/etape-6/rapports/lot-barre-tours1-2-revue-code.md`, partie 4, point 2), avis de la Direction artistique (`rapports/milieu-du-cercle-contraste-da.md`), revue du troisième tour (`rapports/lot-barre-tour3-revue-code.md`, OK) ; revue de la phase 14 du lot 7 écrans (`rapports/lot7-ecrans-phase14-revue-code.md`, remarque 1) et avis d'UX (`rapports/cercle-liste-vide-ux.md`). Cette entrée est relue par Cohérence (`rapports/d136-coherence.md`, compatible avec réserves, corrections faites), puis par le Vérificateur (`rapports/d136-verificateur.md`, OK avec corrections mineures, faites).
+
+1. **La mention « le milieu du cercle », au-dessus du trait, passe de l'étain à `#D8CEC4`**, un étain éclairci, pour cette seule mention. Sa taille, sa graisse, sa place et son texte ne changent pas ; la légende reste en étain.
+   - Pourquoi : centrée, la mention est là où le halo du soir est le plus clair. En étain, elle tombait à 4,47 pour 1 en 375 × 667 (4,60 en 360 × 640), sous le seuil de 4,5 d'un petit texte ; sur la grille du test du troisième tour, 4,40 en 375 × 667 ; au cœur du halo, elle tomberait à 3,31, par le calcul. En `#D8CEC4` : 6,20 au point le plus faible, en balayant toute la mention (6,29 sur la grille du test), en 375 × 667 ; 4,74 au cœur du halo, par le calcul. Mesures faites dans Chromium seulement.
+   - **Modifie l'image validée par D-130 point 1**, pour la couleur de cette seule mention : les images la montrent en étain. La lettre de D-130 ne fixe l'étain que pour la légende, qui ne change pas. La forme, la place, la taille et le texte tiennent. C'est une retouche de lisibilité : ni une règle du jeu, ni la promesse, ni la vision, ni rien de ce que D-102 point 3 réserve au porteur (D-110 point 3). D-102 point 1 la couvre, comme D-118 point 10 a pour une phrase tenue pour validée, à condition qu'elle soit dite au porteur en clair (point 4).
+   - `#D8CEC4` est une couleur nouvelle, écrite en dur, pour cette mention et pour la palette du soir seulement. Les règles communes de D-012 tiennent : elle ne distingue aucune position, et elle reste dans la teinte de l'étain.
+   - Un test la garde, et un autre garde les quatre nuances nouvelles dans la barre et sa légende seules (D-012, D-128).
+   - À regarder sur un vrai iPhone, à côté de l'image validée (Direction artistique).
+2. **La liste des cercles vide**, reçue d'Elenchos (par exemple, le joueur a quitté son dernier cercle sur un autre appareil), montre « Tu n’es plus dans aucun cercle. » et le bouton « Continuer », qui mène à l'écran où l'on nomme un cercle. Avant, l'écran montrait la phrase du serveur muet (dans le code : « Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes. », que D-118 point 10 a remplace déjà, partout, D-119 point 5 e), ce qui était faux deux fois : Elenchos a répondu, et il n'y a rien à attendre.
+   - « Continuer » est le mot que le jeu emploie déjà (refus après 18h). La phrase est la première de l'écran suivant (`CERCLES.nommer.apresQuitter`), sauf la fois où la phrase du défi arrêté y passe d'abord (D-119 point 3 g).
+   - Sous un bandeau du réseau, cette phrase reste visible, à la différence des vraies pannes, que le bandeau dit déjà (UX).
+   - **Écartée** : aller tout droit à l'écran suivant, sans geste. L'écran changerait sous les doigts, et VoiceOver sauterait sans prévenir (UX).
+   - Limite dite par UX : si l'état relu dit encore « jeu », « Continuer » ramène au même écran ; la phrase reste vraie.
+   - Un texte à l'écran, ni une règle du jeu, ni la promesse.
+   - En construction au lot 7 écrans, phase 15. Les autres pannes ne changent pas ici : elles gardent « Réessayer », et leur phrase suit D-118 point 10 a.
+3. **Ce que D-134 point 7 laissait dû est fait** :
+   - le tableau des dix paires est dans le code du lot de la barre, en deux copies que compare un test (`rapports/lot-barre-tour2-construit.md`) ;
+   - la lecture VoiceOver sans « entre » est arrêtée : « Au milieu du cercle : {niveau}. », la lettre de Game design, à laquelle UX se range (`rapports/voiceover-barre-d134-ux.md`). Les phrases suivantes ne changent pas (D-130 point 5) ;
+   - la règle 10 de `docs/etape-6/regles.md` et `docs/produit.md` suivent D-134, relues par Cohérence (`rapports/d134-regles-coherence.md`, compatible avec réserves, corrections faites).
+   Reste la question des essais (« Neutre, quand la moitié est favorable : ça te paraît juste ? »).
+4. **Dit au porteur après coup**, le 24 décembre, en trois fois. Il a été prévenu avant la fin du circuit, et le message le lui disait.
+   - Dans un point d'étape, pour le point 2 : « Tu n'es plus dans aucun cercle. », « avec un bouton « Continuer » ».
+   - Dans un point d'étape, pour le point 1 : « une teinte un peu plus claire, choisie par la direction artistique », « sans rien changer d'autre à l'image que vous avez validée ».
+   - Dans un message suivant, pour les points 1 et 2 : « deux petits choix », la teinte « pour être lisible le soir » et la phrase juste du joueur qui n'a plus de cercle ; inscrits au journal, « leur relecture est en cours », « Vous pouvez les renverser quand vous voulez ».
+   - Puis, en toutes lettres, après la relecture de Cohérence : « La teinte plus claire de « le milieu du cercle » change bien l'image que vous aviez validée, pour cette seule mention. […] Si vous préférez l'ancienne teinte, dites-le : on la remet. »
+   - Le point 3 ne demande rien au porteur.
 
 ### Points ouverts du §11 — toujours ouverts
 

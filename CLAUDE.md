@@ -71,6 +71,8 @@ Ajout (D-054) : la branche `mise-en-ligne` est celle d'où Scalingo installe. El
 
 Suspension (D-075), jusqu'à la sortie sur l'App Store : la règle des heures (15h à 19h, dimanche) et celle du feu vert la veille ne s'appliquent pas ; l'« allez-y » écrit du porteur, le jour même, suffit. Le reste tient : versions déjà sur `main`, avance rapide, jamais de fusion ailleurs ni de réécriture, et jamais sans l'« allez-y » écrit du porteur.
 
+Ajout (D-126 point 5 e), qui restreint la suspension ci-dessus (D-075 point 2) et s'ajoute à D-102 point 2 : une version dont le code change le calcul du portrait (un seuil, une constante) ne part pas du dimanche 18h au lundi 18h, même avec l'« allez-y », celui du jour comme celui de D-102 point 2 : l'équipe ne propose pas une telle version dans ces heures. Une correction de texte n'en est pas une : elle suit la règle 20 et passe le lundi matin (D-044 point 1). C'est une règle que l'équipe se donne, par délégation (D-102 point 1) : le porteur peut la lever, pour une mise en ligne ou pour toutes.
+
 ## Après chaque arbitrage du porteur
 
 L'orchestrateur ajoute une entrée datée dans `docs/decisions.md` (format décrit en tête du fichier), puis commit. C'est ce qui rend les agents constants d'une session à l'autre.
