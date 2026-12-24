@@ -21,7 +21,7 @@ import { TEXTES } from '../textes.js';
 import { avancerBandeauCree } from './cercles.js';
 import * as ecransDuCompte from './compte.js';
 import { avecLaLigneDuDefi, ecranDuDefiOuvert } from './compte.js';
-import { annoncerSurDeviner, dessinerDeviner } from './deviner.js';
+import { dessinerDeviner } from './deviner.js';
 import { dessinerEnAttendant, dessinerRepondre } from './repondre.js';
 import { ligneRevelation } from './revelation.js';
 import { provisoire } from './socle.js';
@@ -183,13 +183,9 @@ export function ongletAujourdhui(vue, g, onglets) {
   const r = memoire.reponse;
   if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
   const etape = r.aujourdhui.etape;
-  // Sur Deviner seulement : ailleurs, le lot 7 écrit la phrase lui-même. Prise une fois, Deviner la garde
-  // (`annoncerSurDeviner`) pour ses dessins suivants.
-  if (etape.type === 'deviner') {
-    const phrase = prendreLeRetourDuDefi();
-    if (phrase !== null) annoncerSurDeviner(phrase);
-  }
-  const e = etape.type === 'deviner' ? dessinerDeviner(vue, g, r.aujourdhui, etape, onglets)
+  // La phrase de retour du défi, sur Deviner seulement (ailleurs, le lot 7 l'écrit lui-même) : Deviner la prend quand il
+  // dessine une manche, et la garde pour ses dessins suivants (`annoncerSurDeviner`).
+  const e = etape.type === 'deviner' ? dessinerDeviner(vue, g, r.aujourdhui, etape, onglets, prendreLeRetourDuDefi)
     : etape.type === 'repondre' ? dessinerRepondre(vue, g, r.aujourdhui, etape, onglets)
       : dessinerEnAttendant(vue, g, r.aujourdhui, etape, onglets);
   // En haut d'Aujourd'hui, jusqu'au 18h suivant (E3) : sur les trois étapes, pas sur leurs écrans de passage (la raison,

@@ -564,8 +564,9 @@ function feuilleRelire(g, m) {
 // ---------------------------------------------------------------------------------------------------------------
 // L'écran
 
-/** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} charge @param {EtapeDeviner} _etape @param {HTMLElement} onglets */
-export function dessinerDeviner(vue, g, charge, _etape, onglets) {
+/** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} charge @param {EtapeDeviner} _etape @param {HTMLElement} onglets
+ *  @param {() => string | null} [prendreLeRetour] la phrase de retour du défi, si le lot 7 en a une à donner */
+export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour = () => null) {
   if (memoire.ferme) return dessinerFerme(g, onglets);
   const a = aJour(charge);
   if (a.etape.type !== 'deviner') {
@@ -577,6 +578,10 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
   const e = a.etape;
   // Le joueur a quitté Deviner (un autre onglet) depuis que la phrase de retour s'est montrée : elle part.
   if (memoire.retour !== null && memoire.retour.ecran !== null && !memoire.retour.ecran.isConnected) memoire.retour = null;
+  // La phrase de retour du défi (lot 7) n'est prise qu'ici, quand une manche se dessine : ni le refus après 18h ni
+  // l'attente d'une étape changée ne la notent vue sans la montrer (revue des tours 2 et 3, remarque 5).
+  const phrase = prendreLeRetour();
+  if (phrase !== null) annoncerSurDeviner(phrase);
   if (!e.ouverte) {
     // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois par jour du serveur et
     // par cercle ; après un échec pour de bon, de nouveau, une fois l'Aujourd'hui rechargé (`ouvertureRatee`).

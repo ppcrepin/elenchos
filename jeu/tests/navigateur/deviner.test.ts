@@ -945,6 +945,36 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  test('le lot 7 branché : pendant le refus après 18h, la phrase n’est pas prise ; elle l’est quand la manche se redessine', async () => {
+    // Revue des tours 2 et 3, remarque 5 : prise seulement quand Deviner dessine une manche, jamais notée vue sans s'être
+    // montrée.
+    const offerte = [{ fichier: 'ecrans/compte.js', de: 'export function avecLaLigneDuDefi(',
+      par: `globalThis.__pris = 0; globalThis.__offrir = false;\nexport function prendreAvisDuRetour() { if (!globalThis.__offrir || globalThis.__pris > 0) return null; globalThis.__pris += 1; return ${JSON.stringify(PHRASE)}; }\nexport function avecLaLigneDuDefi(` }];
+    let fermee = true;
+    const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/poser' && fermee ? erreur('manche_fermee', 409) : undefined) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre, remplacer: offerte });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Thomas' }).click();
+      await attendreEcran(o.page, 'manche_fermee');
+      // La phrase arrive pendant le refus ; un redessin (retour au premier plan) ne la prend pas.
+      await o.page.evaluate('globalThis.__offrir = true');
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.waitForTimeout(400);
+      assert.equal(await o.page.evaluate('globalThis.__pris'), 0, 'prise pendant le refus');
+      await attendreEcran(o.page, 'manche_fermee');
+      // « Continuer » : la manche se redessine, la phrase est prise et se montre.
+      fermee = false;
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreEcran(o.page, 'deviner');
+      await attendre(async () => (await ligneDuBas(o.page)).texte === PHRASE);
+      assert.equal(await o.page.evaluate('globalThis.__pris'), 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« Réponse suivante » et la rangée donnent la main à la question ; « Passer » sur la dernière y reste', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
