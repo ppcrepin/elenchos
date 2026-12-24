@@ -2045,6 +2045,94 @@ describe('le texte suivant ou le bilan refusé : l’état relu au plus une fois
   });
 });
 
+describe('l’écran du compte et Rejoindre sans réponse valable du serveur : une demande, puis « Réessayer » (revue du huitième tour de l’intégration 1, constat 1)', () => {
+  // L'écran du compte d'un invité, après son bilan (CONTRAT.md, 2.5) : le faux serveur de ce fichier ne le sert pas.
+  const ECRAN_DU_COMPTE: EcranCompte = {
+    but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies: { apple: true, google: false, email: false }, cercleComplet: false,
+  };
+  // Muet (une coupure), ou une page 503 qui n'est pas une enveloppe du contrat : `client.js` traite les deux comme un
+  // serveur injoignable.
+  const SANS_REPONSE = [
+    ['muet', null, [COUPE]],
+    ['répondu par une page 503 qui n’est pas une enveloppe', { statut: 503, corps: { message: 'Service Unavailable' } }, []],
+  ] as const;
+
+  for (const [nom, sans, console1] of SANS_REPONSE) {
+    test(`l’écran du compte, après le bilan, son chargement ${nom} : demandé une fois, « Elenchos ne répond pas » et « Réessayer » ; réessayé, le serveur revenu, l’écran du compte`, async () => {
+      const srv = serveur({ lien: OUVERT });
+      let demandes = 0;
+      let coupe = true;
+      const api = (d: Demande) => {
+        if (d.route !== 'GET /api/compte') return srv.repondre(d);
+        demandes += 1;
+        return coupe ? sans : enveloppe(ECRAN_DU_COMPTE);
+      };
+      const o = await ouvrirPage({ pont: lienRecu(), api });
+      try {
+        await jusquALaRevelation(o.page, 3);
+        await o.page.getByRole('button', { name: 'Continuer' }).click();
+        await verifie(o.page, 'entree_bilan');
+        await o.page.getByRole('button', { name: 'Créer mon compte' }).click();
+        await attendreQue(() => demandes > 0, 'l’écran du compte, demandé');
+        // Avant la correction : 571 demandes en 2 secondes (muet), 439 (la page 503), sans fin.
+        await pause(1000);
+        assert.equal(demandes, 1, 'l’écran du compte, demandé une fois');
+        await o.page.getByRole('button', { name: 'Réessayer' }).waitFor();
+        await verifie(o.page, 'compte');
+        assert.ok((await texte(o.page)).includes(m(INJOIGNABLE)));
+        coupe = false;
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await o.page.getByRole('button', { name: 'Continuer avec Apple' }).waitFor();
+        await verifie(o.page, 'compte');
+        await pause(300);
+        assert.equal(demandes, 2);
+        assert.ok(!(await texte(o.page)).includes(m(INJOIGNABLE)), 'la phrase du réseau est partie');
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, console1);
+      } finally {
+        await o.fermer();
+      }
+    });
+
+    test(`Rejoindre, après le bilan d’un joueur inscrit, son chargement ${nom} : demandé une fois, « Elenchos ne répond pas » et « Réessayer » ; réessayé, le serveur revenu, Rejoindre`, async () => {
+      const srv = serveurInscrit();
+      let demandes = 0;
+      let coupe = true;
+      const api = (d: Demande) => {
+        if (d.route !== 'GET /api/rejoindre') return srv.repondre(d);
+        demandes += 1;
+        return coupe ? sans : srv.repondre(d);
+      };
+      const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api });
+      try {
+        await defiInscrit(o.page);
+        await verifie(o.page, 'entree_bilan');
+        await toucherContinuer(o.page);
+        await attendreQue(() => demandes > 0, 'Rejoindre, demandé');
+        // Avant la correction : 543 demandes en 2 secondes (muet), sans fin.
+        await pause(1000);
+        assert.equal(demandes, 1, 'Rejoindre, demandé une fois');
+        await o.page.getByRole('button', { name: 'Réessayer' }).waitFor();
+        await verifie(o.page, 'rejoindre');
+        assert.ok((await texte(o.page)).includes(m(INJOIGNABLE)));
+        coupe = false;
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await o.page.getByRole('button', { name: 'Rejoindre', exact: true }).waitFor();
+        await verifie(o.page, 'rejoindre');
+        await pause(300);
+        assert.equal(demandes, 2);
+        const tout = await texte(o.page);
+        assert.ok(tout.includes(m('Le cercle de Thomas')), tout);
+        assert.ok(!tout.includes(m(INJOIGNABLE)), 'la phrase du réseau est partie');
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, console1);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
