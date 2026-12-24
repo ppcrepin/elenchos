@@ -130,7 +130,7 @@ const estDimanche = (jour: string): boolean => jourSemaine(jourDeDateISO(jour)) 
  *  la minute de marge de l'éveil (`MARGE_APRES_LE_RETARD_MS`, eveil.ts) : une réponse en retard arrivée à 18:09:59
  *  s'écrit dans sa propre transaction, qui peut finir après 18h10 ; figer une minute plus tard la compte, très
  *  probablement (sans borne sur la durée de cette transaction, ce n'est pas une garantie : revue du lot 3, constat 5).
- *  Le Sans-Faute, la lecture de la phrase et les tempéraments se figent avec eux. */
+ *  Le Sans-Faute et les tempéraments se figent avec eux. (La lecture de la phrase, elle, se garde dès 18h, ../badges.ts.) */
 export function titresFigeables(dimanche: string, maintenant: Date): boolean {
   return maintenant.getTime() >= fermetureDuJour(dimanche).getTime() + REGLES.retardMs + MARGE_APRES_LE_RETARD_MS;
 }

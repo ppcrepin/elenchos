@@ -245,7 +245,10 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
     reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
   });
   // Trois écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Celle du même dimanche ne nomme pas
-  // `nettes_avant` : jamais réécrite, et pas besoin de son droit (revue du lot 3, second tour, constat 2).
+  // `nettes_avant` : jamais réécrite, et pas besoin de son droit (revue du lot 3, second tour, constat 2). Limite
+  // (troisième tour, E) : deux premières lectures au même instant, de part et d'autre d'une réponse en retard du joueur ;
+  // celle qui l'a vue ne trouve plus de ligne d'avant et n'écrit rien. Ses `nettes` attendent la lecture suivante ; sans
+  // elle, la tension est redite le dimanche suivant.
   const nettes = enBits(r.nettes);
   const garde: Garde | null = ligne === undefined
     ? { texte: `INSERT INTO portrait_dimanche (joueur_id, jour, nettes, nettes_avant) VALUES ($1, $2, $3, $4)
