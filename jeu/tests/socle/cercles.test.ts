@@ -30,7 +30,10 @@ import { typographier } from '../../src/serveur/phrases.ts';
 import { candidatsRond, creerCercles, insererPlace, rondLibre, texteAnnonce, type AnnonceAEnvoyer } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { commeLeJoueur, type ContexteAvecSession } from '../../src/serveur/transaction.ts';
-import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, nouveauJoueur, repondre, type BaseDeTest, type Joueur } from './aides.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import {
+  baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest, type Cercle, type Joueur,
+} from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
 import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
@@ -551,3 +554,73 @@ test('l’annonce à l’écran (1.10) : le score à 2 ou 3, la phrase des surpr
   // Le pseudo n'est jamais typographié.
   assert.equal(texteAnnonce("Zo'e :", 0, false), "Tu as réussi à surprendre Zo'e : trois fois.");
 });
+
+// L'annonce d'arrivée et le miroir vivent au plus 7 jours après la liaison du lien, même sans le ménage (CONTRAT.md, 2.3
+// et 2.7 ; revue de code du lot 7, cinquième tour, constat 5) : le ménage n'efface le score qu'à son premier passage
+// après les 7 jours (4h), et la lecture borne d'elle-même. Thomas invite Marie, qui entre ; une minute avant les 7
+// jours, l'annonce et le miroir sont là ; une minute après, le ménage n'étant pas passé, le score et le miroir sont
+// encore en base, mais ni l'annonce ni le miroir ne se lisent, et on ne parie plus. Joueurs et cercle inventés.
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`L’annonce et le miroir, au plus 7 jours après la liaison du lien, sans attendre le ménage, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let thomas: Joueur;
+    let cercle: Cercle;
+    const LIE = new Date('2026-10-20T08:00:00Z'); // mardi 20 octobre 2026, 10h à Paris
+    const SEPT_JOURS = 7 * 86_400_000;
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    /** Ce que lit Thomas à cet instant, et ce que la base garde. */
+    const aLInstant = async (instant: Date) => {
+      s.horloge.regler(instant);
+      const t = await jeton(thomas);
+      const etat = await s.demande('GET', '/api/etat', { jeton: t });
+      const miroir = await s.demande('GET', '/api/miroir', { jeton: t });
+      // Un pari sur un autre texte que le premier : « etape_incorrecte » si le miroir se lit, sans rien changer.
+      const pari = await s.demande('POST', '/api/miroir/parier', { jeton: t, corps: { cercle: cercle.id, texte: 'T02', pari: 3 } });
+      const l = (await base.admin.query<{ score: number | null; miroirs: number }>(
+        `SELECT i.score_entree AS score, (SELECT count(*) FROM miroir m WHERE m.invitation_id = i.id)::int AS miroirs
+           FROM invitation i WHERE i.cercle_id = $1 AND i.sorte = 'invite' AND i.lie_le IS NOT NULL`, [cercle.id])).rows[0];
+      return {
+        annonces: (etat.json.donnees?.annonces as unknown[] | undefined)?.length ?? etat.texte,
+        miroir: miroir.json.donnees?.etat ?? miroir.json.erreur, pari: pari.json.erreur ?? pari.texte, enBase: { ...l },
+      };
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, LIE, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+      thomas = await nouveauJoueur(base, 'Thomas-S7J', 'T');
+      const marie = await nouveauJoueur(base, 'Marie-S7J', 'M');
+      cercle = await creerCercle(base, thomas, 'Famille S7J');
+      const lien = await inviter(base, cercle, thomas);
+      const cercles = creerCercles({
+        pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: fauxEnvoyeur().envoyeur,
+      });
+      const ctx: ContexteAvecSession = { maintenant: LIE, lecture: false,
+        session: { id: randomUUID(), joueur: marie.id, etat: 'compte', expireLe: new Date('2027-03-01T00:00:00Z') } };
+      const annonce = await commeJoueur(base, marie.id, async (c) => {
+        const inv = (await c.query<{ id: string }>(
+          `UPDATE invitation SET invite_joueur_id = $1, lie_le = instant_du_jeu(), score_entree = 2
+            WHERE empreinte_jeton = $2 AND lie_le IS NULL RETURNING id`, [marie.id, lien.jeton])).rows[0];
+        assert.ok(inv, 'le lien existe et n’a pas servi');
+        const { membre } = await insererPlace(c, { cercle: cercle.id, joueur: marie.id, pseudo: marie.pseudo, createur: false });
+        return cercles.arrivee.noter(c, ctx, { invitation: inv.id, membre });
+      }, lien.jeton, LIE);
+      assert.ok(annonce, 'l’arrivée de Marie est annoncée à Thomas');
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('une minute avant les 7 jours, l’annonce et le miroir sont là ; une minute après, sans ménage, plus rien ne se lit, et le score attend le ménage', async () => {
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS - 60_000)),
+        { annonces: 1, miroir: 'texte', pari: 'etape_incorrecte', enBase: { score: 2, miroirs: 1 } });
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS + 60_000)),
+        { annonces: 0, miroir: 'rien_a_deviner', pari: 'rien_a_deviner', enBase: { score: 2, miroirs: 1 } });
+    });
+  });
+}

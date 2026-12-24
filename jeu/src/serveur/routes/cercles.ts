@@ -281,7 +281,9 @@ export function creerCercles(d: DependancesRoutes): {
     };
   }
 
-  /** Le défi en miroir en cours du créateur (le premier, dans l'ordre d'entrée dans ses cercles). */
+  /** Le défi en miroir en cours du créateur (le premier, dans l'ordre d'entrée dans ses cercles). Il vit avec le score
+   *  du défi, au plus 7 jours après la liaison du lien : le ménage n'efface le score qu'à son premier passage après
+   *  (4h), et la lecture borne d'elle-même (CONTRAT.md, 2.3 et 2.7 ; revue de code du lot 7, cinquième tour, constat 5). */
   async function miroirEnCours(c: pg.PoolClient, joueur: string, cercle: string | null) {
     return (await c.query<{
       invitation: string; cercle: string; nom: string | null; faits: number; trouves: number; e1: string; e2: string; e3: string;
@@ -295,7 +297,8 @@ export function creerCercles(d: DependancesRoutes): {
          JOIN invitation i ON i.id = mi.invitation_id
          JOIN membre inv ON inv.cercle_id = mi.cercle_id AND inv.joueur_id = i.invite_joueur_id
          JOIN joueur j ON j.id = inv.joueur_id
-        WHERE moi.joueur_id = $1 AND i.score_entree IS NOT NULL AND ($2::uuid IS NULL OR mi.cercle_id = $2::uuid)
+        WHERE moi.joueur_id = $1 AND i.score_entree IS NOT NULL AND i.lie_le > instant_du_jeu() - interval '7 days'
+          AND ($2::uuid IS NULL OR mi.cercle_id = $2::uuid)
         ORDER BY moi.arrive_le, mi.invitation_id LIMIT 1`, [joueur, cercle])).rows[0];
   }
 
@@ -499,7 +502,9 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Les annonces d'arrivée faites à ce joueur, cercle par cercle dans l'ordre d'entrée, puis par arrivée. Une annonce
-   *  vit tant que le score du défi reste sur le lien (CONTRAT.md, 2.4) ; elle ne parle que d'une entrée après laquelle
+   *  vit tant que le score du défi reste sur le lien, et au plus 7 jours après la liaison du lien (CONTRAT.md, 2.3, 2.4
+   *  et 2.7) : le ménage n'efface le score qu'à son premier passage après (4h), et la lecture borne d'elle-même (revue
+   *  de code du lot 7, cinquième tour, constat 5). Elle ne parle que d'une entrée après laquelle
    *  le cercle avait encore moins de trois membres, le deuxième (le serveur efface le score des autres à l'entrée :
    *  `noter`). Le filtre de la requête en est la garde : un seul membre arrivé avant l'invité encore là. */
   async function annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]> {
@@ -512,7 +517,7 @@ export function creerCercles(d: DependancesRoutes): {
          JOIN joueur j ON j.id = inv.joueur_id
          JOIN cercle c ON c.id = i.cercle_id
          LEFT JOIN miroir mi ON mi.invitation_id = i.id
-        WHERE moi.joueur_id = $1
+        WHERE moi.joueur_id = $1 AND i.lie_le > instant_du_jeu() - interval '7 days'
           AND (SELECT count(*) FROM membre x WHERE x.cercle_id = i.cercle_id AND x.arrive_le < inv.arrive_le) < $2
         ORDER BY moi.arrive_le, inv.arrive_le, inv.id`, [ctx.session.joueur, REGLES.membresMin - 1]);
     return r.rows.map((l) => ({

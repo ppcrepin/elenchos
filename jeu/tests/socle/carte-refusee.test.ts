@@ -419,6 +419,22 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await marques(J.Wes), 1);
     });
 
+    test('la carte notée avec un cercle : `introuvable`, rien n’est écrit ; sans session, `non_connecte` d’abord ; avec `cercle: null`, la marque', async () => {
+      // Vic, à lui seul : un compte à l'accord périmé, sans marque, dans son propre cercle (revue de code du lot 7,
+      // cinquième tour, constat 5 : CONTRAT.md, 2.3, l'ordre des réponses).
+      const vic = await nouveauJoueur(base, 'Vic-K5', 'V');
+      const cercle = await creerCercle(base, vic, 'Cercle K5');
+      const avec = (corps: unknown, j: Joueur | null) => (async () =>
+        s.demande('POST', '/api/vu', { ...(j === null ? {} : { jeton: await jeton(j) }), corps }))();
+      assert.equal((await avec({ objet: 'carte', cercle: cercle.id }, vic)).json.erreur, 'introuvable');
+      assert.equal(await marques(vic), 0, 'rien n’est écrit');
+      assert.equal((await avec({ objet: 'carte', cercle: cercle.id }, null)).json.erreur, 'non_connecte');
+      assert.equal((await avec({ objet: 'carte', cercle: null }, null)).json.erreur, 'non_connecte');
+      assert.equal(await marques(vic), 0);
+      assert.deepEqual((await avec({ objet: 'carte', cercle: null }, vic)).json.donnees, { note: true }, 'Vic pouvait être noté');
+      assert.equal(await marques(vic), 1);
+    });
+
     test('quatre cas, marque oui ou non, accord à jour oui ou non : `carteRefusee` est vrai pour le seul « marque, accord périmé », comme le filtre', async () => {
       // Wes : marque, accord périmé (le test d'avant). Xena : accord à jour, puis une marque posée à la main.
       // Yann : ni marque ni accord à jour. Zoe : accord à jour, sans marque.
