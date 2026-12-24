@@ -125,7 +125,7 @@ Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md, pui
 
 Il garde la forme que lit le serveur : un titre, trois lignes « En bref », puis des sections faites d'un titre et de lignes (`REGLAGES.n6`, `jeu/public/textes/reglages.js`). Le même texte est publié à `/confidentialite` (travail 2-10). Les blancs restent les trois réglages déjà prévus : `{responsable}` (prénom et nom), `{prenom}` et `{contact}`. Une ligne entre crochets ne se pose que si sa condition est remplie.
 
-Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX comprises. Seules diffèrent les apostrophes (droites ici, typographiques dans l'application) et les lignes entre crochets, posées seulement quand leur condition est remplie.
+Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX comprises. Seules diffèrent les apostrophes (droites ici, typographiques dans l'application) et les lignes entre crochets, posées seulement quand leur condition est remplie. Une exception, depuis le 24 décembre : la première ligne de « Tes droits » porte déjà « , tant que quelqu'un y est encore » (D-139 point 2). Le code la reçoit dans la version qui apporte « Quitter » (D-139 point 4) ; d'ici là, l'application dit l'ancienne forme.
 
 **Titre** : Qui, durée, droits
 
@@ -169,7 +169,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d'après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l'annonce d'un « Pas de Côté » sur ce texte.
 - Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t'invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu'un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d'entrer dans le cercle.
 - Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n'est jamais additionné ni partagé entre deux cercles.
-- [Quand « Quitter un cercle » est dans l'application] Si tu quittes un cercle, tes réponses n'y apparaissent plus. Tes titres du dimanche y restent, sous « un ancien membre ».
+- [Quand « Quitter un cercle » est dans l'application] Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n'y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu'un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d'autre n'y était, le cercle est effacé, avec ses titres.
 - Personne d'autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n'est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.
 - Ce que ton cercle a vu, il l'a vu : effacer ne l'enlève ni des mémoires ni des captures d'écran.
 - Une capture de la révélation montre les réponses de tes proches : garde-la dans ton cercle.
@@ -193,7 +193,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Si Elenchos s'arrête un jour, tout est effacé, et on te prévient dans le jeu au moins un mois avant.
 
 **Tes droits**
-- Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C'est immédiat dans le jeu, et c'est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l'historique du cercle, sous « un ancien membre ». Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
+- Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C'est immédiat dans le jeu, et c'est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l'historique du cercle, sous « un ancien membre », tant que quelqu'un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
 - Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d'Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
 - Pour voir ou emporter tes données : Moi › Réglages › Emporter mes données. Tu reçois un fichier lisible, et personne d'autre n'ouvre la base pour ça.
 - Pour changer ton pseudo : Moi › Réglages › Pseudo.

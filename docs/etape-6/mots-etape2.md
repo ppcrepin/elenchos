@@ -317,8 +317,7 @@ Le réglage tient en une seule propriété : revenir en arrière coûte une lign
 
 **La confirmation** (Moi › Réglages › Tout effacer)
 - titre « Tout effacer ? »
-- « Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Tes titres du dimanche y restent, sous « un ancien membre ». »
-- *à partir de l'étape 3, quand le badge existe* : « Si tu as un Pas de Côté, il est effacé. »
+- « Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. Ton visage disparaît de tes cercles, sans message. Dans chaque cercle, tes titres passés restent, sous « un ancien membre », tant que quelqu'un y est encore. Un Pas de Côté, lui, est effacé. » (D-139 point 3)
 - « Les copies de secours de l'hébergeur s'effacent d'elles-mêmes en quatre semaines environ. Elles ne servent qu'en cas de panne. »
 - *pour un compte Apple* : « Apple va te demander de confirmer : cela retire aussi Elenchos de ton compte Apple. Si tu fermes sa fenêtre, tout est quand même effacé. »
 - boutons « Tout effacer » · « Annuler »
@@ -335,7 +334,7 @@ Le réglage tient en une seule propriété : revenir en arrière coûte une lign
 **Source** : repris de N14 (Juridique et UX, « mots à finaliser par UX »), mis en forme ici :
 - les deux phrases sur la feuille d'Apple deviennent une seule ;
 - « du cercle » devient « de tes cercles », puisqu'on peut en avoir trois ;
-- la phrase sur Le Pas de Côté attend l'étape 3 : avant, elle nommerait un badge que personne n'a vu ;
+- la phrase sur Le Pas de Côté attendait l'étape 3 : avant, elle aurait nommé un badge que personne n'avait vu. Depuis, elle est fondue dans le texte de la confirmation (D-117 point 1 g, puis D-139 point 3) ;
 - le chemin « Réglages › cherche » tient d'une version d'iOS à l'autre. Les chemins de Google et de TestFlight sont à vérifier sur un iPhone.
 
 ### 17. Les Réglages : compte, connexion, données
