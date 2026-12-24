@@ -10,7 +10,8 @@
 // - Une manche pas encore ouverte (`ouverte: false`) s'ouvre au moment où l'écran la montre (`POST /api/deviner/ouvrir`,
 //   R10) : c'est ce geste qui fait exister ses cartes.
 // - Toucher un visage le pose sur la carte ; le toucher de nouveau le retire. Un visage posé ailleurs est grisé (une
-//   personne par réponse, D-024 : la ligne de la règle le dit). « Passer » laisse la carte vide pour de bon.
+//   personne par réponse, D-024 : la ligne de la règle le dit). « Passer » laisse la carte vide ; jusqu'à « Valider », un
+//   visage posé sur une carte passée la reprend (règle 9 : la manche est un brouillon ; garde-passer-game-design.md).
 // - Sur la carte « qui et pourquoi », « Devine aussi pourquoi » n'apparaît qu'une fois le visage posé (D-038) ; il
 //   ouvre la feuille 2.2.
 // - « Valider » fige la manche (règle 9), avec sa ligne dessous (D-052) ; la suite est la manche suivante, ou Répondre.

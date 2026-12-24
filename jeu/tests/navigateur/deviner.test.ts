@@ -278,6 +278,33 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
     }
   });
 
+  // Une passe se reprend jusqu'à « Valider » (règle 9 ; garde-passer-game-design.md, point 1).
+  test('passer, puis poser un visage sur la carte passée : elle est reprise, et part devinée à « Valider »', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).click();
+      await attendre(async () => (await lireRangee(o.page)).ronds[0] === '–');
+      await allerA(o.page, 1);
+      assert.ok((await carteNo(o.page, 'k1').getAttribute('class'))?.includes('passee'));
+      // Les visages d'une carte passée se touchent.
+      await carteNo(o.page, 'k1').getByRole('button', { name: 'Hugo' }).click();
+      await attendre(async () => (await lireRangee(o.page)).ronds[0] === 'H');
+      assert.ok(!(await carteNo(o.page, 'k1').getAttribute('class'))?.includes('passee'), 'la carte n’est plus passée');
+      assert.ok(!(await carteNo(o.page, 'k1').innerText()).includes('Passée'));
+      assert.equal(await carteNo(o.page, 'k1').getByRole('button', { name: 'Passer' }).count(), 1, '« Passer » revient');
+      assert.equal((await lireRangee(o.page)).lu[0], 'Réponse 1 sur 3 : Défavorable, Hugo');
+      await allerA(o.page, 3);
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => srv.corpsDe('POST /api/deviner/valider').length === 1);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/passer'), [{ carte: 'k1' }]);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/poser'), [{ carte: 'k1', visage: HUGO.id }]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('« Relire » montre le texte d’hier dans une feuille, qui se referme', async () => {
     const srv = serveur({ avant: aujourdhui(manche()) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
