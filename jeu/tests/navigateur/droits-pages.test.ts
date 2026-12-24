@@ -10,14 +10,23 @@
 //   la première ligne après un tour ; la coupe refaite quand la fenêtre change de taille ; le texte agrandi : plus
 //   d'écrans, une ligne au moins par écran ;
 // - dans la feuille de la carte d'accord : les mêmes écrans, sans les onglets ; « Fermer » en haut à droite sur chaque
-//   écran, à la même place, seul sur la rangée de l'ouverture ; il ramène à la carte et à ses deux boutons.
+//   écran, à la même place, seul sur la rangée de l'ouverture ; il ramène à la carte et à ses deux boutons ;
+// - revenu au sommaire, la main sur le titre de la partie qu'on vient de lire ; « 1 sur 3 » à 4,5 pour 1 au moins ;
+// - les onze parties, écran par écran, dans les Réglages et dans la feuille, avec le texte d'aujourd'hui et avec le texte
+//   prévu (n6-prevu.ts, partie 10.1 du fichier des mots), et avec les lignes du navigateur : chaque ligne une fois, dans
+//   l'ordre, chaque écran dans la marge de D-112, le vérificateur d'écran sur chacun.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import type { Etat } from '../../src/contrat.ts';
 // @ts-expect-error -- un module de l'interface, vérifié par tsconfig.interface.json, sans déclaration pour les tests.
 import { TEXTES as TEXTES_PAGE } from '../../public/textes.js';
+// @ts-expect-error -- les mots de la porte web, un module de l'interface, sans déclaration pour les tests.
+import { WEB as WEB_PAGE } from '../../web/textes-web.js';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
+import { partiesPrevues, remplacementsPrevus, type Partie } from './n6-prevu.ts';
 
 after(fermerLesNavigateurs);
 
@@ -63,16 +72,37 @@ async function attendre(p: PageOuverte, expression: string) {
   }
 }
 
-/** L'iPhone SE de D-112, 375 × 667, barre d'état de 20 px (la taille `iphoneSE` du harnais est l'ancien, 320 × 568). */
-async function ouvrirSE(o: { theme?: Theme; carte?: boolean; remplacer?: { fichier: string; de: string; par: string }[] } = {}): Promise<PageOuverte> {
+/** L'iPhone SE de D-112, 375 × 667, barre d'état de 20 px (la taille `iphoneSE` du harnais est l'ancien, 320 × 568) ;
+ *  `barre: 0` : Chrome à 375 × 667, sans barre d'état. */
+async function ouvrirSE(o: { theme?: Theme; carte?: boolean; remplacer?: { fichier: string; de: string; par: string }[]; barre?: number } = {}): Promise<PageOuverte> {
   const p = await ouvrirPage({
     taille: 'iphoneSE', ecran: { width: 375, height: 667 }, theme: o.theme, api: serveur(), remplacer: o.remplacer ?? [EN_PAGES],
     pont: o.carte ? { jeton: null, adresseAuLancement: `${ADRESSE}/invitation#lien=${'L'.repeat(43)}` } : { jeton: COMPTE },
   });
   const cdp = await p.contexte.newCDPSession(p.page);
-  await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: o.barre ?? 20, bottom: 0 } } as never);
   return p;
 }
+
+type MotsWeb = { n6: { remplacer: { de: string; par: string }; ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
+const W6 = (WEB_PAGE as MotsWeb).n6;
+/** Les lignes du navigateur dans la forme en pages, sans la porte web (qui refuse les remplacements du harnais) : les mots
+ *  de web/textes-web.js à la place du module vide de l'application, et `partiesDeN6(true)`. */
+const LIGNES_DU_NAVIGATEUR = [
+  { fichier: 'textes/web.js', de: 'export const WEB = /** @type {MotsDuNavigateur} */ (/** @type {unknown} */ (Object.freeze({})));',
+    par: readFileSync(join(import.meta.dirname, '..', '..', 'web', 'textes-web.js'), 'utf8').replace(/^\/\/ @ts-check/, '') },
+  { fichier: 'ecrans/droits-pages.js', de: 'const sections = partiesDeN6(web);', par: 'const sections = partiesDeN6(true);' },
+  { fichier: 'ecrans/droits-pages.js', de: 'const s = partiesDeN6(web)[i];', par: 'const s = partiesDeN6(true)[i];' },
+];
+/** Ce que le navigateur montre d'une partie (ecrans/reglages.js, `partiesDeN6`) : « ton téléphone », et ses deux lignes. */
+const versLeNavigateur = (sections: readonly Partie[]): Partie[] => sections.map((x) => ({
+  titre: x.titre,
+  lignes: x.lignes.flatMap((l) => {
+    const ajout = W6.ajouts.find((a) => a.partie === x.titre && l.startsWith(a.apres));
+    const ligne = l.split(W6.remplacer.de).join(W6.remplacer.par);
+    return ajout ? [ligne, ajout.ligne] : [ligne];
+  }),
+}));
 
 async function versLOuverture(p: PageOuverte) {
   await attendreEcran(p.page, 'aujourdhui');
@@ -123,7 +153,8 @@ async function lEcran(p: PageOuverte) {
     precedente: document.querySelectorAll('[data-page="precedente"]').length,
     suivante: document.querySelectorAll('[data-page="suivante"]').length,
     main: document.activeElement?.hasAttribute('data-ligne-n6') ? 'ligne' : document.activeElement?.tagName,
-  }))()`) as Promise<{ lignes: string[]; page: string | null; precedente: number; suivante: number; main: string }>;
+    titre: (() => { let x = document.querySelector('[data-ligne-n6]'); while (x && !/^H[1-3]$/.test(x.tagName)) x = x.previousElementSibling; return x?.textContent ?? null; })(),
+  }))()`) as Promise<{ lignes: string[]; page: string | null; precedente: number; suivante: number; main: string; titre: string | null }>;
 }
 
 /** Où est la main (le focus, que suit VoiceOver) : le texte de l'élément, et s'il est un titre du sommaire. */
@@ -157,11 +188,12 @@ async function contrasteDeLaPage(p: PageOuverte): Promise<{ texte: string; fond:
 }
 
 /** Toute une partie, écran par écran, par « Suivant › » : ce que porte chaque écran. */
-async function lireLaPartie(p: PageOuverte, zone: 'corps' | 'feuille') {
+async function lireLaPartie(p: PageOuverte, zone: 'corps' | 'feuille', verifier = false) {
   const ecrans: Awaited<ReturnType<typeof lEcran>>[] = [];
   for (;;) {
     await p.page.locator('[data-ligne-n6]').first().waitFor();
     await tient(p, zone);
+    if (verifier) assert.deepEqual(await verifierEcran(p.page), [], `le vérificateur d'écran, écran ${ecrans.length + 1}`);
     const e = await lEcran(p);
     ecrans.push(e);
     if (e.suivante === 0) break;
@@ -378,6 +410,65 @@ describe('« Qui, durée, droits » en pages, dans la feuille de la carte d’ac
         // Rouverte, la feuille repart de l'ouverture.
         await p.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
         await p.page.locator('.feuille .sommaire-n6').waitFor();
+      } finally {
+        await p.fermer();
+      }
+    });
+  }
+});
+
+/** Les onze parties, une à une depuis le sommaire, écran par écran : l'« En bref » attendu ; chaque partie, toutes ses
+ *  lignes une fois, dans l'ordre, entières, son titre sur chaque écran, « n sur total », les gestes de page, la marge de
+ *  D-112 et le vérificateur d'écran sur chaque écran ; revenu au sommaire, la main sur la partie lue. */
+async function lireLesOnze(p: PageOuverte, zone: 'corps' | 'feuille', attendu: { enBref: readonly string[]; sections: readonly Partie[] }) {
+  const enBref = await p.page.evaluate(`[...document.querySelectorAll('.box p')].map((e) => e.textContent)`) as string[];
+  assert.deepEqual(enBref.map(plat), attendu.enBref.map(remplie), 'l’« En bref »');
+  await tient(p, zone);
+  assert.deepEqual(await verifierEcran(p.page), [], 'l’ouverture');
+  assert.equal(await p.page.locator('.sommaire-n6 li > button').count(), 11, 'onze titres qui s’ouvrent');
+  const nombres: string[] = [];
+  for (const s of attendu.sections) {
+    await p.page.locator('.sommaire-n6').getByRole('button', { name: s.titre, exact: true }).click();
+    const ecrans = await lireLaPartie(p, zone, true);
+    assert.deepEqual(ecrans.flatMap((e) => e.lignes).map(plat), s.lignes.map(remplie), `« ${s.titre} » : toutes ses lignes, dans l’ordre, entières`);
+    ecrans.forEach((e, k) => {
+      assert.ok(e.lignes.length >= 1, `« ${s.titre} », écran ${k + 1} : une ligne au moins`);
+      assert.equal(plat(e.titre ?? ''), s.titre, `« ${s.titre} », écran ${k + 1} : le titre répété`);
+      assert.equal(e.page === null ? null : plat(e.page), ecrans.length > 1 ? `${k + 1} sur ${ecrans.length}` : null, `« ${s.titre} », écran ${k + 1}`);
+      assert.equal(e.precedente, k > 0 ? 1 : 0);
+      assert.equal(e.suivante, k < ecrans.length - 1 ? 1 : 0);
+    });
+    nombres.push(`${s.titre} ${ecrans.length}`);
+    await revenirAuSommaire(p, s.titre);
+  }
+  return nombres;
+}
+
+describe('« Qui, durée, droits » en pages : les onze parties, le texte d’aujourd’hui et le texte prévu', () => {
+  const AUJOURDHUI = { enBref: N.enBref, sections: N.sections };
+  const PREVU = partiesPrevues(N.enBref, N.sections);
+  const cas: { nom: string; carte: boolean; theme: Theme; texte: 'aujourd’hui' | 'prévu'; navigateur?: true }[] = [
+    { nom: 'dans les Réglages', carte: false, theme: 'clair', texte: 'aujourd’hui' },
+    { nom: 'dans les Réglages', carte: false, theme: 'sombre', texte: 'prévu' },
+    { nom: 'dans la feuille de la carte', carte: true, theme: 'sombre', texte: 'aujourd’hui' },
+    { nom: 'dans la feuille de la carte', carte: true, theme: 'clair', texte: 'prévu' },
+    { nom: 'dans les Réglages, lignes du navigateur, Chrome 375 × 667', carte: false, theme: 'clair', texte: 'prévu', navigateur: true },
+    { nom: 'dans la feuille de la carte, lignes du navigateur, Chrome 375 × 667', carte: true, theme: 'clair', texte: 'prévu', navigateur: true },
+  ];
+  test('le texte prévu change bien N6 : douze lignes remplacées, chacune une fois dans reglages.js', () => {
+    assert.equal(remplacementsPrevus().length, 12);
+    assert.notDeepEqual(PREVU.enBref, N.enBref);
+    assert.equal(PREVU.sections.length, 11);
+  });
+  for (const c of cas) {
+    test(`${c.nom}, texte ${c.texte}, ${c.theme}${c.navigateur ? '' : ', iPhone SE'}`, async () => {
+      const remplacer = [EN_PAGES, ...(c.navigateur ? LIGNES_DU_NAVIGATEUR : []), ...(c.texte === 'prévu' ? remplacementsPrevus() : [])];
+      const p = await ouvrirSE({ carte: c.carte, theme: c.theme, remplacer, ...(c.navigateur ? { barre: 0 } : {}) });
+      try {
+        if (c.carte) await versLaFeuille(p);
+        else await versLOuverture(p);
+        const texte = c.texte === 'prévu' ? PREVU : AUJOURDHUI;
+        await lireLesOnze(p, c.carte ? 'feuille' : 'corps', { enBref: texte.enBref, sections: c.navigateur ? versLeNavigateur(texte.sections) : texte.sections });
       } finally {
         await p.fermer();
       }
