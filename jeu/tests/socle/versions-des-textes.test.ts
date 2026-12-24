@@ -12,13 +12,14 @@
 //   du dimanche, relue le lundi matin, ne voit pas la première, et Moi la prend tout de suite ; Le Pas de Côté du lundi
 //   la voit, à la lecture de 18h05 comme au rattrapage du planificateur le mercredi, qui ne voit pas la seconde et
 //   n'écrit rien de neuf ; un import relancé sans changement ne fait rien (Back-end, second avis, Limites).
-// Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
+// Chaque test a sa propre base, son lot et son serveur : aucun ne lit ce qu'un autre a laissé (revue du lot 3, huitième
+// tour, remarque 8). Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
 // un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
 // S, EM, SR, P, T, SO, EP, L selon (k − 1) modulo 8, et son sens vaut ⌊(k − 1) / 8⌋ modulo 2 (outils/lot-invente.ts).
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
-import { after, before, describe, test } from 'node:test';
+import { afterEach, beforeEach, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import { F } from '../../src/regles/fraction.ts';
@@ -161,7 +162,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
   const phrase = (r: Revelation) => r.etapes.find((e): e is Etape<'phrase_semaine'> => e.type === 'phrase_semaine')?.phrase ?? null;
   const gardee = async (nom: string) => (await base.admin.query<{ jour: string; nettes: number; avant: number | null }>(
     'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [n(nom).id])).rows;
-  /** Un cercle, ses membres arrivés bien avant (le 5 octobre). */
+  /** Un cercle, ses membres arrivés bien avant (le 5 octobre). Les cercles sont comptés par test. */
   let cercles = 0;
   const cercle = async (nom: string, membres: readonly string[]) => {
     cercles += 1;
@@ -173,7 +174,12 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     }
   };
 
-  before(async () => {
+  // Une base neuve par test, le lot importé tel quel, un serveur : rien ne passe d'un test à l'autre.
+  beforeEach(async () => {
+    for (const nom of Object.keys(J)) delete J[nom];
+    jetons.clear();
+    textes.clear();
+    cercles = 0;
     base = await baseDeTest('roles');
     courant = lotInvente({ jours: 93, premierJour: P });
     const r = await importerLot(base.module('proprietaire'), {
@@ -183,7 +189,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
     s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
   });
-  after(async () => {
+  afterEach(async () => {
     await s?.fin();
     await base?.fin();
   });
@@ -293,9 +299,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
 
     await corriger(A_PARIS(JOUR(89), 10), [{ rang: 87, sorte: 'etiquette', changer: K2 }]);
     // Une ligne par version : celle d'avant K1, remplacée le lundi ; celle de K1, remplacée le mardi.
-    assert.deepEqual(await versions(), [
-      { texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }, { texte: T(85), le: dimanche }, { texte: T(87), le: lundi }, { texte: T(87), le: JOUR(89) },
-    ]);
+    assert.deepEqual(await versions(), [{ texte: T(87), le: lundi }, { texte: T(87), le: JOUR(89) }]);
     const t = await enTransaction(base.module('jeu'), {}, (c) => lireTexte(c, T(87)), { lectureSeule: true });
     const poles = (au: string) => t!.ordreRaisons.map((id) => [id, texteAu(t!, au).raisons[t!.ordreRaisons.indexOf(id)]!.pole]).sort();
     assert.deepEqual(poles(dimanche), [['r1', 0], ['r2', 'aucun'], ['r3', 1], ['r4', 'aucun']]);
