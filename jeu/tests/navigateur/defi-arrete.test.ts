@@ -31,7 +31,8 @@ const revelationDe = (rang: 1 | 2 | 3): RevelationEntree => ({
 });
 
 const TITRE = 'Ce lien ne marche plus';
-const TEXTE = 'Ton défi s’arrête là. Ce lien ne te fera plus entrer dans ce cercle.';
+// Ni « ce cercle », ni « défi » : les mots d'UX (reglages-qui-tiennent-ux.md, point 4), que Juridique confirme.
+const TEXTE = 'Ton entrée s’arrête là. Avec un nouveau lien, tu pourras jouer.';
 const EFFACEES = 'Tes réponses sont effacées au bout de 7 jours.';
 const REPRISE = 'Si un proche t’envoie une nouvelle invitation avant, elles seront reprises.';
 const REPRISE_ALLUMEE = { fichier: 'ecrans/defi-arrete.js', de: 'export const MONTRER_LA_REPRISE = false;', par: 'export const MONTRER_LA_REPRISE = true;' };
