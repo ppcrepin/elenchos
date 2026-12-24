@@ -59,10 +59,15 @@ export async function arbreAx(page: Page): Promise<{ place: Place; fond: boolean
 
 /**
  * Une feuille ouverte : la zone modale est le fond lui-même, et porte le nom de la feuille ; le voile y est, sous son
- * nom ; rien hors du fond n'est lu, sauf les conteneurs qui le portent (le document, `main`, l'écran), sans nom.
+ * nom ; rien hors du fond n'est lu, sauf les conteneurs qui le portent (le document, `main`, l'écran), sans nom. La main
+ * est sur le titre de la feuille, qui porte ce nom, et non sur la page (revue de code du cinquième tour du lot A,
+ * constat 1) ; elle y reste quand la feuille se redessine sans qu'on ait rien touché.
  * @returns les boutons lus dans la feuille, voile compris
  */
 export async function verifierLaFeuilleModale(page: Page, o: { nom: string; voile: string }): Promise<string[]> {
+  const main = await page.evaluate(`(() => { const a = document.activeElement;
+    return a === null || a === document.body ? 'la page' : (a.matches('.feuille-fond .feuille h2') ? 'le titre de la feuille ' : a.tagName + ' ') + '« ' + a.textContent.replace(/\\s+/g, ' ').trim() + ' »'; })()`);
+  assert.equal(main, `le titre de la feuille « ${o.nom} »`, `${o.nom} : la main`);
   const ax = await arbreAx(page);
   const dehors = ax.filter((n) => n.place === 'dehors').map((n) => `${n.role} « ${n.nom} »`);
   assert.deepEqual(dehors, [], `${o.nom} : rien hors de la feuille`);

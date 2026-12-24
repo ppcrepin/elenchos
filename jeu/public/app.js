@@ -202,6 +202,10 @@ function rendre() {
   // les écrans). Après un choix, la main reste où le doigt l'a laissée (seconde revue, constat 2).
   const titreAvant = racine.querySelector('h1, h2');
   const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
+  // De même pour le titre d'une feuille ouverte, qui se redessine (« Emporter » quand le fichier est prêt, « Qui, durée,
+  // droits » quand il arrive).
+  const titreDeFeuilleAvant = racine.querySelector('.feuille-fond .feuille h2');
+  const titreDeFeuilleActif = titreTenu && titreDeFeuilleAvant !== null && document.activeElement === titreDeFeuilleAvant;
   // Un choix (une position, une raison, un visage) avait la main, au clavier ou avec TalkBack : le redessin la lui rend,
   // sinon elle tomberait sur la page (revue de code du lot A, constat 4). Le même bouton se retrouve à son nom, au même
   // rang. Un écran qui change, ou un module qui donne ensuite la main à son titre, l'emporte. Sur iPhone, toucher ne
@@ -222,11 +226,20 @@ function rendre() {
   if (dernierEcran === 'en_attendant' && dessine !== 'en_attendant' && etatDuSysteme(vue.message.avis)) vue.message.avis = null;
   dernierEcran = dessine;
   const aFeuille = racine.querySelector('.feuille-fond') !== null;
-  if (!avaitFeuille && aFeuille) ouvreur = touche;
+  const ouverte = !avaitFeuille && aFeuille;
+  if (ouverte) ouvreur = touche;
   const fermee = avaitFeuille && !aFeuille;
   if (fermee) gardeApresFeuille = Math.max((toucheEnCours ?? performance.now()) + GARDE_FEUILLE_MS, performance.now());
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
-  if (nom !== ecranAffiche || titreActif) {
+  // Une feuille paraît : la main va à son titre. Le reste de l'écran est inerte, le bouton qui l'a ouverte compris :
+  // sans cela, la main tomberait sur la page, et le premier Tab sur « Fermer », le voile (revue de code du cinquième
+  // tour du lot A, constat 1). Chaque feuille commence par son titre (composants.js, `feuille`). Il la garde quand la
+  // feuille se redessine, tant que rien n'a été touché.
+  const titreDeLaFeuille = ouverte || (aFeuille && titreDeFeuilleActif) ? racine.querySelector('.feuille-fond .feuille h2') : null;
+  if (titreDeLaFeuille instanceof HTMLElement) {
+    if (nom !== ecranAffiche) ecranAffiche = nom;
+    titreDeLaFeuille.focus({ preventScroll: true });
+  } else if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
