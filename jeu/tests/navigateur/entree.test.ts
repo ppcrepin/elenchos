@@ -1125,6 +1125,140 @@ describe('la fin des gestes et la fenêtre du trousseau (revue du quatrième tou
   });
 });
 
+/** Un invité, sans session : l'accord au premier texte du défi de Thomas, puis ses réponses jusqu'à la révélation du texte
+ *  `dernier`. */
+async function jusquALaRevelation(page: import('playwright-core').Page, dernier: 1 | 2 | 3): Promise<void> {
+  await verifie(page, 'entree_texte');
+  await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+  await verifie(page, 'entree_carte');
+  await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+  for (let n = 1; n <= dernier; n++) {
+    await page.locator('#application', { hasText: `Texte ${n} sur 3` }).waitFor();
+    await verifie(page, 'entree_texte');
+    if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    await page.getByRole('button', { name: 'Suivant' }).click();
+    await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+    await page.getByRole('button', { name: 'Voir sa réponse' }).click();
+    await verifie(page, 'entree_revele');
+    if (n < dernier) await page.getByRole('button', { name: 'Texte suivant' }).click();
+  }
+}
+
+/** Ce que la console dit d'un échange coupé (un répondeur qui rend null), une fois par échange. */
+const COUPE = 'console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED';
+const INJOIGNABLE = 'Elenchos ne répond pas pour l’instant.';
+
+describe('les gardes des chargements et de l’ouverture du lien (revue du quatrième tour de l’intégration 1, constat 3)', () => {
+  // Chaque fois, l'échange du défi de Thomas revient en échec réseau après un autre défi : sans garde, son avis
+  // « Elenchos ne répond pas » viendrait sur un écran qui marche.
+  const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+  const emettreLeLien = (page: import('playwright-core').Page, jeton: string) =>
+    page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
+
+  test('`chargerLaCarte` : la carte de Thomas revient en échec, le lien de Léa à l’écran ; pas d’avis chez Léa, et sa carte s’ouvre', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, { lea: () => enveloppe(OUVERT_LEA), vannes: { carte: { quand: (d) => d.route === 'GET /api/accord', reponse: () => null } } });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await attendreQue(() => v.enRoute('carte'), 'la carte de Thomas en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      v.lacher('carte');
+      await pause(300);
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Défi de Léa · Texte 1 sur 3')) && !tout.includes(m(INJOIGNABLE)), tout);
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      assert.equal(v.compter('GET /api/accord', null), 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('`chargerLeTexte` : le texte suivant de Thomas revient en échec après « un défi à la fois » ; le texte 2, sans avis', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: { texte: { quand: (d) => d.route === 'GET /api/entree', reponse: () => null } },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await jusquALaRevelation(o.page, 1);
+      await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await attendreQue(() => v.enRoute('texte'), 'le texte suivant en route');
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await o.page.locator('#application', { hasText: 'Texte 2 sur 3' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      v.lacher('texte');
+      await pause(300);
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Un défi à la fois : tu reprends celui qui est en cours.')) && tout.includes(m('Défi de Thomas · Texte 2 sur 3')), tout);
+      assert.ok(!tout.includes(m(INJOIGNABLE)), tout);
+      assert.equal(v.compter('GET /api/entree', null), 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('`chargerLeBilan` : le bilan de Thomas revient en échec après « un défi à la fois » ; le bilan, sans avis', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: { bilan: { quand: (d) => d.route === 'GET /api/entree/bilan', reponse: () => null } },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await jusquALaRevelation(o.page, 3);
+      await o.page.getByRole('button', { name: 'Continuer' }).click();
+      await attendreQue(() => v.enRoute('bilan'), 'le bilan en route');
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await verifie(o.page, 'entree_bilan');
+      v.lacher('bilan');
+      await pause(300);
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Tu as trouvé 2 réponses de Thomas sur 3.')) && !tout.includes(m(INJOIGNABLE)), tout);
+      assert.equal(v.compter('GET /api/entree/bilan', null), 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('`ouvrirLeLien` : le lien de Thomas, puis celui de Léa, puis celui de Thomas de nouveau ; sa première ouverture, revenue en échec après la dernière, ne remplace pas son texte', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      vannes: { premiere: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === JETON, reponse: () => null } },
+    });
+    const o = await ouvrirPage({ pont: lienRecu(), api: v.repondre });
+    try {
+      await attendreQue(() => v.enRoute('premiere'), 'la première ouverture en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await emettreLeLien(o.page, JETON);
+      await o.page.locator('#application', { hasText: 'Défi de Thomas' }).waitFor();
+      await verifie(o.page, 'entree_texte');
+      v.lacher('premiere');
+      await pause(300);
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Défi de Thomas · Texte 1 sur 3')) && !tout.includes(m(INJOIGNABLE)), tout);
+      assert.deepEqual(await verifierEcran(o.page), []);
+      assert.equal(v.compter('POST /api/lien', JETON), 2);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () => {
   const cas: [string, LienOuvert, string, string[], boolean][] = [
     ['échu, avec l’invitant', { etat: 'expire', invitant: 'Thomas' }, 'lien_mort',
