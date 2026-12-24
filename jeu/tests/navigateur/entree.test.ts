@@ -62,6 +62,9 @@ function serveur(o: {
   /** Rejoindre, au bout du défi d'un joueur inscrit : ouvert (par défaut), un obstacle, ou le défi arrêté (l'invitant
    *  parti : plus d'invitation ni de défi). */
   rejoindre?: 'ouvert' | 'trois_cercles' | 'arrete';
+  /** Une nouvelle carte publiée pendant le défi, après la lecture de l'état : la réponse suivante est refusée,
+   *  « accord requis ». */
+  nouvelleCarte?: boolean;
 }) {
   const mode = o.mode ?? 'invite';
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
@@ -110,6 +113,7 @@ function serveur(o: {
           reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
       case 'POST /api/entree/repondre': {
         if (coupe) { coupe = false; return null; }
+        if (o.nouvelleCarte && accordAJour) { accordAJour = false; return erreur('accord_requis', 409); }
         faits += 1;
         const c = d.corps as { pari: number | null };
         return enveloppe(revelationDe(faits as 1, c.pari));
@@ -604,6 +608,38 @@ describe('les issues du lien (N12, N13, N15) et « Un défi à la fois »', () =
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
       assert.ok(!(await texte(o.page)).includes(m('Un défi à la fois')), 'une fois');
       assert.equal(await o.page.locator('.opt[aria-pressed="true"]').innerText(), 'Neutre', 'pas de carte : l’accord est déjà donné');
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('une nouvelle carte publiée pendant le défi d’un compte : la réponse refusée, « accord requis » (revue de la phase 5, constat 3)', () => {
+  test('la carte s’affiche, et sa marque part, quoique l’état lu avant dise l’accord à jour ; « Retour » depuis le refus la renvoie', async () => {
+    const reprise: ReponseAffichee = { position: 4, raison: 'aucune' };
+    const srv = serveur({ lien: { ...OUVERT, dejaInscrit: true, reprise }, inscrit: true, nouvelleCarte: true });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: srv.repondre });
+    try {
+      await verifie(o.page, 'entree_reprise');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await verifie(o.page, 'entree_carte');
+      const marques = async (n: number) => {
+        const fin = Date.now() + 3000;
+        while (srv.corpsDe('POST /api/vu').length < n && Date.now() < fin) await new Promise((r) => setTimeout(r, 20));
+        await new Promise((r) => setTimeout(r, 200));
+        return srv.corpsDe('POST /api/vu').map((x) => [x.jeton, x.corps]);
+      };
+      assert.deepEqual(await marques(1), [[COMPTE, { objet: 'carte', cercle: null }]], 'la marque, la carte montrée');
+      await o.page.getByRole('button', { name: 'Non merci' }).click();
+      await verifie(o.page, 'entree_refus');
+      assert.equal(srv.corpsDe('POST /api/vu').length, 1, 'le refus n’envoie rien');
+      await o.page.getByRole('button', { name: 'Retour' }).click();
+      await verifie(o.page, 'entree_carte');
+      assert.deepEqual(await marques(2), Array(2).fill([COMPTE, { objet: 'carte', cercle: null }]), 'la carte de nouveau : la marque repart');
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

@@ -96,6 +96,8 @@ const memoire = {
   avisN6: null,
   /** La carte vient d'être acceptée sur cet appareil. */
   accordFait: false,
+  /** La carte s'affiche parce que le serveur a refusé une réponse faute d'accord à jour (`accord_requis`). */
+  carteRequise: false,
   /** @type {Position | null} */
   position: null,
   /** @type {ChoixRaison | null} */
@@ -127,7 +129,7 @@ export function oublierLaFinDEffacement() {
 export function oublierLeDefi() {
   Object.assign(memoire, {
     jeton: null, etatLien: 'a_charger', issue: null, texte: null, etape: 'texte', carte: null, droits: false, n6: null, avisN6: null, accordFait: false,
-    position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
+    carteRequise: false, position: null, raison: null, pari: null, revele: null, bilan: null, avis: null, occupe: false, enAttente: null,
   });
 }
 
@@ -250,11 +252,14 @@ async function chargerLaCarte(vue, g) {
  *  plus à jour. Tant que la marque est là et l'accord pas à jour, aucun message ne lui part, ni de 18h ni d'arrivée ; elle
  *  part avec l'accord. Le refus lui-même n'envoie rien ; la route supporte la marque renvoyée (`{ note: true }` à chaque
  *  fois), et l'écran ne fait rien de sa réponse. Un joueur provisoire, ou sans accord antérieur : la route répond
- *  `introuvable` ; on ne l'envoie qu'à un compte. Le contrat de cette branche ne porte pas encore l'objet `carte`
- *  (`OBJETS_VU`, src/contrat.ts) : à la fusion avec le lot 7 serveur, la conversion d'`OBJET_CARTE` part.
+ *  `introuvable` ; on ne l'envoie qu'à un compte. Après le refus « accord requis » (`carteRequise`), l'état lu avant
+ *  peut dire encore l'accord à jour : la marque part pour tout compte, sans le lire, à chaque affichage de cette carte ;
+ *  le serveur n'écrit rien si l'accord est à jour (revue de la phase 5, constat 3). Le contrat de cette branche ne porte
+ *  pas encore l'objet `carte` (`OBJETS_VU`, src/contrat.ts) : à la fusion avec le lot 7 serveur, la conversion
+ *  d'`OBJET_CARTE` part.
  *  @param {Vue} vue @param {Gestes} g */
 function marquerLaCarte(vue, g) {
-  if (vue.etat === null || vue.etat.session !== 'compte' || vue.etat.accordAJour) return;
+  if (vue.etat === null || vue.etat.session !== 'compte' || (vue.etat.accordAJour && !memoire.carteRequise)) return;
   void g.appeler('POST /api/vu', { objet: OBJET_CARTE, cercle: null });
 }
 /** @type {import('../../src/contrat.ts').ObjetVu} */
@@ -290,6 +295,7 @@ async function accepter(vue, g) {
     }
     if (r.reponse.donnees.jeton !== null) await g.rangerJeton(r.reponse.donnees.jeton);
     memoire.accordFait = true;
+    memoire.carteRequise = false;
     memoire.droits = false;
     // Retour au texte, la position déjà choisie (maquette 1.3).
     aller('texte');
@@ -349,7 +355,14 @@ async function envoyer(vue, g, renvoi = false) {
       montrerLienMort(code);
       return;
     }
-    if (code === 'accord_requis') { memoire.accordFait = false; memoire.carte = null; aller('carte'); await chargerLaCarte(vue, g); return; }
+    // La carte a changé pendant le défi : l'état lu avant dit encore l'accord à jour. La marque part quand même, pour tout
+    // compte (revue de la phase 5, constat 3).
+    if (code === 'accord_requis') {
+      Object.assign(memoire, { accordFait: false, carte: null, carteRequise: true });
+      aller('carte');
+      await chargerLaCarte(vue, g);
+      return;
+    }
     if (code === 'etape_incorrecte' || code === 'non_connecte' || code === 'mise_a_jour_requise') { await relire(g); return; }
     memoire.avis = g.messageErreur(code);
   });
