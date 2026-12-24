@@ -19,7 +19,9 @@
 //   un autre (P-29), et l'invitant voit toujours le même nombre de liens envoyés (CONTRAT.md, 2.12).
 // Restent aussi : les totaux déjà anonymes (P-23) ; l'identifiant tiré au hasard, au journal des effacements (P-32),
 // pour rejouer l'effacement après une restauration. Ses lignes au journal des départs (« Quitter », lot 7) partent,
-// elles : après une restauration, l'effacement rejoué emporte aussi les places qu'elles servaient à refaire partir.
+// elles : après une restauration, l'effacement rejoué emporte aussi les places qu'elles servaient à refaire partir, et
+// les cercles que ces places laissent vides, sauf ceux qui étaient encore en service (`garder` : un cercle quitté puis
+// laissé vide, l'interrupteur éteint, avant « Tout effacer » ; revue de code du lot 7, sixième tour, constat 1).
 // Un cercle resté sans membre est effacé avec son histoire (carte des données, « Titres passés »).
 // Aucun message au cercle (D-045).
 //
@@ -73,10 +75,12 @@ export async function cerclesDe(client: pg.ClientBase, joueurs: readonly string[
  *  viennent de partir, dans une transaction précédente (« Tout effacer », travail 2-9, efface d'abord les places sous le
  *  module du jeu) ; ceux qui sont restés sans membre partent aussi. `dejaVerrouilles` : les cercles de ces joueurs, que
  *  l'appelant a déjà lus et verrouillés dans cette transaction, avec d'autres, en ordre croissant (la passe du ménage) :
- *  ils ne sont ni relus ni repris dans un autre ordre (revue de code du lot 7, second tour, constat 6). Rend les joueurs
- *  effacés et le nombre de cercles restés vides, effacés avec eux. */
+ *  ils ne sont ni relus ni repris dans un autre ordre (revue de code du lot 7, second tour, constat 6). `garder` : des
+ *  cercles qui restent, même vides (le rejeu des effacements après une restauration : ceux qui étaient encore en
+ *  service, src/serveur/restauration.ts). Rend les joueurs effacés et le nombre de cercles restés vides, effacés avec
+ *  eux. */
 export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], jour: string, cerclesQuittes: readonly string[] = [],
-  dejaVerrouilles?: readonly string[]): Promise<{ effaces: string[]; cerclesEffaces: number }> {
+  dejaVerrouilles?: readonly string[], garder: readonly string[] = []): Promise<{ effaces: string[]; cerclesEffaces: number }> {
   if (joueurs.length === 0) return { effaces: [], cerclesEffaces: 0 };
   // Les verrous de ses cercles, avant toute écriture (« L'ORDRE DES VERROUS », plus haut), sauf s'ils sont déjà pris.
   const cercles = dejaVerrouilles !== undefined ? [...dejaVerrouilles, ...cerclesQuittes]
@@ -85,7 +89,8 @@ export async function effacerJoueurs(client: pg.ClientBase, joueurs: string[], j
     [joueurs]);
   const effaces = (await client.query<{ id: string }>('DELETE FROM joueur WHERE id = ANY ($1::uuid[]) RETURNING id', [joueurs]))
     .rows.map((l) => l.id);
-  const cerclesEffaces = await effacerCerclesVides(client, cercles);
+  const gardes = new Set(garder);
+  const cerclesEffaces = await effacerCerclesVides(client, cercles.filter((k) => !gardes.has(k)));
   await client.query('DELETE FROM depart WHERE joueur_id = ANY ($1::uuid[])', [joueurs]);
   if (effaces.length > 0) {
     await client.query(

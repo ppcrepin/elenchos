@@ -8,9 +8,9 @@
 //    une de ces lectures échoue, on s'arrête là ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ;
-// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ; puis l'effacement des
-//    cercles disparus, en deux temps : le passage à blanc (`viserLesCerclesDisparus`), puis l'effacement des cercles
-//    qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
+// 3. rejouer les effacements (`rejouerLesEffacements`, qui laisse les cercles de la liste « en service », même vides),
+//    puis les départs (`rejouerLesDeparts`) ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
+//    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées.
 // Chaque liste de cercles est étiquetée (sa sorte, son nombre, son empreinte), et les gestes qui les reçoivent
@@ -141,14 +141,22 @@ export async function lireLesCerclesDeLaCopie(menage: pg.Pool): Promise<ListesDe
 
 /** Geste 3, d'abord : chaque ligne du journal des effacements revient avec sa date d'origine (sa durée court toujours
  *  depuis l'effacement), puis chaque joueur est effacé comme par « Tout effacer », en une transaction du ménage, à
- *  l'heure `instant`. Rejoué, sans effet. `menage` : le module du ménage. Rend les joueurs effacés de nouveau. */
-export async function rejouerLesEffacements(menage: pg.Pool, effacements: readonly Effacement[], instant: Date): Promise<string[]> {
+ *  l'heure `instant`. Un cercle qu'il laisse vide part avec lui, sauf s'il est dans la liste « en service » (`enService`,
+ *  geste 1, vérifiée comme aux gestes suivants) : il était encore en service, il reste, vide, quelle que soit la position
+ *  de l'interrupteur des cercles vides (allumé, le ménage l'efface à son passage, comme en service). Exemple (revue de
+ *  code du sixième tour, constat 1) : la copie contient « Solo », dont Ana est la seule membre ; depuis, Ana a quitté
+ *  « Solo », qui est resté, vide, l'interrupteur éteint, puis elle a tout effacé ; « Solo » est dans la liste « en
+ *  service ». Sans cette garde, le rejeu efface Ana dans « Solo », et « Solo » part avec elle. Rejoué, sans effet.
+ *  `menage` : le module du ménage. Rend les joueurs effacés de nouveau. */
+export async function rejouerLesEffacements(menage: pg.Pool, effacements: readonly Effacement[], instant: Date,
+  enService: ListeDeCercles<'en_service'>): Promise<string[]> {
+  const garder = verifierLaListe(enService, 'en_service').ids;
   return enTransaction(menage, { instant }, async (c) => {
     await c.query(
       `INSERT INTO effacement (joueur_id, efface_le) SELECT l.joueur, l.le FROM unnest($1::uuid[], $2::date[]) AS l (joueur, le)
        ON CONFLICT (joueur_id) DO NOTHING`,
       [effacements.map((l) => l.joueur), effacements.map((l) => l.le)]);
-    return (await effacerJoueurs(c, effacements.map((l) => l.joueur), partiesParis(instant).dateISO)).effaces;
+    return (await effacerJoueurs(c, effacements.map((l) => l.joueur), partiesParis(instant).dateISO, [], undefined, garder)).effaces;
   });
 }
 
@@ -356,6 +364,9 @@ export type Verification = {
   /** Cercles vides, absents de la liste « en service », déjà vides dans la copie : attendus seulement avec la demande
    *  expresse « videsHorsService » ; sans elle, le signe d'une liste fausse ou des listes de la copie lues trop tard. */
   readonly videsDeLaCopieHorsService: readonly string[];
+  /** Cercles des listes de la copie, dans la liste « en service », absents de la base : effacés alors qu'ils étaient
+   *  encore en service (revue du sixième tour, constat 1). */
+  readonly effacesEnService: readonly string[];
 };
 
 /** Geste 4 : vérifie la base restaurée et rejouée, sans rien changer (transaction en lecture seule, puis
@@ -364,23 +375,25 @@ export type Verification = {
  *  ménage ; sous un autre, une erreur. */
 export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
   const r = await enTransaction(menage, {}, async (c) => {
-    const { enService, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const { enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
     const S = new Set(enService.ids);
     const V = new Set(dejaVides.ids);
+    const enBase = new Set(cercles.map((l) => l.id));
     const vides = cercles.filter((l) => l.membres === 0 && !S.has(l.id)).map((l) => l.id);
     return {
       pas: await rejeuxPasFaits(c, listes.journaux), expres,
       revenusVides: vides.filter((k) => !V.has(k)), videsDeLaCopieHorsService: vides.filter((k) => V.has(k)),
+      effacesEnService: [...habites.ids, ...dejaVides.ids].filter((k) => S.has(k) && !enBase.has(k)).sort(),
     };
   }, { lectureSeule: true });
   const avecRestes = new Set(r.pas.effaces);
   for (const l of listes.journaux.effacements) {
     if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
   }
-  const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0
+  const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true);
   return {
     ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length,
-    revenusVides: r.revenusVides, videsDeLaCopieHorsService: r.videsDeLaCopieHorsService,
+    revenusVides: r.revenusVides, videsDeLaCopieHorsService: r.videsDeLaCopieHorsService, effacesEnService: r.effacesEnService,
   };
 }
