@@ -87,7 +87,8 @@ export type ReglagesPont = {
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée ; sur la
- *  porte web, aussi les en-têtes qui la disent (`elenchos-porte`, `elenchos-fabrication`, `origin`, `sec-fetch-site`). */
+ *  porte web, aussi les en-têtes qui la disent (`elenchos-porte`, `elenchos-fabrication`, `elenchos-ecrans`, `origin`,
+ *  `sec-fetch-site`). */
 export type Demande = { route: string; corps: unknown; jeton: string | null; entetes?: Readonly<Record<string, string>> };
 /** Ce que rend un répondeur : un statut et un corps JSON, ou `null` pour un serveur muet (coupure). */
 export type Repondeur = (d: Demande) => { statut: number; corps: unknown } | null | Promise<{ statut: number; corps: unknown } | null>;
@@ -416,7 +417,7 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
       try { corps = texte ? JSON.parse(texte) : null; } catch { corps = null; }
       const auth = req.headers.authorization;
       const entetes: Record<string, string> = {};
-      for (const n of ['elenchos-porte', 'elenchos-fabrication', 'origin', 'sec-fetch-site', 'referer']) {
+      for (const n of ['elenchos-porte', 'elenchos-fabrication', 'elenchos-ecrans', 'origin', 'sec-fetch-site', 'referer']) {
         const v = req.headers[n];
         if (typeof v === 'string') entetes[n] = v;
       }
@@ -526,7 +527,7 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
       const e: Record<string, string> = {};
       entetes.push(e);
       void req.allHeaders().then((h) => {
-        for (const n of ['elenchos-porte', 'elenchos-fabrication', 'origin', 'sec-fetch-site', 'authorization']) if (h[n] !== undefined) e[n] = h[n];
+        for (const n of ['elenchos-porte', 'elenchos-fabrication', 'elenchos-ecrans', 'origin', 'sec-fetch-site', 'authorization']) if (h[n] !== undefined) e[n] = h[n];
       });
     });
   }

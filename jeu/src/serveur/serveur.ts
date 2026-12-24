@@ -369,9 +369,13 @@ export function creerServeur(d: DependancesServeur): Server {
     // plus haut) ; mal formé, il n'est pas lu (lot 7, `defi_arrete` : routes/entree.ts).
     const enteteFabrication = req.headers['elenchos-fabrication'];
     const fabrication = typeof enteteFabrication === 'string' && /^[0-9]{1,9}$/.test(enteteFabrication) ? Number(enteteFabrication) : undefined;
+    // La génération des écrans de la porte web (C3), lue pour elle seule ; mal formée, elle n'est pas lue, comme le
+    // numéro de fabrication : la page est alors une page d'avant (routes/entree.ts, routes/revelation.ts).
+    const enteteEcrans = porte === 'web' ? req.headers['elenchos-ecrans'] : undefined;
+    const ecrans = typeof enteteEcrans === 'string' && /^[0-9]{1,9}$/.test(enteteEcrans) ? Number(enteteEcrans) : undefined;
     const ctx: Contexte = {
       maintenant, session, lecture: estUneLecture(route as NomRoute),
-      ...(porte === 'web' ? { porte } : {}), ...(fabrication !== undefined ? { fabrication } : {}),
+      ...(porte === 'web' ? { porte } : {}), ...(fabrication !== undefined ? { fabrication } : {}), ...(ecrans !== undefined ? { ecrans } : {}),
     };
     let r: { donnees: unknown } | { erreur: CodeErreur };
     try {

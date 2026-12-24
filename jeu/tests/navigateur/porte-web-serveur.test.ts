@@ -85,6 +85,8 @@ function verifierLesEntetes(o: PageOuverte, journal: string[]): void {
     const e = o.entetes[i] ?? {};
     assert.equal(e['elenchos-porte'], 'web', d);
     assert.equal(e['elenchos-fabrication'], '0', d);
+    // La génération des écrans de la page (C3) : une page d'avant ne l'envoie pas (routes/entree.ts, routes/revelation.ts).
+    assert.equal(e['elenchos-ecrans'], '1', d);
     if (e.origin !== undefined) assert.equal(e.origin, o.adresse, d);
   });
   const api = journal.map((l) => JSON.parse(l) as { route?: string; statut?: number })

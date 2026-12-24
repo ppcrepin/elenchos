@@ -87,15 +87,22 @@ export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
  *  donc `dehors`, ce qu'elle recevait avant lui, et montre l'accueil. null : aucune fabrication de l'application ne le
  *  connaît encore. Le numéro s'écrit ici, dans un changement relu, quand la fabrication qui porte les écrans du lot 7
  *  part sur TestFlight ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les
- *  suivantes le connaissent aussi. La porte web est servie par ce serveur avec les écrans de son propre code : elle le
- *  reçoit toujours (aujourd'hui, ses écrans le montrent comme l'accueil : public/ecran.js). */
+ *  suivantes le connaissent aussi. */
 export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = null;
 
-/** Vrai si cette demande vient d'un écran qui connaît `defi_arrete` : la porte web, ou une application dont le numéro
- *  de fabrication (en-tête `Elenchos-Fabrication`) est au moins `premiere`. Sans numéro, faux. */
-export function connaitDefiArrete(ctx: Pick<Contexte, 'porte' | 'fabrication'>,
-  premiere: number | null = PREMIERE_FABRICATION_DEFI_ARRETE): boolean {
-  if (ctx.porte === 'web') return true;
+/** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui
+ *  connaît `defi_arrete` : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js ; aujourd'hui, ses
+ *  écrans le montrent comme l'accueil : public/ecran.js). Une page Chrome restée ouverte sur une version d'avant tourne
+ *  avec les écrans de son chargement, pas avec ceux de ce serveur : elle n'envoie pas cet en-tête, et reçoit `dehors`,
+ *  comme l'application d'avant (Back-end, annonce-integration3-backend.md, question 5). */
+export const PREMIERS_ECRANS_WEB_DEFI_ARRETE = 1;
+
+/** Vrai si cette demande vient d'un écran qui connaît `defi_arrete` : une page de la porte web dont la génération des
+ *  écrans (`Elenchos-Ecrans`) est au moins `premiersEcransWeb`, ou une application dont le numéro de fabrication
+ *  (en-tête `Elenchos-Fabrication`) est au moins `premiere`. Sans l'un ou l'autre, faux. */
+export function connaitDefiArrete(ctx: Pick<Contexte, 'porte' | 'fabrication' | 'ecrans'>,
+  premiere: number | null = PREMIERE_FABRICATION_DEFI_ARRETE, premiersEcransWeb: number = PREMIERS_ECRANS_WEB_DEFI_ARRETE): boolean {
+  if (ctx.porte === 'web') return ctx.ecrans !== undefined && ctx.ecrans >= premiersEcransWeb;
   return premiere !== null && ctx.fabrication !== undefined && ctx.fabrication >= premiere;
 }
 

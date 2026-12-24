@@ -7,9 +7,11 @@
 //   `GET /api/etat` ne dit pourquoi ; sans aucune réponse d'entrée, il reste `dehors`, comme avant ;
 // - ses réponses d'entrée restent ; il les efface lui-même depuis cet état (`POST /api/tout-effacer`, sa session
 //   provisoire) ; sinon le ménage les efface avec lui, 7 jours après son accord, et pas avant ;
-// - l'état n'est servi qu'aux écrans qui le connaissent (revue de code du lot 7, second tour, constat 3) : la porte web
-//   toujours ; une application installée, seulement à partir de la première fabrication qui le connaît
-//   (`PREMIERE_FABRICATION_DEFI_ARRETE`, encore aucune) ; aux autres, `dehors`, comme avant lui.
+// - l'état n'est servi qu'aux écrans qui le connaissent (revue de code du lot 7, second tour, constat 3) : une page de
+//   la porte web de cette version (`Elenchos-Ecrans`, C3) ; une application installée, seulement à partir de la première
+//   fabrication qui le connaît (`PREMIERE_FABRICATION_DEFI_ARRETE`, encore aucune) ; aux autres, `dehors`, comme avant
+//   lui, une page Chrome restée ouverte sur une version d'avant comprise (Back-end, annonce-integration3-backend.md,
+//   question 5).
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
@@ -35,11 +37,19 @@ const P = '2027-02-08'; // le premier jour du calendrier du lot inventé
 const MERCREDI_11H = instantParis('2027-02-10', 11, 0);
 const JOUR_MS = 86_400_000;
 const RESPONSABLE = 'Prénom Testeur-D7A';
-/** Les en-têtes qu'écrit la page du navigateur (CONTRAT.md, partie 12, C3) et le navigateur lui-même (C4). */
-const ENTETES_WEB = { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' } as const;
+/** Les en-têtes qu'écrit la page du navigateur de cette version (CONTRAT.md, partie 12, C3) et le navigateur lui-même
+ *  (C4). */
+const ENTETES_WEB = { 'elenchos-porte': 'web', 'elenchos-ecrans': '1', 'sec-fetch-site': 'same-origin' } as const;
+/** Ceux d'une page restée ouverte sur une version d'avant : sans `Elenchos-Ecrans`. */
+const ENTETES_WEB_D_AVANT = { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' } as const;
 
-test('`connaitDefiArrete` : la porte web toujours ; une application à partir de la première fabrication qui le connaît ; sans numéro, jamais', () => {
-  assert.equal(connaitDefiArrete({ porte: 'web' }, null), true);
+test('`connaitDefiArrete` : une page de la porte web de cette version ; une application à partir de la première fabrication qui le connaît ; sans numéro, jamais', () => {
+  assert.equal(connaitDefiArrete({ porte: 'web', ecrans: 1 }, null), true);
+  assert.equal(connaitDefiArrete({ porte: 'web', ecrans: 2 }, null), true);
+  assert.equal(connaitDefiArrete({ porte: 'web' }, null), false, 'une page d’avant');
+  assert.equal(connaitDefiArrete({ porte: 'web', fabrication: 999_999_999 }, 42), false, 'une page d’avant, quel que soit son numéro');
+  assert.equal(connaitDefiArrete({ porte: 'web', ecrans: 1 }, null, 2), false);
+  assert.equal(connaitDefiArrete({ ecrans: 1 }, null), false, 'sans la porte, la génération ne compte pas');
   assert.equal(connaitDefiArrete({}, null), false);
   assert.equal(connaitDefiArrete({ fabrication: 999_999_999 }, null), false, 'aucune fabrication ne le connaît encore');
   assert.equal(connaitDefiArrete({ fabrication: 41 }, 42), false);
@@ -166,6 +176,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.deepEqual((await etatApplication(marie.jeton, fabrication)).parcours, { etape: 'dehors' }, String(fabrication));
       }
       assert.deepEqual((await etat(marie.jeton)).parcours, { etape: 'defi_arrete' });
+    });
+
+    test('une page Chrome restée ouverte sur une version d’avant (sans `Elenchos-Ecrans`) : Marie y reçoit `dehors`, comme l’application d’avant ; mal formé, l’en-tête ne compte pas (Back-end, annonce-integration3-backend.md, question 5)', async () => {
+      const parcours = async (entetes: Record<string, string>) => {
+        const r = await s.demande('GET', '/api/etat', { jeton: marie.jeton, origine: ADRESSE_PUBLIQUE, entetes, fabrication: '0' });
+        assert.equal(r.statut, 200, JSON.stringify(r.json));
+        return r.json.donnees.parcours;
+      };
+      assert.deepEqual(await parcours(ENTETES_WEB_D_AVANT), { etape: 'dehors' }, 'la page d’avant');
+      for (const mal of ['', 'un', '-1', '1.0', '9999999999']) {
+        assert.deepEqual(await parcours({ ...ENTETES_WEB_D_AVANT, 'elenchos-ecrans': mal }), { etape: 'dehors' }, `« ${mal} »`);
+      }
+      assert.deepEqual(await parcours({ ...ENTETES_WEB, 'elenchos-ecrans': '0' }), { etape: 'dehors' }, 'une génération d’avant');
+      assert.deepEqual(await parcours(ENTETES_WEB), { etape: 'defi_arrete' }, 'la page de cette version');
+      // L'application n'est pas une page : la génération ne lui donne rien.
+      const app = await s.demande('GET', '/api/etat', { jeton: marie.jeton, entetes: { 'elenchos-ecrans': '1' } });
+      assert.deepEqual(app.json.donnees.parcours, { etape: 'dehors' });
     });
 
     test('Zoé finit les trois textes du défi de Léa, puis Léa efface tout : le même état que Marie, mot pour mot', async () => {

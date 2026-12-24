@@ -116,6 +116,33 @@ const TITRES: readonly Titre[] = ['devin', 'mystere', 'fidele'];
 /** Les badges rares d'un cercle, dans l'ordre de la révélation (CONTRAT.md, 2.9, étape 4). */
 const BADGES: readonly Badge[] = ['pas_de_cote', 'sans_faute'];
 
+// --- Les applications d'avant ---------------------------------------------------------------------------------------
+
+/** La première fabrication de l'application qui sait dessiner la phrase de la semaine sans curseur (`curseur: null`, le
+ *  portrait encore flou, règle 18, forme 3 ; Front-end, annonce-integration3-frontend.md, partie 2). Une application
+ *  installée avant dessine toujours un curseur : sans lui, le dessin de l'étape échoue (le « Suivant » qui y mène ne fait
+ *  rien, « Finir la révélation » attend sans fin). Elle ne reçoit donc pas l'étape de la phrase quand le curseur manque ;
+ *  elle la reçoit quand il y en a un. null : aucune fabrication de l'application ne le sait encore. Le numéro s'écrit
+ *  ici, dans un changement relu, quand la fabrication qui porte les écrans de cette version part sur TestFlight ; ses
+ *  numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les suivantes le savent aussi. Sur
+ *  le modèle de `PREMIERE_FABRICATION_DEFI_ARRETE` (entree.ts). */
+export const PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR: number | null = null;
+
+/** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui sait
+ *  dessiner la phrase sans curseur : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js). Une page
+ *  Chrome restée ouverte sur une version d'avant lit le curseur sans le tester : elle n'envoie pas cet en-tête, et ne
+ *  reçoit pas l'étape sans curseur, comme l'application d'avant (Back-end, annonce-integration3-backend.md, question 5). */
+export const PREMIERS_ECRANS_WEB_PHRASE_SANS_CURSEUR = 1;
+
+/** Vrai si cette demande vient d'un écran qui sait dessiner la phrase sans curseur : une page de la porte web dont la
+ *  génération des écrans (`Elenchos-Ecrans`) est au moins `premiersEcransWeb`, ou une application dont le numéro de
+ *  fabrication (en-tête `Elenchos-Fabrication`) est au moins `premiere`. Sans l'un ou l'autre, faux. */
+export function connaitPhraseSansCurseur(ctx: Pick<Contexte, 'porte' | 'fabrication' | 'ecrans'>,
+  premiere: number | null = PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR, premiersEcransWeb: number = PREMIERS_ECRANS_WEB_PHRASE_SANS_CURSEUR): boolean {
+  if (ctx.porte === 'web') return ctx.ecrans !== undefined && ctx.ecrans >= premiersEcransWeb;
+  return premiere !== null && ctx.fabrication !== undefined && ctx.fabrication >= premiere;
+}
+
 // --- Le moment ---------------------------------------------------------------------------------------------------
 
 /** Le jour de jeu dont les manches se révèlent à cet instant : celui qui a fini au dernier 18h. */
@@ -584,7 +611,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
    *  (`desMiens`) : « vu », la reprise et « Finir / Revoir » n'en ont pas besoin. `besoins` (sans `figer`) relève ce
    *  qu'une lecture qui fige aurait à écrire, et les verrous qu'elle devrait prendre d'abord (« L'ORDRE DES VERROUS »). */
   async function calculer(c: pg.ClientBase, joueur: string, maintenant: Date,
-    o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins; readonly rejeu?: boolean }): Promise<Calcul> {
+    o: { readonly figer: boolean; readonly badges: boolean; readonly besoins?: Besoins; readonly rejeu?: boolean;
+      readonly phraseSansCurseur?: boolean }): Promise<Calcul> {
     const { figer } = o;
     const jour = jourRevele(maintenant);
     const jourTexte = ajouterJours(jour, -1);
@@ -768,7 +796,12 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
           d.journal.ecrire({ evenement: 'erreur', erreur: `lecture_gardee:${typeErreur(e)}` });
         }
       }
-      if (ph.phrase !== null) etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
+      // Une application d'avant cette version ne sait pas dessiner la phrase sans curseur : elle ne reçoit pas l'étape
+      // (`phraseSansCurseur` faux, `connaitPhraseSansCurseur`). Seul l'envoi change : la lecture de ce dimanche se garde
+      // comme pour tout autre écran, et la reprise se cale sur les étapes servies (`repriseDans`).
+      if (ph.phrase !== null && (ph.curseur !== null || o.phraseSansCurseur !== false)) {
+        etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: typographier(ph.phrase), curseur: ph.curseur });
+      }
     }
 
     if (etapes.length === 0) return { jour, revelation: null, fin: false, cercles: ids, vue: reprise, pasDeCoteIci };
@@ -913,13 +946,15 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         // Une écriture qui croise un départ (tant que les départs ne prennent pas le verrou du cercle, lot 7) ou un état
         // changé entre les deux temps peut finir en interblocage (40P01) ou sur une place effacée (23503) : la base annule
         // tout ; la lecture se rejoue une fois, et le journal le dit, sans rien du joueur (revue du lot 3, constat 3).
+        // La phrase sans curseur, seulement à un écran qui sait la dessiner (`connaitPhraseSansCurseur`).
+        const phraseSansCurseur = connaitPhraseSansCurseur(ctx);
         const lire = (rejeu: boolean) => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const besoins: Besoins = { cercles: new Set(), joueurs: new Set(), phrase: false };
-          const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins });
+          const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins, phraseSansCurseur });
           if (besoins.cercles.size === 0 && !besoins.phrase) return lu;
           await verrouillerLesTemperaments(c, besoins.joueurs);
           for (const k of [...besoins.cercles].sort()) await verrouillerLeCercle(c, k);
-          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu });
+          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu, phraseSansCurseur });
         }, { figerUnCalcul: true });
         let r: Calcul;
         try {

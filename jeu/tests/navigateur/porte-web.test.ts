@@ -252,6 +252,8 @@ function verifierLesEntetes(recus: Demande[], fabrication = '0'): void {
     if (d.route === 'POST /api/compteur' || d.route === 'POST /api/recu') continue; // la page d'invitation, le service worker
     assert.equal(d.entetes?.['elenchos-porte'], 'web', d.route);
     assert.equal(d.entetes?.['elenchos-fabrication'], fabrication, d.route);
+    // La génération des écrans de la page (C3) : une page d'avant ne l'envoie pas (routes/entree.ts, routes/revelation.ts).
+    assert.equal(d.entetes?.['elenchos-ecrans'], '1', d.route);
     assert.equal(d.entetes?.['sec-fetch-site'], 'same-origin', d.route);
   }
 }

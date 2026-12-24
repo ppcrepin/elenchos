@@ -33,6 +33,11 @@ export type Contexte = {
    *  absent sinon, `GET /api/etat` compris. Il dit à un état nouveau s'il peut être servi à cette application (lot 7 :
    *  `defi_arrete`, routes/entree.ts). */
   readonly fabrication?: number;
+  /** La génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3), seulement avec
+   *  `porte` et s'il est bien formé. Une page restée ouverte sur une version d'avant ne l'envoie pas : un état ou une
+   *  forme nouvelle ne lui est servi que si elle le connaît (`defi_arrete`, routes/entree.ts ; la phrase de la semaine
+   *  sans curseur, routes/revelation.ts). */
+  readonly ecrans?: number;
 };
 
 export type Gestionnaire<R extends NomRoute> = (ctx: Contexte, envoi: Routes[R]['envoi'])

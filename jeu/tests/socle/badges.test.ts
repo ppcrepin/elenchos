@@ -49,7 +49,13 @@ import { importerLot } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
-import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+/** `GET /api/revelation` est lue par une page de la porte web de cette version (CONTRAT.md, partie 12, C3) : un écran
+ *  qui sait dessiner la phrase de la semaine sans curseur (`connaitPhraseSansCurseur`). Une application ou une page
+ *  d'avant ne la reçoit pas : phrase-semaine.test.ts, « une application d'avant… ». */
+const ENTETES_WEB = { 'elenchos-porte': 'web', 'elenchos-ecrans': '1', 'sec-fetch-site': 'same-origin' } as const;
+const PAR_LA_PORTE = (chemin: string) => (chemin === '/api/revelation' ? { origine: ADRESSE_PUBLIQUE, entetes: ENTETES_WEB } : {});
 
 // ------------------------------------------------------------------------------------------------------------------
 // Le décor : le texte de rang k (« T{k+3} ») est celui du jour P + k. T04 à T17 portent tous sur sécurité / liberté
@@ -130,7 +136,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         ouvrirSession(c, s.config.secretSession as Buffer, n(nom).id, new Date('2027-03-01T00:00:00Z')));
       jetons.set(nom, jeton);
     }
-    return s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }) });
+    return s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }), ...PAR_LA_PORTE(chemin) });
   };
   const revelation = async (nom: string): Promise<Revelation> => {
     const r = await appel(nom, 'GET', '/api/revelation');
@@ -169,7 +175,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     for (const [nom, rond] of [['Zoe', 'Z'], ['Yann', 'Y'], ['Xavier', 'X'], ['Uma', 'U'], ['Vic', 'V'], ['Wanda', 'W']] as const) {
       J[nom] = await nouveauJoueur(base, `${nom}-Q8`, rond);
     }
-    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST), VOIE_WEB: 'oui' });
     const placer = async (cercle: { id: string; nom: string }, noms: readonly string[], arrivees: readonly Date[]) => {
       await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle.id, cercle.nom]);
       for (const [i, nom] of noms.entries()) {

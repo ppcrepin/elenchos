@@ -34,7 +34,11 @@
 //   annoncées ; sans son droit, cette écriture échoue sans rien casser (Fanny ; Juridique, 24 décembre, partie 4) ;
 // - « Emporter mes données » (`phrase_de_la_semaine`, Juridique, 24 décembre) : une tension plus nette y reste jusqu'au
 //   dimanche ouvert suivant, puis en sort, des deux listes ; redevenue nette, elle y revient ; un dimanche sans
-//   révélation ne change rien ; un premier dimanche qui donne « Cette semaine, … » laisse les deux listes vides (Gil).
+//   révélation ne change rien ; un premier dimanche qui donne « Cette semaine, … » laisse les deux listes vides (Gil) ;
+// - une application d'avant, ou une page Chrome restée ouverte sur une version d'avant, ne reçoit pas la phrase sans
+//   curseur ; la page de cette version la reçoit ; avec un curseur, tous la reçoivent ; la lecture du dimanche se garde
+//   de même (Rosa, Omar, Paule ; Front-end, annonce-integration3-frontend.md, partie 2 ; Back-end,
+//   annonce-integration3-backend.md, question 5).
 // Chaque joueur est dans son cercle, avec deux membres qui ne répondent jamais (le cercle dort) : sa révélation existe
 // parce qu'il a répondu au texte du samedi. Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
@@ -45,6 +49,7 @@ import { enTransaction, nomRole } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import type { CodeTension } from '../../src/regles/types.ts';
 import { phraseDuDimanche, type PhraseDuDimanche } from '../../src/serveur/badges.ts';
+import { connaitPhraseSansCurseur } from '../../src/serveur/routes/revelation.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
@@ -52,7 +57,13 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
-import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+/** `GET /api/revelation` est lue par une page de la porte web de cette version (CONTRAT.md, partie 12, C3) : un écran
+ *  qui sait dessiner la phrase de la semaine sans curseur (`connaitPhraseSansCurseur`). Une application ou une page
+ *  d'avant ne la reçoit pas : phrase-semaine.test.ts, « une application d'avant… ». */
+const ENTETES_WEB = { 'elenchos-porte': 'web', 'elenchos-ecrans': '1', 'sec-fetch-site': 'same-origin' } as const;
+const PAR_LA_PORTE = (chemin: string) => (chemin === '/api/revelation' ? { origine: ADRESSE_PUBLIQUE, entetes: ENTETES_WEB } : {});
 
 // ------------------------------------------------------------------------------------------------------------------
 // Le décor : le texte de rang k (« T{k+3} ») est celui du jour P + k ; P est un samedi, et le jour P + k est un dimanche
@@ -129,7 +140,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
         ouvrirSession(c, s.config.secretSession as Buffer, n(nom).id, new Date('2027-03-01T00:00:00Z')));
       jetons.set(nom, jeton);
     }
-    return s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }) });
+    return s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }), ...PAR_LA_PORTE(chemin) });
   };
 
   /** Un joueur dans son cercle endormi, avec deux membres à lui qui ne répondent jamais (trois cercles au plus chacun,
@@ -219,7 +230,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     base = await baseDeTest('roles');
     await poserLesTextes(base);
     await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
-    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST), VOIE_WEB: 'oui' });
   });
   after(async () => {
     await s?.fin();
@@ -568,7 +579,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
   });
 
   test('relue, une tension dont la réponse en retard a mis le centre exactement à 1/2 n’est pas redite ; elle reste annoncée (Odile ; revue du lot 3, septième tour, remarque 3)', async () => {
-    // Le cas de Game design (Nadia) : neuf réponses, cinq sécurités, quatre libertés (rangs 1 à 38), c = 6/13, à 0,46 :
+    // Le cas de Game design (Rosa) : neuf réponses, cinq sécurités, quatre libertés (rangs 1 à 38), c = 6/13, à 0,46 :
     // annoncée à 18h05 le 29 novembre. Sa réponse en retard, à 18h08, vers la liberté : W = 10, c = 7/14, exactement 1/2.
     // Relue à 21h, « le plus souvent » serait faux : la forme 2 (une sécurité, le 38, et une liberté, le 43, dans la
     // semaine). Encore nette, elle reste annoncée : le dimanche suivant ne la dit pas de nouveau.
@@ -589,5 +600,77 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.equal(await x.lire(36), typographier('Cette semaine, entre égalité et mérite, tu as le plus souvent choisi l’égalité.'));
     assert.deepEqual(await x.gardee(), ligne(36, 0, 0));
     assert.deepEqual(await fichier('Gil', 37), exporte(36, [], []));
+  });
+
+  // Front-end (annonce-integration3-frontend.md, partie 2) et Back-end (annonce-integration3-backend.md, question 5) : un
+  // écran d'avant cette version dessine toujours un curseur ; sans lui, son dessin échoue. Il ne reçoit pas l'étape de
+  // la phrase quand elle n'a pas de curseur, et la reçoit quand elle en a un.
+  test('une application d’avant, ou une page Chrome restée ouverte sur une version d’avant : la phrase sans curseur ne leur est pas servie, la page de cette version la reçoit ; avec un curseur, toutes la reçoivent ; la lecture du dimanche se garde de même', async () => {
+    const FLOU = typographier('Cette semaine, ton portrait est encore flou. Chaque réponse le précise.');
+    /** La révélation de `nom` au dimanche k, à 18h05, lue par cet écran. */
+    const par = async (nom: string, k: number, ecran: 'page' | 'page_d_avant' | { fabrication?: string }): Promise<Revelation> => {
+      s.horloge.regler(A_PARIS(JOUR(k), 18, 5));
+      const jeton = jetons.get(nom) as string;
+      const o = ecran === 'page' ? { origine: ADRESSE_PUBLIQUE, entetes: ENTETES_WEB }
+        : ecran === 'page_d_avant' ? { origine: ADRESSE_PUBLIQUE, entetes: { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' }, fabrication: '0' }
+          : ecran;
+      const r = await s.demande('GET', '/api/revelation', { jeton, ...o });
+      assert.equal(r.statut, 200, r.texte);
+      return r.json.donnees as Revelation;
+    };
+    const phraseDe = (r: Revelation) => r.etapes.find((e): e is Etape<'phrase_semaine'> => e.type === 'phrase_semaine');
+    const D_AVANT = ['page_d_avant', {}, { fabrication: '1' }, { fabrication: '999999999' }] as const;
+
+    // Rosa : « encore flou » le 6 décembre, comme Léa. La page de cette version reçoit la phrase, sans curseur.
+    const rosa = await joueur('Rosa', 30, [...tout('P', 31, 1), [49, 0]]);
+    await appel('Rosa', 'GET', '/api/etat'); // sa session
+    const page = await par('Rosa', 50, 'page');
+    assert.deepEqual(phraseDe(page), { id: 'phrase', type: 'phrase_semaine', phrase: FLOU, curseur: null });
+    for (const ecran of D_AVANT) {
+      const avant = await par('Rosa', 50, ecran);
+      assert.equal(phraseDe(avant), undefined, `${JSON.stringify(ecran)} : pas d’étape de la phrase`);
+      assert.deepEqual(avant.etapes, page.etapes.filter((e) => e.id !== 'phrase'), 'les autres étapes, les mêmes');
+      assert.deepEqual([avant.jour, avant.texte], [page.jour, page.texte]);
+    }
+    assert.deepEqual(await rosa.gardee(), ligne(50, 0, 0));
+    // La page de cette version a lu la phrase jusqu'au bout : l'application d'avant reprend à sa dernière étape.
+    assert.equal((await appel('Rosa', 'POST', '/api/revelation/etape', { etape: 'phrase', jour: page.jour })).statut, 200);
+    const reprise = await par('Rosa', 50, {});
+    assert.equal(reprise.reprise, reprise.etapes.at(-1)?.id);
+
+    // Omar, le même portrait, n'est lu que par une application d'avant : sa lecture du dimanche se garde comme celle de
+    // Rosa, qui avait la phrase.
+    const omar = await joueur('Omar', 31, [...tout('P', 31, 1), [49, 0]]);
+    await appel('Omar', 'GET', '/api/etat');
+    assert.equal(phraseDe(await par('Omar', 50, {})), undefined);
+    assert.deepEqual(await omar.gardee(), ligne(50, 0, 0), 'gardée sans la phrase');
+    assert.deepEqual(phraseDe(await par('Omar', 50, 'page')), { id: 'phrase', type: 'phrase_semaine', phrase: FLOU, curseur: null },
+      'la même phrase, ensuite, à la page de cette version');
+
+    // Paule : sécurité devient nette le 22 novembre, comme pour Ada. Sa phrase a un curseur : tous les écrans la
+    // reçoivent, la même.
+    const paule = await joueur('Paule', 32, [...tout('S', 62), ...tout('EM', 62), [35, 0], [42, 0], [49, 0]]);
+    await appel('Paule', 'GET', '/api/etat');
+    const avecCurseur = phraseDe(await par('Paule', 36, { fabrication: '1' }));
+    assert.equal(avecCurseur?.phrase, NETTE.S);
+    assert.notEqual(avecCurseur?.curseur, null, 'un curseur');
+    for (const ecran of ['page', 'page_d_avant', {}, { fabrication: '999999999' }] as const) {
+      assert.deepEqual(phraseDe(await par('Paule', 36, ecran)), avecCurseur, JSON.stringify(ecran));
+    }
+    assert.deepEqual(await paule.gardee(), ligne(36, BIT.S, 0));
+  });
+
+  test('`connaitPhraseSansCurseur` : une page de la porte web de cette version ; une application à partir de la première fabrication qui la sait dessiner ; sans numéro, jamais', () => {
+    assert.equal(connaitPhraseSansCurseur({ porte: 'web', ecrans: 1 }), true);
+    assert.equal(connaitPhraseSansCurseur({ porte: 'web', ecrans: 2 }), true);
+    assert.equal(connaitPhraseSansCurseur({ porte: 'web' }), false, 'une page d’avant');
+    assert.equal(connaitPhraseSansCurseur({ porte: 'web', fabrication: 999_999_999 }, 42), false, 'une page d’avant, quel que soit son numéro');
+    assert.equal(connaitPhraseSansCurseur({ porte: 'web', ecrans: 1 }, null, 2), false);
+    assert.equal(connaitPhraseSansCurseur({ ecrans: 1 }), false, 'sans la porte, la génération ne compte pas');
+    assert.equal(connaitPhraseSansCurseur({}), false);
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 999_999_999 }), false, 'aucune fabrication ne la sait encore');
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 41 }, 42), false);
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 42 }, 42), true);
+    assert.equal(connaitPhraseSansCurseur({}, 42), false, 'sans numéro');
   });
 });

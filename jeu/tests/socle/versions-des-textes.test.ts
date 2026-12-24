@@ -47,7 +47,13 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot, lireTexte, type TexteGarde } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
-import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+/** `GET /api/revelation` est lue par une page de la porte web de cette version (CONTRAT.md, partie 12, C3) : un écran
+ *  qui sait dessiner la phrase de la semaine sans curseur (`connaitPhraseSansCurseur`). Une application ou une page
+ *  d'avant ne la reçoit pas : phrase-semaine.test.ts, « une application d'avant… ». */
+const ENTETES_WEB = { 'elenchos-porte': 'web', 'elenchos-ecrans': '1', 'sec-fetch-site': 'same-origin' } as const;
+const PAR_LA_PORTE = (chemin: string) => (chemin === '/api/revelation' ? { origine: ADRESSE_PUBLIQUE, entetes: ENTETES_WEB } : {});
 
 const P = '2026-10-15'; // un jeudi
 const JOUR = (k: number) => ajouterJours(P, k);
@@ -116,7 +122,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
         ouvrirSession(c, s.config.secretSession as Buffer, n(nom).id, new Date('2027-03-01T00:00:00Z')));
       jetons.set(nom, jeton);
     }
-    return s.demande('GET', chemin, { jeton });
+    return s.demande('GET', chemin, { jeton, ...PAR_LA_PORTE(chemin) });
   };
   const revelation = async (nom: string, quand: Date): Promise<Revelation> => {
     s.horloge.regler(quand);
@@ -214,7 +220,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     });
     assert.equal(r.issue, 'importe');
     await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
-    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+    s = await serveurDeTest(base, A_PARIS(JOUR(1), 8), { CLE_REPONSES: b64url(CLE_REPONSES_TEST), VOIE_WEB: 'oui' });
   });
   afterEach(async () => {
     await s?.fin();
