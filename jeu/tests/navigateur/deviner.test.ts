@@ -1081,6 +1081,30 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }
   });
 
+  test('une carte passée : les visages gardent leur aspect (un visage posé ailleurs à 0,35), la raison passe en gris par sa couleur', async () => {
+    // Direction artistique, lotA-captures-da.md, partie 1 : on estompe ce qu'on lit, jamais ce qu'on touche.
+    const PASSEE = aujourdhui(manche({ cartes: cartes().map((k) => (k.id === 'k1' ? { ...k, passee: true } : k.id === 'k2' ? { ...k, pose: 'm-hugo' } : k)) }));
+    for (const theme of ['clair', 'sombre'] as const) {
+      const srv = serveur({ avant: PASSEE });
+      const o = await ouvrirPage({ theme, pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await carteNo(o.page, 'k1').locator('.passee-mot').waitFor();
+        const l = await o.page.evaluate(`(() => {
+          const k = document.querySelector('.guess[data-carte="k1"]');
+          const op = (e) => { let o = 1; for (let x = e; x && x !== document.body; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return Math.round(o * 100) / 100; };
+          const t = document.createElement('span'); t.style.color = 'var(--muted)'; document.body.append(t); const gris = getComputedStyle(t).color; t.remove();
+          const ans = k.querySelector('.ans');
+          return { visages: [...k.querySelectorAll('.face')].map((f) => [f.getAttribute('aria-label'), op(f)]), raison: op(ans), gris: getComputedStyle(ans).color === gris,
+            titre: op(k.querySelector('.pos')) };
+        })()`);
+        assert.deepEqual(l, { visages: [['Thomas', 1], ['Hugo', 0.35], ['Inès', 1], ['Paul', 1]], raison: 1, gris: true, titre: 1 }, theme);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
+
   test('un « Passer » qui échoue ne garde pas sa carte notée : quand elle paraît « Passée » plus tard, la main n’y saute pas', async () => {
     // Revue des tours 2 et 3, remarque 8.
     const srv = serveur({ avant: aujourdhui(manche()), geste: (_n, route) => (route === 'POST /api/deviner/passer' ? erreur('trop_de_demandes', 429) : undefined) });

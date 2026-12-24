@@ -145,7 +145,10 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 /* « Passer » et « Relire » se touchent sur 44 px de large au moins (ajout de 2-5). */
 .guess .row > .link, .hier > .link { min-width: 44px; justify-content: center; }
 .hier { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.3em; }
-.guess.passee .ans, .guess.passee .faces { opacity: 0.6; }
+/* Une carte passée : on estompe ce qu'on lit, jamais ce qu'on touche (lotA-captures-da.md, partie 1). Les visages, qui
+   reprennent la carte, gardent l'aspect d'une carte vide (un visage posé ailleurs reste à 0,35) ; seule la raison passe en
+   gris, par sa couleur et non par l'opacité. */
+.guess.passee .ans { color: var(--muted); }
 
 /* Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026 ; dessin de la Direction artistique,
    docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots d'UX, premier-jour-ux.md, partie 2).
