@@ -1955,6 +1955,65 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await assert.rejects(verifierLesRejeux(base.module('jeu'), journaux), /sous le module du ménage/);
     });
 
+    test('« verifierLesRejeux » et un journal des effacements coupé : refusé ; accepté, il rendrait « ok » avec Zélie revenue (revue du huitième tour, constat 6)', async () => {
+      // Zélie a tout effacé depuis la copie ; sa ligne est au journal. La copie l'a encore. Sans sa ligne, le journal
+      // coupé ne dit plus rien d'elle, et la seule vérification de cette branche ne la verrait pas.
+      const cercle = await habite('Zelie');
+      const zelie = (await base.admin.query<{ joueur_id: string }>('SELECT joueur_id FROM membre WHERE cercle_id = $1', [cercle])).rows[0]?.joueur_id as string;
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [zelie, '2026-10-20']);
+      try {
+        const { journaux } = await pas1();
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zelie]);
+        const E = journaux.effacements;
+        const sans = E.lignes.filter((l) => l.joueur !== zelie);
+        assert.equal(sans.length, E.lignes.length - 1);
+        await assert.rejects(verifierLesRejeux(menage(), { ...journaux, effacements: { ...E, lignes: sans } }),
+          /le journal des effacements annonce \d+ lignes et en contient \d+ : a-t-il été coupé/);
+        await assert.rejects(verifierLesRejeux(menage(), { ...journaux, effacements: { ...E, lignes: sans, nombre: sans.length } }),
+          /le journal des effacements ne correspond plus à son empreinte/);
+        assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: false, effacesPasEnOrdre: 1, departsPasFaits: 0 }, 'le vrai journal la voit');
+      } finally {
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zelie]);
+      }
+    });
+
+    test('« verifierLesRejeux » et un joueur effacé dont une ligne reste (« restesDuJoueur ») : « ok » faux (revue du huitième tour, constat 6)', async () => {
+      // Ugo, effacé : sa ligne au journal, plus de joueur ; mais une ligne de lui restée au journal des départs.
+      const ugo = randomUUID();
+      const cercle = await habite('Ugo');
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [ugo, '2026-10-20']);
+      try {
+        const { journaux } = await pas1();
+        assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0 }, 'sans reste, en ordre');
+        await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)', [randomUUID(), ugo, cercle, '2026-10-20']);
+        assert.deepEqual(await restesDuJoueur(menage(), ugo), ['depart']);
+        assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: false, effacesPasEnOrdre: 1, departsPasFaits: 0 });
+      } finally {
+        await base.admin.query('DELETE FROM depart WHERE joueur_id = $1', [ugo]);
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [ugo]);
+      }
+    });
+
+    test('le rejeu des départs refuse une liste « en service » fausse avant d’écrire au journal : les lignes du journal, absentes de la base restaurée, n’y sont toujours pas (revue du huitième tour, constat 6)', async () => {
+      // Romy a quitté « Duo » depuis la copie : sa ligne est au journal des départs lu au pas 1, et pas dans la copie.
+      const duo = await habite('Romy');
+      const romy = (await base.admin.query<{ joueur_id: string; id: string }>('SELECT joueur_id, id FROM membre WHERE cercle_id = $1', [duo])).rows[0];
+      assert.ok(romy);
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)', [romy.id, romy.joueur_id, duo, '2026-10-20']);
+      try {
+        const lu = await pas1();
+        await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [romy.id]);
+        const S = lu.enService;
+        const jamais: AvantDepart = () => Promise.reject(new Error('jamais appelée'));
+        await assert.rejects(rejouerLesDeparts({ jeu: base.module('jeu'), menage: menage() }, lu.journaux.departs, plusTard,
+          { ...S, ids: S.ids.filter((k) => k !== duo) }, jamais), /la liste « en service » annonce \d+ cercles et en contient \d+/);
+        assert.deepEqual([(await base.admin.query('SELECT 1 FROM depart WHERE membre_id = $1', [romy.id])).rowCount,
+          (await base.admin.query('SELECT 1 FROM membre WHERE id = $1', [romy.id])).rowCount], [0, 1], 'rien d’écrit au journal, la place est là');
+      } finally {
+        await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [romy.id]);
+      }
+    });
+
     test('le contrôle des listes avant tout rejeu (LISEZMOI, fin du pas 2 ; revue du huitième tour, constat 3) : de bonnes listes, il ne refuse pas, rend « ok » faux et ne change rien ; un pas 1 de plus de deux heures, il refuse avant tout rejeu ; vu trop tard, les rejeux faits avec la vraie liste restent bons, et « verifierLesRejeux » les vérifie', async () => {
       // La base perdue : Zoé, seule dans « Seul », a tout effacé ; Yann a quitté « Paire », où Yvon reste. La copie les a
       // encore. Le pas 1 se lit deux fois, à la même heure : daté juste, et daté de plus de deux heures avant.
