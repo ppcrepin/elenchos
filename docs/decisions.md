@@ -3505,6 +3505,8 @@ Revue de code de la barre, tours 1 et 2 (`docs/etape-6/rapports/lot-barre-tours1
    - Puis, en toutes lettres, après la relecture de Cohérence : « La teinte plus claire de « le milieu du cercle » change bien l'image que vous aviez validée, pour cette seule mention. […] Si vous préférez l'ancienne teinte, dites-le : on la remet. »
    - Le point 3 ne demande rien au porteur.
 
+*Précision du 24 décembre, sur le point 1 (par délégation, D-102 point 1) : après l'assemblage de l'intégration 3, le resserrement d'un autre lot remonte le mot vers le cœur du halo ; on mesure 5,79 et 5,56 pour 1, et non plus 6,20 et 6,29. La couleur ne change pas. Le seuil du test passe de 6 à 4,5, la promesse de la Direction artistique, et un calcul fixe s'y ajoute : `#D8CEC4` sur le point le plus clair du halo, au moins 4,5 (4,74 aujourd'hui). La légende et l'amphore sont à remesurer après ce resserrement. Avis : `docs/etape-6/rapports/milieu-du-cercle-contraste-assemblage-da.md`. Rien de ce que voit le porteur ne change.*
+
 ### D-137 — La page « Si les données fuient » : la clé des connexions changée, on rouvre sans supprimer les sessions ; la clé de la version Chrome entre au tableau · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
 
 Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-end (`docs/etape-6/rapports/fuite-page-24-decembre-construit.md`) ; avis de Back-end (`rapports/fuite-page-backend.md`) ; avis de Juridique (`rapports/fuite-page-juridique.md`) ; relu par Cohérence (`rapports/fuite-page-coherence.md`, compatible avec réserves, corrections 1 à 9 faites), puis par le Vérificateur (`rapports/fuite-page-verificateur.md`, OK avec corrections mineures, faites).
