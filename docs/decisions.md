@@ -3472,6 +3472,27 @@ Le porteur, après la deuxième version, mot pour mot : « je t'avais dit pourta
 3. **Ne changent pas** : D-076 point 2, D-103, D-128, D-130 points 1 et 4, D-132, D-133 points 1 et 2, D-134 points 1 à 5, et le « Reste dû pour la deuxième version ».
 4. **Relu** par le Vérificateur (`docs/etape-6/rapports/video-barre-3-verificateur.md`, OK avec corrections mineures, appliquées au message). Juridique confirme sur huit réponses : ses conclusions tiennent, rien ne bloque l'envoi à la famille (`docs/etape-6/rapports/video-barre-3-juridique.md`).
 
+### D-136 — « Le milieu du cercle » un cran plus clair ; la liste des cercles vide dit « Tu n’es plus dans aucun cercle. » ; ce que D-134 laissait dû est fait · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Revue de code de la barre, tours 1 et 2 (`docs/etape-6/rapports/lot-barre-tours1-2-revue-code.md`, partie 4, point 2), avis de la Direction artistique (`rapports/milieu-du-cercle-contraste-da.md`), revue du troisième tour (`rapports/lot-barre-tour3-revue-code.md`, OK) ; revue de la phase 14 du lot 7 écrans (`rapports/lot7-ecrans-phase14-revue-code.md`, remarque 1) et avis d'UX (`rapports/cercle-liste-vide-ux.md`).
+
+1. **« le milieu du cercle », au-dessus du trait, passe de l'étain à `#D8CEC4`**, un étain éclairci, pour ce seul mot. Taille, graisse, place et texte ne changent pas ; la légende reste en étain.
+   - Pourquoi : centré, le mot est là où le halo du soir est le plus clair. En étain, il tombait à 4,47 pour 1, sous le seuil de 4,5 d'un petit texte ; au cœur du halo, il tomberait à 3,31. En `#D8CEC4` : 6,29 au plus faible (6,20 en balayant tout le mot), 4,74 au cœur du halo.
+   - **Précise D-130 point 1** : les images validées montrent ce mot en étain ; D-130 ne fixe l'étain que pour la légende. L'image change d'un cran pour un mot, pas sa forme : c'est un accès, ni une règle du jeu, ni la promesse (D-110 point 3, D-102 point 3).
+   - Un test le garde, et un autre garde les quatre nuances nouvelles dans la barre et sa légende seules (D-012, D-128).
+   - À regarder sur un vrai iPhone, à côté de l'image validée (Direction artistique).
+2. **La liste des cercles vide**, reçue d'Elenchos (par exemple, le joueur a quitté son dernier cercle sur un autre appareil), montre « Tu n’es plus dans aucun cercle. » et le bouton « Continuer », qui mène à l'écran où l'on nomme un cercle. Avant, l'écran disait « Elenchos ne répond pas pour l'instant. Réessaie dans quelques minutes. », ce qui était faux.
+   - « Continuer » est le mot que le jeu emploie déjà (refus après 18h) ; la phrase est celle de l'écran suivant.
+   - **Écartée** : aller tout droit à l'écran suivant, sans geste. L'écran changerait sous les doigts, et VoiceOver sauterait sans prévenir (UX).
+   - Un texte à l'écran, ni une règle du jeu, ni la promesse.
+   - En construction au lot 7 écrans, phase 15 ; les autres pannes gardent leur texte et « Réessayer ».
+3. **Ce que D-134 point 7 laissait dû est fait** :
+   - le tableau des dix paires est dans le code du lot de la barre, en deux copies que compare un test (`rapports/lot-barre-tour2-construit.md`) ;
+   - la lecture VoiceOver sans « entre » est arrêtée par UX et Game design ensemble (`rapports/voiceover-barre-d134-ux.md`) ;
+   - la règle 10 de `docs/etape-6/regles.md` et `docs/produit.md` suivent D-134, relues par Cohérence (`rapports/d134-regles-coherence.md`).
+   Reste la question des essais (« Neutre, quand la moitié est favorable : ça te paraît juste ? »).
+4. **Dit au porteur après coup**, le 24 décembre, dans les points d'étape : le point 1 (« une teinte un peu plus claire, choisie par la direction artistique ») et le point 2 (la phrase et le bouton).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
