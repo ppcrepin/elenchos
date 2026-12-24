@@ -29,7 +29,11 @@ const REGLAGES: Reglages = {
   message: { actif: true }, mesures: { compter: true }, finDuTest: '31\u00a0mars 2027',
 };
 
-type Options = { reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur> };
+type Options = {
+  reglages?: Partial<Reglages>; finDuTest?: string | null; efface?: Partial<ToutEfface>; pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
+  /** Une panne choisie par le test, avant toute autre réponse : une erreur, null pour un serveur muet, undefined sinon. */
+  panne?: (d: Demande) => ReturnType<typeof erreur> | null | undefined;
+};
 
 /** Un cercle de trois, vu par Marie (`POST /api/cercle/voir`) ; `siennes` : ses distinctions dans ce cercle. */
 export function cercleVu(id: string, nom: string, siennes: Distinction[] = []): Cercle {
@@ -54,6 +58,8 @@ function serveur(o: Options = {}) {
   });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+    const panne = o.panne?.(d);
+    if (panne !== undefined) return panne;
     if (d.route !== 'GET /api/etat' && d.route !== 'GET /api/droits' && session === 'aucune') return erreur('non_connecte', 401);
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
@@ -230,6 +236,61 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       // L'onglet Moi ramène aux Réglages, là où il était.
       await p.page.getByRole('button', { name: 'Moi' }).click();
       await attendreEcran(p.page, 'reglages');
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Revue de la phase 7 du lot 7 écrans, constat 3 ; revue du tour 6 du lot A, constat 3 : le cercle choisi, sa lecture
+  // en échec. L'onglet ne reste plus vide : la phrase du système pour titre, la main dessus, et « Réessayer », qui relit
+  // l'état puis Le Cercle ; rien ne repart avant ce toucher. « Trop de demandes » a sa phrase. Sous le message du réseau,
+  // le titre ne reste que pour VoiceOver (`cache-a-l-oeil`, classe du lot A). Le serveur revenu, le cercle choisi.
+  test('« Changer », le cercle choisi en échec (erreur 500, trop de demandes, serveur muet) : la phrase du système et « Réessayer » ; le serveur revenu, le cercle', async () => {
+    let panne: 'erreur' | 'trop' | 'muet' | null = 'erreur';
+    const srv = serveur({
+      panne: (d) => {
+        if (panne === 'muet') return null;
+        if (panne === null || d.route !== 'POST /api/cercle/voir' || (d.corps as { cercle: string }).cercle !== 'c-amis') return undefined;
+        return panne === 'erreur' ? erreur('erreur_serveur', 500) : erreur('trop_de_demandes', 429);
+      },
+    });
+    const p = await versLesReglages({ srv });
+    const INJOIGNABLE = 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.';
+    const titreDuCercle = (texte: string) => p.page.locator('section.ecran[data-ecran="cercle"] h1', { hasText: texte });
+    const leTitre = () => p.page.evaluate(`(() => { const h = document.querySelector('section.ecran[data-ecran="cercle"] h1');
+      return h === null ? null : { texte: h.textContent, main: document.activeElement === h, cache: h.classList.contains('cache-a-l-oeil') }; })()`) as
+      Promise<{ texte: string; main: boolean; cache: boolean } | null>;
+    try {
+      await p.page.getByRole('button', { name: 'Changer de cercle', exact: true }).click();
+      const feuille = p.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      await feuille.getByRole('button', { name: 'Amis' }).click();
+      await titreDuCercle(INJOIGNABLE).waitFor({ timeout: 10_000 });
+      const n = srv.routes().length;
+      await p.page.waitForTimeout(1000);
+      assert.deepEqual(srv.routes().slice(n), [], 'rien ne repart sans toucher');
+      await verifie(p.page, 'cercle');
+      assert.deepEqual(await leTitre(), { texte: INJOIGNABLE, main: true, cache: false });
+      const reessayer = p.page.getByRole('button', { name: 'Réessayer' });
+      panne = 'trop';
+      await reessayer.click();
+      await titreDuCercle('Elenchos reçoit trop de demandes pour l’instant. Réessaie dans un quart d’heure.').waitFor();
+      assert.equal((await leTitre())?.main, true, 'la main sur la nouvelle phrase');
+      panne = 'muet';
+      await reessayer.click();
+      await p.page.locator('.bandeau-reseau').waitFor();
+      await titreDuCercle(INJOIGNABLE).waitFor();
+      assert.deepEqual(await leTitre(), { texte: INJOIGNABLE, main: true, cache: true });
+      panne = null;
+      await reessayer.click();
+      await titreDuCercle('Amis').waitFor();
+      await verifie(p.page, 'cercle');
+      assert.ok(!(await texte(p.page)).includes(m('ne répond pas')) && !(await texte(p.page)).includes(m('trop de demandes')), 'plus de panne');
+      assert.equal(await p.page.locator('.bandeau-reseau').count(), 0);
+      assert.equal((await leTitre())?.main, true, 'la main sur le titre du cercle');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/voir').at(-1), { cercle: 'c-amis' });
+      // Les seules traces : les demandes coupées, que Chromium écrit dans la console.
+      assert.deepEqual(p.erreurs.filter((x) => x !== 'console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED'), []);
     } finally {
       await p.fermer();
     }

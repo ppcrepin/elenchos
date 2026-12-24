@@ -82,6 +82,9 @@ const memoire = {
   cercle: null,
   /** Le serveur ne sert pas encore Le Cercle (`introuvable`) : l'écran provisoire. */
   pasEncoreServi: false,
+  /** La lecture de Le Cercle n'a pas abouti, et rien n'en est su : la phrase de l'écran qui le dit (`enPanne`), ou null.
+   *  @type {string | null} */
+  panne: null,
   /** La feuille « Tes cercles » (5.6) est ouverte. */
   feuille: false,
   /** Un écran ouvert par-dessus l'onglet : Inviter (1.14), Nommer un nouveau cercle depuis 5.6 (5.1), l'écran d'un
@@ -385,24 +388,30 @@ export async function chargerCercle(_vue, g) {
   // Les barres se lisent dans Le Cercle : il se relit comme l'onglet.
   const pour = generation;
   const l = await g.appeler('GET /api/cercles', null);
-  if (!l.joint || pour !== generation) return;
+  if (pour !== generation) return;
+  if (!l.joint) { noterLaPanne(null); return; }
   if (!l.reponse.ok) {
     if (l.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
     // Une session refusée : l'état passe dehors. Jamais de relecture de l'état sur un autre refus : elle relancerait ce
     // chargement, en boucle.
     else if (l.reponse.erreur === 'non_connecte') await g.actualiser();
+    else noterLaPanne(l.reponse.erreur);
     return;
   }
   memoire.pasEncoreServi = false;
+  // Revenu d'une panne : la main ira au titre du cercle.
+  if (memoire.panne !== null) Object.assign(memoire, { panne: null, focus: 'titre' });
   memoire.mesCercles = l.reponse.donnees;
   const ids = l.reponse.donnees.cercles.map((c) => c.id);
   const choisi = memoire.choisi !== null && ids.includes(memoire.choisi) ? memoire.choisi : ids[0] ?? null;
   memoire.choisi = choisi;
   if (choisi === null) { memoire.cercle = null; return; }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
-  if (!r.joint || pour !== generation) return;
+  if (pour !== generation) return;
+  if (!r.joint) { noterLaPanne(null); return; }
   if (!r.reponse.ok) {
     if (r.reponse.erreur === 'introuvable') { memoire.pasEncoreServi = true; memoire.cercle = null; }
+    else noterLaPanne(r.reponse.erreur);
     return;
   }
   memoire.cercle = r.reponse.donnees;
@@ -416,11 +425,22 @@ export async function chargerCercle(_vue, g) {
   void g.appeler('POST /api/geste', { geste: 'cercle_pendant_deviner' });
 }
 
+/** La lecture de Le Cercle n'a pas abouti (le serveur muet, une erreur) : si rien n'est su du cercle, l'onglet le dit
+ *  (`enPanne`), et la main ira à ce titre ; un cercle déjà à l'écran y reste, comme avant (revue de la phase 7 du lot 7
+ *  écrans, constat 3 ; revue du tour 6 du lot A, constat 3). « Trop de demandes » a sa phrase (même revue, remarque 5).
+ *  @param {CodeErreur | null} code */
+function noterLaPanne(code) {
+  if (memoire.cercle !== null) return;
+  memoire.panne = code === 'trop_de_demandes' ? C.erreurs.tropDeDemandes : C.reseau.injoignable;
+  memoire.focus = 'titre';
+}
+
 /** @param {Gestes} g @param {string} id */
 function choisirCercle(g, id) {
   // Un autre cercle que celui qui est chargé : l'écran attend le sien, vide, sans montrer l'autre un instant (revue de la
   // phase 6, remarque 12 : « Changer » des Réglages montrait le premier cercle avant le cercle choisi).
   if (memoire.cercle !== null && memoire.cercle.cercle.id !== id) memoire.cercle = null;
+  memoire.panne = null;
   memoire.choisi = id;
   memoire.feuille = false;
   g.rendre();
@@ -1047,6 +1067,19 @@ function dessinerLeCercle(vue, g, onglets, c) {
   });
 }
 
+/**
+ * Le Cercle n'est pas venu, et rien n'en est su : l'état du système, et « Réessayer », qui relit l'état, puis Le Cercle,
+ * comme Aujourd'hui (lot A, `enPanne` d'ecrans/aujourdhui.js) et les écrans entiers (socle.js, `injoignable`) ; la barre
+ * des onglets reste. Sous un message du réseau, le titre reste pour VoiceOver seul : la classe `cache-a-l-oeil` vient
+ * avec le lot A (style.css), et vaut pour tout message du réseau (revue du tour 6 du lot A, constat 1).
+ * @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets @param {string} phrase
+ */
+function enPanne(vue, g, onglets, phrase) {
+  const e = ecran({ nom: 'cercle', onglets, corps: [titre(phrase)], bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }) });
+  if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
+  return e;
+}
+
 /** L'onglet Le Cercle. Reçoit la barre des onglets à poser en bas. @param {Vue} vue @param {Gestes} g @param {HTMLElement} onglets */
 export function ongletCercle(vue, g, onglets) {
   const s = memoire.sous;
@@ -1067,6 +1100,10 @@ export function ongletCercle(vue, g, onglets) {
     return dessinerBarres(g, onglets, /** @type {Cercle} */ (memoire.cercle), s);
   }
   if (memoire.pasEncoreServi) return provisoire(vue, g, { nom: 'cercle', onglets });
+  if (memoire.cercle === null && memoire.panne !== null) {
+    poserLeFocus();
+    return enPanne(vue, g, onglets, memoire.panne);
+  }
   if (memoire.cercle === null) return ecran({ nom: 'cercle', onglets, corps: h('div', { 'aria-busy': 'true' }) });
   poserLeFocus();
   return dessinerLeCercle(vue, g, onglets, memoire.cercle);
@@ -1118,6 +1155,7 @@ export function oublierLeCercle() {
   memoire.mesCercles = null;
   memoire.cercle = null;
   memoire.pasEncoreServi = false;
+  memoire.panne = null;
   memoire.feuille = false;
   memoire.sous = null;
   memoire.focus = null;
