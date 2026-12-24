@@ -301,6 +301,32 @@ for (const mode of ['roles', 'repli'] as const) {
       assert.deepEqual(await marques(lendemain), []);
     });
 
+    test('le compte et ses appareils sont lus avant la marque : le module de l’envoi en panne, aucune marque ; l’essai suivant envoie', async () => {
+      // Le module du ménage répond, celui de l'envoi non : la lecture des appareils échoue. Marque posée avant elle,
+      // l'essai suivant la trouverait, et rien ne partirait ce jour-là (revue de code du douzième tour, constat 2).
+      let enPanne = true;
+      const vrai = base.module('envoi');
+      const envoi = {
+        query: (q: unknown) => (enPanne ? refus() : (vrai.query as (q: unknown) => Promise<unknown>).call(vrai, q)),
+        connect: () => (enPanne ? refus() : vrai.connect()),
+      } as unknown as pg.Pool;
+      const apple = fauxApple();
+      const a = alerte({ envoyeur: apple.e, pools: { envoi, menage: base.module('menage') } });
+      const jour = '2026-11-03';
+      const horloge = horlogeReglable(instantParis(jour, 9, 0));
+      const p = planificateur(horloge, a.verifier);
+      const debut = lignes.length;
+      await p.tic();
+      assert.deepEqual(lignesDe(debut).filter((l) => l.evenement === 'alerte'), [{ evenement: 'alerte', erreur: 'ECONNREFUSED' }]);
+      assert.deepEqual(await marques(jour), [], 'aucune marque : la lecture a échoué avant');
+      assert.equal(apple.envoyes.length, 0);
+      enPanne = false;
+      horloge.regler(instantParis(jour, 9, 15));
+      await p.tic();
+      assert.deepEqual(apple.envoyes.map((x) => x.jeton), [porteur.jeton], 'l’essai suivant envoie');
+      assert.deepEqual(await marques(jour), ['alerte_menage']);
+    });
+
     test('seul le porteur : ni son jumeau de pseudo, ni le compte créé 1 ms plus tard, ni le joueur inventé, ni le provisoire ; dans le doute, rien', async () => {
       const apple = fauxApple();
       await alerte({ envoyeur: apple.e }).verifier('2026-11-11', () => true);
