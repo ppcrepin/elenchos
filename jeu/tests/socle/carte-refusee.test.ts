@@ -209,8 +209,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
 // Le message d'arrivée suit la même marque (Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ;
 // décidé par délégation ; CONTRAT.md, 2.3 et 2.7) : l'invitant qui a vu la nouvelle carte sans l'accepter ne reçoit pas
-// le message d'arrivée, ni par Apple ni par le web ; l'annonce, elle, l'attend à l'écran après son accord, et le message
-// n'est pas renvoyé. L'entrée de l'invité se fait comme dans cercles.test.ts : le lien lié, sa place, le score de son
+// le message d'arrivée, ni par Apple ni par le web ; l'annonce, elle, l'attend à l'écran tant que le score est gardé
+// (au plus 7 jours après la liaison du lien), et le message n'est pas renvoyé. L'entrée de l'invité se fait comme dans cercles.test.ts : le lien lié, sa place, le score de son
 // défi, puis l'accroche de l'arrivée dans la même transaction, et le message après, par deux faux envoyeurs.
 const NOMS_K4 = ['Ida', 'Jo', 'Lea', 'Max', 'Noe', 'Kim'] as const;
 type NomK4 = (typeof NOMS_K4)[number];

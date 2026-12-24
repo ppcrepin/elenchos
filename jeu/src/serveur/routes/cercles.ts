@@ -595,10 +595,11 @@ export function creerCercles(d: DependancesRoutes): {
    *  carte d'accord sans l'accepter (lot 7 ; Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ;
    *  la marque et son filtre : migration `…-departs.sql`, partie 5, `cloison_carte_refusee`, lus à l'heure de l'envoi).
    *  Dans ce cas, rien ne part, ni par Apple ni par le web, et rien n'est gardé pour plus tard : l'annonce, elle, reste
-   *  dans `Etat.annonces`, avec son score, et l'attend après son accord. Sans envoyeur (pas de clé des messages, ou en
-   *  local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois ne sont gardés que
-   *  7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne mesurent que le message
-   *  de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
+   *  dans `Etat.annonces`, avec son score, tant que le score est gardé (au plus 7 jours après la liaison du lien :
+   *  CONTRAT.md, 2.3 et 2.4), et s'affiche s'il donne son accord dans ce délai. Sans envoyeur (pas de clé des messages,
+   *  ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois ne sont
+   *  gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne mesurent que
+   *  le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
    *  La porte web (CONTRAT.md, partie 12, C8) : le même message part aussi vers chaque navigateur abonné, dans une file à
    *  part, lancée d'abord et jamais attendue par celle d'Apple. */
   async function envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
