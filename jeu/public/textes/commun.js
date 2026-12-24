@@ -100,7 +100,11 @@ export const COMMUN = Object.freeze({
      *  envoyé : pas de connexion. Garde Elenchos ouvert, ça partira dès que le réseau revient. », deux lignes). */
     pasEnvoye: 'Pas encore envoyé. Garde Elenchos ouvert : il réessaie.',
     pasEnvoyeReessaie: 'Pas encore envoyé. Réessaie quand le réseau revient.',
-    injoignable: 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.',
+    /** Le serveur muet (N18, quatrième tiret), sur une ligne aux deux largeurs, dans la ligne de l'en-tête et la ligne
+     *  d'avis ; la même clé sert de titre à l'écran entier de l'ouverture, avec « Réessayer » (lotA-trois-defilements-ux.md,
+     *  cas 1 ; tranché par délégation le 24 décembre 2026 ; remplace « Elenchos ne répond pas pour l’instant. Réessaie dans
+     *  quelques minutes. », deux lignes). */
+    injoignable: 'Elenchos ne répond pas. Réessaie dans un moment.',
   }),
 
   /** Les erreurs (CONTRAT.md, partie 6). */

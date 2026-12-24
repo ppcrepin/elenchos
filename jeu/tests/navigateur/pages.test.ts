@@ -91,6 +91,8 @@ describe('les écrans du socle', () => {
     const o = await ouvrirPage({ taille: 'iphoneSE', api: (d) => (muet ? null : repondeur(etat({}))(d)) });
     try {
       await attendreEcran(o.page, 'injoignable');
+      // La même phrase que la ligne de l'en-tête : le titre de l'écran entier, puis « Réessayer ».
+      assert.equal((await o.page.locator('#application h1').innerText()).replace(/\s+/g, ' '), 'Elenchos ne répond pas. Réessaie dans un moment.');
       assert.deepEqual(await verifierEcran(o.page), []);
       muet = false;
       await o.page.getByRole('button', { name: 'Réessayer' }).click();
@@ -141,7 +143,7 @@ describe('le cadre du jeu : les trois onglets', () => {
       muet = true;
       await o.page.evaluate("window.dispatchEvent(new Event('online'))");
       await o.page.waitForSelector('.bandeau-reseau');
-      assert.equal(await o.page.locator('.bandeau-reseau').innerText(), 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.');
+      assert.equal(await o.page.locator('.bandeau-reseau').innerText(), 'Elenchos ne répond pas. Réessaie dans un moment.');
       assert.deepEqual(await verifierEcran(o.page), []);
     } finally {
       await o.fermer();

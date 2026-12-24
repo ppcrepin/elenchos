@@ -25,7 +25,7 @@ const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 
 const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
 
 const HORS = 'Pas de connexion. Elenchos réessaie tout seul.';
-const MUET = 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.';
+const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
 const PAS_ENVOYE = 'Pas encore envoyé. Garde Elenchos ouvert : il réessaie.';
 
 const v = (id: string, pseudo: string, rond: string): Visage => ({ id, pseudo, rond });
@@ -166,7 +166,27 @@ describe('sur les trois étapes d’Aujourd’hui, le message du réseau prend l
     });
   }
 
-  test('le serveur muet prend la même place, et sa phrase ; les autres onglets gardent le bandeau en haut', async () => {
+  test('le serveur muet prend la même place, et sa phrase, sur une ligne aux deux largeurs ; les autres onglets gardent le bandeau en haut', async () => {
+    // Sa phrase tient sur une ligne (lotA-trois-defilements-ux.md, cas 1) : la rangée de l'en-tête garde sa hauteur.
+    for (const f of [A640, SE]) {
+      const { s, api } = repondeur(DEVINER, f.porte === 'web');
+      const o = await ouvrir(f, api);
+      try {
+        await attendreEcran(o.page, 'deviner');
+        await posee(o.page);
+        const avant = await lire(o.page);
+        s.muet = true;
+        await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await attendre(o.page, `document.querySelector('.hd > .reseau-entete') !== null`);
+        await posee(o.page);
+        const l = await lire(o.page);
+        assert.equal(l.message?.texte, MUET, f.nom);
+        assert.equal(l.message?.lignes, 1, f.nom);
+        assert.equal(l.hd, avant.hd, `${f.nom} : la rangée garde sa hauteur`);
+      } finally {
+        await o.fermer();
+      }
+    }
     const { s, api } = repondeur(DEVINER, false);
     const o = await ouvrir(SE, api);
     try {
