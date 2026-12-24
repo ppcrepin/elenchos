@@ -78,6 +78,22 @@ const memoire = {
   refusRejoindre: null,
   /** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui. */
   defiOuvert: false,
+  /** Le défi qui s'arrête (D-117 point 3 ; UX, defi-arrete-sur-deviner-ux.md), dans la mémoire du script seulement : rien
+   *  n'est gardé sur le téléphone, sinon le jeton (P-11). `oublier` n'y touche pas ; la fin de la session, si
+   *  (`oublierLeSuiviDuDefi`). Voir `suivreLeDefi`. */
+  suivi: {
+    /** Aujourd'hui a vu un défi dans l'état. */
+    defi: false,
+    /** Ce téléphone sait déjà pourquoi ce défi finit : rejoint, ou « Ce lien ne marche plus » de Rejoindre montré. */
+    finConnue: false,
+    /** Le défi a fini pendant qu'il était ouvert, sans être rejoint (D-117 point 3 d). */
+    ouvert: false,
+    /** La ligne : à montrer, montrée sur cet affichage d'Aujourd'hui (jusqu'au premier geste), ou rien.
+     *  @type {'due' | 'montree' | null} */
+    ligne: /** @type {'due' | 'montree' | null} */ (null),
+    /** La phrase passée à Deviner, en attendant qu'il la prenne (`prendreAvisDuRetour`). @type {string | null} */
+    avisRetour: /** @type {string | null} */ (null),
+  },
   /** L'avis général, et celui qui se lit sous le champ. @type {string | null} */
   avis: null,
   /** « Retrouver ton compte » n'a trouvé aucun compte (`compte_inconnu`, Apple ou Google) : l'avis dit « touche « Créer
@@ -404,12 +420,18 @@ async function chargerRejoindre(g) {
   const r = await g.appeler('GET /api/rejoindre', null);
   memoire.etatRejoindre = 'charge';
   if (!r.joint) { memoire.avis = C.reseau.injoignable; memoire.etatRejoindre = 'a_charger'; return; }
-  if (!r.reponse.ok) { await finirRejoindre(g); return; }
+  if (!r.reponse.ok) { await finirRejoindre(g, 'arrete'); return; }
   memoire.rejoindre = r.reponse.donnees;
 }
 
-/** Le défi est fini (rejoint, ou plus rien à rejoindre) : tout oublier, puis relire l'état. @param {Gestes} g */
-async function finirRejoindre(g) {
+/** Le défi est fini (rejoint, ou plus rien à rejoindre), ou laissé en cours (un obstacle) : tout oublier, puis relire
+ *  l'état. `fin` : `rejoint`, ou `dit` (« Ce lien ne marche plus » montré) : le joueur sait, la ligne du défi arrêté ne
+ *  le lui redit pas ; `arrete` : plus rien à rejoindre, il s'est arrêté pendant qu'il était ouvert (D-117 point 3 d) ;
+ *  `reste` : un obstacle le laisse en cours ; rien, après « Effacer mes réponses » d'un joueur provisoire, qui n'a pas de
+ *  défi suivi. @param {Gestes} g @param {'rejoint' | 'dit' | 'arrete' | 'reste'} [fin] */
+async function finirRejoindre(g, fin) {
+  if (fin === 'rejoint' || fin === 'dit') memoire.suivi.finConnue = true;
+  if (fin === 'arrete') memoire.suivi.ouvert = true;
   oublierLeDefi();
   oublier();
   await g.actualiser();
@@ -425,13 +447,13 @@ async function rejoindre(g) {
     if (nouveau === '') return;
     const r = await g.appeler('POST /api/rejoindre', { pseudo: nouveau });
     if (!r.joint) { memoire.avis = C.reseau.pasEnvoye; return; }
-    if (r.reponse.ok) { await finirRejoindre(g); return; }
+    if (r.reponse.ok) { await finirRejoindre(g, 'rejoint'); return; }
     const code = r.reponse.erreur;
     if (code === 'pseudo_pris') memoire.avisChamp = nouveau === null ? remplir(K.rejoindre.pseudoPris, { pseudo: e.pseudo })
       : remplir(K.rejoindre.nouveauPris, { pseudo: nouveau });
     else if (code === 'pseudo_invalide') memoire.avisChamp = t(K.pseudoInvalide);
     else if (code === 'lien_expire' || code === 'cercle_complet' || code === 'trois_cercles') { memoire.refusRejoindre = code; focaliserTitre(); }
-    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g);
+    else if (code === 'etape_incorrecte' || code === 'non_connecte') await finirRejoindre(g, 'arrete');
     else memoire.avis = g.messageErreur(code);
   });
 }
@@ -593,8 +615,10 @@ function dessinerRejoindre(vue, g) {
   const e = memoire.rejoindre;
   const R = K.rejoindre;
   const invitant = e.invitant.pseudo;
-  const continuer = () => void finirRejoindre(g);
   const refus = memoire.refusRejoindre;
+  // « Ce lien ne marche plus » dit déjà la fin : la ligne du défi arrêté ne la redit pas (D-117 point 3, « une fois »).
+  // Les autres obstacles laissent le défi en cours.
+  const continuer = () => void finirRejoindre(g, refus === 'lien_expire' ? 'dit' : 'reste');
   if (refus === 'lien_expire') return pageObstacle(vue, g, 'rejoindre_expire', t(R.lienExpire.titre), [remplir(R.lienExpire.texte, { invitant })], continuer);
   if (e.obstacle === 'trois_cercles' || refus === 'trois_cercles') {
     return pageObstacle(vue, g, 'rejoindre_trois_cercles', t(R.troisCercles.titre), [remplir(R.troisCercles.texte, { invitant })], continuer);
@@ -737,24 +761,107 @@ export async function finirLeRetourDeGoogle(vue, g, retour) {
 }
 
 /** Le défi d'un joueur inscrit, ouvert depuis la ligne d'Aujourd'hui, à la place de l'onglet ; null s'il ne l'est pas.
- *  @param {Vue} vue @param {Gestes} g @returns {HTMLElement | null} */
-export function ecranDuDefiOuvert(vue, g) {
-  if (!memoire.defiOuvert) return null;
-  if (vue.etat?.session !== 'compte' || vue.etat.defi === null) {
+ *  `etape` : l'étape d'Aujourd'hui que l'onglet va dessiner, et si elle est celle de l'état relu (`aJour`) ; null tant
+ *  qu'Aujourd'hui n'a pas répondu. @param {Vue} vue @param {Gestes} g
+ *  @param {{ type: 'deviner' | 'repondre' | 'en_attendant', aJour: boolean } | null} etape @returns {HTMLElement | null} */
+export function ecranDuDefiOuvert(vue, g, etape) {
+  if (memoire.defiOuvert && (vue.etat?.session !== 'compte' || vue.etat.defi === null)) {
+    // Arrêté pendant qu'il était ouvert (un geste refusé) : Aujourd'hui revient, avec la phrase (D-117 point 3 d).
     memoire.defiOuvert = false;
-    return null;
+    memoire.suivi.ouvert = true;
   }
+  suivreLeDefi(vue);
+  // Arrêté pendant qu'il était ouvert, et Aujourd'hui revient sur Deviner : la phrase lui est passée avant qu'il se
+  // dessine (`prendreAvisDuRetour`). Seulement sur l'étape de l'état relu : celle d'avant, que l'onglet montre le temps
+  // de la demande, est presque toujours Répondre ou l'attente, d'où le défi s'est ouvert. Répondre et l'attente la
+  // montrent à la place de la ligne du défi (`avecLaLigneDuDefi`) (UX, defi-arrete-sur-deviner-ux.md, 1).
+  const s = memoire.suivi;
+  if (etape !== null && etape.aJour && etape.type === 'deviner' && s.ligne === 'due' && s.ouvert && s.avisRetour === null) s.avisRetour = t(K.ligneDefi.arrete);
+  if (!memoire.defiOuvert) return null;
   return defiInscrit.dessiner(vue, g);
 }
 
+/** Le défi qui s'arrête (D-117 point 3 e), à chaque dessin d'Aujourd'hui : le téléphone garde en mémoire qu'Aujourd'hui
+ *  voyait un défi ; s'il disparaît de l'état sans que ce téléphone en connaisse la fin (rejoint, ou « Ce lien ne marche
+ *  plus » montré), la ligne est due, une fois. Un nouveau défi efface une ligne pas encore montrée. @param {Vue} vue */
+function suivreLeDefi(vue) {
+  const s = memoire.suivi;
+  if (vue.etat === null || vue.etat.session !== 'compte' || vue.affichage.choix.ecran !== 'jeu') return;
+  // `finConnue` et `ouvert` ne s'usent qu'au départ du défi : un dessin de l'état d'avant, le défi encore là, ne les
+  // efface pas.
+  if (vue.etat.defi !== null) {
+    Object.assign(s, { defi: true, ligne: null, avisRetour: null });
+    return;
+  }
+  if (!s.defi) return;
+  s.defi = false;
+  if (s.finConnue) { s.finConnue = false; s.ouvert = false; return; }
+  s.ligne = 'due';
+}
+
+/** Pour Deviner (le lot A, à l'intégration) : la phrase du défi arrêté pendant qu'il était ouvert, quand Aujourd'hui
+ *  revient sur Deviner (D-117 point 3 d ; UX, defi-arrete-sur-deviner-ux.md, 1 et 2). Deviner l'appelle en se dessinant,
+ *  avant de poser sa ligne d'avis : elle rend la phrase une fois, puis null ; la phrase est alors vue, et ne revient ni
+ *  sur Répondre ni sur l'attente. Ce qu'elle devient ensuite est à Deviner : elle reste jusqu'au premier geste envoyé,
+ *  survit à l'ouverture de la manche, part quand le joueur quitte Deviner. @returns {string | null} */
+export function prendreAvisDuRetour() {
+  const s = memoire.suivi;
+  const x = s.avisRetour;
+  if (x === null) return null;
+  Object.assign(s, { avisRetour: null, ligne: null, ouvert: false });
+  return x;
+}
+
+/** La fin de la session (ecrans.js, `oublierLaSession`) : rien du défi suivi ne passe à la personne suivante. */
+export function oublierLeSuiviDuDefi() {
+  Object.assign(memoire.suivi, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null });
+}
+
+/** « Ton défi s’arrête là… », à la place de la ligne du défi, sur Répondre et l'attente (D-117 point 3 a et b) : même
+ *  forme, sans « › » ni geste ; montrée au premier de ces écrans qu'affiche Aujourd'hui, elle y reste jusqu'au premier
+ *  geste du joueur, comme le bandeau « Un défi à la fois », puis part. Sur Deviner, elle attend Répondre ou l'attente,
+ *  sauf si Deviner l'a prise (`prendreAvisDuRetour`). Jamais sur l'étape d'avant l'état relu (`aJour` faux) : elle y
+ *  serait vue un instant, puis perdue si l'étape nouvelle est Deviner. @param {HTMLElement} e @param {boolean} aJour
+ *  @returns {HTMLElement} */
+function avecLaLigneDeLArret(e, aJour) {
+  const s = memoire.suivi;
+  if (s.ligne === null || !['repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) return e;
+  if (s.ligne === 'due' && !aJour) return e;
+  if (s.ligne === 'due') {
+    Object.assign(s, { ligne: 'montree', ouvert: false, avisRetour: null });
+    // Le premier geste, n'importe où : la ligne part au dessin suivant. Capturé avant le geste, qui redessine.
+    const partir = () => {
+      document.removeEventListener('click', partir, true);
+      if (memoire.suivi.ligne === 'montree') memoire.suivi.ligne = null;
+    };
+    document.addEventListener('click', partir, true);
+  }
+  return poserEnTete(e, h('p', { classe: 'rouvrir ligne-arrete', 'data-ligne': 'defi_arrete' }, t(K.ligneDefi.arrete)));
+}
+
+/** Une ligne en tête du corps d'Aujourd'hui, sous celle de la révélation s'il y en a une (E3). @param {HTMLElement} e
+ *  @param {HTMLElement} ligne @returns {HTMLElement} */
+function poserEnTete(e, ligne) {
+  const corps = e.querySelector('.corps');
+  if (corps === null) return e;
+  const revelation = corps.querySelector(':scope > .rouvrir');
+  if (revelation !== null) revelation.after(ligne);
+  else corps.insertBefore(ligne, corps.firstChild);
+  return e;
+}
+
 /** La ligne « Défi de {pseudo} à finir › » (mots-etape2.md, partie 5), posée en tête de l'écran d'Aujourd'hui, sous la
- *  ligne de la révélation s'il y en a une (E3). Rend l'écran. @param {Vue} vue @param {Gestes} g @param {HTMLElement} e */
-export function avecLaLigneDuDefi(vue, g, e) {
+ *  ligne de la révélation s'il y en a une (E3) ; sans défi, celle du défi arrêté, s'il y a lieu. Rend l'écran. `aJour` :
+ *  l'étape dessinée est celle de l'état relu. @param {Vue} vue @param {Gestes} g @param {HTMLElement} e
+ *  @param {boolean} aJour */
+export function avecLaLigneDuDefi(vue, g, e, aJour) {
   const c = vue.affichage.choix;
   const defi = c.ecran === 'jeu' ? c.defi : null;
-  // Sur les trois étapes d'Aujourd'hui (et l'écran provisoire), pas sur leurs écrans de passage (comme la ligne de la
-  // révélation, ecrans/aujourdhui.js).
-  if (defi === null || !['deviner', 'repondre', 'en_attendant', 'aujourdhui'].includes(e.dataset.ecran ?? '')) return e;
+  if (defi === null) return avecLaLigneDeLArret(e, aJour);
+  // Sur Répondre, l'attente et l'écran provisoire, pas sur leurs écrans de passage (comme la ligne de la révélation,
+  // ecrans/aujourdhui.js). Plus sur Deviner : le défi ne s'ouvre que depuis Répondre ou l'attente (UX,
+  // defi-arrete-sur-deviner-ux.md ; lotA-revue-reponses-ux.md, 2 b).
+  if (!['repondre', 'en_attendant', 'aujourdhui'].includes(e.dataset.ecran ?? '')) return e;
   const ligne = h('button', {
     type: 'button', classe: 'rouvrir', 'aria-label': remplir(K.ligneDefi.lu, { pseudo: defi.invitant.pseudo }),
     'data-ligne': 'defi',
@@ -764,10 +871,5 @@ export function avecLaLigneDuDefi(vue, g, e) {
       void ouvrirLeDefi(vue, g);
     },
   }, remplir(K.ligneDefi.texte, { pseudo: defi.invitant.pseudo }));
-  const corps = e.querySelector('.corps');
-  if (corps === null) return e;
-  const revelation = corps.querySelector(':scope > .rouvrir');
-  if (revelation !== null) revelation.after(ligne);
-  else corps.insertBefore(ligne, corps.firstChild);
-  return e;
+  return poserEnTete(e, ligne);
 }

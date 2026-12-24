@@ -21,7 +21,7 @@
 import { bandeauReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte } from './ecrans/compte.js';
+import { oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, oublierLeSuiviDuDefi } from './ecrans/compte.js';
 import { defiArrete, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefiArrete } from './ecrans/defi-arrete.js';
 import { oublierDeviner } from './ecrans/deviner.js';
 import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi } from './ecrans/entree.js';
@@ -108,6 +108,7 @@ export function oublierLaSession(o = {}) {
   oublierLaRevelation();
   oublierLeCercle();
   oublierLeCompte();
+  oublierLeSuiviDuDefi();
   if (o.parcours) {
     oublierLeDefi();
     oublierLaConnexion();

@@ -158,10 +158,13 @@ export async function chargerPourLePoint(vue, g) {
 export function ongletAujourdhui(vue, g, onglets) {
   // Le défi d'un joueur inscrit, ouvert par la ligne « Défi de {pseudo} à finir › », prend la place de l'onglet jusqu'à
   // Rejoindre ; la ligne se pose sous celle de la révélation (ajout de 2-3 : ecrans/compte.js).
-  const defi = ecranDuDefiOuvert(vue, g);
-  if (defi !== null) return defi;
+  // L'étape est-elle celle de l'état relu ? Le temps de la demande, l'onglet montre celle d'avant (ecrans/compte.js, le
+  // défi qui s'arrête).
   const r = memoire.reponse;
-  if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }));
+  const aJour = r !== null && vue.horloge !== null && r.recuA >= vue.horloge.recuA;
+  const defi = ecranDuDefiOuvert(vue, g, r === null ? null : { type: r.aujourdhui.etape.type, aJour });
+  if (defi !== null) return defi;
+  if (r === null) return avecLaLigneDuDefi(vue, g, provisoire(vue, g, { nom: 'aujourdhui', onglets }), false);
   const etape = r.aujourdhui.etape;
   const e = etape.type === 'deviner' ? dessinerDeviner(vue, g, r.aujourdhui, etape, onglets)
     : etape.type === 'repondre' ? dessinerRepondre(vue, g, r.aujourdhui, etape, onglets)
@@ -172,5 +175,5 @@ export function ongletAujourdhui(vue, g, onglets) {
   if (ligne !== null && ['deviner', 'repondre', 'en_attendant'].includes(e.dataset.ecran ?? '')) {
     e.querySelector('.corps')?.prepend(ligneRevelation(ligne, g));
   }
-  return avecLaLigneDuDefi(vue, g, e);
+  return avecLaLigneDuDefi(vue, g, e, aJour);
 }

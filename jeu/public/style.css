@@ -310,6 +310,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* La ligne « Finir / Revoir la révélation › » (E3) */
 .rouvrir { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; width: 100%; font: inherit; font-size: 0.9rem;
   background: none; border: 0; border-bottom: 1px solid var(--line); padding: 0; cursor: pointer; text-align: left; color: var(--ink); }
+/* « Ton défi s’arrête là… » (D-117 point 3 a) : la même forme que la ligne du défi, sans geste. */
+.rouvrir.ligne-arrete { cursor: default; margin: 0; }
 
 /* La feuille qui monte du bas (2.2 « Devine aussi pourquoi », « Relire ») */
 .feuille-fond { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
