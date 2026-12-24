@@ -398,10 +398,11 @@ function enUneListe(noms) {
 }
 
 /**
+ * Provisoire (D-134) : la forme finale de cette phrase reste à régler par UX et Game design ; en attendant, le milieu se
+ * dit par le seul mot sous le trait, sans « entre », et la suite est inchangée.
+ *
  * Ce que VoiceOver lit de la barre, d'une phrase (la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2 ;
- * D-130 point 5) : « Au milieu du cercle : … », le mot sous le trait (`motSousLeTrait`) ; un niveau écrit entre deux
- * réponses se dit « Neutre, entre Défavorable et Favorable » (D-133 ; UX, milieu-neutre-ux.md, partie 2) ; puis, sans
- * nombre :
+ * D-130 point 5) : « Au milieu du cercle : Neutre. », le mot sous le trait (`motSousLeTrait`) ; puis, sans nombre :
  * - une seule réponse dans le cercle : « Toutes les réponses : Favorable. », sans « Aucune réponse : … » ;
  * - plusieurs réponses, toutes à parts égales : « À parts égales : Défavorable et Favorable. », dans l'ordre de la
  *   barre, puis « Aucune réponse : … » s'il y a lieu ;
@@ -411,14 +412,8 @@ function enUneListe(noms) {
  */
 export function avisLu(a) {
   const nom = (/** @type {number} */ i) => t(nomPosition(/** @type {Position} */ (i + 1)));
-  // Le mot sous le trait ; quand un niveau y est écrit entre deux réponses (D-133 point 1), « {niveau}, entre {A} et
-  // {B} » (UX, milieu-neutre-ux.md, partie 2). Deux réponses voisines : le mot est l'une d'elles, il se dit seul.
-  const [x, y] = a.milieu;
   const mot = motSousLeTrait(a.milieu);
-  const entre = x === undefined || y === undefined || mot === x || mot === y ? null
-    : { premiere: nom(Math.min(x, y) - 1), seconde: nom(Math.max(x, y) - 1) };
-  const milieu = mot === null ? '' : entre === null ? nom(mot - 1) : remplir(R.avis.lu.niveauEntre, { niveau: nom(mot - 1), ...entre });
-  const debut = remplir(R.avis.lu.auMilieu, { milieu });
+  const debut = remplir(R.avis.lu.auMilieu, { milieu: mot === null ? '' : nom(mot - 1) });
   const donnees = a.comptes.flatMap((n, i) => (n > 0 ? [i] : []));
   const vides = a.comptes.flatMap((m, i) => (m === 0 ? [nom(i)] : []));
   const aucune = vides.length > 0 ? remplir(R.avis.lu.aucune, { positions: vides.join(', ') }) : null;

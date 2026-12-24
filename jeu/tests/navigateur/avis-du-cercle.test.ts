@@ -384,11 +384,17 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const lu = async (niveaux: Position[]) => (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
     assert.equal(await lu([4, 4, 4]), 'Au milieu du cercle : Favorable. Toutes les réponses : Favorable.');
     assert.equal(await lu([1, 2, 3, 4, 5]), 'Au milieu du cercle : Neutre. À parts égales : Très défavorable, Défavorable, Neutre, Favorable et Très favorable.');
-    // Un niveau écrit sous le trait entre deux réponses : l'oreille entend aussi la fente (D-133 ; UX, milieu-neutre-ux.md).
-    assert.equal(await lu([1, 2, 4, 5]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Très défavorable, Défavorable, Favorable et Très favorable. Aucune réponse : Neutre.');
-    assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : Neutre, entre Défavorable et Favorable. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
-    // Deux réponses voisines : le mot est l'une d'elles, il se dit seul.
+    // Entre deux réponses, le seul mot sous le trait, sans « entre » (provisoire, D-134 : UX et Game design régleront
+    // la forme finale).
+    assert.equal(await lu([1, 2, 4, 5]), 'Au milieu du cercle : Neutre. À parts égales : Très défavorable, Défavorable, Favorable et Très favorable. Aucune réponse : Neutre.');
+    assert.equal(await lu([4, 2, 4, 2]), 'Au milieu du cercle : Neutre. À parts égales : Défavorable et Favorable. Aucune réponse : Très défavorable, Neutre, Très favorable.');
     assert.equal(await lu([3, 3, 4, 4]), 'Au milieu du cercle : Neutre. À parts égales : Neutre et Favorable. Aucune réponse : Très défavorable, Défavorable, Très favorable.');
+    assert.equal(await lu([1, 1, 3, 3]), 'Au milieu du cercle : Défavorable. À parts égales : Très défavorable et Neutre. Aucune réponse : Défavorable, Favorable, Très favorable.');
+    for (const n of [[1, 2, 4, 5], [4, 2, 4, 2], [3, 3, 4, 4], [1, 1, 3, 3], [1, 1, 4, 4]] as Position[][]) assert.ok(!/entre/.test((await lu(n)) ?? ''), n.join(','));
+    // Contre-épreuve : la phrase d'avant (« Neutre, entre Défavorable et Favorable ») se voit.
+    const avecEntre = (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux: [1, 2, 4, 5] }] }, { remplacer: [{ fichier: 'ecrans/revelation.js',
+      de: "{ milieu: mot === null ? '' : nom(mot - 1) }", par: "{ milieu: mot === null ? '' : nom(mot - 1) + ', entre Défavorable et Favorable' }" }] })).mesures[0]!.lu ?? '';
+    assert.match(avecEntre, /Neutre, entre Défavorable et Favorable/);
     assert.equal(await lu([4, 5, 4, 2]), 'Au milieu du cercle : Favorable. Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. Aucune réponse : Très défavorable, Neutre.');
     // Contre-épreuve : sans le cas d'une seule réponse, la phrase dirait « Le plus souvent » et « Aucune réponse ».
     const sans = (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux: [4, 4, 4] }] },
