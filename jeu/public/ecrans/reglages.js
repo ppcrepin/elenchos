@@ -22,10 +22,11 @@
 //   ligne des invitations. `POST /api/cercle/quitter` ; s'il reste un cercle, les Réglages avec « Tu as quitté le
 //   cercle. » ; sinon, l'état relu mène à 5.1 (`nommer_cercle`, `premierCercle` faux). Les lignes des points A et C de
 //   D-115 attendent le porteur : `QUITTER_POINT_A`, `QUITTER_POINT_C` ;
-// - les Réglages hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md) : la
-//   ligne « Réglages › » (`ligneReglages`) sur 5.1 du parcours (un compte sans cercle n'a pas d'onglet Moi) ; l'écran
-//   d'où l'on vient les dessine à sa place (`reglagesHorsOnglets`) ; « ← Retour » y ramène. Sans cercle, pas de
-//   rubrique Cercles ;
+// - les Réglages hors de l'onglet Moi, sans onglets (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md ;
+//   cinq-ecarts-construits-ux.md, point 4) : la ligne « Réglages › » (`ligneReglages`) sur 5.1 du parcours (un compte
+//   sans cercle n'a pas d'onglet Moi) et sur le refus d'une nouvelle carte (un compte garde ses droits sans accepter) ;
+//   l'écran d'où l'on vient les dessine à sa place (`reglagesHorsOnglets`) ; « ← Retour » y ramène. Sans cercle, pas
+//   de rubrique Cercles ; depuis le refus, « Quitter » seul, et l'on revient toujours à ces Réglages après ;
 // - N14 : la confirmation, la feuille d'Apple pour un compte Apple (natif.autorisationApple, travail 2-11), puis ce qui
 //   suit selon la voie et la révocation ; le jeton part du trousseau et de la mémoire (`oublierJeton`) ;
 // - l'écran d'arrêt, « Elenchos s'arrête le … » (`fin_du_test`, un `Choix` de ecran.js) : plein écran, une fois, après la
@@ -446,7 +447,9 @@ function quitter(g, r) {
     }
     memoire.quitter = { choisir: false, cercle: null, miennes: null };
     const reste = r.cercles.filter((c) => c.id !== cercle.id);
-    if (reste.length === 0) {
+    // Hors de l'onglet Moi (le refus d'une nouvelle carte), on revient toujours à ces Réglages, jamais sur 5.1 ni sur
+    // Le Cercle ; sans cercle, la rubrique disparaît (UX, cinq-ecarts-construits-ux.md, point 4, condition 2).
+    if (reste.length === 0 && memoire.horsOnglets === null) {
       // Plus aucun cercle : l'état relu donne 5.1 (`nommer_cercle`). Moi repart de son premier écran le jour où un
       // cercle revient.
       aller('moi');
@@ -576,15 +579,26 @@ export function ongletMoiEtape2(vue, g, onglets) {
 }
 
 /** La rangée des cercles (mots-jeu-entier.md, partie 6.1) : leurs noms, séparés par « · », et « Changer · Créer ·
- *  Quitter ». VoiceOver lit « Changer de cercle », « Créer un cercle », « Quitter un cercle » ; les « · » ne sont pas
- *  lus. À trois cercles, « Créer » est grisé, sans ligne en dessous, et VoiceOver lit « Créer un cercle. Trois cercles au
- *  plus. » (`lu.creer`, puis `CERCLES.mesCercles.troisAuPlus` : aucun mot neuf). @param {Gestes} g @param {Reglages} r */
+ *  Quitter ». VoiceOver lit « Tes cercles : Famille, Amis » (le titre de 5.6, `CERCLES.mesCercles.titre` ; UX,
+ *  cinq-ecarts-construits-ux.md, point 4), puis « Changer de cercle », « Créer un cercle », « Quitter un cercle » ; les
+ *  « · » ne sont pas lus. À trois cercles, « Créer » est grisé, sans ligne en dessous, et VoiceOver lit « Créer un
+ *  cercle. Trois cercles au plus. » (`lu.creer`, puis `CERCLES.mesCercles.troisAuPlus` : aucun mot neuf). Hors de
+ *  l'onglet Moi, « Quitter » seul : « Changer » et « Créer » mèneraient au jeu, sans onglets ni accord (même point 4) ;
+ *  cachés, pas grisés. @param {Gestes} g @param {Reglages} r */
 function rangeeDesCercles(g, r) {
   const L = R.cerclesLiens;
   const point = () => h('span', { 'aria-hidden': 'true' }, ' · ');
   const creer = memoire.peutCreer !== false;
+  const noms = h('span', { classe: 'noms-cercles' },
+    h('span', { 'aria-hidden': 'true' }, r.cercles.map((c) => c.nom).join(' · ')),
+    h('span', { classe: 'lu-seul' }, `${t(`${CE.mesCercles.titre} :`)} ${r.cercles.map((c) => c.nom).join(', ')}`));
+  if (memoire.horsOnglets !== null) {
+    return h('div', { classe: 'listrow rangee-cercles' }, noms,
+      h('span', { classe: 'liens-cercles' },
+        h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.quitter), geste: () => ouvrirQuitter(g, r) }, t(L.quitter))));
+  }
   return h('div', { classe: 'listrow rangee-cercles' },
-    h('span', { classe: 'noms-cercles' }, r.cercles.map((c) => c.nom).join(' · ')),
+    noms,
     h('span', { classe: 'liens-cercles' },
       h('button', { type: 'button', classe: 'link', 'aria-label': t(L.lu.changer), geste: () => ouvrirTesCercles(g) }, t(L.changer)),
       point(),

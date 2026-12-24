@@ -35,7 +35,10 @@ import { remplir } from '../typo.js';
 import { ecranCompte, ecranRejoindre, meConnecter } from './compte.js';
 import { dessinerDefiArrete } from './defi-arrete.js';
 import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie } from './droits-pages.js';
-import { dessinerToutEffacer, lireDroits, ouvrirToutEffacerDepuisLaCarte, texteDeN6, toutEffacerDepuisLaCarte } from './reglages.js';
+import {
+  dessinerReglagesHorsOnglets, dessinerToutEffacer, ligneReglages, lireDroits, ouvrirToutEffacerDepuisLaCarte, reglagesHorsOnglets, texteDeN6,
+  toutEffacerDepuisLaCarte,
+} from './reglages.js';
 
 /** @typedef {import('./type.js').Ecran} Ecran */
 /** @typedef {import('./type.js').Vue} Vue */
@@ -516,7 +519,14 @@ function dessinerRefus(vue, g) {
   return ecran({
     nom: 'entree_refus',
     seul: true,
-    corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession)), effacer, avis(memoire.avis)],
+    corps: [
+      h('h1', { classe: 'ttl', tabindex: -1 }, t(sansSession ? apres : E.carte.apresRefusAvecSession)), effacer,
+      // Un compte garde tous ses droits sans accepter : les Réglages entiers, sous « Tout effacer », qui reste un lien
+      // direct ; leur « ← Retour » ramène ici. La session partie de là, le défi s'oublie (droits-sans-cercle-juridique.md,
+      // question 4 ; cinq-ecarts-construits-ux.md, point 4).
+      session === 'compte' ? ligneReglages(g, 'refus', oublierLeDefi) : null,
+      avis(memoire.avis),
+    ],
     bas: btn2(sansSession ? E.carte.retourAuTexte : C.boutons.retour, () => {
       if (sansSession) memoire.position = null;
       aller(sansSession ? 'texte' : 'carte');
@@ -795,6 +805,7 @@ export const carte = {
     const n14 = toutEffacerDepuisLaCarte();
     if (n14 === 'efface' && memoire.etape !== 'texte') oublierLeDefi();
     if (n14 !== null) return dessinerToutEffacer(vue, g);
+    if (reglagesHorsOnglets() === 'refus') return dessinerReglagesHorsOnglets(vue, g);
     if (memoire.etape === 'refus') return dessinerRefus(vue, g);
     if (memoire.etape === 'effacer' || memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     return dessinerCarte(vue, g, false);

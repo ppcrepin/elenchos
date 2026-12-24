@@ -1,5 +1,5 @@
-// Les droits d'un compte sans cercle (droits-sans-cercle-ux.md ; droits-sans-cercle-juridique.md ;
-// public/ecrans/reglages.js, `ligneReglages`),
+// Les droits d'un compte sans cercle, et d'un compte qui refuse une nouvelle carte (droits-sans-cercle-ux.md ;
+// droits-sans-cercle-juridique.md ; cinq-ecarts-construits-ux.md, point 4 ; public/ecrans/reglages.js, `ligneReglages`),
 // dans Chromium, avec un répondeur qui suit le contrat du serveur du lot 7 (`POST /api/cercle/quitter` ; plus aucun
 // cercle : `nommer_cercle`, `premierCercle` faux ; `GET /api/reglages` rend une liste de cercles vide ; le fichier de
 // « Emporter » porte la marque `cercle_quitte`) :
@@ -11,7 +11,10 @@
 //   mènent au même écran ; le 5.1 ouvert par « Créer » n'a pas la ligne ;
 // - le vérificateur d'écran et la marge du garde-fou de D-112 : 5.1 au repos et avec le refus du nom, les Réglages sans
 //   cercle, à 375 × 667 (barre d'état de 20 px) et 360 × 780, clair et sombre ; le clavier, simulé par une fenêtre
-//   moins haute : le champ et le bouton restent visibles.
+//   moins haute : le champ et le bouton restent visibles ;
+// - le refus d'une nouvelle carte : « Réglages › » sous « Tout effacer », qui reste un lien direct ; la rubrique Cercles
+//   avec « Quitter » seul ; les trois conditions d'UX, chacune avec sa contre-épreuve : aucun chemin ne mène au jeu ;
+//   après « Quitter », ces Réglages, jamais 5.1 ni Le Cercle ; « ← Retour » ramène au refus.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
@@ -346,6 +349,160 @@ describe('un compte sans cercle : « Réglages › » sur 5.1', () => {
       await champ.blur();
       await p.page.locator('section.ecran .corps').evaluate('(c) => { c.scrollTop = 0; }');
       await ligneVisible(p);
+    } finally {
+      await p.fermer();
+    }
+  });
+});
+
+describe('le refus d’une nouvelle carte : « Réglages › » sous « Tout effacer »', () => {
+  /** Un compte dans deux cercles dont l'accord n'est plus à jour : la carte, « Non merci », le refus. */
+  async function versLeRefus(srv: ReturnType<typeof serveur>) {
+    const p = await ouvrir(srv);
+    await attendreEcranCharge(p.page, 'entree_carte');
+    await p.page.getByRole('button', { name: 'Non merci' }).click();
+    await attendreEcranCharge(p.page, 'entree_refus');
+    return p;
+  }
+
+  test('le refus : « Tout effacer », lien direct, puis « Réglages › » ; les Réglages, « Quitter » seul ; condition 3, « ← Retour »', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    const p = await versLeRefus(srv);
+    try {
+      const corps = await p.page.evaluate(`[...document.querySelectorAll('section.ecran .corps button')].map((b) => b.innerText.replace(/\\s+/g, ' ').trim())`) as string[];
+      assert.deepEqual(corps, ['Tout effacer', 'Réglages ›']);
+      await ligneVisible(p);
+      await verifie(p, 'entree_refus');
+      // « Tout effacer » reste direct : N14 tout de suite ; « Annuler » ramène au refus.
+      await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await attendreEcranCharge(p.page, 'effacer');
+      await p.page.getByRole('button', { name: 'Annuler' }).click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+
+      await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+      await verifie(p, 'reglages');
+      const r = await lesReglages(p);
+      assert.deepEqual([r.titre, r.onglets], ['Réglages', 0]);
+      assert.deepEqual(r.gestes, ['← Retour', 'Pseudo Marie ›', 'Me déconnecter', 'Quitter un cercle', 'Recevoir le message de 18h', 'Tes données ›', 'Signaler un problème ›', 'Tout effacer']);
+      assert.deepEqual(r.lu.map(m), [m('Tes cercles : Famille, Amis')], 'ce que VoiceOver lit de la rangée');
+      contient(await texte(p), ['Famille · Amis']);
+      for (const nom of ['Changer de cercle', 'Créer un cercle']) assert.equal(await p.page.getByRole('button', { name: nom }).count(), 0, `${nom} : caché, pas grisé`);
+
+      // Condition 3 : « ← Retour » ramène au refus.
+      await p.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+      contient(await texte(p), ['Tout effacer', 'Réglages']);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('condition 1 : aucun chemin de ces Réglages ne mène au jeu', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    const p = await versLeRefus(srv);
+    try {
+      const avant = srv.routes().length;
+      await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      // « Changer » (la feuille « Tes cercles », qui choisit où jouer) et « Créer » (5.1, puis l'invitation) mèneraient au
+      // jeu : ils ne sont pas là.
+      for (const nom of ['Changer de cercle', 'Créer un cercle']) assert.equal(await p.page.getByRole('button', { name: nom }).count(), 0, nom);
+      // Chaque écran qui part de ces Réglages, et ses gestes : aucun onglet, aucune route du jeu.
+      const sousEcrans: [RegExp, string, string][] = [[/^Pseudo/, 'reglages_pseudo', '← Retour'], [/^Tes données/, 'tes_donnees', '← Réglages'], [/^Me déconnecter$/, 'reglages_deconnexion', 'Annuler'],
+        [/^Tout effacer$/, 'effacer', 'Annuler']];
+      for (const [nom, ecran, retour] of sousEcrans) {
+        await p.page.locator('section.ecran .corps').getByRole('button', { name: nom }).click();
+        await attendreEcranCharge(p.page, ecran);
+        assert.equal(await p.page.locator('.tabbar').count(), 0, ecran);
+        await p.page.getByRole('button', { name: retour, exact: true }).first().click();
+        await attendreEcranCharge(p.page, 'reglages');
+      }
+      await p.page.getByRole('button', { name: /^Tes données/ }).click();
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      assert.equal(await p.page.locator('.tabbar').count(), 0);
+      const jeu = srv.routes().slice(avant).filter((x) => /aujourdhui|repondre|deviner|revelation|api\/moi|cercle\/voir|POST \/api\/cercle$|invitation/.test(x));
+      assert.deepEqual(jeu, [], 'aucune route du jeu');
+      assert.equal(srv.corpsDe('POST /api/accord').length, 0, 'rien n’est accepté');
+    } finally {
+      await p.fermer();
+    }
+    // Contre-épreuve : dans l'onglet Moi, « Changer » et « Créer » mènent au jeu, et y sont.
+    const q = await ouvrir(serveur({ cercles: [FAMILLE, AMIS] }));
+    try {
+      await attendreEcran(q.page, 'aujourdhui');
+      await q.page.getByRole('button', { name: 'Moi', exact: true }).click();
+      await q.page.getByRole('button', { name: /^Réglages/ }).click();
+      await attendreEcranCharge(q.page, 'reglages');
+      for (const nom of ['Changer de cercle', 'Créer un cercle']) assert.equal(await q.page.getByRole('button', { name: nom }).count(), 1, nom);
+      assert.equal(await q.page.locator('.tabbar').count(), 1);
+      assert.equal(await q.page.getByRole('button', { name: '← Moi' }).count(), 1, 'contre-épreuve de la condition 3');
+    } finally {
+      await q.fermer();
+    }
+  });
+
+  test('condition 2 : après « Quitter », ces Réglages avec « Tu as quitté le cercle. », jamais 5.1 ni Le Cercle', async () => {
+    const srv = serveur({ cercles: [FAMILLE, AMIS], accordAJour: false });
+    const p = await versLeRefus(srv);
+    try {
+      await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      for (const [nom, reste] of [['Famille', ['Amis']], ['Amis', []]] as const) {
+        await p.page.getByRole('button', { name: 'Quitter un cercle' }).click();
+        if (reste.length > 0) {
+          await p.page.getByRole('dialog', { name: 'Quel cercle quitter ?' }).getByRole('button', { name: nom }).click();
+        }
+        await attendreEcranCharge(p.page, 'quitter');
+        await p.page.locator('section.ecran .bas button:not([aria-disabled="true"])', { hasText: 'Quitter' }).waitFor();
+        await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Quitter', exact: true }).click();
+        await p.page.locator('section.ecran[data-ecran="reglages"] .avis-ligne', { hasText: 'Tu as quitté le cercle.' }).waitFor();
+        await verifie(p, 'reglages');
+        const r = await lesReglages(p);
+        assert.equal(r.onglets, 0);
+        assert.deepEqual(r.lu.map(m), reste.length > 0 ? [m(`Tes cercles : ${reste.join(', ')}`)] : [], `${nom} quitté`);
+        assert.equal(r.gestes.includes('Quitter un cercle'), reste.length > 0, 'sans cercle, la rubrique disparaît');
+        assert.deepEqual(r.intitules.map(m), reste.length > 0 ? ['compte', 'cercles'] : ['compte']);
+      }
+      assert.equal(await p.page.locator('section.ecran[data-ecran="nommer_cercle"], section.ecran[data-ecran="cercle"]').count(), 0);
+      // Sans cercle, « Tout effacer ? » prend la variante ; « ← Retour » ramène toujours au refus.
+      await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await attendreEcranCharge(p.page, 'effacer');
+      contient(await texte(p), [SANS_CERCLE]);
+      assert.ok(!(await texte(p)).includes(m(AVEC_CERCLE)));
+      await p.page.getByRole('button', { name: 'Annuler' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: '← Retour' }).click();
+      await attendreEcranCharge(p.page, 'entree_refus');
+      assert.deepEqual(srv.corpsDe('POST /api/cercle/quitter'), [{ cercle: FAMILLE.id, confirmation: 'quitter' }, { cercle: AMIS.id, confirmation: 'quitter' }]);
+    } finally {
+      await p.fermer();
+    }
+    // Contre-épreuve : dans l'onglet Moi, quitter le dernier cercle mène à 5.1.
+    const q = await ouvrir(serveur({ cercles: [FAMILLE] }));
+    try {
+      await quitterLeDernier(q);
+      contient(await texte(q), [APRES_QUITTER]);
+    } finally {
+      await q.fermer();
+    }
+  });
+
+  test('l’effacement depuis ces Réglages : « C’est effacé », puis l’accueil, le jeton parti', async () => {
+    const srv = serveur({ cercles: [FAMILLE], accordAJour: false });
+    const p = await versLeRefus(srv);
+    try {
+      await p.page.getByRole('button', { name: /^Réglages\s*›$/ }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      await p.page.getByRole('button', { name: 'Tout effacer' }).click();
+      await attendreEcranCharge(p.page, 'effacer');
+      contient(await texte(p), [AVEC_CERCLE]);
+      await p.page.locator('section.ecran .bas').getByRole('button', { name: 'Tout effacer' }).click();
+      await verifie(p, 'efface');
+      await p.page.getByRole('button', { name: 'Fermer' }).click();
+      await attendreEcran(p.page, 'accueil');
+      assert.equal(await p.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(p.erreurs, []);
     } finally {
       await p.fermer();
     }

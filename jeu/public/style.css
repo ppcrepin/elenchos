@@ -397,5 +397,8 @@ button.listrow { cursor: pointer; min-height: 44px; }
 [data-ecran="entree_carte"] .hd-n6 { display: flex; justify-content: space-between; align-items: center; }
 [data-ecran="entree_carte"] .hd-n6 .fermer-n6 { margin-left: auto; font-size: 0.9rem; min-height: 44px; min-width: 44px; text-align: right; }
 
-/* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton. */
+/* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton ; sur
+   le refus d'une nouvelle carte, sous « Tout effacer ». Ce que VoiceOver lit seul de la rangée des cercles (« Tes
+   cercles : Famille, Amis ») : hors de la vue, gardé dans le texte lu. */
 [data-ecran="nommer_cercle"] .vers-reglages { margin-top: auto; }
+[data-ecran="reglages"] .lu-seul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
