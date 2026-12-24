@@ -24,7 +24,8 @@
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type {
-  BilanEntree, CarteAccord, Droits, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+  BilanEntree, CarteAccord, Droits, EcranRejoindre, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre,
+  Visage,
 } from '../../src/contrat.ts';
 import { composerLaCarte } from '../../src/serveur/accord.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
@@ -111,6 +112,16 @@ function serveur(o: {
         return enveloppe(revelationDe(faits as 1, c.pari));
       }
       case 'GET /api/entree/bilan': return enveloppe(bilan());
+      // Rejoindre, comme le vrai serveur (routes/compte.ts) : sans session, « non connecté » ; hors d'un compte, ou le
+      // défi pas fini, « mauvaise étape » ; sinon l'écran. Sans cette route, l'écran Rejoindre ne durait qu'un aller-retour
+      // (« introuvable » : le jeu oublie le défi et relit l'état), et le test qui l'attend échouait une fois sur huit
+      // environ (revue de code du septième tour du lot A, remarque 4).
+      case 'GET /api/rejoindre': {
+        if (session === 'aucune') return erreur('non_connecte', 401);
+        if (session !== 'compte' || faits < 3) return erreur('etape_incorrecte', 409);
+        const ecran: EcranRejoindre = { invitant: THOMAS, pseudo: REGLAGES.pseudo, pseudoPris: false, obstacle: null };
+        return enveloppe(ecran);
+      }
       default: return erreur('introuvable', 404);
     }
   };
@@ -557,7 +568,9 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
       // Le bouton attend la fin d'un échange (`aria-disabled`) : on le touche une fois actif (revue de code de « Moi,
       // réduit », constat 10 : un toucher pendant l'attente était perdu, une fois sur sept environ).
       await o.page.getByRole('button', { name: 'Continuer' }).and(o.page.locator(':not([aria-disabled="true"])')).click();
-      await attendreEcran(o.page, 'rejoindre');
+      // Rejoindre, chargé (et non son attente, qui porte déjà son nom), lu une fois au serveur.
+      await attendreEcranCharge(o.page, 'rejoindre');
+      assert.equal(srv.corpsDe('GET /api/rejoindre').length, 1);
     } finally {
       await o.fermer();
     }
