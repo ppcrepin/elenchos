@@ -61,7 +61,14 @@ describe('la page embarquée contre le vrai serveur', () => {
     assert.equal(r.statut, 200);
     const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: r.json.donnees.jeton }, api: { serveur: adresse } });
     try {
-      await attendreEcran(o.page, 'aujourdhui');
+      // L'attente du jour, lue du vrai serveur : « Bientôt ici », l'attente du chargement et l'état du système portent le
+      // nom de l'onglet, `aujourdhui` ; l'attente a le sien. Ses phrases disent ce que le serveur a lu : le cercle rejoint,
+      // et qui a déjà répondu, dont les réponses sont chiffrées (revue de code du cinquième tour du lot A, constat 3).
+      await attendreEcran(o.page, 'en_attendant');
+      const ecran = (await o.page.locator('section.ecran').innerText()).replace(/\s+/g, ' ');
+      assert.ok(ecran.includes('Tu as rejoint Famille.'), ecran);
+      // Dans l'ordre de leurs réponses, inventées au même instant.
+      assert.match(ecran, /(Thomas et Hugo|Hugo et Thomas) ont déjà joué\./);
       assert.deepEqual(o.demandes.slice(0, 2), ['GET /api/etat', 'GET /api/aujourdhui']);
       assert.equal(await o.page.locator('[aria-current="page"]').innerText(), 'Aujourd’hui');
       assert.deepEqual(await verifierEcran(o.page), []);
