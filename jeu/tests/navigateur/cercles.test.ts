@@ -200,6 +200,47 @@ describe('Le Cercle à l’étape 2 (4.2, 1.15, 5.13)', () => {
     }
   });
 
+  test('« Tes cercles », au clavier ou avec TalkBack : « Amis » choisi, la main revient au bouton du cercle, devenu « Amis ▾ »', async () => {
+    // Le bouton change de nom avec le cercle : il se retrouve à sa marque, pas à son nom (revue de code du quatrième tour
+    // du lot A, constat 2).
+    const amis = cercleDe([{ visage: v('m-lea', 'Léa', 'L'), moi: false, distinctions: [] }, { visage: v('m-moi', 'Thomas', 'T'), moi: true, distinctions: [] }],
+      { cercle: AMIS });
+    let lacher = () => {};
+    const suspens = new Promise<void>((r) => { lacher = r; });
+    const srv = serveur({
+      etat: etat({}), cercles: { cercles: [FAMILLE, AMIS], peutCreer: true },
+      voir: { [FAMILLE.id]: cercleDe([{ visage: THOMAS, moi: true, distinctions: [] }]), [AMIS.id]: amis },
+    });
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: async (d) => {
+      // Le cercle choisi se charge après la fermeture de la feuille : deux dessins, la feuille partie, puis « Amis ▾ ».
+      if (d.route === 'POST /api/cercle/voir' && (d.corps as { cercle: string }).cercle === AMIS.id) await suspens;
+      return srv.repondre(d);
+    } });
+    const actif = () => o.page.evaluate(`(() => { const a = document.activeElement;
+      return a === null || a === document.body ? 'la page' : (a.closest('.hd-titre') !== null ? 'cercle:' : '') + a.textContent.trim(); })()`);
+    try {
+      await attendreEcran(o.page, 'aujourdhui');
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran="cercle"] .faces');
+      await o.page.locator('.hd-titre button').focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.waitForSelector('.feuille');
+      await o.page.locator('.feuille .opt', { hasText: 'Amis' }).focus();
+      await o.page.keyboard.press('Enter');
+      await o.page.locator('.feuille').waitFor({ state: 'detached' });
+      // La feuille partie, le cercle pas encore chargé : la main est sur « Famille ▾ ».
+      assert.equal(await actif(), 'cercle:Famille ▾');
+      lacher();
+      await o.page.locator('.hd-titre', { hasText: 'Amis' }).waitFor();
+      assert.equal(await actif(), 'cercle:Amis ▾', 'la main suit le bouton, à sa marque');
+      await apresLaFeuille(o.page);
+      assert.equal(await actif(), 'cercle:Amis ▾');
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le serveur ne sert pas encore Le Cercle : l’écran provisoire, sans erreur', async () => {
     const srv = serveur({ etat: etat({}) });
     const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });

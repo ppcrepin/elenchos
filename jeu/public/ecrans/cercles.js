@@ -427,8 +427,11 @@ function barre(c, b) {
 function dessinerLeCercle(vue, g, onglets, c) {
   const K = M.cercle;
   const n = c.membres.length;
+  // La marque `data-ouvre` : le bouton change de nom quand on change de cercle (« Famille ▾ », puis « Amis ▾ ») ; la main
+  // le retrouve à sa marque après la feuille, et au dessin du cercle chargé (app.js, `retrouverOuvreur` ; revue de code
+  // du quatrième tour du lot A, constat 2).
   const nom = h('button', { type: 'button', classe: 'plain', 'aria-haspopup': 'dialog', 'aria-expanded': memoire.feuille ? 'true' : 'false',
-    geste: () => { memoire.feuille = true; g.rendre(); } }, c.cercle.nom, h('span', { 'aria-hidden': 'true' }, ' ▾'));
+    'data-ouvre': 'tes-cercles', geste: () => { memoire.feuille = true; g.rendre(); } }, c.cercle.nom, h('span', { 'aria-hidden': 'true' }, ' ▾'));
   const inviter = () => ouvrirInviter(g, c.cercle.id);
   return ecran({
     nom: 'cercle',
