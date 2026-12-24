@@ -69,8 +69,9 @@ export const CARTE: Record<string, Table> = {
       empreinte: 'empreinte', erratum: 'contenu_public', retire_des_portraits_le: 'date' },
   },
   calendrier: { usage: 'public', duree: 'Tant que le texte est gardé', colonnes: { jour: 'date', texte_id: 'texte_id' } },
-  // Les versions remplacées d'un texte ouvert (migration 0014 ; règle 20) : la ligne de `texte` telle qu'elle était avant
-  // une correction, et le jour de jeu de cette correction. Un calcul daté lit la version de son jour (badges.ts, `texteAu`).
+  // Les versions remplacées d'un texte ouvert (la migration des versions ; règle 20) : la ligne de `texte` telle
+  // qu'elle était avant une correction, et le jour de jeu de cette correction. Un calcul daté lit la version de son
+  // jour (badges.ts, `texteAu`).
   texte_version: {
     usage: 'public', duree: 'Tant que le texte est gardé',
     colonnes: { texte_id: 'texte_id', remplacee_le: 'date', tension: 'liste', sens: 'entier', contenu: 'contenu_public',

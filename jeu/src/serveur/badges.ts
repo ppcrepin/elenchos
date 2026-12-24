@@ -18,16 +18,16 @@
 //   ouvert à 18h. Elle compte ici avant lui. Le cas tient en dix minutes, et ne peut que retirer un Pas de Côté.
 // - « TEL QU'IL ÉTAIT », pour un texte corrigé (règle 20). Un calcul daté d'un jour de jeu J lit chaque texte tel qu'il
 //   était ce jour-là, par `texteAu` : la version de J, celle qui a été remplacée le plus tôt après J (`texte_version`,
-//   migration 0014), sinon celle d'aujourd'hui ; sorti des portraits seulement si ce retrait date de J ou d'avant
-//   (`texte.retire_des_portraits_le`). Une correction compte donc à partir du jour de jeu de son import, comme un
-//   retrait (Back-end, 24 décembre, second avis, voie (c), retenue par délégation). Refait plus tard, un calcul rend le
-//   même résultat malgré une correction : le Pas de Côté d'un soir, la phrase d'un dimanche relue jusqu'au lundi 18h,
-//   les tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) : « Les points de la manche sur N,
-//   l'avis du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. » Moi, « Emporter mes données », Deviner et la
-//   phrase du jour lisent la version d'aujourd'hui (le tableau « Quels calculs lisent quelle étiquette » du même avis).
-//   Moi prend donc une correction tout de suite, et la phrase relue garde la version du dimanche jusqu'au lundi 18h :
-//   elle ne se contredit jamais, mais peut différer quelques heures du point de Moi, comme après un retrait fait le lundi
-//   matin.
+//   la migration des versions), sinon celle d'aujourd'hui ; sorti des portraits seulement si ce retrait date de J ou
+//   d'avant (`texte.retire_des_portraits_le`). Une correction compte donc à partir du jour de jeu de son import, comme
+//   un retrait (Back-end, 24 décembre, second avis, voie (c), retenue par délégation). Refait plus tard, un calcul rend
+//   le même résultat malgré une correction : le Pas de Côté d'un soir, la phrase d'un dimanche relue jusqu'au lundi
+//   18h, les tensions nettes du dimanche d'avant. C'est la lecture de J10 (regles.md) : « Les points de la manche sur
+//   N, l'avis du cercle sur N et Le Fidèle de la semaine 13 ne changent pas. » Moi, « Emporter mes données », Deviner
+//   et la phrase du jour lisent la version d'aujourd'hui (le tableau « Quels calculs lisent quelle étiquette » du même
+//   avis). Moi prend donc une correction tout de suite, et la phrase relue garde la version du dimanche jusqu'au lundi
+//   18h : elle ne se contredit jamais, mais peut différer quelques heures du point de Moi, comme après un retrait fait
+//   le lundi matin.
 //   La limite acceptée au second tour de revue (constat 7) est fermée, pour une correction d'étiquette comme pour une
 //   correction de ce à quoi on a répondu (`repondu`) : faite un lundi à 10h, elle ne change plus la phrase du dimanche,
 //   relue avant 18h ; et le rattrapage du planificateur (chaque jour, la dernière révélation et les trois d'avant), qui
@@ -318,7 +318,7 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   // et n'écrit rien ; l'écriture de A arrive et la retire. La ligne ne la porte plus, alors que le joueur vient de la
   // relire : elle lui est annoncée de nouveau le dimanche suivant, une redite. Le fermer demanderait un verrou sur la
   // ligne dès sa lecture. Il faut une perte et un retour de netteté du portrait du dimanche entre deux demandes du même
-  // joueur. Depuis les versions datées (migration 0014) et le retrait daté par jour de jeu, plus rien dans le jeu ne
+  // joueur. Depuis les versions datées des textes et le retrait daté par jour de jeu, plus rien dans le jeu ne
   // fait perdre sa netteté à une tension de ce portrait après sa première lecture : une réponse en retard ne fait
   // qu'ajouter du poids (W ne baisse pas), et une correction de jour de jeu D ou d'avant est faite avant le dimanche 18h. Restent un changement de code mis en ligne entre deux
   // lectures, et une base changée à la main. Il en va de même du « cas rare » plus haut, et d'une tension qui cesse

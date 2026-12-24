@@ -23,15 +23,15 @@
 //    transaction (module du jeu, qui a le droit de lire `texte` et `calendrier`). Les fonctions qui font un type du
 //    contrat posent la typographie d'affichage (phrases.ts, E10) et ne prennent que les champs permis avant 18h :
 //    jamais le vote, l'auteur, la tension, le sens, les députés ni les extraits (P-26, FORMAT.md partie 4).
-// 5. Les versions remplacées (migration 0014 ; Back-end, 24 décembre 2026, second avis, voie (c)). Un texte ouvert
-//    corrigé par un erratum (règle 20) change sur place dans `texte` ; l'import range d'abord la version qu'il remplace
-//    dans `texte_version`, datée du jour de jeu de l'import : une ligne par version, et, pour deux corrections le même
-//    jour de jeu, la première version remplacée. Les fonctions de lecture rendent chaque texte avec ses versions
-//    remplacées (`versions`, de la plus ancienne à la plus récente) ; `texteAu` (badges.ts) y choisit celle d'un jour.
-//    Tout calcul daté (un jour de jeu passé) lit ses textes par `texteAu`, jamais par `texteMoteur`, qui rend la version
-//    d'aujourd'hui : un calcul daté qui lirait le texte d'aujourd'hui casserait « tel qu'il était » sans que rien ne le
-//    signale (Back-end, second avis, piège 3). Moi, « Emporter mes données », Deviner et la phrase du jour lisent la
-//    version d'aujourd'hui, par `texteMoteur`.
+// 5. Les versions remplacées (la migration des versions ; Back-end, 24 décembre 2026, second avis, voie (c)). Un texte
+//    ouvert corrigé par un erratum (règle 20) change sur place dans `texte` ; l'import range d'abord la version qu'il
+//    remplace dans `texte_version`, datée du jour de jeu de l'import : une ligne par version, et, pour deux corrections
+//    le même jour de jeu, la première version remplacée. Les fonctions de lecture rendent chaque texte avec ses
+//    versions remplacées (`versions`, de la plus ancienne à la plus récente) ; `texteAu` (badges.ts) y choisit celle
+//    d'un jour. Tout calcul daté (un jour de jeu passé) lit ses textes par `texteAu`, jamais par `texteMoteur`, qui
+//    rend la version d'aujourd'hui : un calcul daté qui lirait le texte d'aujourd'hui casserait « tel qu'il était »
+//    sans que rien ne le signale (Back-end, second avis, piège 3). Moi, « Emporter mes données », Deviner et la phrase
+//    du jour lisent la version d'aujourd'hui, par `texteMoteur`.
 //
 // Ce que la base garde d'un texte (`texte.contenu`) : le texte du lot tel quel, sans les champs qui ont leur colonne
 // (`id`, `role`, `tension`, `sens`, `empreinte`, `erratum`), plus `ordreRaisons`, l'ordre d'affichage calculé à
@@ -155,8 +155,8 @@ export function jourADeviner(maintenant: Date): DateCivile {
 
 export type IdRaison = RaisonDuTexte['id'];
 
-/** Une version d'un texte ouvert qu'une correction a remplacée (`texte_version`, migration 0014) : le texte tel qu'il
- *  était jusqu'à la veille du jour de jeu `remplaceeLe`, l'ordre de ses raisons compris. */
+/** Une version d'un texte ouvert qu'une correction a remplacée (`texte_version`, la migration des versions) : le texte
+ *  tel qu'il était jusqu'à la veille du jour de jeu `remplaceeLe`, l'ordre de ses raisons compris. */
 export type VersionRemplacee = {
   readonly remplaceeLe: DateCivile;
   readonly texte: TexteDuLot & { readonly ordreRaisons: readonly IdRaison[] };

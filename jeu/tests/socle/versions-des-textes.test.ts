@@ -1,6 +1,6 @@
-// Les versions d'un texte corrigé, datées par jour de jeu (règle 20, « Quand » ; migration 0014 ; Back-end, 24 décembre
-// 2026, second avis sur les corrections du lundi, voie (c), et sa relecture de la règle 20, point 2), sur une base
-// d'essai, par de vrais imports et par le vrai serveur HTTP :
+// Les versions d'un texte corrigé, datées par jour de jeu (règle 20, « Quand » ; la migration des versions ; Back-end,
+// 24 décembre 2026, second avis sur les corrections du lundi, voie (c), et sa relecture de la règle 20, point 2), sur
+// une base d'essai, par de vrais imports et par le vrai serveur HTTP :
 // - une correction faite le lundi à 20h (un retrait et une étiquette corrigée) compte à partir du jour de jeu du mardi :
 //   Le Pas de Côté de la révélation du lundi est le même dans un cercle lu à 18h05, dans un cercle ouvert pour la
 //   première fois à 21h et dans un cercle que le planificateur fige le mardi à 4h, sans la correction ; Moi la prend

@@ -35,7 +35,8 @@ export const DROITS: Record<Module, DroitsModule> = {
     tables: {
       texte: ['SELECT'],
       calendrier: ['SELECT'],
-      // Les versions remplacées d'un texte ouvert (migration 0014) : les calculs datés les lisent (badges.ts, `texteAu`).
+      // Les versions remplacées d'un texte ouvert (la migration des versions) : les calculs datés les lisent
+      // (badges.ts, `texteAu`).
       texte_version: ['SELECT'],
       carte_accord: ['SELECT'],
       joueur: ['SELECT', 'INSERT', 'UPDATE(pseudo, pseudo_comparaison)'],
