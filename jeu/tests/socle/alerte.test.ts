@@ -12,7 +12,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
 import { lancerLEssai, PHRASES_ESSAI } from '../../outils/alerte-porteur.ts';
-import { enTransaction } from '../../src/base/connexion.ts';
+import { creerPoolModule, enTransaction } from '../../src/base/connexion.ts';
 import { menageDuJour } from '../../src/base/menage.ts';
 import { MESSAGES_ALERTE, type MessageApns, type MessageWeb } from '../../src/contrat.ts';
 import { creerAlerte, DUREE_DE_VIE_ALERTE_S, type DependancesAlerte } from '../../src/serveur/alerte.ts';
@@ -476,25 +476,33 @@ for (const mode of ['roles', 'repli'] as const) {
         }
       }
       // Un ménage qui tient sa ligne plus de 4 secondes : la base arrête l'attente, rien n'est posé ; le planificateur
-      // réessaiera.
+      // réessaiera. L'alerte a ici, comme dans principal.ts, une seule connexion du ménage : après l'erreur, elle est
+      // jetée, et le ménage qui suit sur ce même groupe passe (revue de code du douzième tour, remarque 2). Rendue
+      // telle quelle, elle resterait au milieu d'une transaction en échec.
       const jour = '2026-11-27';
+      const uneSeule = creerPoolModule(base.urlProprietaire, 'menage', mode, { schema: base.schema, max: 1 });
       const autre = await base.module('menage').connect();
       try {
         await autre.query('BEGIN');
         await autre.query("INSERT INTO tache_du_jour (tache, jour) VALUES ('menage', $1)", [jour]);
         const apple = fauxApple();
         const debut = Date.now();
-        await assert.rejects(alerte({ envoyeur: apple.e }).verifier(jour, () => true), { code: '55P03' });
+        await assert.rejects(alerte({ envoyeur: apple.e, pools: { envoi: base.module('envoi'), menage: uneSeule } }).verifier(jour, () => true),
+          { code: '55P03' });
         assert.ok(Date.now() - debut < 4900, 'avant le délai de la requête');
         assert.equal(apple.envoyes.length, 0);
         await autre.query('ROLLBACK');
         assert.deepEqual(await marques(jour), []);
+        const bilan = await menageDuJour(uneSeule, instantParis('2026-11-28', 4, 0), '2026-11-28');
+        assert.ok(bilan !== null, 'le ménage suivant, sur la même connexion du ménage, passe');
+        assert.deepEqual(await marques('2026-11-28'), ['menage']);
       } finally {
         autre.release();
+        await uneSeule.end();
       }
     });
 
-    // Les tests où le ménage réussit viennent en dernier : il efface au passage le joueur provisoire.
+    // Les tests où le ménage réussit viennent en dernier (avec celui d'au-dessus) : il efface au passage le joueur provisoire.
     test('ménage réussi à 4h : aucune alerte, et aucune requête de l’alerte', async () => {
       const jour = '2026-11-23';
       const appels: string[] = [];
