@@ -699,6 +699,78 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       }
     });
 
+    /** Un coin à part, effacé par `fin` : Nina, dans trois cercles (A, B, C, dans l'ordre de son arrivée), chacun avec Le
+     *  Fidèle d'Oscar, figé ; elle a répondu au texte du dimanche. Second tour de la revue, constat 4. */
+    async function leCoinDeNina() {
+      const A3 = { id: '00000000-0000-4000-8000-0000000a3c01', nom: 'A-T3' };
+      const B3 = { id: '00000000-0000-4000-8000-0000000b3c02', nom: 'B-T3' };
+      const C3 = { id: '00000000-0000-4000-8000-0000000c3c03', nom: 'C-T3' };
+      for (const [nom, rond] of [['Nina', 'N'], ['Oscar', 'O'], ['Pia', 'P']] as const) J[nom] ??= await nouveauJoueur(base, `${nom}-T3`, rond);
+      const places = new Map<string, string>();
+      const entrer = async (cercle: { id: string }, nom: string, arrivee: Date) => {
+        const r = await base.admin.query<{ id: string }>(
+          'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, false, $4) RETURNING id',
+          [cercle.id, n(nom).id, n(nom).rond, arrivee]);
+        places.set(`${cercle.id}:${nom}`, (r.rows[0] as { id: string }).id);
+      };
+      const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}) });
+      const fin = async () => {
+        await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1', [n('Nina').id]);
+        await base.admin.query('DELETE FROM portrait_dimanche WHERE joueur_id = $1', [n('Nina').id]);
+        await base.admin.query('DELETE FROM reponse WHERE joueur_id = $1', [n('Nina').id]);
+        await base.admin.query('DELETE FROM cercle WHERE id = ANY ($1::uuid[])', [[A3.id, B3.id, C3.id]]);
+      };
+      await fin();
+      for (const [i, k] of [A3, B3, C3].entries()) {
+        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [k.id, k.nom]);
+        await entrer(k, 'Nina', new Date(Date.UTC(2026, 9, 5, 14, i)));
+        await entrer(k, 'Oscar', new Date(Date.UTC(2026, 9, 5, 15, i)));
+        await entrer(k, 'Pia', new Date(Date.UTC(2026, 9, 5, 16, i)));
+        await base.admin.query('INSERT INTO journee_cercle (cercle_id, jour, eveille, titres_calcules) VALUES ($1, $2, true, true)', [k.id, DIMANCHE_2]);
+        await base.admin.query("INSERT INTO titre (id, cercle_id, sorte, jour, membre_id) VALUES (gen_random_uuid(), $1, 'fidele', $2, $3)",
+          [k.id, DIMANCHE_2, places.get(`${k.id}:Oscar`)]);
+      }
+      await base.admin.query('INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, $3, $4, $5)',
+        [n('Nina').id, T(14), 'jour', chiffrerReponse(CLE_REPONSES_TEST, n('Nina').id, T(14), SECURITE as never), n('Nina').consentement]);
+      return {
+        A3, B3, C3, entrer, fin,
+        fidele: (k: { id: string }) => `t-${k.id}-fidele`,
+        titresVus: async (maintenant: Date) => {
+          const vu = await commeJoueur(base, n('Nina').id, (c) => rev.ceQueLeJoueurAVu(c, n('Nina').id, maintenant), undefined, maintenant);
+          return [A3, B3, C3].filter((k) => vu.annonce(k.id, DIMANCHE_2, 'titres')).map((k) => k.nom);
+        },
+        etape: async (id: string) =>
+          assert.deepEqual((await appel('Nina', 'POST', '/api/revelation/etape', { etape: id, jour: DIMANCHE_2 })).json.donnees, { note: true }),
+        titresMontres: async () => (await revelation('Nina')).etapes.map((e) => e.id).filter((id) => id.startsWith('t-')),
+        partir: (cercle: { id: string }, instant: Date) => commeJoueur(base, n('Nina').id, (c) =>
+          c.query('DELETE FROM membre WHERE id = $1', [places.get(`${cercle.id}:Nina`)]), undefined, instant),
+      };
+    }
+
+    test('un cercle quitté : arrêtée sur un titre de B, Nina quitte B ; ni A ni C ne sont vus, C ne l’est qu’une fois montré (second tour, constat 4)', async () => {
+      const x = await leCoinDeNina();
+      try {
+        const ici = A_PARIS(DIMANCHE_2, 18, 25);
+        s.horloge.regler(ici);
+        assert.deepEqual(await x.titresMontres(), [x.A3, x.B3, x.C3].map(x.fidele));
+        await x.etape(x.fidele(x.B3));
+        assert.deepEqual(await x.titresVus(ici), ['A-T3', 'B-T3']);
+        await x.partir(x.B3, A_PARIS(DIMANCHE_2, 18, 26));
+        const t1 = A_PARIS(DIMANCHE_2, 18, 27);
+        s.horloge.regler(t1);
+        assert.deepEqual(await x.titresMontres(), [x.A3, x.C3].map(x.fidele));
+        // Sa marque n'a plus de rang : avant tous les cercles (constat 4).
+        assert.deepEqual(await x.titresVus(t1), []);
+        await x.etape(x.fidele(x.A3));
+        assert.deepEqual(await x.titresVus(t1), ['A-T3'], 'C pas encore montré');
+        await x.etape(x.fidele(x.C3));
+        assert.deepEqual(await x.titresVus(t1), ['A-T3', 'C-T3']);
+      } finally {
+        await x.fin();
+      }
+    });
+
     test('figé, le dimanche ne change plus : les comptes changent lundi, la révélation reste ; les lectures ne changent rien', async () => {
       s.horloge.regler(A_PARIS(DIMANCHE_2, 18, 30));
       const demandes = [];
