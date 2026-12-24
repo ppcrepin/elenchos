@@ -11,7 +11,11 @@
 // - deux corrections d'étiquette du même texte, le lundi à 10h puis le mardi à 10h : une ligne par version ; la phrase
 //   du dimanche, relue le lundi matin, ne voit pas la première, et Moi la prend tout de suite ; Le Pas de Côté du lundi
 //   la voit, à la lecture de 18h05 comme au rattrapage du planificateur le mercredi, qui ne voit pas la seconde et
-//   n'écrit rien de neuf ; un import relancé sans changement ne fait rien (Back-end, second avis, Limites).
+//   n'écrit rien de neuf ; un import relancé sans changement ne fait rien (Back-end, second avis, Limites) ;
+// - le rattrapage lit la version la plus ancienne : deux étiquettes du texte du samedi, le lundi à 10h puis le mardi à
+//   10h ; le mercredi à 4h05, le planificateur fige la révélation du dimanche d'un cercle jamais ouvert sur le texte tel
+//   qu'il était le dimanche, avec Le Pas de Côté, que chacune des deux corrections ôterait (Marc ; revue du lot 3,
+//   huitième tour, constat 3).
 // Chaque test a sa propre base, son lot et son serveur : aucun ne lit ce qu'un autre a laissé (revue du lot 3, huitième
 // tour, remarque 8). Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
 // un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
@@ -76,6 +80,21 @@ const POLES_R2_R4 = (r2: 'sens' | 'autre', r4: 'sens' | 'autre') => (t: any) => 
 };
 const K1 = POLES_R2_R4('sens', 'autre');
 const K2 = POLES_R2_R4('autre', 'sens');
+/** Le rattrapage : R3, attendue (le pôle contraire au sens), d'abord. L1, le lundi : R3 croise (le pôle du sens), R2 et
+ *  R4 portent le pôle contraire. L2, le mardi : R2 et R3 sans pôle, R4 garde le pôle contraire. Défavorable · R3 est un
+ *  arbitrage dans le lot, tiraillé sous L1, un penchant sous L2. C13 tient dans les trois cas. */
+const L1 = (t: any) => {
+  const s = t.sens as 0 | 1;
+  t.raisons.find((r: any) => r.id === 'r2').pole = 1 - s;
+  t.raisons.find((r: any) => r.id === 'r3').pole = s;
+  t.raisons.find((r: any) => r.id === 'r4').pole = 1 - s;
+};
+const L2 = (t: any) => {
+  const s = t.sens as 0 | 1;
+  t.raisons.find((r: any) => r.id === 'r2').pole = 'aucun';
+  t.raisons.find((r: any) => r.id === 'r3').pole = 'aucun';
+  t.raisons.find((r: any) => r.id === 'r4').pole = 1 - s;
+};
 
 describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20, voie (c))', () => {
   let base: BaseDeTest;
@@ -316,5 +335,30 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     });
     assert.equal(r.issue, 'inchange');
     assert.deepEqual(await versions(), avant);
+  });
+
+  test('le rattrapage lit la version la plus ancienne : deux étiquettes du texte du samedi, le lundi puis le mardi ; le mercredi à 4h05, la révélation du dimanche d’un cercle jamais ouvert porte Le Pas de Côté (Marc ; constat 3)', async () => {
+    // Le samedi 9 janvier (rang 86) porte sur l'indépendance et l'ouverture (SO), sens 0, révélé le dimanche 10. Marc :
+    // dix indépendances nettes (rangs SO de 6 à 78), puis Défavorable · R3 au rang 86, un arbitrage vers l'ouverture :
+    // Le Pas de Côté, révélé le dimanche. Personne n'ouvre le cercle. L1, le lundi à 10h, et L2, le mardi à 10h,
+    // l'ôteraient chacune. Le planificateur rattrape la dernière révélation et les trois d'avant : le mercredi à 4h05,
+    // celle du dimanche en est. Il lit le texte du dimanche : la version remplacée le lundi (le lot), pas celle
+    // remplacée le mardi (L1).
+    const samedi = JOUR(86);
+    const dimanche = JOUR(87);
+    assert.equal(partiesParis(A_PARIS(samedi, 12)).jourSemaine, 5, 'le rang 86 tombe un samedi');
+    assert.equal((await texte(T(86))).sens, 0);
+    await joueurs('Marc', 'Nadia', 'Oscar');
+    await cercle('Jamais-ouvert', ['Marc', 'Nadia', 'Oscar']);
+    for (const k of RANGS('SO', 6, 78)) await repondre('Marc', T(k), await arbitrage(T(k), 0));
+    await repondre('Marc', T(86), await reponse(T(86), 'def', 'r3'));
+    for (const x of ['Nadia', 'Oscar']) await repondre(x, T(86), await arbitrage(T(86), 0));
+
+    await corriger(A_PARIS(JOUR(88), 10), [{ rang: 86, sorte: 'etiquette', changer: L1 }]);
+    await corriger(A_PARIS(JOUR(89), 10), [{ rang: 86, sorte: 'etiquette', changer: L2 }]);
+    assert.deepEqual(await versions(), [{ texte: T(86), le: JOUR(88) }, { texte: T(86), le: JOUR(89) }]);
+    assert.deepEqual(await titres(dimanche), []);
+    await planificateur(A_PARIS(JOUR(90), 4, 5));
+    assert.deepEqual(await titres(dimanche), [{ cercle: 'Jamais-ouvert', joueur: 'Marc', texte: T(86) }]);
   });
 });
