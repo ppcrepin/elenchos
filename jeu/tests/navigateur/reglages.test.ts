@@ -689,6 +689,68 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
     }
   });
 
+  // Revue de la phase 13, remarque 1 : une liste des cercles vide, quand l'état n'est plus à jour (le joueur a quitté son
+  // dernier cercle sur un autre appareil). La dernière lecture la note en panne : « Réessayer » relit l'état, qui mène à
+  // « nommer un cercle » ; le faux serveur, lui, dit toujours « jeu ». Une lecture plus ancienne ne la range pas.
+  const VIDE = enveloppe({ cercles: [], peutCreer: true });
+  const lesEtats = (c: { srv: ReturnType<typeof serveur> }) => c.srv.routes().filter((x) => x === 'GET /api/etat').length;
+  test('Famille à l’écran, une relecture dont la liste revient vide : la panne et « Réessayer », qui relit l’état', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      const etats = lesEtats(c);
+      c.retenues[0]!(VIDE);
+      await c.attendreLeTitre('Elenchos ne répond pas');
+      assert.deepEqual(await etatDuCercle(c.page), { h1: INJOIGNABLE, occupe: false, reessayer: true });
+      assert.equal(await c.page.evaluate("document.activeElement === document.querySelector('section.ecran[data-ecran=\"cercle\"] h1')"), true, 'la main sur la panne');
+      await verifie(c.page, 'cercle');
+      // Le chargement ne relit pas l'état de lui-même : c'est « Réessayer » qui le fait.
+      await c.page.waitForTimeout(300);
+      assert.equal(lesEtats(c), etats, 'aucune relecture de l’état avant « Réessayer »');
+      await c.page.getByRole('button', { name: 'Réessayer' }).click();
+      await c.attendreLeTitre('Famille');
+      assert.equal(lesEtats(c), etats + 1, '« Réessayer » relit l’état');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  test('« Tes cercles » ouverte, une relecture dont la liste revient vide : la panne, sans la feuille', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
+      await c.page.getByRole('dialog', { name: 'Tes cercles' }).waitFor();
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      c.retenues[0]!(VIDE);
+      await c.attendreLeTitre('Elenchos ne répond pas');
+      assert.equal(await c.page.getByRole('dialog', { name: 'Tes cercles' }).count(), 0);
+      await verifie(c.page, 'cercle');
+    } finally {
+      await c.fermer();
+    }
+  });
+
+  test('Famille à l’écran, la dernière lecture en échec, puis la liste ancienne vide : Famille reste, et ses cercles aussi', async () => {
+    const c = await leCercleQuiRetient();
+    try {
+      await c.retenirPendant(c.laListe, 1, c.premierPlan);
+      await c.retenirPendant(c.laListe, 2, c.premierPlan);
+      c.retenues[1]!(null);
+      await c.page.waitForTimeout(300);
+      c.retenues[0]!(VIDE);
+      await c.page.waitForTimeout(300);
+      assert.deepEqual(await etatDuCercle(c.page), { h1: 'Famille ▾', occupe: false, reessayer: false });
+      await verifie(c.page, 'cercle');
+      // Preuve sans attente : la liste ancienne n'a rien rangé, « Tes cercles » propose toujours Famille et Amis.
+      await c.page.locator('section.ecran[data-ecran="cercle"] h1 button').click();
+      const feuille = c.page.getByRole('dialog', { name: 'Tes cercles' });
+      await feuille.waitFor();
+      for (const nom of ['Famille', 'Amis']) assert.equal(await feuille.getByRole('button', { name: nom, exact: true }).count(), 1, nom);
+    } finally {
+      await c.fermer();
+    }
+  });
+
   // La session perdue entre la liste des cercles et la lecture du cercle choisi : pas de phrase du système, qui dirait à
   // tort que le serveur ne répond pas ; l'état passe dehors, comme pour la liste.
   test('« Changer », la session perdue à la lecture du cercle : l’accueil, jamais « ne répond pas »', async () => {

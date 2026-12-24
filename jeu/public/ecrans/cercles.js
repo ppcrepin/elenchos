@@ -404,6 +404,10 @@ export async function chargerCercle(_vue, g) {
   }
   // Une liste reçue se range, sauf si une lecture partie après elle en a déjà rangé une (revue de la phase 11, constat 2).
   if (lecture < listeRangee) return;
+  // Une liste vide ne compte que pour la dernière lecture : une plus ancienne n'efface pas le cercle à l'écran, et ne
+  // touche pas au cercle choisi (revue de la phase 13, remarque 1).
+  const vide = l.reponse.donnees.cercles.length === 0;
+  if (vide && lecture !== derniere) return;
   listeRangee = lecture;
   // Dès la liste, seule la dernière lecture efface la panne et « pas encore servi ». Une plus ancienne range la liste,
   // mais pas l'écran : si son cercle échouait ensuite, personne ne les remettrait, et l'écran resterait vide, occupé,
@@ -417,7 +421,16 @@ export async function chargerCercle(_vue, g) {
   const ids = l.reponse.donnees.cercles.map((c) => c.id);
   const choisi = memoire.choisi !== null && ids.includes(memoire.choisi) ? memoire.choisi : ids[0] ?? null;
   memoire.choisi = choisi;
-  if (choisi === null) { memoire.cercle = null; return; }
+  if (choisi === null) {
+    // Plus aucun cercle : l'état n'est plus à jour, par exemple quand le joueur a quitté son dernier cercle sur un autre
+    // appareil. Le cercle à l'écran part d'abord, puis la panne se note, sans quoi `noterLaPanne` le garderait ; son
+    // « Réessayer » relit l'état, qui mène à « nommer un cercle ». Jamais de relecture de l'état d'ici : elle relancerait
+    // ce chargement, en boucle, si l'état disait encore « jeu ». « Tes cercles » ne proposerait aucun cercle : sa
+    // demande tombe (revue de la phase 13, remarque 1).
+    Object.assign(memoire, { cercle: null, feuille: false });
+    noterLaPanne(null);
+    return;
+  }
   const r = await g.appeler('POST /api/cercle/voir', { cercle: choisi });
   if (pour !== generation) return;
   if ((!r.joint || !r.reponse.ok) && lecture !== derniere) return;
