@@ -33,7 +33,9 @@
 // - en dernier, un cercle resté sans aucun membre, avec son histoire (CONTRAT.md, 2.6 ; règle proposée, D-102,
 //   point 3), sous le verrou du cercle, pris au début de la passe avec ceux des joueurs échus, avant toute écriture de
 //   la passe (l'ordre des verrous du lot 3, src/base/effacement.ts) : il rattrape le second temps de « Quitter » ou de « Tout effacer », s'il a
-//   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`).
+//   échoué ou si le serveur s'est arrêté entre les deux (src/base/effacement.ts, `effacerLesCerclesVides`). Seulement
+//   l'interrupteur des cercles vides allumé (effacement.ts, `EFFACER_LES_CERCLES_VIDES` : éteint tant que le porteur n'a
+//   pas répondu, D-115, point A).
 //
 // Ce qu'il ne fait pas : l'effacement après 12 mois d'inactivité (D-045, point 1 ; P-30) et la rotation du journal des
 // effacements (P-32) : à construire avant la première échéance, douze mois après le premier compte (D-077, point 7, à
@@ -42,7 +44,7 @@
 import type pg from 'pg';
 import { partiesParis } from '../serveur/horloge.ts';
 import type { Journal } from '../serveur/journal.ts';
-import { cerclesDe, cerclesSansMembre, effacerJoueurs, effacerLesCerclesVides, verrouillerLesCercles } from './effacement.ts';
+import { cerclesDe, cerclesSansMembre, cerclesVidesEffaces, effacerJoueurs, effacerLesCerclesVides, verrouillerLesCercles } from './effacement.ts';
 
 export type BilanMenage = {
   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
@@ -95,7 +97,7 @@ async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage>
   // jusqu'à la fin de la passe ; un cercle resté vide n'a personne qui l'attende.
   // Les cercles des joueurs échus sont lus une fois, ici, et passés à `effacerJoueurs`, qui ne les relit ni ne les
   // reprend (revue de code du lot 7, second tour, constat 6) : aucun cercle n'est verrouillé après un plus grand.
-  const vides = await cerclesSansMembre(client);
+  const vides = cerclesVidesEffaces() ? await cerclesSansMembre(client) : [];
   const desEchus = await cerclesDe(client, echus);
   await verrouillerLesCercles(client, [...desEchus, ...vides]);
   const { effaces } = await effacerJoueurs(client, echus, partiesParis(instant).dateISO, [], desEchus);
@@ -103,7 +105,7 @@ async function passe(client: pg.ClientBase, instant: Date): Promise<BilanMenage>
   for (const [cle, sql] of ECHEANCES) bilan[cle] = (await client.query(sql)).rowCount ?? 0;
   // En dernier, ceux qui étaient vides au début de la passe : un cercle vidé depuis, son verrou pas encore pris, attend
   // le ménage suivant (ou le second temps de « Quitter », qui le prend lui-même).
-  bilan.cerclesVides = await effacerLesCerclesVides(client, vides);
+  bilan.cerclesVides = cerclesVidesEffaces() ? await effacerLesCerclesVides(client, vides) : 0;
   return bilan;
 }
 

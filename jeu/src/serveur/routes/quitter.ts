@@ -139,6 +139,7 @@ export function creerQuitter(d: DependancesRoutes, parties: { avantDepart: Avant
         // 2. Le cercle resté vide, par le ménage. Le départ est déjà validé : une panne ici ne le défait pas, et la
         // réponse le dit (revue de code du lot 7, constat 2). Rejoué une fois ; s'il échoue encore, le ménage de chaque
         // jour efface le cercle resté vide (src/base/menage.ts). Au journal, le type de l'erreur seul, sans identifiant.
+        // L'interrupteur des cercles vides éteint (src/base/effacement.ts), le cercle reste.
         const effacer = async (): Promise<boolean> => {
           try {
             await effacerCercleQuitte(menage, quitte, ctx.maintenant);

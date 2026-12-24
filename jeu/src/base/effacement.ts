@@ -141,14 +141,40 @@ export async function toutEffacer(pool: pg.Pool, joueur: string, instant: Date, 
   }
 }
 
+/**
+ * L'INTERRUPTEUR DES CERCLES VIDES (D-115, « En attente du porteur », point A ; D-102, point 3 ; revue de code du lot 7,
+ * second tour, constat 7). Il coupe les deux seuls chemins nouveaux du lot 7 qui effacent un cercle resté sans membre :
+ * le second temps de « Quitter » (`effacerCercleQuitte`, plus bas) et la passe du ménage (menage.ts). Éteint tant que
+ * le porteur n'a pas répondu : un cercle quitté par son dernier membre reste alors, vide, avec son histoire (titres
+ * passés, manches, comptes) ; aucun lien n'y mène plus (les liens partent avec la place de qui les a envoyés). Allumé, le
+ * ménage qui suit efface ceux qui sont restés. Il ne touche pas l'effacement d'un cercle laissé vide par un joueur
+ * effacé (« Tout effacer », un joueur provisoire échu : `effacerJoueurs`), qui existait avant le lot 7.
+ * Une constante du code, pas un réglage de l'hébergeur : l'allumer est un changement relu et livré, en même temps que
+ * `QUITTER_POINT_A` des écrans (la ligne `REGLAGES.quitter.dernier`, « Si personne d'autre n'est dans ce cercle, il est
+ * effacé, avec ses titres. », cachée tant qu'il est éteint).
+ */
+export const EFFACER_LES_CERCLES_VIDES = false;
+let cerclesVidesAllumes: boolean = EFFACER_LES_CERCLES_VIDES;
+/** La position de l'interrupteur, que lisent ses deux chemins. */
+export function cerclesVidesEffaces(): boolean {
+  return cerclesVidesAllumes;
+}
+/** Pour les tests seulement, qui jouent les deux positions ; le serveur ne l'appelle jamais. Rend la position d'avant. */
+export function basculerLesCerclesVides(allume: boolean): boolean {
+  const avant = cerclesVidesAllumes;
+  cerclesVidesAllumes = allume;
+  return avant;
+}
+
 /** « Quitter un cercle » (règle 4 ; CONTRAT.md, 2.6 : « un cercle dont le dernier membre part est effacé avec son
  *  histoire ») : le second temps, sur le modèle de « Tout effacer ». Le premier, sous le module du jeu, au nom du partant,
  *  a fait l'accroche des départs de Deviner puis effacé sa place (src/serveur/routes/quitter.ts) ; le joueur, lui, reste.
  *  Ici, sous le module du ménage, en une transaction, l'instant déclaré comme pour un effacement : le cercle part s'il
  *  n'a plus aucun membre. Sans effet si quelqu'un y est encore, ou s'il est déjà parti (un cercle de démonstration est
  *  rangé par la base dès le départ de sa dernière vraie personne, migration 0009) : rejouée, elle ne change rien.
- *  Rend vrai si le cercle vient d'être effacé. `pool` : le module du ménage. */
+ *  Rend vrai si le cercle vient d'être effacé. `pool` : le module du ménage. L'interrupteur éteint, rien (plus haut). */
 export async function effacerCercleQuitte(pool: pg.Pool, cercle: string, instant: Date): Promise<boolean> {
+  if (!cerclesVidesAllumes) return false;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');

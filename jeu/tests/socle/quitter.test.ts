@@ -38,6 +38,9 @@
 // - le message du soir ne part qu'à qui a un cercle (demande du coordinateur, lecture prudente) : sans cercle, rien,
 //   ni par Apple ni par le web, ses abonnements gardés ; rentré dans un cercle, le message revient ; qui garde un
 //   cercle le reçoit toujours ;
+// - l'interrupteur des cercles vides éteint (revue du second tour, constat 7) : le cercle quitté par son dernier membre
+//   reste, vide, et le ménage le laisse ; « Tout effacer » efface toujours le cercle qu'il laisse vide ; rallumé, le
+//   ménage suivant efface celui qui était resté ;
 // - les départs dans « Emporter mes données » (Juridique, art. 15) : le sien, sans le numéro ni le nom du cercle ; rien
 //   de lui chez un autre, ni dans le fichier, ni dans la base au nom de l'autre ; rien après « Tout effacer » ;
 // - la migration de « Quitter » sur une base amenée juste avant elle, avec des joueurs inventés
@@ -57,7 +60,7 @@ import { inventerJoueurs } from '../../outils/joueurs-inventes.ts';
 import { CARTE } from '../../src/base/carte.ts';
 import { creerPool, creerPoolModule, enTransaction, type ModuleOuProprietaire } from '../../src/base/connexion.ts';
 import { installerBase } from '../../src/base/installation.ts';
-import { effacerCercleQuitte, restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
+import { basculerLesCerclesVides, effacerCercleQuitte, restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
 import { passerLeMenage } from '../../src/base/menage.ts';
 import { jouerMigrations, lireMigrations } from '../../src/base/migrations.ts';
 import { appliquerDroits, creerRoles, DROITS } from '../../src/base/roles.ts';
@@ -81,6 +84,10 @@ import {
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+
+// L'interrupteur des cercles vides (src/base/effacement.ts) est éteint tant que le porteur n'a pas répondu (D-115,
+// point A) : ces tests l'allument, sauf ceux qui jouent la position éteinte (« L'interrupteur des cercles vides éteint »).
+basculerLesCerclesVides(true);
 
 const TABLES = Object.keys(CARTE);
 const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
@@ -1464,6 +1471,55 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(r.statut, 200, r.texte);
       assert.equal((await base.admin.query('SELECT 1 FROM depart WHERE joueur_id = $1', [m.hugo.id])).rowCount, 0);
       assert.deepEqual(await restesDuJoueur(base.module('menage'), m.hugo.id), []);
+    });
+  });
+}
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`L’interrupteur des cercles vides éteint (D-115, point A ; revue du second tour, constat 7), mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    const J = {} as Record<'Vera' | 'Walt', Joueur>;
+    const C = {} as Record<'Vera' | 'Walt', string>;
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, A_PARIS(JOURS.mardi, 10), CLES);
+      for (const nom of ['Vera', 'Walt'] as const) {
+        J[nom] = await nouveauJoueur(base, `${nom}-R7`, nom[0] as string);
+        C[nom] = (await creerCercle(base, J[nom], `Seul-${nom}-R7`)).id;
+      }
+      basculerLesCerclesVides(false);
+    });
+    after(async () => {
+      basculerLesCerclesVides(true);
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('Vera quitte le cercle dont elle est la seule : le départ se fait, le cercle reste, vide ; le ménage le laisse', async () => {
+      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(J.Vera), corps: { cercle: C.Vera, confirmation: 'quitter' } });
+      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
+      assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [C.Vera])).rowCount, 0);
+      assert.equal(await existe(C.Vera), true, 'le cercle reste');
+      assert.equal((await passerLeMenage(base.module('menage'), A_PARIS(JOURS.mardi, 11))).cerclesVides, 0);
+      assert.equal(await existe(C.Vera), true, 'le ménage le laisse');
+    });
+
+    test('« Tout effacer » : Walt, seul dans son cercle, l’efface avec lui, l’interrupteur éteint (le chemin d’avant le lot 7)', async () => {
+      const r = await s.demande('POST', '/api/tout-effacer', { jeton: await jeton(J.Walt), corps: { confirmation: 'tout-effacer', apple: null } });
+      assert.equal(r.statut, 200, r.texte);
+      assert.equal(await existe(C.Walt), false);
+    });
+
+    test('rallumé, le ménage suivant efface le cercle resté vide', async () => {
+      basculerLesCerclesVides(true);
+      assert.equal((await passerLeMenage(base.module('menage'), A_PARIS(JOURS.mardi, 12))).cerclesVides, 1);
+      assert.equal(await existe(C.Vera), false);
     });
   });
 }

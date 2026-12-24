@@ -9,12 +9,16 @@ import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { passerLeMenage, type BilanMenage } from '../../src/base/menage.ts';
-import { restesDuJoueur } from '../../src/base/effacement.ts';
+import { basculerLesCerclesVides, restesDuJoueur } from '../../src/base/effacement.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import type { Ligne } from '../../src/serveur/journal.ts';
 import {
-  baseDeTest, commeJoueur, empreinteDe, inviter, peupler, repondre, type BaseDeTest, type Invitation, type Monde,
+  baseDeTest, commeJoueur, contenuPublic, empreinteDe, inviter, peupler, repondre, type BaseDeTest, type Invitation, type Monde,
 } from './aides.ts';
+
+// L'interrupteur des cercles vides (src/base/effacement.ts) est éteint tant que le porteur n'a pas répondu (D-115,
+// point A) : ces tests l'allument, sauf ceux qui jouent la position éteinte (à la fin de ce fichier).
+basculerLesCerclesVides(true);
 
 const T = new Date('2026-10-22T10:00:00Z'); // jeudi 22 octobre 2026, midi à Paris
 const avant = (ms: number) => new Date(T.getTime() - ms).toISOString();
@@ -256,6 +260,32 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const bilan = await passerLeMenage(espion, T);
       assert.equal(bilan.provisoires, 1);
       assert.equal(lues.filter((q) => q.includes('SELECT DISTINCT cercle_id AS cercle FROM membre')).length, 1, lues.join('\n'));
+    });
+  });
+}
+
+// Revue de code du lot 7, second tour, constat 7 : l'interrupteur des cercles vides, dans ses deux positions.
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`le ménage et l’interrupteur des cercles vides, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    const vide = randomUUID();
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Vide-R7', 'T01', 'T02', 'T03')", [vide]);
+    });
+    after(async () => {
+      basculerLesCerclesVides(true);
+      await base?.fin();
+    });
+
+    test('éteint, la passe laisse le cercle resté vide ; allumé, la passe suivante l’efface', async () => {
+      basculerLesCerclesVides(false);
+      assert.equal((await passerLeMenage(base.module('menage'), T)).cerclesVides, 0);
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 1);
+      basculerLesCerclesVides(true);
+      assert.equal((await passerLeMenage(base.module('menage'), T)).cerclesVides, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [vide])).rowCount, 0);
     });
   });
 }
