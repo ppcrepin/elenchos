@@ -195,9 +195,17 @@ export function lienAffiche(vue) {
   return c.ecran === 'lien' ? c.jeton : null;
 }
 
-/** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). @param {Gestes} g */
+/** La relecture de l'état, pour une erreur qui dit que l'étape a changé (CONTRAT.md, partie 6). Un joueur inscrit venu
+ *  par un lien le garde le temps du défi (`finirRejoindre`, ecrans/compte.js) ; sa première réponse partie, le jeton
+ *  avec elle (`jeton` à null), ce lien a servi : il est rendu ici, sans quoi l'état relu le rouvrirait, et, le défi fini
+ *  sur un autre appareil, le serveur dirait « Tu es déjà dans {cercle} … Il n'a pas servi » (revue de code de
+ *  l'intégration 1, constat 7). Avant sa première réponse, le lien reste : rouvert, il dit ce qu'il est devenu.
+ *  @param {Gestes} g */
 async function relire(g) {
+  const x = memoire.texte;
+  const servi = x !== null && x.inscrit && x.jeton === null ? memoire.jeton : null;
   oublierLeDefi();
+  if (servi !== null) g.oublierLien(servi);
   await g.actualiser();
 }
 

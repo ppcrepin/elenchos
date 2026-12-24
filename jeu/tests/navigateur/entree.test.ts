@@ -15,7 +15,9 @@
 // - les issues du lien (N12, N13, 5.14, N15) et « Un défi à la fois » ; un envoi sans réseau (N18), renvoyé une fois tout
 //   seul, le choix figé (lecture de Game design, etape2-lectures-gd.md, 2-2 lectures 9 et 15) ;
 // - un second lien touché pendant « Rejoindre », ou pendant qu'un premier lien s'ouvre, n'est pas oublié avec lui : il
-//   s'ouvre ensuite (revue de code de l'intégration 1, constat 5).
+//   s'ouvre ensuite (revue de code de l'intégration 1, constat 5) ;
+// - le joueur inscrit dont le défi est fini sur un autre appareil : un geste refusé mène à Aujourd'hui, sans rouvrir le
+//   lien qui a servi ; avant sa première réponse, le lien reste, et rouvert, il dit ce qu'il est devenu (constat 7).
 // Chaque écran passe les vérifications communes (rien ne déborde, le geste principal se voit, 44 px, un nom pour chaque
 // bouton, aucun « % ») ; rien ne part ailleurs que vers le serveur ; les mots sont ceux de textes/.
 
@@ -63,7 +65,9 @@ const REJOINDRE: EcranRejoindre = { invitant: THOMAS, pseudo: REGLAGES.pseudo, p
  *  première réponse jusqu'à Rejoindre, il est dans l'état (`defi`), et un lien rouvert pendant ce temps répond
  *  `entree_en_cours`. Rejoindre (`GET` et `POST /api/rejoindre`) répond comme le vrai serveur : à un compte qui a fini le
  *  défi, une fois ; ensuite, `etape_incorrecte`, et le lien du défi est celui d'un cercle où il est déjà. `obstacle` : ce
- *  qui l'empêche d'entrer ; trois cercles ou cercle complet, le défi reste en cours. */
+ *  qui l'empêche d'entrer ; trois cercles ou cercle complet, le défi reste en cours. Le défi fini, ici ou sur un autre
+ *  appareil (`finirAilleurs`), `GET /api/entree` et `POST /api/entree/repondre` répondent `etape_incorrecte`, comme le vrai
+ *  serveur, qui ne connaît plus de défi à ce compte. */
 function serveur(o: {
   lien: LienOuvert; mode?: ModeEntree; inscrit?: boolean; reprises?: (ReponseAffichee | null)[]; coupe?: boolean;
   session?: Etat['session']; accordAJour?: boolean; faits?: 0 | 1 | 2; obstacle?: EcranRejoindre['obstacle'];
@@ -111,11 +115,14 @@ function serveur(o: {
         session = 'aucune';
         return enveloppe({ efface: true, voie, revoque: true });
       }
+      // Le défi d'un compte fini (rejoint, ici ou ailleurs) : le vrai serveur ne lui connaît plus de défi.
       case 'GET /api/entree':
+        if (session === 'compte' && rejoint) return erreur('etape_incorrecte', 409);
         return enveloppe(faits < 3 ? { etat: 'texte', mode, invitant: mode === 'invite' ? THOMAS : null, rang: faits + 1, texte: texteDe(faits + 1),
           reprise: o.reprises?.[faits] ?? null } : { etat: 'finie' });
       case 'POST /api/entree/repondre': {
         if (coupe) { coupe = false; return null; }
+        if (session === 'compte' && rejoint) return erreur('etape_incorrecte', 409);
         faits += 1;
         const c = d.corps as { pari: number | null };
         return enveloppe(revelationDe(faits as 1, c.pari));
@@ -132,7 +139,9 @@ function serveur(o: {
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route) };
+  /** Le joueur inscrit finit le défi sur un autre appareil, et rejoint le cercle (revue de l'intégration 1, constat 7). */
+  const finirAilleurs = () => { faits = 3; rejoint = true; };
+  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route), finirAilleurs };
 }
 
 const m = (s: string) => s.toLowerCase();
@@ -577,6 +586,78 @@ describe('le créateur (N16) et le joueur inscrit (règle 15)', () => {
         'le lien du défi une fois, le second deux fois');
       await toucherContinuer(o.page);
       await attendreEcran(o.page, 'aujourdhui');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+describe('le joueur inscrit, son défi fini sur un autre appareil (revue de l’intégration 1, constat 7)', () => {
+  type Page = import('playwright-core').Page;
+  /** « Texte suivant », une fois actif (il attend la fin de l'échange précédent). */
+  const texteSuivant = (page: Page) =>
+    page.getByRole('button', { name: 'Texte suivant' }).and(page.locator(':not([aria-disabled="true"])')).click();
+  /** Le premier texte est joué ici : le jeton du lien part avec sa réponse. Puis `avant`, ici encore ; puis le défi est
+   *  fini sur un autre appareil ; puis `geste`, qui demande le serveur et reçoit `etape_incorrecte`. */
+  const cas: [string, (page: Page) => Promise<void>, (page: Page) => Promise<void>][] = [
+    ['« Texte suivant », après le premier', async () => {}, texteSuivant],
+    ['« Voir sa réponse », au deuxième texte', async (page) => {
+      await texteSuivant(page);
+      await verifie(page, 'entree_reprise');
+      await page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(page, 'entree_pari');
+      await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+    }, (page) => page.getByRole('button', { name: 'Voir sa réponse' }).click()],
+  ];
+  for (const [nom, avant, geste] of cas) {
+    test(`${nom} : refusé, il mène à Aujourd’hui, sans rouvrir le lien qui a servi (« Tu es déjà dans Famille… Il n’a pas servi »)`, async () => {
+      const srv = serveurInscrit();
+      const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: srv.repondre });
+      try {
+        await verifie(o.page, 'entree_reprise');
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await verifie(o.page, 'entree_pari');
+        await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+        await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+        await verifie(o.page, 'entree_revele');
+        assert.deepEqual(srv.corpsDe('POST /api/entree/repondre').map((x) => (x.corps as { jeton: string | null }).jeton), [JETON], 'le jeton est parti');
+        await avant(o.page);
+        srv.finirAilleurs();
+        await geste(o.page);
+        await attendreEcran(o.page, 'aujourdhui');
+        assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien n’est pas rouvert');
+        assert.ok(!(await texte(o.page)).includes(m('Il n’a pas servi')));
+        assert.deepEqual(o.refusees, []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  test('avant sa première réponse, le lien reste : refusé (un troisième cercle rejoint ailleurs), il est rouvert et dit ce qu’il est devenu', async () => {
+    const srv = serveurInscrit();
+    let ailleurs = false;
+    // Entré ailleurs dans un troisième cercle : le vrai serveur refuse la première réponse (`etape_incorrecte`), et le
+    // lien rouvert répond `trois_cercles`.
+    const repondre = (d: Demande) => {
+      if (ailleurs && d.route === 'POST /api/entree/repondre') { srv.repondre(d); return erreur('etape_incorrecte', 409); }
+      if (ailleurs && d.route === 'POST /api/lien') { srv.repondre(d); return enveloppe({ etat: 'trois_cercles' } satisfies LienOuvert); }
+      return srv.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: repondre });
+    try {
+      await verifie(o.page, 'entree_reprise');
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await verifie(o.page, 'entree_pari');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      ailleurs = true;
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await verifie(o.page, 'lien_trois_cercles');
+      assert.deepEqual(srv.corpsDe('POST /api/entree/repondre').map((x) => (x.corps as { jeton: string | null }).jeton), [JETON], 'le jeton n’a pas servi');
+      assert.equal(srv.corpsDe('POST /api/lien').length, 2, 'le lien, rouvert une fois');
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, []);
     } finally {
