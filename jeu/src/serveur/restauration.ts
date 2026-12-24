@@ -920,8 +920,10 @@ export async function toutDeconnecter(menage: pg.Pool): Promise<number> {
  *  servi resterait aussi longtemps que son invitant dans le cercle, et le fichier de l'invitant le dirait servi, à tort.
  *  Un défi en cours sur l'un d'eux part avec lui (clé étrangère). Ni les liens de créateur ni ceux de relecture, qui
  *  n'ouvrent les réponses de personne, ni un lien servi, ni un score. **Une décision du porteur, au moment de
- *  l'opération** (LISEZMOI de src/base, pas 3), pour de bon (D-102 point 3). `menage` : le module du ménage ; sous un
- *  autre, une erreur. Rend le nombre de liens effacés ; rejoué, 0. */
+ *  l'opération** (LISEZMOI de src/base, pas 3), pour de bon (D-102 point 3). Elle ne sert que dans la branche « avec
+ *  les journaux, sans la liste », jamais à côté du rejeu des liens : elle ne garde que le module, sans lire ni liste ni
+ *  journal, et rien d'autre ne l'arrête ailleurs (revue de code du lot 7, onzième tour, remarque 5). `menage` : le
+ *  module du ménage ; sous un autre, une erreur. Rend le nombre de liens effacés ; rejoué, 0. */
 export async function effacerLesLiensOuverts(menage: pg.Pool): Promise<number> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'le repli des liens');
