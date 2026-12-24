@@ -1095,6 +1095,42 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       }
     });
 
+    // D-138 : la phrase du dimanche se calcule sur Moi limité aux textes jusqu'à celui du dimanche. Une réponse au texte
+    // du lundi n'y entre pas, ni à une relecture jusqu'au lundi 18h, ni à la première lecture (le texte du lundi ouvre à
+    // 18h00 : on peut y répondre avant d'ouvrir sa révélation). Moi la prend tout de suite ; le dimanche suivant la compte.
+    test('Malik lit à 18h05, répond au texte du lundi le lundi à 9h, relit à 12h : la même phrase, mot pour mot, avec le même curseur (D-138)', async () => {
+      const x = await lecteur('Malik-l', 8, rangs(1, 8));
+      try {
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        const premiere = await x.phrase();
+        assert.deepEqual(premiere, { id: 'phrase', type: 'phrase_semaine', phrase: NETTE, curseur: curseurAffiche('S', curseurDepuis(8, 0)) });
+        // Lundi 9h : le texte du lundi (ouvert dimanche à 18h), une liberté ; elle déplacerait le curseur.
+        s.horloge.regler(A_PARIS(JOUR(9), 9));
+        const r = await appel('Malik-l', 'POST', '/api/repondre', { texte: T(9), position: LIBERTE.position, raison: LIBERTE.raison });
+        assert.equal(r.statut, 200, r.texte);
+        s.horloge.regler(A_PARIS(JOUR(9), 12));
+        assert.deepEqual(await x.phrase(), premiere);
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 1, avant: 0 }]);
+      } finally {
+        await x.fin();
+      }
+    });
+
+    test('Iris répond au texte du lundi le dimanche à 18h02, puis ouvre sa révélation pour la première fois à 18h05 : sa phrase ne compte pas cette réponse (D-138)', async () => {
+      const x = await lecteur('Iris', 9, rangs(1, 7));
+      try {
+        // Sept sécurités jusqu'au texte du dimanche : pas encore nette. La huitième, au texte du lundi, la rendrait nette.
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 2));
+        const r = await appel('Iris', 'POST', '/api/repondre', { texte: T(9), position: SECURITE.position, raison: SECURITE.raison });
+        assert.equal(r.statut, 200, r.texte);
+        s.horloge.regler(A_PARIS(DIMANCHE_1, 18, 5));
+        assert.deepEqual(await x.phrase(), { id: 'phrase', type: 'phrase_semaine', phrase: SEMAINE, curseur: curseurAffiche('S', curseurDepuis(7, 0)) });
+        assert.deepEqual(await x.gardee(), [{ jour: DIMANCHE_1, nettes: 0, avant: 0 }]);
+      } finally {
+        await x.fin();
+      }
+    });
+
     test('Hugo répond en retard à 18h08 et ouvre à 18h09 : sa première lecture compte sa réponse ; le dimanche suivant, pas de redite', async () => {
       const x = await lecteur('Hugo-a', 3, rangs(1, 7));
       try {
