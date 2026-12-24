@@ -1049,6 +1049,46 @@ describe('Aujourd’hui ne vient pas : l’état du système et « Réessayer »
       }
     });
   }
+
+  // Un serveur incohérent : l'état dit « en jeu », Aujourd'hui le refuse toujours. Chaque refus relisait l'état, puis
+  // Aujourd'hui, sans fin : environ 250 demandes en 2,5 s, l'écran vide (revue de code du septième tour du lot A,
+  // remarque 3). Deux relectures à la suite au plus, puis la panne du serveur muet et « Réessayer », qui en rend deux.
+  for (const [code, statut] of [['non_connecte', 401], ['etape_incorrecte', 409]] as const) {
+    test(`iPhone SE, Aujourd’hui toujours refusé (${code}) quand l’état dit « en jeu » : trois demandes, pas une boucle ; la phrase du serveur muet, « Réessayer »`, async () => {
+      let jour: 'refus' | 'ok' = 'refus';
+      const compte = { etat: 0, jour: 0 };
+      const api = (d: Demande) => {
+        switch (d.route) {
+          case 'GET /api/etat': compte.etat += 1; return enveloppe(ETAT);
+          case 'GET /api/aujourdhui': compte.jour += 1; return jour === 'ok' ? enveloppe(attente()) : erreur(code, statut);
+          case 'POST /api/vu': case 'POST /api/geste': return enveloppe({ note: true });
+          default: return erreur('introuvable', 404);
+        }
+      };
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: 'j'.repeat(43), accord: 'granted' }, api });
+      try {
+        // 2,5 s depuis la première demande du jour, comme la revue : les demandes comptées, puis l'écran.
+        await attendre(async () => compte.jour > 0, 5000);
+        await o.page.waitForTimeout(2500);
+        assert.deepEqual(compte, { etat: 3, jour: 3 }, 'l’ouverture, puis deux relectures');
+        assert.deepEqual(await lire(o.page), { ecran: 'aujourdhui', titre: MUET, titreVu: true, vus: [MUET, 'Réessayer'], onglets: 3, bouton: ['Réessayer'], main: 'le titre' });
+        assert.deepEqual(await verifierEcran(o.page), []);
+        // « Réessayer », le serveur toujours incohérent : de nouveau trois demandes au plus, et la même panne.
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await attendre(async () => compte.jour === 6, 3000);
+        await o.page.waitForTimeout(1500);
+        assert.deepEqual(compte, { etat: 6, jour: 6 }, '« Réessayer » : trois demandes de plus');
+        assert.equal((await lire(o.page)).titre, MUET);
+        // Le serveur redevenu cohérent : « Réessayer » mène à l'attente.
+        jour = 'ok';
+        await o.page.getByRole('button', { name: 'Réessayer' }).click();
+        await attendreEcran(o.page, 'en_attendant');
+        assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource')), []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
 });
 
 describe('le premier chargement d’Aujourd’hui : un écran vide, un titre pour VoiceOver seul, jamais « Bientôt ici » (revue de code du sixième tour du lot A, constat 2)', () => {

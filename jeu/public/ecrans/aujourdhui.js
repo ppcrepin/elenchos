@@ -41,8 +41,9 @@ const memoire = {
   reponse: null,
   pasEncoreServi: false,
   /** La dernière demande d'Aujourd'hui n'a pas abouti : la phrase qui le dit, celle du serveur muet (le serveur n'a pas
-   *  répondu, ou a répondu par une panne), ou celle de trop de demandes (revue de code du sixième tour du lot A,
-   *  remarque 5) ; null si elle a abouti. Sans réponse gardée, l'onglet le dit ; avec une, le dernier état connu reste.
+   *  répondu, a répondu par une panne, ou a refusé Aujourd'hui trop de fois à la suite, `chargerAujourdhui`), ou celle
+   *  de trop de demandes (revue de code du sixième tour du lot A, remarque 5) ; null si elle a abouti. Sans réponse
+   *  gardée, l'onglet le dit ; avec une, le dernier état connu reste.
    *  @type {string | null} */
   panne: null,
   /** Le serveur a refusé Aujourd'hui (`etape_incorrecte`, `non_connecte`) : la réponse gardée n'est plus sûre, le point
@@ -57,6 +58,15 @@ const memoire = {
   /** Les demandes encore en route. */
   enRoute: 0,
 };
+
+/** Les relectures de l'état demandées par l'onglet après un refus d'Aujourd'hui, à la suite, depuis la dernière réponse
+ *  qui n'était pas un refus (`ranger`) ou le dernier « Réessayer » (`enPanne`). Hors de `memoire` : un état relu qui
+ *  n'est pas celui d'un compte oublie Aujourd'hui (`oublierAujourdhui`), et le compte repartirait de zéro. */
+let relectures = 0;
+/** Les relectures permises à la suite. Un serveur cohérent n'en demande qu'une (une étape changée, ou une session
+ *  échue, entre l'état et Aujourd'hui) ; un serveur incohérent, qui refuse Aujourd'hui quand l'état dit « en jeu », en
+ *  demandait sans fin (revue de code du septième tour du lot A, remarque 3 : 250 demandes en 2,5 s). */
+const RELECTURES = 2;
 
 /** Une demande d'Aujourd'hui, numérotée. `derniere` : aucune autre n'est partie depuis (la seule à ranger).
  *  @param {Gestes} g */
@@ -77,9 +87,11 @@ async function demander(g) {
 function ranger(r) {
   if (!r.joint) {
     memoire.panne = C.reseau.injoignable;
+    relectures = 0;
     return false;
   }
   memoire.panne = null;
+  if (r.reponse.ok || (r.reponse.erreur !== 'etape_incorrecte' && r.reponse.erreur !== 'non_connecte')) relectures = 0;
   if (r.reponse.ok) {
     memoire.reponse = { aujourdhui: r.reponse.donnees, horloge: r.reponse.horloge, recuA: performance.now() };
     memoire.pasEncoreServi = false;
@@ -96,11 +108,21 @@ function ranger(r) {
   return false;
 }
 
-/** Va chercher Aujourd'hui, à chaque nouvel état. @param {Vue} _vue @param {Gestes} g */
+/** Va chercher Aujourd'hui, à chaque nouvel état. Un refus relit l'état, `RELECTURES` fois à la suite au plus ; au-delà,
+ *  l'onglet montre la panne, celle du serveur muet, avec « Réessayer » (`enPanne`) : la réponse gardée n'est plus sûre
+ *  (`refuse`), et l'onglet ne la montre plus. @param {Vue} _vue @param {Gestes} g */
 export async function chargerAujourdhui(_vue, g) {
   avancerBandeauCree(true);
   const { r, derniere } = await demander(g);
-  if (derniere && ranger(r)) await g.actualiser();
+  if (!derniere || !ranger(r)) return;
+  if (relectures < RELECTURES) {
+    relectures += 1;
+    await g.actualiser();
+    return;
+  }
+  memoire.reponse = null;
+  memoire.pasEncoreServi = false;
+  memoire.panne = C.reseau.injoignable;
 }
 
 /** La session change (un jeton rangé, ou oublié) : rien de l'ancienne ne reste, et une réponse encore en route pour
@@ -201,7 +223,8 @@ function enPanne(vue, g, onglets) {
   const e = ecran({
     nom: 'aujourdhui', onglets,
     corps: [titre(memoire.panne ?? C.reseau.injoignable)],
-    bas: btn1(C.reseau.reessayer, () => void g.actualiser(), { inactif: vue.occupe }),
+    // « Réessayer » rend ses relectures à l'onglet (`chargerAujourdhui`).
+    bas: btn1(C.reseau.reessayer, () => { relectures = 0; void g.actualiser(); }, { inactif: vue.occupe }),
   });
   if (vue.affichage.bandeau !== null) e.querySelector('h1')?.classList.add('cache-a-l-oeil');
   return e;
