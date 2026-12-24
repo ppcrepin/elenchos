@@ -81,6 +81,28 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       journaux: await lireLesJournaux(base.module('proprietaire'), lecture), enService: await lireLesCerclesEnService(menage(), lecture),
       choix: await lireLesChoix(menage(), lecture),
     });
+    /** Une scène entière : sauvegarder ; `apres` se joue sur la base perdue ; le pas 1 ; restaurer ; les listes de la
+     *  copie ; les deux rejeux et l'effacement des cercles disparus (rien à faire ici ; la carte de la base est déjà
+     *  dans la copie). Rend les listes. */
+    const scene = async (nom: string, apres: () => Promise<void>): Promise<ListesDeLaRestauration> => {
+      const copie = join(dossier, `${nom}.dump`);
+      execFileSync('pg_dump', ['--dbname', base.url, '--schema', base.schema, '--format', 'custom', '--file', copie]);
+      await apres();
+      const lu = await pas1();
+      await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
+      execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
+      const listes: ListesDeLaRestauration = { ...lu, ...(await lireLesCerclesDeLaCopie(menage())) };
+      assert.deepEqual(await rejouerLesEffacements(menage(), lu.journaux.effacements, plusTard, lu.enService), []);
+      assert.deepEqual(await rejouerLesDeparts(pools(), lu.journaux.departs, plusTard, lu.enService, jamais), { refaits: 0, cerclesEffaces: 0 });
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 0);
+      return listes;
+    };
+    /** La vérification, réduite à ce que ces scènes regardent. */
+    const verifier = async (listes: ListesDeLaRestauration) => {
+      const v = await verifierLaRestauration(menage(), listes);
+      return { ok: v.ok, sessions: v.sessionsHorsChoix, abonnements: v.abonnementsHorsChoix, refus: v.refusPasRetablis, carte: v.carteEnService };
+    };
 
     before(async () => {
       base = await baseDeTest(mode);
@@ -251,6 +273,50 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const adresseDeA = (await base.admin.query<{ jeton: string }>('SELECT jeton FROM abonnement WHERE id = $1', [abA])).rows[0]?.jeton as string;
       assert.ok(recu.some((x) => x.includes(adresseDeA)), 'le message de A est parti, vers son adresse');
       for (const id of [...choix.abonnements, ...choix.abonnementsWeb, ...choix.sessions]) assert.ok(!recu.some((x) => x.includes(id)), id);
+    });
+
+    // Trois scènes d'un seul appareil chacune (revue de code du neuvième tour, constat 2) : dans la sonde de Dan, une
+    // session et des abonnements reviennent ensemble, et chacun masque l'autre dans la vérification.
+    test('une session seule hors de la liste : Eli se déconnecte d’un appareil sans abonnement après la copie ; la vérification ne voit qu’elle, et `ok` est faux ; le rejeu la supprime', async () => {
+      const A = await appareil(eli);
+      const listes = await scene('session-seule', async () => {
+        assert.deepEqual((await s.demande('POST', '/api/deconnexion', { jeton: A.jeton, corps: {} })).json.donnees, { deconnecte: true });
+      });
+      assert.equal(await etat(A.jeton), 'compte', 'restaurée : l’appareil redevient connecté');
+      assert.deepEqual(await verifier(listes), { ok: false, sessions: 1, abonnements: 0, refus: 0, carte: true });
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, sessions: 1 });
+      assert.equal(await etat(A.jeton), 'aucune');
+      assert.deepEqual(await verifier(listes), { ok: true, sessions: 0, abonnements: 0, refus: 0, carte: true });
+    });
+
+    test('un abonnement d’Apple seul hors de la liste : Apple refuse l’adresse d’un appareil d’Eli après la copie ; sa session reste ; la vérification ne voit que l’abonnement, et `ok` est faux ; le rejeu le supprime', async () => {
+      const B = await appareil(eli);
+      const ab = await abonner(eli, B.session);
+      const listes = await scene('abonnement-seul', async () => {
+        await enTransaction(base.module('envoi'), {}, (c) => c.query('DELETE FROM abonnement WHERE id = $1', [ab]));
+      });
+      assert.equal(await existe('abonnement', ab), true, 'restaurée : l’abonnement revient');
+      assert.deepEqual(await verifier(listes), { ok: false, sessions: 0, abonnements: 1, refus: 0, carte: true });
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, abonnements: 1 });
+      assert.deepEqual([await existe('abonnement', ab), await etat(B.jeton)], [false, 'compte'], 'l’appareil reste connecté, sans abonnement');
+      assert.deepEqual(await verifier(listes), { ok: true, sessions: 0, abonnements: 0, refus: 0, carte: true });
+    });
+
+    test('un abonnement de navigateur retiré depuis la copie : le service de Chrome refuse l’adresse ; sa session reste ; la vérification le compte, et `ok` est faux ; le rejeu le supprime', async () => {
+      const C = await appareil(eli);
+      const nav = fauxNavigateur('C10Eli');
+      const web = randomUUID();
+      await commeJoueur(base, eli.id, (c) => c.query(
+        'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+        [web, eli.id, C.session, nav.chemin, nav.cles.p256dh, nav.cles.auth]));
+      const listes = await scene('navigateur-retire', async () => {
+        await enTransaction(base.module('envoi'), {}, (c) => c.query('DELETE FROM abonnement_web WHERE id = $1', [web]));
+      });
+      assert.equal(await existe('abonnement_web', web), true, 'restaurée : l’abonnement du navigateur revient');
+      assert.deepEqual(await verifier(listes), { ok: false, sessions: 0, abonnements: 1, refus: 0, carte: true });
+      assert.deepEqual(await rejouerLesChoix(pools(), listes, plusTard), { ...AUCUN, abonnementsWeb: 1 });
+      assert.deepEqual([await existe('abonnement_web', web), await etat(C.jeton)], [false, 'compte']);
+      assert.deepEqual(await verifier(listes), { ok: true, sessions: 0, abonnements: 0, refus: 0, carte: true });
     });
 
     test('le repli « tout déconnecter », décision du porteur : plus aucune session, plus aucun abonnement ; aucun jeton n’ouvre plus rien', async () => {
