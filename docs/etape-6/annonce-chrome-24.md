@@ -39,7 +39,7 @@ Dites-moi quand vous avez lu.
 
 ---
 
-*Renvois.* Annonce avant la mise en ligne, avec tout ce qu'elle contient : D-102 point 2, D-124 point 2. La phrase de l'icône : D-118 point 6 c, D-124 point 1. La déconnexion : D-109 (premier choix), D-113 point 8 (second). Les curseurs : D-106. Le moment : D-100 point 3, D-102 point 2, D-124 point 2. Le contrôle : `docs/etape-6/sortie/note-mise-en-ligne.md`, « Le contrôle après chaque mise en ligne » et « Cette mise en ligne (intégration 1) ». En ligne aujourd'hui : `38fffe7`. Part : `4b35d26` (fusion de `ec8e005`, intégration 1).
+*Renvois.* Annonce avant la mise en ligne, avec tout ce qu'elle contient : D-102 point 2, D-124 point 2. La phrase de l'icône : D-118 point 6 c, D-124 point 1. La déconnexion : D-109 (premier choix), D-113 point 8 (second). Les curseurs : D-106. Le lien de coupure : D-101 point 2. Le moment : D-100 point 3, D-102 point 2, D-124 point 2. Le contrôle : `docs/etape-6/sortie/note-mise-en-ligne.md`, « Le contrôle après chaque mise en ligne » et « Cette mise en ligne (intégration 1) ». En ligne aujourd'hui : `38fffe7`. Part : `4b35d26` (fusion de `ec8e005`, intégration 1).
 
 ---
 
