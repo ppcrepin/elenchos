@@ -43,8 +43,8 @@ export const REVELATION = Object.freeze({
     leMilieuDuCercle: 'le milieu du cercle',
     /** Ce que VoiceOver lit de la barre : le milieu, puis l'ordre des parts, sans nombre, puis les réponses absentes
      *  (mots-etape2.md, partie 15 ; la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2, et
-     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). Provisoire (D-134) : UX et Game design
-     *  régleront la forme finale ; en attendant, `milieu` est le seul mot sous le trait, sans « entre ». */
+     *  avis-cercle-cinq-nuances-legende-ux.md, point 4 ; D-130 point 5). `milieu` : le mot écrit sous le trait, jamais
+     *  « entre » (D-134 ; UX et Game design, voiceover-barre-d134-ux.md, partie 2). */
     lu: Object.freeze({
       auMilieu: 'Au milieu du cercle : {milieu}.',
       /** Une seule réponse dans le cercle : « Aucune réponse : … » n'est pas dite, la phrase la contient déjà. */

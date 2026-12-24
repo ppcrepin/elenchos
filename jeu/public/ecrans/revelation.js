@@ -398,16 +398,18 @@ function enUneListe(noms) {
 }
 
 /**
- * Provisoire (D-134) : la forme finale de cette phrase reste à régler par UX et Game design ; en attendant, le milieu se
- * dit par le seul mot sous le trait, sans « entre », et la suite est inchangée.
- *
  * Ce que VoiceOver lit de la barre, d'une phrase (la lettre d'UX, avis-cercle-cinq-nuances-maquettes-ux.md, partie 2 ;
- * D-130 point 5) : « Au milieu du cercle : Neutre. », le mot sous le trait (`motSousLeTrait`) ; puis, sans nombre :
+ * D-130 point 5 ; après D-134, UX et Game design, voiceover-barre-d134-ux.md, partie 2) : « Au milieu du cercle :
+ * Neutre. », le mot écrit sous le trait (`motSousLeTrait`, jamais recalculé à part), jamais « entre » ; puis, sans
+ * nombre :
  * - une seule réponse dans le cercle : « Toutes les réponses : Favorable. », sans « Aucune réponse : … » ;
  * - plusieurs réponses, toutes à parts égales : « À parts égales : Défavorable et Favorable. », dans l'ordre de la
  *   barre, puis « Aucune réponse : … » s'il y a lieu ;
  * - sinon : « Le plus souvent : Favorable ; puis Défavorable et Très favorable, à égalité. », puis « Aucune réponse :
  *   … » s'il y a lieu. À égalité, les réponses se lisent dans l'ordre de Répondre.
+ * Le mot du milieu s'entend donc toujours une seconde fois : dans les parts s'il a un morceau sur la barre, dans
+ * « Aucune réponse » sinon (un niveau juste au milieu des deux réponses, ou Neutre entre deux réponses que deux
+ * niveaux séparent).
  * @param {AvisCercle} a
  */
 export function avisLu(a) {

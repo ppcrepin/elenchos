@@ -58,6 +58,9 @@
     const phrase = dessus !== null && dessus.classList.contains('ttl') ? dessus.textContent ?? '' : '';
     const verbe = mot === 'Neutre' ? 'partagé' : /^(très )?défavorable$/i.test(mot) ? 'rejeté' : /^(très )?favorable$/i.test(mot) ? 'adopté' : null;
     if (verbe === null || !phrase.includes(verbe)) defauts.push(`la phrase du cercle ne suit pas le mot sous le trait : « ${phrase} », ${mot}`);
+    // VoiceOver dit d'abord le mot écrit sous le trait, jamais « entre » (D-134 ; UX, voiceover-barre-d134-ux.md).
+    const luNet = lu.replace(/\s+/g, ' ');
+    if (!luNet.startsWith(`Au milieu du cercle : ${mot}. `) || /entre/i.test(luNet)) defauts.push(`VoiceOver ne dit pas le mot sous le trait : « ${luNet} »`);
     // Les morceaux : un par réponse donnée, dans l'ordre, bout à bout, une fente de 2 px entre deux, la barre entière.
     const morceaux = Array.from(barre.querySelectorAll('.avis-morceau')).map((m) => ({
       position: Number(m.getAttribute('data-position')), r: m.getBoundingClientRect(), fond: getComputedStyle(m).backgroundColor }));
