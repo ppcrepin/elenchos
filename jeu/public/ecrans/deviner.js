@@ -296,6 +296,21 @@ function nomDeLaManche(e) {
   return e.total > 1 ? remplir(D.cercleRang, { nom: e.cercle.nom, rang: e.rang, total: e.total }) : e.cercle.nom;
 }
 
+/**
+ * « Famille · 1 sur 2 · Hier : {titre} », en trois morceaux que le CSS coupe dans l'ordre : le titre d'abord, le nom du
+ * cercle seulement s'il ne tient pas seul, « 1 sur 2 » jamais (revue de code du lot A, constat 9). Les mots, ceux de
+ * `cercleRang` et `hier` ; chaque « · » ouvre le morceau qu'il annonce, l'écart entre morceaux fait l'espace.
+ * @param {MancheOuverte} e
+ */
+function ligneDHier(e) {
+  // « {nom} · {rang} sur {total} » sans le nom : « · 1 sur 2 ».
+  const rang = e.total > 1 ? remplir(D.cercleRang, { nom: '', rang: e.rang, total: e.total }).trim() : null;
+  return h('span', { classe: 'hier-ligne' },
+    h('span', { classe: 'hier-cercle' }, e.cercle.nom),
+    rang !== null ? h('span', { classe: 'hier-rang' }, rang) : null,
+    h('span', { classe: 'hier-titre' }, `· ${remplir(D.hier, { titre: e.texteHier.titre })}`));
+}
+
 /** La ligne d'une carte : « Défavorable · « … » », « Neutre · aucune des quatre raisons », « Très favorable · raison
  *  cachée » (2.1 ; E10). @param {CarteADeviner} k */
 function ligneDeLaCarte(k) {
@@ -544,8 +559,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets) {
       // jusqu'à ce qu'il s'affiche.
       bandeauIncomplet(a),
       // Le cercle et le texte d'hier sur une ligne ; la question, la rangée des réponses, puis la réponse, seule.
-      h('div', { classe: 'small hier' },
-        h('span', null, `${nomDeLaManche(e)} · ${remplir(D.hier, { titre: e.texteHier.titre })}`), h('span', { 'aria-hidden': 'true' }, '·'),
+      h('div', { classe: 'small hier' }, ligneDHier(e), h('span', { 'aria-hidden': 'true' }, '·'),
         lien(D.relire, () => { memoire.feuille = { sorte: 'relire' }; g.rendre(); })),
       h('h2', { classe: 'q', tabindex: -1 }, t(D.questionUne)),
       total > 1 ? rangee(e, n, aller) : null,

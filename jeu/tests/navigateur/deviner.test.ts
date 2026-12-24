@@ -434,6 +434,60 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
     }).map((b) => (b.getAttribute('aria-label') || b.innerText).trim());
     return { deborde: c.scrollHeight - c.clientHeight, caches };
   })()`) as Promise<{ deborde: number; caches: string[] }>;
+  // La ligne du haut, « Famille · 1 sur 2 · Hier : {titre} · Relire » (revue de code du lot A, constat 9 ;
+  // lotA-revue-reponses-ux.md, partie 4) : sur une ligne, coupée dans cet ordre, le titre d'abord, le nom du cercle
+  // seulement s'il ne tient pas seul, « 1 sur 2 » jamais ; « Relire » entier. Le texte entier reste dans la page.
+  const ligneDuHaut = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const l = document.querySelector('section.ecran .corps > .hier'); const morceau = (c) => l.querySelector('.' + c);
+    const coupe = (e) => (e ? e.scrollWidth > e.clientWidth + 0.5 : null);
+    const r = document.createRange(); r.selectNodeContents(l);
+    return { cercle: coupe(morceau('hier-cercle')), rang: coupe(morceau('hier-rang')), rangTexte: morceau('hier-rang')?.textContent ?? null,
+      titre: coupe(morceau('hier-titre')), titreLarge: Math.round(morceau('hier-titre').getBoundingClientRect().width),
+      relire: (() => { const b = l.querySelector('.link'); const bb = b.getBoundingClientRect(); return b.scrollWidth <= b.clientWidth + 0.5 && bb.right <= l.getBoundingClientRect().right + 0.5; })(),
+      // Une ligne : chaque morceau de texte (nœud texte) a son milieu à la même hauteur, à 2 px près.
+      lignes: (() => { const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT); const m = [];
+        for (let n = w.nextNode(); n; n = w.nextNode()) { const q = document.createRange(); q.selectNodeContents(n);
+          for (const x of q.getClientRects()) if (x.width > 0) m.push(x.top + x.height / 2); }
+        return Math.max(...m) - Math.min(...m) <= 2 ? 1 : 2; })(),
+      texte: l.querySelector('.hier-ligne').textContent };
+  })()`) as Promise<{ cercle: boolean; rang: boolean | null; rangTexte: string | null; titre: boolean; titreLarge: number; relire: boolean; lignes: number; texte: string }>;
+  const T60 = 'Rémunération et statut des accompagnants d’élèves handicapés';
+  const C40 = 'Les cousins de la branche Dupont-Lefebre';
+  for (const f of [SE, A640]) {
+    test(`${f.nom} : la ligne du haut, coupée dans l’ordre (le titre, puis le nom du cercle s’il ne tient pas seul, « 1 sur 2 » jamais)`, async (t) => {
+      for (const [nom, total, titre, attendu] of [
+        ['Famille', 1, HIER.titre, { cercle: false, titre: false }],
+        ['Famille', 2, T60, { cercle: false, titre: true }],
+        [C40, 1, T60, { cercle: false, titre: true }],
+        // Un nom de 40 signes, le plafond du serveur, tient avec « 1 sur 2 » : il reste 26 px du titre en 375 et 11 en 360.
+        [C40, 2, T60, { cercle: false, titre: true }],
+        // Au-delà du plafond, pour voir l'ordre : le titre effacé, puis le nom coupé.
+        [`${C40}, ${C40}`, 2, T60, { cercle: true, titre: true }],
+      ] as const) {
+        const srv = serveur({ avant: aujourdhui(manche({ cercle: { id: 'c-x', nom }, rang: 1, total, texteHier: { ...HIER, titre } }), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [] } }) });
+        const o = await ouvrirAu(f, 'clair', srv.repondre);
+        try {
+          await attendreEcran(o.page, 'deviner');
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          const m = await ligneDuHaut(o.page);
+          t.diagnostic(`${nom.length} + ${total > 1 ? '« 1 sur 2 » + ' : ''}${titre.length} signes : nom ${m.cercle ? 'coupé' : 'entier'}, titre ${m.titre ? `coupé (${m.titreLarge} px)` : 'entier'}`);
+          assert.equal(m.lignes, 1, 'une ligne');
+          assert.equal(m.relire, true, '« Relire » entier');
+          assert.equal(m.cercle, attendu.cercle, `${nom} : le nom`);
+          assert.equal(m.titre, attendu.titre, `${titre} : le titre`);
+          if (total > 1) assert.deepEqual([m.rang, m.rangTexte?.replace(/\s+/g, ' ')], [false, '· 1 sur 2'], '« 1 sur 2 » jamais coupé');
+          else assert.equal(m.rang, null);
+          // Le nom ne se coupe que si le titre est déjà effacé.
+          if (m.cercle) assert.ok(m.titreLarge <= 1, `le titre d’abord : ${m.titreLarge} px`);
+          assert.ok(m.texte.includes(nom) && m.texte.includes(titre), 'le texte entier dans la page');
+          assert.deepEqual(await verifierEcran(o.page), []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
   /** Dans chaque colonne de la rangée : la position entière (jamais coupée), et le rond entier, dans la colonne. */
   const rangeeEntiere = async (page: import('playwright-core').Page) => page.evaluate(`[...document.querySelectorAll('nav.rangee > .page')].map((b) => {
     const p = b.querySelector('.pos-page'); const r = b.querySelector('.rond-page');

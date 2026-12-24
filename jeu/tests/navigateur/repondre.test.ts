@@ -573,6 +573,7 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
   const SE: Format = { nom: 'iPhone SE 375 × 667', porte: 'app', ecran: { width: 375, height: 667 }, zones: { top: 20, bottom: 0 } };
   const I15: Format = { nom: 'iPhone 15 393 × 852', porte: 'app', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
   const A360: Format = { nom: 'Android 360 × 780', porte: 'web', ecran: { width: 360, height: 780 }, zones: null };
+  const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 360, height: 640 }, zones: null };
   const ouvrirAu = async (f: Format, theme: Theme, a: Aujourdhui, defi: boolean): Promise<PageOuverte> => {
     const srv = serveur({ avant: a });
     const etat: Etat = { ...ETAT, defi: defi ? { invitant: v('m-thomas', 'Thomas', 'T'), faits: 3 } : null,
@@ -639,6 +640,49 @@ describe('Répondre se voit d’un bloc, sur chacun de ses trois écrans (D-112 
     const avec = hauteurs(); b.style.paddingInline = '0px'; const sans = hauteurs(); b.style.paddingInline = '';
     return { cadre, centre, lignesAjoutees: avec.flatMap((h, i) => (h > sans[i] + 1 ? [b.children[i].className || b.children[i].tagName] : [])) };
   })()`) as Promise<{ cadre: boolean; centre: boolean; lignesAjoutees: string[] }>;
+  // Le titre en rappel sur « Ton avis ? » (revue de code du lot A, constat 9 ; lotA-revue-reponses-ux.md, partie 4) :
+  // deux lignes au plus, puis « … » ; un titre de 60 signes, le plafond du serveur, s'y lit en entier. Le texte entier
+  // reste dans la page. Mesuré le 24 décembre 2026, l'espace vraiment libre de l'écran, avec le titre de 60 signes aux
+  // lettres larges : 95 px en 375 × 667 (il y tient sur une ligne), 70 en 360 × 640 et 200 en 360 × 780 (deux lignes,
+  // 20 px de plus), 207 sur l'iPhone 15. Le titre ordinaire, sur une ligne, en laisse 95 et 90.
+  const titreRappel = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const p = document.querySelector('section.ecran .corps > .titre-rappel'); const bas = p.getBoundingClientRect().bottom;
+    const r = document.createRange(); r.selectNodeContents(p);
+    const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0 && x.top < bas - 1).map((x) => Math.round(x.top))).size;
+    const c = document.querySelector('section.ecran > .corps');
+    const fin = Math.min(innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+    const libre = Math.round(fin - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom)));
+    return { lignes, entier: p.scrollHeight <= p.clientHeight + 1, texte: p.textContent, libre };
+  })()`) as Promise<{ lignes: number; entier: boolean; texte: string; libre: number }>;
+  const LARGE = 'Rémunération et statut des accompagnants d’élèves handicapés';
+  const TROP = `${LARGE}, ${LARGE.toLowerCase()}, ${LARGE.toLowerCase()}`;
+  for (const [f, libreMin] of [[SE, 95], [A640, 70], [A360, 200], [I15, 207]] as const) {
+    test(`${f.nom} : le titre en rappel sur « Ton avis ? », deux lignes au plus puis « … », un titre de 60 signes en entier`, async (t) => {
+      for (const [titre, lignes, entier] of [[LONG.titre, 2, true], [LARGE, 2, true], [TEXTE.titre, 1, true], [TROP, 2, false]] as const) {
+        // Le pire de la liste : 1.12, « Tu as rejoint Famille. », « Revoir » et un défi.
+        const o = await ouvrirAu(f, 'clair', aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois', texte: { ...LONG, titre } },
+          { repere: rien, bandeau: 'cercle_incomplet', arrivee: { cercle: FAMILLE }, revoirRevelation: 'revoir' }), true);
+        try {
+          await attendreEcran(o.page, 'repondre');
+          await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+          await attendreEcran(o.page, 'avis');
+          await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+          await o.page.waitForTimeout(100);
+          const m = await titreRappel(o.page);
+          t.diagnostic(`${titre.length} signes : ${m.lignes} ligne(s), ${m.entier ? 'en entier' : 'coupé'}, ${m.libre} px libres`);
+          assert.ok(m.lignes <= lignes, `${titre} : ${m.lignes} lignes`);
+          assert.equal(m.entier, entier, titre);
+          assert.equal(m.texte, titre, 'le texte entier dans la page');
+          if (titre.length === 60) assert.ok(m.libre >= libreMin, `${titre} : ${m.libre} px libres (mesuré ${libreMin})`);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          assert.deepEqual(await verifierEcran(o.page), []);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
+  }
+
   for (const f of [SE, I15, A360]) {
     for (const theme of ['clair', 'sombre'] as Theme[]) {
       test(`${f.nom}, ${theme} : ${ETATS.length} états, le texte, l’avis, la raison, rien sous le pli`, async () => {

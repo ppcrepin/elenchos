@@ -445,15 +445,25 @@ button.listrow { cursor: pointer; min-height: 44px; }
 :is([data-ecran="repondre"], [data-ecran="entree_texte"]) .texte-du-jour { margin-block: auto; padding: 10px;
   background: var(--fill); border-top: 6px double var(--caramel); border-radius: 14px;
   box-shadow: 0 1px 2px var(--shadow), 0 6px 16px var(--shadow); }
-.titre-rappel { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* le titre en rappel, sur « Ton avis ? » et l'avis du défi : deux lignes au plus, puis « … » ; un titre de 60 signes,
+   le plafond, s'y lit en entier (revue de code du lot A, constat 9 ; lotA-revue-reponses-ux.md, partie 4). Le texte
+   entier reste dans la page : un lecteur d'écran le lit en entier. */
+.titre-rappel { margin: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .rappel { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 0.9rem; color: var(--muted); }
 .rappel > .link { flex: none; }
 [data-ecran="raison"] .opt, [data-ecran="entree_raison"] .opt { font-size: 0.9375rem; line-height: 1.3; padding: 7px 10px; }
 [data-ecran="raison"] .opts, [data-ecran="entree_raison"] .opts { gap: 5px; }
 /* Deviner, une réponse par écran (D-112 ; D-114, point 2 ; aujourdhui-revu-ux-da-2.md, parties 1.5 et 1.6) */
-/* le cercle et le texte d'hier sur une ligne, le titre coupé s'il le faut, « Relire » toujours entier */
+/* le cercle et le texte d'hier sur une ligne, « Relire » toujours entier. Trois morceaux, coupés dans cet ordre : le
+   titre d'abord ; le nom du cercle seulement s'il ne tient pas seul ; « 1 sur 2 » jamais (revue de code du lot A,
+   constat 9 ; lotA-revue-reponses-ux.md, partie 4). Le titre rétrécit cent mille fois plus vite que le nom : il
+   s'efface avant que le nom ne perde une lettre. Le texte entier reste dans la page. */
 .hier { flex-wrap: nowrap; }
-.hier > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hier > .hier-ligne { display: flex; column-gap: 0.3em; min-width: 0; white-space: nowrap; }
+.hier-ligne > span { overflow: hidden; text-overflow: ellipsis; }
+.hier-ligne > .hier-cercle { flex: 0 1 auto; min-width: 0; }
+.hier-ligne > .hier-rang { flex: none; }
+.hier-ligne > .hier-titre { flex: 0 100000 auto; min-width: 0; }
 .hier > .link { margin-block: -12px; flex: none; }
 /* la rangée des réponses : une colonne par réponse, égales ; la position, puis le rond de serviette (double filet) qui
    porte l'initiale du proche posé, « – » si elle est passée, vide sinon. Ni chiffre ni halo : elle n'imite plus la

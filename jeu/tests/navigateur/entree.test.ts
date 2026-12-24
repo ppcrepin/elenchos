@@ -826,6 +826,43 @@ describe('le défi tient d’un bloc en 375 × 667, et la réponse reprise sur u
       }
     });
 
+    // Le titre en rappel sur l'avis du défi, comme sur « Ton avis ? » (revue de code du lot A, constat 9) : deux lignes au
+    // plus, puis « … » ; un titre de 60 signes en entier. Mesuré le 24 décembre 2026, l'espace libre de l'écran avec le
+    // titre de 60 signes aux lettres larges : 175 px en 375 × 667 (une ligne), 128 en 360 × 640 (deux lignes, 20 de plus).
+    for (const [ecran, libreMin] of [[{ width: 375, height: 667 }, 175], [{ width: 360, height: 640 }, 128]] as const) {
+      test(`${theme} : en ${ecran.width} × ${ecran.height}, le titre en rappel sur l’avis du défi, deux lignes au plus, 60 signes en entier`, async (t) => {
+        const LARGE = 'Rémunération et statut des accompagnants d’élèves handicapés';
+        for (const [titre, entier] of [[LONG.titre, true], [LARGE, true], [`${LARGE}, ${LARGE}, ${LARGE}`, false]] as const) {
+          const lien = { ...OUVERT, invitant: JB, premierTexte: { ...LONG, titre } };
+          const srv = serveur({ lien, mode: lien.mode });
+          const o = await ouvrirPage({ taille: 'iphoneSE', theme, ecran, pont: lienRecu(), api: srv.repondre });
+          try {
+            await verifie(o.page, 'entree_texte');
+            await versLAvis(o.page);
+            await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+            const m = await o.page.evaluate(`(() => {
+              const p = document.querySelector('section.ecran .corps .titre-rappel'); const bas = p.getBoundingClientRect().bottom;
+              const r = document.createRange(); r.selectNodeContents(p);
+              const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0 && x.top < bas - 1).map((x) => Math.round(x.top))).size;
+              const c = document.querySelector('section.ecran > .corps');
+              const fin = Math.min(innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+              const libre = Math.round(fin - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom)));
+              return { lignes, entier: p.scrollHeight <= p.clientHeight + 1, texte: p.textContent, libre };
+            })()`) as { lignes: number; entier: boolean; texte: string; libre: number };
+            t.diagnostic(`${titre.length} signes : ${m.lignes} ligne(s), ${m.entier ? 'en entier' : 'coupé'}, ${m.libre} px libres`);
+            assert.ok(m.lignes <= 2, `${m.lignes} lignes`);
+            assert.equal(m.entier, entier, titre);
+            assert.equal(m.texte, titre, 'le texte entier dans la page');
+            if (titre.length === 60) assert.ok(m.libre >= libreMin, `${m.libre} px libres (mesuré ${libreMin})`);
+            assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+            assert.deepEqual(await verifierEcran(o.page), []);
+          } finally {
+            await o.fermer();
+          }
+        }
+      });
+    }
+
     // La vraie carte d'accord (revue de code du lot A, constat 5) : mesurée à 46 px de reste en 375 × 667 et 51 px en
     // 360 × 640 ; le test le prouve à la plus petite taille aussi.
     test(`${theme} : en 360 × 640, la vraie carte d’accord, rien sous le pli, le bouton en bas`, async () => {
