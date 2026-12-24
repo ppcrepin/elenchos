@@ -1,5 +1,17 @@
 *Recopié par l'orchestrateur, d'après le rapport du lot A du 24 décembre 2026. Travaux en cours, non relus.*
 
+> **Erratum de l'auteur, reçu après coup.** Tous les chiffres « reste » positifs de ce rapport, et ceux du premier tour, sont trop hauts de 8 px. La mesure ne retirait pas la marge intérieure du bas de la zone qui défile. Les chiffres négatifs, qui disent de combien un écran défile, sont justes. Chiffres corrigés (iPhone SE / 360 × 640) :
+> - Deviner, le pire, réponse 1, une erreur affichée : **3 / 0 px libres** (au pixel près en 360 × 640) ;
+> - Deviner, le pire, réponse 3 : **13 / 11 px** ;
+> - la raison du défi, le pire : **7 / 0 px** ;
+> - le pari du défi, le pire : **24 / 25 px** ; la raison de Répondre, le pire : **23 / 16 px** ;
+> - l'attente, deux ou trois cercles de moins de trois, le plus chargé : **29 / 24 px** ; avec la nouvelle phrase de Chrome en 360 × 640 : **4 px** ;
+> - l'attente, un seul cercle de moins de trois, le plus chargé : **10 / 5 px** ;
+> - `injoignable` sur la carte du défi : **49 / 30 px** ; sur la révélation, le pire : **10 px** en SE, et elle défile toujours de 2 px en 360 × 640 ;
+> - Chrome, au plus juste en 360 × 780 : **88 px**.
+>
+> La marge de 24 px n'est pas tenue dans les mêmes cas, avec un écart plus grand. S'y ajoutent la raison de Répondre, le pire, en 360 × 640 (16 px), et l'attente à plusieurs cercles en 360 × 640 avec la phrase de Chrome (4 px).
+
 # Lot A, second tour : les dernières coupes
 
 Trois commits, après `b02aabb`, sans réécriture :
