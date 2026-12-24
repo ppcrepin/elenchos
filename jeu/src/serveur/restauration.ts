@@ -7,10 +7,9 @@
 //    pour tous les gestes (huitième tour, constat 4) ; ni installation ni retour en arrière pendant l'opération ;
 // 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire), la
 //    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), celle des choix de ses joueurs
-//    (`lireLesChoix`, de même) et celle de ses liens servis et de ses scores du défi encore là (`lireLesLiens`, de même ;
-//    neuvième tour, constat 4), et les garder hors de la base ; si
-//    une de ces lectures échoue, on s'arrête là (restaurer quand même : LISEZMOI, ce qui reste possible) ; le pas 2 les
-//    suit de deux heures au plus ;
+//    (`lireLesChoix`, de même) et celle de ses liens servis et de ses scores du défi encore là (`lireLesLiens`, de
+//    même ; neuvième tour, constat 4), et les garder hors de la base ; si une de ces lectures échoue, on s'arrête là
+//    (restaurer quand même : LISEZMOI, ce qui reste possible) ; le pas 2 les suit de deux heures au plus ;
 // 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
 //    (`lireLesCerclesDeLaCopie`, sous le ménage) ; puis jouer les migrations et les droits avec le code en service
 //    (`npm run migrer`), serveurs toujours arrêtés : une copie plus vieille que la dernière migration ferait échouer les
@@ -20,20 +19,22 @@
 //    toujours avant tout rejeu, le contrôle des listes : `verifierLaRestauration` une fois, qui ne doit pas refuser ;
 //    s'il refuse, la branche se choisit avant de rejouer (huitième tour, constat 3) ;
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
-//    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
-//    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-//    puis le rejeu des liens (`rejouerLesLiens`), qui ferme comme servis les liens que la copie a rouverts et efface les
-//    scores du défi déjà lus depuis (neuvième tour, constat 4) ; enfin la carte d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ;
-//    neuvième tour, constat 1), puis le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
-//    retirés depuis la copie et remet les refus posés depuis, ou, s'il ne peut pas se faire faute de liste, la décision
-//    du porteur de tout déconnecter (`toutDeconnecter`) ; faute de liste des liens, de même, sa décision d'effacer les
+//    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le
+//    passage à blanc (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés
+//    (`effacerLesCerclesDisparus`) ; puis le rejeu des liens (`rejouerLesLiens`), qui ferme comme servis les liens que
+//    la copie a rouverts et efface les scores du défi déjà lus depuis (neuvième tour, constat 4) ; puis la carte
+//    d'accord que servait la base perdue, rangée comme au démarrage du serveur (`rangerLaCarteEnService` ; neuvième
+//    tour, constat 1) ; enfin le rejeu des choix (`rejouerLesChoix`), qui supprime les appareils déconnectés ou
+//    retirés depuis la copie et remet les refus posés depuis. S'il ne peut pas se faire faute de liste, la décision du
+//    porteur de tout déconnecter (`toutDeconnecter`) ; faute de liste des liens, de même, sa décision d'effacer les
 //    liens d'invitation jamais servis (`effacerLesLiensOuverts` ; Juridique, ajout B) ;
 // 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », celle des choix ou celle des liens, les seuls
 //    rejeux (`verifierLesRejeux`) ;
 // 5. prévenir le porteur de ce qui reste perdu (huitième tour, constat 5) ; rouvrir le jeu : redémarrer les serveurs,
 //    revoir la coupure ; noter l'opération au registre des violations, puis effacer les listes gardées. De 17h30 à
-//    18h30, ni redémarrer les serveurs, ni rouvrir le jeu par le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
-//    18h, qui repartirait s'il était parti avant l'arrêt ; la demi-heure d'avant est une marge (septième tour, constat 6).
+//    18h30, ni redémarrer les serveurs, ni rouvrir le jeu par le lien de coupure : de 18h00 à 18h30, l'un et l'autre
+//    rattrapent le message de 18h, qui repartirait s'il était parti avant l'arrêt ; la demi-heure d'avant est une marge
+//    (septième tour, constat 6).
 // Chaque journal et chaque liste de cercles est étiqueté (sa sorte, sa date, son nombre, son empreinte), et les gestes
 // qui les reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place, lus dans l'ordre : coupés, échangés,
 // recopiés de travers ou d'une opération précédente, ils sont refusés, et rien n'est effacé (revue de code du cinquième
