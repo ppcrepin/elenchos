@@ -321,9 +321,10 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
 
   test('le même dimanche, une tension d’avant qui n’est plus nette sort aussi de la liste d’avant ; sans son droit, l’écriture échoue sans rien casser (Fanny)', async () => {
     // Sécurité : huit réponses (rangs 1 à 33), annoncée le 22 novembre. Égalité : neuf (rangs 2 à 39), annoncée le 29. Le 29
-    // au soir, sa réponse du rang 33 sort de son portrait, comme le ferait une correction d'étiquette entre le dimanche
-    // 18h et la relecture (Juridique, 24 décembre, partie 4) : sécurité n'est plus nette. Sa relecture garde la même
-    // phrase, retire sécurité des deux listes, et la liste d'avant reste parmi les annoncées.
+    // au soir, sa réponse du rang 33 sort de son portrait, effacée à la main (Juridique, 24 décembre, partie 4 ; depuis
+    // les versions datées, aucune correction du jeu ne le fait plus, badges.ts, les quatre écritures) : sécurité n'est
+    // plus nette. Sa relecture garde la même phrase, retire sécurité des deux listes, et la liste d'avant reste parmi les
+    // annoncées.
     const x = await joueur('Fanny', 6, [...tout('S', 33), ...tout('EM', 39), [35, 0], [42, 0]]);
     const ecrites = () => s.journal.filter((l) => l.includes('"erreur":"lecture_gardee:42501"')).length;
     const role = nomRole('jeu');
@@ -349,8 +350,9 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
 
   test('une tension annoncée à 18h n’est plus nette à la relecture : aucune autre n’est annoncée ce dimanche-là ; elle attend le dimanche suivant (Kim)', async () => {
     // Sécurité et égalité nettes la même semaine (rangs 33 et 34). Le 22 novembre à 18h05 : la sécurité. Le soir, sa
-    // réponse du rang 33 sort de son portrait (comme une correction d'étiquette) : la sécurité n'est plus nette. Relue à
-    // 21h, la phrase ne dit plus la sécurité, et ne dit pas l'égalité non plus : le résumé de la semaine.
+    // réponse du rang 33 sort de son portrait, effacée à la main (depuis les versions datées, aucune correction du jeu ne
+    // le fait plus) : la sécurité n'est plus nette. Relue à 21h, la phrase ne dit plus la sécurité, et ne dit pas
+    // l'égalité non plus : le résumé de la semaine.
     const x = await joueur('Kim', 10, [...tout('S', 33), ...tout('EM', 34), [35, 0], [42, 0]]);
     assert.equal(await x.lire(36), NETTE.S);
     assert.deepEqual(await x.gardee(), ligne(36, BIT.S, 0));
