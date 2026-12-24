@@ -51,7 +51,7 @@ const fini = aujourdhui({ type: 'en_attendant', phraseDuJour: null, compteARebou
 
 /** Un serveur joué par le test : il tient la manche, applique les gestes comme le serveur (un visage une fois ;
  *  changer de visage garde le « pourquoi », retirer ou passer l'efface), et note ce qu'il a reçu. */
-function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouverte: true }>; apresValider?: Aujourdhui; geste?: (n: number, route: string) => { statut: number; corps: unknown } | null | undefined }) {
+function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouverte: true }>; apresValider?: Aujourdhui; geste?: (n: number, route: string) => { statut: number; corps: unknown } | null | undefined; etat?: Etat }) {
   const recus: { route: string; corps: unknown }[] = [];
   let courant = o.avant;
   let n = 0;
@@ -68,7 +68,7 @@ function serveur(o: { avant: Aujourdhui; ouverte?: Extract<EtapeDeviner, { ouver
       if (force !== undefined) return force;
     }
     switch (d.route) {
-      case 'GET /api/etat': return enveloppe(ETAT);
+      case 'GET /api/etat': return enveloppe(o.etat ?? ETAT);
       case 'GET /api/aujourdhui': return enveloppe(courant);
       case 'POST /api/deviner/ouvrir':
         courant = { ...courant, etape: o.ouverte ?? manche() };
@@ -504,6 +504,87 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
         }
       });
     }
+  }
+
+  // Les états du tableau d'UX (lotA-revue-reponses-ux.md, 2, « Ce que ça donne »), et le cas sans solution : un autre
+  // cercle sans rien à deviner, avec deux cercles, puis trois. En 375 × 667 et 360 × 640, sur chaque réponse (la
+  // dernière avec un visage posé, « Devine aussi pourquoi » paru) : rien ne défile, sauf le cas sans solution, qui ne
+  // défile pas plus que mesuré ; le bouton principal se voit toujours, le dernier du bas.
+  const R50 = (n: number) => `Une raison ordinaire de cinquante signes, numéro ${n}.`.slice(0, 50);
+  const avecRaisons = (proposes: Visage[], r: (n: number) => string) => manche({
+    rang: 1, total: 2, texteHier: { ...HIER, titre: 'Un titre aussi long que le format le permet, soixante signes' },
+    cartes: [
+      { id: 'k1', position: 1, raison: { rang: 1, texte: r(1) }, pose: null, pourquoi: null, passee: false },
+      { id: 'k2', position: 5, raison: { rang: 2, texte: r(2) }, pose: null, pourquoi: null, passee: false },
+      { id: 'k3', position: 1, raison: 'cachee', pose: null, pourquoi: null, passee: false },
+    ],
+    proposes, raisonsHier: [1, 2, 3, 4].map((n) => ({ rang: n as 1 | 2 | 3 | 4, texte: r(n) })),
+  });
+  const DEUX_CERCLES = { repere: { deviner: 'en_cours' as const, repondre: 'a_venir' as const, cercles: [{ nom: 'Famille', etat: 'en_cours' as const }, { nom: 'Amis', etat: 'a_venir' as const }] } };
+  const UN_CERCLE = { repere: { deviner: 'en_cours' as const, repondre: 'a_venir' as const, cercles: [] } };
+  const COMPOSES = ['Marie-Charlotte', 'Jean-Baptiste', 'Anne-Sophie', 'Pierre-Alexandre', 'Marie-Christine', 'Louis-Ferdinand'].map((p, i) => v(`c-${i}`, p, p.slice(0, 1) + p.split('-')[1]?.slice(0, 1)));
+  const P24 = ['Marie-Charlotte Dupontel', 'Jean-Baptiste Lefebvrier', 'Anne-Sophie Vandenberghe', 'Pierre-Alexandre Morinea', 'Marie-Christine Beaumont',
+    'Charles-Édouard Lambertt', 'Louis-Ferdinand Celinier', 'Anne-Catherine Montgolfi', 'Jean-Christophe Delacroi'].map((p, i) => v(`p-${i}`, p, p.slice(0, 1) + String.fromCharCode(65 + i)));
+  const AVEC_DEFI: Etat = { ...ETAT, defi: { invitant: THOMAS, faits: 3 } };
+  const ETATS_UX: { cas: string; a: Aujourdhui; etat?: Etat; horsLigne?: boolean; defile?: { se: number[]; a640: number[] } }[] = [
+    { cas: 'le pire et « Revoir »', a: { ...PIRE, revoirRevelation: 'revoir' } },
+    { cas: 'le pire et un défi', a: PIRE, etat: AVEC_DEFI },
+    { cas: 'le pire, « Revoir » et un défi', a: { ...PIRE, revoirRevelation: 'revoir' }, etat: AVEC_DEFI },
+    { cas: 'le pire et « Tu as rejoint Amis. »', a: { ...PIRE, arrivee: { cercle: AMIS } } },
+    { cas: 'le pire, sans réseau', a: PIRE, horsLigne: true },
+    { cas: 'une manche ordinaire, « Revoir », un défi, des raisons de 50 signes', a: aujourdhui(avecRaisons(NEUF.slice(0, 3), R50), { ...UN_CERCLE, revoirRevelation: 'revoir' }), etat: AVEC_DEFI },
+    { cas: 'une manche ordinaire, « Revoir », un défi, des raisons de 110 signes', a: aujourdhui(avecRaisons(NEUF.slice(0, 3), R110), { ...UN_CERCLE, revoirRevelation: 'revoir' }), etat: AVEC_DEFI },
+    { cas: 'neuf visages, « Revoir », des raisons de 50 signes', a: aujourdhui(avecRaisons(NEUF, R50), { ...UN_CERCLE, revoirRevelation: 'revoir' }) },
+    { cas: 'sept visages, « Revoir », des raisons de 110 signes', a: aujourdhui(avecRaisons(NEUF.slice(0, 7), R110), { ...UN_CERCLE, revoirRevelation: 'revoir' }) },
+    { cas: 'six prénoms composés, « Revoir », des raisons de 110 signes', a: aujourdhui(avecRaisons(COMPOSES, R110), { ...DEUX_CERCLES, revoirRevelation: 'revoir' }) },
+    { cas: 'neuf pseudos de 24 signes', a: aujourdhui(avecRaisons(P24, R110), DEUX_CERCLES) },
+    // Le cas sans solution (lotA-revue-reponses-ux.md, 2) : la ligne « Rien à deviner dans Voisins aujourd'hui. » reste.
+    // Mesuré le 24 décembre 2026 : ce qui défile, réponses 1, 2 et 3 ; le test tombe s'il défile davantage. Avec deux
+    // cercles comme avec trois : 23, 0 et 12 px en 375 × 667 ; 25, 0 et 15 px en 360 × 640. À dire au porteur comme
+    // exception (D-112, point 3).
+    { cas: 'le pire et un autre cercle sans rien à deviner (deux cercles)',
+      a: aujourdhui({ ...avecRaisons(NEUF, R110), total: 1 }, { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [{ nom: 'Famille', etat: 'en_cours' }, { nom: 'Voisins', etat: 'rien' }] } }),
+      defile: { se: [23, 0, 12], a640: [25, 0, 15] } },
+    { cas: 'le pire et un troisième cercle sans rien à deviner',
+      a: aujourdhui(avecRaisons(NEUF, R110), { repere: { deviner: 'en_cours', repondre: 'a_venir', cercles: [...DEUX_CERCLES.repere.cercles, { nom: 'Voisins', etat: 'rien' }] } }),
+      defile: { se: [23, 0, 12], a640: [25, 0, 15] } },
+  ];
+  for (const f of [SE, A640]) {
+    test(`${f.nom} : les états du tableau d’UX, et le cas sans solution ; le bouton principal se voit toujours`, async (t) => {
+      for (const x of ETATS_UX) {
+        const srv = serveur({ avant: x.a, ...(x.etat ? { etat: x.etat } : {}) });
+        const o = await ouvrirAu(f, 'clair', srv.repondre);
+        try {
+          await attendreEcran(o.page, 'deviner');
+          await o.page.waitForSelector('nav.rangee');
+          // La dernière d'abord, un visage posé, en ligne ; puis la première et la deuxième.
+          await allerA(o.page, 3);
+          await carteNo(o.page, 'k3').locator('.face').nth(1).click();
+          await o.page.getByRole('button', { name: 'Devine aussi pourquoi' }).waitFor();
+          if (x.horsLigne) {
+            await o.page.evaluate("Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false }); window.dispatchEvent(new Event('offline'))");
+            await o.page.waitForSelector('.hd > .reseau-entete');
+          }
+          const vus: number[] = [];
+          for (const n of [3, 1, 2]) {
+            if (n !== 3) await allerA(o.page, n);
+            await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+            await o.page.waitForTimeout(100);
+            const p = await pli(o.page);
+            vus[n - 1] = p.deborde;
+            const attendu = (f === SE ? x.defile?.se : x.defile?.a640)?.[n - 1] ?? 0;
+            if (x.defile === undefined) assert.deepEqual(p, { deborde: 0, caches: [] }, `${x.cas}, réponse ${n}`);
+            else assert.ok(p.deborde <= attendu, `${x.cas}, réponse ${n} : ${p.deborde} px (mesuré ${attendu})`);
+            assert.deepEqual(await boutonEnBas(o.page), { dernier: true, ecart: 8 }, `${x.cas}, réponse ${n}`);
+            assert.deepEqual(await verifierEcran(o.page), [], `${x.cas}, réponse ${n}`);
+          }
+          t.diagnostic(`${x.cas} : défile de ${vus.join(' / ')} px`);
+          assert.deepEqual(o.erreurs, [], x.cas);
+        } finally {
+          await o.fermer();
+        }
+      }
+    });
   }
 
   // Les visages en cinq colonnes, le nom coupé à la place réelle (lotA-revue-reponses-ux.md, 2 d ; Vérificateur, consigne 3 ;
