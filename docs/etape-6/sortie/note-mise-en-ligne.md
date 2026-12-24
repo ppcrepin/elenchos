@@ -1,16 +1,76 @@
 # Mise en ligne : l'ancienne version ne redémarre jamais après la nouvelle
 
-*Note pour l'équipe, pas pour le porteur : elle ne lui est pas envoyée. La règle complète, et le pourquoi : `jeu/DECISIONS-TECHNIQUES.md`, 6.4 (seconde revue des constats du 24, constat 4).*
+*Note de l'équipe, écrite pour que le porteur la suive sans connaître le code : les gestes chez Scalingo sont les siens. Corrigée le 24 décembre 2026 d'après la revue de code de l'intégration 1. Les renvois sont à la fin.*
 
-**La règle.** Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démarrer après elle. À chaque démarrage, le serveur retire aux modules de la base tous leurs droits, puis donne ceux de sa propre liste. L'ancienne version ne connaît pas les tables ajoutées depuis : elle retire tous les droits sur elles, et la nouvelle échoue dessus. Aujourd'hui : `abonnement_web` et `envoi_web` (migration 0012), `coupure` (migration 0013).
+**Le signe ▲** marque un mot d'écran que l'équipe n'a pas pu vérifier : elle n'a pas accès à Scalingo. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez.
 
-**Quand ça peut arriver.** À chaque installation, Scalingo fait tourner un moment l'ancien conteneur et le nouveau ensemble. C'est sans danger d'ordinaire : le nouveau démarre en dernier. Le danger : l'ancien conteneur redémarre pendant ce chevauchement, quelle qu'en soit la cause.
+## La règle
 
-**Le signe de la panne.** L'un de ces trois :
-- la page du lien de coupure dit « Ce lien n'a pas marché. », alors que c'est le bon lien et que le réseau marche. Dans la nouvelle version, le jeu reste dans son dernier état, ouvert ou coupé (l'ancienne, elle, ignore la coupure : voir plus bas) ;
-- le ménage du jour échoue : une ligne `menage` avec une `erreur` au journal ;
-- « Emporter mes données » échoue.
+Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démarrer après elle.
 
-**Le geste qui répare.** Redémarrer la nouvelle version. À son démarrage, elle redonne leurs droits aux modules sur toutes ses tables, sous le même verrou que d'habitude.
+- À chaque démarrage, le serveur retire à ses modules tous leurs droits sur la base, puis donne ceux de sa propre liste.
+- L'ancienne version ne connaît pas les tables ajoutées depuis. Elle retire tous les droits sur elles, et la nouvelle échoue dessus.
+- Pour cette mise en ligne, une seule table est nouvelle : celle de la coupure (`coupure`).
 
-**L'ancienne version ignore la coupure.** Elle ne connaît pas la table `coupure` (migration 0013) et ne la lit jamais. Un retour à `8989a5e`, ou un ancien conteneur qui redémarre, sert donc le jeu même coupé : il répond aux joueurs, lit et écrit leurs données, comme si le jeu était ouvert. L'état « coupé » ne tient donc que tant que la nouvelle version tourne. Vu en essai sur une base jetable (intégration 1, 23 décembre 2026) : le jeu coupé en base, `8989a5e` a répondu à tous ses écrans.
+**Quand ça peut arriver.** À chaque installation, Scalingo fait tourner un moment l'ancien conteneur et le nouveau ensemble (un conteneur : une copie du serveur qui tourne chez Scalingo). C'est sans danger d'ordinaire : le nouveau démarre en dernier. Le danger : l'ancien redémarre pendant ce chevauchement, quelle qu'en soit la cause.
+
+**Le signe de la panne.** Pour cette mise en ligne, il n'y en a qu'un : la page du lien de coupure dit « Ce lien n'a pas marché. », alors que c'est le bon lien et que le réseau marche. Le jeu reste alors dans son dernier état, ouvert ou coupé, et on ne peut plus le couper par le lien.
+
+- Ce signe ne se voit que le jour où l'on touche le lien : peut-être le jour d'une fuite. D'où le contrôle ci-dessous, après chaque mise en ligne.
+- Le ménage du jour et « Emporter mes données » ne casseront pas cette fois : les tables qu'ils lisent (celles de la version Chrome) sont déjà en ligne depuis la version d'avant.
+
+**Le geste qui répare.** Redémarrer la nouvelle version : bouton **Restart** de l'application ▲, comme à l'étape 5 du guide « Allumer le serveur ». À son démarrage, elle redonne leurs droits à ses modules sur toutes ses tables.
+
+## Le contrôle après chaque mise en ligne
+
+Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est alors arrêté, et le serveur a relu plusieurs fois l'état de la coupure (il le relit toutes les 10 secondes).
+
+1. **Le journal.** Ouvrez PowerShell et connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu ». Puis tapez, en une ligne, et Entrée :
+   ```
+   .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000
+   ```
+   ▲ Cherchez la dernière ligne qui contient `roles prets`. Après elle, aucune ligne ne doit contenir à la fois `"coupure"` et `"erreur"`, comme celle-ci : `{"evenement":"coupure","erreur":"42501"}`.
+   - Si vous ne trouvez aucune ligne `roles prets`, refaites la commande avec `--lines 5000` à la place de `--lines 1000`.
+   - Si vous lisez `"repli"` au lieu de `roles prets` : ce danger n'existe pas pour votre serveur. Passez au geste 2.
+2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé).
+3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
+4. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
+
+## L'ancienne version ignore la coupure
+
+La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît pas la coupure.
+
+- Un retour à cette version, ou un ancien conteneur qui redémarre, sert donc le jeu même coupé. Il répond aux joueurs, lit et écrit leurs données, comme si le jeu était ouvert.
+- L'état « coupé » ne tient donc que tant que la nouvelle version tourne.
+- Vu en essai sur une base jetable (23 décembre 2026), avec `8989a5e`, dont le serveur est celui de `38fffe7` : le jeu coupé en base, elle a répondu à tous ses écrans.
+
+## Cette mise en ligne (intégration 1)
+
+- **Le moment.** Mettez en ligne quand personne ne joue dans Chrome. Pendant le chevauchement, une page Chrome qui s'ouvre peut prendre un morceau de la nouvelle version et un morceau de l'ancienne : le jeu ne s'affiche pas. Recharger la page répare.
+- **Le lien de coupure n'existe pas encore.** Vous le fabriquerez après cette mise en ligne, avec le guide « Le lien pour couper le jeu ». D'ici là, la seule façon de couper le jeu reste de mettre le serveur à zéro chez Scalingo, avec nous.
+- **Pendant le chevauchement**, l'ancien conteneur répond encore aux joueurs, même si le jeu est coupé.
+- **Les pages déjà ouvertes dans Chrome** gardent l'ancienne version jusqu'à ce qu'on les recharge. D'ici là, elles ne suivent pas un « Me déconnecter » fait dans une autre page.
+- **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
+- **Aucune nouvelle version de l'application iPhone n'est obligatoire.** L'application d'aujourd'hui marche avec le nouveau serveur. Les écrans changés n'arriveront sur l'iPhone qu'avec sa prochaine version ; dans Chrome, dès que la page est rechargée.
+- **Pour l'équipe** : l'annonce de cette mise en ligne au porteur porte la phrase sur le jeu dans Chrome qui se ferme partout (« Un autre choix pour le jeu dans Chrome… »), relue par UX, pas avant.
+
+## Trois règles
+
+1. **Pas de retour en arrière entre 17h30 et 18h30 sans redémarrer ensuite la nouvelle version.** Revenir en arrière, c'est remettre en ligne la version d'avant (`38fffe7`). Pendant le chevauchement, elle démarre alors après la nouvelle.
+   - Si la nouvelle tourne encore après (le retour a échoué, ou a été annulé), elle a perdu ses droits sur la coupure : redémarrez-la tout de suite, puis faites le contrôle.
+   - Si le retour est allé au bout, seule l'ancienne tourne, et elle ignore la coupure. Remettez la nouvelle avec nous dès que possible, puis faites le contrôle.
+   - Entre 17h30 et 18h30, mieux vaut ne pas revenir en arrière du tout : chaque démarrage peut retarder d'une minute ou deux le message de 18h.
+2. **Ne changez jamais le réglage `RESPONSABLE`** (le nom écrit sur la carte d'accord), même pour corriger une lettre. Le changer change la carte : chaque joueur devrait redonner son accord avant sa réponse suivante.
+3. **Une fabrication ratée doit bloquer l'installation : à vérifier.** Avant d'installer une version, Scalingo la « fabrique » : il prépare les fichiers et lance nos vérifications. Si l'une échoue, rien ne doit s'installer, et la version d'avant doit continuer de tourner. Personne ne l'a vu chez Scalingo. Comment le voir :
+   - Dans le tableau de bord de Scalingo, ouvrez l'application, puis l'onglet **Deployments** ▲. Chaque mise en ligne y a une ligne et un état.
+   - Ouvrez la dernière, puis son journal de fabrication (**Build logs** ▲). Il doit contenir la ligne « Horaires : règle suspendue jusqu'à la sortie (D-075). », puis le compte des vérifications, qui finit par `# fail 0` ▲. Cette ligne prouve que les vérifications ont bien tourné.
+   - Une fabrication ratée a un autre état (par exemple **build-error** ▲). Ce qu'il faut voir ce jour-là : la version en ligne n'a pas changé. Envoyez-nous ces deux écrans : c'est la vérification.
+
+## Renvois
+
+- Le pourquoi technique de la règle : `jeu/DECISIONS-TECHNIQUES.md`, 6.4 ; la coupure : `jeu/CONTRAT.md`, partie 13.
+- La revue de code de l'intégration 1 (`docs/etape-6/rapports/integration-1-revue-code.md`) : constat 1 (le contrôle), constat 2 (les inexactitudes et le paragraphe de cette mise en ligne), constat 6 (le moment).
+- La phrase pour le porteur : D-113, point 8 (mots à relire par UX), dite avec l'annonce de la mise en ligne (D-102, point 2).
+- `RESPONSABLE` et l'accord redemandé : `jeu/CONTRAT.md`, la carte publique (P-34).
+- La fabrication : le script `build` de `jeu/package.json` (la garde des horaires, puis les tests sans base) ; « que le script `build` est lancé à l'installation » est déjà dans les choses à prouver chez Scalingo (`jeu/DECISIONS-TECHNIQUES.md`, partie 5, « Limites et doutes »).
+- Les guides cités : `lien-coupure.md` (« Le lien pour couper le jeu »), `allumer-le-serveur-23-decembre.md` (« Allumer le serveur »), `lien-relecteur-seul.md` (« Le lien pour la personne d'Apple »).
