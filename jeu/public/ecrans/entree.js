@@ -127,8 +127,9 @@ const memoire = {
    *  - `apresRevele` le relit après son chargement : ni la main au titre, ni l'état relu pour un défi oublié.
    *  - `accepter` le relit après avoir rangé la session (`rouvrirAvecLaSession`, qui dessine lui-même la suite).
    *  - « Effacer mes réponses » le relit au retour : un échec ne laisse pas d'avis sur l'écran d'un autre défi ; la
-   *    marque d'un envoi sans réponse est à la session (`envoiSansReponse`) ; l'écran de fin, lui, se montre toujours,
-   *    et se dessine lui-même.
+   *    marque d'un envoi sans réponse est à la session (`envoiSansReponse`). L'écran de fin se montre même si un autre
+   *    défi a pris l'écran, sauf après une nouvelle session rangée ; il se dessine lui-même, et l'ouverture d'un lien
+   *    encore en route ne le remplace pas (`ouvrirLeLien`, revue du sixième tour, constat 3).
    *  - `relire` le pose (`oublierLeDefi`), puis le relit après l'état relu : le titre ne reçoit la main que si aucun
    *    autre défi n'a pris l'écran entre-temps (revue du sixième tour, constat 1). Ce qu'il change l'est avant son
    *    échange, et il ne vient qu'après le contrôle de son appelant. */
@@ -253,6 +254,9 @@ async function ouvrirLeLien(vue, g, jeton) {
   // écran (revue des corrections de l'intégration 1, constat C). Le numéro du défi couvre aussi le même lien touché de
   // nouveau après un autre : seule sa dernière ouverture vaut (revue du troisième tour, remarque 7).
   if (memoire.jeton !== jeton || memoire.defi !== defi) return;
+  // L'écran de fin d'« Effacer mes réponses » est venu pendant l'échange : l'effacement est fait, ou refusé, et le
+  // joueur doit le lire. Cette réponse ne le remplace pas ; « Fermer » rouvre le lien (revue du sixième tour, constat 3).
+  if (memoire.etape === 'efface') return;
   if (!r.joint) { memoire.etatLien = 'injoignable'; return; }
   if (!r.reponse.ok) { memoire.etatLien = 'injoignable'; memoire.avis = g.messageErreur(r.reponse.erreur); return; }
   const l = r.reponse.donnees;
@@ -638,10 +642,19 @@ function effacerMesReponses(g) {
     const sansReponse = envoiSansReponse;
     // Un autre défi a pris l'écran pendant l'échange : un échec n'y laisse pas d'avis. La marque d'un envoi sans réponse,
     // elle, se pose toujours : elle est à la session (revue du sixième tour de l'intégration 1, constat 2). L'écran de
-    // fin, lui, se montre toujours, et se dessine ici : la fin du geste ne redessine pas quand le numéro a changé (revue
-    // du cinquième tour de l'intégration 1, constat 1).
+    // fin se montre même dans ce cas, sauf après une nouvelle session rangée (ci-dessus). Il se dessine ici : la fin du
+    // geste ne redessine pas quand le numéro a changé (revue du cinquième tour, constat 1). L'ouverture d'un lien encore
+    // en route ne le remplace pas, et l'écran du lien le montre (revue du sixième tour, constat 3).
     const ici = memoire.defi === defi;
-    const finir = () => { envoiSansReponse = false; aller('efface'); g.rendre(); };
+    /** L'écran de fin. `rien` : refusé faute de session ; sinon, effacé, et la marque « rien effacé » d'un refus plus
+     *  ancien, restée dans la mémoire du défi, repasse à faux (revue du sixième tour, constat 3). */
+    const finir = (/** @type {boolean} */ rien) => {
+      memoire.rienEfface = rien;
+      memoire.incertain = rien && sansReponse;
+      envoiSansReponse = false;
+      aller('efface');
+      g.rendre();
+    };
     if (!r.joint) {
       envoiSansReponse = true;
       if (ici) memoire.avis = C.reseau.injoignable;
@@ -654,16 +667,14 @@ function effacerMesReponses(g) {
         // docs/etape-6/rapports/tout-effacer-session-morte.md ; CONTRAT.md, 2.12). Après un envoi resté sans réponse,
         // l'effacement a pu se faire : l'écran le dit (revue de code, constat 1).
         await g.oublierJeton();
-        memoire.rienEfface = true;
-        memoire.incertain = sansReponse;
-        finir();
+        finir(true);
         return;
       }
       if (ici) memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
     await g.oublierJeton();
-    finir();
+    finir(false);
   });
 }
 
@@ -897,6 +908,9 @@ export const lienRecu = {
   dessiner(vue, g) {
     const c = vue.affichage.choix;
     const jeton = c.ecran === 'lien' ? c.jeton : null;
+    // L'écran de fin d'« Effacer mes réponses », revenu pendant que ce lien s'ouvrait : il passe devant, jusqu'à
+    // « Fermer », qui relit l'état et rouvre le lien (revue du sixième tour de l'intégration 1, constat 3).
+    if (memoire.etape === 'efface') return dessinerEffacerMesReponses(vue, g);
     if (memoire.issue !== null) return dessinerIssue(vue, g, memoire.issue);
     if (jeton === null || memoire.jeton !== jeton || memoire.etatLien === 'a_charger') return attente('lien');
     if (memoire.etatLien === 'injoignable') {

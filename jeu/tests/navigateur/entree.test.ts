@@ -1629,6 +1629,45 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
     await page.getByRole('button', { name: 'Effacer', exact: true }).click();
   }
 
+  test('sonde R : l’effacement réussit, l’ouverture du lien de Léa encore en route ; « C’est effacé. » se montre, et reste à son retour ; « Fermer » rouvre le lien, sans session', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    const v = vannes(srv, {
+      lea: (d) => enveloppe(d.jeton === null ? OUVERT_LEA : { etat: 'entree_en_cours' }),
+      vannes: {
+        effacement: { quand: (d) => d.route === 'POST /api/tout-effacer' },
+        // L'ouverture partie avec la session, avant que l'effacement ne revienne.
+        lien: { quand: (d) => d.route === 'POST /api/lien' && jetonDuCorps(d) === LIEN_DE_LEA && d.jeton !== null },
+      },
+    });
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api: v.repondre });
+    try {
+      await effacer(o.page);
+      await attendreQue(() => v.enRoute('effacement'), 'l’effacement en route');
+      await emettreLeLien(o.page, LIEN_DE_LEA);
+      await attendreQue(() => v.enRoute('lien'), 'l’ouverture du lien de Léa en route');
+      v.lacher('effacement');
+      await verifie(o.page, 'entree_efface');
+      assert.ok((await texte(o.page)).includes(m('C’est effacé.')));
+      // L'ouverture revient (« un défi à la fois », la session était encore là) : l'écran de fin reste.
+      v.lacher('lien');
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 1 && srv.corpsDe('POST /api/lien').length === 1, 'l’ouverture revenue');
+      await pause(300);
+      await verifie(o.page, 'entree_efface');
+      assert.ok((await texte(o.page)).includes(m('C’est effacé.')), 'l’écran de fin reste');
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null, 'le jeton est parti du trousseau');
+      // « Fermer » relit l'état : le lien de Léa, touché pendant l'effacement, s'ouvre, cette fois sans session.
+      await o.page.getByRole('button', { name: 'Fermer' }).click();
+      await attendreQue(() => v.compter('POST /api/lien', LIEN_DE_LEA) === 2, 'le lien de Léa, rouvert');
+      await verifie(o.page, 'entree_texte');
+      assert.ok((await texte(o.page)).includes(m('Défi de Léa · Texte 1 sur 3')));
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.jeton), [PROVISOIRE, null]);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('sonde Q : le lien de Léa touché pendant le premier envoi, qui efface mais reste sans réponse ; le second, refusé faute de session, dit « C’est effacé, ou ça le sera. »', async () => {
     const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
     const v = vannes(srv, {
