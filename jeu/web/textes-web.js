@@ -56,8 +56,10 @@ export const WEB = Object.freeze({
    *  Chrome ou celle du téléphone (UX, message-18h-depuis-l-icone-ux.md, point 2 ; avant : « Chaque soir à 18h, un
    *  message : la révélation t’attend. » devant). Les mots de D-116 (point 2 g), ceux aussi de la ligne d'accord des
    *  Réglages : « Ton téléphone va te demander ton accord. ». Le repli d'UX, « va demander » sans « te », ne valait que
-   *  si l'écran débordait en 360 × 640. Il ne déborde pas : le nouvel écran d'attente du lot A garde 171 px de marge,
-   *  avec 3 ou 9 pseudos de 24 signes, et le repli ne gagnait aucune ligne (mesures du 24 décembre 2026). `refuseIcone`,
+   *  s'il faisait tenir l'écran en 360 × 640. Mesuré sur cette branche, dans Chromium (24 décembre 2026) : l'une et
+   *  l'autre phrase prennent deux lignes ; l'attente tient sans « déjà joué » (640 px sur 640) ; avec trois pseudos de 24
+   *  signes au « déjà joué », elle déborde de 90 px (666 pour 576 sous le titre) avec l'une comme avec l'autre. Le repli
+   *  ne gagne rien. `refuseIcone`,
    *  `rienAfficheIcone` : dans la fenêtre de l'icône, qui n'a pas de barre d'adresse (`depuisLIcone`, natif-web.js), à
    *  la place de `refuse` et `rienAffiche` (même rapport, point 1). `infos` : le nom que la lecture d'écran donne au
    *  signe ⓘ, le libellé de Google. */
