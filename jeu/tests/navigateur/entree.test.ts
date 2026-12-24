@@ -1613,7 +1613,7 @@ describe('la garde de l’avis, quand un geste échoue (revue du cinquième tour
 const titreALaMain = (page: import('playwright-core').Page) =>
   page.evaluate("document.activeElement !== null && document.activeElement === document.querySelector('section.ecran h1, section.ecran h2')");
 
-describe('la main au titre après une relecture de l’état (revue du sixième tour de l’intégration 1, constat 1)', () => {
+describe('la main au titre après une relecture de l’état (revues du sixième et du septième tour de l’intégration 1)', () => {
   test('sonde S : après la révélation du texte 1, le texte suivant est refusé une fois ; l’état relu, le texte 2 arrive, et son titre a la main', async () => {
     const srv = serveur({ lien: OUVERT });
     // Un refus qui dit que l'étape a changé, une fois, quand le test le demande : `relire` relit l'état.
@@ -1645,9 +1645,49 @@ describe('la main au titre après une relecture de l’état (revue du sixième 
       await o.fermer();
     }
   });
+
+  test('sonde G : l’état de la relecture en route, le lien de Léa ouvert, sa carte et sa feuille ouvertes ; l’état revient ; la main ne va pas au titre de la carte, derrière la feuille (revue du septième tour, constat 3)', async () => {
+    const srv = serveur({ lien: OUVERT });
+    const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
+    let refuser = false;
+    let retenir = false;
+    const v = vannes(srv, { lea: () => enveloppe(OUVERT_LEA), vannes: { etat: { quand: (d) => retenir && d.route === 'GET /api/etat' } } });
+    const api = (d: Demande) => {
+      if (d.route === 'GET /api/entree' && refuser) {
+        refuser = false;
+        srv.recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+        return erreur('etape_incorrecte', 409);
+      }
+      return v.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: lienRecu(), api });
+    try {
+      await jusquALaRevelation(o.page, 1);
+      refuser = true;
+      retenir = true;
+      await o.page.getByRole('button', { name: 'Texte suivant' }).click();
+      await attendreQue(() => v.enRoute('etat'), 'l’état de la relecture en route');
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+      await o.page.locator('.feuille h3', { hasText: 'Pourquoi' }).waitFor();
+      await fermerLaFeuille(o.page).focus();
+      const etats = srv.corpsDe('GET /api/etat').length;
+      v.lacher('etat');
+      await attendreQue(() => srv.corpsDe('GET /api/etat').length > etats, 'l’état de la relecture revenu');
+      await pause(300);
+      assert.equal(await o.page.locator('.feuille').count(), 1, 'la feuille reste ouverte');
+      assert.equal(await titreALaMain(o.page), false, 'le titre de la carte, derrière la feuille, n’a pas la main');
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
-describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revue du sixième tour de l’intégration 1, constats 2 à 4)', () => {
+describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revues du sixième et du septième tour de l’intégration 1)', () => {
   const OUVERT_LEA: LienOuvert = { ...OUVERT, invitant: LEA };
   const emettreLeLien = (page: import('playwright-core').Page, jeton: string) =>
     page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${jeton}' })`);
@@ -1660,6 +1700,12 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
     await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
     await verifie(page, 'entree_effacer');
     await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+  }
+  /** L'écran de fin qui se montre, l'un des trois, attendu : son nom. */
+  async function ecranDeFin(page: import('playwright-core').Page): Promise<string | null> {
+    const fin = page.locator(['entree_efface', 'entree_efface_incertain', 'entree_rien_efface'].map((x) => `section.ecran[data-ecran="${x}"]`).join(', '));
+    await fin.waitFor();
+    return fin.getAttribute('data-ecran');
   }
 
   test('sonde P : un premier envoi efface mais reste sans réponse ; au second, le lien de Léa touché pendant l’échange ; refusé faute de session, « C’est effacé, ou ça le sera. » (constat 4)', async () => {
@@ -1767,6 +1813,56 @@ describe('« Effacer mes réponses » et un lien touché pendant l’envoi (revu
       const tout = await texte(o.page);
       assert.ok(tout.includes(m(INCERTAIN)), tout);
       assert.equal(v.compter('POST /api/tout-effacer', null), 2);
+      assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
+      assert.deepEqual(o.refusees, []);
+      assert.deepEqual(o.erreurs, [COUPE]);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('sonde M : un envoi perdu qui efface, puis une nouvelle session par le lien de Léa ; elle disparaît, la carte revient ; refusé faute de session, « Rien n’a été effacé. » : la marque s’est oubliée avec la nouvelle session (revue du septième tour, constat 3)', async () => {
+    const srv = serveur({ lien: OUVERT, session: 'provisoire', accordAJour: false, faits: 1 });
+    const v = vannes(srv, {
+      lea: () => enveloppe(OUVERT_LEA),
+      // Le premier envoi efface tout au serveur, puis sa réponse se perd ; il n'est pas retenu (lâché d'avance).
+      vannes: { premier: { quand: (d) => d.route === 'POST /api/tout-effacer', reponse: (d) => { srv.repondre(d); return null; } } },
+    });
+    // La session de Léa disparaît au serveur : sa réponse demande la carte, l'effacement est refusé faute de session.
+    let disparue = false;
+    let effacements = 0;
+    const api = (d: Demande) => {
+      if (d.route === 'POST /api/tout-effacer') effacements += 1;
+      if (disparue && d.route === 'POST /api/entree/repondre') return erreur('accord_requis', 409);
+      if (disparue && d.route === 'POST /api/tout-effacer') return erreur('non_connecte', 401);
+      return v.repondre(d);
+    };
+    const o = await ouvrirPage({ pont: { jeton: PROVISOIRE }, api });
+    try {
+      v.lacher('premier');
+      await effacer(o.page);
+      await o.page.locator('#application', { hasText: INJOIGNABLE }).waitFor();
+      // Le lien de Léa, sans session au serveur : un nouveau venu ; son accord range une nouvelle session.
+      await versLeLienDeLea(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await verifie(o.page, 'entree_carte');
+      await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+      await attendreQue(() => srv.corpsDe('POST /api/accord').length === 1, 'l’accord parti');
+      await verifie(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await o.page.getByRole('button', { name: '« Argument numéro 2 du texte 1. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await o.page.getByRole('button', { name: 'Défavorable', exact: true }).click();
+      disparue = true;
+      await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+      await effacer(o.page);
+      assert.equal(await ecranDeFin(o.page), 'entree_rien_efface');
+      await verifie(o.page, 'entree_rien_efface');
+      const tout = await texte(o.page);
+      assert.ok(tout.includes(m('Rien n’a été effacé.')), tout);
+      assert.ok(!tout.includes(m(INCERTAIN)), tout);
+      assert.equal(effacements, 2);
       assert.equal(await o.page.evaluate('globalThis.__fauxPont.trousseau()'), null);
       assert.deepEqual(o.refusees, []);
       assert.deepEqual(o.erreurs, [COUPE]);
