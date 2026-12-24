@@ -140,6 +140,22 @@ async function revenirAuSommaire(p: PageOuverte, lue: string) {
   assert.deepEqual(await laMain(p), { texte: lue, sommaire: true }, `la main sur « ${lue} », dans le sommaire`);
 }
 
+/** Le contraste de « n sur total » avec ce qui est derrière lui (WCAG 1.4.3, au moins 4,5 pour 1 ; Juridique,
+ *  qui-duree-droits-pages-juridique.md, 1.2, point 5) : sa couleur calculée, et le premier fond opaque de ses parents. */
+async function contrasteDeLaPage(p: PageOuverte): Promise<{ texte: string; fond: string; rapport: number }> {
+  return p.page.evaluate(`(() => {
+    const e = document.querySelector('[data-ligne-n6]').previousElementSibling;
+    const rgb = (c) => c.match(/[\\d.]+/g).map(Number);
+    let f = e;
+    while (f && rgb(getComputedStyle(f).backgroundColor)[3] === 0) f = f.parentElement;
+    const lum = (c) => { const [r, g, b] = rgb(c).slice(0, 3).map((x) => { const v = x / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const texte = getComputedStyle(e).color;
+    const fond = getComputedStyle(f ?? document.body).backgroundColor;
+    const [a, b] = [lum(texte), lum(fond)].sort((x, y) => y - x);
+    return { texte, fond, rapport: Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100 };
+  })()`) as Promise<{ texte: string; fond: string; rapport: number }>;
+}
+
 /** Toute une partie, écran par écran, par « Suivant › » : ce que porte chaque écran. */
 async function lireLaPartie(p: PageOuverte, zone: 'corps' | 'feuille') {
   const ecrans: Awaited<ReturnType<typeof lEcran>>[] = [];
@@ -220,6 +236,8 @@ describe('« Qui, durée, droits » en pages, dans les Réglages', () => {
         const pourquoi = await lireLaPartie(p, 'corps');
         verifierPourquoi(pourquoi);
         assert.deepEqual(await verifierEcran(p.page), []);
+        const c = await contrasteDeLaPage(p);
+        assert.ok(c.rapport >= 4.5, `« n sur total », ${theme} : ${JSON.stringify(c)}`);
         await p.page.getByRole('button', { name: '← Retour' }).click();
         assert.deepEqual((await lEcran(p)).lignes, pourquoi[pourquoi.length - 2]?.lignes);
         assert.equal(plat(await p.page.locator('section.ecran h1').innerText()), 'Pourquoi', 'le titre répété');
@@ -340,6 +358,8 @@ describe('« Qui, durée, droits » en pages, dans la feuille de la carte d’ac
         verifierPourquoi(ecrans);
         assert.deepEqual(new Set(places.map((x) => `${x.x},${x.y}`)).size, 1, `« Fermer » à la même place : ${JSON.stringify(places)}`);
         assert.deepEqual(await verifierEcran(p.page), []);
+        const c = await contrasteDeLaPage(p);
+        assert.ok(c.rapport >= 4.5, `« n sur total » dans la feuille, ${theme} : ${JSON.stringify(c)}`);
 
         // Revenu au sommaire depuis le dernier écran, la main sur « Pourquoi » ; puis « Tes droits », ouverte et quittée.
         await revenirAuSommaire(p, 'Pourquoi');
