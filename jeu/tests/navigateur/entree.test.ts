@@ -1161,3 +1161,60 @@ describe('une nouvelle carte, refusée par un joueur qui a déjà une session (r
     });
   }
 });
+
+describe('la panne dans la bande, sur le premier écran du défi et sur « Ton avis ? » (revue de code du cinquième tour du lot A, remarque 9)', () => {
+  // Elle y paraît quand le texte à l'écran a été répondu ailleurs (l'état dit un texte de plus) et que le suivant ne vient
+  // pas : le texte reste, et la panne prend sa bande, comme sur les autres écrans du défi (lotA-bande-details-da.md,
+  // « défi compris »). Une panne du premier chargement, elle, s'en va quand le texte vient.
+  const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const lire = (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const s = document.querySelector('section.ecran'); const b = s.querySelectorAll('.avis-ligne.reseau-sur-place');
+    return { ecran: s.getAttribute('data-ecran'), bande: [...b].map((x) => x.textContent), statut: [...b].map((x) => x.getAttribute('role')) };
+  })()`) as Promise<{ ecran: string; bande: string[]; statut: (string | null)[] }>;
+  const ouvrir = async (o: { faits: () => number; muet: () => boolean }) => ouvrirPage({ taille: 'iphoneSE', pont: { jeton: PROVISOIRE }, api: (d: Demande) => {
+    if (d.route === 'GET /api/etat') {
+      return enveloppe({ session: 'provisoire', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+        voies: { apple: true, google: false, email: false }, message: { disponible: true },
+        parcours: { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: o.faits() as 1 } } satisfies Etat);
+    }
+    if (d.route === 'GET /api/entree') return o.muet() ? null : enveloppe({ etat: 'texte', mode: 'invite', invitant: THOMAS, rang: o.faits() + 1, texte: texteDe(o.faits() + 1), reprise: null });
+    return erreur('introuvable', 404);
+  } });
+  for (const ou of ['entree_texte', 'entree_avis'] as const) {
+    test(`${ou === 'entree_texte' ? 'le premier écran' : '« Ton avis ? »'} : le texte répondu ailleurs, le suivant qui ne vient pas ; la panne dans la bande, le texte reste`, async () => {
+      let faits = 1;
+      let muet = false;
+      const o = await ouvrir({ faits: () => faits, muet: () => muet });
+      try {
+        await verifie(o.page, 'entree_texte');
+        if (ou === 'entree_avis') await versLAvis(o.page);
+        assert.deepEqual(await lire(o.page), { ecran: ou, bande: [], statut: [] });
+        faits = 2;
+        muet = true;
+        await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+        await o.page.locator('.avis-ligne.reseau-sur-place', { hasText: MUET }).waitFor({ timeout: 3000 });
+        assert.deepEqual(await lire(o.page), { ecran: ou, bande: [MUET], statut: ['status'] });
+        if (ou === 'entree_texte') assert.equal(await o.page.locator('section.ecran h1').innerText(), 'Bancs de l’essai numéro 2');
+        assert.deepEqual(await verifierEcran(o.page), []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+  test('une panne au premier chargement du défi, puis le texte venu au retour du réseau : la bande s’en va', async () => {
+    let muet = true;
+    const o = await ouvrir({ faits: () => 1, muet: () => muet });
+    try {
+      await o.page.locator('section.ecran[data-ecran="entree_texte"] .avis-ligne', { hasText: MUET }).waitFor({ timeout: 5000 });
+      muet = false;
+      await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await verifie(o.page, 'entree_texte');
+      await o.page.waitForTimeout(300);
+      assert.equal(await o.page.locator('section.ecran h1').innerText(), 'Bancs de l’essai numéro 2');
+      assert.deepEqual(await lire(o.page), { ecran: 'entree_texte', bande: [], statut: [] });
+      assert.equal(await o.page.locator('section.ecran', { hasText: MUET }).count(), 0);
+    } finally {
+      await o.fermer();
+    }
+  });
+});

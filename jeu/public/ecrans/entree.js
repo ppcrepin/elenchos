@@ -220,6 +220,8 @@ async function chargerLeTexte(vue, g) {
     depuisLien: false, jeton: meme ? memoire.texte?.jeton ?? null : null,
   };
   if (!meme) Object.assign(memoire, { position: null, raison: null, pari: null, revele: null, enAttente: null });
+  // Le texte est venu : la panne d'un chargement précédent ne reste pas dans sa bande (revue du lot A, remarque 9).
+  memoire.avis = null;
   memoire.etape = 'texte';
 }
 
