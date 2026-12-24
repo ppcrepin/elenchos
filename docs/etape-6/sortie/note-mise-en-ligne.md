@@ -25,7 +25,7 @@ Tant que la nouvelle version du serveur tourne, l'ancienne ne doit jamais démar
 
 Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est alors arrêté, et le serveur a relu plusieurs fois l'état de la coupure (il le relit toutes les 10 secondes).
 
-1. **Le journal.** Ouvrez PowerShell et connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu » ; tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ». Puis tapez, en une ligne, et Entrée :
+1. **Le journal.** Le plus simple : dans le tableau de bord de Scalingo, l'onglet **Logs** ▲, comme pour allumer la version Chrome. Cherchez dans la page (Ctrl+F) la dernière ligne `roles prets`, puis lisez la suite comme dit plus bas. Si l'onglet ne la montre plus, passez par PowerShell : connectez-vous à Scalingo comme aux gestes 1 et 2 du guide « Le lien pour couper le jeu » ; tant que ce lien n'est pas fait, comme aux gestes 3 à 6 du guide « Le lien pour la personne d'Apple ». Puis tapez, en une ligne, et Entrée :
    ```
    .\scalingo.exe --region osc-fr1 --app elenchos logs --lines 1000 | Select-String "roles prets", "repli", "coupure"
    ```
@@ -37,7 +37,7 @@ Quand : l'installation finie, attendez cinq minutes. L'ancien conteneur s'est al
    - Si rien ne s'affiche, même avec `--lines 5000`, ou si tout le journal s'affiche sans tri, le filtre ne marche peut-être pas. Retapez la commande sans lui, en vous arrêtant avant `|` : tout le journal s'affiche, et vous cherchez les mêmes lignes à l'œil.
 2. **Le lien de coupure**, dès qu'il existe (voir plus bas). Touchez-le sur votre iPhone, et ne touchez rien d'autre. La page doit dire « Le jeu est ouvert. » (ou « Le jeu est coupé depuis… », si vous l'aviez coupé).
 3. **Si l'un des deux manque** : redémarrez la nouvelle version (le geste qui répare), attendez cinq minutes, puis refaites les gestes 1 et 2. Si l'un manque encore, écrivez-nous ce que vous lisez, sans le lien.
-4. Tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
+4. Si vous êtes passé par PowerShell : tapez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 
 ## L'ancienne version ignore la coupure
 
@@ -55,7 +55,7 @@ La version d'avant, celle qui est en ligne aujourd'hui (`38fffe7`), ne connaît 
 - **Les pages déjà ouvertes dans Chrome** gardent l'ancienne version jusqu'à ce qu'on les recharge. D'ici là, elles ne suivent pas un « Me déconnecter » fait dans une autre page. Une page ouverte pendant le chevauchement, avec un morceau de chaque version, marche parfois. Dans ce cas, elle peut ne pas suivre un « Me déconnecter » fait ailleurs, jusqu'à ce qu'on la recharge.
 - **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
 - **Aucune nouvelle version de l'application iPhone n'est obligatoire.** L'application d'aujourd'hui marche avec le nouveau serveur. Les écrans changés n'arriveront sur l'iPhone qu'avec sa prochaine version ; dans Chrome, dès que la page est rechargée.
-- **Pour l'équipe** : l'annonce de cette mise en ligne au porteur porte la phrase sur le jeu dans Chrome qui se ferme partout (« Un autre choix pour le jeu dans Chrome… »), relue par UX, pas avant.
+- **Pour l'équipe** : l'annonce de cette mise en ligne au porteur porte la phrase sur le jeu qui revient à l'accueil partout quand il se déconnecte tout seul (D-113 point 8, mots relus par UX), pas avant.
 
 ## Trois règles
 
