@@ -10,7 +10,6 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -146,11 +145,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([autres, v.carteEnService], [[], true], 'la vérification ne trouve rien d’autre');
       return { ok: v.ok, liensRouverts: v.liensRouverts, scoresDejaLus: v.scoresDejaLus };
     };
-    /** Ce que Thomas voit à l'accueil : ses annonces d'arrivée, par leur pseudo, et s'il y a un miroir à jouer. */
+    /** Ce que Thomas voit à l'accueil : ses annonces d'arrivée, par leur pseudo, et le miroir à jouer (son étape et son
+     *  cercle), s'il y en a un. */
     const annoncesDeThomas = async () => {
       const a = (await demande(jeton.thomas, 'GET', '/api/etat')).json.donnees.annonces as { visage: { pseudo: string }; aDeviner: boolean }[];
       const m = await demande(jeton.thomas, 'GET', '/api/miroir');
-      return { annonces: a.map((x) => `${x.visage.pseudo}${x.aDeviner ? ' (miroir)' : ''}`), miroir: m.statut === 200 ? m.json.donnees.etat as string : m.json.erreur as string };
+      return {
+        annonces: a.map((x) => `${x.visage.pseudo}${x.aDeviner ? ' (miroir)' : ''}`),
+        miroir: m.statut === 200 ? `${m.json.donnees.etat as string} ${m.json.donnees.cercle.nom as string}` : m.json.erreur as string,
+      };
     };
 
     before(async () => {
@@ -235,38 +238,39 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 });
     });
 
-    test('l’annonce lue depuis la copie : Thomas lit l’arrivée de Nina et joue son miroir, celle de Hugo attend ; restaurée, la copie ramène l’annonce et le miroir de Nina ; le rejeu efface son score, comme la lecture, et le miroir part avec lui ; l’annonce de Hugo, pas lue, reste', async () => {
-      // Nina dans « Famille », Hugo dans « Amis » : chacun le deuxième membre, son lien lié il y a une heure, son score
-      // gardé ; Thomas doit deviner Nina (le miroir).
+    test('l’annonce lue depuis la copie : Nina et Hugo entrent par le serveur, chacun dans un cercle de Thomas ; après la copie, Thomas joue le miroir de Nina jusqu’au bout, puis revient au cercle ; restaurée, la copie ramène l’annonce et le miroir de Nina ; le rejeu efface son score, comme la lecture, et le miroir part avec lui ; l’annonce et le miroir de Hugo, pas encore vus, restent', async () => {
+      // Nina dans « Famille », Hugo dans « Amis » : chacun le deuxième membre, entré par un lien de Thomas, défi joué par
+      // le serveur ; Thomas, créateur des deux cercles, doit deviner chacun (le miroir).
       const amis = await creerCercle(base, J.thomas, 'Amis-L10');
-      const arrivee = async (cercle: Cercle, j: Joueur, score: number, miroir: boolean) => {
-        const inv = await inviter(base, cercle, J.thomas);
-        await base.admin.query(`INSERT INTO ${base.schema}.membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())`,
-          [randomUUID(), cercle.id, j.id, j.rond]);
-        await base.admin.query(`UPDATE ${base.schema}.invitation SET invite_joueur_id = $2, lie_le = $3, score_entree = $4 WHERE id = $1`,
-          [inv.id, j.id, new Date(MERCREDI_11H.getTime() - 3_600_000), score]);
-        if (miroir) {
-          await base.admin.query(`INSERT INTO ${base.schema}.miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)`,
-            [inv.id, cercle.id, cercle.membres.get(J.thomas.id)]);
-        }
-        return inv.id;
+      const entrer = async (j: Joueur, cercle: Cercle, paris: readonly [number, number, number]) => {
+        const jt = await sessionDe(j);
+        await repondreAuDefi(jt, 'T01', paris[0], await lienDe(J.thomas, cercle));
+        await repondreAuDefi(jt, 'T02', paris[1]);
+        await repondreAuDefi(jt, 'T03', paris[2]);
+        assert.equal(await rejoindre(jt), cercle.id);
+        return (await lienLieA(j))?.id as string;
       };
-      const deNina = await arrivee(famille, J.nina, 2, true);
-      const deHugo = await arrivee(amis, J.hugo, 1, false);
-      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10'], miroir: 'texte' });
+      const deNina = await entrer(J.nina, famille, [2, 4, 5]); // 2 sur 3
+      const deHugo = await entrer(J.hugo, amis, [2, 4, 1]); // 1 sur 3
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10 (miroir)'], miroir: 'texte Famille-L10' });
       const { lu, listes } = await restaurer('annonce-lue', async () => {
         // Thomas joue le miroir de Nina jusqu'au bout, puis « Retour au cercle » : les annonces de « Famille » sont lues.
+        for (const [texte, pari] of [['T01', 1], ['T02', 3], ['T03', 5]] as const) {
+          const r = await demande(jeton.thomas, 'POST', '/api/miroir/parier', { cercle: famille.id, texte, pari });
+          assert.equal(r.statut, 200, r.texte);
+        }
+        assert.equal((await annoncesDeThomas()).miroir, 'bilan Famille-L10', 'le miroir de Nina, joué jusqu’au bout');
         const r = await demande(jeton.thomas, 'POST', '/api/vu', { objet: 'annonces', cercle: famille.id });
         assert.deepEqual(r.json.donnees, { note: true }, r.texte);
-        assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10'], miroir: 'rien_a_deviner' });
+        assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10 (miroir)'], miroir: 'texte Amis-L10' });
       });
       assert.deepEqual(lu.liens.scores, [deHugo], 'la base perdue : seul le score de Hugo est encore là');
-      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10'], miroir: 'texte' },
-        'restaurée : l’annonce de Nina et son miroir reviennent');
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Nina-L10 (miroir)', 'Hugo-L10 (miroir)'], miroir: 'texte Famille-L10' },
+        'restaurée : l’annonce de Nina et son miroir reviennent, à refaire');
       assert.deepEqual(await verifier(listes), { ok: false, liensRouverts: 0, scoresDejaLus: 1 });
 
       assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), { ...RIEN, scoresEffaces: 1, miroirsEffaces: 1 });
-      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10'], miroir: 'rien_a_deviner' });
+      assert.deepEqual(await annoncesDeThomas(), { annonces: ['Hugo-L10 (miroir)'], miroir: 'texte Amis-L10' });
       const scores = (await base.admin.query<{ id: string; score: number | null }>(
         `SELECT id, score_entree AS score FROM ${base.schema}.invitation WHERE id = ANY ($1::uuid[]) ORDER BY id`, [[deNina, deHugo]])).rows;
       assert.deepEqual(Object.fromEntries(scores.map((l) => [l.id, l.score])), { [deNina]: null, [deHugo]: 1 }, 'un seul sens : rien n’est recréé ni retiré d’autre');
