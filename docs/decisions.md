@@ -3561,6 +3561,32 @@ Applique D-121 point 2 (un cercle laissé vide est effacé, avec ses titres) aux
 
 **À aligner** : `docs/etape-6/mots-jeu-entier.md`, parties 6.3, 12 et 13 ; `docs/etape-6/sortie/juridique.md`, l. 172 et 196 ; `docs/etape-6/mots-etape2.md`, partie 16 (N14) ; `docs/etape-6/sortie/echeances.md` (la condition de l'effacement après 12 mois).
 
+### D-140 — La mise en ligne du jeu complet dans Chrome : la note suit la version en ligne, la fenêtre du dimanche vaut pour la première phrase de la semaine, aucun badge rare avant le premier soir de la nouvelle version · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Sources : Back-end (`docs/etape-6/rapports/note-mise-en-ligne-integration3-backend.md`, `rapports/pas-de-cote-jour-mise-en-ligne-backend.md`) ; Cohérence sur la note (`rapports/note-mise-en-ligne-integration3-coherence.md`) ; Game design (`rapports/pas-de-cote-avant-mise-en-ligne-game-design.md`). Lu dans le code, pas joué.
+
+1. **La note de mise en ligne suit la version en ligne (`077b7c0`), qui connaît la coupure.**
+   - **Modifie la lettre de D-119 point 2 a** : « la version d'avant (`38fffe7`) » devient « (`077b7c0`) ».
+   - **Modifie la lettre de D-119 point 2 b** : la troisième puce de la règle 1 devient « Sachez qu'après ce retour, la coupure tient : un jeu coupé reste coupé, et le lien coupe encore, s'il existe. » « s'il va au bout » part avec elle.
+   - **D-119 point 2 d et D-126 point 1 b sont sans objet** pour cette mise en ligne : la puce des pages déjà ouvertes est remplacée, car ces pages sont celles de `077b7c0`. **D-119 point 2 e** : lettre retouchée, fond gardé.
+   - **D-126 point 1** : « La lettre de D-119 points 2 a à 2 e tient, mot pour mot » ne vaut plus que pour 2 c.
+   - **Tiennent** : le titre de la règle 1 ; l'ordre de D-126 point 1 a ; la puce de la fuite (D-126 point 1 c) ; D-125 point 1 ; D-102 point 2. La puce « Une ligne tapée chez Scalingo ignore la coupure » reste.
+   - **Ce que le porteur nous écrit est borné** (D-048 ; D-120 point 2) : le geste qui manque, le mot qui suit `"erreur":`, la ligne qui contient `migration`. Jamais le nombre de cercles vides effacés, ni une capture du journal qui le porte.
+2. **La fenêtre du dimanche 18h au lundi 18h vaut aussi pour la première version qui montre la phrase de la semaine**, celle-ci.
+   - Raison : aucun seuil ni aucune constante ne change, mais la phrase naît avec cette version. Mise en ligne un dimanche soir, la première annonce d'un curseur tomberait à une relecture, alors que seule la première lecture annonce (D-126 point 5 e, sa raison ; D-122 point 2 ; D-138).
+   - **Étend D-126 point 5 e** au-delà de sa lettre, et restreint donc D-075 point 2 une fois de plus. Règle que l'équipe se donne : le porteur peut la lever. Écrite dans la note, règle 4 et « Cette mise en ligne ».
+   - Un retour en arrière dans ces heures ferait disparaître la phrase des relectures. L'équipe le juge acceptable en urgence ; la règle 1 de la note tient.
+3. **D-126 point 5 d est tenu par la lecture du code, sans compte sur la vraie base.**
+   - **Modifie la lettre de D-126 point 5 d** (« l'intégration compte les lignes de `portrait_dimanche` ») : l'équipe ne lit pas la vraie base (D-048), et le porteur n'a pas à compter.
+   - Preuve : aucune version mise en ligne (`38fffe7`, `4b35d26`, `077b7c0`) n'écrit dans cette table ; seuls des tests y insèrent (`rapports/annonce-integration3-backend.md`, et la recherche de l'orchestrateur). La table est donc vide par construction.
+4. **Aucun badge rare avant le premier soir de la nouvelle version** (Game design, recommandé ; option 1 de Back-end, étendue au Sans-Faute).
+   - Le Pas de Côté d'un texte n'est écrit que si la révélation de ce texte a commencé à 18h sous une version qui le calcule. Le Sans-Faute d'une semaine, que si la révélation de son dimanche a commencé à 18h sous une telle version. Rien avant, par aucun chemin : ni le planificateur, ni la lecture de la révélation, ni un recalcul des titres. La semaine du premier Sans-Faute compte en entier, cartes révélées par l'ancienne version comprises.
+   - Le premier jour est le jour de jeu du premier 18h qui suit la fin de la mise en ligne. Il ne tombe jamais avant elle ; une date trop tardive est acceptée.
+   - Tient la lettre de la règle 14 (« s'annonce à la révélation de ce texte ») et D-115 point 22. Ne change ni la règle ni ce qui se révèle : choix courant, pas un changement de règle au sens de D-110 point 3.
+   - Écartées : donner ces badges quand même (jusqu'à quatre badges muets, sous les visages) ; ne rattraper que la révélation du moment (trois joueurs d'un même cercle vivraient trois choses différentes).
+5. **Constat, ne modifie rien** : la règle de D-115 point 22 (« vu annoncé ») était écrite dans le code mais branchée sur aucune route (`rapports/pas-de-cote-jour-mise-en-ligne-backend.md`, partie 6, et la note de l'orchestrateur). Elle est branchée dans la version qui part, avec ses tests.
+6. **À dire au porteur, dans l'annonce** : « La note de mise en ligne est à jour : la version d'aujourd'hui sait déjà couper le jeu, donc un retour en arrière ne rouvre plus un jeu coupé. » ; « Le jour où la nouvelle version part, le jeu ne donne aucun badge rare pour les soirs déjà passés. Personne ne verra donc un badge qui ne lui a pas été annoncé. Le premier peut arriver le soir même. »
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
