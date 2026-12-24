@@ -339,6 +339,12 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
   2. **sinon, le choix le plus marqué de la semaine.** Sur les 7 textes de la semaine, on garde les tensions qui ont au moins 2 réponses de poids non nul. On prend celle où l'écart entre les poids de ses deux pôles est le plus grand ; à écart égal, le plus fort poids total ; puis l'ordre des tensions. Écart non nul : « Cette semaine, entre {…} et {…}, tu as le plus souvent choisi {…}. » Écart nul : « Cette semaine, entre {…} et {…}, tu as penché autant d'un côté que de l'autre. » ;
   3. **sinon**, si aucun curseur n'est net : « Cette semaine, ton portrait est encore flou. Chaque réponse le précise. » ;
   4. **sinon, pas de phrase** ce dimanche (proposé : la troisième phrase serait fausse chez qui a déjà des curseurs nets ; précise R2).
+- **La première lecture du dimanche, puis les relectures** (D-126, points 5 a et 5 e, mot pour mot) :
+  > Seule la première lecture du dimanche annonce une tension : elle est annoncée dès que cette lecture a montré sa phrase. La lecture gardée ne retient que des tensions nettes : une tension annoncée qui n'est plus nette en sort à la lecture gardée suivante ; redevenue nette, elle est annoncée de nouveau.
+
+  > Seule la première lecture du dimanche annonce une tension. Relue jusqu'au lundi 18h, la phrase redit cette tension si elle est encore nette, si son centre n'est pas exactement 1/2, et si la réponse en retard du joueur, ce dimanche, ne l'a pas fait changer de côté. Sinon, ou si la première lecture n'en annonçait aucune, la phrase prend la forme 2, 3 ou 4, sans annoncer de tension. On ne regarde pas le côté si, sans cette réponse, la tension n'était pas nette ou avait son centre exactement à 1/2 : la première lecture comptait donc déjà la réponse. Une tension que la phrase ne redit plus, mais encore nette, reste annoncée. Une tension devenue nette après la première lecture attend le dimanche suivant.
+  - La phrase est calculée sur Moi tel qu'il était le dimanche, jamais sur le portrait que voit le cercle. Une correction de texte faite après ce dimanche ne change pas sa phrase (règle 20) ; Moi la prend tout de suite.
+  - Exemple (cas de Hugo) : à 18h05, sa phrase donne le résumé de la semaine (forme 2) ; il répond en retard à 18h08, et une tension devient nette. Relue le soir, la phrase ne l'annonce pas : elle vient le dimanche suivant. Moi la montre déjà nette.
 - **La barre « Ton portrait se dessine »** (proposé, dans le cadre de D-026 et D-038) :
   - 60 crans, un par réponse, entrée comprise ; elle ne recule jamais et ne porte aucune date ;
   - 60 réponses, c'est environ trois mois à cinq réponses par semaine, un peu plus de deux mois pour qui répond chaque jour ;
@@ -348,7 +354,7 @@ Nos joueurs inventés répondent d'après un profil caché, se trompent sur leur
   - elle ne saute pas au plein au premier curseur net, comme dans l'essai 2 : un cran par réponse, sans exception ;
   - elle n'est visible que du joueur (D-026).
 - **Exemples.** J5 (les quatre phrases du jour) ; J7 (phrase de la semaine) ; J8 (barre pleine) ; J9 (tension devenue nette).
-- *Source : règle 18 ; R1, R2 (D-030) ; D-026, D-038.*
+- *Source : règle 18 ; R1, R2 (D-030) ; D-026, D-038. La première lecture et les relectures : D-122 point 2, précisé par D-126 points 5 a, 5 b et 5 e (lettre de Game design, `rapports/phrase-dimanche-regle-finale-game-design.md`, partie 5), qui modifie D-116 point 4 e ; D-115 point 24, précisé par D-126 point 5 e. La lettre change, pas le fond (D-052 point 1). Dite au porteur dans le message après coup de D-126, le 24 décembre (« Un curseur ainsi devenu net sera annoncé le dimanche suivant, jamais le même soir. ») ; il peut la renverser.*
 
 **Règle 19 · Ce que voit le cercle.**
 - **Lecture A** (proposé ; reprise de l'essai, `docs/essai/simulation.md` §5.4, conséquence de D-010). Le cercle voit tes curseurs, mais seulement d'après ton entrée et tes réponses déjà révélées : jamais d'après une réponse qu'on n'a pas encore devinée. Sinon, un curseur qui bouge avant 18h trahirait la réponse du jour. C'est aussi ce curseur qui sert à la surprise (règle 8). Toi, dans Moi, tu vois tout ton portrait.
