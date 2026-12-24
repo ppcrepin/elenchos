@@ -28,6 +28,10 @@
 //    dans `texte_version`, datée du jour de jeu de l'import : une ligne par version, et, pour deux corrections le même
 //    jour de jeu, la première version remplacée. Les fonctions de lecture rendent chaque texte avec ses versions
 //    remplacées (`versions`, de la plus ancienne à la plus récente) ; `texteAu` (badges.ts) y choisit celle d'un jour.
+//    Tout calcul daté (un jour de jeu passé) lit ses textes par `texteAu`, jamais par `texteMoteur`, qui rend la version
+//    d'aujourd'hui : un calcul daté qui lirait le texte d'aujourd'hui casserait « tel qu'il était » sans que rien ne le
+//    signale (Back-end, second avis, piège 3). Moi, « Emporter mes données », Deviner et la phrase du jour lisent la
+//    version d'aujourd'hui, par `texteMoteur`.
 //
 // Ce que la base garde d'un texte (`texte.contenu`) : le texte du lot tel quel, sans les champs qui ont leur colonne
 // (`id`, `role`, `tension`, `sens`, `empreinte`, `erratum`), plus `ordreRaisons`, l'ordre d'affichage calculé à

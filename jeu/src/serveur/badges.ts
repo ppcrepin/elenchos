@@ -4,6 +4,11 @@
 // phrases.ts) ; ce module lit ce qu'il leur faut, dans la transaction que la route a ouverte au nom du joueur, et écrit
 // ce qui se fige. Le Sans-Faute, lui, se calcule et se fige avec les titres du dimanche (routes/revelation.ts).
 //
+// Tout calcul daté (un jour de jeu passé : la phrase du dimanche, Le Pas de Côté d'une révélation, à sa première
+// lecture comme au figeage et au rattrapage du planificateur) lit ses textes par `texteAu`, jamais par `texteMoteur`,
+// qui rend la version d'aujourd'hui : un calcul daté qui lirait le texte d'aujourd'hui casserait « tel qu'il était »
+// sans que rien ne le signale (Back-end, 24 décembre, second avis, piège 3).
+//
 // Lectures tranchées ici (proposées par le constructeur, à faire relire par Game design) :
 // - LE MOMENT D'UNE RÉPONSE. La base ne garde aucune heure de réponse (rien qui forme un journal des habitudes,
 //   D-066 point 4 et migration 0001). Une réponse se date donc par le jour de son texte (`calendrier.jour`). L'entrée
@@ -27,7 +32,12 @@
 //   correction de ce à quoi on a répondu (`repondu`) : faite un lundi à 10h, elle ne change plus la phrase du dimanche,
 //   relue avant 18h ; et le rattrapage du planificateur (chaque jour, la dernière révélation et les trois d'avant), qui
 //   recalcule Le Pas de Côté des cercles où rien n'est écrit, ne peut plus en écrire un que la révélation n'a jamais
-//   annoncé.
+//   annoncé. Une correction de jour de jeu D ou d'avant est faite avant 18h le jour D, donc avant toute lecture de la
+//   révélation de D ; une correction faite plus tard compte à partir du jour de jeu suivant (piège 1). Restent hors du
+//   jeu : un changement de code mis en ligne entre deux lectures, et une base changée à la main. Et un chemin pour la
+//   version publique (Game design, 24 décembre, la règle finale, Limites) : un joueur qui rejoint un autre cercle répond
+//   à de nouveaux textes d'entrée (règle 15), qui comptent dans un calcul refait après ; pendant l'essai, un seul trio
+//   sert à tous (D-065 point 2).
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
@@ -105,9 +115,12 @@ const reponseMoteur = (r: { position: number; raison: number }): ReponseMoteur =
   niveau: r.position as Niveau, raison: r.raison === 0 ? 'aucune' : (r.raison as RangRaison),
 });
 
-/** Les réponses des joueurs donnés, l'entrée et les textes des jours jusqu'à `jusquAu` compris ; seulement sur une
- *  tension si elle est dite. La base ne rend celles d'un proche qu'une fois leur texte fermé (P-26, migration 0002).
- *  `retard` : lire aussi si chacune a été donnée en retard (la phrase du dimanche, sur les réponses du joueur seul). */
+/** Les réponses des joueurs donnés, l'entrée et les textes des jours jusqu'à `jusquAu` compris, avec leurs textes et
+ *  leurs versions (chaque calcul les lit ensuite par `texteAu`) ; seulement sur une tension si elle est dite. La base ne
+ *  rend celles d'un proche qu'une fois leur texte fermé (P-26, migration 0002). `retard` : lire aussi si chacune a été
+ *  donnée en retard (la phrase du dimanche, sur les réponses du joueur seul). Le filtre `tension` lit la tension
+ *  d'aujourd'hui : celle d'un texte ouvert ne change jamais (une étiquette corrigée ne change que le sens et les pôles,
+ *  C30 « champ hors de l'erratum » ; un `repondu` garde l'étiquette, C30 « étiquette changée par un repondu »). */
 async function lireReponsesDatees(c: pg.ClientBase, cle: Buffer, joueurs: readonly string[],
   o: { readonly jusquAu: string; readonly tension?: CodeTension; readonly retard?: boolean }): Promise<ReponseLue[]> {
   if (joueurs.length === 0) return [];

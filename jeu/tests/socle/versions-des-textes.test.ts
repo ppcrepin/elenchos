@@ -4,7 +4,11 @@
 // - une correction faite le lundi à 20h (un retrait et une étiquette corrigée) compte à partir du jour de jeu du mardi :
 //   Le Pas de Côté de la révélation du lundi est le même dans un cercle lu à 18h05, dans un cercle ouvert pour la
 //   première fois à 21h et dans un cercle que le planificateur fige le mardi à 4h, sans la correction ; Moi la prend
-//   tout de suite (le piège 1 de Back-end).
+//   tout de suite (le piège 1 de Back-end) ;
+// - deux corrections d'étiquette du même texte, le lundi à 10h puis le mardi à 10h : une ligne par version ; la phrase
+//   du dimanche, relue le lundi matin, ne voit pas la première, et Moi la prend tout de suite ; Le Pas de Côté du lundi
+//   la voit, à la lecture de 18h05 comme au rattrapage du planificateur le mercredi, qui ne voit pas la seconde et
+//   n'écrit rien de neuf ; un import relancé sans changement ne fait rien (Back-end, second avis, Limites).
 // Le décor : un lot inventé, importé tel quel ; le texte de rang k (« T{k+3} ») est celui du jour de jeu P + k ; P est
 // un jeudi, et le jour P + k est un dimanche quand k vaut 3 modulo 7. Le rang k porte la tension
 // S, EM, SR, P, T, SO, EP, L selon (k − 1) modulo 8, et son sens vaut ⌊(k − 1) / 8⌋ modulo 2 (outils/lot-invente.ts).
@@ -14,11 +18,16 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
+import { F } from '../../src/regles/fraction.ts';
 import { curseurDepuis } from '../../src/regles/portrait.ts';
+import { motPole, sansArticle } from '../../src/regles/tensions.ts';
+import type { CodeTension } from '../../src/regles/types.ts';
+import { texteAu } from '../../src/serveur/badges.ts';
 import { empreinteDuTexte } from '../../src/serveur/controles-textes.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis, partiesParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import { curseurAffiche } from '../../src/serveur/routes/entree.ts';
 import { figerLesPasDeCoteEnAttente } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
@@ -31,8 +40,14 @@ const P = '2026-10-15'; // un jeudi
 const JOUR = (k: number) => ajouterJours(P, k);
 const T = (rang: number) => `T${String(rang + 3).padStart(2, '0')}`;
 const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
-/** Les rangs de la tension S (k − 1 ≡ 0 modulo 8), jusqu'au rang donné. */
-const RANGS_S = (jusqua: number) => Array.from({ length: jusqua }, (_x, i) => i + 1).filter((k) => (k - 1) % 8 === 0);
+const ORDRE: readonly CodeTension[] = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L'];
+/** Les rangs d'une tension (la tension du rang k : (k − 1) modulo 8), de `de` à `a`. */
+const RANGS = (tension: CodeTension, de: number, a: number) =>
+  Array.from({ length: a - de + 1 }, (_x, i) => de + i).filter((k) => ORDRE[(k - 1) % 8] === tension);
+const RANGS_S = (jusqua: number) => RANGS('S', 1, jusqua);
+/** La phrase d'une tension nette (règle 18, forme 1). */
+const NETTE = (t: CodeTension, pole: 0 | 1) =>
+  typographier(`Entre ${sansArticle(motPole(t, 0))} et ${sansArticle(motPole(t, 1))}, tu choisis le plus souvent ${motPole(t, pole)}.`);
 
 type Etape<K extends EtapeRevelation['type']> = Extract<EtapeRevelation, { type: K }>;
 type IdRaison = 'r1' | 'r2' | 'r3' | 'r4';
@@ -48,6 +63,15 @@ const CROISEE = (t: any) => {
   t.raisons.find((r: any) => r.id === 'r2').pole = s;
   t.raisons.find((r: any) => r.id === 'r4').pole = s;
 };
+/** Les pôles de R2 et R4, d'abord sans pôle (le lot inventé). K1, le lundi : R2 porte le sens, R4 l'autre pôle (toutes
+ *  attendues). K2, le mardi : l'inverse (R2 et R4 croisent). C13 tient dans les deux cas. */
+const POLES_R2_R4 = (r2: 'sens' | 'autre', r4: 'sens' | 'autre') => (t: any) => {
+  const s = t.sens as 0 | 1;
+  t.raisons.find((r: any) => r.id === 'r2').pole = r2 === 'sens' ? s : 1 - s;
+  t.raisons.find((r: any) => r.id === 'r4').pole = r4 === 'sens' ? s : 1 - s;
+};
+const K1 = POLES_R2_R4('sens', 'autre');
+const K2 = POLES_R2_R4('autre', 'sens');
 
 describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20, voie (c))', () => {
   let base: BaseDeTest;
@@ -130,6 +154,10 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
   const joueurs = async (...noms: string[]) => {
     for (const nom of noms) J[nom] = await nouveauJoueur(base, nom, nom[0] as string);
   };
+  /** La phrase de la semaine d'une révélation ; null sans phrase. */
+  const phrase = (r: Revelation) => r.etapes.find((e): e is Etape<'phrase_semaine'> => e.type === 'phrase_semaine')?.phrase ?? null;
+  const gardee = async (nom: string) => (await base.admin.query<{ jour: string; nettes: number; avant: number | null }>(
+    'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [n(nom).id])).rows;
   /** Un cercle, ses membres arrivés bien avant (le 5 octobre). */
   let cercles = 0;
   const cercle = async (nom: string, membres: readonly string[]) => {
@@ -191,5 +219,62 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     // Les deux sont datées du jour de jeu du mardi : le retrait, et la version remplacée de chaque texte.
     assert.equal(await retire(73), JOUR(75));
     assert.deepEqual(await versions(), [{ texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }]);
+  });
+
+  test('deux étiquettes corrigées du même texte, le lundi à 10h puis le mardi à 10h : la phrase du dimanche relue ne voit pas la première, Le Pas de Côté du lundi la voit, le rattrapage du mercredi ne voit pas la seconde (Ana, Bruno, Clara)', async () => {
+    // Le dimanche 10 janvier (rang 87) porte sur l'État et le privé (EP), sens 0, révélé le lundi 11. R2 et R4 n'ont pas
+    // de pôle. K1, importée le lundi à 10h : R2 l'État, R4 le privé. K2, le mardi à 10h : R2 le privé, R4 l'État.
+    const dimanche = JOUR(87);
+    const lundi = JOUR(88);
+    assert.equal(partiesParis(A_PARIS(dimanche, 12)).jourSemaine, 6, 'le rang 87 tombe un dimanche');
+    await joueurs('Ana', 'Helene', 'Igor', 'Bruno', 'Eva', 'Felix', 'Clara', 'Gil');
+    await cercle('Dort-Ana', ['Ana', 'Helene', 'Igor']);
+    await cercle('Lu-lundi', ['Bruno', 'Eva', 'Felix']);
+    await cercle('Rattrape', ['Bruno', 'Clara', 'Gil']);
+    // Ana : sept États nets (rangs EP 7 à 55), un penchant vers l'État (rang 63), et Favorable · R4 au rang 87, un
+    // penchant vers l'État : W = 8, net, annoncé ce dimanche. Sous K1, R4 tire vers le privé, Favorable vers l'État : le
+    // rang 87 devient tiraillé, W = 7,5, plus net. Sa révélation du dimanche : elle a répondu au texte du samedi.
+    for (const k of RANGS('EP', 7, 55)) await repondre('Ana', T(k), await arbitrage(T(k), 0));
+    await repondre('Ana', T(63), await reponse(T(63), (await texte(T(63))).sens === 0 ? 'fav' : 'def', 'aucune'));
+    await repondre('Ana', T(87), await reponse(T(87), 'fav', 'r4'));
+    await repondre('Ana', T(86), await arbitrage(T(86), 0));
+    // Bruno et Clara : dix États nets (rangs EP 7 à 79), puis Défavorable au rang 87, vers le privé. Bruno avec R4 :
+    // sans pôle au départ (un penchant), le privé sous K1 (un arbitrage : Le Pas de Côté), l'État sous K2 (tiraillé).
+    // Clara avec R2 : sans pôle, puis l'État sous K1 (tiraillé), puis le privé sous K2 (Le Pas de Côté).
+    for (const x of ['Bruno', 'Clara']) for (const k of RANGS('EP', 7, 79)) await repondre(x, T(k), await arbitrage(T(k), 0));
+    await repondre('Bruno', T(87), await reponse(T(87), 'def', 'r4'));
+    await repondre('Clara', T(87), await reponse(T(87), 'def', 'r2'));
+    for (const x of ['Eva', 'Felix', 'Gil']) await repondre(x, T(87), await arbitrage(T(87), 0));
+
+    assert.equal(phrase(await revelation('Ana', A_PARIS(dimanche, 18, 5))), NETTE('EP', 0));
+    assert.deepEqual(await gardee('Ana'), [{ jour: dimanche, nettes: 64, avant: 0 }]);
+    await corriger(A_PARIS(lundi, 10), [{ rang: 87, sorte: 'etiquette', changer: K1 }]);
+    // Relue le lundi à 11h, la phrase du dimanche lit le texte du dimanche : la même tension, encore nette.
+    assert.equal(phrase(await revelation('Ana', A_PARIS(lundi, 11))), NETTE('EP', 0));
+    assert.deepEqual(await gardee('Ana'), [{ jour: dimanche, nettes: 64, avant: 0 }]);
+    // Moi la prend tout de suite : l'État et le privé, W = 7,5, plus net.
+    assert.deepEqual(await curseurDeMoi('Ana', 'EP', A_PARIS(lundi, 11)), curseurAffiche('EP', curseurDepuis(F(15, 2), 0)));
+    // Le Pas de Côté du lundi lit K1 : Bruno, dans le cercle lu à 18h05.
+    assert.deepEqual(pasDeCote(await revelation('Eva', A_PARIS(lundi, 18, 5))), [['Lu-lundi', ['Bruno']]]);
+
+    await corriger(A_PARIS(JOUR(89), 10), [{ rang: 87, sorte: 'etiquette', changer: K2 }]);
+    // Une ligne par version : celle d'avant K1, remplacée le lundi ; celle de K1, remplacée le mardi.
+    assert.deepEqual(await versions(), [{ texte: T(65), le: JOUR(75) }, { texte: T(73), le: JOUR(75) }, { texte: T(87), le: lundi }, { texte: T(87), le: JOUR(89) }]);
+    const t = await enTransaction(base.module('jeu'), {}, (c) => lireTexte(c, T(87)), { lectureSeule: true });
+    const poles = (au: string) => t!.ordreRaisons.map((id) => [id, texteAu(t!, au).raisons[t!.ordreRaisons.indexOf(id)]!.pole]).sort();
+    assert.deepEqual(poles(dimanche), [['r1', 0], ['r2', 'aucun'], ['r3', 1], ['r4', 'aucun']]);
+    assert.deepEqual(poles(lundi), [['r1', 0], ['r2', 0], ['r3', 1], ['r4', 1]]);
+    assert.deepEqual(poles(JOUR(89)), [['r1', 0], ['r2', 1], ['r3', 1], ['r4', 0]]);
+    // Le mercredi à 4h05, le planificateur rattrape la révélation du lundi dans le cercle que personne n'a ouvert : il
+    // lit K1, la version du lundi, pas K2 : Bruno, pas Clara. Dans le cercle lu à 18h05, rien de neuf.
+    await planificateur(A_PARIS(JOUR(90), 4, 5));
+    assert.deepEqual(await titres(lundi), [{ cercle: 'Lu-lundi', joueur: 'Bruno', texte: T(87) }, { cercle: 'Rattrape', joueur: 'Bruno', texte: T(87) }]);
+    // Un import relancé sans changement ne fait rien, et n'ajoute aucune version.
+    const avant = await versions();
+    const r = await importerLot(base.module('proprietaire'), {
+      octets: Buffer.from(JSON.stringify(courant)), confirmations: new Set(), premierJour: P, maintenant: A_PARIS(JOUR(90), 10), enLigne: false,
+    });
+    assert.equal(r.issue, 'inchange');
+    assert.deepEqual(await versions(), avant);
   });
 });
