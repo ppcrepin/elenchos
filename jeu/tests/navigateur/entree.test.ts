@@ -938,8 +938,8 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
   });
 
   test('un envoi du défi de Thomas resté sans réponse : son renvoi automatique ne part pas pour le défi de Léa, qui garde le sien, 15 secondes après son envoi', async () => {
-    // Les deux défis ont le même premier texte, comme deux cercles nés du même lot. En temps réel : une vingtaine de
-    // secondes.
+    // Les deux défis ont le même premier texte, comme deux cercles nés du même lot. L'horloge de la page est simulée : le
+    // test l'avance d'un coup jusqu'aux minuteries (revue du quatrième tour de l'intégration 1, remarque 2).
     const srv = serveurInscrit();
     const jetonDe = (d: Demande) => (d.corps as { jeton: string | null }).jeton;
     let leaCoupe = true;
@@ -954,7 +954,15 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
       },
     });
     const envoisDe = (jeton: string) => srv.corpsDe('POST /api/entree/repondre').filter((x) => (x.corps as { jeton: string | null }).jeton === jeton).length;
-    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre });
+    const o = await ouvrirPage({ pont: { ...lienRecu(), jeton: COMPTE }, api: course.repondre, horloge: true });
+    /** L'heure de la page, à son horloge simulée. */
+    const maintenant = async () => (await o.page.evaluate('Date.now()')) as number;
+    /** L'horloge de la page avancée jusqu'à `heure`, puis le temps, réel, d'un échange. */
+    const avancerJusqua = async (heure: number) => {
+      const reste = heure - (await maintenant());
+      if (reste > 0) await o.page.clock.runFor(reste);
+      await pause(300);
+    };
     try {
       await verifie(o.page, 'entree_reprise');
       await o.page.getByRole('button', { name: 'Suivant' }).click();
@@ -963,26 +971,26 @@ describe('une réponse tardive du défi de Thomas, le lien de Léa à l’écran
       await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
       await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
       // La minuterie de Thomas est posée : elle part avant `thomas` + 15 secondes.
-      const thomas = Date.now();
+      const thomas = await maintenant();
       await versLeLienDeLea(o.page, 'entree_texte');
       // Trois secondes plus tard, la réponse au texte de Léa part, et reste sans réponse.
-      await new Promise((r) => setTimeout(r, Math.max(0, thomas + 3_000 - Date.now())));
+      await avancerJusqua(thomas + 3_000);
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await o.page.getByRole('button', { name: '« Argument numéro 1 du texte 1. »' }).click();
       await o.page.getByRole('button', { name: 'Valider' }).click();
       await o.page.getByRole('button', { name: 'Neutre', exact: true }).click();
-      const lea = Date.now();
+      const lea = await maintenant();
       await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
       await o.page.locator('.avis-ligne', { hasText: 'Pas encore envoyé' }).waitFor();
       // La minuterie de Thomas est passée : rien n'est reparti.
-      await new Promise((r) => setTimeout(r, Math.max(0, thomas + 16_000 - Date.now())));
-      assert.ok(Date.now() < lea + 15_000, 'mesuré avant la minuterie de Léa');
+      await avancerJusqua(thomas + 15_500);
+      assert.ok((await maintenant()) < lea + 15_000, 'mesuré avant la minuterie de Léa');
       assert.equal(envoisDe(LIEN_DE_LEA), 1, 'la réponse de Léa n’est pas renvoyée avant ses 15 secondes');
       assert.equal(envoisDe(JETON), 1, 'ni celle de Thomas');
       // Celle de Léa : renvoyée une fois, à son heure, et sa révélation vient.
+      await avancerJusqua(lea + 15_500);
       await attendreEcran(o.page, 'entree_revele');
-      assert.ok(Date.now() >= lea + 15_000, 'à son heure');
       assert.equal(envoisDe(LIEN_DE_LEA), 2);
       assert.deepEqual(o.refusees, []);
       // Les deux envois coupés, et rien d'autre.

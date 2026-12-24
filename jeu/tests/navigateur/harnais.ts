@@ -102,6 +102,9 @@ export type OptionsPage = {
    *  (393 × 852 pour l'iPhone 15, 375 × 667 pour l'iPhone SE), à la place de la fenêtre de Safari de `taille`. Les
    *  tests ne s'en servent pas. Pas avec `porte: 'web'` (refusé, voir `ouvrirPage`). */
   ecran?: { width: number; height: number };
+  /** L'horloge simulée de Playwright, posée avant le chargement de la page : le temps y coule comme d'habitude, et le test
+   *  l'avance d'un coup (`page.clock.runFor`), au lieu d'attendre une minuterie en temps réel. */
+  horloge?: boolean;
   /** La densité de l'écran, à la place de celle de l'appareil (« Moi, réduit » et « Ta journée », 23 décembre 2026 :
    *  les captures pour le porteur, en 2×). Pas avec `porte: 'web'`. */
   echelle?: number;
@@ -298,6 +301,7 @@ export async function ouvrirPage(o: OptionsPage): Promise<PageOuverte> {
       erreurs.push(`console (${m.type()}) : ${m.text()}`);
     }
   });
+  if (o.horloge) await page.clock.install();
   await page.goto(`${ADRESSE}/index.html`, { waitUntil: 'load' });
   if (o.theme === 'soir') await page.evaluate("document.documentElement.dataset.palette = 'soir'");
   return { page, contexte, demandes, refusees, erreurs, adresse: ADRESSE, google: [], entetes: [], fermer: () => contexte.close() };
