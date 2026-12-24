@@ -94,7 +94,7 @@ import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
   effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
-  verifierLaRestauration, viserLesCerclesDisparus, type JournauxLus, type ListeDeCercles, type ListesDeLaRestauration,
+  verifierLaRestauration, verifierLesRejeux, viserLesCerclesDisparus, type JournauxLus, type ListeDeCercles, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
@@ -1915,20 +1915,37 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await existe(atelier), true);
     });
 
-    test('restaurer sans la liste « en service » (LISEZMOI, pas 1, ce qui reste possible) : avec la liste de la copie elle-même, le rejeu des effacements ne laisse partir aucun cercle', async () => {
-      // La base perdue : Zia, seule dans « Seul », avait tout effacé ; sa ligne est au journal des effacements, lu au
-      // pas 1. La liste « en service » n'a pas pu être lue. La copie, restaurée, a encore Zia dans « Seul ».
+    test('restaurer sans la liste « en service » (LISEZMOI, pas 1, ce qui reste possible) : avec la liste de la copie elle-même, les deux rejeux ne laissent partir aucun cercle ; la vérification des rejeux dit ce qui reste à faire, puis que tout est fait', async () => {
+      // La base perdue : Zia, seule dans « Seul », avait tout effacé ; sa ligne est au journal des effacements. Yan avait
+      // quitté « Paire », où Yves reste ; sa ligne est au journal des départs. Les deux journaux sont lus au pas 1 ; la
+      // liste « en service » n'a pas pu être lue. La copie, restaurée, a encore Zia dans « Seul », et Yan dans « Paire ».
       const seul = await habite('Zia');
       const zia = (await base.admin.query<{ joueur_id: string }>('SELECT joueur_id FROM membre WHERE cercle_id = $1', [seul])).rows[0]?.joueur_id as string;
+      n += 1;
+      const yves = await nouveauJoueur(base, `Yves-G8-${n}`, 'Y');
+      const yan = await nouveauJoueur(base, `Yan-G8-${n}`, 'X');
+      const paire = await creerCercle(base, yves, `Paire G8 ${n}`);
+      const place = await entrer(base, paire, await inviter(base, paire, yves), yan);
       await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [zia, '2026-10-20']);
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)', [place, yan.id, paire.id, '2026-10-20']);
       const { journaux } = await pas1();
       await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [zia]);
+      await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [place]);
       const deLaCopie = await lireLesCerclesEnService(menage());
-      assert.ok(deLaCopie.ids.includes(seul));
+      assert.ok(deLaCopie.ids.includes(seul) && deLaCopie.ids.includes(paire.id));
+      assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: false, effacesPasEnOrdre: 1, departsPasFaits: 1 }, 'avant les rejeux');
       assert.deepEqual(await rejouerLesEffacements(menage(), journaux.effacements, plusTard, deLaCopie), [zia]);
+      assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 1 }, 'le départ de Yan reste à refaire');
+      const sansDeviner: AvantDepart = async () => {}; // aucune manche dans cette base
+      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: menage() }, journaux.departs, plusTard, deLaCopie, sansDeviner),
+        { refaits: 1, cerclesEffaces: 0 });
+      assert.deepEqual(await verifierLesRejeux(menage(), journaux), { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0 });
       assert.deepEqual([await existe(seul), (await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [seul])).rowCount], [true, 0],
         '« Seul » revient, vide, et reste');
       assert.deepEqual(await restesDuJoueur(menage(), zia), []);
+      // Un journal faux est refusé, comme partout ; et sous un autre module que le ménage, une erreur.
+      await assert.rejects(verifierLesRejeux(menage(), { ...journaux, departs: { ...journaux.departs, lignes: [] } }), /le journal des départs annonce 1 lignes et en contient 0/);
+      await assert.rejects(verifierLesRejeux(base.module('jeu'), journaux), /sous le module du ménage/);
     });
 
     test('sous un autre module que le ménage, les lectures, les deux temps et la vérification lèvent une erreur ; rien n’est effacé', async () => {

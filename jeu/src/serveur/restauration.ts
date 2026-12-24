@@ -18,7 +18,7 @@
 // 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`), qui laissent tous deux
 //    les cercles de la liste « en service », même vides ; puis l'effacement des cercles disparus, en deux temps : le passage à blanc
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
-// 4. vérifier (`verifierLaRestauration`) ;
+// 4. vérifier (`verifierLaRestauration`) ; sans la liste « en service », les seuls rejeux (`verifierLesRejeux`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées. De 17h30 à 18h30, ni
 //    redémarrer les serveurs, ni ouvrir le lien de coupure : de 18h00 à 18h30, l'un et l'autre rattrapent le message de
 //    18h, qui repartirait s'il était parti avant l'arrêt ; la demi-heure d'avant est une marge (septième tour, constat 6).
@@ -556,6 +556,34 @@ export type Verification = {
   readonly effacesEnService: readonly string[];
 };
 
+/** Les joueurs du journal des effacements pas encore en ordre : ceux que `rejeuxPasFaits` a rendus, et ceux dont une
+ *  ligne reste quelque part (`restesDuJoueur`). */
+async function effacesAvecRestes(menage: pg.Pool, effaces: readonly string[], lignes: readonly Effacement[]): Promise<Set<string>> {
+  const avecRestes = new Set(effaces);
+  for (const l of lignes) {
+    if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
+  }
+  return avecRestes;
+}
+
+/** La vérification des seuls rejeux, pour la branche « avec les journaux, sans la liste » (LISEZMOI, pas 1 ; revue
+ *  de code du septième tour, remarques) : sans les listes de cercles, ni l'effacement des cercles disparus ni la
+ *  vérification du geste 4 ne se font, mais les deux journaux suffisent à dire si les rejeux sont faits. Mêmes
+ *  `effacesPasEnOrdre` et `departsPasFaits` qu'au geste 4 ; les journaux vérifiés comme partout. `menage` : le module du
+ *  ménage ; sous un autre, une erreur. Ne change rien. */
+export async function verifierLesRejeux(menage: pg.Pool, journaux: JournauxLus):
+  Promise<Pick<Verification, 'ok' | 'effacesPasEnOrdre' | 'departsPasFaits'>> {
+  const j = (journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
+  const effacements = verifierLeJournal(j.effacements, 'effacements').lignes;
+  const departs = verifierLeJournal(j.departs, 'departs').lignes;
+  const pas = await enTransaction(menage, {}, async (c) => {
+    await exigerLeMenage(c, 'la vérification des rejeux');
+    return rejeuxPasFaits(c, { effacements, departs });
+  }, { lectureSeule: true });
+  const avecRestes = await effacesAvecRestes(menage, pas.effaces, effacements);
+  return { ok: avecRestes.size === 0 && pas.places.length === 0, effacesPasEnOrdre: avecRestes.size, departsPasFaits: pas.places.length };
+}
+
 /** Geste 4 : vérifie la base restaurée et rejouée, sans rien changer (transaction en lecture seule, puis
  *  `restesDuJoueur` pour chaque joueur effacé). Mêmes listes et mêmes demandes que le passage à blanc, avec les mêmes
  *  gardes communes (`lesListesEtLaBase`) : des listes fausses ou une demande sans objet ne donnent pas de vérification.
@@ -574,10 +602,7 @@ export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLa
       effacesEnService: [...habites.ids, ...dejaVides.ids].filter((k) => S.has(k) && !enBase.has(k)).sort(),
     };
   }, { lectureSeule: true });
-  const avecRestes = new Set(r.pas.effaces);
-  for (const l of r.effacements) {
-    if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
-  }
+  const avecRestes = await effacesAvecRestes(menage, r.pas.effaces, r.effacements);
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0
     && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true)
     && (r.habitesHorsService.length === 0 || r.expres.habitesHorsService === true);
