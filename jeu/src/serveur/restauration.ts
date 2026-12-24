@@ -2,22 +2,26 @@
 // docs/etape-6/rapports/qui-duree-droits-forme-juridique.md, partie 1.4, point 3 ; lot 7). La procédure, dans l'ordre,
 // est dans src/base/LISEZMOI.md, « Restaurer une sauvegarde » :
 // 0. couper le jeu, avant le geste 1, jusqu'après le geste 4 ;
-// 1. avant de restaurer, lire les deux journaux de la base actuelle (`lireLesJournaux`, sous le rôle propriétaire) et
-//    les numéros de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ;
-// 2. restaurer la copie, puis lire les cercles qui y ont un membre (`lireLesCerclesHabites`, sous le ménage) ;
-// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ; puis, seulement si le
-//    geste 1 a été fait, viser les cercles restés vides que la base actuelle n'avait plus (`viserLesCerclesDisparus`,
-//    un passage à blanc), et effacer ceux-là, confirmés (`effacerLesCerclesDisparus`) ;
-// 4. vérifier (`restesDuJoueur`, src/base/effacement.ts ; un nouveau passage à blanc ne rend rien), puis effacer les
-//    listes gardées.
-// L'outil qui fait ces gestes pour le porteur, chez l'hébergeur, viendra avec le pas-à-pas de restauration (P-32) ; ils
-// sont essayés sur une base inventée, avec une vraie sauvegarde et une vraie restauration (tests/socle/quitter.test.ts).
-// Aucune ligne au journal du serveur : les journaux de la base ne contiennent que des identifiants tirés au hasard et
-// des jours, et rien de cela n'en sort.
+// 1. avant de restaurer, lire les deux journaux de la base perdue (`lireLesJournaux`, sous le rôle propriétaire) et la
+//    liste de ses cercles (`lireLesCerclesEnService`, sous le module du ménage), et les garder hors de la base ; si
+//    une de ces lectures échoue, on s'arrête là ;
+// 2. restaurer la copie, puis, avant tout rejeu, lire ses cercles habités et ses cercles déjà vides
+//    (`lireLesCerclesDeLaCopie`, sous le ménage) ;
+// 3. rejouer les effacements (`rejouerLesEffacements`), puis les départs (`rejouerLesDeparts`) ; puis l'effacement des
+//    cercles disparus, en deux temps : le passage à blanc (`viserLesCerclesDisparus`), puis l'effacement des cercles
+//    qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
+// 4. vérifier (`verifierLaRestauration`), puis effacer les listes gardées.
+// Chaque liste de cercles est étiquetée (sa sorte, son nombre, son empreinte), et les gestes qui les reçoivent
+// n'acceptent qu'une liste intacte, à sa place : une liste coupée, échangée ou recopiée de travers est refusée, et rien
+// n'est effacé (revue de code du cinquième tour, constat 1). L'outil qui fait ces gestes pour le porteur, chez
+// l'hébergeur, viendra avec son pas-à-pas (P-32) ; ils sont essayés sur une base inventée, avec une vraie sauvegarde et
+// une vraie restauration (tests/socle/quitter.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
+// contiennent que des identifiants tirés au hasard et des jours, et rien de cela n'en sort.
 
+import { createHash } from 'node:crypto';
 import type pg from 'pg';
 import { enTransaction } from '../base/connexion.ts';
-import { cerclesSansMembre, effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides } from '../base/effacement.ts';
+import { effacerCercleQuitte, effacerJoueurs, effacerLesCerclesVides, restesDuJoueur } from '../base/effacement.ts';
 import { partiesParis } from './horloge.ts';
 import { partir, type Depart } from './routes/quitter.ts';
 import type { AvantDepart } from './routes/reglages.ts';
@@ -39,32 +43,97 @@ export async function lireLesJournaux(proprietaire: pg.Pool): Promise<{ effaceme
 
 /** La garde des gestes sur les cercles (revue de code du quatrième tour, constat 1). Sous un autre module que le
  *  ménage, la base ne montre pas tous les cercles : le propriétaire n'en voit aucun, et en mode « repli » chaque module
- *  ne voit que ce que ses règles lui montrent, sans erreur. Une liste vide ou partielle ferait effacer, au dernier geste,
- *  des cercles encore en service, avec leur histoire. Lève une erreur : rien n'est lu ni effacé. */
+ *  ne voit que ce que ses règles lui montrent, sans erreur. Une liste vide ou partielle ferait effacer des cercles encore
+ *  en service, avec leur histoire. Lève une erreur : rien n'est lu ni effacé. */
 async function exigerLeMenage(c: pg.ClientBase, geste: string): Promise<void> {
   const m = (await c.query<{ m: string }>('SELECT module_courant() AS m')).rows[0]?.m;
   if (m !== 'menage') throw new Error(`restauration : ${geste} se fait sous le module du ménage`);
 }
 
-/** Geste 1, aussi : les numéros des cercles de la base actuelle, AVANT de restaurer. Un cercle de la copie qui n'y est
- *  plus avait été effacé depuis la copie ; s'il est vide après les deux rejeux, le dernier geste l'efface
- *  (`effacerLesCerclesDisparus`). `menage` : le module du ménage, qui voit tous les cercles ; sous un autre, elle lève
- *  une erreur (`exigerLeMenage`). Seulement des identifiants tirés au hasard, rien d'autre (ni nom, ni membre). */
-export async function lireLesCerclesEnService(menage: pg.Pool): Promise<string[]> {
+function refuser(raison: string): never {
+  throw new Error(`restauration : ${raison} ; rien n’est effacé`);
+}
+
+/** Les sortes de listes de cercles : lues au geste 1 (`en_service`), au geste 2 (`habites`, `deja_vides`), rendue par
+ *  le passage à blanc (`vises`). */
+export type SorteDeListe = 'en_service' | 'habites' | 'deja_vides' | 'vises';
+
+/** Une liste de cercles étiquetée : sa sorte, son nombre, son empreinte (SHA-256 de la sorte, du nombre et des numéros
+ *  rangés), et les numéros, rangés. Elle se garde telle quelle, en JSON (LISEZMOI, pas 1) ; les gestes qui la reçoivent
+ *  recalculent tout, et refusent une liste d'une autre sorte (deux listes échangées), dont le nombre ou l'empreinte ne
+ *  correspond plus (une liste coupée, ou retouchée), ou dont un numéro n'a pas la forme d'un identifiant (recopié de
+ *  travers : espace, guillemets, accolades, tirets ôtés, majuscules). */
+export type ListeDeCercles<S extends SorteDeListe = SorteDeListe> = {
+  readonly sorte: S;
+  readonly nombre: number;
+  readonly empreinte: string;
+  readonly ids: readonly string[];
+};
+
+/** Un identifiant tel que la base l'écrit : 32 chiffres hexadécimaux en minuscules, en cinq groupes. */
+const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function empreinteDe(sorte: SorteDeListe, ids: readonly string[]): string {
+  return createHash('sha256').update(['elenchos-restauration', sorte, String(ids.length), ...[...ids].sort()].join('\n')).digest('hex');
+}
+
+function etiqueter<S extends SorteDeListe>(sorte: S, ids: readonly string[]): ListeDeCercles<S> {
+  const ranges = [...ids].sort();
+  return { sorte, nombre: ranges.length, empreinte: empreinteDe(sorte, ranges), ids: ranges };
+}
+
+const NOMS_DES_LISTES: Record<SorteDeListe, string> = {
+  en_service: 'la liste « en service »', habites: 'la liste des cercles habités de la copie',
+  deja_vides: 'la liste des cercles déjà vides de la copie', vises: 'la liste confirmée',
+};
+
+/** Vérifie une liste étiquetée reçue, attendue de la sorte `sorte`. Lève une erreur au premier défaut. */
+function verifierLaListe<S extends SorteDeListe>(liste: unknown, sorte: S): ListeDeCercles<S> {
+  const nom = NOMS_DES_LISTES[sorte];
+  if (liste === null || typeof liste !== 'object' || Array.isArray(liste)) refuser(`${nom} n’est pas une liste étiquetée`);
+  const l = liste as Record<string, unknown>;
+  if (Object.keys(l).sort().join(',') !== 'empreinte,ids,nombre,sorte') refuser(`${nom} n’a pas la forme d’une liste étiquetée`);
+  if (l.sorte !== sorte) {
+    refuser(`${nom} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
+  }
+  const ids = l.ids;
+  if (!Array.isArray(ids) || !ids.every((k): k is string => typeof k === 'string' && IDENTIFIANT.test(k))) {
+    refuser(`${nom} contient un numéro qui n’a pas la forme d’un identifiant`);
+  }
+  if (new Set(ids).size !== ids.length) refuser(`${nom} contient deux fois le même numéro`);
+  if (l.nombre !== ids.length) refuser(`${nom} annonce ${String(l.nombre)} cercles et en contient ${ids.length} : a-t-elle été coupée ?`);
+  if (l.empreinte !== empreinteDe(sorte, ids)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte, nombre: ids.length, empreinte: l.empreinte as string, ids: [...ids].sort() };
+}
+
+/** Geste 1, aussi : la liste des cercles de la base perdue, AVANT de restaurer, étiquetée `en_service`. Un cercle de la
+ *  copie qui n'y est plus avait été effacé depuis la copie ; s'il est vide après les deux rejeux, et qu'il avait un
+ *  membre dans la copie, l'effacement des cercles disparus l'efface. `menage` : le module du ménage, qui voit tous les
+ *  cercles ; sous un autre, elle lève une erreur (`exigerLeMenage`). Seulement des identifiants tirés au hasard. */
+export async function lireLesCerclesEnService(menage: pg.Pool): Promise<ListeDeCercles<'en_service'>> {
   return enTransaction(menage, {}, async (c) => {
     await exigerLeMenage(c, 'la liste des cercles en service');
-    return (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id);
+    return etiqueter('en_service', (await c.query<{ id: string }>('SELECT id FROM cercle ORDER BY id')).rows.map((l) => l.id));
   }, { lectureSeule: true });
 }
 
-/** Geste 2, aussitôt la copie restaurée, avant tout rejeu : les numéros des cercles de la copie qui ont au moins un
- *  membre. Le dernier geste ne vise qu'eux : l'interrupteur éteint, un cercle déjà vide dans la copie n'a pas pu être
- *  effacé en service depuis, et une liste `enService` fausse ne peut donc pas le faire effacer (revue du quatrième tour,
- *  constat 1, l'option). `menage` : le module du ménage ; sous un autre, une erreur. */
-export async function lireLesCerclesHabites(menage: pg.Pool): Promise<string[]> {
+/** Les deux listes de la copie, lues au geste 2. */
+export type ListesDeLaCopie = { readonly habites: ListeDeCercles<'habites'>; readonly dejaVides: ListeDeCercles<'deja_vides'> };
+
+/** Geste 2, aussitôt la copie restaurée, avant tout rejeu, en une seule lecture : ses cercles qui ont au moins un membre
+ *  (`habites`), et ceux qui n'en ont aucun (`dejaVides`). L'effacement des cercles disparus ne vise que des cercles
+ *  habités : l'interrupteur éteint, un cercle déjà vide dans la copie n'a pas pu être effacé en service depuis (revue du
+ *  quatrième tour, constat 1, l'option ; allumé, le ménage l'efface : `videsHorsService`). La vérification du geste 4
+ *  se sert des deux (revue du cinquième tour, constat 3). `menage` : le module du ménage ; sous un autre, une erreur. */
+export async function lireLesCerclesDeLaCopie(menage: pg.Pool): Promise<ListesDeLaCopie> {
   return enTransaction(menage, {}, async (c) => {
-    await exigerLeMenage(c, 'la liste des cercles habités de la copie');
-    return (await c.query<{ id: string }>('SELECT DISTINCT cercle_id AS id FROM membre ORDER BY 1')).rows.map((l) => l.id);
+    await exigerLeMenage(c, 'les listes de la copie');
+    const l = (await c.query<{ id: string; habite: boolean }>(
+      'SELECT c.id, EXISTS (SELECT 1 FROM membre m WHERE m.cercle_id = c.id) AS habite FROM cercle c ORDER BY c.id')).rows;
+    return {
+      habites: etiqueter('habites', l.filter((x) => x.habite).map((x) => x.id)),
+      dejaVides: etiqueter('deja_vides', l.filter((x) => !x.habite).map((x) => x.id)),
+    };
   }, { lectureSeule: true });
 }
 
@@ -112,54 +181,204 @@ export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }
   return { refaits, cerclesEffaces };
 }
 
-/** Ce que compare le dernier geste. `enService` : les cercles de la base perdue, lus au geste 1 ; `habites` : ceux de la
- *  copie qui avaient un membre avant les rejeux, lus au geste 2. `enServiceVide` : la demande expresse d'accepter une
- *  liste `enService` vide (une base en service qui n'avait aucun cercle) ; sans elle, une liste vide est refusée. */
-export type ListesDesCercles = { readonly enService: readonly string[]; readonly habites: readonly string[]; readonly enServiceVide?: true };
+/** Les demandes expresses de l'effacement des cercles disparus, chacune nommée, chacune refusée si son cas n'est pas
+ *  là (une demande « au cas où » ne passe pas). Sans elles, le geste refuse dans ces trois cas. */
+export type DemandesExpresses = {
+  /** La base perdue n'avait aucun cercle : accepter une liste « en service » vide. */
+  readonly enServiceVide?: true;
+  /** Des cercles encore habités après les rejeux sont absents de la liste « en service » : c'est d'ordinaire le signe
+   *  d'une liste fausse, sinon d'une copie plus vieille que les 35 jours du journal des départs. Continuer quand même ;
+   *  ces cercles ne sont jamais visés. */
+  readonly habitesHorsService?: true;
+  /** Des cercles déjà vides dans la copie sont absents de la liste « en service » : l'interrupteur éteint, ils n'ont pas
+   *  pu être effacés en service, et c'est le signe d'une liste fausse, ou des listes de la copie lues après les rejeux.
+   *  Continuer quand même : l'interrupteur des cercles vides allumé depuis la copie, le ménage les a effacés en service,
+   *  et les effacera de nouveau à son passage. Ces cercles ne sont jamais visés. */
+  readonly videsHorsService?: true;
+};
 
-const en = (liste: readonly string[]) => new Set(liste.map((k) => k.toLowerCase()));
+const DEMANDES = ['enServiceVide', 'habitesHorsService', 'videsHorsService'] as const;
 
-/** Les cercles que vise le dernier geste : vides maintenant, absents de `enService`, présents dans `habites`. Dans une
- *  transaction du ménage déjà ouverte. */
-async function cerclesVises(c: pg.ClientBase, listes: ListesDesCercles): Promise<string[]> {
-  await exigerLeMenage(c, 'le dernier geste');
-  if (listes.enService.length === 0 && listes.enServiceVide !== true) {
-    throw new Error('restauration : la liste des cercles en service est vide ; sans demande expresse, rien n’est visé');
+function verifierLesDemandes(expres: unknown): DemandesExpresses {
+  if (expres === undefined) return {};
+  if (expres === null || typeof expres !== 'object' || Array.isArray(expres)) refuser('les demandes expresses ne sont pas un objet');
+  for (const [cle, valeur] of Object.entries(expres)) {
+    if (!(DEMANDES as readonly string[]).includes(cle)) refuser(`demande expresse inconnue : « ${cle} »`);
+    if (valeur !== true) refuser(`la demande expresse « ${cle} » vaut true, ou n’est pas donnée`);
   }
-  const enService = en(listes.enService);
-  const habites = en(listes.habites);
-  return (await cerclesSansMembre(c)).filter((k) => !enService.has(k.toLowerCase()) && habites.has(k.toLowerCase()));
+  return expres as DemandesExpresses;
 }
 
-/** Geste 3, enfin, le passage à blanc : rend les numéros des cercles que le dernier geste effacerait, sans rien
- *  effacer (transaction en lecture seule). L'opérateur les relit, puis les confirme à `effacerLesCerclesDisparus`. */
-export async function viserLesCerclesDisparus(menage: pg.Pool, listes: ListesDesCercles): Promise<string[]> {
+/** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus et la vérification : les deux journaux et la
+ *  liste « en service » lus au geste 1, les deux listes de la copie lues au geste 2, et les demandes expresses. */
+export type ListesDeLaRestauration = ListesDeLaCopie & {
+  readonly journaux: { readonly effacements: readonly Effacement[]; readonly departs: readonly Depart[] };
+  readonly enService: ListeDeCercles<'en_service'>;
+  readonly expres?: DemandesExpresses;
+};
+
+/** Ce que les rejeux n'ont pas encore fait : les joueurs du journal des effacements encore en base, ou dont la ligne
+ *  manque ; les places du journal des départs encore en base, ou dont la ligne manque (sauf celle d'un joueur effacé,
+ *  que le journal des effacements remplace). Vide : les deux rejeux sont faits. */
+async function rejeuxPasFaits(c: pg.ClientBase, j: ListesDeLaRestauration['journaux']): Promise<{ effaces: string[]; places: string[] }> {
+  const effaces = (await c.query<{ id: string }>(
+    `SELECT l.joueur::text AS id FROM unnest($1::uuid[]) AS l (joueur)
+      WHERE EXISTS (SELECT 1 FROM joueur x WHERE x.id = l.joueur)
+         OR NOT EXISTS (SELECT 1 FROM effacement e WHERE e.joueur_id = l.joueur) ORDER BY 1`,
+    [j.effacements.map((l) => l.joueur)])).rows.map((l) => l.id);
+  const places = (await c.query<{ id: string }>(
+    `SELECT l.membre::text AS id FROM unnest($1::uuid[], $2::uuid[]) AS l (membre, joueur)
+      WHERE EXISTS (SELECT 1 FROM membre m WHERE m.id = l.membre)
+         OR (NOT EXISTS (SELECT 1 FROM depart d WHERE d.membre_id = l.membre)
+             AND NOT EXISTS (SELECT 1 FROM effacement e WHERE e.joueur_id = l.joueur)) ORDER BY 1`,
+    [j.departs.map((l) => l.membre), j.departs.map((l) => l.joueur)])).rows.map((l) => l.id);
+  return { effaces, places };
+}
+
+/** Ce que rend le passage à blanc : la liste visée, étiquetée, et des nombres qu'une personne peut juger (LISEZMOI,
+ *  pas 3) : les cercles de la copie (les deux listes du pas 2), ceux de la base perdue (la liste « en service »), ceux
+ *  de la copie absents de cette liste, et ceux qui sont visés. */
+export type PassageABlanc = {
+  readonly vises: ListeDeCercles<'vises'>;
+  readonly nombres: { readonly copie: number; readonly enService: number; readonly absentsDuService: number; readonly vises: number };
+};
+
+type EtatDesCercles = {
+  readonly enService: ListeDeCercles<'en_service'>;
+  readonly habites: ListeDeCercles<'habites'>;
+  readonly dejaVides: ListeDeCercles<'deja_vides'>;
+  readonly expres: DemandesExpresses;
+  /** Les cercles de la base, avec leur nombre de membres. */
+  readonly cercles: readonly { readonly id: string; readonly membres: number }[];
+};
+
+/** Les gardes communes au passage à blanc, à l'effacement et à la vérification, dans une transaction du ménage déjà
+ *  ouverte. Refusé, sans rien lire d'autre : sous un autre module ; une liste mal étiquetée, d'une autre sorte, coupée
+ *  ou recopiée de travers ; une demande expresse inconnue ; une liste « en service » vide sans `enServiceVide`, ou
+ *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
+ *  dans aucune des deux (elles viennent d'une autre base). */
+async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauration, geste: string): Promise<EtatDesCercles> {
+  await exigerLeMenage(c, geste);
+  const enService = verifierLaListe(listes.enService, 'en_service');
+  const habites = verifierLaListe(listes.habites, 'habites');
+  const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
+  const expres = verifierLesDemandes(listes.expres);
+  if (enService.nombre === 0 && expres.enServiceVide !== true) {
+    refuser('la liste « en service » est vide ; sans la demande expresse « enServiceVide », rien n’est visé');
+  }
+  if (enService.nombre > 0 && expres.enServiceVide === true) refuser('« enServiceVide » est demandé, mais la liste « en service » n’est pas vide');
+  const V = new Set(dejaVides.ids);
+  if (habites.ids.some((k) => V.has(k))) refuser('un cercle est à la fois habité et déjà vide : les deux listes de la copie ne viennent pas de la même lecture');
+  const H = new Set(habites.ids);
+  const cercles = (await c.query<{ id: string; membres: number }>(
+    'SELECT c.id, (SELECT count(*) FROM membre m WHERE m.cercle_id = c.id)::int AS membres FROM cercle c ORDER BY c.id')).rows;
+  const inconnus = cercles.filter((l) => !H.has(l.id) && !V.has(l.id)).length;
+  if (inconnus > 0) refuser(`${inconnus} cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base`);
+  return { enService, habites, dejaVides, expres, cercles };
+}
+
+/** Les cercles que vise l'effacement des cercles disparus, après toutes les gardes. Dans une transaction du ménage déjà
+ *  ouverte. Visés : vides maintenant, absents de la liste « en service », habités dans la copie. Refusé, sans rien
+ *  viser, en plus des gardes communes (`lesListesEtLaBase`) : des rejeux pas faits en entier ; un cercle habité absent
+ *  de la liste « en service » sans `habitesHorsService`, ou un cercle déjà vide dans la copie absent d'elle sans
+ *  `videsHorsService` ; une de ces deux demandes sans son cas (revue de code du cinquième tour, constat 1). */
+async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
+  const { enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
+  const pas = await rejeuxPasFaits(c, listes.journaux);
+  if (pas.effaces.length > 0 || pas.places.length > 0) {
+    refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire)`);
+  }
+  const S = new Set(enService.ids);
+  const H = new Set(habites.ids);
+  const V = new Set(dejaVides.ids);
+  const habitesHors = cercles.filter((l) => l.membres > 0 && !S.has(l.id)).length;
+  if (habitesHors > 0 && expres.habitesHorsService !== true) {
+    refuser(`${habitesHors} cercles habités sont absents de la liste « en service » : elle est sans doute fausse (demande expresse : « habitesHorsService »)`);
+  }
+  if (habitesHors === 0 && expres.habitesHorsService === true) refuser('« habitesHorsService » est demandé sans objet');
+  const videsHors = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && V.has(l.id)).length;
+  if (videsHors > 0 && expres.videsHorsService !== true) {
+    refuser(`${videsHors} cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux (demande expresse : « videsHorsService »)`);
+  }
+  if (videsHors === 0 && expres.videsHorsService === true) refuser('« videsHorsService » est demandé sans objet');
+  const vises = cercles.filter((l) => l.membres === 0 && !S.has(l.id) && H.has(l.id)).map((l) => l.id);
+  return {
+    vises: etiqueter('vises', vises),
+    nombres: {
+      copie: habites.nombre + dejaVides.nombre, enService: enService.nombre,
+      absentsDuService: [...habites.ids, ...dejaVides.ids].filter((k) => !S.has(k)).length, vises: vises.length,
+    },
+  };
+}
+
+/** Geste 3, enfin, le premier temps de l'effacement des cercles disparus : le passage à blanc. Rend la liste visée,
+ *  étiquetée, et ses nombres, sans rien effacer (transaction en lecture seule). L'opérateur juge les nombres
+ *  (LISEZMOI), puis confirme la liste à `effacerLesCerclesDisparus`. */
+export async function viserLesCerclesDisparus(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
   return enTransaction(menage, {}, (c) => cerclesVises(c, listes), { lectureSeule: true });
 }
 
-/** Geste 3, enfin, après les deux rejeux et le passage à blanc : efface chaque cercle de la copie restaurée qui est
- *  vide, que la base actuelle n'avait plus (`enService`, lus au geste 1) et qui avait un membre dans la copie
- *  (`habites`, lus au geste 2), avec son histoire, comme le ménage. `confirmes` : la liste rendue par le passage à blanc
- *  (`viserLesCerclesDisparus`), relue par l'opérateur. Si les cercles visés ne sont plus exactement ceux-là, le geste
- *  lève une erreur et n'efface rien ; une liste `enService` vide est refusée de même, sauf demande expresse ; sous un
- *  autre module que le ménage, aussi (revue de code du quatrième tour, constat 1). Ces cercles avaient
- *  déjà été effacés : ce geste ne dépend pas de l'interrupteur des cercles vides (src/base/effacement.ts). Exemple (revue
- *  de code du troisième tour, constat 1) : la copie contient le cercle d'Eve et de Quentin ; depuis, Quentin l'a quitté,
- *  puis Eve, seule, a tout effacé, et le cercle est parti avec elle. Le rejeu des effacements efface Eve, et le cercle
- *  reste, Quentin y étant encore ; le rejeu des départs retire Quentin, et le cercle, vide, resterait, l'interrupteur
- *  éteint. Un cercle vide encore en service (« Quitter », l'interrupteur éteint) reste, comme dans la base actuelle ; un
- *  cercle disparu qui a encore un membre reste aussi : rien ne dit de l'effacer. En une transaction du ménage, à l'heure
- *  `instant`, tous les cercles visés verrouillés avant le premier effacement (« L'ORDRE DES VERROUS »). Rejoué, le
- *  passage à blanc ne vise plus rien, et le geste, confirmé sur cette liste vide, n'efface rien. `menage` : le module du
- *  ménage. Rend le nombre de cercles effacés. */
-export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesDesCercles & { readonly confirmes: readonly string[] },
+/** Geste 3, enfin, le second temps : efface chaque cercle de la copie restaurée qui est vide, que la base perdue
+ *  n'avait plus (`enService`, geste 1) et qui avait un membre dans la copie (`habites`, geste 2), avec son histoire,
+ *  comme le ménage. `confirmes` : la liste `vises` rendue par le passage à blanc. Le geste refait toutes les gardes de
+ *  `cerclesVises` ; si les cercles visés ne sont plus exactement ceux de `confirmes`, il lève une erreur et n'efface
+ *  rien. Ces cercles avaient déjà été effacés : ce geste ne dépend pas de l'interrupteur des cercles vides
+ *  (src/base/effacement.ts). Exemple (revue de code du troisième tour, constat 1) : la copie contient le cercle d'Eve et
+ *  de Quentin ; depuis, Quentin l'a quitté, puis Eve, seule, a tout effacé, et le cercle est parti avec elle. Le rejeu
+ *  des effacements efface Eve, et le cercle reste, Quentin y étant encore ; le rejeu des départs retire Quentin, et le
+ *  cercle, vide, resterait, l'interrupteur éteint. Un cercle vide encore en service (« Quitter », l'interrupteur éteint)
+ *  reste, comme dans la base perdue ; un cercle disparu qui a encore un membre reste aussi : rien ne dit de l'effacer.
+ *  En une transaction du ménage, à l'heure `instant`, tous les cercles visés verrouillés avant le premier effacement
+ *  (« L'ORDRE DES VERROUS »). Rejoué, le passage à blanc ne vise plus rien, et le geste, confirmé sur cette liste vide,
+ *  n'efface rien. `menage` : le module du ménage. Rend le nombre de cercles effacés. */
+export async function effacerLesCerclesDisparus(menage: pg.Pool, listes: ListesDeLaRestauration & { readonly confirmes: ListeDeCercles<'vises'> },
   instant: Date): Promise<number> {
   return enTransaction(menage, { instant }, async (c) => {
-    const vises = await cerclesVises(c, listes);
-    const confirmes = en(listes.confirmes);
-    if (confirmes.size !== vises.length || vises.some((k) => !confirmes.has(k.toLowerCase()))) {
-      throw new Error('restauration : les cercles visés ne sont plus ceux du passage à blanc ; rien n’est effacé');
-    }
-    return vises.length === 0 ? 0 : effacerLesCerclesVides(c, vises);
+    const { vises } = await cerclesVises(c, listes);
+    const confirmes = verifierLaListe(listes.confirmes, 'vises');
+    if (confirmes.empreinte !== vises.empreinte) refuser('les cercles visés ne sont plus ceux du passage à blanc');
+    return vises.nombre === 0 ? 0 : effacerLesCerclesVides(c, vises.ids);
   });
+}
+
+/** Ce que dit la vérification du geste 4. `ok` : tout est en ordre. Sinon, chaque nombre ou liste non vide dit quoi. */
+export type Verification = {
+  readonly ok: boolean;
+  /** Joueurs du journal des effacements dont une ligne reste quelque part (`restesDuJoueur`), ou dont la ligne manque. */
+  readonly effacesPasEnOrdre: number;
+  /** Places du journal des départs encore en base, ou dont la ligne manque : un partant encore dans son cercle. */
+  readonly departsPasFaits: number;
+  /** Cercles vides, absents de la liste « en service », qui n'étaient pas déjà vides dans la copie : revenus vides,
+   *  l'effacement des cercles disparus n'a pas été fait, ou pas en entier (revue du cinquième tour, constat 3). */
+  readonly revenusVides: readonly string[];
+  /** Cercles vides, absents de la liste « en service », déjà vides dans la copie : attendus seulement avec la demande
+   *  expresse « videsHorsService » ; sans elle, le signe d'une liste fausse ou des listes de la copie lues trop tard. */
+  readonly videsDeLaCopieHorsService: readonly string[];
+};
+
+/** Geste 4 : vérifie la base restaurée et rejouée, sans rien changer (transaction en lecture seule, puis
+ *  `restesDuJoueur` pour chaque joueur effacé). Mêmes listes et mêmes demandes que le passage à blanc, avec les mêmes
+ *  gardes communes (`lesListesEtLaBase`) : des listes fausses ne donnent pas de vérification. `menage` : le module du
+ *  ménage ; sous un autre, une erreur. */
+export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
+  const r = await enTransaction(menage, {}, async (c) => {
+    const { enService, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const S = new Set(enService.ids);
+    const V = new Set(dejaVides.ids);
+    const vides = cercles.filter((l) => l.membres === 0 && !S.has(l.id)).map((l) => l.id);
+    return {
+      pas: await rejeuxPasFaits(c, listes.journaux), expres,
+      revenusVides: vides.filter((k) => !V.has(k)), videsDeLaCopieHorsService: vides.filter((k) => V.has(k)),
+    };
+  }, { lectureSeule: true });
+  const avecRestes = new Set(r.pas.effaces);
+  for (const l of listes.journaux.effacements) {
+    if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
+  }
+  const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0
+    && (r.videsDeLaCopieHorsService.length === 0 || r.expres.videsHorsService === true);
+  return {
+    ok, effacesPasEnOrdre: avecRestes.size, departsPasFaits: r.pas.places.length,
+    revenusVides: r.revenusVides, videsDeLaCopieHorsService: r.videsDeLaCopieHorsService,
+  };
 }

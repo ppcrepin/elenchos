@@ -83,8 +83,8 @@ import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
 import type { Depart } from '../../src/serveur/routes/quitter.ts';
 import {
-  effacerLesCerclesDisparus, lireLesCerclesEnService, lireLesCerclesHabites, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
-  viserLesCerclesDisparus, type Effacement, type ListesDesCercles,
+  effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
+  verifierLaRestauration, viserLesCerclesDisparus, type Effacement, type ListeDeCercles, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
@@ -1159,7 +1159,6 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let atelier = '';
     let temoin = '';
     let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
-    let enService: string[] = [];
     const plusTard = A_PARIS('2026-10-22', 10);
     const copie = () => join(dossier, 'copie.dump');
     const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
@@ -1206,65 +1205,98 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin » reste, vide : l’interrupteur est éteint');
     });
 
-    test('restaurée, rejouée : les deux rejeux laissent « Atelier », vide ; le passage à blanc le vise, seul ; le dernier geste l’efface, et laisse « Témoin » ; une seconde fois, rien', async () => {
-      // Geste 1 : les journaux, et les numéros des cercles en service.
+    test('restaurée, rejouée : les deux rejeux laissent « Atelier », vide ; la vérification le dit ; le passage à blanc le vise, seul ; effacé, la vérification est en ordre ; une seconde fois, rien', async () => {
+      const menage = base.module('menage');
+      // Geste 1 : les journaux, et la liste des cercles en service, étiquetée.
       lus = await lireLesJournaux(base.module('proprietaire'));
-      enService = await lireLesCerclesEnService(base.module('menage'));
-      assert.ok(enService.includes(temoin) && !enService.includes(atelier), JSON.stringify(enService));
-      // Geste 2.
+      const service = await lireLesCerclesEnService(menage);
+      assert.deepEqual([service.sorte, service.nombre], ['en_service', service.ids.length]);
+      assert.ok(service.ids.includes(temoin) && !service.ids.includes(atelier), JSON.stringify(service));
+      // Geste 2 : restaurer, puis, avant tout rejeu, les deux listes de la copie.
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.deepEqual([await membres(atelier), await membres(temoin)], [2, 2], 'la copie ramène les deux cercles, pleins');
-      // Puis, avant tout rejeu, les cercles qui ont un membre dans la copie.
-      const habites = await lireLesCerclesHabites(base.module('menage'));
-      assert.ok(habites.includes(atelier) && habites.includes(temoin), JSON.stringify(habites));
-      // Geste 3 : les effacements (Eve ; « Atelier » reste, Quentin y est encore), puis les départs (Quentin, Tom, Ugo).
-      assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard), [J.Eve.id]);
+      const deLaCopie = await lireLesCerclesDeLaCopie(menage);
+      assert.deepEqual([deLaCopie.habites.ids, deLaCopie.dejaVides.ids], [[atelier, temoin].sort(), []]);
+      const listes: ListesDeLaRestauration = { journaux: lus, enService: service, ...deLaCopie };
+      // Geste 3 : les effacements (Eve ; « Atelier » reste, Quentin y est encore). Les départs ne sont pas encore
+      // rejoués : le passage à blanc refuse.
+      assert.deepEqual(await rejouerLesEffacements(menage, lus.effacements, plusTard), [J.Eve.id]);
       assert.equal(await existe(atelier), true, 'Quentin y est encore');
+      await assert.rejects(viserLesCerclesDisparus(menage, listes), /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 3 départs à refaire\)/);
+      // Puis les départs (Quentin, Tom, Ugo).
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
-      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, plusTard, avantDepart),
+      assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, avantDepart),
         { refaits: 3, cerclesEffaces: 0 });
-      assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans le dernier geste, « Atelier » reviendrait, vide');
-      // Puis les cercles que la base perdue n'avait plus, s'ils sont vides : le passage à blanc, puis le geste confirmé.
-      const vises = await viserLesCerclesDisparus(base.module('menage'), { enService, habites });
-      assert.deepEqual(vises, [atelier]);
+      assert.deepEqual([await existe(atelier), await membres(atelier)], [true, 0], 'sans l’effacement des cercles disparus, « Atelier » reviendrait, vide');
+      // La vérification, faite trop tôt, le dit (revue du cinquième tour, constat 3).
+      assert.deepEqual(await verifierLaRestauration(menage, listes),
+        { ok: false, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [atelier], videsDeLaCopieHorsService: [] });
+      // L'effacement des cercles disparus : le passage à blanc, ses nombres, puis le geste confirmé.
+      const p = await viserLesCerclesDisparus(menage, listes);
+      assert.deepEqual([p.vises.sorte, p.vises.ids, p.nombres], ['vises', [atelier], { copie: 2, enService: service.nombre, absentsDuService: 1, vises: 1 }]);
       assert.equal(await existe(atelier), true, 'le passage à blanc n’efface rien');
-      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), { enService, habites, confirmes: vises }, plusTard), 1);
+      assert.equal(await effacerLesCerclesDisparus(menage, { ...listes, confirmes: p.vises }, plusTard), 1);
       assert.equal(await existe(atelier), false, '« Atelier » repart, avec son histoire');
       assert.deepEqual([await existe(temoin), await membres(temoin)], [true, 0], '« Témoin », vide mais encore en service, reste');
       // Geste 4.
-      assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Eve.id), []);
-      assert.deepEqual(await viserLesCerclesDisparus(base.module('menage'), { enService, habites }), [], 'rejoué, plus rien n’est visé');
-      assert.equal(await effacerLesCerclesDisparus(base.module('menage'), { enService, habites, confirmes: [] }, plusTard), 0);
+      assert.deepEqual(await verifierLaRestauration(menage, listes),
+        { ok: true, effacesPasEnOrdre: 0, departsPasFaits: 0, revenusVides: [], videsDeLaCopieHorsService: [] });
+      assert.deepEqual(await restesDuJoueur(menage, J.Eve.id), []);
+      // Rejoué : plus rien n'est visé, et le geste, confirmé sur cette liste vide, n'efface rien.
+      const encore = await viserLesCerclesDisparus(menage, listes);
+      assert.deepEqual([encore.vises.ids, encore.nombres.vises], [[], 0], 'rejoué, plus rien n’est visé');
+      assert.equal(await effacerLesCerclesDisparus(menage, { ...listes, confirmes: encore.vises }, plusTard), 0);
       assert.equal(await existe(temoin), true);
     });
   });
 }
 
 // ------------------------------------------------------------------------------------------------------------------
-// La garde du dernier geste de la restauration (revue de code du lot 7, quatrième tour, constat 1). Ce geste efface pour
-// de bon des cercles et leur histoire, ce que l'interrupteur garde pour le porteur : une liste fausse ne doit rien
-// effacer. Sans sauvegarde : chaque test fait ses propres cercles, les vide à la main comme le feraient les rejeux, et
-// compose la liste « en service » à partir de la vraie, sans ses cercles « disparus ». Chaque test est indépendant des
-// autres. Une garde par test, chacune avec sa contre-épreuve (rapport du cinquième tour).
+// Les gardes de l'effacement des cercles disparus (revue de code du lot 7, quatrième tour, constat 1, et cinquième tour,
+// constats 1 et 3). Ce geste efface pour de bon des cercles et leur histoire, ce que l'interrupteur garde pour le
+// porteur : une liste fausse ne doit rien effacer. Sans sauvegarde, chaque test joue la scène à la main, indépendant des
+// autres : il lit la liste « en service » (la base perdue), puis fait naître les cercles « de la copie » qui n'y sont
+// pas, lit les deux listes de la copie, et vide à la main ce que les rejeux videraient. Un cas par test, chacun avec sa
+// contre-épreuve (rapport du sixième tour) ; les trois premiers cas sont les sondes de la revue du cinquième tour.
 
 for (const mode of ['roles', 'repli'] as ModeRoles[]) {
-  describe(`La garde du dernier geste de la restauration (revue du quatrième tour, constat 1), mode « ${mode} »`, () => {
+  describe(`Les gardes de l’effacement des cercles disparus (revues des quatrième et cinquième tours), mode « ${mode} »`, () => {
     let base: BaseDeTest;
     let n = 0;
+    const AUCUN_JOURNAL = { effacements: [], departs: [] };
+    const plusTard = new Date(MARDI_MIDI);
     const menage = () => base.module('menage');
     const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
-    /** Un cercle habité (son créateur, tiré pour lui), que `vider` videra comme un rejeu. */
+    /** Un cercle habité : son créateur, tiré pour lui. */
     const habite = async (nom: string) => {
       n += 1;
-      const j = await nouveauJoueur(base, `${nom}-G5-${n}`, nom[0] as string);
-      return (await creerCercle(base, j, `${nom} G5 ${n}`)).id;
+      const j = await nouveauJoueur(base, `${nom}-G6-${n}`, nom[0] as string);
+      return (await creerCercle(base, j, `${nom} G6 ${n}`)).id;
     };
     const vider = (cercle: string) => base.admin.query('DELETE FROM membre WHERE cercle_id = $1', [cercle]);
-    /** La liste « en service » : la vraie, sans les cercles donnés pour disparus. */
-    const enServiceSans = async (...disparus: string[]) => (await lireLesCerclesEnService(menage())).filter((k) => !disparus.includes(k));
-    const refus = (motif: RegExp) => (e: unknown) => { assert.match((e as Error).message, motif); return true; };
+    /** La scène ordinaire : « Témoin », en service, vidé depuis ; « Atelier », né dans la copie seule, vidé par les
+     *  rejeux. Rend les listes, et le passage à blanc qui vise « Atelier » seul. */
+    const scene = async () => {
+      const temoin = await habite('Tess');
+      const enService = await lireLesCerclesEnService(menage());
+      const atelier = await habite('Abel');
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      await vider(temoin);
+      await vider(atelier);
+      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      return { temoin, atelier, listes };
+    };
+    /** Les deux temps refusent ces listes, pour cette raison (et la vérification aussi, avec `aussiLaVerification`) ;
+     *  rien n'est effacé. */
+    const refusees = async (listes: unknown, motif: RegExp, aussiLaVerification = false) => {
+      const l = listes as ListesDeLaRestauration;
+      await assert.rejects(viserLesCerclesDisparus(menage(), l), motif, 'passage à blanc');
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...l, confirmes: l.enService as unknown as ListeDeCercles<'vises'> }, plusTard),
+        motif, 'effacement');
+      if (aussiLaVerification) await assert.rejects(verifierLaRestauration(menage(), l), motif, 'vérification');
+    };
 
     before(async () => {
       base = await baseDeTest(mode);
@@ -1274,65 +1306,211 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base?.fin();
     });
 
-    test('les deux listes ne se lisent que sous le module du ménage ; les deux gestes aussi : sous un autre, une erreur, rien n’est lu ni effacé', async () => {
-      const a = await habite('Abel');
-      const habites = await lireLesCerclesHabites(menage());
-      await vider(a);
-      const enService = await enServiceSans(a);
+    test('sonde 1, la liste « en service » coupée d’un numéro (celui de « Témoin », vide et en service) : refusée, « Témoin » reste', async () => {
+      const { temoin, listes } = await scene();
+      const coupee = listes.enService.ids.filter((k) => k !== temoin);
+      await refusees({ ...listes, enService: { ...listes.enService, ids: coupee } }, /annonce \d+ cercles et en contient \d+ : a-t-elle été coupée/, true);
+      await refusees({ ...listes, enService: { ...listes.enService, ids: coupee, nombre: coupee.length } }, /ne correspond plus à son empreinte/, true);
+      assert.equal(await existe(temoin), true);
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 1, 'les bonnes listes passent');
+      assert.equal(await existe(temoin), true);
+    });
+
+    test('sonde 2, deux listes échangées : chacune est refusée à la place de l’autre, rien n’est effacé', async () => {
+      const { temoin, atelier, listes } = await scene();
+      const { enService, habites, dejaVides } = listes;
+      await refusees({ ...listes, enService: dejaVides, dejaVides: enService }, /la liste « en service » attendue, une liste « deja_vides » reçue : deux listes ont-elles été échangées/, true);
+      await refusees({ ...listes, habites: dejaVides, dejaVides: habites }, /cercles habités de la copie attendue, une liste « deja_vides » reçue/, true);
+      await refusees({ ...listes, enService: habites }, /une liste « habites » reçue/);
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes: listes.habites as unknown as ListeDeCercles<'vises'> }, plusTard),
+        /la liste confirmée attendue, une liste « habites » reçue/);
+      assert.deepEqual([await existe(temoin), await existe(atelier)], [true, true]);
+      assert.deepEqual(p.vises.ids, [atelier]);
+    });
+
+    test('sonde 3, des numéros recopiés de travers (espace, guillemets, accolades, sans tirets, majuscules) : refusés, rien n’est effacé', async () => {
+      const { temoin, atelier, listes } = await scene();
+      const k = listes.enService.ids[0] as string;
+      for (const faux of [` ${k}`, `${k} `, `"${k}"`, `{${k}}`, k.replaceAll('-', ''), k.toUpperCase(), '']) {
+        const ids = listes.enService.ids.map((x) => (x === k ? faux : x));
+        await refusees({ ...listes, enService: { ...listes.enService, ids } }, /contient un numéro qui n’a pas la forme d’un identifiant/, true);
+      }
+      await refusees({ ...listes, enService: { ...listes.enService, ids: [...listes.enService.ids, k] } }, /contient deux fois le même numéro/);
+      await refusees({ ...listes, enService: { ...listes.enService, en_plus: 1 } }, /n’a pas la forme d’une liste étiquetée/);
+      await refusees({ ...listes, enService: listes.enService.ids }, /n’est pas une liste étiquetée/);
+      assert.deepEqual([await existe(temoin), await existe(atelier)], [true, true]);
+    });
+
+    test('une liste « en service » vide est refusée sans « enServiceVide » ; « enServiceVide » est refusé avec une liste non vide ; une demande inconnue aussi', async () => {
+      const { temoin, atelier, listes } = await scene();
+      // Vidée à la main, son empreinte ne suit pas : une liste vide ne se fabrique pas en coupant la vraie.
+      await refusees({ ...listes, enService: { ...listes.enService, ids: [], nombre: 0 } }, /ne correspond plus à son empreinte/);
+      await refusees({ ...listes, expres: { enServiceVide: true } }, /« enServiceVide » est demandé, mais la liste « en service » n’est pas vide/);
+      await refusees({ ...listes, expres: { enServiceVid: true } }, /demande expresse inconnue : « enServiceVid »/);
+      await refusees({ ...listes, expres: { habitesHorsService: 'oui' } }, /la demande expresse « habitesHorsService » vaut true/);
+      assert.deepEqual([await existe(temoin), await existe(atelier)], [true, true]);
+    });
+
+    test('la vraie liste vide d’une base perdue sans aucun cercle : refusée sans « enServiceVide », acceptée avec', async () => {
+      // Une base à elle, sans cercle : la base perdue n'en avait aucun ; la copie en avait un, « Atelier », disparu depuis.
+      const vierge = await baseDeTest(mode);
+      try {
+        await contenuPublic(vierge);
+        const m = vierge.module('menage');
+        const enService = await lireLesCerclesEnService(m);
+        assert.deepEqual([enService.nombre, enService.ids], [0, []]);
+        const atelier = (await creerCercle(vierge, await nouveauJoueur(vierge, 'Abel-G6-V', 'A'), 'Atelier G6 V')).id;
+        const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...(await lireLesCerclesDeLaCopie(m)) };
+        await vierge.admin.query('DELETE FROM membre WHERE cercle_id = $1', [atelier]);
+        await assert.rejects(viserLesCerclesDisparus(m, listes), /la liste « en service » est vide ; sans la demande expresse « enServiceVide »/);
+        const avec = { ...listes, expres: { enServiceVide: true } } as const;
+        const p = await viserLesCerclesDisparus(m, avec);
+        assert.deepEqual([p.vises.ids, p.nombres], [[atelier], { copie: 1, enService: 0, absentsDuService: 1, vises: 1 }]);
+        assert.equal(await effacerLesCerclesDisparus(m, { ...avec, confirmes: p.vises }, plusTard), 1);
+        assert.equal((await vierge.admin.query('SELECT 1 FROM cercle WHERE id = $1', [atelier])).rowCount, 0);
+      } finally {
+        await vierge.fin();
+      }
+    });
+
+    test('seuls les cercles absents de la liste « en service » sont visés : « Témoin », vide, habité dans la copie, en service, reste', async () => {
+      const { temoin, atelier, listes } = await scene();
+      assert.ok(listes.habites.ids.includes(temoin) && listes.enService.ids.includes(temoin));
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      assert.deepEqual(p.vises.ids, [atelier]);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 1);
+      assert.deepEqual([await existe(temoin), await existe(atelier)], [true, false]);
+    });
+
+    test('le passage à blanc rend ses nombres ; le geste n’efface que la liste confirmée, telle quelle', async () => {
+      const { atelier, listes } = await scene();
+      const p = await viserLesCerclesDisparus(menage(), listes);
+      const copie = listes.habites.nombre + listes.dejaVides.nombre;
+      assert.deepEqual(p.nombres, { copie, enService: listes.enService.nombre, absentsDuService: 1, vises: 1 });
+      assert.equal(copie, listes.enService.nombre + 1, 'la copie a un cercle de plus que la base perdue : « Atelier »');
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes: { ...p.vises, ids: [] } }, plusTard), /a-t-elle été coupée/);
+      const autre = (await viserLesCerclesDisparus(menage(), { ...listes, enService: await lireLesCerclesEnService(menage()) })).vises;
+      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes: autre }, plusTard), /ne sont plus ceux du passage à blanc/);
+      assert.equal(await existe(atelier), true);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: p.vises }, plusTard), 1);
+      assert.equal(await existe(atelier), false);
+    });
+
+    test('un cercle habité absent de la liste « en service » : refusé sans « habitesHorsService » ; avec, jamais visé ; la demande sans objet est refusée', async () => {
+      const { atelier, listes: ordinaires } = await scene();
+      await refusees({ ...ordinaires, expres: { habitesHorsService: true } }, /« habitesHorsService » est demandé sans objet/);
+      // « Verger » naît dans la copie seule et garde son membre après les rejeux.
+      const enService = await lireLesCerclesEnService(menage());
+      const verger = await habite('Vera');
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      await refusees(listes, /1 cercles habités sont absents de la liste « en service » : elle est sans doute fausse \(demande expresse : « habitesHorsService »\)/);
+      const p = await viserLesCerclesDisparus(menage(), { ...listes, expres: { habitesHorsService: true } });
+      assert.deepEqual(p.vises.ids, [], '« Atelier » est en service ici ; « Verger » est habité');
+      assert.deepEqual([await existe(verger), await existe(atelier)], [true, true]);
+    });
+
+    test('un cercle déjà vide dans la copie, absent de la liste « en service » : refusé sans « videsHorsService » ; avec, jamais visé', async () => {
+      await habite('Tara'); // un cercle en service, au moins
+      const enService = await lireLesCerclesEnService(menage());
+      const vide = await habite('Vic');
+      await vider(vide);
+      const atelier = await habite('Ada');
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      assert.ok(copie.dejaVides.ids.includes(vide) && copie.habites.ids.includes(atelier));
+      await vider(atelier);
+      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      await refusees(listes, /1 cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux/);
+      const avec = { ...listes, expres: { videsHorsService: true } } as const;
+      const p = await viserLesCerclesDisparus(menage(), avec);
+      assert.deepEqual(p.vises.ids, [atelier]);
+      assert.equal(await effacerLesCerclesDisparus(menage(), { ...avec, confirmes: p.vises }, plusTard), 1);
+      assert.deepEqual([await existe(vide), await existe(atelier)], [true, false], 'le cercle déjà vide reste');
+      const v = await verifierLaRestauration(menage(), avec);
+      assert.deepEqual([v.ok, v.revenusVides, v.videsDeLaCopieHorsService], [true, [], [vide]]);
+      assert.equal((await verifierLaRestauration(menage(), listes)).ok, false, 'sans la demande, la vérification le dit');
+    });
+
+    test('les listes de la copie lues après les rejeux : l’effacement refuse, et la vérification le dit (revue du cinquième tour, constat 3)', async () => {
+      await habite('Ivo'); // un cercle en service, au moins
+      const enService = await lireLesCerclesEnService(menage());
+      const atelier = await habite('Ilse');
+      await vider(atelier);
+      // Lues trop tard : « Atelier », vidé par les rejeux, passe pour déjà vide dans la copie.
+      const tard = await lireLesCerclesDeLaCopie(menage());
+      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...tard };
+      await refusees(listes, /ou celles de la copie ont été lues après les rejeux/);
+      const v = await verifierLaRestauration(menage(), listes);
+      assert.deepEqual([v.ok, v.revenusVides, v.videsDeLaCopieHorsService], [false, [], [atelier]]);
+      assert.equal(await existe(atelier), true);
+    });
+
+    test('deux listes de la copie prises à deux lectures, qui se recoupent : refusées par les deux temps et par la vérification', async () => {
+      await habite('Hugo'); // un cercle en service, au moins
+      const enService = await lireLesCerclesEnService(menage());
+      const atelier = await habite('Alix');
+      const avant = await lireLesCerclesDeLaCopie(menage());
+      await vider(atelier);
+      const apres = await lireLesCerclesDeLaCopie(menage());
+      assert.ok(avant.habites.ids.includes(atelier) && apres.dejaVides.ids.includes(atelier));
+      await refusees({ journaux: AUCUN_JOURNAL, enService, habites: avant.habites, dejaVides: apres.dejaVides },
+        /un cercle est à la fois habité et déjà vide : les deux listes de la copie ne viennent pas de la même lecture/, true);
+      assert.equal(await existe(atelier), true);
+    });
+
+    test('des rejeux pas faits en entier : refusé ; un cercle de la base absent des deux listes de la copie : refusé', async () => {
+      const { atelier, listes } = await scene();
+      // Une ligne du journal des départs dont la place est encore là : le rejeu des départs n'est pas fait.
+      const place = await habite('Paul');
+      const membre = (await base.admin.query<{ id: string; joueur_id: string }>('SELECT id, joueur_id FROM membre WHERE cercle_id = $1', [place])).rows[0];
+      assert.ok(membre);
+      const journaux = { effacements: [], departs: [{ membre: membre.id, joueur: membre.joueur_id, cercle: place, le: '2026-10-20' }] };
+      const avecPaul = { ...listes, ...(await lireLesCerclesDeLaCopie(menage())), journaux };
+      await refusees({ ...avecPaul, expres: { habitesHorsService: true } }, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
+      // Un joueur du journal des effacements encore en base.
+      const effacements = [{ joueur: membre.joueur_id, le: '2026-10-20' }];
+      await refusees({ ...avecPaul, journaux: { effacements, departs: [] }, expres: { habitesHorsService: true } }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
+      // Les deux lignes revenues aux journaux, mais Paul et sa place encore là : les rejeux ne sont pas faits pour autant.
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
+        [membre.id, membre.joueur_id, place, '2026-10-20']);
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [membre.joueur_id, '2026-10-20']);
+      const v = { ...avecPaul, expres: { habitesHorsService: true } } as const;
+      await refusees(v, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
+      await refusees({ ...v, journaux: { effacements, departs: [] } }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
+      const verifie = await verifierLaRestauration(menage(), v);
+      assert.deepEqual([verifie.ok, verifie.departsPasFaits, verifie.effacesPasEnOrdre], [false, 1, 0]);
+      const verifieE = await verifierLaRestauration(menage(), { ...v, journaux: { effacements, departs: [] } });
+      assert.deepEqual([verifieE.ok, verifieE.departsPasFaits, verifieE.effacesPasEnOrdre], [false, 0, 1]);
+      await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [membre.id]);
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [membre.joueur_id]);
+      // Un joueur effacé, sa ligne au journal, mais une ligne de lui restée ailleurs : la vérification le dit.
+      const efface = randomUUID();
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [efface, '2026-10-20']);
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
+        [randomUUID(), efface, place, '2026-10-20']);
+      const reste = await verifierLaRestauration(menage(), { ...v, journaux: { effacements: [{ joueur: efface, le: '2026-10-20' }], departs: [] } });
+      assert.deepEqual([reste.ok, reste.departsPasFaits, reste.effacesPasEnOrdre], [false, 0, 1]);
+      await base.admin.query('DELETE FROM depart WHERE joueur_id = $1', [efface]);
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [efface]);
+      // Les listes de la copie d'avant « Paul » : il n'est dans aucune.
+      await refusees(listes, /1 cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base/, true);
+      assert.equal(await existe(atelier), true);
+    });
+
+    test('sous un autre module que le ménage, les lectures, les deux temps et la vérification lèvent une erreur ; rien n’est effacé', async () => {
+      const { atelier, listes } = await scene();
+      const p = await viserLesCerclesDisparus(menage(), listes);
       for (const module of ['proprietaire', 'jeu', 'comptes', 'envoi', 'mesures'] as const) {
-        await assert.rejects(lireLesCerclesEnService(base.module(module)), refus(/sous le module du ménage/), module);
-        await assert.rejects(lireLesCerclesHabites(base.module(module)), refus(/sous le module du ménage/), module);
-        await assert.rejects(viserLesCerclesDisparus(base.module(module), { enService, habites }), refus(/sous le module du ménage/), module);
-        await assert.rejects(effacerLesCerclesDisparus(base.module(module), { enService, habites, confirmes: [a] }, new Date(MARDI_MIDI)),
-          refus(/sous le module du ménage/), module);
+        const m = base.module(module);
+        await assert.rejects(lireLesCerclesEnService(m), /sous le module du ménage/, module);
+        await assert.rejects(lireLesCerclesDeLaCopie(m), /sous le module du ménage/, module);
+        await assert.rejects(viserLesCerclesDisparus(m, listes), /sous le module du ménage/, module);
+        await assert.rejects(effacerLesCerclesDisparus(m, { ...listes, confirmes: p.vises }, plusTard), /sous le module du ménage/, module);
+        await assert.rejects(verifierLaRestauration(m, listes), /sous le module du ménage/, module);
       }
-      assert.equal(await existe(a), true);
-      assert.ok(habites.includes(a) && (await lireLesCerclesEnService(menage())).includes(a), 'sous le ménage, les deux listes le voient');
-    });
-
-    test('une liste « en service » vide est refusée, sauf demande expresse : « Témoin », vide et en service, reste', async () => {
-      const t = await habite('Tess');
-      const habites = await lireLesCerclesHabites(menage());
-      await vider(t);
-      const vide: ListesDesCercles = { enService: [], habites };
-      await assert.rejects(viserLesCerclesDisparus(menage(), vide), refus(/liste des cercles en service est vide/));
-      await assert.rejects(effacerLesCerclesDisparus(menage(), { ...vide, confirmes: [t] }, new Date(MARDI_MIDI)), refus(/liste des cercles en service est vide/));
-      assert.equal(await existe(t), true, '« Témoin » reste');
-      // Avec la demande expresse, le passage à blanc vise ce que la liste vide désigne : ici « Témoin ».
-      assert.deepEqual(await viserLesCerclesDisparus(menage(), { ...vide, enServiceVide: true }), [t]);
-      assert.equal(await existe(t), true);
-    });
-
-    test('le geste n’efface que la liste confirmée par le passage à blanc : une autre liste est refusée, rien n’est effacé', async () => {
-      const d = await habite('Dora');
-      const autre = await habite('Otto');
-      const habites = await lireLesCerclesHabites(menage());
-      await vider(d);
-      const listes = { enService: await enServiceSans(d), habites };
-      const vises = await viserLesCerclesDisparus(menage(), listes);
-      assert.deepEqual(vises, [d]);
-      for (const confirmes of [[], [d, autre], [autre]]) {
-        await assert.rejects(effacerLesCerclesDisparus(menage(), { ...listes, confirmes }, new Date(MARDI_MIDI)),
-          refus(/ne sont plus ceux du passage à blanc/), JSON.stringify(confirmes));
-      }
-      assert.deepEqual([await existe(d), await existe(autre)], [true, true], 'rien n’est effacé');
-      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: vises }, new Date(MARDI_MIDI)), 1);
-      assert.deepEqual([await existe(d), await existe(autre)], [false, true]);
-    });
-
-    test('seuls les cercles qui avaient un membre dans la copie sont visés : un cercle déjà vide, absent d’une liste fausse, reste', async () => {
-      const h = await habite('Hugo');
-      // « Vide G5 » : déjà sans membre dans la copie (l'interrupteur éteint, il n'a pas pu être effacé en service).
-      const v = randomUUID();
-      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Vide G5', 'T01', 'T02', 'T03')", [v]);
-      const habites = await lireLesCerclesHabites(menage());
-      assert.ok(habites.includes(h) && !habites.includes(v));
-      await vider(h);
-      // Une liste « en service » fausse, à qui il manque aussi « Vide G5 ».
-      const listes = { enService: await enServiceSans(h, v), habites };
-      assert.deepEqual(await viserLesCerclesDisparus(menage(), listes), [h]);
-      assert.equal(await effacerLesCerclesDisparus(menage(), { ...listes, confirmes: [h] }, new Date(MARDI_MIDI)), 1);
-      assert.deepEqual([await existe(h), await existe(v)], [false, true], '« Vide G5 » reste');
+      assert.equal(await existe(atelier), true);
     });
   });
 }
