@@ -10,6 +10,9 @@
 //   n'est créé avant l'échange ;
 // - l'e-mail, éteint par réglage, puis allumé contre un faux service : code faux, échu, six essais, trop de codes ;
 //   personne ne peut savoir si une adresse a un compte ; aucune adresse gardée ;
+// - aucun refus d'échéance ne repose sur l'absence d'une ligne (Back-end, echeance-ou-menage-backend.md) : sans ménage,
+//   une seconde après l'échéance, le code à six chiffres, la connexion en cours (Apple, Google) et le code de retour de
+//   Google sont refusés, leur ligne encore en base ; à la seconde d'avant, ils aboutissent ;
 // - la fusion d'un joueur provisoire dans un compte retrouvé : la réponse la plus ancienne reste (règle 7), l'accord
 //   gardé avec sa date, le lien devenu le défi en cours, fini par Rejoindre ;
 // - Rejoindre : pseudo gardé ou changé, pris dans ce cercle ou dans un des siens, obstacles, lien échu ;
@@ -485,6 +488,100 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     // --- La fusion et Rejoindre ----------------------------------------------------------------------------------------
+
+    // Back-end (echeance-ou-menage-backend.md) : comme pour les liens (entree.test.ts), chaque échéance de la connexion se
+    // refuse par une comparaison d'heure. Le ménage ne passe jamais ici : la ligne est encore en base quand le refus tombe,
+    // et, à la seconde d'avant, la même démarche aboutit.
+    test('aucun refus d’échéance ne repose sur l’absence d’une ligne : sans ménage, une seconde après l’échéance, le code à six chiffres, la connexion en cours (Apple, Google) et le code de retour de Google sont refusés', async () => {
+      const T0 = new Date(MERCREDI_11H.getTime() + 5 * 3_600_000);
+      const plus = (d: Date, ms: number) => new Date(d.getTime() + ms);
+      const compte = async (sql: string, p: unknown[]) => (await base.admin.query(sql, p)).rowCount ?? 0;
+      try {
+        // Le code à six chiffres : 15 minutes. Un premier code, tapé une seconde après son échéance, est refusé ; un second,
+        // tapé une seconde avant la sienne, connecte.
+        s.horloge.regler(T0);
+        const n = faux.emails().length;
+        await demande(null, 'POST', '/api/compte/email', { adresse: ADRESSE_EMAIL });
+        const c1 = await codeEnvoye(n + 1);
+        const fin1 = (await base.admin.query<{ fin: Date }>('SELECT expire_le AS fin FROM code_email WHERE cree_le = $1', [T0])).rows[0]?.fin as Date;
+        assert.equal(fin1.getTime(), T0.getTime() + 15 * 60_000, 'un code vaut 15 minutes');
+        s.horloge.regler(plus(fin1, 1_000));
+        assert.equal((await demande(null, 'POST', '/api/compte/code', { code: c1, adresse: ADRESSE_EMAIL })).json.erreur, 'code_expire');
+        assert.equal(await compte('SELECT 1 FROM code_email WHERE cree_le = $1', [T0]), 1, 'le code échu est encore en base');
+        await demande(null, 'POST', '/api/compte/email', { adresse: ADRESSE_EMAIL });
+        const c2 = await codeEnvoye(n + 2);
+        s.horloge.regler(plus(fin1, 1_000 + 15 * 60_000 - 1_000));
+        assert.equal((await demande(null, 'POST', '/api/compte/code', { code: c2, adresse: ADRESSE_EMAIL })).json.donnees.etat, 'connecte',
+          'à la seconde d’avant, le code connecte');
+
+        // La connexion en cours, voie Apple : 10 minutes.
+        const T1 = plus(T0, 3_600_000);
+        s.horloge.regler(T1);
+        const apple1 = verificateurEtDefi();
+        const d = await demande(null, 'POST', '/api/connexion/debut', { voie: 'apple', but: 'connexion', defi: apple1.defi });
+        const nonce = d.json.donnees.nonce as string;
+        const finApple = (await base.admin.query<{ fin: Date }>('SELECT expire_le AS fin FROM connexion_en_cours WHERE nonce = $1', [nonce])).rows[0]?.fin as Date;
+        assert.equal(finApple.getTime(), T1.getTime() + 10 * 60_000, 'une connexion en cours vaut 10 minutes');
+        s.horloge.regler(plus(finApple, 1_000));
+        assert.equal(await compte('SELECT 1 FROM connexion_en_cours WHERE nonce = $1', [nonce]), 1, 'la connexion échue est encore en base');
+        const marie = '000222.marie-c3.0002';
+        const tard = await demande(null, 'POST', '/api/connexion/apple', {
+          jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(s.horloge.maintenant(), nonce, marie)), verificateur: apple1.verificateur });
+        assert.equal(tard.json.erreur, 'connexion_expiree');
+        const apple2 = verificateurEtDefi();
+        const d2 = await demande(null, 'POST', '/api/connexion/debut', { voie: 'apple', but: 'connexion', defi: apple2.defi });
+        s.horloge.regler(plus(s.horloge.maintenant(), 10 * 60_000 - 1_000));
+        assert.equal((await demande(null, 'POST', '/api/connexion/apple', {
+          jetonIdentite: jetonApple(CLE_APPLE, contenuJuste(s.horloge.maintenant(), d2.json.donnees.nonce, marie)), verificateur: apple2.verificateur,
+        })).json.donnees.etat, 'connecte', 'à la seconde d’avant, la connexion aboutit');
+
+        // La connexion en cours, voie Google : 10 minutes aussi ; le retour de Google, une seconde après, est un refus.
+        const T2 = plus(T0, 2 * 3_600_000);
+        const zoe = { sub: '1234567890-zoe' };
+        const debutGoogle = async () => {
+          const v = verificateurEtDefi();
+          const g = await demande(null, 'POST', '/api/connexion/debut', { voie: 'google', but: 'connexion', defi: v.defi });
+          const adresse = new URL(g.json.donnees.adresse as string);
+          return { ...v, etat: adresse.searchParams.get('state') ?? '', nonce: adresse.searchParams.get('nonce') };
+        };
+        const retour = async (g: Awaited<ReturnType<typeof debutGoogle>>) => {
+          const code = `code-google-${randomBytes(6).toString('hex')}`;
+          faux.preparer(code, { nonce: g.nonce, ...zoe });
+          const r = await retourGoogle({ code, state: g.etat, scope: 'openid', authuser: '0' });
+          assert.equal(r.statut, 303);
+          return /#code=([A-Za-z0-9_-]{16,128})$/.exec(r.entetes.location as string)?.[1] as string;
+        };
+        s.horloge.regler(T2);
+        const g1 = await debutGoogle();
+        const finGoogle = (await base.admin.query<{ fin: Date }>('SELECT expire_le AS fin FROM connexion_en_cours WHERE etat_google = $1', [g1.etat])).rows[0]?.fin as Date;
+        assert.equal(finGoogle.getTime(), T2.getTime() + 10 * 60_000);
+        s.horloge.regler(plus(finGoogle, 1_000));
+        assert.equal(await compte('SELECT 1 FROM connexion_en_cours WHERE etat_google = $1', [g1.etat]), 1, 'la connexion échue est encore en base');
+        const codeTard = await retour(g1);
+        assert.deepEqual((await demande(null, 'POST', '/api/connexion/echanger', { code: codeTard, verificateur: g1.verificateur })).json.donnees,
+          { etat: 'connexion_echouee' });
+
+        // Le code de retour de Google : une minute. Deux codes pris au même instant : l'un, rendu à la seconde d'avant son
+        // échéance, connecte ; l'autre, rendu une seconde après, est refusé, sa ligne encore en base.
+        const T3 = plus(T0, 3 * 3_600_000);
+        s.horloge.regler(T3);
+        const g3 = await debutGoogle();
+        const codeTardif = await retour(g3);
+        const g4 = await debutGoogle();
+        const codeAvant = await retour(g4);
+        const finRetour = plus(T3, 60_000);
+        assert.equal(await compte('SELECT 1 FROM code_retour WHERE expire_le = $1', [finRetour]), 2, 'un code de retour vaut une minute');
+        s.horloge.regler(plus(finRetour, -1_000));
+        assert.equal((await demande(null, 'POST', '/api/connexion/echanger', { code: codeAvant, verificateur: g4.verificateur })).json.donnees.etat,
+          'connecte', 'à la seconde d’avant, le code de retour connecte');
+        s.horloge.regler(plus(finRetour, 1_000));
+        assert.equal(await compte('SELECT 1 FROM code_retour WHERE expire_le = $1', [finRetour]), 1, 'le code échu est encore en base');
+        assert.equal((await demande(null, 'POST', '/api/connexion/echanger', { code: codeTardif, verificateur: g3.verificateur })).json.erreur,
+          'connexion_expiree');
+      } finally {
+        s.horloge.regler(MERCREDI_11H);
+      }
+    });
 
     test('la fusion : Léa relève le défi de Thomas sans être connectée, puis retrouve son compte ; sa réponse, plus ancienne, reste', async () => {
       const lea = J.lea as Joueur;
