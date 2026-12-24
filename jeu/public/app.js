@@ -461,7 +461,9 @@ async function recevoirMessage() {
   }
 }
 
-/** Envoie le jeton d'appareil au serveur. @param {boolean} dire montrer un avis en cas d'échec */
+/** Envoie le jeton d'appareil au serveur. @param {boolean} dire appelé par le geste (`recevoirMessage`) : montrer un
+ *  avis en cas d'échec, et ne pas dessiner, puisque le `finally` du geste dessine déjà. Deux dessins de suite donnaient
+ *  deux fois la main à « C'est fait. À 18h. » (revue de code du septième tour du lot A, constat 1). */
 async function abonner(dire) {
   if (gestes.web) { await abonnerLeNavigateur(gestes.web, dire); return; }
   try {
@@ -482,7 +484,7 @@ async function abonner(dire) {
   } catch {
     if (dire) vue.message.avis = C.erreurs.neutre;
   }
-  rendre();
+  if (!dire) rendre();
 }
 
 /** Le lien reçu a été ouvert jusqu'au bout de ce qu'il donne (travail 2-2) : l'écran « lien » le rend, et l'état choisit
@@ -729,7 +731,8 @@ function retirerApresDisparition(web, jetons) {
 /** L'abonnement de ce navigateur, envoyé au serveur (C7) ; renvoyé à chaque ouverture, comme le jeton d'iOS. Le
  *  garde-fou de natif-web.js (un abonnement hors de chez Google) n'est pas un échec : le bloc du message le dit, sans
  *  avis (`messageImpossible`). Un retrait en cours (`retirerApresDisparition`) se finit d'abord : sinon il emporterait
- *  l'abonnement envoyé. @param {PorteWeb} web @param {boolean} dire montrer un avis en cas d'échec */
+ *  l'abonnement envoyé. @param {PorteWeb} web @param {boolean} dire appelé par le geste (`recevoirDansLeNavigateur`) :
+ *  montrer un avis en cas d'échec, et ne pas dessiner, comme `abonner`. */
 async function abonnerLeNavigateur(web, dire) {
   const cle = vue.etat !== null ? cleWeb(vue.etat) : null;
   try {
@@ -749,7 +752,7 @@ async function abonnerLeNavigateur(web, dire) {
   } catch {
     if (dire && !web.messageImpossible()) vue.message.avis = C.erreurs.neutre;
   }
-  rendre();
+  if (!dire) rendre();
 }
 
 demarrer().catch(montrerSecours);

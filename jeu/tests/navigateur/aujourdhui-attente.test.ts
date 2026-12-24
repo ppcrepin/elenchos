@@ -593,10 +593,11 @@ describe('le message de 18h réussi ou refusé : la ligne d’annonce de la cart
       await o.page.keyboard.press('Enter');
       await o.page.locator('.soiree-message p[role="status"]', { hasText: 'C’est fait. À 18h.' }).waitFor({ timeout: 3000 });
       await o.page.waitForTimeout(200);
-      // À son apparition : la ligne a la main (le geste fini, ses derniers dessins la lui gardent).
+      // À son apparition : la ligne a la main, une seule fois. Le geste ne dessine qu'à sa fin : l'abonnement qu'il envoie
+      // ne dessine pas en plus (revue de code du septième tour du lot A, constat 1 : deux dessins de suite, deux prises).
       assert.equal((await lire(o.page)).main, 'la ligne');
       const prises = await o.page.evaluate('window.__prises') as number;
-      assert.ok(prises >= 1, 'à son apparition');
+      assert.equal(prises, 1, 'une prise de main à son apparition, pas deux');
       // L'écran entier redessiné, plus tard : le réseau revient, l'état se relit (deux dessins, comme au retour au
       // premier plan). La ligne est toujours là, et ne reprend pas la main.
       const avant = etats();
