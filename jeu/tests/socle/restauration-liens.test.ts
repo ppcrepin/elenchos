@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
+import { effacerJoueurs } from '../../src/base/effacement.ts';
 import { passerLeMenage } from '../../src/base/menage.ts';
 import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
@@ -306,6 +307,48 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         if (l.c !== null) assert.ok(!texte.includes(l.c), 'aucun cercle');
       }
       assert.ok([...liens.servis, ...liens.scores].every((x) => /^[0-9a-f-]{36}$/.test(x)));
+    });
+
+    test('le sens unique, tenu aussi par la base : sous le ménage, rouvrir un lien, lui donner une heure, un score ou un invité, ou toucher une autre colonne est refusé ; fermer, effacer un score et effacer l’invité désigné passent', async () => {
+      const ecrire = (sql: string, id: string) => enTransaction(menage(), {}, (c) => c.query(sql, [id]));
+      const refuse = async (sql: string, id: string, motif?: RegExp) => {
+        await assert.rejects(ecrire(sql, id), (e: { code?: string; message?: string }) => {
+          assert.equal(e.code, '42501', e.message);
+          if (motif) assert.match(e.message ?? '', motif);
+          return true;
+        }, sql);
+      };
+      const ligne = async (id: string) => (await base.admin.query<{ lie: Date | null; score: number | null; invite: string | null; expire: Date }>(
+        `SELECT lie_le AS lie, score_entree AS score, invite_joueur_id AS invite, expire_le AS expire FROM ${base.schema}.invitation WHERE id = $1`, [id])).rows[0];
+      const SENS = /sens unique : le ménage ne fait que fermer un lien et effacer son score/;
+      // Trois liens : un fermé comme servi, sans invité ; un ouvert ; un servi à l'heure de sa liaison, avec son score.
+      const cercle = await creerCercle(base, J.thomas, 'Sens-L10');
+      const ferme = (await inviter(base, cercle, J.thomas)).id;
+      const ouvert = (await inviter(base, cercle, J.thomas)).id;
+      const servi = (await inviter(base, cercle, J.thomas)).id;
+      await base.admin.query(`UPDATE ${base.schema}.invitation SET lie_le = timestamptz 'epoch' WHERE id = $1`, [ferme]);
+      await base.admin.query(`UPDATE ${base.schema}.invitation SET lie_le = $2, invite_joueur_id = $3, score_entree = 1 WHERE id = $1`,
+        [servi, new Date(MERCREDI_11H.getTime() - 3_600_000), J.hugo.id]);
+      const avant = await ligne(servi);
+      // Refusé : rouvrir, une autre heure, un score, un invité, une autre colonne.
+      await refuse('UPDATE invitation SET lie_le = NULL WHERE id = $1', ferme, SENS);
+      await refuse('UPDATE invitation SET lie_le = now() WHERE id = $1', ouvert, SENS);
+      await refuse("UPDATE invitation SET lie_le = timestamptz 'epoch' WHERE id = $1", servi, SENS);
+      await refuse('UPDATE invitation SET score_entree = 2 WHERE id = $1', ferme, SENS);
+      await refuse('UPDATE invitation SET score_entree = 3 WHERE id = $1', servi, SENS);
+      await refuse('UPDATE invitation SET invite_joueur_id = (SELECT id FROM joueur LIMIT 1) WHERE id = $1', ferme);
+      await refuse("UPDATE invitation SET expire_le = expire_le + interval '1 day' WHERE id = $1", ouvert);
+      assert.deepEqual(await ligne(servi), avant, 'rien n’a changé');
+      assert.equal((await ligne(ferme))?.lie?.getTime(), 0);
+      assert.equal((await ligne(ouvert))?.lie, null);
+      // Passe : fermer comme servi, effacer un score.
+      await ecrire("UPDATE invitation SET lie_le = timestamptz 'epoch' WHERE id = $1", ouvert);
+      await ecrire('UPDATE invitation SET score_entree = NULL WHERE id = $1', servi);
+      assert.deepEqual([(await ligne(ouvert))?.lie?.getTime(), (await ligne(servi))?.score], [0, null]);
+      // Passe aussi : effacer, sous le ménage, le joueur que désigne un lien ; la base retire l'invité d'elle-même.
+      await enTransaction(menage(), {}, (c) => effacerJoueurs(c, [J.hugo.id], '2027-02-10'));
+      assert.deepEqual([(await ligne(servi))?.invite, (await ligne(servi))?.lie?.getTime()], [null, avant?.lie?.getTime()]);
+      // Les autres modules ne sont pas bornés par ce déclencheur : le jeu lie toujours un lien (les scènes plus haut).
     });
   });
 }
