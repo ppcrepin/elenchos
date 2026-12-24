@@ -409,9 +409,10 @@ export async function chargerCercle(_vue, g) {
   const vide = l.reponse.donnees.cercles.length === 0;
   if (vide && lecture !== derniere) return;
   listeRangee = lecture;
-  // Dès la liste, seule la dernière lecture efface la panne et « pas encore servi ». Une plus ancienne range la liste,
-  // mais pas l'écran : si son cercle échouait ensuite, personne ne les remettrait, et l'écran resterait vide, occupé,
-  // sans « Réessayer » (revue de la phase 12, constat 1). Son cercle rangé les efface, plus bas.
+  // Dès la liste, seule la dernière lecture efface la panne et « pas encore servi ». Une plus ancienne range sa liste,
+  // si elle n'est pas vide (plus haut), mais ne touche pas à l'écran : si son cercle échouait ensuite, personne ne les
+  // remettrait, et l'écran resterait vide, occupé, sans « Réessayer » (revue de la phase 12, constat 1). Son cercle
+  // rangé les efface, plus bas.
   if (lecture === derniere) {
     memoire.pasEncoreServi = false;
     // Revenu d'une panne : la main ira au titre du cercle.
@@ -1197,10 +1198,12 @@ export function avancerBandeauCree(surAujourdhui) {
 /** Le nombre d'oublis : une lecture partie pour l'ancienne session ne range rien pour la suivante. */
 let generation = 0;
 
-/** Les lectures de Le Cercle (`chargerCercle`) sont numérotées au départ. `derniere` : la dernière partie ; seul son
+/** Les lectures de Le Cercle (`chargerCercle`) sont numérotées au départ. `derniere` : la dernière partie. Seul son
  *  échec se note (revue de la phase 10, constat 1 : un échec en retard effaçait la demande de « Tes cercles » posée
- *  après lui). `listeRangee`, `cercleRange` : la lecture qui a rangé la liste des cercles, le cercle ; une réponse plus
- *  ancienne que la leur ne range plus rien (revue de la phase 11, constat 2). */
+ *  après lui). Seule sa liste efface, dès son arrivée, la panne et « pas encore servi » (revue de la phase 12,
+ *  constat 1), et seule une liste vide venue d'elle se range (revue de la phase 13, remarque 1). `listeRangee`,
+ *  `cercleRange` : la lecture qui a rangé la liste des cercles, le cercle ; une réponse plus ancienne que la leur ne
+ *  range plus rien (revue de la phase 11, constat 2). */
 let derniere = 0;
 let listeRangee = 0;
 let cercleRange = 0;
