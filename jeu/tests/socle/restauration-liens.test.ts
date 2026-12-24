@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fabriquerLienDeCreateur } from '../../outils/lien-createur.ts';
-import { fabriquerLienDeRelecture } from '../../outils/lien-relecture.ts';
+import { fabriquerLienDeRelecture, retirerLesLiensDeRelecture } from '../../outils/lien-relecture.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
 import { effacerJoueurs } from '../../src/base/effacement.ts';
@@ -418,6 +418,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         }
       }
       assert.equal(await etatDuLien(await lienDe(J.thomas)), 'ouvert', 'un vrai jeton, lui, ouvre son lien');
+    });
+
+    test('un lien de relecture retiré depuis la copie revient, ouvert jusqu’à son échéance ; ni la vérification ni le rejeu des liens ne le voient (une perte, nommée au pas 5) ; le porteur le retire de nouveau avec l’outil des liens de relecture, qui ne passe pas par le serveur (Juridique, partie 4, points 5 et 8)', async () => {
+      const relecture = await lienDOutil(fabriquerLienDeRelecture);
+      const { listes } = await restaurer('relecture-retiree', async () => {
+        assert.ok(await retirerLesLiensDeRelecture(base.module('proprietaire')) >= 1);
+        assert.equal(await etatDuLien(relecture), 'inconnu', 'retiré : il ne s’ouvre plus');
+      });
+      assert.equal(await etatDuLien(relecture), 'ouvert', 'restaurée : il revient');
+      assert.deepEqual(await verifier(listes), { ok: true, liensRouverts: 0, scoresDejaLus: 0 }, 'la vérification ne le voit pas');
+      assert.deepEqual(await rejouerLesLiens(menage(), listes, plusTard), RIEN, 'le rejeu des liens non plus : il n’a jamais servi');
+      // Le geste de `node outils/lien-relecture.ts --retirer`, sous le rôle propriétaire, sur la base seule.
+      assert.ok(await retirerLesLiensDeRelecture(base.module('proprietaire')) >= 1);
+      assert.equal(await etatDuLien(relecture), 'inconnu');
     });
   });
 }
