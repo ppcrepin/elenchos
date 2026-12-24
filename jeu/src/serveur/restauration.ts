@@ -15,9 +15,9 @@
 //    (`viserLesCerclesDisparus`), puis l'effacement des cercles qu'il a rendus, confirmés (`effacerLesCerclesDisparus`) ;
 // 4. vérifier (`verifierLaRestauration`) ;
 // 5. rouvrir le jeu : redémarrer les serveurs, revoir la coupure, effacer les listes gardées.
-// Chaque liste de cercles est étiquetée (sa sorte, son nombre, son empreinte), et les gestes qui les reçoivent
-// n'acceptent qu'une liste intacte, à sa place : une liste coupée, échangée ou recopiée de travers est refusée, et rien
-// n'est effacé (revue de code du cinquième tour, constat 1). L'outil qui fait ces gestes pour le porteur, chez
+// Chaque journal et chaque liste de cercles est étiqueté (sa sorte, son nombre, son empreinte), et les gestes qui les
+// reçoivent n'acceptent qu'un journal ou une liste intacts, à leur place : coupés, échangés ou recopiés de travers, ils
+// sont refusés, et rien n'est effacé (revue de code du cinquième tour, constat 1 ; sixième tour, remarques). L'outil qui fait ces gestes pour le porteur, chez
 // l'hébergeur, viendra avec son pas-à-pas (P-32) ; ils sont essayés sur une base inventée, avec une vraie sauvegarde et
 // une vraie restauration (tests/socle/quitter.test.ts). Aucune ligne au journal du serveur : les journaux de la base ne
 // contiennent que des identifiants tirés au hasard et des jours, et rien de cela n'en sort.
@@ -33,15 +33,34 @@ import type { AvantDepart } from './routes/reglages.ts';
 /** Une ligne du journal des effacements : le joueur effacé, et le jour de son effacement (« AAAA-MM-JJ »). */
 export type Effacement = { readonly joueur: string; readonly le: string };
 
+/** Les deux journaux lus au geste 1. */
+export type SorteDeJournal = 'effacements' | 'departs';
+type LigneDe<S extends SorteDeJournal> = S extends 'effacements' ? Effacement : Depart;
+
+/** Un journal lu au geste 1, étiqueté comme les listes de cercles (plus bas) : sa sorte, son nombre de lignes, son
+ *  empreinte (SHA-256 de la sorte, du nombre et des lignes rangées), et ses lignes. Il se garde tel quel, en JSON
+ *  (LISEZMOI, pas 1) ; les gestes qui le reçoivent recalculent tout, et refusent un journal d'une autre sorte, coupé,
+ *  retouché, ou dont une ligne n'a pas sa forme : un journal coupé laisserait revenir des personnes effacées ou parties,
+ *  sans que la vérification le voie (revue de code du sixième tour, remarques). */
+export type JournalLu<S extends SorteDeJournal = SorteDeJournal> = {
+  readonly sorte: S;
+  readonly nombre: number;
+  readonly empreinte: string;
+  readonly lignes: readonly LigneDe<S>[];
+};
+
+/** Les deux journaux du geste 1. */
+export type JournauxLus = { readonly effacements: JournalLu<'effacements'>; readonly departs: JournalLu<'departs'> };
+
 /** Geste 1 : les deux journaux de la base actuelle, AVANT de restaurer (une copie restaurée les remplace par leur
- *  ancienne version). `proprietaire` : le module du propriétaire, seul à les lire. */
-export async function lireLesJournaux(proprietaire: pg.Pool): Promise<{ effacements: Effacement[]; departs: Depart[] }> {
+ *  ancienne version), d'une seule lecture, étiquetés. `proprietaire` : le module du propriétaire, seul à les lire. */
+export async function lireLesJournaux(proprietaire: pg.Pool): Promise<JournauxLus> {
   return enTransaction(proprietaire, {}, async (c) => ({
-    effacements: (await c.query<Effacement>('SELECT joueur_id AS joueur, efface_le::text AS le FROM effacement ORDER BY 2, 1')).rows
-      .map((l) => ({ joueur: l.joueur, le: l.le })),
-    departs: (await c.query<Depart>(
+    effacements: etiqueterLeJournal('effacements', (await c.query<Effacement>(
+      'SELECT joueur_id AS joueur, efface_le::text AS le FROM effacement ORDER BY 2, 1')).rows.map((l) => ({ joueur: l.joueur, le: l.le }))),
+    departs: etiqueterLeJournal('departs', (await c.query<Depart>(
       'SELECT membre_id AS membre, joueur_id AS joueur, cercle_id AS cercle, parti_le::text AS le FROM depart ORDER BY 4, 2, 3, 1')).rows
-      .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le })),
+      .map((l) => ({ membre: l.membre, joueur: l.joueur, cercle: l.cercle, le: l.le }))),
   }), { lectureSeule: true });
 }
 
@@ -77,8 +96,9 @@ export type ListeDeCercles<S extends SorteDeListe = SorteDeListe> = {
 /** Un identifiant tel que la base l'écrit : 32 chiffres hexadécimaux en minuscules, en cinq groupes. */
 const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-function empreinteDe(sorte: SorteDeListe, ids: readonly string[]): string {
-  return createHash('sha256').update(['elenchos-restauration', sorte, String(ids.length), ...[...ids].sort()].join('\n')).digest('hex');
+/** L'empreinte d'une liste ou d'un journal : sa sorte, son nombre d'éléments, et ses éléments rangés. */
+function empreinteDe(sorte: SorteDeListe | SorteDeJournal, elements: readonly string[]): string {
+  return createHash('sha256').update(['elenchos-restauration', sorte, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
 }
 
 function etiqueter<S extends SorteDeListe>(sorte: S, ids: readonly string[]): ListeDeCercles<S> {
@@ -108,6 +128,46 @@ function verifierLaListe<S extends SorteDeListe>(liste: unknown, sorte: S): List
   if (l.nombre !== ids.length) refuser(`${nom} annonce ${String(l.nombre)} cercles et en contient ${ids.length} : a-t-elle été coupée ?`);
   if (l.empreinte !== empreinteDe(sorte, ids)) refuser(`${nom} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
   return { sorte, nombre: ids.length, empreinte: l.empreinte as string, ids: [...ids].sort() };
+}
+
+/** Un jour du journal, tel que la base l'écrit : « AAAA-MM-JJ ». */
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Les champs d'une ligne de chaque journal, dans l'ordre de son empreinte ; le premier ne se répète pas (la clé). */
+const CHAMPS: { readonly [S in SorteDeJournal]: readonly (keyof LigneDe<S>)[] } = {
+  effacements: ['joueur', 'le'], departs: ['membre', 'joueur', 'cercle', 'le'],
+};
+
+const NOMS_DES_JOURNAUX: Record<SorteDeJournal, string> = { effacements: 'le journal des effacements', departs: 'le journal des départs' };
+
+function ligneEnTexte<S extends SorteDeJournal>(sorte: S, l: LigneDe<S>): string {
+  return (CHAMPS[sorte] as readonly string[]).map((k) => (l as Record<string, string>)[k]).join(' ');
+}
+
+function etiqueterLeJournal<S extends SorteDeJournal>(sorte: S, lignes: readonly LigneDe<S>[]): JournalLu<S> {
+  return { sorte, nombre: lignes.length, empreinte: empreinteDe(sorte, lignes.map((l) => ligneEnTexte(sorte, l))), lignes };
+}
+
+/** Vérifie un journal étiqueté reçu, attendu de la sorte `sorte`. Lève une erreur au premier défaut. */
+function verifierLeJournal<S extends SorteDeJournal>(journal: unknown, sorte: S): JournalLu<S> {
+  const nom = NOMS_DES_JOURNAUX[sorte];
+  if (journal === null || typeof journal !== 'object' || Array.isArray(journal)) refuser(`${nom} n’est pas un journal étiqueté`);
+  const j = journal as Record<string, unknown>;
+  if (Object.keys(j).sort().join(',') !== 'empreinte,lignes,nombre,sorte') refuser(`${nom} n’a pas la forme d’un journal étiqueté`);
+  if (j.sorte !== sorte) refuser(`${nom} attendu, un journal « ${String(j.sorte)} » reçu : les deux journaux ont-ils été échangés ?`);
+  const champs = CHAMPS[sorte] as readonly string[];
+  const lignes = j.lignes;
+  const bonne = (l: unknown): boolean => l !== null && typeof l === 'object' && !Array.isArray(l)
+    && Object.keys(l).sort().join(',') === [...champs].sort().join(',')
+    && champs.every((k) => typeof (l as Record<string, unknown>)[k] === 'string'
+      && (k === 'le' ? JOUR : IDENTIFIANT).test((l as Record<string, string>)[k] as string));
+  if (!Array.isArray(lignes) || !lignes.every(bonne)) refuser(`${nom} contient une ligne qui n’a pas la forme attendue`);
+  const cles = (lignes as Record<string, string>[]).map((l) => l[champs[0] as string]);
+  if (new Set(cles).size !== cles.length) refuser(`${nom} contient deux fois la même ligne`);
+  if (j.nombre !== lignes.length) refuser(`${nom} annonce ${String(j.nombre)} lignes et en contient ${lignes.length} : a-t-il été coupé ?`);
+  const textes = (lignes as LigneDe<S>[]).map((l) => ligneEnTexte(sorte, l));
+  if (j.empreinte !== empreinteDe(sorte, textes)) refuser(`${nom} ne correspond plus à son empreinte : il a changé depuis sa lecture`);
+  return { sorte, nombre: lignes.length, empreinte: j.empreinte as string, lignes: lignes as LigneDe<S>[] };
 }
 
 /** Geste 1, aussi : la liste des cercles de la base perdue, AVANT de restaurer, étiquetée `en_service`. Un cercle de la
@@ -141,7 +201,8 @@ export async function lireLesCerclesDeLaCopie(menage: pg.Pool): Promise<ListesDe
   }, { lectureSeule: true });
 }
 
-/** Geste 3, d'abord : chaque ligne du journal des effacements revient avec sa date d'origine (sa durée court toujours
+/** Geste 3, d'abord : chaque ligne du journal des effacements (`journal`, geste 1, vérifié comme aux gestes suivants)
+ *  revient avec sa date d'origine (sa durée court toujours
  *  depuis l'effacement), puis chaque joueur est effacé comme par « Tout effacer », en une transaction du ménage, à
  *  l'heure `instant`. Un cercle qu'il laisse vide part avec lui, sauf s'il est dans la liste « en service » (`enService`,
  *  geste 1, vérifiée comme aux gestes suivants) : il était encore en service, il reste, vide, quelle que soit la position
@@ -150,8 +211,9 @@ export async function lireLesCerclesDeLaCopie(menage: pg.Pool): Promise<ListesDe
  *  « Solo », qui est resté, vide, l'interrupteur éteint, puis elle a tout effacé ; « Solo » est dans la liste « en
  *  service ». Sans cette garde, le rejeu efface Ana dans « Solo », et « Solo » part avec elle. Rejoué, sans effet.
  *  `menage` : le module du ménage. Rend les joueurs effacés de nouveau. */
-export async function rejouerLesEffacements(menage: pg.Pool, effacements: readonly Effacement[], instant: Date,
+export async function rejouerLesEffacements(menage: pg.Pool, journal: JournalLu<'effacements'>, instant: Date,
   enService: ListeDeCercles<'en_service'>): Promise<string[]> {
+  const effacements = verifierLeJournal(journal, 'effacements').lignes;
   const garder = verifierLaListe(enService, 'en_service').ids;
   return enTransaction(menage, { instant }, async (c) => {
     await c.query(
@@ -162,7 +224,8 @@ export async function rejouerLesEffacements(menage: pg.Pool, effacements: readon
   });
 }
 
-/** Geste 3, ensuite : refait les départs du journal lu au geste 1, après le rejeu des effacements. Chaque ligne revient
+/** Geste 3, ensuite : refait les départs du journal lu au geste 1 (`journal`, vérifié comme aux gestes suivants), après
+ *  le rejeu des effacements. Chaque ligne revient
  *  au journal avec sa date d'origine, sauf celle d'un joueur effacé (le journal des effacements la remplace). Puis
  *  chaque départ dont la copie restaurée contient la place notée est refait, comme par « Quitter » (`partir`), au nom
  *  du joueur et à l'heure `instant` : cette place-là seulement (revue de code du second tour, constat 1 ; Juridique,
@@ -172,8 +235,9 @@ export async function rejouerLesEffacements(menage: pg.Pool, effacements: readon
  *  (src/base/effacement.ts) : comme le ménage, sur l'état de la base, sans rien de noté. `pools` : les modules du jeu
  *  et du ménage. `avantDepart` : l'accroche des départs de Deviner, comme pour la route. Rend le nombre de départs
  *  refaits et de cercles effacés. */
-export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }, departs: readonly Depart[], instant: Date,
+export async function rejouerLesDeparts(pools: { jeu: pg.Pool; menage: pg.Pool }, journal: JournalLu<'departs'>, instant: Date,
   avantDepart: AvantDepart): Promise<{ refaits: number; cerclesEffaces: number }> {
+  const departs = verifierLeJournal(journal, 'departs').lignes;
   await enTransaction(pools.menage, { instant }, (c) => c.query(
     `INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le)
        SELECT l.membre, l.joueur, l.cercle, l.le
@@ -224,7 +288,7 @@ function verifierLesDemandes(expres: unknown): DemandesExpresses {
 /** Ce que reçoivent le passage à blanc, l'effacement des cercles disparus et la vérification : les deux journaux et la
  *  liste « en service » lus au geste 1, les deux listes de la copie lues au geste 2, et les demandes expresses. */
 export type ListesDeLaRestauration = ListesDeLaCopie & {
-  readonly journaux: { readonly effacements: readonly Effacement[]; readonly departs: readonly Depart[] };
+  readonly journaux: JournauxLus;
   readonly enService: ListeDeCercles<'en_service'>;
   readonly expres?: DemandesExpresses;
 };
@@ -232,7 +296,8 @@ export type ListesDeLaRestauration = ListesDeLaCopie & {
 /** Ce que les rejeux n'ont pas encore fait : les joueurs du journal des effacements encore en base, ou dont la ligne
  *  manque ; les places du journal des départs encore en base, ou dont la ligne manque (sauf celle d'un joueur effacé,
  *  que le journal des effacements remplace). Vide : les deux rejeux sont faits. */
-async function rejeuxPasFaits(c: pg.ClientBase, j: ListesDeLaRestauration['journaux']): Promise<{ effaces: string[]; places: string[] }> {
+async function rejeuxPasFaits(c: pg.ClientBase, j: { readonly effacements: readonly Effacement[]; readonly departs: readonly Depart[] }):
+  Promise<{ effaces: string[]; places: string[] }> {
   const effaces = (await c.query<{ id: string }>(
     `SELECT l.joueur::text AS id FROM unnest($1::uuid[]) AS l (joueur)
       WHERE EXISTS (SELECT 1 FROM joueur x WHERE x.id = l.joueur)
@@ -256,6 +321,8 @@ export type PassageABlanc = {
 };
 
 type EtatDesCercles = {
+  /** Les lignes des deux journaux, vérifiés. */
+  readonly journaux: { readonly effacements: readonly Effacement[]; readonly departs: readonly Depart[] };
   readonly enService: ListeDeCercles<'en_service'>;
   readonly habites: ListeDeCercles<'habites'>;
   readonly dejaVides: ListeDeCercles<'deja_vides'>;
@@ -265,12 +332,14 @@ type EtatDesCercles = {
 };
 
 /** Les gardes communes au passage à blanc, à l'effacement et à la vérification, dans une transaction du ménage déjà
- *  ouverte. Refusé, sans rien lire d'autre : sous un autre module ; une liste mal étiquetée, d'une autre sorte, coupée
- *  ou recopiée de travers ; une demande expresse inconnue ; une liste « en service » vide sans `enServiceVide`, ou
+ *  ouverte. Refusé, sans rien lire d'autre : sous un autre module ; un journal ou une liste mal étiquetés, d'une autre
+ *  sorte, coupés ou recopiés de travers ; une demande expresse inconnue ; une liste « en service » vide sans `enServiceVide`, ou
  *  `enServiceVide` avec une liste non vide ; deux listes de la copie qui se recoupent ; un cercle de la base qui n'est
  *  dans aucune des deux (elles viennent d'une autre base). */
 async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauration, geste: string): Promise<EtatDesCercles> {
   await exigerLeMenage(c, geste);
+  const j = (listes.journaux ?? {}) as Partial<Record<SorteDeJournal, unknown>>;
+  const journaux = { effacements: verifierLeJournal(j.effacements, 'effacements').lignes, departs: verifierLeJournal(j.departs, 'departs').lignes };
   const enService = verifierLaListe(listes.enService, 'en_service');
   const habites = verifierLaListe(listes.habites, 'habites');
   const dejaVides = verifierLaListe(listes.dejaVides, 'deja_vides');
@@ -286,7 +355,7 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
     'SELECT c.id, (SELECT count(*) FROM membre m WHERE m.cercle_id = c.id)::int AS membres FROM cercle c ORDER BY c.id')).rows;
   const inconnus = cercles.filter((l) => !H.has(l.id) && !V.has(l.id)).length;
   if (inconnus > 0) refuser(`${inconnus} cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base`);
-  return { enService, habites, dejaVides, expres, cercles };
+  return { journaux, enService, habites, dejaVides, expres, cercles };
 }
 
 /** Les cercles que vise l'effacement des cercles disparus, après toutes les gardes. Dans une transaction du ménage déjà
@@ -295,8 +364,8 @@ async function lesListesEtLaBase(c: pg.ClientBase, listes: ListesDeLaRestauratio
  *  de la liste « en service » sans `habitesHorsService`, ou un cercle déjà vide dans la copie absent d'elle sans
  *  `videsHorsService` ; une de ces deux demandes sans son cas (revue de code du cinquième tour, constat 1). */
 async function cerclesVises(c: pg.ClientBase, listes: ListesDeLaRestauration): Promise<PassageABlanc> {
-  const { enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
-  const pas = await rejeuxPasFaits(c, listes.journaux);
+  const { journaux, enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'l’effacement des cercles disparus');
+  const pas = await rejeuxPasFaits(c, journaux);
   if (pas.effaces.length > 0 || pas.places.length > 0) {
     refuser(`les rejeux ne sont pas faits en entier (${pas.effaces.length} joueurs à effacer, ${pas.places.length} départs à refaire)`);
   }
@@ -377,19 +446,19 @@ export type Verification = {
  *  ménage ; sous un autre, une erreur. */
 export async function verifierLaRestauration(menage: pg.Pool, listes: ListesDeLaRestauration): Promise<Verification> {
   const r = await enTransaction(menage, {}, async (c) => {
-    const { enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
+    const { journaux, enService, habites, dejaVides, expres, cercles } = await lesListesEtLaBase(c, listes, 'la vérification');
     const S = new Set(enService.ids);
     const V = new Set(dejaVides.ids);
     const enBase = new Set(cercles.map((l) => l.id));
     const vides = cercles.filter((l) => l.membres === 0 && !S.has(l.id)).map((l) => l.id);
     return {
-      pas: await rejeuxPasFaits(c, listes.journaux), expres,
+      pas: await rejeuxPasFaits(c, journaux), expres, effacements: journaux.effacements,
       revenusVides: vides.filter((k) => !V.has(k)), videsDeLaCopieHorsService: vides.filter((k) => V.has(k)),
       effacesEnService: [...habites.ids, ...dejaVides.ids].filter((k) => S.has(k) && !enBase.has(k)).sort(),
     };
   }, { lectureSeule: true });
   const avecRestes = new Set(r.pas.effaces);
-  for (const l of listes.journaux.effacements) {
+  for (const l of r.effacements) {
     if ((await restesDuJoueur(menage, l.joueur)).length > 0) avecRestes.add(l.joueur);
   }
   const ok = avecRestes.size === 0 && r.pas.places.length === 0 && r.revenusVides.length === 0 && r.effacesEnService.length === 0

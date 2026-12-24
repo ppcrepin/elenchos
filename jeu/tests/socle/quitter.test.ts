@@ -81,10 +81,10 @@ import { typographier } from '../../src/serveur/phrases.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
 import { creerDeviner } from '../../src/serveur/routes/deviner.ts';
 import { empreinteDuLien } from '../../src/serveur/routes/entree.ts';
-import type { Depart } from '../../src/serveur/routes/quitter.ts';
+import type { AvantDepart } from '../../src/serveur/routes/reglages.ts';
 import {
   effacerLesCerclesDisparus, lireLesCerclesDeLaCopie, lireLesCerclesEnService, lireLesJournaux, rejouerLesDeparts, rejouerLesEffacements,
-  verifierLaRestauration, viserLesCerclesDisparus, type Effacement, type ListeDeCercles, type ListesDeLaRestauration,
+  verifierLaRestauration, viserLesCerclesDisparus, type JournauxLus, type ListeDeCercles, type ListesDeLaRestauration,
 } from '../../src/serveur/restauration.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import {
@@ -918,7 +918,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let m: Monde;
     let s: ServeurDeTest;
     let dossier = '';
-    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    let lus: JournauxLus;
     let service: ListeDeCercles<'en_service'>;
     const instant = new Date(MARDI_MIDI);
     const plusTard = A_PARIS('2026-10-22', 10); // le jeudi : le rejeu ne date rien de son propre jour
@@ -976,12 +976,16 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     });
 
     test('la copie restaurée les ramène : Hugo dans « Amis » et « Seul » avec son Pas de Côté, Paul ; ses journaux sont ceux de la copie', async () => {
+      // Pour l'épreuve, une ligne inventée au journal des départs : Paul, effacé, y aurait laissé un départ. Le
+      // rejeu ne la remettra pas : le journal des effacements la remplace.
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
+        [randomUUID(), m.paul.id, m.a.id, JOURS.mardi]);
       // Geste 1 : avant de restaurer, lire les deux journaux de la base actuelle, sous le rôle propriétaire, et ses
       // cercles, sous le module du ménage.
       lus = await lireLesJournaux(base.module('proprietaire'));
       service = await lireLesCerclesEnService(base.module('menage'));
-      assert.deepEqual(lus.effacements, [{ joueur: m.paul.id, le: JOURS.mardi }]);
-      assert.equal(lus.departs.length, 2);
+      assert.deepEqual([lus.effacements.sorte, lus.effacements.nombre, lus.effacements.lignes], ['effacements', 1, [{ joueur: m.paul.id, le: JOURS.mardi }]]);
+      assert.deepEqual([lus.departs.sorte, lus.departs.nombre], ['departs', 3]);
       // Geste 2 : restaurer la copie, qui remplace tout (ici, le schéma de la base d'essai).
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
@@ -995,13 +999,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     test('rejoués deux jours plus tard, les effacements d’abord, les journaux refont l’effacement de Paul puis les départs de Hugo ; une seconde fois, rien de plus', async () => {
       // Geste 3, les effacements : chaque ligne remise avec sa date d'origine, puis l'effacement comme « Tout effacer ».
       assert.deepEqual(await rejouerLesEffacements(base.module('menage'), lus.effacements, plusTard, service), [m.paul.id]);
-      // Puis les départs, avec l'accroche de Deviner du serveur. Une ligne d'un joueur effacé (ici, inventée pour
-      // l'épreuve) ne revient pas au journal : celui des effacements la remplace.
+      // Puis les départs, avec l'accroche de Deviner du serveur. La ligne inventée d'un joueur effacé ne revient pas au
+      // journal : celui des effacements la remplace.
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({ pools, config: s.config, verificateur: null, journal: creerJournal(() => {}) });
       const tous = { jeu: base.module('jeu'), menage: base.module('menage') };
-      assert.deepEqual(await rejouerLesDeparts(tous, [...lus.departs, { membre: randomUUID(), joueur: m.paul.id, cercle: m.a.id, le: JOURS.mardi }], plusTard, avantDepart),
-        { refaits: 2, cerclesEffaces: 1 });
+      assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, avantDepart), { refaits: 2, cerclesEffaces: 1 });
       // Geste 4 : vérifier.
       assert.deepEqual(await restesDuJoueur(base.module('menage'), m.paul.id), []);
       assert.deepEqual((await base.admin.query('SELECT efface_le::text AS le FROM effacement')).rows.map((l: object) => ({ ...l })), [{ le: JOURS.mardi }]);
@@ -1039,7 +1042,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     let dossier = '';
     let cercle = '';
     let entree: string[] = [];
-    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    let lus: JournauxLus;
     let bilan: { refaits: number; cerclesEffaces: number } = { refaits: -1, cerclesEffaces: -1 };
     const J = {} as Record<'Ada' | 'Max' | 'Noa' | 'Ivo', Joueur>;
     /** Les places de chacun : la première, puis celle du retour. */
@@ -1115,7 +1118,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('restaurée, la copie ramène Ivo ; rejoués le jeudi, les départs ne refont que le sien', async () => {
       lus = await lireLesJournaux(base.module('proprietaire'));
-      assert.equal(lus.departs.length, 3);
+      assert.equal(lus.departs.nombre, 3);
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.deepEqual(await placeDe(J.Ivo), places.Ivo, 'la copie contient la place d’Ivo');
@@ -1161,7 +1164,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
     const J = {} as Record<'Eve' | 'Quentin' | 'Tom' | 'Ugo', Joueur>;
     let atelier = '';
     let temoin = '';
-    let lus: { effacements: Effacement[]; departs: Depart[] } = { effacements: [], departs: [] };
+    let lus: JournauxLus;
     const plusTard = A_PARIS('2026-10-22', 10);
     const copie = () => join(dossier, 'copie.dump');
     const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
@@ -1317,7 +1320,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const lus = await lireLesJournaux(base.module('proprietaire'));
       const enService = await lireLesCerclesEnService(menage);
       assert.ok(enService.ids.includes(solo) && !enService.ids.includes(seul), JSON.stringify(enService));
-      assert.equal(lus.departs.length, 0, '« Tout effacer » a emporté la ligne du départ d’Ana');
+      assert.equal(lus.departs.nombre, 0, '« Tout effacer » a emporté la ligne du départ d’Ana');
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie()]);
       assert.deepEqual([await membres(solo), await membres(seul)], [1, 1], 'la copie ramène Ana dans « Solo », Zoé dans « Seul »');
@@ -1354,7 +1357,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
   describe(`Les gardes de l’effacement des cercles disparus (revues des quatrième et cinquième tours), mode « ${mode} »`, () => {
     let base: BaseDeTest;
     let n = 0;
-    const AUCUN_JOURNAL = { effacements: [], departs: [] };
+    /** Le pas 1 : les deux journaux et la liste « en service », lus sur la base telle qu'elle est (la base perdue). */
+    const pas1 = async (b: BaseDeTest = base) =>
+      ({ journaux: await lireLesJournaux(b.module('proprietaire')), enService: await lireLesCerclesEnService(b.module('menage')) });
     const plusTard = new Date(MARDI_MIDI);
     const menage = () => base.module('menage');
     const existe = async (cercle: string) => (await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [cercle])).rowCount === 1;
@@ -1369,12 +1374,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
      *  rejeux. Rend les listes, et le passage à blanc qui vise « Atelier » seul. */
     const scene = async () => {
       const temoin = await habite('Tess');
-      const enService = await lireLesCerclesEnService(menage());
+      const lu = await pas1();
       const atelier = await habite('Abel');
       const copie = await lireLesCerclesDeLaCopie(menage());
       await vider(temoin);
       await vider(atelier);
-      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      const listes: ListesDeLaRestauration = { ...lu, ...copie };
       return { temoin, atelier, listes };
     };
     /** Les deux temps refusent ces listes, pour cette raison (et la vérification aussi, avec `aussiLaVerification`) ;
@@ -1432,6 +1437,57 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual([await existe(temoin), await existe(atelier)], [true, true]);
     });
 
+    test('un journal coupé, retouché, échangé ou mal recopié : refusé par les deux rejeux, les deux temps et la vérification ; rien ne bouge (revue du sixième tour, remarques)', async () => {
+      // Une ligne à chaque journal, restée en base comme après les rejeux : un départ, et un joueur effacé.
+      const place = await habite('Jade');
+      const depart = { membre: randomUUID(), joueur: randomUUID(), cercle: place, le: '2026-10-20' };
+      const efface = { joueur: randomUUID(), le: '2026-10-20' };
+      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
+        [depart.membre, depart.joueur, depart.cercle, depart.le]);
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [efface.joueur, efface.le]);
+      const lu = await pas1();
+      const atelier = await habite('Abel');
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      await vider(atelier);
+      const listes: ListesDeLaRestauration = { ...lu, ...copie };
+      const { effacements, departs } = lu.journaux;
+      assert.ok(effacements.lignes.some((l) => l.joueur === efface.joueur) && departs.lignes.some((l) => l.membre === depart.membre));
+      const lignes = async () => [(await base.admin.query('SELECT 1 FROM depart')).rowCount, (await base.admin.query('SELECT 1 FROM effacement')).rowCount];
+      const avant = await lignes();
+      const sans = departs.lignes.filter((l) => l.membre !== depart.membre);
+      const faux: [unknown, RegExp][] = [
+        [{ ...departs, lignes: sans }, /le journal des départs annonce \d+ lignes et en contient \d+ : a-t-il été coupé/],
+        [{ ...departs, lignes: sans, nombre: sans.length }, /le journal des départs ne correspond plus à son empreinte/],
+        [{ ...departs, lignes: departs.lignes.map((l) => (l.membre === depart.membre ? { ...l, le: '2026-10-21' } : l)) }, /le journal des départs ne correspond plus à son empreinte/],
+        [{ ...departs, lignes: [...departs.lignes, departs.lignes[0]], nombre: departs.nombre + 1 }, /le journal des départs contient deux fois la même ligne/],
+        [effacements, /le journal des départs attendu, un journal « effacements » reçu : les deux journaux ont-ils été échangés/],
+        [departs.lignes, /le journal des départs n’est pas un journal étiqueté/],
+        [{ ...departs, en_plus: 1 }, /le journal des départs n’a pas la forme d’un journal étiqueté/],
+      ];
+      for (const mal of [{ ...depart, le: '20/10/2026' }, { ...depart, membre: depart.membre.toUpperCase() }, { ...depart, en_plus: 1 }, { membre: depart.membre }]) {
+        faux.push([{ ...departs, lignes: departs.lignes.map((l) => (l.membre === depart.membre ? mal : l)) }, /le journal des départs contient une ligne qui n’a pas la forme attendue/]);
+      }
+      const jamais: AvantDepart = () => Promise.reject(new Error('jamais appelée'));
+      const tous = { jeu: base.module('jeu'), menage: menage() };
+      for (const [journal, motif] of faux) {
+        await refusees({ ...listes, journaux: { effacements, departs: journal } }, motif, true);
+        await assert.rejects(rejouerLesDeparts(tous, journal as typeof departs, plusTard, jamais), motif, 'rejeu des départs');
+      }
+      const coupe = { ...effacements, lignes: effacements.lignes.filter((l) => l.joueur !== efface.joueur) };
+      await refusees({ ...listes, journaux: { effacements: coupe, departs } }, /le journal des effacements annonce \d+ lignes et en contient \d+ : a-t-il été coupé/, true);
+      await assert.rejects(rejouerLesEffacements(menage(), coupe, plusTard, lu.enService), /le journal des effacements annonce/);
+      await assert.rejects(rejouerLesEffacements(menage(), departs as unknown as typeof effacements, plusTard, lu.enService),
+        /le journal des effacements attendu, un journal « departs » reçu/);
+      await refusees({ ...listes, journaux: undefined }, /le journal des effacements n’est pas un journal étiqueté/, true);
+      assert.deepEqual(await lignes(), avant, 'rien ne bouge');
+      assert.equal(await existe(atelier), true);
+      // Les vrais journaux passent.
+      assert.deepEqual((await viserLesCerclesDisparus(menage(), listes)).vises.ids, [atelier]);
+      assert.deepEqual(await rejouerLesEffacements(menage(), effacements, plusTard, lu.enService), [], 'déjà rejoué : sans effet');
+      await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [depart.membre]);
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [efface.joueur]);
+    });
+
     test('une liste « en service » vide est refusée sans « enServiceVide » ; « enServiceVide » est refusé avec une liste non vide ; une demande inconnue aussi', async () => {
       const { temoin, atelier, listes } = await scene();
       // Vidée à la main, son empreinte ne suit pas : une liste vide ne se fabrique pas en coupant la vraie.
@@ -1448,10 +1504,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       try {
         await contenuPublic(vierge);
         const m = vierge.module('menage');
-        const enService = await lireLesCerclesEnService(m);
-        assert.deepEqual([enService.nombre, enService.ids], [0, []]);
+        const lu = await pas1(vierge);
+        assert.deepEqual([lu.enService.nombre, lu.enService.ids], [0, []]);
         const atelier = (await creerCercle(vierge, await nouveauJoueur(vierge, 'Abel-G6-V', 'A'), 'Atelier G6 V')).id;
-        const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...(await lireLesCerclesDeLaCopie(m)) };
+        const listes: ListesDeLaRestauration = { ...lu, ...(await lireLesCerclesDeLaCopie(m)) };
         await vierge.admin.query('DELETE FROM membre WHERE cercle_id = $1', [atelier]);
         await assert.rejects(viserLesCerclesDisparus(m, listes), /la liste « en service » est vide ; sans la demande expresse « enServiceVide »/);
         const avec = { ...listes, expres: { enServiceVide: true } } as const;
@@ -1491,10 +1547,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const { atelier, listes: ordinaires } = await scene();
       await refusees({ ...ordinaires, expres: { habitesHorsService: true } }, /« habitesHorsService » est demandé sans objet/);
       // « Verger » naît dans la copie seule et garde son membre après les rejeux.
-      const enService = await lireLesCerclesEnService(menage());
+      const lu = await pas1();
       const verger = await habite('Vera');
       const copie = await lireLesCerclesDeLaCopie(menage());
-      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      const listes: ListesDeLaRestauration = { ...lu, ...copie };
       await refusees(listes, /1 cercles habités sont absents de la liste « en service » : elle est sans doute fausse \(demande expresse : « habitesHorsService »\)/);
       const p = await viserLesCerclesDisparus(menage(), { ...listes, expres: { habitesHorsService: true } });
       assert.deepEqual(p.vises.ids, [], '« Atelier » est en service ici ; « Verger » est habité');
@@ -1503,14 +1559,14 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('un cercle déjà vide dans la copie, absent de la liste « en service » : refusé sans « videsHorsService » ; avec, jamais visé', async () => {
       await habite('Tara'); // un cercle en service, au moins
-      const enService = await lireLesCerclesEnService(menage());
+      const lu = await pas1();
       const vide = await habite('Vic');
       await vider(vide);
       const atelier = await habite('Ada');
       const copie = await lireLesCerclesDeLaCopie(menage());
       assert.ok(copie.dejaVides.ids.includes(vide) && copie.habites.ids.includes(atelier));
       await vider(atelier);
-      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...copie };
+      const listes: ListesDeLaRestauration = { ...lu, ...copie };
       await refusees(listes, /1 cercles déjà vides dans la copie sont absents de la liste « en service » : une liste est fausse, ou celles de la copie ont été lues après les rejeux/);
       const avec = { ...listes, expres: { videsHorsService: true } } as const;
       const p = await viserLesCerclesDisparus(menage(), avec);
@@ -1524,12 +1580,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('les listes de la copie lues après les rejeux : l’effacement refuse, et la vérification le dit (revue du cinquième tour, constat 3)', async () => {
       await habite('Ivo'); // un cercle en service, au moins
-      const enService = await lireLesCerclesEnService(menage());
+      const lu = await pas1();
       const atelier = await habite('Ilse');
       await vider(atelier);
       // Lues trop tard : « Atelier », vidé par les rejeux, passe pour déjà vide dans la copie.
       const tard = await lireLesCerclesDeLaCopie(menage());
-      const listes: ListesDeLaRestauration = { journaux: AUCUN_JOURNAL, enService, ...tard };
+      const listes: ListesDeLaRestauration = { ...lu, ...tard };
       await refusees(listes, /ou celles de la copie ont été lues après les rejeux/);
       const v = await verifierLaRestauration(menage(), listes);
       assert.deepEqual([v.ok, v.revenusVides, v.videsDeLaCopieHorsService], [false, [], [atelier]]);
@@ -1538,53 +1594,66 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('deux listes de la copie prises à deux lectures, qui se recoupent : refusées par les deux temps et par la vérification', async () => {
       await habite('Hugo'); // un cercle en service, au moins
-      const enService = await lireLesCerclesEnService(menage());
+      const lu = await pas1();
       const atelier = await habite('Alix');
       const avant = await lireLesCerclesDeLaCopie(menage());
       await vider(atelier);
       const apres = await lireLesCerclesDeLaCopie(menage());
       assert.ok(avant.habites.ids.includes(atelier) && apres.dejaVides.ids.includes(atelier));
-      await refusees({ journaux: AUCUN_JOURNAL, enService, habites: avant.habites, dejaVides: apres.dejaVides },
+      await refusees({ ...lu, habites: avant.habites, dejaVides: apres.dejaVides },
         /un cercle est à la fois habité et déjà vide : les deux listes de la copie ne viennent pas de la même lecture/, true);
       assert.equal(await existe(atelier), true);
     });
 
     test('des rejeux pas faits en entier : refusé ; un cercle de la base absent des deux listes de la copie : refusé', async () => {
-      const { atelier, listes } = await scene();
-      // Une ligne du journal des départs dont la place est encore là : le rejeu des départs n'est pas fait.
+      // La base perdue, en trois états, chacun avec son pas 1 : Paul a quitté son cercle ; Paul a tout effacé ; Éli,
+      // effacé, a sa ligne au journal. La copie, lue ensuite, a encore Paul et sa place.
       const place = await habite('Paul');
       const membre = (await base.admin.query<{ id: string; joueur_id: string }>('SELECT id, joueur_id FROM membre WHERE cercle_id = $1', [place])).rows[0];
       assert.ok(membre);
-      const journaux = { effacements: [], departs: [{ membre: membre.id, joueur: membre.joueur_id, cercle: place, le: '2026-10-20' }] };
-      const avecPaul = { ...listes, ...(await lireLesCerclesDeLaCopie(menage())), journaux };
-      await refusees({ ...avecPaul, expres: { habitesHorsService: true } }, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
-      // Un joueur du journal des effacements encore en base.
-      const effacements = [{ joueur: membre.joueur_id, le: '2026-10-20' }];
-      await refusees({ ...avecPaul, journaux: { effacements, departs: [] }, expres: { habitesHorsService: true } }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
-      // Les deux lignes revenues aux journaux, mais Paul et sa place encore là : les rejeux ne sont pas faits pour autant.
-      await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
+      const ajouterLeDepart = () => base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
         [membre.id, membre.joueur_id, place, '2026-10-20']);
-      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [membre.joueur_id, '2026-10-20']);
-      const v = { ...avecPaul, expres: { habitesHorsService: true } } as const;
-      await refusees(v, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
-      await refusees({ ...v, journaux: { effacements, departs: [] } }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
-      const verifie = await verifierLaRestauration(menage(), v);
+      const ajouterLEffacement = () => base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [membre.joueur_id, '2026-10-20']);
+      const retirerLesLignes = async () => {
+        await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [membre.id]);
+        await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [membre.joueur_id]);
+      };
+      await ajouterLeDepart();
+      const parti = await pas1();
+      await retirerLesLignes();
+      await ajouterLEffacement();
+      const efface = await pas1();
+      await retirerLesLignes();
+      const eli = randomUUID();
+      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [eli, '2026-10-20']);
+      const eliEfface = await pas1();
+      const atelier = await habite('Abel');
+      const copie = await lireLesCerclesDeLaCopie(menage());
+      await vider(atelier);
+      // Le journal dit Paul parti, mais sa place est encore là : le rejeu des départs n'est pas fait. Le journal dit
+      // Paul effacé, mais il est encore là : le rejeu des effacements n'est pas fait.
+      await refusees({ ...parti, ...copie }, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
+      await refusees({ ...efface, ...copie }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
+      // Les deux lignes revenues aux journaux, mais Paul et sa place encore là : les rejeux ne sont pas faits pour autant.
+      await ajouterLeDepart();
+      await ajouterLEffacement();
+      await refusees({ ...parti, ...copie }, /les rejeux ne sont pas faits en entier \(0 joueurs à effacer, 1 départs à refaire\)/);
+      await refusees({ ...efface, ...copie }, /\(1 joueurs à effacer, 0 départs à refaire\)/);
+      const verifie = await verifierLaRestauration(menage(), { ...parti, ...copie });
       assert.deepEqual([verifie.ok, verifie.departsPasFaits, verifie.effacesPasEnOrdre], [false, 1, 0]);
-      const verifieE = await verifierLaRestauration(menage(), { ...v, journaux: { effacements, departs: [] } });
+      const verifieE = await verifierLaRestauration(menage(), { ...efface, ...copie });
       assert.deepEqual([verifieE.ok, verifieE.departsPasFaits, verifieE.effacesPasEnOrdre], [false, 0, 1]);
-      await base.admin.query('DELETE FROM depart WHERE membre_id = $1', [membre.id]);
-      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [membre.joueur_id]);
-      // Un joueur effacé, sa ligne au journal, mais une ligne de lui restée ailleurs : la vérification le dit.
-      const efface = randomUUID();
-      await base.admin.query('INSERT INTO effacement (joueur_id, efface_le) VALUES ($1, $2)', [efface, '2026-10-20']);
+      await retirerLesLignes();
+      // Éli effacé, sa ligne au journal, mais une ligne de lui restée ailleurs : la vérification le dit.
       await base.admin.query('INSERT INTO depart (membre_id, joueur_id, cercle_id, parti_le) VALUES ($1, $2, $3, $4)',
-        [randomUUID(), efface, place, '2026-10-20']);
-      const reste = await verifierLaRestauration(menage(), { ...v, journaux: { effacements: [{ joueur: efface, le: '2026-10-20' }], departs: [] } });
+        [randomUUID(), eli, place, '2026-10-20']);
+      const reste = await verifierLaRestauration(menage(), { ...eliEfface, ...copie });
       assert.deepEqual([reste.ok, reste.departsPasFaits, reste.effacesPasEnOrdre], [false, 0, 1]);
-      await base.admin.query('DELETE FROM depart WHERE joueur_id = $1', [efface]);
-      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [efface]);
-      // Les listes de la copie d'avant « Paul » : il n'est dans aucune.
-      await refusees(listes, /1 cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base/, true);
+      await base.admin.query('DELETE FROM depart WHERE joueur_id = $1', [eli]);
+      await base.admin.query('DELETE FROM effacement WHERE joueur_id = $1', [eli]);
+      // Un cercle né après la lecture des listes de la copie : il n'est dans aucune.
+      await habite('Remi');
+      await refusees({ ...parti, ...copie }, /1 cercles de la base ne sont dans aucune des deux listes de la copie : elles ont été lues sur une autre base/, true);
       assert.equal(await existe(atelier), true);
     });
 
@@ -1704,7 +1773,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       s = undefined;
       const lus = await lireLesJournaux(base.module('proprietaire'));
       const enService = await lireLesCerclesEnService(menage);
-      assert.deepEqual([lus.effacements.length, lus.departs.length], [1, 1]);
+      assert.deepEqual([lus.effacements.nombre, lus.departs.nombre], [1, 1]);
       // Pas 2 : la copie d'avant la migration ; ses listes se lisent.
       await base.admin.query(`DROP SCHEMA ${base.schema} CASCADE`);
       execFileSync('pg_restore', ['--dbname', base.url, '--exit-on-error', copie]);
