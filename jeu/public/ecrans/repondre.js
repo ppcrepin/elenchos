@@ -28,7 +28,7 @@
 // 5.12 devient une ligne simple.
 
 import {
-  avis, boite, btn1, btn2, compteARebours, ecran, h, label, lien, lignes, nomPosition, p, positions, raisons,
+  avis, boite, btn1, btn2, compteARebours, ecran, etatDuSysteme, h, label, lien, lignes, nomPosition, p, positions, raisons,
   retour, small, t,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
@@ -377,6 +377,18 @@ function dessinerIssue(vue, g, onglets, issue) {
  *  demander ton accord. ») et que VoiceOver lit avec le bouton, comme sa description ; après un toucher,
  *  ce qui s'est passé. Rien sinon : pas de relance. Dans la carte du soir, sans titre ni cadre : le rendez-vous et le
  *  moyen de ne pas le manquer, ensemble (aujourdhui-revu-ux-da.md, partie 1.4).
+ *
+ *  Un état du système (le serveur muet, « Pas de connexion… », « Ça n'a pas marché ») prend la ligne de la phrase, sous
+ *  le bouton, qui reste pour réessayer (carte-du-soir-etat-systeme-ux.md) :
+ *  - sans bande, à l'encre claire de la carte, en romain, centré (lotA-bande-details-da.md, partie 2) ; rien ne s'ajoute
+ *    en hauteur ;
+ *  - il reste jusqu'au toucher suivant sur le bouton, qui vide la ligne (app.js, `recevoirMessage`), ou jusqu'à ce que le
+ *    joueur quitte l'attente (app.js, `rendre`) ; aucune minuterie, et le compte à rebours ne le chasse pas ;
+ *  - au toucher suivant, la ligne dit ce qui est vrai : la phrase de l'iPhone si son accord reste à demander, rien si
+ *    l'iPhone a déjà dit oui (la ligne vide garde sa hauteur) ; puis « C'est fait. À 18h. », ou de nouveau l'état du
+ *    système ;
+ *  - VoiceOver le lit quand il paraît (la ligne d'avis), et il devient la description du bouton ; la main reste sur le
+ *    bouton (sa marque `data-ouvre`, app.js).
  *  @param {Vue} vue @param {Gestes} g */
 function blocMessage(vue, g) {
   const m = vue.message;
@@ -387,18 +399,29 @@ function blocMessage(vue, g) {
   const explication = g.web ? W.message.explication : R.message.explication;
   const refuse = g.web ? W.message.refuse : R.message.refuse;
   const impossible = g.web ? g.web.messageImpossible() : false;
-  if (memoire.messageTouche) {
-    const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : m.accord === 'refuse' ? refuse : explication;
-    return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(m.avis));
+  const panne = memoire.messageTouche && etatDuSysteme(m.avis);
+  if (memoire.messageTouche && (impossible || m.abonne || m.accord === 'refuse')) {
+    const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : refuse;
+    return h('div', { classe: 'soiree-message' }, p(t(dit)), avis(etatDuSysteme(m.avis) ? null : m.avis));
   }
-  if (impossible || m.accord !== 'a_demander' || m.abonne) return null;
-  // La phrase est la description du bouton (aria-describedby) : VoiceOver la lit avant le toucher, pas après
+  if (!memoire.messageTouche && (impossible || m.accord !== 'a_demander' || m.abonne)) return null;
+  // La ligne sous le bouton, qui le décrit (aria-describedby) : VoiceOver la lit avec lui, avant le toucher
   // (accord-message-prevenir-ux.md, partie 1.2).
-  const ligne = small(t(explication));
+  /** @type {HTMLElement} */
+  let ligne;
+  if (panne) {
+    ligne = avis(m.avis);
+    ligne.classList.add('etat-du-systeme');
+  } else if (m.accord === 'accorde') {
+    // L'iPhone a déjà dit oui : il ne redemandera pas, la phrase serait fausse. La ligne, vide, garde sa hauteur.
+    ligne = small('\u00a0');
+    ligne.setAttribute('aria-hidden', 'true');
+  } else ligne = small(t(explication));
   ligne.setAttribute('id', 'message-explication');
   const bouton = btn2(R.message.bouton, () => { memoire.messageTouche = true; g.recevoirMessage(); }, { inactif: vue.occupe });
-  bouton.setAttribute('aria-describedby', 'message-explication');
-  return h('div', { classe: 'soiree-message' }, bouton, ligne, avis(m.avis));
+  if (m.accord !== 'accorde' || panne) bouton.setAttribute('aria-describedby', 'message-explication');
+  bouton.setAttribute('data-ouvre', 'message-18h');
+  return h('div', { classe: 'soiree-message' }, bouton, ligne, panne ? null : avis(m.avis));
 }
 
 /** Les noms de qui a déjà joué, dans l'ordre du serveur : « Hugo », « Hugo et Inès », « Hugo, Inès et Paul » ; plus

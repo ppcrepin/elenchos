@@ -407,6 +407,10 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .soiree .soiree-message .small, .soiree .soiree-message .p { color: var(--muted); font-size: 0.85rem; margin: 0; }
 /* la ligne d'avis reste dans la page (VoiceOver la lit quand elle change), sans hauteur tant qu'elle est vide */
 .soiree .avis-ligne:empty { min-height: 0; }
+/* Un état du système dans la carte du soir : sans bande, à l'encre de la carte, en romain, à la taille de sa petite
+   phrase, centré ; il prend la place de « Pas de relance… » (ecrans/repondre.js, `blocMessage` ; lotA-bande-details-da.md,
+   partie 2). L'encre est celle de la palette de la carte : si la carte prend un jour les couleurs du jour, elle suit. */
+.soiree .avis-ligne.etat-du-systeme { color: var(--ink); font-style: normal; font-weight: 400; font-size: 0.85rem; text-align: center; }
 /* la phrase du jour, sans cadre ni étiquette, en italique, comme une citation de soi : « Aujourd'hui, tu as… » */
 .phrase-du-jour { display: grid; gap: 0; }
 .phrase-du-jour > .p { font: italic 500 1.05rem/1.4 var(--ft); margin: 0; text-wrap: pretty; }

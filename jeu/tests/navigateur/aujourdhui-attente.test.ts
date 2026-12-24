@@ -23,6 +23,15 @@ import {
 after(fermerLesNavigateurs);
 
 type Page = import('playwright-core').Page;
+/** Ce que rend le faux serveur : une enveloppe, ou rien (le serveur ne répond pas). */
+type Reponse = ReturnType<typeof enveloppe> | null;
+async function attendre(condition: () => Promise<boolean>, delaiMs = 5000): Promise<void> {
+  const fin = Date.now() + delaiMs;
+  while (!(await condition())) {
+    if (Date.now() > fin) throw new Error('condition jamais remplie');
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
 const v = (id: string, pseudo: string, rond: string) => ({ id, pseudo, rond });
 const MARTIN = { id: 'c-martin', nom: 'Les Martin' };
 const THOMAS = v('m-thomas', 'Thomas', 'T');
@@ -77,7 +86,9 @@ const A640: Format = { nom: 'Android 360 × 640', porte: 'web', ecran: { width: 
 
 /** Ouvre Aujourd'hui sur `a`. `accord` : l'accord d'iOS (ou de Chrome) pour le message de 18h, à demander par défaut ;
  *  `apresDemande` : la réponse de la fenêtre d'accord. */
-async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; journal?: string[]; coupees?: string[] } = {}): Promise<PageOuverte> {
+async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord?: 'a_demander' | 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; journal?: string[]; coupees?: string[];
+  abonnement?: (n: number) => Reponse | Promise<Reponse> } = {}): Promise<PageOuverte> {
+  let abonnements = 0;
   const f = o.format ?? I15;
   const web = f.porte === 'web';
   const ETAT: Etat = {
@@ -93,7 +104,7 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; theme?: Theme; accord
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(ETAT);
       case 'GET /api/aujourdhui': return enveloppe(a);
-      case 'POST /api/abonnement': case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
+      case 'POST /api/abonnement': case 'POST /api/abonnement/web': abonnements += 1; return o.abonnement ? o.abonnement(abonnements) : enveloppe({ abonne: true });
       case 'POST /api/repondre/ouvrir': case 'POST /api/vu': case 'POST /api/geste': case 'POST /api/deviner/ouvrir': return enveloppe({ note: true });
       default: return erreur('introuvable', 404);
     }
@@ -405,27 +416,140 @@ describe('la frise (parties 1.2 et 1.3)', () => {
   }
 });
 
-describe('la carte du soir, quand l’abonnement ne part pas : sa ligne reste nue', () => {
-  // La bande des états du système n'est dessinée qu'aux lignes d'Aujourd'hui, du défi et des écrans de passage : dans la
-  // carte du soir, arrondie, elle débordait de 3 px de chaque côté (revue de code du quatrième tour du lot A, constat 1).
+describe('la carte du soir, quand l’abonnement ne part pas : l’état du système prend la ligne de « Pas de relance… »', () => {
+  // Sans bande : dans la carte du soir, arrondie, elle débordait de 3 px de chaque côté (revue de code du quatrième tour du
+  // lot A, constat 1). À l'encre claire de la carte, en romain 400, 0,85 rem, centré, dans la ligne sous le bouton, qui
+  // reste (lotA-bande-details-da.md, partie 2 ; carte-du-soir-etat-systeme-ux.md). L'attente la plus chargée : 1.13, un
+  // nom de 40 signes, « Finir la révélation », le vote, un défi, la phrase de 100 signes.
+  const CHARGEE = incomplet({ compteARebours: 'revelation', ceSoir: 'vote' }, { arrivee: { cercle: { id: 'c-long', nom: C40 } }, revoirRevelation: 'finir' });
+  const MUET = 'Elenchos ne répond pas. Réessaie dans un moment.';
+  const BOUTON = 'Recevoir le message de 18h';
+  const lire = (page: Page) => page.evaluate(`(() => {
+    const c = document.querySelector('section.ecran .soiree'); const m = c.querySelector('.soiree-message');
+    if (m === null) return { textes: [], carte: Math.round(c.getBoundingClientRect().height * 10) / 10, bouton: null, ligne: null };
+    const t = document.createElement('span'); t.style.color = 'var(--ink)'; c.append(t); const encre = getComputedStyle(t).color; t.remove();
+    const b = m.querySelector('button'); const l = document.getElementById('message-explication');
+    const s = l ? getComputedStyle(l) : null; const r = l ? l.getBoundingClientRect() : null; const q = c.getBoundingClientRect();
+    const g = document.createRange(); if (l) g.selectNodeContents(l);
+    const a = document.activeElement;
+    return { textes: [...m.children].map((x) => x.textContent.replace(/\\s+/g, ' ').trim()).filter((x) => x !== ''), carte: Math.round(q.height * 10) / 10,
+      bouton: b ? { nom: b.textContent, decrit: b.getAttribute('aria-describedby'), inactif: b.getAttribute('aria-disabled') === 'true', main: a === b } : null,
+      ligne: l ? { texte: l.textContent.replace(/\\s+/g, ' ').trim(), hauteur: Math.round(r.height * 10) / 10,
+        lignes: new Set([...g.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size,
+        encre: s.color === encre, style: s.fontStyle, poids: s.fontWeight, taille: s.fontSize, centre: s.textAlign, fond: s.backgroundColor,
+        bande: l.classList.contains('reseau-sur-place') || s.outlineStyle !== 'none' || s.boxShadow !== 'none', dedans: r.left >= q.left && r.right <= q.right,
+        statut: l.getAttribute('role') } : null };
+  })()`) as Promise<{ textes: string[]; carte: number; bouton: null | { nom: string; decrit: string | null; inactif: boolean; main: boolean };
+    ligne: null | { texte: string; hauteur: number; lignes: number; encre: boolean; style: string; poids: string; taille: string; centre: string; fond: string;
+      bande: boolean; dedans: boolean; statut: string | null } }>;
+  /** La description du bouton, telle que la lit un lecteur d'écran (l'arbre d'accessibilité de Chromium). */
+  const description = async (o: PageOuverte) => {
+    const cdp = await o.contexte.newCDPSession(o.page);
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree') as { nodes: { role?: { value?: string }; name?: { value?: string }; description?: { value?: string } }[] };
+    await cdp.detach();
+    return nodes.find((x) => x.role?.value === 'button' && x.name?.value === BOUTON)?.description?.value ?? null;
+  };
+  /** Un abonnement retenu : il attend `lacher`, puis rend `issue`. */
+  const retenu = () => {
+    let lacher: (r: Reponse) => void = () => {};
+    const p = new Promise<Reponse>((r) => { lacher = r; });
+    return { p, lacher: (r: Reponse) => lacher(r) };
+  };
   for (const f of [SE, A640]) {
-    test(`${f.nom} : « Recevoir le message de 18h », le serveur muet ; « Elenchos ne répond pas… » dans la carte, sans bande`, async () => {
-      const o = await ouvrir(attente(), { format: f, apresDemande: 'accepte', coupees: ['POST /api/abonnement', 'POST /api/abonnement/web'] });
+    const explication = f.porte === 'web' ? 'Pas de relance. Ton téléphone va te demander ton accord.' : 'Pas de relance. Ton iPhone va te demander ton accord.';
+    for (const theme of ['clair', 'sombre'] as const) {
+      test(`${f.nom}, ${theme} : le serveur muet après « ${BOUTON} » ; la phrase prend la ligne, une ligne, aucun défilement ; elle reste au compte à rebours ; le toucher suivant, la ligne vide, puis « C’est fait »`, async () => {
+        const deuxieme = retenu();
+        // Jusqu'au toucher suivant, le serveur ne répond pas (le premier abonnement, le renvoi sans bruit au retour du
+        // réseau) ; le toucher suivant attend, puis passe.
+        let phase: 'muet' | 'retenu' = 'muet';
+        const o = await ouvrir(CHARGEE, { format: f, theme, defi: true, apresDemande: 'accepte',
+          abonnement: () => (phase === 'muet' ? null : deuxieme.p) });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          await posee(o.page);
+          const avant = await lire(o.page);
+          assert.deepEqual(avant.textes, [BOUTON, explication]);
+          await o.page.getByRole('button', { name: BOUTON }).click();
+          await o.page.locator('#message-explication', { hasText: MUET }).waitFor();
+          await posee(o.page);
+          const muet = await lire(o.page);
+          assert.deepEqual(muet.textes, [BOUTON, MUET], 'la phrase de l’iPhone remplacée, le bouton reste');
+          assert.deepEqual(muet.ligne, { texte: MUET, hauteur: muet.ligne?.hauteur, lignes: 1, encre: true, style: 'normal', poids: '400', taille: '13.6px', centre: 'center',
+            fond: 'rgba(0, 0, 0, 0)', bande: false, dedans: true, statut: 'status' });
+          assert.deepEqual(muet.bouton, { nom: BOUTON, decrit: 'message-explication', inactif: false, main: true }, 'la main reste sur le bouton');
+          assert.equal(await description(o), MUET, 'la phrase décrit le bouton');
+          assert.ok(muet.carte <= avant.carte, `rien ne s’ajoute : ${muet.carte} px contre ${avant.carte} px`);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] }, 'aucun défilement');
+          assert.deepEqual(await verifierEcran(o.page), []);
+          // Le compte à rebours se redessine, puis l'écran entier (le réseau revient, l'état se relit, l'abonnement est
+          // renvoyé sans bruit, et échoue) : la phrase reste.
+          await o.page.waitForTimeout(2200);
+          await o.page.evaluate("window.dispatchEvent(new Event('online'))");
+          await o.page.waitForTimeout(800);
+          assert.deepEqual((await lire(o.page)).textes, [BOUTON, MUET], 'la phrase reste');
+          // Le toucher suivant : la ligne se vide, et l'iPhone a déjà dit oui, la phrase de l'iPhone ne revient pas ; vide,
+          // la ligne garde sa hauteur.
+          phase = 'retenu';
+          await o.page.getByRole('button', { name: BOUTON }).click();
+          await attendre(async () => (await lire(o.page)).ligne?.texte === '');
+          const vide = await lire(o.page);
+          assert.deepEqual(vide.textes, [BOUTON], 'ni la panne ni la phrase de l’iPhone');
+          assert.ok((vide.ligne?.hauteur ?? 0) >= 19, `la ligne vide garde sa hauteur : ${vide.ligne?.hauteur} px`);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          deuxieme.lacher(enveloppe({ abonne: true }));
+          await o.page.locator('section.ecran .soiree-message', { hasText: 'C’est fait. À 18h.' }).waitFor();
+          assert.deepEqual((await lire(o.page)).textes, ['C’est fait. À 18h.'], 'le succès après l’échec');
+          assert.deepEqual(o.erreurs.filter((e) => !e.includes('Failed to load resource: net::')), []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+
+    test(`${f.nom} : un second échec est relu ; la ligne se vide au toucher, puis la phrase revient ; l’attente quittée, elle s’en va`, async () => {
+      const deuxieme = retenu();
+      let phase: 'muet' | 'retenu' = 'muet';
+      const o = await ouvrir(CHARGEE, { format: f, defi: true, apresDemande: 'accepte', abonnement: () => (phase === 'muet' ? null : deuxieme.p) });
       try {
         await attendreEcran(o.page, 'en_attendant');
-        await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
-        await o.page.locator('section.ecran .soiree .avis-ligne', { hasText: 'Elenchos ne répond pas. Réessaie dans un moment.' }).waitFor();
-        assert.equal(await o.page.locator('section.ecran .reseau-sur-place').count(), 0);
-        // La ligne reste dans la carte : rien ne déborde de ses bords.
-        const debord = await o.page.evaluate(`(() => { const c = document.querySelector('section.ecran .soiree').getBoundingClientRect();
-          const l = document.querySelector('section.ecran .soiree .avis-ligne'); const r = l.getBoundingClientRect(); const s = getComputedStyle(l);
-          return { dedans: r.left >= c.left && r.right <= c.right, fond: s.backgroundColor, filet: s.outlineStyle }; })()`);
-        assert.deepEqual(debord, { dedans: true, fond: 'rgba(0, 0, 0, 0)', filet: 'none' });
+        await o.page.getByRole('button', { name: BOUTON }).click();
+        await o.page.locator('#message-explication', { hasText: MUET }).waitFor();
+        await o.page.waitForTimeout(300);
+        phase = 'retenu';
+        await o.page.getByRole('button', { name: BOUTON }).click();
+        // Vidée au toucher : un texte identique resté en place ne serait pas relu par VoiceOver.
+        await attendre(async () => (await lire(o.page)).ligne?.texte === '');
+        deuxieme.lacher(null);
+        await o.page.locator('#message-explication', { hasText: MUET }).waitFor();
+        const l = await lire(o.page);
+        assert.deepEqual([l.textes, l.ligne?.statut, l.bouton?.main], [[BOUTON, MUET], 'status', true]);
+        // L'attente quittée (Le Cercle), puis retrouvée : la panne s'en est allée.
+        await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+        await o.page.waitForSelector('section[data-ecran]:not([data-ecran="en_attendant"])');
+        await o.page.getByRole('button', { name: 'Aujourd’hui' }).click();
+        await attendreEcran(o.page, 'en_attendant');
+        await o.page.waitForTimeout(300);
+        assert.ok(!(await lire(o.page)).textes.includes(MUET), 'l’attente quittée, la phrase part');
       } finally {
         await o.fermer();
       }
     });
   }
+
+  test('l’iPhone a dit oui, mais le serveur n’a rien enregistré : avant tout toucher, ni bouton ni phrase ; le renvoi sans bruit part à l’ouverture', async () => {
+    const journal: string[] = [];
+    const o = await ouvrir(CHARGEE, { format: SE, accord: 'deja', journal, abonnement: () => null });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      await attendre(async () => journal.includes('POST /api/abonnement'));
+      await o.page.waitForTimeout(300);
+      assert.equal(await o.page.locator('section.ecran .soiree-message').count(), 0, 'pas de bloc : la phrase de l’iPhone n’est pas montrée');
+      assert.ok(!(await o.page.locator('section.ecran .soiree').innerText()).includes('Pas de relance'));
+    } finally {
+      await o.fermer();
+    }
+  });
 });
 
 describe('sur l’attente, « Tu as rejoint {nom}. » prend la ligne de l’en-tête (lotA-trois-defilements-ux.md, cas 3)', () => {

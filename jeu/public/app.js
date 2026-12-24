@@ -22,7 +22,7 @@
 // n'existe pas, et rien de ce qui suit « porte web » ne s'exécute.
 
 import * as client from './client.js';
-import { GARDE_FEUILLE_MS } from './composants.js';
+import { etatDuSysteme, GARDE_FEUILLE_MS } from './composants.js';
 import { butConnexion, choisirEcran, jetonDuLien } from './ecran.js';
 import { charger, dessiner, oublierLaSession, oublierLeParcours, oublierLesFinsDEffacement } from './ecrans.js';
 import { finirLeRetourDeGoogle, preparerLeRetourDeGoogle } from './ecrans/compte.js';
@@ -87,6 +87,8 @@ const vue = {
 
 /** @type {string | null} */
 let ecranAffiche = null;
+/** Le nom (`data-ecran`) du dernier écran dessiné. @type {string | null} */
+let dernierEcran = null;
 
 /** Le titre de l'écran a reçu la main, et personne n'a rien touché depuis : seul ce titre-là la reprend au dessin suivant.
  *  Sur iPhone, toucher un bouton ne lui donne pas le focus : sans cette marque, VoiceOver remonterait au titre à chaque
@@ -214,6 +216,11 @@ function rendre() {
   const actif = document.activeElement;
   const ouvreurTenu = actif instanceof HTMLElement && racine.contains(actif) && actif.hasAttribute('data-ouvre') ? repererOuvreur(actif, racine) : null;
   racine.replaceChildren(dessiner(v, gestes));
+  // L'état du système de la carte du soir reste jusqu'au toucher suivant, ou jusqu'à ce que le joueur quitte l'attente
+  // (carte-du-soir-etat-systeme-ux.md) : l'attente quittée, il s'en va. Un redessin de l'attente le garde.
+  const dessine = racine.querySelector('section.ecran')?.getAttribute('data-ecran') ?? null;
+  if (dernierEcran === 'en_attendant' && dessine !== 'en_attendant' && etatDuSysteme(vue.message.avis)) vue.message.avis = null;
+  dernierEcran = dessine;
   const aFeuille = racine.querySelector('.feuille-fond') !== null;
   if (!avaitFeuille && aFeuille) ouvreur = touche;
   const fermee = avaitFeuille && !aFeuille;
@@ -403,6 +410,8 @@ async function abonner(dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
+      // Un renvoi sans bruit qui réussit après une panne : « C'est fait. À 18h. », et la panne s'en va.
+      vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
@@ -666,6 +675,7 @@ async function abonnerLeNavigateur(web, dire) {
     } else if (r.reponse.ok) {
       memoire.abonnementEnvoye = true;
       vue.message.abonne = true;
+      vue.message.avis = null;
     } else if (dire) {
       vue.message.avis = messageErreur(r.reponse.erreur);
     }
