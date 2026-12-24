@@ -767,7 +767,7 @@ function feuilleN6(g) {
 }
 
 /** Où en est la lecture de « Qui, durée, droits » dans la feuille (ecrans/droits-pages.js) : repartie de l'ouverture à
- *  chaque ouverture de la feuille. */
+ *  chaque ouverture de la feuille (`ouvrirDroits`, dans `dessinerCarte`), et à sa fermeture par « Fermer ». */
 let lectureN6 = nouvelleLecture();
 
 /** La feuille « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, 10.5, points 1 et 4 ;
@@ -813,6 +813,10 @@ function dessinerCarte(vue, g, retourAuTexte) {
   const garde = reste > 0;
   if (garde && minuterieGarde === 0) minuterieGarde = setTimeout(() => { minuterieGarde = 0; g.rendre(); }, Math.ceil(reste) + 10);
   const ouvrirDroits = () => {
+    // L'ouverture d'abord, quelle que soit la façon dont la feuille s'est fermée la dernière fois : un autre lien, ou un
+    // accord qui finit, la ferment sans passer par son « Fermer » (revue des écrans de l'intégration 3, partie 3,
+    // constat 1). L'« En bref » reste le premier écran lu avant un accord.
+    lectureN6 = nouvelleLecture();
     memoire.droits = true;
     g.rendre();
     // Pas encore lue, ou « indisponible » (429 compris) : la feuille redemande à chaque ouverture, pour que « Réessaie dans
