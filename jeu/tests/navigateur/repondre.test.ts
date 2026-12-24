@@ -248,6 +248,51 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
   });
 });
 
+describe('au clavier, la main reste sur le choix fait (revue de code du lot A, constat 4)', () => {
+  /** L'élément qui a la main : sa balise, son nom lu, et s'il est pressé. */
+  const main = async (page: import('playwright-core').Page) => page.evaluate(`(() => {
+    const e = document.activeElement;
+    return { balise: e.tagName, nom: (e.getAttribute('aria-label') || e.textContent || '').trim(), presse: e.getAttribute('aria-pressed') };
+  })()`) as Promise<{ balise: string; nom: string; presse: string | null }>;
+  for (const porte of ['app', 'web'] as const) {
+    test(`${porte === 'app' ? 'l’application' : 'Chrome'} : « Ton avis ? » puis la raison, chaque choix à la touche Espace, la main reste dessus`, async () => {
+      const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
+      const o = porte === 'web'
+        ? await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } })
+        : await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+      try {
+        await attendreEcran(o.page, 'repondre');
+        await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(o.page, 'avis');
+        for (const nom of ['Favorable', 'Défavorable']) {
+          await o.page.getByRole('button', { name: nom, exact: true }).focus();
+          await o.page.keyboard.press('Space');
+          await o.page.waitForTimeout(150);
+          assert.deepEqual(await main(o.page), { balise: 'BUTTON', nom, presse: 'true' }, `« ${nom} »`);
+        }
+        // Puis la raison : choisie à la touche Espace, la main y reste ; une autre aussi.
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await attendreEcran(o.page, 'raison');
+        for (const r of [TEXTE.raisons[1]!.texte, TEXTE.raisons[3]!.texte]) {
+          await o.page.getByRole('button', { name: r }).focus();
+          await o.page.keyboard.press('Space');
+          await o.page.waitForTimeout(150);
+          const m = await main(o.page);
+          assert.deepEqual([m.balise, m.nom.includes(r), m.presse], ['BUTTON', true, 'true'], `« ${r} » : ${JSON.stringify(m)}`);
+        }
+        // Un écran qui change garde sa règle : la main va à son titre.
+        await o.page.getByRole('button', { name: 'Changer', exact: true }).click();
+        await attendreEcran(o.page, 'avis');
+        await o.page.waitForTimeout(150);
+        assert.ok(['H1', 'H2'].includes((await main(o.page)).balise), 'le titre de l’écran');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
 describe('Rien à deviner (1.12, 5.12), un cercle incomplet (1.13), un jour sans texte', () => {
   test('1.12 : « Tu as rejoint Famille. », noté vu ; « Il faut trois joueurs pour deviner. » ; le repère dit « rien pour l’instant »', async () => {
     const a = aRepondre({ rienADeviner: 'pour_l_instant_moins_de_trois' }, {

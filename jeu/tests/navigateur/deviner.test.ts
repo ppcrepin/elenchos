@@ -405,6 +405,28 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
   });
 });
 
+describe('au clavier, la main reste sur le visage choisi (revue de code du lot A, constat 4)', () => {
+  test('un visage posé puis retiré à la touche Espace : la main reste dessus ; un autre, posé : la main le suit', async () => {
+    const srv = serveur({ avant: aujourdhui(manche()) });
+    const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } });
+    const main = async () => o.page.evaluate(`(() => { const e = document.activeElement;
+      return { balise: e.tagName, nom: e.getAttribute('aria-label'), presse: e.getAttribute('aria-pressed') }; })()`);
+    try {
+      await attendreEcran(o.page, 'deviner');
+      for (const [nom, presse] of [['Hugo', 'true'], ['Hugo', 'false'], ['Inès', 'true'], ['Thomas', 'true']] as const) {
+        await carteNo(o.page, 'k1').getByRole('button', { name: nom, exact: true }).focus();
+        await o.page.keyboard.press('Space');
+        await attendre(async () => (await carteNo(o.page, 'k1').getByRole('button', { name: nom, exact: true }).getAttribute('aria-pressed')) === presse);
+        await o.page.waitForTimeout(150);
+        assert.deepEqual(await main(), { balise: 'BUTTON', nom, presse }, `${nom}, ${presse}`);
+      }
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ; D-114, point 2)', () => {
   // Les tailles de D-112, posées explicitement (le `iphoneSE` du harnais mesure 320 × 568).
   type Format = { nom: string; porte: 'app' | 'web'; ecran: { width: number; height: number }; zones: { top: number; bottom: number } | null };

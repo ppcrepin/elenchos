@@ -118,6 +118,20 @@ function vueEntiere() {
   return { ...vue, affichage: affichage() };
 }
 
+/** Le nom d'un bouton de choix : son membre (un visage) et son nom lu. @param {Element} b */
+const nomDuChoix = (b) => `${b.getAttribute('data-membre') ?? ''}|${b.getAttribute('aria-label') ?? b.textContent ?? ''}`;
+/** Les boutons de choix de l'écran (`aria-pressed` : positions, raisons, visages). @param {HTMLElement} racine */
+const boutonsDeChoix = (racine) => [...racine.querySelectorAll('button[aria-pressed]')];
+
+/** Le bouton de choix qui a la main, s'il y en a un : son nom, et son rang parmi ceux du même nom. @param {HTMLElement} racine
+ *  @returns {{ nom: string, rang: number } | null} */
+function choixTenu(racine) {
+  const b = document.activeElement;
+  if (!(b instanceof HTMLElement) || !racine.contains(b) || !b.matches('button[aria-pressed]')) return null;
+  const nom = nomDuChoix(b);
+  return { nom, rang: boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === nom).indexOf(b) };
+}
+
 function rendre() {
   const racine = document.getElementById('application');
   if (!racine) return;
@@ -127,12 +141,21 @@ function rendre() {
   // les écrans). Après un choix, la main reste où le doigt l'a laissée (seconde revue, constat 2).
   const titreAvant = racine.querySelector('h1, h2');
   const titreActif = titreTenu && titreAvant !== null && document.activeElement === titreAvant;
+  // Un choix (une position, une raison, un visage) avait la main, au clavier ou avec TalkBack : le redessin la lui rend,
+  // sinon elle tomberait sur la page (revue de code du lot A, constat 4). Le même bouton se retrouve à son nom, au même
+  // rang. Un écran qui change, ou un module qui donne ensuite la main à son titre, l'emporte. Sur iPhone, toucher ne
+  // donne pas la main : rien ne change.
+  const choix = choixTenu(racine);
   racine.replaceChildren(dessiner(v, gestes));
   const nom = v.affichage.choix.ecran + (v.affichage.choix.ecran === 'jeu' ? `:${v.affichage.choix.onglet}` : '');
   if (nom !== ecranAffiche || titreActif) {
     ecranAffiche = nom;
     const titre = racine.querySelector('h1, h2');
     if (titre instanceof HTMLElement) titre.focus();
+  } else if (choix !== null) {
+    const memes = boutonsDeChoix(racine).filter((x) => nomDuChoix(x) === choix.nom);
+    const b = memes[choix.rang] ?? memes[0];
+    if (b instanceof HTMLElement) b.focus({ preventScroll: true });
   }
 }
 
