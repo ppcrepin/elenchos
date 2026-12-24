@@ -718,7 +718,7 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
 
   // Revue de la phase 13, remarque 1 : une liste des cercles vide, quand l'état n'est plus à jour (le joueur a quitté son
   // dernier cercle sur un autre appareil). La dernière lecture la note en panne : « Réessayer » relit l'état, qui mène à
-  // « nommer un cercle » ; le faux serveur, lui, dit toujours « jeu ». Une lecture plus ancienne ne la range pas.
+  // « nommer un cercle ». Une lecture plus ancienne ne la range pas.
   const VIDE = enveloppe({ cercles: [], peutCreer: true });
   const lesEtats = (c: { srv: ReturnType<typeof serveur> }) => c.srv.routes().filter((x) => x === 'GET /api/etat').length;
   test('Famille à l’écran, une relecture dont la liste revient vide : la panne et « Réessayer », qui relit l’état', async () => {
@@ -734,9 +734,16 @@ describe('la rangée des cercles (mots-jeu-entier.md, partie 6.1)', () => {
       // Le chargement ne relit pas l'état de lui-même : c'est « Réessayer » qui le fait.
       await c.page.waitForTimeout(300);
       assert.equal(lesEtats(c), etats, 'aucune relecture de l’état avant « Réessayer »');
-      await c.page.getByRole('button', { name: 'Réessayer' }).click();
-      await c.attendreLeTitre('Famille');
+      // L'état relu est à jour : le joueur n'a plus de cercle (le faux serveur dirait encore « jeu »).
+      await c.retenirPendant((d) => d.route === 'GET /api/etat', 2, () => c.page.getByRole('button', { name: 'Réessayer' }).click());
       assert.equal(lesEtats(c), etats + 1, '« Réessayer » relit l’état');
+      const sansCercle: Etat = {
+        session: 'compte', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
+        message: { disponible: true }, parcours: { etape: 'nommer_cercle', premierCercle: false }, finDuTest: null,
+      };
+      c.retenues[1]!(enveloppe(sansCercle));
+      await verifie(c.page, 'nommer_cercle');
+      contient(await texte(c.page), ['Tu n’es plus dans aucun cercle']);
     } finally {
       await c.fermer();
     }
