@@ -28,7 +28,10 @@ const COMPTE = 'C'.repeat(43);
 const AUTRE_COMPTE = 'D'.repeat(43);
 const JETON = 'L'.repeat(43);
 const AUTRE_LIEN = 'M'.repeat(43);
+const NOUVEAU_LIEN = 'N'.repeat(43);
 const THOMAS: Visage = { id: 'm-thomas', pseudo: 'Thomas', rond: 'T' };
+const PAUL: Visage = { id: 'm-paul', pseudo: 'Paul', rond: 'P' };
+const CHEZ_PAUL: CercleCourt = { id: 'c-paul', nom: 'Chez Paul' };
 const FAMILLE: CercleCourt = { id: 'c-famille', nom: 'Famille' };
 const CHEZ_THOMAS: CercleCourt = { id: 'c-thomas', nom: 'Chez Thomas' };
 const ARRETE = 'Ton défi s’arrête là. Il faudra une nouvelle invitation.';
@@ -75,7 +78,9 @@ const ATTENTE: Aujourdhui = {
  *    7 jours, « Rejoindre » le dit (`lien_expire`) ;
  *  - `couper()` : le relevé des cercles ne répond plus ; `cercles: 'coupe'` : jamais ; `figer` : il ne change plus
  *    (pour essayer seule la règle de la réponse perdue) ;
- *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes ». */
+ *  - `ouvertureTrop` : la première ouverture de Rejoindre est refusée pour « trop de demandes » ;
+ *  - `nouvelleInvitation()` : après l'arrêt, Paul invite Léa par un autre lien (`NOUVEAU_LIEN`) ; le lien de Thomas
+ *    reste inconnu. */
 function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expire'; figer?: boolean; ouvertureTrop?: boolean } = {}) {
   let trop = o.ouvertureTrop === true;
   let faits = 0;
@@ -88,16 +93,21 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
   let autre = false;
   let aujourdhui: Aujourdhui = REPONDRE;
   let cercles: readonly CercleCourt[] = o.cercles === 'aucun' ? [] : [FAMILLE];
+  /** Le lien du défi de ce moment, son invitant et son cercle ; les liens morts, inconnus du serveur. */
+  let lien = JETON;
+  let invitant = THOMAS;
+  let cercleDuDefi = CHEZ_THOMAS;
+  const morts = new Set<string>();
   const recus: { route: string; corps: unknown }[] = [];
   const enDefi = () => session === 'compte' && !autre && faits > 0 && !arrete && !rejoint;
   const etat = (): Etat => ({
-    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: enDefi() ? { invitant: THOMAS, faits: faits as 1 } : null,
+    session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: enDefi() ? { invitant, faits: faits as 1 } : null,
     voies: { apple: true, google: false, email: false }, message: { disponible: false },
     parcours: session === 'aucune' ? { etape: 'dehors' } : cercles.length === 0 && !autre ? { etape: 'nommer_cercle', premierCercle: true } : { etape: 'jeu' },
   });
   const entrer = () => {
     rejoint = true;
-    if (!o.figer && !cercles.some((c) => c.id === CHEZ_THOMAS.id)) cercles = [...cercles, CHEZ_THOMAS];
+    if (!o.figer && !cercles.some((c) => c.id === cercleDuDefi.id)) cercles = [...cercles, cercleDuDefi];
   };
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps });
@@ -108,9 +118,9 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
         if (lienCoupe) { lienCoupe = false; return null; }
         const { jeton } = d.corps as { jeton: string };
         if (enDefi()) return enveloppe({ etat: 'entree_en_cours' });
-        if (jeton !== JETON || arrete) return enveloppe({ etat: 'inconnu' });
-        if (rejoint) return enveloppe({ etat: 'deja_servi', invitant: 'Thomas' });
-        return enveloppe({ etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: true, premierTexte: texteDe(1), reprise: REPRISE });
+        if (jeton !== lien || morts.has(jeton) || arrete) return enveloppe({ etat: 'inconnu' });
+        if (rejoint) return enveloppe({ etat: 'deja_servi', invitant: invitant.pseudo });
+        return enveloppe({ etat: 'ouvert', mode: 'invite', invitant, dejaInscrit: true, premierTexte: texteDe(1), reprise: REPRISE });
       }
       case 'POST /api/entree/repondre': {
         // Sans défi : au premier texte (le jeton du lien), « lien échu » ; ensuite, « étape incorrecte ».
@@ -120,17 +130,17 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
       }
       case 'GET /api/entree':
         if (!enDefi()) return erreur('etape_incorrecte', 409);
-        return enveloppe(faits < 3 ? { etat: 'texte', mode: 'invite', invitant: THOMAS, rang: faits + 1, texte: texteDe(faits + 1), reprise: REPRISE } : { etat: 'finie' });
-      case 'GET /api/entree/bilan': return enDefi() && faits === 3 ? enveloppe(BILAN) : erreur('etape_incorrecte', 409);
+        return enveloppe(faits < 3 ? { etat: 'texte', mode: 'invite', invitant, rang: faits + 1, texte: texteDe(faits + 1), reprise: REPRISE } : { etat: 'finie' });
+      case 'GET /api/entree/bilan': return enDefi() && faits === 3 ? enveloppe({ ...BILAN, autre: invitant }) : erreur('etape_incorrecte', 409);
       case 'GET /api/rejoindre':
         if (trop) { trop = false; return erreur('trop_de_demandes', 429); }
-        return enDefi() && faits === 3 ? enveloppe({ invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null }) : erreur('etape_incorrecte', 409);
+        return enDefi() && faits === 3 ? enveloppe({ invitant, pseudo: 'Lea', pseudoPris: false, obstacle: null }) : erreur('etape_incorrecte', 409);
       case 'POST /api/rejoindre':
         if (!enDefi() || faits < 3) return erreur('etape_incorrecte', 409);
         if (o.rejoindre === 'expire') { arrete = true; return erreur('lien_expire', 410); }
         entrer();
         if (o.rejoindre === 'perdue' && !perdue) { perdue = true; return null; }
-        return enveloppe({ cercle: CHEZ_THOMAS });
+        return enveloppe({ cercle: cercleDuDefi });
       case 'GET /api/cercles':
         if (coupe) return null;
         return session === 'compte' ? enveloppe({ cercles: autre ? [] : cercles, peutCreer: cercles.length < 3 }) : erreur('non_connecte', 401);
@@ -155,6 +165,11 @@ function serveur(o: { cercles?: 'aucun' | 'coupe'; rejoindre?: 'perdue' | 'expir
     autreCercle: () => { cercles = [...cercles, { id: 'c-voisins', nom: 'Les voisins' }]; },
     /** Léa crée un cercle (5.1). */
     creerUnCercle: () => { cercles = [...cercles, { id: 'c-lea', nom: 'Les amis' }]; },
+    nouvelleInvitation: () => {
+      morts.add(lien);
+      Object.assign(o, { rejoindre: undefined });
+      lien = NOUVEAU_LIEN; invitant = PAUL; cercleDuDefi = CHEZ_PAUL; faits = 0; arrete = false; rejoint = false;
+    },
   };
 }
 type Serveur = ReturnType<typeof serveur>;
@@ -534,12 +549,17 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
       await filmer(p);
       await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
       await verifierLeSilence(p, srv);
+      // La fin dite par un écran : le lien retouché, que le serveur ne connaît plus, dit la phrase (UX,
+      // defi-arrete-lien-cinq-questions-ux.md, 3 a).
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+      jamaisLIllisible(await dessins(p));
     } finally {
       await p.fermer();
     }
   });
 
-  test('arrêté avant le premier texte : « Ce lien ne marche plus » (N13), puis « Continuer » ; le lien retouché, Aujourd’hui sans phrase', async () => {
+  test('arrêté avant le premier texte : « Ce lien ne marche plus » (N13), puis « Continuer » ; le lien retouché, la phrase', async () => {
     const srv = serveur();
     const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: COMPTE }, api: srv.repondre });
     try {
@@ -556,7 +576,8 @@ describe('pas de phrase : la fin connue, ou inconnue (UX, tests 3 à 6)', () => 
       await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Continuer' }).click(), 'repondre');
       await verifierLeSilence(p, srv);
       await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
-      await verifierLeSilence(p, srv);
+      assert.deepEqual(await laLigne(p), { arret: ARRETE, defi: null });
+      jamaisLIllisible(await dessins(p));
     } finally {
       await p.fermer();
     }
@@ -635,6 +656,69 @@ describe('le même lien retouché après l’arrêt (UX, test 7)', () => {
       srv.etape(DEVINER);
       await puisAujourdhui(p, srv, () => toucherLeLien(p), 'deviner');
       assert.equal(await prendre(p), ARRETE);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // UX, defi-arrete-lien-cinq-questions-ux.md, 3 b, et deja-membre-premier-dessin-ux.md, question 3 (revue de la
+  // phase 6, remarque 10) : au lien retouché, les cercles se relèvent avant la phrase.
+  test('une nouvelle invitation acceptée (« Rejoindre »), puis l’ancien lien retouché : Aujourd’hui, sans phrase', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      srv.nouvelleInvitation();
+      await toucherLeLien(p, NOUVEAU_LIEN);
+      await repondreAuTexte(p);
+      await jusquAuBilan(p);
+      await continuerDuBilan(p);
+      await attendreEcranCharge(p.page, 'rejoindre');
+      await puisAujourdhui(p, srv, () => p.page.getByRole('button', { name: 'Rejoindre', exact: true }).click(), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      const d = await dessins(p);
+      jamaisLIllisible(d);
+      assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Le serveur répond « un défi à la fois » avant de lire l'ancien lien (routes/entree.ts). Pour un compte, l'application
+  // revient sur Aujourd'hui, qui montre la ligne du défi en cours ; le bandeau « Un défi à la fois » n'est que sur les
+  // écrans du défi, ceux d'un joueur provisoire (ecrans/entree.js, `ouvrirLeLien`).
+  test('une nouvelle invitation en cours, puis l’ancien lien retouché : Aujourd’hui avec la ligne du défi en cours, sans phrase', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      srv.nouvelleInvitation();
+      await toucherLeLien(p, NOUVEAU_LIEN);
+      await repondreAuTexte(p);
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: 'Défi de Paul à finir ›' });
+      const d = await dessins(p);
+      assert.deepEqual(d.filter((x) => x.arret || x.ecran === 'lien_illisible'), [], JSON.stringify(d));
+      assert.equal(await prendre(p), null);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('le relevé des cercles coupé au lien retouché : Aujourd’hui, sans phrase', async () => {
+    const srv = serveur();
+    const p = await arreteEtVu(srv);
+    try {
+      srv.couper();
+      await filmer(p);
+      await puisAujourdhui(p, srv, () => toucherLeLien(p), 'repondre');
+      assert.deepEqual(await laLigne(p), { arret: null, defi: null });
+      const d = await dessins(p);
+      jamaisLIllisible(d);
+      assert.deepEqual(d.filter((x) => x.arret), [], JSON.stringify(d));
     } finally {
       await p.fermer();
     }

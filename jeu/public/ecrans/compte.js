@@ -49,6 +49,10 @@ import { defiInscrit, oublierLeDefi, ouvrirLeDefi, reprendreALaSuite } from './e
 /** @typedef {import('../../src/contrat.ts').CodeErreur} CodeErreur */
 /** @typedef {import('../../src/contrat.ts').Voies} Voies */
 /** @typedef {'voies' | 'adresse' | 'code' | 'effacer' | 'efface' | 'rejoindre'} Etape */
+/** Comment finit le défi venu d'un lien (`conclureLeDefiDuLien`) : arrêté, dit par un écran, ou sans rien à dire.
+ *  @typedef {'arret' | 'dit' | 'muet'} FinDuLien */
+/** Un lien dont ce téléphone a conclu le défi : les cercles de la fin (null sans relevé), et si la phrase est à redire
+ *  au lien retouché. @typedef {{ readonly cercles: readonly string[] | null, readonly redire: boolean }} LienConclu */
 /** @typedef {import('./type.js').RetourGoogle} RetourGoogle */
 
 const { commun: C, compte: K, accueil: A, web: W } = TEXTES;
@@ -110,11 +114,12 @@ const memoire = {
      *  chargement de Rejoindre (null tant qu'aucun relevé n'est revenu). null hors de ce défi, et dès que sa fin est
      *  conclue (`conclureLeDefiDuLien`). @type {{ readonly jeton: string, cercles: readonly string[] | null } | null} */
     lien: /** @type {{ readonly jeton: string, cercles: readonly string[] | null } | null} */ (null),
-    /** Les liens dont ce téléphone a conclu la fin du défi : vrai si la phrase a été dite, faux sinon (rejoint, « Ce
-     *  lien ne marche plus » montré, une fin inconnue). Retouché, un tel lien que le serveur dit « inconnu » ne mène
-     *  jamais à « Ce lien ne marche pas » : Aujourd'hui, avec la phrase si elle a été dite (`lienDuDefiConclu`).
-     *  @type {Map<string, boolean>} */
-    liens: /** @type {Map<string, boolean>} */ (new Map()),
+    /** Les liens dont ce téléphone a conclu la fin du défi, chacun avec les cercles de la fin et si la phrase est à
+     *  redire : vrai si elle a été dite, ou si un écran a dit la fin (« Ce lien ne marche plus » de Rejoindre) ; faux
+     *  sinon (rejoint, une fin inconnue, un relevé coupé). Retouché, un tel lien que le serveur dit « inconnu » ne mène
+     *  jamais à « Ce lien ne marche pas » : Aujourd'hui, avec la phrase si elle est à redire et qu'aucun cercle n'est
+     *  nouveau depuis (`lienDuDefiConclu`). @type {Map<string, LienConclu>} */
+    liens: /** @type {Map<string, LienConclu>} */ (new Map()),
     /** L'instant (`performance.now()`) où ce téléphone a conclu la fin d'un défi qu'il jouait, venu d'un lien ou ouvert
      *  depuis Aujourd'hui : un état demandé avant ne fait pas revenir ce défi à l'écran (`defiAffiche`). */
     concluA: -Infinity,
@@ -475,7 +480,7 @@ async function finirRejoindre(g, fin) {
   // vu partir dans l'état d'avant, la phrase irait sur l'étape d'avant, que l'onglet montre encore.
   if (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue') s.concluA = performance.now();
   // Venu d'un lien, sa fin se conclut ici, avant le premier dessin d'Aujourd'hui (`conclureLeDefiDuLien`).
-  if (s.lien !== null && fin !== undefined && fin !== 'reste') await conclureLeDefiDuLien(g, fin === 'arrete');
+  if (s.lien !== null && fin !== undefined && fin !== 'reste') await conclureLeDefiDuLien(g, fin === 'arrete' ? 'arret' : fin === 'dit' ? 'dit' : 'muet');
   if (s.defi && (fin === 'rejoint' || fin === 'dit' || fin === 'inconnue')) s.finConnue = true;
   if (s.defi && fin === 'arrete') s.ouvert = true;
   oublierLeDefi();
@@ -920,10 +925,12 @@ function releverLesCerclesDuLien(g) {
  *  arrêté, et ce téléphone ne sait rien d'autre. Les cercles se relèvent alors de nouveau : si aucun n'est nouveau
  *  depuis les relevés d'avant, et qu'il en reste un (sans cercle, l'état mène à 5.1, qui n'a pas de place pour elle), la
  *  phrase est due, et Aujourd'hui la montre dès son premier dessin (D-117 point 3 d ; D-118 7 b, 7 c, 7 d et 9 c). Sans
- *  relevé, avant ou après, rien n'est dit. Aujourd'hui suivait peut-être ce défi (un obstacle l'y avait laissé) : sa fin
- *  est conclue ici, une fois. Le lien est gardé, avec ce qui a été dit, jusqu'à la fin de la session.
- *  @param {Gestes} g @param {boolean} arret */
-async function conclureLeDefiDuLien(g, arret) {
+ *  relevé, avant ou après, rien n'est dit. `dit` : un écran a dit la fin ; `muet` : le joueur est sans doute entré, ou la
+ *  fin est inconnue. Aujourd'hui suivait peut-être ce défi (un obstacle l'y avait laissé) : sa fin est conclue ici, une
+ *  fois. Le lien est gardé jusqu'à la fin de la session, avec les cercles de la fin, et si la phrase est à redire au
+ *  lien retouché : dite ici, ou la fin dite par un écran (UX, defi-arrete-lien-cinq-questions-ux.md, 3 a).
+ *  @param {Gestes} g @param {FinDuLien} fin */
+async function conclureLeDefiDuLien(g, fin) {
   const s = memoire.suivi;
   const l = s.lien;
   if (l === null) return;
@@ -931,10 +938,12 @@ async function conclureLeDefiDuLien(g, arret) {
   s.concluA = performance.now();
   const avant = s.defi && s.cercles !== null ? s.cercles : l.cercles;
   const tour = s.tour;
-  const apres = arret && avant !== null ? await lesCercles(g) : null;
+  const apres = fin === 'arret' && avant !== null ? await lesCercles(g) : null;
   if (s.tour !== tour) return;
   const phrase = avant !== null && apres !== null && apres.length > 0 && apres.every((id) => avant.includes(id));
-  s.liens.set(l.jeton, phrase);
+  // Les cercles de la fin : ceux du relevé de l'arrêt ; pour une fin dite par un écran, ceux relevés avant.
+  s.liens.set(l.jeton, phrase && apres !== null ? { cercles: apres, redire: true }
+    : fin === 'dit' && avant !== null ? { cercles: avant, redire: true } : { cercles: null, redire: false });
   Object.assign(s, { defi: false, finConnue: false, ouvert: false, ligne: null, avisRetour: null, cercles: null, releveA: null, tour: s.tour + 1 });
   if (phrase) direLaPhrase();
 }
@@ -949,22 +958,29 @@ function direLaPhrase() {
 
 /** Le serveur dit « inconnu » d'un lien (ecrans/entree.js, `ouvrirLeLien`) : est-ce celui d'un défi que ce téléphone
  *  jouait ? Le défi en cours : sa fin se conclut maintenant, comme un arrêt. Un défi déjà conclu : la phrase revient si
- *  elle a été dite (UX, defi-arrete-lien-rangee-ux.md, question 1, « Le lien retouché »). Vrai : l'écran du lien
- *  s'efface pour Aujourd'hui, jamais « Ce lien ne marche pas ». @param {Gestes} g @param {string} jeton
- *  @returns {Promise<boolean>} */
+ *  elle est à redire, et qu'un relevé des cercles n'en montre aucun nouveau depuis la fin (UX,
+ *  defi-arrete-lien-rangee-ux.md, question 1, « Le lien retouché » ; defi-arrete-lien-cinq-questions-ux.md, 3).
+ *  Vrai : l'écran du lien s'efface pour Aujourd'hui, jamais « Ce lien ne marche pas ». @param {Gestes} g
+ *  @param {string} jeton @returns {Promise<boolean>} */
 export async function lienDuDefiConclu(g, jeton) {
   const s = memoire.suivi;
-  if (s.lien !== null && s.lien.jeton === jeton) { await conclureLeDefiDuLien(g, true); return true; }
-  const dite = s.liens.get(jeton);
-  if (dite === undefined) return false;
-  if (dite) direLaPhrase();
+  if (s.lien !== null && s.lien.jeton === jeton) { await conclureLeDefiDuLien(g, 'arret'); return true; }
+  const garde = s.liens.get(jeton);
+  if (garde === undefined) return false;
+  const fin = garde.cercles;
+  if (!garde.redire || fin === null) return true;
+  // Un cercle nouveau depuis la fin (une autre invitation acceptée, ici ou ailleurs) : pas de phrase ; sans relevé,
+  // rien non plus (UX, defi-arrete-lien-cinq-questions-ux.md, 3 b).
+  const tour = s.tour;
+  const ids = await lesCercles(g);
+  if (s.tour === tour && ids !== null && ids.every((id) => fin.includes(id))) direLaPhrase();
   return true;
 }
 
 /** La réponse au premier texte dit le lien mort (N13, ecrans/entree.js) : la fin est dite, rien d'autre ne le sera.
  *  @param {Gestes} g @param {string} jeton */
 export function finDuLienDite(g, jeton) {
-  if (memoire.suivi.lien?.jeton === jeton) void conclureLeDefiDuLien(g, false);
+  if (memoire.suivi.lien?.jeton === jeton) void conclureLeDefiDuLien(g, 'dit');
 }
 
 /** Pour Deviner (le lot A, à l'intégration) : la phrase du défi arrêté pendant qu'il était ouvert, quand Aujourd'hui
