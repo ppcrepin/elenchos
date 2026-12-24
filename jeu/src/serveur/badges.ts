@@ -48,14 +48,23 @@
 //   dès 18h, même avant 18h11, phrase ou non, fait de la ligne celle du dimanche D : `nettes_avant`, les tensions
 //   annoncées d'avant, encore nettes ; `nettes`, les mêmes et celle que la phrase annonce. La tension du jour se lit donc
 //   dans la ligne, sans donnée de plus : celle de `nettes` qui n'est pas dans `nettes_avant` ; aucune si la première
-//   phrase n'en annonçait pas. Relue jusqu'au lundi 18h, la phrase redit cette tension si elle est encore nette ; sinon,
-//   ou si la première lecture n'en annonçait aucune, elle prend la forme 2, 3 ou 4, sans annoncer de tension. Une
-//   tension devenue nette après la première lecture (une réponse en retard du joueur, jusqu'à 18h10, ou une correction
-//   d'étiquette) attend le dimanche suivant ; le résumé de la semaine, lui, peut changer (Game design, 24 décembre,
-//   option 1, retenue par délégation ; revue du lot 3, sixième tour, constat 2). Une relecture n'ajoute donc jamais de
-//   tension : elle retire seulement des deux listes celles qui ne sont plus nettes. Au premier dimanche, aucune tension
-//   n'est annoncée : l'entrée seule (trois réponses, W ≤ 3) ne rend aucun curseur net. Jamais un dimanche d'avant
-//   recalculé. La ligne est mise à jour à chaque révélation du dimanche qu'il ouvre ; une tension qui n'est plus nette en
+//   phrase n'en annonçait pas. Relue jusqu'au lundi 18h, la phrase redit cette tension si elle est encore nette, si son
+//   centre n'est pas exactement 1/2, et si la réponse en retard du joueur, ce dimanche, ne l'a pas fait changer de côté ;
+//   sinon, ou si la première lecture n'en annonçait aucune, elle prend la forme 2, 3 ou 4, sans annoncer de tension
+//   (Game design, 24 décembre, la règle finale, retenue par délégation ; mot pour mot dans phrases.ts, point 1).
+//   La garde du retard. La base garde, pour chaque réponse, si elle a été donnée en retard (`reponse.en_retard`, sans
+//   heure), mais pas l'heure de la première lecture : la relecture compare donc son portrait au même portrait sans la
+//   réponse en retard de ce dimanche, calculé en mémoire ; si les deux centres sont de part et d'autre de 1/2, elle se
+//   tait. On ne regarde pas le côté si, sans cette réponse, la tension n'était pas nette ou avait son centre exactement à
+//   1/2 : aucune première lecture n'a pu l'annoncer sans elle, elle la comptait donc déjà (Back-end, 24 décembre). Prix
+//   accepté : lue après sa réponse en retard, une tension qui aurait été nette sans elle, mais de l'autre côté, n'est pas
+//   redite, sans nécessité ; jamais une phrase ne contredit la précédente. Une tension que la phrase ne redit plus, mais
+//   encore nette, reste annoncée : le dimanche suivant ne la redit pas. Une tension devenue nette après la première
+//   lecture (une réponse en retard du joueur, jusqu'à 18h10, ou une correction d'étiquette) attend le dimanche suivant ;
+//   le résumé de la semaine, lui, peut changer (revue du lot 3, sixième tour, constat 2). Une relecture n'ajoute donc
+//   jamais de tension : elle retire seulement des deux listes celles qui ne sont plus nettes. Au premier dimanche,
+//   aucune tension n'est annoncée : l'entrée seule (trois réponses, W ≤ 3) ne rend aucun curseur net. Jamais un dimanche
+//   d'avant recalculé. La ligne est mise à jour à chaque révélation du dimanche qu'il ouvre ; une tension qui n'est plus nette en
 //   sort à cette réécriture. Sans nouvelle révélation ouverte, elle reste jusqu'à l'effacement du compte. Limite (Game
 //   design) : qui referme la révélation avant la phrase et ne la rouvre pas a sa lecture gardée : sa tension est
 //   annoncée sans qu'il ait lu la phrase.
@@ -82,6 +91,9 @@ type ReponseLue = {
   /** Le jour du texte (« AAAA-MM-JJ ») ; null pour un texte d'entrée. */
   readonly jour: string | null;
   readonly reponse: ReponseMoteur;
+  /** Donnée en retard (règle 6, `reponse.en_retard`). Lu pour les seules réponses du joueur, à la phrase du dimanche ;
+   *  faux sinon. */
+  readonly enRetard: boolean;
 };
 
 const reponseMoteur = (r: { position: number; raison: number }): ReponseMoteur => ({
@@ -89,22 +101,24 @@ const reponseMoteur = (r: { position: number; raison: number }): ReponseMoteur =
 });
 
 /** Les réponses des joueurs donnés, l'entrée et les textes des jours jusqu'à `jusquAu` compris ; seulement sur une
- *  tension si elle est dite. La base ne rend celles d'un proche qu'une fois leur texte fermé (P-26, migration 0002). */
+ *  tension si elle est dite. La base ne rend celles d'un proche qu'une fois leur texte fermé (P-26, migration 0002).
+ *  `retard` : lire aussi si chacune a été donnée en retard (la phrase du dimanche, sur les réponses du joueur seul). */
 async function lireReponsesDatees(c: pg.ClientBase, cle: Buffer, joueurs: readonly string[],
-  o: { readonly jusquAu: string; readonly tension?: CodeTension }): Promise<ReponseLue[]> {
+  o: { readonly jusquAu: string; readonly tension?: CodeTension; readonly retard?: boolean }): Promise<ReponseLue[]> {
   if (joueurs.length === 0) return [];
-  const lignes = (await c.query<{ joueur: string; texte: string; chiffre: Buffer; jour: string | null }>(
-    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.chiffre, CASE WHEN r.moment = 'jour' THEN k.jour::text END AS jour
+  const lignes = (await c.query<{ joueur: string; texte: string; chiffre: Buffer; jour: string | null; retard: boolean }>(
+    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.chiffre, CASE WHEN r.moment = 'jour' THEN k.jour::text END AS jour,
+            ($4::boolean AND r.en_retard) AS retard
        FROM reponse r JOIN texte t ON t.id = r.texte_id LEFT JOIN calendrier k ON k.texte_id = r.texte_id
       WHERE r.joueur_id = ANY ($1::uuid[]) AND (r.moment = 'entree' OR k.jour <= $2::date)
         AND ($3::text IS NULL OR t.tension = $3::text)`,
-    [joueurs, o.jusquAu, o.tension ?? null])).rows;
+    [joueurs, o.jusquAu, o.tension ?? null, o.retard === true])).rows;
   const textes = await lireTextes(c, [...new Set(lignes.map((l) => l.texte))]);
   return lignes.map((l) => {
     const t = textes.get(l.texte);
     const x = dechiffrerReponse(cle, l.joueur, l.texte, l.chiffre);
     if (t === undefined || x === null) throw new Error('badges : une réponse ne s’ouvre pas');
-    return { joueur: l.joueur, texte: t, jour: l.jour, reponse: reponseMoteur(x) };
+    return { joueur: l.joueur, texte: t, jour: l.jour, reponse: reponseMoteur(x), enRetard: l.retard };
   });
 }
 
@@ -240,7 +254,7 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   // un portrait d'avant la réponse qui l'a rendue nette (revue du lot 3, sixième tour, constat 3).
   const ligne = (await c.query<{ jour: string; nettes: number; avant: number | null }>(
     'SELECT jour::text AS jour, nettes, nettes_avant AS avant FROM portrait_dimanche WHERE joueur_id = $1', [joueur])).rows[0];
-  const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche });
+  const reponses = await lireReponsesDatees(c, cle, [joueur], { jusquAu: dimanche, retard: true });
   const p = portraitAu(reponses, dimanche);
   // Les tensions déjà annoncées avant ce dimanche (en tête) : celles de la ligne, si elle porte un dimanche d'avant ; ce
   // dimanche déjà gardé (relu jusqu'au lundi 18h), celles d'avant lui ; sinon aucune (le premier dimanche). Une ligne d'un
@@ -253,12 +267,17 @@ export async function phraseDuDimanche(c: pg.ClientBase, cle: Buffer, joueur: st
   const annonceesAvant = ligne === undefined || ligne.jour > dimanche ? []
     : ligne.jour < dimanche ? depuisBits(ligne.nettes) : depuisBits(dAvant);
   const duJour = relue ? depuisBits(ligne.nettes & ~dAvant) : [];
+  // La garde du retard (en tête) : à la relecture d'une tension du jour, le second portrait, sans la réponse en retard
+  // de ce dimanche (son texte est celui du jour D : une seule, règle 6), calculé en mémoire sur les réponses déjà lues.
+  const tensionDuJour = duJour.length === 1 ? duJour[0] as CodeTension : null;
+  const retard = tensionDuJour === null ? undefined : reponses.find((x) => x.enRetard && x.jour === dimanche);
   const debut = ajouterJours(dimanche, -6);
   const r = phraseDimanche({
     portrait: p,
     annonceesAuparavant: annonceesAvant,
     reponsesSemaine: reponses.filter((x) => x.jour !== null && x.jour >= debut && x.jour <= dimanche).map((x) => dateeAu(x, dimanche)),
-    ...(relue ? { relue: { tension: duJour.length === 1 ? duJour[0] as CodeTension : null } } : {}),
+    ...(relue ? { relue: { tension: tensionDuJour,
+      ...(retard === undefined ? {} : { sansRetard: portraitAu(reponses.filter((x) => x !== retard), dimanche) }) } } : {}),
   });
   // Quatre écritures, chacune sans effet si une lecture en même temps l'a déjà faite. Les deux premières font la ligne
   // du dimanche, à sa première lecture. Les deux autres, celles d'une relecture, n'ajoutent jamais de tension (en tête) :
