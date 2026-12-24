@@ -301,6 +301,14 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
 .avis-trait { position: absolute; left: calc(50% - 1px); width: 2px; top: -5px; bottom: -5px; border-radius: 1px;
   background: var(--ink); box-shadow: 0 0 0 1px var(--screen); }
 .avis-nom { text-align: center; font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+/* La légende, 14 px sous le nom du milieu : seulement les réponses données, dans l'ordre de la barre, alignée à gauche ;
+   trois entrées au plus par rangée, et une entrée ne se coupe jamais (avec le texte agrandi, elles passent à la ligne
+   d'elles-mêmes). Les mots en étain, sans gras, jamais dans les nuances. La pastille : 14 × 10, des coins d'un quart de
+   sa hauteur, comme les morceaux ; peinte comme son morceau, sur un lit de 2 px. Aucun cadre : ce n'est pas un bouton. */
+.avis-legende { display: grid; row-gap: 6px; justify-items: start; margin-top: 14px; font-size: 0.78rem; line-height: 1.2; color: var(--muted); }
+.avis-rangee { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 6px; }
+.avis-entree { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.avis-pastille { flex: none; width: 14px; height: 10px; border-radius: 2.5px; box-shadow: 0 0 0 2px var(--screen); }
 
 /* Les champs, le code à six chiffres */
 .field { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }

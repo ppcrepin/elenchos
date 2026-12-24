@@ -459,7 +459,28 @@ function graphiqueDeLAvis(a) {
   return h('div', { classe: 'avis', role: 'img', 'aria-label': avisLu(a) },
     h('div', { classe: 'avis-mots', 'aria-hidden': 'true' }, t(R.avis.leMilieuDuCercle)),
     barre,
-    h('div', { classe: 'avis-nom', 'aria-hidden': 'true' }, nomDuMilieu(a)));
+    h('div', { classe: 'avis-nom', 'aria-hidden': 'true' }, nomDuMilieu(a)),
+    legendeDeLAvis(a));
+}
+
+/**
+ * La légende de la barre (D-130 point 1 : la légende 1 ; UX, avis-cercle-cinq-nuances-legende-ux.md, point 1 ; conditions
+ * de la Direction artistique, avis-cercle-cinq-nuances-maquettes-da.md, partie 3) : seulement les réponses données dans
+ * le cercle, dans l'ordre de la barre (le premier morceau va avec le premier nom), alignée à gauche. Chaque entrée : une
+ * pastille peinte comme son morceau, puis le nom, en étain. Trois entrées au plus par rangée : une rangée jusqu'à trois
+ * réponses, deux au-delà. Rien n'y est mis en valeur, ni le milieu ni la réponse du joueur (règle 10). Cachée à
+ * VoiceOver, avec le reste du bloc : la phrase lue nomme déjà chaque réponse.
+ * @param {AvisCercle} a
+ */
+function legendeDeLAvis(a) {
+  const donnees = a.comptes.flatMap((n, i) => (n > 0 ? [i] : []));
+  /** @type {HTMLElement[]} */
+  const rangees = [];
+  for (let k = 0; k < donnees.length; k += 3) {
+    rangees.push(h('div', { classe: 'avis-rangee' }, donnees.slice(k, k + 3).map((i) =>
+      h('span', { classe: 'avis-entree', 'data-position': i + 1 }, h('span', { classe: `avis-pastille avis-n${i + 1}` }), nomInsecable(i)))));
+  }
+  return h('div', { classe: 'avis-legende', 'aria-hidden': 'true' }, rangees);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
