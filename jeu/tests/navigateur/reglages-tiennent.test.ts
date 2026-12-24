@@ -379,29 +379,37 @@ describe('le refus court dans Chrome, dans les Réglages', () => {
 // Le haut des écrans seuls (Direction artistique, reglages-rangees-ecrans-seuls-da.md, question 2) : 12 % de la hauteur
 // au-dessus de 660 px ; dessous, 6 %, 12 px au moins ; la vue de secours de même, jamais sous la zone sûre. Comptés en
 // `svh`, `vh` en repli (Front-end, svh-frontend.md) : dans Chromium, les deux valent la hauteur de la fenêtre, et les
-// marges ne changent pas. Une déclaration qui porte `env()` n'est vérifiée qu'au calcul : avec `svh`, un navigateur qui
-// ne le connaît pas la garderait, puis mettrait la marge à 0 ; elle n'est donc admise que sous `@supports (height:
-// 1svh)`, la ligne `vh` dehors.
+// marges ne changent pas. Une déclaration qui porte `env()` ou `var()` n'est vérifiée qu'au calcul : avec `svh`, un
+// navigateur qui ne le connaît pas la garderait, puis mettrait la marge à 0 ; elle n'est donc admise que sous
+// `@supports (height: 1svh)`, la ligne `vh` dehors. Le texte de chaque règle est lu entier (`cssText`) : Chromium laisse
+// vides les côtés d'un raccourci qui porte `env()` ; et la marge de `.corps.seul` doit porter `svh`, dans ses deux
+// blocs, ce que la mesure ne voit pas (revue de la phase 6, constat 2).
 describe('le haut des écrans seuls et de la vue de secours', () => {
-  test('aucune déclaration qui porte `svh` et `env(` hors d’un `@supports (height: 1svh)`', async () => {
+  test('aucune déclaration qui porte `svh` avec `env(` ou `var(` hors d’un `@supports (height: 1svh)` ; `.corps.seul` en `svh`, au-dessus du seuil et dessous', async () => {
     const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
       voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
     const p = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
     try {
       await attendreEcran(p.page, 'accueil');
       const r = await p.page.evaluate(`(() => {
-        const hors = []; let vues = 0;
-        const voir = (regles, sous) => { for (const x of regles) {
-          if (x instanceof CSSSupportsRule) voir(x.cssRules, sous || x.conditionText.replace(/\\s+/g, ' ').trim() === '(height: 1svh)');
-          else if (x instanceof CSSMediaRule) voir(x.cssRules, sous);
-          else if (x instanceof CSSStyleRule) for (const nom of x.style) { const v = x.style.getPropertyValue(nom);
-            if (v.includes('svh') && v.includes('env(')) { vues += 1; if (!sous) hors.push(x.selectorText + ' { ' + nom + ': ' + v + ' }'); } }
+        const hors = []; const seul = []; let vues = 0;
+        const voir = (regles, sous, media) => { for (const x of regles) {
+          if (x instanceof CSSSupportsRule) voir(x.cssRules, sous || x.conditionText.replace(/\\s+/g, ' ').trim() === '(height: 1svh)', media);
+          else if (x instanceof CSSMediaRule) voir(x.cssRules, sous, true);
+          else if (x instanceof CSSStyleRule) {
+            for (const d of x.style.cssText.split(';').map((y) => y.trim()).filter((y) => y !== '')) {
+              if (d.includes('svh') && (d.includes('env(') || d.includes('var('))) { vues += 1; if (!sous) hors.push(x.selectorText + ' { ' + d + ' }'); }
+            }
+            if (x.selectorText === '.corps.seul' && x.style.getPropertyValue('padding-top') !== '') seul.push({ media, haut: x.style.getPropertyValue('padding-top') });
+          }
         } };
-        for (const f of document.styleSheets) voir(f.cssRules, false);
-        return { hors, vues }; })()`) as { hors: string[]; vues: number };
+        for (const f of document.styleSheets) voir(f.cssRules, false, false);
+        return { hors, vues, seul }; })()`) as { hors: string[]; vues: number; seul: { media: boolean; haut: string }[] };
       assert.deepEqual(r.hors, []);
       // Celles de la vue de secours, sous leur `@supports` : au-dessus du seuil et dessous.
       assert.equal(r.vues, 2);
+      assert.deepEqual(r.seul.map((x) => x.media), [false, true], JSON.stringify(r.seul));
+      for (const x of r.seul) assert.ok(x.haut.includes('svh'), `.corps.seul${x.media ? ', sous le seuil' : ''} : ${x.haut}`);
     } finally {
       await p.fermer();
     }
