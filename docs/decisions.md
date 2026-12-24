@@ -3507,12 +3507,13 @@ Revue de code de la barre, tours 1 et 2 (`docs/etape-6/rapports/lot-barre-tours1
 
 ### D-137 — La page « Si les données fuient » : la clé des connexions changée, on rouvre sans supprimer les sessions ; la clé de la version Chrome entre au tableau · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
 
-Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-end (`docs/etape-6/rapports/fuite-page-24-decembre-construit.md`) ; avis de Back-end (`rapports/fuite-page-backend.md`) ; avis de Juridique (`rapports/fuite-page-juridique.md`) ; relu par Cohérence (`rapports/fuite-page-coherence.md`, compatible avec réserves, corrections 1 à 9 faites), puis par le Vérificateur.
+Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-end (`docs/etape-6/rapports/fuite-page-24-decembre-construit.md`) ; avis de Back-end (`rapports/fuite-page-backend.md`) ; avis de Juridique (`rapports/fuite-page-juridique.md`) ; relu par Cohérence (`rapports/fuite-page-coherence.md`, compatible avec réserves, corrections 1 à 9 faites), puis par le Vérificateur (`rapports/fuite-page-verificateur.md`, OK avec corrections mineures, faites).
 
 1. **Si `SECRET_SESSION` a fui, on change la clé, puis on rouvre le jeu sans supprimer les sessions.** La page le dit dans la ligne `SECRET_SESSION` (`docs/etape-6/sortie/si-les-donnees-fuient.md`, partie 2).
    - Pourquoi (Back-end) : la clé changée rend déjà toutes les anciennes sessions inutilisables. Supprimer n'apporte rien contre l'intrus. Cela priverait l'avis aux joueurs, qui passe par le message de 18h (D-078 point 2), de presque tous ses destinataires. Aucune commande ne le fait, et une ligne tapée dans la base est à écarter (D-048, D-120 point 2).
    - Juridique proposait d'abord de supprimer, puis s'y est rangé : supprimer détruirait le seul canal individuel, et l'article 34.3.c n'admet la communication publique que si prévenir chacun demanderait des efforts disproportionnés. Juridique ajoute une phrase : noter ce choix et le dire à la CNIL.
-   - Le seul cas où supprimer servirait : la base elle-même a pu être modifiée. La page dit de nous le signaler avant de rouvrir. Supprimer viendrait alors après l'avis (Back-end, Juridique).
+   - Condition de Juridique : ce raisonnement suppose que le message exceptionnel de 18h (D-078 point 2) soit construit et envoyé dans les meilleurs délais. Il ne l'est pas encore : à traiter avant le lancement public.
+   - Le seul cas où supprimer servirait : la base elle-même a pu être modifiée. La page dit de nous le signaler avant de rouvrir. Supprimer viendrait alors après l'avis (Back-end, Juridique). Ce cas relève de la restauration (D-120).
    - **Modifie D-126, « À aligner », dernière puce** : l'étape « supprimer les sessions » n'est pas ajoutée. La puce pour `jeu/DECISIONS-TECHNIQUES.md` (l. 154, aujourd'hui l. 177 sur l'intégration 3) reste due, avec ce choix.
    - Tiennent : D-102 point 3 et D-117 point 7 a (rien n'est effacé, donc rien n'est demandé au porteur) ; D-078 point 2 et D-101 ; D-120 ; D-125 point 1.
    - **Une limite, rare** : après ce changement de clé, un iPhone qui se reconnecte puis touche « Me déconnecter » reçoit encore le message de 18h, jusqu'à 30 jours, par sa vieille ligne. L'écran dit pourtant : « Sur cet iPhone, le jeu et le message de 18h s’arrêtent jusqu’à ta prochaine connexion. » Dans Chrome, ce défaut n'existe pas. Correction possible plus tard : à l'abonnement, retirer les doublons du même joueur sur le même appareil. Pour Juridique, ce n'est pas « effacer pour de bon », mais c'est à confirmer par Cohérence.
@@ -3520,8 +3521,11 @@ Suite de D-126, « À aligner », dernière puce. Auteur : Juridique, avec Back-
 3. **Reste dû** :
    - le jour de la mise en ligne de l'intégration 3 : la phrase que lisent les joueurs, jeu coupé (D-118 point 10 a), la ligne `ALERTE_PORTEUR` dans « À laisser tels quels », l'alerte du nettoyage dans les parties 1 et 2, et « les départs des cercles » dans la partie 3 (rapport de l'auteur, partie 4 ; Back-end, point 5) ;
    - les codes de décision encore dans le corps de la page, d'avant le 24 décembre : à renvoyer en fin de page au prochain passage (D-082 ; Cohérence) ;
-   - `COMPTE_PORTEUR` : s'il est encore posé chez Scalingo, il est à retirer (D-068). À demander au porteur, par oui ou par non.
-4. **Dit au porteur après coup**, en une ligne, avec la phrase du message à part : « Si la clé des connexions fuit, on rouvre le jeu sans déconnecter tout le monde ; vous pouvez revenir sur ce choix. »
+   - `COMPTE_PORTEUR` : s'il est encore posé chez Scalingo, il est à retirer (D-068). À demander au porteur, par oui ou par non ;
+   - les deux phrases que l'auteur juge fausses ou en écart (son rapport, partie 4, points 1 et 2) : la sauvegarde restaurée « sans l'équipe », face à D-120 point 2 ; « le jeu reste coupé », faux après une restauration ;
+   - la ligne `SCALEWAY_CLE_SECRETE`, à l'allumage de la voie e-mail ;
+   - à vérifier par Back-end : la bascule du message de 18h des Réglages coupe-t-elle aussi une ancienne ligne ? Les deux clés changées ensemble, un joueur de Chrome doit-il se reconnecter pour retrouver le message (Vérificateur, correction 6) ?
+4. **Dit au porteur après coup** : « Si la clé des connexions fuit, vous la changez et tout le monde se reconnecte. On rouvre ensuite le jeu sans effacer les abonnements au message de 18h : c'est par ce message qu'on préviendrait les joueurs. Le prix : pendant 30 jours au plus, un iPhone peut encore recevoir le message de 18h après « Me déconnecter », alors que l'écran dit qu'il s'arrête. Vous pouvez revenir sur ce choix. » Un premier point d'étape, le 24 décembre au soir, a dit à tort « sans déconnecter tout le monde » : corrigé auprès du porteur dans le message suivant (Vérificateur, correction 1).
 
 ### Points ouverts du §11 — toujours ouverts
 
