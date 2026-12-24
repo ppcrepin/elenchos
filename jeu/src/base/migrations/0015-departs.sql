@@ -145,6 +145,9 @@ REVOKE ALL ON FUNCTION cloison_a_un_cercle(uuid) FROM PUBLIC;
 --   (le planificateur n'a pas d'heure de la base : elle lui est passée). L'abonnement reste ; le soir de l'accord, le
 --   message revient de lui-même. Un autre compte sur le même téléphone reçoit toujours le sien (le planificateur filtre
 --   chaque abonnement avant d'en garder un par appareil).
+-- - Le message d'arrivée (src/serveur/routes/cercles.ts, `envoyer`) suit le même filtre, par Apple comme par le web
+--   (Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ; décidé par délégation) : il n'est
+--   pas renvoyé après l'accord ; l'annonce, elle, reste à l'écran.
 -- Une fonction et un droit nouveaux (roles.ts, module de l'envoi). Un ancien serveur ne pose jamais la marque
 -- (`POST /api/vu` refuse un objet qu'il ne connaît pas) et ne la lit pas : son message part comme avant.
 ALTER TABLE vu DROP CONSTRAINT vu_objet_check;

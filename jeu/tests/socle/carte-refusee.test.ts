@@ -12,6 +12,8 @@
 // - un accord donné au même instant sur un autre appareil : la marque ne reste jamais après lui ;
 // - « Tout effacer » emporte la marque (Juridique, docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 3 : la
 //   phrase du contrat le dit).
+// Le message d'arrivée, retenu de même (plus bas, second bloc) : par Apple, par le web, l'annonce servie après l'accord
+// sans message renvoyé, un accord en cours au moment d'une arrivée.
 // Les envois retenus par une coupure, revus à la réouverture : coupure.test.ts. Joueurs et cercles inventés.
 
 import assert from 'node:assert/strict';
@@ -28,10 +30,12 @@ import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
+import { creerCercles, insererPlace } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
+import type { ContexteAvecSession } from '../../src/serveur/transaction.ts';
 import {
-  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, JOURS, nouveauJoueur, toutLeContenu,
-  type BaseDeTest, type Joueur,
+  baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, inviter, JOURS, nouveauJoueur, toutLeContenu,
+  type BaseDeTest, type Cercle, type Invitation, type Joueur,
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
@@ -199,6 +203,146 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(r.json.donnees?.efface, true, r.texte);
       assert.equal(await marques(J.Bruno), 0, 'la marque est partie');
       assert.deepEqual(await restesDuJoueur(base.module('menage'), J.Bruno.id), []);
+    });
+  });
+}
+
+// Le message d'arrivée suit la même marque (Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ;
+// décidé par délégation ; CONTRAT.md, 2.3 et 2.7) : l'invitant qui a vu la nouvelle carte sans l'accepter ne reçoit pas
+// le message d'arrivée, ni par Apple ni par le web ; l'annonce, elle, l'attend à l'écran après son accord, et le message
+// n'est pas renvoyé. L'entrée de l'invité se fait comme dans cercles.test.ts : le lien lié, sa place, le score de son
+// défi, puis l'accroche de l'arrivée dans la même transaction, et le message après, par deux faux envoyeurs.
+const NOMS_K4 = ['Ida', 'Jo', 'Lea', 'Max', 'Noe', 'Kim'] as const;
+type NomK4 = (typeof NOMS_K4)[number];
+
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`La nouvelle carte d’accord, montrée et pas acceptée : pas de message d’arrivée, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let cercles: ReturnType<typeof creerCercles>;
+    const J = {} as Record<NomK4, Joueur>;
+    const C = {} as Record<'Ida' | 'Lea' | 'Noe', Cercle>;
+    const L = {} as Record<'Ida' | 'Lea' | 'Noe', Invitation>;
+    const chemins = new Map<string, NomK4>(); // chemin du navigateur abonné → joueur
+    const apple: NomK4[] = [];
+    const web: NomK4[] = [];
+    const journal: string[] = [];
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    const voir = async (j: Joueur) => s.demande('POST', '/api/vu', { jeton: await jeton(j), corps: { objet: 'carte', cercle: null } });
+    const marques = async (j: Joueur) =>
+      (await base.admin.query("SELECT 1 FROM vu WHERE joueur_id = $1 AND objet = 'carte'", [j.id])).rowCount;
+    /** Les messages d'arrivée rangés en base, par voie, au nom de leur destinataire. */
+    const arriveesRangees = async () => {
+      const nom = (id: string) => NOMS_K4.find((n) => J[n].id === id) as NomK4;
+      const a = await base.admin.query<{ j: string }>(
+        "SELECT a.joueur_id AS j FROM envoi e JOIN abonnement a ON a.id = e.abonnement_id WHERE e.sorte = 'arrivee'");
+      const w = await base.admin.query<{ j: string }>(
+        "SELECT a.joueur_id AS j FROM envoi_web e JOIN abonnement_web a ON a.id = e.abonnement_web_id WHERE e.sorte = 'arrivee'");
+      return { apple: a.rows.map((l) => nom(l.j)).sort(), web: w.rows.map((l) => nom(l.j)).sort() };
+    };
+    /** L'entrée de l'invité par le lien, à cet instant, puis le message d'arrivée. Rend l'annonce notée. */
+    const entrer = async (invite: Joueur, cercle: Cercle, lien: Invitation, instant: Date) => {
+      const ctx: ContexteAvecSession = { maintenant: instant, lecture: false,
+        session: { id: randomUUID(), joueur: invite.id, etat: 'compte', expireLe: new Date('2027-03-01T00:00:00Z') } };
+      const annonce = await commeJoueur(base, invite.id, async (c) => {
+        const inv = (await c.query<{ id: string }>(
+          `UPDATE invitation SET invite_joueur_id = $1, lie_le = instant_du_jeu(), score_entree = 2
+            WHERE empreinte_jeton = $2 AND lie_le IS NULL RETURNING id`, [invite.id, lien.jeton])).rows[0];
+        assert.ok(inv, 'le lien existe et n’a pas servi');
+        const { membre } = await insererPlace(c, { cercle: cercle.id, joueur: invite.id, pseudo: invite.pseudo, createur: false });
+        return cercles.arrivee.noter(c, ctx, { invitation: inv.id, membre });
+      }, lien.jeton, instant);
+      assert.ok(annonce, 'l’arrivée est annoncée à l’invitant');
+      await cercles.arrivee.envoyer(annonce, instant);
+      return annonce;
+    };
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, instantParis(JOURS.lundi, 10, 0), CLES);
+      for (const nom of NOMS_K4) J[nom] = await nouveauJoueur(base, `${nom}-K4`, nom[0] as string);
+      // Trois invitants, chacun son cercle et son lien, avant la nouvelle carte ; chacun a aussi un navigateur abonné.
+      for (const [nom, cercle] of [['Ida', 'Atelier K4'], ['Lea', 'Chorale K4'], ['Noe', 'Verger K4']] as const) {
+        C[nom] = await creerCercle(base, J[nom], cercle);
+        L[nom] = await inviter(base, C[nom], J[nom]);
+        const nav = fauxNavigateur(`K4${nom}`);
+        chemins.set(nav.chemin, nom);
+        await commeJoueur(base, J[nom].id, (c) => c.query(
+          'INSERT INTO abonnement_web (id, joueur_id, session_id, jeton_web, cle_publique, cle_auth) VALUES ($1, $2, $3, $4, $5, $6)',
+          [randomUUID(), J[nom].id, J[nom].sessionId, nav.chemin, nav.cles.p256dh, nav.cles.auth]));
+      }
+      // La nouvelle carte : l'accord de chacun n'est plus à jour.
+      assert.equal(await enregistrerLaCarte(base.module('proprietaire'), composerLaCarte(RESPONSABLE)), 2);
+      const envoyeur: EnvoyeurApns = {
+        async envoyer(jetonAppareil) {
+          apple.push(NOMS_K4.find((n) => J[n].jeton === jetonAppareil) as NomK4);
+          return { statut: 200, raison: null, retirer: false };
+        },
+        fermer() {},
+      };
+      const navigateurs: EnvoyeurWeb = {
+        async envoyer(ab) { web.push(chemins.get(ab.jetonWeb) as NomK4); return { statut: 201, raison: null, retirer: false }; },
+      };
+      cercles = creerCercles({
+        pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: { ...s.config, voieWeb: true }, verificateur: null, journal: creerJournal((t) => journal.push(t)),
+        envoyeur, envoyeurWeb: navigateurs,
+      });
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('par Apple : Ida a vu la carte sans l’accepter, Jo entre dans son cercle, aucun message ne part vers elle ; Lea, accord périmé mais carte jamais montrée, reçoit le sien', async () => {
+      assert.deepEqual((await voir(J.Ida)).json.donnees, { note: true });
+      await entrer(J.Jo, C.Ida, L.Ida, instantParis(JOURS.mardi, 11, 0));
+      await entrer(J.Max, C.Lea, L.Lea, instantParis(JOURS.mardi, 11, 5));
+      assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
+      assert.deepEqual(apple, ['Lea']);
+      assert.deepEqual((await arriveesRangees()).apple, ['Lea']);
+    });
+
+    test('par le web : rien vers les navigateurs d’Ida, Lea reçoit le sien ; les abonnements d’Ida restent', async () => {
+      assert.deepEqual(web, ['Lea']);
+      assert.deepEqual((await arriveesRangees()).web, ['Lea']);
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement WHERE joueur_id = $1', [J.Ida.id])).rowCount, 1);
+      assert.equal((await base.admin.query('SELECT 1 FROM abonnement_web WHERE joueur_id = $1', [J.Ida.id])).rowCount, 1);
+    });
+
+    test('Ida accepte la carte : l’annonce de l’arrivée de Jo l’attend dans l’état, avec son score ; le message n’est pas renvoyé', async () => {
+      s.horloge.regler(instantParis(JOURS.mercredi, 10, 0));
+      const carte = (await s.demande('GET', '/api/accord', { jeton: await jeton(J.Ida) })).json.donnees as { version: string; empreinte: string };
+      const r = await s.demande('POST', '/api/accord', {
+        jeton: await jeton(J.Ida), corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: null } });
+      assert.deepEqual(r.json.donnees, { jeton: null }, r.texte);
+      assert.equal(await marques(J.Ida), 0);
+      const etat = (await s.demande('GET', '/api/etat', { jeton: await jeton(J.Ida) })).json.donnees;
+      assert.equal(etat.accordAJour, true);
+      assert.equal(etat.annonces.length, 1, JSON.stringify(etat.annonces));
+      const a = etat.annonces[0];
+      assert.deepEqual(a.cercle, { id: C.Ida.id, nom: 'Atelier K4' });
+      assert.deepEqual([a.visage.pseudo, a.aDeviner], ['Jo-K4', true]);
+      assert.equal(a.texte, 'Jo-K4 a trouvé 2\u00a0de tes 3\u00a0réponses. À ton tour de deviner Jo-K4.');
+      // Aucun message après l'accord : ni envoyé, ni rangé.
+      assert.deepEqual({ apple, web }, { apple: ['Lea'], web: ['Lea'] });
+      assert.deepEqual(await arriveesRangees(), { apple: ['Lea'], web: ['Lea'] });
+    });
+
+    test('Noe accepte la carte sur un appareil pendant que Kim entre : l’accord pas encore validé, rien ne part ; validé, rien n’est renvoyé', async () => {
+      assert.deepEqual((await voir(J.Noe)).json.donnees, { note: true });
+      await commeJoueur(base, J.Noe.id, async (c) => {
+        await c.query('INSERT INTO consentement (id, joueur_id, version, donne_le, quinze_ans_et_plus) VALUES ($1, $2, 2, $3, true)',
+          [randomUUID(), J.Noe.id, instantParis(JOURS.mercredi, 10, 30)]);
+        // L'accord est écrit, pas encore validé : le message d'arrivée voit la marque et l'accord périmé.
+        await entrer(J.Kim, C.Noe, L.Noe, instantParis(JOURS.mercredi, 11, 0));
+      });
+      assert.equal(await marques(J.Noe), 0, 'la marque est partie avec l’accord');
+      assert.ok(!journal.some((l) => l.includes('envoi interrompu')), journal.join('\n'));
+      assert.deepEqual({ apple, web }, { apple: ['Lea'], web: ['Lea'] });
+      assert.deepEqual(await arriveesRangees(), { apple: ['Lea'], web: ['Lea'] });
     });
   });
 }

@@ -20,7 +20,8 @@
 //   etape2-lectures-gd.md, 2-4 lecture 1). Le troisième lance le cercle, sans message ni annonce. Elle va à son
 //   invitant ; à l'écran avec le score (D-011), ou, à 0 ou 1 réponse trouvée, la phrase des surprises (E10, D-030 ;
 //   même lecture, 2-4 lecture 7) ; en message sans le score (`MESSAGES_ARRIVEE`, D-061), si l'invitant reçoit les
-//   messages et ne les a pas coupés. Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
+//   messages, ne les a pas coupés, et n'a pas une nouvelle carte d'accord en attente (lot 7, Juridique ; plus bas,
+//   `envoyer`). Une entrée non annoncée efface aussitôt le score du défi : il ne sert plus ;
 // - le créateur devine son premier invité quand ils sont deux (D-006, D-011), dans chaque cercle qu'il crée
 //   (CONTRAT.md, 2.7, proposé) ; jugé sur le côté (D-011) ; bilan « 2 sur 3 », ou les surprises à 0 ou 1 (E10) ; non
 //   conservé (D-006) : le miroir part avec le score ;
@@ -590,10 +591,14 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Après la transaction de l'entrée : le message d'arrivée, vers chaque appareil de l'invitant abonné au message (deux
-   *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages. Sans envoyeur (pas de clé des
-   *  messages, ou en local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois
-   *  ne sont gardés que 7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne
-   *  mesurent que le message de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
+   *  comptes sur un même iPhone : un seul message), sauf s'il l'a coupé dans les Réglages, ou s'il a vu une nouvelle
+   *  carte d'accord sans l'accepter (lot 7 ; Juridique, docs/etape-6/rapports/message-arrivee-carte-refusee-juridique.md ;
+   *  la marque et son filtre : migration `…-departs.sql`, partie 5, `cloison_carte_refusee`, lus à l'heure de l'envoi).
+   *  Dans ce cas, rien ne part, ni par Apple ni par le web, et rien n'est gardé pour plus tard : l'annonce, elle, reste
+   *  dans `Etat.annonces`, avec son score, et l'attend après son accord. Sans envoyeur (pas de clé des messages, ou en
+   *  local), rien ne part. Un abonnement qu'Apple déclare inactif est retiré, comme à 18h. Les envois ne sont gardés que
+   *  7 jours (ménage) ; ils ne comptent pas dans « message envoyé » ni « message reçu », qui ne mesurent que le message
+   *  de 18h (CONTRAT.md, 2.13). Ne lève jamais : un message manqué ne défait pas une entrée.
    *  La porte web (CONTRAT.md, partie 12, C8) : le même message part aussi vers chaque navigateur abonné, dans une file à
    *  part, lancée d'abord et jamais attendue par celle d'Apple. */
   async function envoyer(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
@@ -610,7 +615,8 @@ export function creerCercles(d: DependancesRoutes): {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton: string }>(
         `SELECT DISTINCT ON (a.jeton) a.id, a.jeton FROM abonnement a
           WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
-          ORDER BY a.jeton, a.id`, [annonce.invitant])).rows);
+            AND NOT cloison_carte_refusee(a.joueur_id, $2)
+          ORDER BY a.jeton, a.id`, [annonce.invitant, maintenant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
         const id = randomUUID();
@@ -630,9 +636,10 @@ export function creerCercles(d: DependancesRoutes): {
   }
 
   /** Le message d'arrivée vers les navigateurs de l'invitant (deux comptes dans un même navigateur : un seul message),
-   *  sauf s'il l'a coupé. Sans envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des
-   *  abonnements peuvent rester en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré
-   *  (404, 410) est retiré. Ne lève jamais. */
+   *  sauf s'il l'a coupé, ou s'il a vu une nouvelle carte d'accord sans l'accepter (comme par Apple, plus haut). Sans
+   *  envoyeur web (pas de clés VAPID, en local), ou réglage éteint même avec un envoyeur (des abonnements peuvent rester
+   *  en base après l'extinction), rien. Un abonnement que le service déclare inconnu ou expiré (404, 410) est retiré.
+   *  Ne lève jamais. */
   async function envoyerParLeWeb(annonce: AnnonceAEnvoyer, maintenant: Date): Promise<void> {
     const envoyeurWeb = d.envoyeurWeb;
     if (!envoyeurWeb || !d.config.voieWeb) return;
@@ -641,7 +648,8 @@ export function creerCercles(d: DependancesRoutes): {
       const abonnements = await aLHeure(d.pools.envoi, ctx, async (c) => (await c.query<{ id: string; jeton_web: string; p256dh: string; auth: string }>(
         `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth FROM abonnement_web a
           WHERE a.joueur_id = $1 AND NOT EXISTS (SELECT 1 FROM message_coupe m WHERE m.joueur_id = a.joueur_id)
-          ORDER BY a.jeton_web, a.id`, [annonce.invitant])).rows);
+            AND NOT cloison_carte_refusee(a.joueur_id, $2)
+          ORDER BY a.jeton_web, a.id`, [annonce.invitant, maintenant])).rows);
       const jour = partiesParis(maintenant).dateISO;
       for (const ab of abonnements) {
         const id = randomUUID();
