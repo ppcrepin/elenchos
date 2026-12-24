@@ -2384,6 +2384,451 @@ Source : les choix courants faits depuis D-117, la nuit du 23 au 24 décembre, d
 
 **À dire au porteur après coup.** Le texte est rédigé à part (relu par Cohérence puis par le Vérificateur) ; il part avec ceux de D-116 et de D-117, réunis en un seul message, et le texte envoyé sera recopié ici. Il dit, en exemples : « Passer » qui reste sur la carte ; la demi-seconde de « Valider » ; les visages sur cinq colonnes ; le défi d'un autre cercle hors de Deviner ; le réseau qui ne pousse plus l'écran ; la phrase du serveur muet, qui change une phrase qu'il avait lue ; le défi qui s'arrête, en mots nouveaux ; aucun message pour qui n'a pas accepté la nouvelle carte, et la ligne des réglages qui le dit ; l'exception que cela fait à son choix d'être prévenu de chaque arrivée tant que le cercle a moins de trois joueurs, qu'il peut refuser ; la place notée au départ d'un cercle ; les réglages mesurés, qui tiennent ; la phrase depuis l'icône, prête ; le dimanche soir qui ne tombe plus ; le désaccord du point 3, et qu'une question viendra ; que chaque écran qui défile encore lui sera présenté. Il rappelle que les retouches du dessin passent avant la bêta, comme les précédentes.
 
+### D-119 — Jeu entier : la restauration après une panne, la note de mise en ligne de la porte web, le défi arrêté depuis un lien, la bande des états du système, la garde après une feuille, VoiceOver sous une feuille, l'écouteur commun de la fenêtre et la carte des données · Décidé par délégation (D-102 point 1), 24 décembre 2026, renversable
+
+Source : les choix courants faits depuis D-118, la nuit du 23 au 24 décembre, par l'orchestrateur, au titre de D-102 point 1 : là où l'équipe aurait posé un QCM, l'option recommandée vaut décision. Ils viennent des rapports de `docs/etape-6/rapports/` cités point par point : neuf revues de code (lot 7 serveur, sixième, septième et huitième tours ; intégration 1, quatrième et cinquième tours ; lot 7 écrans, phases 5 et 6 ; lot B, cinquième tour ; lot A, quatrième tour), les rapports de construction des mêmes tours, deux rapports de tours non relus (intégration 1, sixième tour ; lot B, sixième tour), et sept avis (Juridique, `duree-score-verrou-soir-juridique.md` ; UX, `defi-arrete-lien-rangee-ux.md`, `defi-arrete-lien-cinq-questions-ux.md`, `lotA-garde-arrivee-serveur-muet-ux.md` et `carte-du-soir-etat-systeme-ux.md` ; Front-end, `svh-frontend.md` ; Direction artistique, `lotA-bande-details-da.md`). Aucun rapport de Cohérence ni du Vérificateur n'existe sous les noms de ces avis. Arrivés après la relecture de Cohérence, et vus par le seul Vérificateur avec cette entrée : l'avis `carte-du-soir-etat-systeme-ux.md` (point 5 b) et le rapport du huitième tour du lot 7 serveur (statuts du point 1 ; dans « Ne décide pas », ce que la restauration ne rejoue pas, l'alerte du ménage et le cas des deux miroirs). **Brouillon relu par Cohérence (`d119-coherence.md` : compatible avec réserves), puis par le Vérificateur (OK avec corrections) ; les corrections des deux sont appliquées.** L'entrée fixe les choix. Le code et les écrans sont construits avec les mots cités, et rien ne va en ligne avant leur relecture.
+
+**État au 24 décembre**, lu sur les branches à leur dernier commit vu dans le dernier rapport de chaque lot :
+- `93497de` pour le lot 7, serveur (huitième tour, construit et relu (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour) ;
+- `dfeb62f` pour l'intégration 1 (`integration-1-porte-web`, sixième tour, non relu, revue en cours ; relu jusqu'à `afe6738`, cinquième tour : OK avec corrections) ;
+- `51c6259` pour le lot 7, écrans (`lot-7-ecrans`, phase 6, construit et relu (OK avec corrections, `lot7-ecrans-phase6-revue-code.md`) ; corrections en phase 7) ;
+- `71e4c91` pour le lot B (`lot-b-ecrans`, sixième tour, non relu ; relu jusqu'à `2163e64` : OK avec corrections) ;
+- `3e43aef` pour le lot A (quatrième tour, relu : OK avec corrections).
+
+Aucune revue n'a trouvé de défaut bloquant. Rien n'est poussé, rien n'est en ligne.
+- Le sixième tour de l'intégration 1 touche `jeu/public/` : il faut une nouvelle version pour l'iPhone (`integration1-tour6-construit.md`). Cette fabrication suit D-102 point 2 : version sur `main`, relue, annoncée au porteur avant. L'envoi à Apple reste le sien (point 3).
+- Construits et relus : le point 1, sauf 1 c (lot 7 serveur, jusqu'au huitième tour ; corrections au neuvième tour) ; 2 a ; en 2 b, la phrase (`f3543c1`) ; 2 e ; 2 f, sauf ses quatre corrections ; 3 a, 3 b, 3 c et 3 d (lot 7 écrans, jusqu'à la phase 6 ; corrections en phase 7) ; 3 e ; 4, cinquième tour ; 5 c ; 5 e.
+- Construit, sa revue ne le nomme pas : 2 c.
+- Construits, non relus, revue en cours : intégration 1, sixième tour (`dfeb62f`) : en 2 b, « s'il va au bout » ; 2 d ; les quatre corrections de 2 f.
+- Construit, non relu : 4, sixième tour.
+- Fait, dans un document de l'équipe : 6.
+- En construction (lot A, cinquième tour, demandé par l'orchestrateur ; aucun rapport encore) : 5 a, 5 b, 5 d, 5 f (le test), 5 g, 5 h ; en 5 i, la planche.
+- À construire : 3 g (lot 7, écrans, phase 7, après la revue de la phase 6) ; dans la note, le retrait de « , sauf fuite de données » (2 a ; intégration 1, septième tour, demandé par l'orchestrateur).
+- Rien à construire : 1 c ; 3 f.
+- À présenter au porteur : l'exception de la fuite (2 a) ; restaurer sans les journaux (1 a) ; la façon de le prévenir d'un jour sans ménage (point 6) ; la question de 6 g pour les deux états de 360 × 640 (3 f).
+
+**Ce que les mêmes rapports font avancer de D-118.** Construits et relus (revues : OK avec corrections) :
+- point 1, le dessin de la carte passée : lot A, `8cb753d` ;
+- point 3, « La borne » : la lecture de l'annonce et du miroir est bornée dans le code (lot 7 serveur, `244f29f`), et testée à la milliseconde (`ef8dfb6`). Voir 1 i ;
+- point 4 : la ligne lue sur `carteRefusee`, l'envoi de la marque et la relecture des Réglages après l'accord (lot 7 écrans, `f8cb8e2` et `9d73ccf`), sauf un chemin (3 d) ;
+- 6 b, 6 d, 6 e, et 6 f sous le seuil : lot 7 écrans, `51eb367`, `814047b` et `49ae7b6` ;
+- 7 c et 7 d : lot 7 écrans, `5b42cbf`. Un faux positif rare reste possible, entre la lecture de l'état et le relevé des cercles, défini au point 3 a (revue de la phase 5, remarque 5) : écrit dans les limites à la phase 6, relue ;
+- 8, au lot A : `3e43aef` ;
+- 10 a à 10 g (10 d et 10 f repris au point 5 a) : lot A, `fbf1c63`, `2c1ff0c`, `abe8b38`, `450e534`, `d92d550` et `0856acb`. Mesuré au quatrième tour, et refait au pixel près par la revue, dans Chromium : plus aucun écran d'Aujourd'hui ni du défi ne défile, en 375 × 667, 360 × 640 et 360 × 780. Les deux plafonds de défilement des tests sont retirés. La marge de 24 px n'est pas tenue partout : la raison du défi garde 0,6 px en 360 × 640 (D-118 point 9 m).
+
+**Lecture de l'équipe.**
+- Aucune exception à D-112 n'est décidée ici (voir « Ne décide pas »). Le point 3 f n'en demande pas : la branche des Réglages ne part qu'avec le lot A, et alors rien ne défile. La hauteur de 5.1 avec la phrase du défi (3 g) est calculée, pas mesurée : si un écran défile, on resserre d'abord, sans couper la phrase (UX, d'après D-112 point 2).
+- D-102 point 3 garde au porteur, « sans exception », la dépense, ses comptes et ses secrets, l'envoi à Apple et la publication, les invitations de ses proches, la promesse et la vision, et « ce qui efface pour de bon des données de joueurs ». Aucun point de cette entrée ne décide ce qui en relève.
+  - Rien ne coûte, sauf peut-être la mesure du point 1 f, qui revient au porteur. Non vérifié : si le conteneur d'une seule commande (1 d) est facturé. Si oui, prix dit d'abord (D-063). Rien ne part chez Apple. Aucun proche n'est invité. La promesse ne change pas.
+  - Ses comptes : les gestes chez l'hébergeur restent les siens, par exemple le conteneur du pas des migrations (point 1 d) et la mesure d'une restauration (point 1 f). L'entrée dit qui les fait ; elle ne les fait pas. La note du point 2 décrit des gestes qu'il fait lui-même.
+  - Ce qui efface pour de bon : trois sujets s'en approchent.
+    - **La restauration.** Une panne perd ce qui s'est passé depuis la copie. **Lancer une restauration sur la vraie base reste une décision du porteur, sans exception (D-102 point 3 : son compte, et ce qui efface pour de bon ; D-048).** Le point 1 n'écrit que le mode d'emploi, et le rend plus prudent. Si une lecture échoue, on s'arrête avant de restaurer, et restaurer quand même se décide avec le porteur (1 a). Sans les journaux, des joueurs qui ont tout effacé reviendraient : rien n'est décidé, la question reste au porteur et à Juridique. Le seuil de deux heures refuse plutôt que d'effacer (1 f).
+    - **L'interrupteur des cercles vides, éteint.** C'est le réglage de D-117 point 8 : l'effacement des cercles vides reste coupé, jusqu'à la réponse du porteur au point A de D-115. Rien ici ne l'allume. Les deux rejeux gardent tout cercle de la liste « en service », quel que soit l'interrupteur : le rejeu des effacements depuis le septième tour (`f4e5878`), celui des départs au huitième (1 g). Ils effacent moins, jamais plus, et n'ajoutent aucun effacement.
+    - **Le rejeu des départs**, comme celui des effacements, refait après une panne les gestes que les joueurs ont faits eux-mêmes après la copie : « Quitter » et « Tout effacer ». Le fichier emporté le dit déjà : « si une copie de secours sert après une panne, ton départ est refait » (D-117 point 7 c ; D-118 point 11 c). Même lecture que D-117 et D-118 : c'est le geste du joueur.
+  - La borne des 7 jours (1 i) arrête une lecture à l'instant même où le ménage efface déjà. Elle n'efface rien de plus.
+  - Ne pas restaurer le verrou du soir (défini en 1 b ; point 1 c) n'efface rien.
+- D-110 point 3 garde aussi au porteur « ce qui toucherait une règle du jeu ou la promesse ». Aucun point ne change ce qu'on joue, ce qu'on devine, ce qui se révèle, ni qui reçoit un titre (critère de D-115 point 22).
+  - Le point 1 b peut priver tout le monde du message de 18h, un soir de panne. C'est le prix d'une panne rare, pas une règle du jeu. Il évite l'inverse : le message reçu deux fois, contre le message unique de 18h (§2).
+  - La garde du point 5 d arrête un toucher égaré, pas un geste du jeu. Une carte passée se reprend toujours (D-118 point 1).
+- Décisions du porteur touchées, chacune dite à son point :
+  - D-078 point 1, ratifié par D-101, et D-102 point 2 : l'exception de la fuite, dans la note de la porte web, les toucherait. Elle n'est pas décidée ici : elle va au porteur (2 a ; « Ne décide pas »). Écart relevé par Cohérence ;
+  - D-048 et D-102 point 3 : lancer une restauration (Lecture, ci-dessus), le conteneur du pas des migrations (1 d) et la mesure d'une restauration chez l'hébergeur (1 f) sont au porteur ; pour cette mesure, le prix est dit d'abord s'il y en a un (D-063) ;
+  - D-014 :
+    - des détails de dessin de plus (point 5), qui élargissent de nouveau l'exception à D-022, après D-118 point 10 h ; D-011 est tenu par des captures et le retour offert. D-012 tient : aucune couleur nouvelle (Direction artistique) ;
+    - le point 3 c (`svh`) le touche à part, comme D-118 point 6 f « touche D-014 (écrans seuls) » ;
+    - la phrase du défi sur 5.1 (3 g) le touche aussi. Lecture de l'équipe, d'après Cohérence : D-022 n'est pas modifié. Il dit que « les petites règles d'écran […] ne sont pas un redessin », et la phrase prend la place d'une phrase déjà hors maquette (`apresQuitter`). D-117 point 4 a a ajouté une ligne sur 5.1 de la même façon. D-011 est tenu de même : une capture de 5.1 avec la phrase, et le retour offert.
+- Entrées par délégation que celle-ci modifie, comme D-102 point 1 le permet :
+  - D-117 point 5, durci : jamais de retour en arrière de 17h30 à 18h30, même en redémarrant (2 a) ;
+  - D-117 point 3 b et D-118 point 7 a, par une exception : la phrase revient en réponse au lien retouché, et à ce seul geste (3 a, 3 g) ;
+  - D-118 point 9 c, pour son « seulement », et D-117 point 3 a que 9 c modifie : la phrase va aussi sur le 5.1 du parcours, pour un compte sans cercle (3 g) ;
+  - la lettre de D-118 point 6 d : 60 px devient 75 px, filet compris (3 b) ;
+  - la lettre de D-118 point 10 d : une cinquième phrase, et deux ombres au lieu du filet (5 a) ;
+  - la lettre de D-118 point 10 e, pas son fond (5 c) ;
+  - D-118 point 1, touché : « Passer » retrouve une garde de 0,3 s après une feuille (5 d) ;
+  - D-118 point 10 g, complété : un cas sur 5.1 (3 g) et une ligne sous le bouton de la carte du soir (5 b, d'après UX) ;
+  - D-116 point 2 g et D-118 point 8, touchés pour un affichage (5 b).
+- Désaccord nommé : 1 c (Juridique et la revue du septième tour ; l'orchestrateur suit la revue). Juridique n'a pas été reconsulté après la revue.
+- Deux choix retenus par l'orchestrateur, par délégation, chacun avec sa raison, dite à son point :
+  - l'hébergeur d'abord, pour le pas des migrations (1 d) ; le huitième tour l'écrit « voie préférée » ;
+  - la branche des Réglages ne part qu'avec le lot A (3 f).
+- La place d'un état du système dans la carte du soir (5 b) suit la retouche nommée par la Direction artistique, confirmée par UX.
+- Ce qui est mesuré l'est dans Chromium seulement. Aucun vrai téléphone n'a rien vérifié, et rien n'est joué chez l'hébergeur.
+- À dire au porteur après coup (fin de l'entrée).
+
+**La restauration après une panne (lot 7, serveur)**
+
+1. **Restaurer une copie de secours : les gestes et leurs bornes.** Le mode d'emploi est le LISEZMOI de la base (`jeu/src/base/LISEZMOI.md`, « Restaurer une sauvegarde », pas 0 à 5). Les pas : 0, arrêter les serveurs et le vérifier ; 1, lire sur la base perdue la liste des cercles « en service » et les deux journaux (effacements, départs) ; 2, restaurer la copie, lire ses listes, jouer les migrations ; 3, les rejeux ; 4, la vérification ; 5, rouvrir. Aucun outil n'appelle encore ces gestes, et l'interrupteur des cercles vides (le réglage de D-117 point 8) est éteint (revue du septième tour, verdict). Le LISEZMOI n'est qu'un mode d'emploi : lancer une restauration sur la vraie base est une décision du porteur (Lecture de l'équipe).
+   - **a. Les serveurs restent arrêtés pendant toute l'opération.**
+     - Pourquoi (revue du sixième tour, point 3) : le jeu n'a qu'un conteneur. Arrêté, rien n'écrit : ni échange, ni planificateur, ni ménage.
+     - On vérifie qu'aucun ne tourne, de deux façons : chez l'hébergeur, la liste des conteneurs ne montre aucun `web` ; dans la base, aucune autre connexion du même rôle. Le compte des connexions est un instantané : un serveur au repos ferme une connexion inactive au bout de dix secondes. On le refait donc deux ou trois fois sur une demi-minute, et il doit valoir 0 chaque fois (conseil de la revue du septième tour, écrit au LISEZMOI au huitième tour).
+     - **Si une lecture du pas 1 échoue, on s'arrête avant de restaurer.** Restaurer quand même se décide avec le porteur.
+     - « Restaurer quand même » a deux branches. Avec les journaux, sans la liste « en service » : les rejeux se font, sans l'effacement des cercles disparus ni la vérification du pas 4 ; depuis le huitième tour, une fonction à part vérifie les rejeux (1 g). Les cercles effacés depuis la copie reviennent, vides, et restent tant que l'interrupteur des cercles vides est éteint. Quand c'est « Tout effacer » qui les avait effacés, ce retour va contre un geste du joueur : à signaler à Juridique, avec la question ouverte de l'article 17 (Cohérence).
+     - Sans les journaux, des joueurs qui ont tout effacé depuis la copie reviendraient. Le LISEZMOI écrit : « À décider avec le porteur et Juridique avant de rouvrir ». Juridique : « à trancher par le porteur et l'avocat avant tout usage » (art. 17). Rien n'est décidé (« Ne décide pas »).
+     - Les gestes se lancent depuis la version en service, celle qui redémarre. Aucune installation ni aucun retour en arrière pendant l'opération.
+     - La machine de l'opération garde le fichier des listes et des journaux jusqu'au pas 5. Ce n'est jamais une machine éphémère.
+     - Construit et relu : l'arrêt des serveurs, et l'arrêt de l'opération si une lecture du pas 1 échoue, au sixième tour (`244f29f`, lu dans sa revue seulement) ; les deux branches, la version, la machine et l'arrêt vérifié, au septième (`03ea48a`, `0c0ea81`). La revue du septième tour : « Les deux branches de « restaurer quand même » sont bien écrites. » Construit et relu : le compte refait, au huitième tour (`2b24c56`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Source : `lot7-serveur-tour6-revue-code.md`, points 3 et 4, constat 6 ; `lot7-serveur-tour8-construit.md`, « Remarques de la revue » ; `lot7-serveur-tour7-construit.md`, constat 6 ; `lot7-serveur-tour7-revue-code.md`, point 4 ; `duree-score-verrou-soir-juridique.md`, « Limites et doutes ».
+   - **b. On ne rouvre jamais de 17h30 à 18h30, heure de Paris : ni en redémarrant les serveurs, ni en rouvrant le jeu par le lien de coupure.** Couper reste permis à toute heure (D-078 point 1, D-101) : la règle ne vaut que pour la réouverture qui suit une restauration.
+     - Pourquoi : de 18h00 à 18h30, un serveur qui démarre rattrape le message de 18h. Si le message était parti avant l'arrêt, la copie n'a pas les lignes du verrou du soir, et il repartirait à tout le monde. Le verrou du soir, c'est une ligne par soir et par abonnement : les « Envois du message » de `docs/etape-6/donnees.md` (l. 421). Ouvrir le lien de coupure relance le planificateur de la même façon. Lu dans le code, non rejoué.
+     - La demi-heure d'avant 18h est une marge : rouvrir à 17h45 ne renvoie rien.
+     - Le coût : si les serveurs étaient arrêtés avant 18h, attendre 18h30 prive tout le monde du message ce soir-là.
+     - L'en-tête de `restauration.ts` disait que le message repartirait pendant toute l'heure. C'était faux de 17h30 à 18h00 : il est corrigé.
+     - Construit et relu : la fenêtre (`03ea48a`). Construit et relu : le lien de coupure, la marge, le coût et l'en-tête, au huitième tour (`530c752`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Source : `lot7-serveur-tour7-construit.md`, constat 6 ; `lot7-serveur-tour7-revue-code.md`, point 4 et constat 6 ; `lot7-serveur-tour8-construit.md`, constat 6.
+   - **c. Le verrou du soir n'est pas restauré.**
+     - La proposition du septième tour, non construite : lire au pas 1 les abonnements qui ont déjà reçu le message ce soir-là, puis réinsérer leurs lignes avant de rouvrir.
+     - **La revue du septième tour ne la recommande pas** (point 6). Le verrou tient au numéro de l'abonnement. Un appareil réabonné depuis la copie a un autre numéro dans la copie : il recevrait le message deux fois. Deux comptes sur un même iPhone posent le même problème. Faire le lien par le jeton de l'appareil mettrait des jetons dans le fichier gardé : c'est pire. Le gain serait de trente minutes d'attente au plus, une fois, dans une opération rare.
+     - **Juridique** (question 5) jugeait la restauration acceptable, à condition de montrer ces lignes dans « Emporter mes données » (« Restaurer et montrer », recommandé, avec cinq conditions). Il jugeait « Ne pas restaurer » légal, en supposant qu'alors chacun recevrait le message deux fois.
+     - Désaccord nommé : Juridique répond sur le droit ; la revue, sur le risque technique, qu'il ne traite pas. L'orchestrateur suit la revue.
+     - La fenêtre du point b suffit contre le message en double. Lecture de l'orchestrateur, d'après la revue, lue dans le code, non rejouée.
+     - Juridique n'a pas été reconsulté après la revue. Sa crainte, le message en double, est levée par la fenêtre, pas par lui.
+     - Rien n'est construit, et rien n'est à construire. La proposition est retirée du rapport du septième tour (huitième tour).
+     - Source : `lot7-serveur-tour7-construit.md`, « Proposition, non faite » ; `lot7-serveur-tour7-revue-code.md`, point 6 ; `duree-score-verrou-soir-juridique.md`, question 5 ; `lot7-serveur-tour8-construit.md`, en tête.
+   - **d. Le pas des migrations se joue de préférence chez l'hébergeur, dans un conteneur d'une seule commande.**
+     - Le pas lui-même (septième tour) : serveurs arrêtés, entre la lecture des listes de la copie et les rejeux, on joue les migrations et les droits avec le code en service (`npm run migrer`). Sans lui, une copie plus vieille que la dernière migration fait échouer les deux rejeux.
+     - Le risque (revue du septième tour, constat 2) : la commande joue les migrations du dossier d'où elle part. Un poste en avance jouerait une migration non livrée, en pleine panne, hors du circuit de mise en ligne. Le serveur qui redémarre ne le verrait pas.
+     - **L'hébergeur d'abord : retenu par l'orchestrateur, par délégation ; le huitième tour l'écrit « voie préférée ».** La revue du septième tour proposait deux voies, sans en préférer une. La raison du choix : chez l'hébergeur, le conteneur porte par construction le code installé. L'erreur de version ne peut donc pas s'y produire. Le choix entre deux voies proposées a un précédent dans D-115 (Cohérence).
+     - Ce conteneur est un geste sur le compte du porteur : il lui revient (D-102 point 3 ; D-048). Il ne garde rien, et le fichier des listes reste sur la machine de l'opération.
+     - Sinon, on joue le pas depuis le commit de la branche d'où l'hébergeur installe, dans un dossier sans modification.
+     - Dans les deux cas, on lit le nombre de migrations que la commande écrit. On attend d'ordinaire 0, sinon les migrations livrées depuis la copie. S'il étonne, on s'arrête, et on appelle un développeur.
+     - Construit et relu : le pas (`7112bf2`). Construit et relu : la version du code et le nombre lu, au huitième tour (`7034ae3`), écrits comme ci-dessus (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Non vérifié chez l'hébergeur : que ce conteneur porte bien le code installé et les réglages du serveur.
+     - Source : `lot7-serveur-tour7-construit.md`, constat 2 ; `lot7-serveur-tour7-revue-code.md`, point 3 et constat 2 ; `lot7-serveur-tour8-construit.md`, constat 2.
+   - **e. Une copie restaurée sans ses droits : on joue d'abord les migrations, puis on lit les listes de la copie, toujours avant tout rejeu.**
+     - Le cas, reproduit par la revue du septième tour (constat 3) : en mode « roles », une copie restaurée sans ses droits refuse la lecture des listes. Après le pas des migrations, la lecture passe. En mode « repli », elle passe avant comme après.
+     - Les outils de restauration des hébergeurs omettent souvent les droits. Ce que fait Scalingo n'est pas connu.
+     - Pourquoi c'est sûr (huitième tour) : ce pas ne fait aucun rejeu, n'efface personne et ne retire aucune place. Il redonne les droits et ne joue que les migrations que la copie n'a pas, et chacune se relit avant : si l'une touche aux lignes des cercles ou des places, on s'arrête.
+     - Un test avec une vraie sauvegarde, restaurée sans ses droits, dans les deux modes.
+     - Construit et relu : huitième tour (`4b77a0b`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour. Non vérifié chez l'hébergeur : ce que son outil de restauration fait des droits.
+     - Source : `lot7-serveur-tour7-revue-code.md`, constat 3 ; `lot7-serveur-tour8-construit.md`, constat 3.
+   - **f. Le seuil de deux heures entre les lectures.**
+     - Ce qui est construit (`b9f2d0b`) : la date de lecture entre dans l'étiquette et dans l'empreinte de chaque liste. Une lecture du pas 1 faite après les listes de la copie est refusée, comme une lecture faite plus de deux heures avant.
+     - Pourquoi si serré (septième tour) : un refus n'efface rien, alors qu'une liste trop vieille acceptée efface pour de bon un cercle en service.
+     - L'issue (revue du septième tour, constat 4) : une fois le seuil dépassé, la base perdue ne se relit plus. On passe alors dans la branche « avec les journaux, sans la liste » (point a), avec ses conséquences. Comme en 1 a, ce passage se décide avec le porteur.
+     - Les journaux servent encore s'ils ont été lus après l'arrêt des serveurs de cette opération : on le dit au porteur. Le message de refus renvoie à cette issue.
+     - Les deux listes de la copie doivent porter la même date de lecture : une garde de plus, avec son test (remarque de la revue).
+     - On mesure une restauration chez l'hébergeur, sur une base d'essai, avant de se fier aux deux heures : « quelques minutes » est une supposition. Une durée qui approche deux heures fait revoir le seuil.
+     - **Ce geste est au porteur, prix dit d'abord s'il y en a un (D-102 point 3, D-063).** Il demande peut-être une base de plus chez l'hébergeur : hypothèse de Cohérence, à vérifier.
+     - Construit et relu : le seuil. Construit et relu : l'issue, la mesure écrite et la garde des dates, au huitième tour (`e53bb16`, `3a6fa75`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Source : `lot7-serveur-tour7-construit.md` ; `lot7-serveur-tour7-revue-code.md`, constat 4 et remarques ; `lot7-serveur-tour8-construit.md`, constat 4 et « Remarques de la revue ».
+   - **g. Le rejeu des départs reçoit la liste « en service ».** Il garde un cercle qui s'y trouve, comme le fait déjà le rejeu des effacements (`f4e5878`).
+     - Exemple (fictif, revue du septième tour, constat 1) : la copie contient « Clan », dont Ana est la seule membre. Depuis, Bob y est entré, puis Ana l'a quitté. Restaurée, la copie remet Ana seule dans « Clan ». Le rejeu refait son départ. L'interrupteur des cercles vides allumé, il effacerait « Clan », pourtant en service.
+     - Rien n'arrive aujourd'hui : l'interrupteur est éteint. Mais la vérification passerait au rouge dans un cas courant, et une fausse alerte apprend à ne plus regarder.
+     - Le rapport du septième tour croyait le cas rare (le second temps de « Quitter » en panne) ; la revue le corrige.
+     - Un test avec cette scène. S'y ajoute le test qui manque à une garde des rejeux : la vérification de la liste qu'ils reçoivent (constat 5). Une liste fausse, de six façons, est refusée avant toute écriture.
+     - La branche « avec les journaux, sans la liste » se vérifie maintenant par une fonction à part, qui ne change rien.
+     - Reste une remarque de la revue, non traitée : les rejeux ne contrôlent aucune date.
+     - Construit et relu : huitième tour (`186791a`, `adf475b`, `2b24c56`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Source : `lot7-serveur-tour7-revue-code.md`, constats 1 et 5 ; `lot7-serveur-tour8-construit.md`, constats 1 et 5, « Remarques de la revue » et « Ce qui n'a pas été vérifié ».
+   - **h. Une restauration qui perd des données se note au registre interne des violations, d'après Juridique, à confirmer par l'avocat.**
+     - Lecture de Juridique, introduite par « À mon sens » et posée « pour l'avocat » : c'est une violation de disponibilité (art. 4.12). Elle se note au registre interne (art. 33.5), même quand rien n'est à déclarer à la CNIL.
+     - Une ligne le dit, au LISEZMOI, pas 5. On y note la date, ce qui est perdu, qui est touché et ce qui est fait.
+     - Qui tient ce registre, et sous quelle forme : à voir avec Juridique (huitième tour).
+     - Construit et relu : huitième tour (`4ba04a0`) (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - Source : `duree-score-verrou-soir-juridique.md`, « Limites et doutes » ; `lot7-serveur-tour8-construit.md`, « Juridique ».
+   - **i. Les bornes des 7 jours sont dans le code.**
+     - La lecture de l'annonce et du miroir exige moins de 7 jours depuis la liaison du lien. Le ménage efface à 7 jours ou plus. Les deux se complètent à la milliseconde (sondé à −1, 0 et +1 ms).
+     - Le ménage passe chaque jour à partir de 4h, et réessaie tous les quarts d'heure jusqu'à 17h30.
+     - Rien d'autre ne lit l'annonce ni le miroir (revue du sixième tour, point 5).
+     - « Emporter mes données » n'est pas borné : le fichier dit ce que la base garde. Juridique : « Le cacher reviendrait à cacher une donnée encore gardée. »
+     - Exemple (fictif, Juridique) : Marie répond au premier texte le lundi à 10h. L'annonce et le miroir s'arrêtent le lundi suivant à 10h pile. Le ménage du mardi, à 4h, efface le score, 18 heures plus tard. Pendant ces 18 heures, seule Marie le retrouve, dans son fichier.
+     - **Le « en construction » de D-118 point 3 (« La borne ») est construit.** Le désaccord de ce point n'est pas tranché.
+     - Construit et relu : la borne au sixième tour (`244f29f`) ; le test à la milliseconde au septième (`ef8dfb6`).
+     - Le bilan d'un joueur provisoire, passé 7 jours, est établi par un test au huitième tour (`93497de`), relu (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour. À l'instant exact, sa session est finie. Avec une session plus longue, la base refuse quand même : elle ne montre le lien lié que 7 jours. Le « seul » de Juridique est juste.
+     - Limite : non rejoué sous un fuseau qui change d'heure.
+     - Source : `lot7-serveur-tour6-revue-code.md`, point 5 ; `lot7-serveur-tour7-revue-code.md`, point 7 ; `duree-score-verrou-soir-juridique.md`, question 1 et question 4 ; `lot7-serveur-tour8-construit.md`, « Établi : le bilan provisoire et le miroir ».
+   - **j. La phrase de 2.4, dans la version exacte de Juridique, et ses lieux alignés.**
+     - `jeu/CONTRAT.md`, 2.4 (l. 210) : « « Non conservé » (D-006) : le bilan ne se montre qu'à la fin du défi. Seul le score reste en base, pour l'annonce à l'invitant. Il s'efface dès que l'invitant a vu l'annonce (`POST /api/vu { objet: 'annonces' }`). Sinon, 7 jours après la liaison du lien, l'annonce et le miroir ne se montrent plus à l'invitant, et le score s'efface au premier passage du ménage qui suit (chaque jour à partir de 4h, heure de Paris). Entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » de l'invité le donne encore. Sans compte, le score part avec le joueur provisoire. »
+     - Pourquoi Juridique corrige la phrase de la revue : « Sans compte, il part avec le joueur provisoire » se lisait « le fichier part » ; un ménage qui échoue n'est pas un « passage » ; « heure de Paris », comme ailleurs ; « Entre ces 7 jours et ce passage » plutôt que « D'ici là », qu'on peut lire « dès maintenant ».
+     - Les trois autres lieux, alignés sur elle avec les phrases de Juridique : « Les durées proposées » (l. 848) et la durée du score dans `jeu/src/base/carte.ts` (l. 119), avec « passé ces 7 jours » au lieu de « dès ces 7 jours » (deux retouches que Juridique dit « facultatives ») ; la durée du miroir (l. 125), qui doit dire en plus que le fichier du créateur donne encore la ligne du miroir : « … ou au départ du créateur. Passé ces 7 jours, il ne se montre plus au créateur ; jusqu'au ménage, seul le fichier « Emporter mes données » du créateur le donne encore ».
+     - Une réserve de Juridique sur « seul » : le bilan d'un joueur provisoire passé 7 jours. Le test du huitième tour la lève (point i).
+     - Dans le fichier « Emporter mes données », la phrase de Juridique pour `score_de_ton_defi`, mot pour mot.
+     - Juridique : aucune décision du porteur n'est modifiée.
+     - Construit et relu : huitième tour (`4ba04a0`), aux lignes 210 et 848 de `jeu/CONTRAT.md`, aux lignes 119, 125 et 132 de `carte.ts`, et dans le fichier emporté (OK avec corrections, `lot7-serveur-tour8-revue-code.md`) ; corrections au neuvième tour.
+     - À faire confirmer par Juridique (huitième tour) : « premier passage du ménage », ajouté par l'auteur au début de la ligne du miroir ; la nuance du défi d'un compte, à la ligne 132 de `carte.ts` ; le miroir, qui n'a aucune phrase dans l'en-tête du fichier du créateur.
+     - Établi au huitième tour, comme Juridique le demandait : le ménage ne tourne pas pendant une coupure du jeu, et reprend au créneau suivant ; les phrases de `carte.ts` ne sont jamais montrées aux joueurs.
+     - Source : `lot7-serveur-tour6-revue-code.md`, constat 8 ; `lot7-serveur-tour7-construit.md`, constat 8 ; `duree-score-verrou-soir-juridique.md`, question 1 ; `lot7-serveur-tour8-construit.md`, « Juridique », « Établi » et « Ce qui n'a pas été vérifié ».
+
+**La porte web : la note de mise en ligne, et un lien touché trop tôt (intégration 1)**
+
+2. **La note de mise en ligne** (`docs/etape-6/sortie/note-mise-en-ligne.md`), que le porteur suit pour mettre la porte web en ligne, et un geste de l'entrée. Choix par délégation des quatrième, cinquième et sixième tours. D'après les revues des quatrième et cinquième tours, aucune décision antérieure n'est touchée. Cohérence relève un écart, dit en a.
+   - **a. Le titre de la règle 1, tel que décidé ici : « Après un retour en arrière, il reste toujours un geste à faire. Et jamais de retour en arrière entre 17h30 et 18h30. »**
+     - Revenir en arrière, c'est remettre en ligne la version d'avant (`38fffe7`). Entre 17h30 et 18h30, chaque démarrage peut retarder d'une minute ou deux le message de 18h.
+     - Applique au retour en arrière la fenêtre de D-102 point 2 (jamais de 17h30 à 18h30). **Durcit D-117 point 5** : jamais, même en redémarrant. La revue du troisième tour jugeait qu'un message retardé « d'une minute ou deux » « ne justifie pas « jamais » » et proposait « évitez d'en faire un » ; l'auteur du quatrième tour a gardé « jamais », comme la fenêtre de D-102 point 2. **L'exception de la fuite étendrait D-078 point 1 (ratifié par D-101) à un retour en arrière, que ce point exclut, et ferait exception à D-102 point 2 : elle n'est pas décidée ici, elle va au porteur.** D'ici sa réponse, une fuite se traite par la coupure, à toute heure (D-078 points 1 et 3).
+     - D'où vient l'exception (Cohérence) : de l'auteur du quatrième tour, « décidé par délégation ». Aucune entrée du journal ne la porte. La raison de l'auteur : pour une fuite, le retard du message compte moins qu'elle.
+     - La note porte encore « , sauf fuite de données », au titre de la règle 1 et à sa troisième puce (« Seule exception : une fuite de données. »). Elle sera retouchée au septième tour de l'intégration 1, après la revue en cours (« À aligner »). **La note ne part pas au porteur tant que ce retrait n'est pas fait et relu.** Le retrait est provisoire : la mention reviendra après la réponse du porteur, s'il dit oui.
+     - Construit et relu : `94a3e16` (quatrième tour), avec l'exception. La revue : « Le titre et la troisième puce se lisent dans un seul sens, et ne se contredisent plus. » À construire : le retrait de l'exception.
+     - Source : `integration1-tour4-construit.md`, constat 3 (sur la revue du troisième tour, constat 3) ; `integration1-tour4-revue-code.md`, point 5 ; `integration1-tour3-revue-code.md`, constat 3 ; `d119-coherence.md`, B1.
+   - **b. La troisième puce de la règle 1 : « Sachez qu'après ce retour, s'il va au bout, la coupure ne tient plus : un jeu coupé se rouvre, et le lien ne coupe plus rien. Pour couper, il reste la mise à zéro du serveur, avec nous. »**
+     - La phrase sans « s'il va au bout » vient de la revue du quatrième tour (constat 4). L'ancienne disait moins que ce qui arrive : un porteur qui a coupé le jeu pour une fuite, puis revient en arrière, rouvrait le jeu sans le savoir. Construite au cinquième tour (`f3543c1`), relue mot pour mot.
+     - La revue du cinquième tour (remarque 2) propose « s'il va au bout » : plus haut, la note dit qu'un retour qui échoue laisse le jeu dans son dernier état.
+     - Construit, non relu : « s'il va au bout », au sixième tour (`dfeb62f`) ; sa revue est en cours.
+     - À savoir pour la question au porteur (Cohérence) : un retour en arrière rouvre un jeu coupé. En cas de fuite, c'est un risque de plus.
+     - Source : `integration1-tour4-revue-code.md`, constat 4 ; `integration1-tour5-revue-code.md`, remarque 2 ; `integration1-tour6-construit.md`, « Remarques 2 et 3 ».
+   - **c. La puce de repli du filtre ajoute « ou si tout le journal s'affiche sans tri ».** Elle dit : « Si rien ne s'affiche, même avec `--lines 5000`, ou si tout le journal s'affiche sans tri, le filtre ne marche peut-être pas. » Le filtre n'a pas été essayé. Construit : `94a3e16`, dans le tour relu au quatrième tour ; sa revue ne nomme pas cette puce. Source : `integration1-tour4-construit.md`, constat 3.
+   - **d. « elle peut ne pas suivre ».** Une page mélangée : une page déjà ouverte, qui mêle des fichiers de l'ancienne version et de la nouvelle. Dans la puce « Les pages déjà ouvertes dans Chrome », la page mélangée « ne suit pas » un « Me déconnecter » fait ailleurs. « elle non plus ne suit pas » devient « elle peut ne pas suivre ». Pourquoi (revue du cinquième tour, remarque 3) : c'est vrai pour le mélange gardé, mais une page mélangée dans l'autre sens, dans un onglet, marche et suit. Construit, non relu : au sixième tour (`dfeb62f`) ; sa revue est en cours. Source : `integration1-tour5-revue-code.md`, remarque 3 ; `integration1-tour6-construit.md`, « Remarques 2 et 3 ».
+   - **e. La puce « Le moment » : « le jeu peut alors ne pas s'afficher »**, au lieu de « le jeu ne s'affiche pas ». L'auteur l'a changée de lui-même : l'ancienne contredisait la nouvelle phrase des pages mélangées. Certains mélanges ne se chargent pas, d'autres marchent. Revue du cinquième tour : « juste, et nécessaire ». Construit et relu : `103697a`.
+   - **f. Un lien touché pendant l'écriture du trousseau : le joueur reste sur le défi en cours.**
+     - Le cas (fictif, revues des quatrième et cinquième tours) : le joueur accepte la carte d'accord du défi de Thomas. Pendant que sa session s'écrit dans le trousseau, il touche le lien de Léa.
+     - Avant : l'écran de Léa s'ouvrait sans carte d'accord, et sa réponse partait avec la session de Thomas.
+     - Maintenant : l'accord relit le numéro du défi après avoir rangé la session. S'il a changé, il ne marque rien, et le lien est rouvert avec la session. Le serveur répond « un défi à la fois ».
+     - Le joueur reste sur le premier texte du défi de Thomas, avec « Un défi à la fois : tu reprends celui qui est en cours. ». Sa carte ne revient pas : son accord est fait.
+     - Le lien de Léa est oublié sans un mot, comme pour tout « un défi à la fois ». Le joueur pourra le toucher de nouveau une fois ce défi fini. La position choisie avant la carte (« Favorable ») est oubliée aussi : il la touche de nouveau.
+     - La fenêtre dure le temps d'une écriture du trousseau, quelques millisecondes sans doute. Sur un iPhone, l'écran de Léa n'a sans doute pas le temps de paraître. La réouverture ne boucle pas, et ne compte pas dans la limite des trois accords par lien.
+     - Construit et relu : `f3bb747`.
+     - La revue du cinquième tour demandait encore quatre corrections, aucune bloquante : la fin d'un geste oublié redessinait l'écran d'après ; l'échec tardif de « Qui, durée, droits » s'affichait sur la feuille du lien suivant ; une garde et un ordre étaient sans test. Aucune ne posait une donnée fausse, ni n'envoyait rien au mauvais défi.
+     - Les quatre sont construites, non relues : sixième tour (`bc9b243`, `c6e9cee`, `b73cf8d`, `a2a5a57`) ; sa revue est en cours.
+     - Source : `integration1-tour5-construit.md`, constat 2 ; `integration1-tour5-revue-code.md`, point 2 et remarque 5 ; `integration1-tour6-construit.md`, constats 1 à 4 et remarque 5.
+
+**Le lot 7, écrans**
+
+3. **Le défi arrêté venu d'un lien, et les derniers pixels des Réglages.**
+   - **a. Un défi arrêté qui venait d'un lien affiche « Ton défi s’arrête là. Il faudra une nouvelle invitation. ».** Tant que ce téléphone s'en souvient, un lien dont il jouait le défi ne mène pas à « Ce lien ne marche pas » (limites : après une relance, et sur la porte web, point g).
+     - Le cas (fictif) : un joueur inscrit relève, par un lien, le défi de Thomas. Thomas quitte son cercle, et le défi s'arrête. Le joueur touche « Continuer ». Depuis `db57034` (point e), il arrive sur Aujourd'hui sans un mot. S'il retouche le lien, il lit « Ce lien ne marche pas […] demandes-en un nouveau à la personne qui te l'a envoyé » : l'écran que le journal écarte, parce qu'il renvoie vers la personne partie (D-115 point 18 ; revue de la phase 5, constat 1).
+     - La règle (UX) vaut chaque fois que ce téléphone apprend que le lien du défi qu'il jouait ne marche plus : une réponse refusée, l'ouverture de Rejoindre refusée, « Continuer » refusé, un état relu qui rouvre le lien et reçoit « inconnu ».
+     - Un écart, trouvé à la phase 6 : l'état relu ne rouvre pas le lien. Le défi reste à l'écran tel quel. L'arrêt s'apprend au geste suivant : une réponse, « Texte suivant », le bilan, Rejoindre. Le lien ne se rouvre qu'après un refus, ou par « Réessayer ». Chacun de ces chemins mène à la phrase.
+     - Où : sur Répondre ou l'attente, à la place de la ligne du défi ; sur Deviner, dans la ligne d'avis, dans l'ordre de D-118 point 10 g ; jamais sur Rejoindre.
+     - Quand : dès le premier dessin d'Aujourd'hui. Elle part comme décidé (D-118 point 7 b).
+     - Les mots de ce point. Le **lien suivi** est le lien du défi que ce téléphone joue, et qu'il garde en mémoire. Le **relevé des cercles** est la liste des cercles du joueur, que l'écran demande au serveur pour la comparer à la précédente, par leurs identifiants. Un **lien conclu** est un lien suivi dont ce téléphone a appris la fin (défi arrêté, cercle rejoint, ou fin dite par un écran), et qu'il garde en mémoire jusqu'à la relance.
+     - Les cercles de départ se relèvent deux fois : à l'ouverture du défi par le lien, puis au chargement de Rejoindre. Un cercle nouveau à l'arrêt fait taire la phrase.
+     - Le lien retouché : ce téléphone garde en mémoire le lien dont il a vu le défi s'arrêter. Si le serveur répond « inconnu » pour ce lien, Aujourd'hui s'ouvre avec la même phrase, à chaque toucher. Pour tout autre lien inconnu, l'écran ne change pas. La mémoire s'efface à la relance de l'application et à « Me déconnecter ». Le point g corrige ce lien retouché : le relevé des cercles passe avant la phrase.
+     - Pourquoi redire la phrase : le joueur vient de faire un geste, et un geste sans réponse se lit comme une panne. « Une même fin se dit une fois » vaut pour ce que l'écran affiche de lui-même, pas pour la réponse à un geste.
+     - Écartés : ne rien afficher au lien retouché (le joueur croirait à une panne) ; reformuler « Ce lien ne marche pas » (le serveur ne distingue pas un lien effacé par un départ, sauf à garder une trace, voie déjà écartée) ; N13 ou l'écran de D-115 point 18.
+     - **Précise D-117 point 3 d**, tel que D-118 point 9 c le modifie (« un geste refusé » couvre un défi ouvert par un lien, à toute étape). **Précise D-117 point 3 e et D-118 point 7 d** (les cercles relevés deux fois). **Modifie D-117 point 3 b et D-118 point 7 a, par une exception** : la phrase revient en réponse au lien retouché, et à ce seul geste. Mots inchangés (D-118 point 7 b). Rien de neuf au serveur.
+     - Limites (UX), vérifiées à la phase 6 :
+       - un compte sans cercle peut relever un défi par un lien ; après l'arrêt, il arrive sur 5.1 sans un mot ;
+       - dans Chrome, un lien retouché recharge toujours la page, et la mémoire est perdue (lu dans le code, pas vu sur un téléphone) ;
+       - le point g répond aux deux ;
+       - après une relance, le lien retouché retrouve l'écran actuel. Garder la mémoire sur le téléphone serait une donnée nouvelle : UX ne le recommande pas avant la sortie.
+     - Un défaut de `db57034`, trouvé et corrigé en chemin (phase 6). Après Rejoindre, le premier dessin d'Aujourd'hui pouvait remontrer un instant « Défi de Thomas à finir › ». Au pire, la phrase pouvait sortir après un défi rejoint. Un état lu avant la fin conclue ne remontre plus ce défi.
+     - Construit et relu : phase 6 (`9afeb49`) (OK avec corrections, `lot7-ecrans-phase6-revue-code.md`) ; corrections en phase 7. Vingt-trois tests, chacun avec sa contre-épreuve. Le test contre le vrai serveur du lot 7, avec le vrai « Quitter » de l'invitant, est impossible dans cette copie : à faire à l'intégration.
+     - Source : `defi-arrete-lien-rangee-ux.md`, question 1 ; `lot7-ecrans-phase5-revue-code.md`, point 6 et constat 1 ; `lot7-ecrans-phase5-construit.md`, « À trancher », 3 ; `lot7-ecrans-phase6-construit.md`, partie 1.
+   - **b. La rangée des 5 secondes fait 75 px au plus, filet compris : 60 px de texte, plus l'espace de toute rangée du bloc.**
+     - Pourquoi (UX) : les 60 px venaient d'un calcul fait avant la règle de D-118 point 6 e, qui a mis 15 px dans chaque rangée (7 en haut, 7 en bas, 1 de filet). La borne n'avait qu'un but : que Chrome à 375 × 667 tienne, marge de 24 px comprise.
+     - Mesuré, pire cas, Chrome à 375 × 667 : +34 px, et +48 avec le lot A. Le calcul donnait +13.
+     - Gagner 15 px coûterait l'espace intérieur, que 6 e écarte, ou des mots, que 6 d fixe inchangés.
+     - Le test (`reglages-tiennent.test.ts`) mesure la rangée entière, filet compris, et la borne à 75 px, sans soustraction. La mesure se refait après la fusion avec l'intégration 1 : les mots de l'icône n'ont jamais été mesurés dans la rangée.
+     - **Modifie la lettre de D-118 point 6 d** (60 px devient 75 px, filet compris) ; le fond tient : 60 px de texte. Tiennent : 6 e, D-112 à 375 × 667, et 6 g.
+     - Construit et relu : la rangée (`814047b`). Construit et relu : le test, à la phase 6 (`b2609f0`), avec ses contre-épreuves ; mesuré, 75 px partout (OK avec corrections, `lot7-ecrans-phase6-revue-code.md`) ; corrections en phase 7.
+     - Source : `defi-arrete-lien-rangee-ux.md`, question 2 ; `lot7-ecrans-phase5-revue-code.md`, constat 2 ; `lot7-ecrans-phase6-construit.md`, partie 2.
+   - **c. Les unités `svh` au-dessus de 660 px de haut aussi, et un repli `@supports` pour l'écran de secours, des deux côtés du seuil.**
+     - Front-end recommande `svh` partout, avec `vh` en repli. Pour `.corps.seul`, la même paire de lignes que sous le seuil.
+     - Pour `#secours`, un bloc `@supports (height: 1svh)`, au-dessus et au-dessous du seuil. Une déclaration qui contient `env()` ne se replie pas sur la ligne d'avant. Sans ce bloc, un navigateur sans `svh` mettrait la marge du haut à 0, et le titre de secours sous l'encoche. Le défaut existe déjà sous le seuil, pour un Chrome d'avant la version 108 et un iPhone SE de première génération resté en iOS 15.0 à 15.3.
+     - Ce que cela change : rien sur l'iPhone ni dans la fenêtre de l'icône, où `svh` vaut `vh`. Dans un onglet de Chrome, le texte ne descend plus d'environ 7 px de trop (un ordre de grandeur).
+     - **Confirme D-118 point 6 f** : `svh` pour les 12 %. Le `@supports` garde le `max()` de la zone sûre. Une précision : « le seuil ne touche pas l'iPhone SE » ne vaut que pour les deuxième et troisième générations (667 px de haut) ; la première fait 568 px.
+     - À tester dans Chromium et dans la passe WebKit. Un test refuse toute déclaration qui porte `svh` et `env(` hors d'un `@supports`. Seulement sur un vrai téléphone : les 7 px, et la hauteur sur laquelle Chrome compte le seuil.
+     - Construit et relu : la règle des 6 % sous le seuil, en `svh` (`49ae7b6`). Construit et relu : au-dessus du seuil, le `@supports` et le test, à la phase 6 (`b2bca75`) (OK avec corrections, `lot7-ecrans-phase6-revue-code.md`) ; corrections en phase 7. La passe WebKit n'a pas tourné : WebKit n'est pas installé sur la machine de construction. Elle est à lancer sur la machine macOS.
+     - Source : `svh-frontend.md` ; `lot7-ecrans-phase5-revue-code.md`, constat 4 ; `lot7-ecrans-phase6-construit.md`, partie 4.
+   - **d. La marque de la carte part pour chaque compte, au refus « accord requis ».**
+     - Le cas (revue de la phase 5, constat 3, lu dans le code) : la carte change pendant un défi, et le serveur refuse la réponse. L'écran montre la carte avec un état qui dit encore « accord à jour », et la marque ne part pas. Si le joueur refuse, les messages continuent jusqu'à la prochaine ouverture.
+     - Sur ce chemin, l'écran envoie la marque pour tout compte, sans lire l'état. Le serveur n'écrit rien si l'accord est à jour. Un test.
+     - Le reste de l'envoi est construit et relu (`f8cb8e2`) : au chargement de la carte, au « Retour » depuis le refus, après une relance ; jamais pour un joueur provisoire.
+     - **Précise D-118 point 4** (« L'écran renvoie la marque chaque fois qu'il montre la carte »). Lecture de l'équipe : la condition de ce point (aucune nouvelle carte servie à des comptes existants avant que ce soit construit et relu) tient jusqu'à la relecture de cette correction.
+     - Construit et relu : phase 6 (`c169f09`), avec le test et ses contre-épreuves (OK avec corrections, `lot7-ecrans-phase6-revue-code.md`) ; corrections en phase 7. « Non merci » n'envoie rien.
+     - Source : `lot7-ecrans-phase5-revue-code.md`, point 2 et constat 3 ; `lot7-ecrans-phase6-construit.md`, partie 3.
+   - **e. Le commit `db57034` est gardé.**
+     - Ce qu'il corrige (phase 5, trouvé en chemin) : venu d'un lien, le défi d'un joueur inscrit n'oubliait jamais son lien. Rejoindre fini, l'état relu le rouvrait. Celui qui venait d'entrer lisait « Ce lien a déjà servi… ». Après un obstacle, il lisait « Un défi à la fois » pour le défi même. Un lien échu revenait une seconde fois. Un défi arrêté montrait « lien illisible ».
+     - Sa conséquence : venu d'un lien, un défi arrêté ne disait plus rien. Le point a la corrige.
+     - La revue : « Ne pas retirer `db57034` pour autant : les trois autres cas qu'il corrige sont pires. » UX le garde aussi.
+     - Construit et relu.
+     - Source : `lot7-ecrans-phase5-construit.md`, « En plus » ; `lot7-ecrans-phase5-revue-code.md`, point 6 et constat 1 ; `defi-arrete-lien-rangee-ux.md`, question 1.
+   - **f. Le pire cas en 360 × 640 n'est pas une exception à demander : la branche ne part qu'avec le lot A.**
+     - Mesuré (phase 5, retrouvé au pixel près par la revue, refait chiffre pour chiffre à la phase 6) : sans le lot A, deux états défilent de 4 px, l'accord jamais demandé et la ligne des 5 secondes. Avec lui, rien ne défile, mais ces deux états entament la marge de 8 px.
+     - **Choix de l'orchestrateur, par délégation : la branche des Réglages ne part qu'avec le lot A.** Les sources disent seulement « si la branche part sans le lot A ». La raison du choix : avec le lot A, rien ne défile. Et le lot A est de toute façon nécessaire : sans son resserrement, la page dépasse (D-118 point 6 a).
+     - Reste au porteur la question de D-118 point 6 g pour ces deux états. UX : « La question de 6 g reste donc au porteur dans tous les cas. »
+     - Rien à construire.
+     - Source : `lot7-ecrans-phase5-construit.md`, « Les mesures » et « À trancher », 4 ; `lot7-ecrans-phase5-revue-code.md`, remarque 12 ; `defi-arrete-lien-rangee-ux.md`, question 2 ; `lot7-ecrans-phase6-construit.md`, partie 7.
+   - **g. Les réponses d'UX aux cinq questions de la phase 6, sur le défi arrêté venu d'un lien.** À construire : lot 7, écrans, phase 7, après la revue de la phase 6. Aucune réponse ne change le serveur (UX).
+     - **Un compte sans cercle : la phrase va sur 5.1.**
+       - Le cas (phase 6) : un compte sans cercle relève, par un lien, le défi de Thomas. Le défi s'arrête. Le joueur arrive sur 5.1, « Nomme ton cercle », sans un mot.
+       - Pourquoi (UX) : sans un mot, il croit à une panne, ou il croit qu'il doit créer un cercle pour finir le défi.
+       - La règle : quand l'état relu mène au 5.1 du parcours, la phrase prend sous le titre la place de « Tu n'es plus dans aucun cercle… » (`CERCLES.nommer.apresQuitter`), une fois. Mots inchangés. Sa forme est celle de cette phrase : un paragraphe à l'encre, en romain (D-118 point 10 f). VoiceOver lit le titre, puis la phrase.
+       - Si les deux phrases sont dues (un joueur qui a quitté tous ses cercles), celle du défi passe d'abord, pour cet affichage seulement. L'autre revient au dessin suivant (D-118 point 10 g).
+       - Elle part comme sur Répondre. Jamais sur le 5.1 ouvert par « Créer ». Rien n'est gardé pour plus tard : une fois le cercle créé, Répondre ne la montre pas.
+       - Écartés : au-dessus du titre (VoiceOver, posé sur le titre, la sauterait) ; un écran seul avant 5.1 (déjà écarté pour un compte, D-117 point 3).
+       - Hauteur, calculée, pas mesurée : le pire cas de 5.1 reste la variante d'après « Quitter ». Pour un compte qui n'a jamais eu de cercle, une ou deux lignes de plus. À mesurer en 375 × 667, 360 × 640 et 360 × 780, clavier fermé puis ouvert : le champ doit rester au-dessus du clavier (D-117 point 4 a).
+     - **Jamais N13 pour un compte dont ce téléphone suit le lien.**
+       - Le cas (phase 6) : à la réponse au premier texte, le serveur répond « lien échu » pour un lien inconnu. L'écran montre alors N13 : « Ce lien ne marche plus. […] Demandes-en une nouvelle à Thomas. » Il nomme l'invitant parti.
+       - La règle : pour un lien suivi, « lien échu » au premier texte est un arrêt comme les autres. Relevé des cercles, puis Aujourd'hui ou 5.1, avec la phrase.
+       - Pourquoi (UX) : D-117 point 3 d le dit déjà (« Jamais N13, qui nomme l'invitant »). Ce téléphone ne sait pas si le lien est échu ou effacé. Seule la phrase est vraie dans les deux cas.
+       - Ce qu'on perd : « Demandes-en une nouvelle à Thomas », quand le lien a vraiment échu pendant le premier texte. C'est rare.
+       - Sans lien suivi, N13 reste. L'invité sans compte reste hors de la règle (UX : hors de D-117 point 3 d, et rare).
+     - **Au lien retouché, le relevé des cercles d'abord ; et la phrase aussi après une fin dite par un écran.**
+       - Le cas (UX) : le défi de Marie s'arrête. Thomas lui envoie un nouveau lien, et elle entre. Le soir, elle touche l'ancien lien, resté dans la conversation. Sans relevé, Aujourd'hui lui dirait « Il faudra une nouvelle invitation », alors qu'elle est déjà dans le cercle.
+       - La règle : avec chaque lien conclu, ce téléphone garde aussi les cercles de la fin. Au retouché, il refait un relevé. Un cercle apparu depuis : pas de phrase. Un relevé coupé : pas de phrase.
+       - Une **fin dite par un écran** : un écran a déjà dit au joueur la fin de ce lien, « Ce lien ne marche plus » de Rejoindre, ou 5.14 (« Ce lien a déjà servi ») au premier texte. Après une telle fin, au lien retouché, si le serveur répond « inconnu », la phrase s'affiche. Pourquoi (UX) : la fin est sûre, et le joueur vient de faire un geste. Le silence se lirait comme une panne.
+       - Restent sans phrase au retouché : le défi rejoint, ici ou ailleurs ; la réponse de Rejoindre perdue ; le relevé coupé. Pourquoi (UX) : le joueur est alors sans doute dans le cercle, et la phrase serait fausse.
+       - UX corrige ainsi son avis précédent, partie « Le lien retouché », construit tel quel à la phase 6.
+     - **« Déjà servi » sur un lien suivi : un cercle nouveau mène à Aujourd'hui, sinon à 5.14.**
+       - Le cas (phase 6, lu dans le code, non joué) : le joueur rejoint sur un autre appareil pendant le défi. Au geste suivant, ce téléphone rouvre le lien. Le serveur répond « déjà servi », et 5.14 dit à un membre : « Ce lien a déjà servi. […] Demande à Thomas de t'en envoyer une nouvelle. »
+       - La règle : pour un lien suivi, « déjà servi » se lit avec le relevé des cercles. Un cercle nouveau : la fin se conclut sans phrase, puis Aujourd'hui. Aucun cercle nouveau : 5.14 tel quel, et c'est vrai, quelqu'un d'autre a pris le lien avant la première réponse du joueur. Relevé coupé : Aujourd'hui, sans phrase.
+       - Pourquoi (UX) : le cercle nouveau est le seul signe dont ce téléphone dispose, et D-118 point 7 d s'en sert déjà. Mots de 5.14 inchangés (D-014).
+       - La revue de la phase 6 a établi que le vrai serveur répond « déjà membre » à qui vient d'entrer par ce lien. Le cas « déjà servi » de cette réponse ne se produit donc pas. Seule la fin de l'écran « déjà membre », « Il n'a pas servi », est inexacte ici : UX est reconsulté.
+     - **Sur la porte web, le lien retouché perd sa mémoire : la limite est acceptée, et écrite.**
+       - Le cas (phase 6, lu dans le code) : dans Chrome, un lien d'invitation charge une page nouvelle, et la mémoire est perdue. Le lien retouché redonne « Ce lien ne marche pas ».
+       - Pourquoi l'accepter (UX) : le joueur de l'application voit déjà la même chose après une relance, et cette limite est acceptée. L'écran ne nomme personne. Le cas exige beaucoup : un joueur web, invité dans un second cercle, dont le défi s'arrête, et qui retouche l'ancien lien.
+       - Écarté : garder la mémoire sur l'appareil. Ce serait une donnée nouvelle, l'affaire de Front-end et de Juridique, après la sortie.
+       - Les trois autres réponses (5.1, N13, « déjà servi ») valent sur la porte web : elles se jouent dans la même page.
+       - Une ligne dans les limites. À vérifier sur un vrai Android que le lien retouché recharge la page. UX renvoie au §11.1 (web ou application), que le journal tient pour tranché par D-005 : sa réserve se lit « si la porte web grandit ».
+     - **Les trois choix d'exécution de la phase 6, revus par UX.**
+       - Le lien d'un défi conclu sans phrase, retouché : Aujourd'hui sans phrase. Corrigé par le troisième tiret : la phrase après une fin dite par un écran ; le relevé d'abord, pour tout lien. « Aucun cercle » passe dans les fins avec phrase (premier tiret).
+       - N13 au premier texte, compté comme une fin dite : corrigé par le deuxième tiret. Le choix reste juste pour 5.14 au premier texte. C'est une fin dite : pas de phrase sur l'écran qui suit ; au lien retouché, la règle du troisième tiret vaut.
+       - Un obstacle de Rejoindre (trois cercles, cercle complet), puis « Continuer » : confirmé. Le défi est encore en cours, et Aujourd'hui l'affiche (« Défi de Thomas à finir › »). Sa fin se dit une fois, par le premier des deux qui l'apprend.
+     - **Ce que le point modifie et précise.**
+       - **Modifie D-118 point 9 c pour son « seulement », et D-117 point 3 a que 9 c modifie** : la phrase va aussi sur le 5.1 du parcours, pour un compte sans cercle. Permis par D-102 point 1 : les deux entrées sont par délégation (Cohérence). UX écrivait « élargit ».
+       - **Modifie D-117 point 3 b et D-118 point 7 a, par une exception**, avec le point a : la phrase revient en réponse au lien retouché, et à ce seul geste, y compris après « Ce lien ne marche plus ».
+       - Précise D-117 point 3 e et D-118 point 7 d : « aucun cercle nouveau » vaut aussi pour zéro cercle, au lien retouché et pour « déjà servi » (UX).
+       - Ajoute un cas à D-118 point 10 g, sur 5.1 (UX).
+       - Touche D-014 (5.1), dans une place qui existe déjà (UX). D-022 n'est pas modifié, et D-011 est tenu par une capture de 5.1 avec la phrase et le retour offert (Lecture de l'équipe).
+       - Tiennent, d'après UX : les mots (D-118 point 7 b) et D-117 point 4 a. Tient aussi D-117 point 3 d, que la construction rejoint : ajout du rédacteur, que Cohérence juge juste.
+       - Corrige aussi le lien retouché du point a.
+     - Tests, chacun avec sa contre-épreuve (UX) : le test « (sans cercle) » s'inverse, et la seconde moitié du test 5 aussi ; l'ancien lien retouché après une entrée par un autre lien ; « Ce lien ne marche plus », puis le lien retouché ; rejoint ailleurs, puis un geste ; un autre a pris le lien avant le premier texte.
+     - À vérifier (UX) : si « Rejoindre » répond aussi « lien échu » pour un lien effacé, la règle de N13 vaut là aussi. Deux faits viennent du seul rapport de la phase 6 : « lien échu » au premier texte pour un lien inconnu, et « déjà servi » à la réouverture.
+     - À essayer avec de vraies personnes (UX), sur 5.1 avec la phrase : « Que s'est-il passé ? Qui doit envoyer une invitation ? ». Le risque : lire « Il faudra une nouvelle invitation » comme « tu dois inviter ». Le repli d'UX, sur 5.1 seul, « Pour entrer, il faudra une nouvelle invitation. », modifierait D-118 point 7 b : il n'est pas décidé ici.
+     - Source : `defi-arrete-lien-cinq-questions-ux.md` ; `lot7-ecrans-phase6-construit.md`, parties 1.1, 1.2 et 10.
+
+**Le lot B**
+
+4. **Un seul écouteur de la fenêtre, dans les composants communs.** Il sert Moi, la fiche d'un texte et l'écran d'un proche. Les trois écouteurs d'avant sont retirés.
+   - Quand la fenêtre change, il compare la largeur et la hauteur à celles d'avant. Sans changement, il ne fait rien. Sinon, il note où est la main de VoiceOver. Chaque écran inscrit remet sa mesure, même caché. Seul l'écran montré se redessine, et la main notée lui est rendue.
+   - La règle de la main : elle revient sur la même ligne, par son rang, ou sur le même geste s'il se retrouve d'un dessin à l'autre. Sinon, elle va sur la première ligne de la page, ou à défaut sur le titre.
+   - Ce que voit le joueur : au retour de la fiche ou des Réglages, après un changement de fenêtre, Moi montre la page d'une ouverture neuve à la nouvelle taille. Rien ne défile.
+   - Exemple (fictif, lot B) : sur l'écran de Hugo, la main est sur la première ligne de la page 2. La fenêtre passe de 375 × 667 à 430 × 932. La main revient sur cette ligne.
+   - Aucune décision n'est modifiée : c'est un choix de construction, sur les remarques 4 et 5 de la revue du quatrième tour. Lecture de l'équipe : D-112 tient, puisque la page refaite est celle d'une ouverture neuve.
+   - Construit et relu : cinquième tour (`42ba526` à `2163e64`). La revue compte un seul écouteur dans le navigateur, avant comme après.
+   - Construit, non relu (sixième tour, `71e4c91`, à relire avec l'intégration 3) : sur une page sans titre, la main va à la première ligne ; un repère pour « ← Le Cercle », « Ses surprises › », « ← Hugo » et le « ← Retour » de la fiche ; un test qui compte les écouteurs ; la main au retour d'une fiche vers « Ses surprises », et des Réglages vers Moi.
+   - À la réunion avec le lot 7 écrans : les Réglages s'inscrivent à l'écoute commune, sans second écouteur. Les lignes `72-reglages` du garde-fou et les plafonds se recalculent sur le résultat. Deux cas y perdent encore la main : l'ouverture des Réglages, et l'onglet « Moi » touché depuis les Réglages.
+   - Rien n'est vérifié hors de Chromium : ni WebKit, ni un vrai iPhone, ni le vrai VoiceOver.
+   - Source : `lotB-tour5-construit.md` ; `lotB-tour5-revue-code.md`, points 1 et 4 ; `lotB-tour6-construit.md`.
+
+**Le lot A, l'écran du jour**
+
+5. **Les réponses de la Direction artistique et d'UX à la revue du quatrième tour.** En construction : lot A, cinquième tour, sauf mention.
+   - **a. La bande des états du système ne va que là où la Direction artistique l'a dessinée.**
+     - Le mot. « La bande des états du système », mot de la revue et de la Direction artistique, est le « message du réseau, sur place » de D-118 point 10 d, au dessin du bandeau (10 f). Au journal, « bande » désigne aussi le dessin des curseurs (D-106) : ici, le mot ne vaut que pour ce dessin-ci.
+     - Le défaut (revue du quatrième tour, constat 1) : la bande passait par le composant commun des lignes d'avis, appelé à une cinquantaine d'endroits. Dans la carte du soir, elle débordait de 3 px de chaque côté. Dans une feuille, elle devenait un rectangle blanc, pareil à un champ de saisie.
+     - **Le critère** : une phrase prend la bande si elle n'apparaîtrait jamais quand le réseau, le serveur et l'envoi marchent.
+     - Prennent la bande : « pas de connexion », « Pas encore envoyé… », le serveur muet, « Trop de demandes », et « Ça n'a pas marché ». Ne la prennent jamais : les phrases du jeu, ni une ligne vide.
+     - **« Ça n'a pas marché » prend la bande.** Sans elle, il aurait le dessin d'une phrase du jeu, et se lirait comme une nouvelle de la partie. À côté de « Pas encore envoyé… », il ferait croire à deux gravités. Il reste un message de geste dans l'ordre de D-118 point 10 g.
+     - Les lieux : la ligne de l'en-tête de Deviner, de Répondre et de l'attente ; la ligne d'avis de Deviner et celle des écrans de passage, défi compris. **Ailleurs, la phrase garde le dessin ordinaire de sa ligne** : l'encre du lieu, en romain, sans bande.
+     - **Le filet du bas est collé à la ligne.** Il laisse 2 px d'air au halo du rond 1 en 375 × 667 et en 360 × 640, et 4 px en 360 × 780, au lieu d'un contact bord à bord. Un rond qui touche une ligne en un point se lit comme un accident. La même retouche vaut pour le rond allumé de Répondre et pour celui de 18h sur l'attente. Repli, si le texte touche le filet : garder 1 px de fond au-dessous.
+     - **La bande n'a plus de côtés.** Sur un écran plus large que la colonne du jeu, elle deviendrait une boîte, pareille à un champ. Les deux filets deviennent deux ombres, en haut et en bas.
+     - 0 px partout. D-012 tient : aucune couleur nouvelle. N18 tient : sans rouge, lu par VoiceOver, sans jamais cacher le bouton principal.
+     - **Modifie la lettre de D-118 point 10 d** (une cinquième phrase ; deux ombres au lieu du filet) et précise 10 f.
+     - Source : `lotA-bande-details-da.md`, questions 1, 4 et 5 ; `lotA-tour4-revue-code.md`, constat 1, remarques 8 et 9 ; `lotA-tour4-construit.md`, partie 2.
+   - **b. La carte sombre du soir : un état du système s'y écrit sans bande.**
+     - Exemple : après « Recevoir le message de 18h », le serveur ne répond pas. « Elenchos ne répond pas. Réessaie dans un moment. » s'écrit dans la carte.
+     - Le dessin : l'encre claire de la carte (#F2ECE3), en romain, au poids 400, à 0,85 rem, centré. C'est le dessin ordinaire de la ligne d'avis, transposé dans la carte. Contrastes calculés : 15,2:1 en thème clair, 13,5:1 en sombre.
+     - Pourquoi pas le miel : c'est la couleur du rendez-vous, et une panne en miel se lirait comme une promesse. Ni italique, la voix de l'état du jour ; ni gras, celui du titre de la carte.
+     - **La place, confirmée par UX : la ligne de « Pas de relance… », la phrase de l'iPhone**, le temps de l'affichage de l'état (0 px).
+       - Elle suit la retouche nommée par la Direction artistique : « la plus petite retouche est de donner à la phrase la ligne de « Pas de relance… » », sur le précédent de D-118 point 6 d. La Direction artistique renvoyait le choix à UX. UX, consulté par l'orchestrateur, confirme cette place.
+       - Raison (UX) : une fois la fenêtre de l'iPhone ouverte, la phrase de l'iPhone serait fausse à côté de la panne.
+       - Ajouté dessous, l'état coûterait environ 20 px, et l'attente défilerait d'environ 14 px en 360 × 640 (calculé).
+     - **La règle du retour** (UX).
+       - La phrase du serveur muet reste jusqu'au toucher suivant sur le bouton, ou jusqu'à ce que le joueur quitte l'attente. Il n'y a pas de minuterie. Le compte à rebours qui se redessine ne la fait pas partir : elle dit quoi faire, donc elle reste jusqu'à ce qu'on le fasse.
+       - Au toucher suivant, la ligne reprend ce qui est vrai à ce moment-là : la phrase de l'iPhone, si son accord reste à demander ; sinon rien. Vide, la ligne garde sa hauteur.
+       - Au succès, « C'est fait. À 18h. », comme aujourd'hui. À un nouvel échec, la phrase du serveur muet revient.
+       - La même règle dans Chrome, avec « Ton téléphone ».
+       - Écartés : le départ au dessin suivant (la phrase partirait sans geste, peut-être avant d'être lue) ; le départ au succès (l'ancienne panne resterait affichée pendant le nouvel essai, et rien ne montrerait que le toucher est pris).
+     - **VoiceOver** (UX) annonce la phrase une fois, quand elle paraît, sans bouger la main : elle reste sur le bouton, prête pour un nouvel essai. Ensuite, la phrase devient la description du bouton, à la place de celle de l'iPhone. Vider la ligne au toucher permet de la relire après un second échec.
+     - **Les décisions touchées.**
+       - **Touche D-116 point 2 g et D-118 point 8, pour cet affichage seulement** : « Pas de relance… » cède sa ligne pendant la panne (Cohérence). Leurs mots et leur place ne changent pas : UX écrit « précisé, pas modifié ».
+       - D-118 point 10 g gagne une ligne : « Ligne sous le bouton de la carte du soir : le serveur muet, puis la phrase d'accord. » D-014 (écran 1.13) est touché. D-118 point 6 d tient, d'après UX : sa limite (« le bloc d'Aujourd'hui ne change pas ») vise la ligne des 5 secondes.
+       - Tiennent aussi, d'après UX : D-118 points 10 a et 10 f, N18, D-112 (0 px, calculé) et D-029.
+     - Un test le mesure : la carte, le serveur muet après le toucher, en 375 × 667 et en 360 × 640, en clair et en sombre. Les 0 px sont calculés, pas mesurés. Les noms du code sont à confirmer par Front-end.
+     - À vérifier par Front-end (UX) : l'iPhone a dit oui, mais le serveur n'a rien enregistré. Avant tout toucher, la phrase de l'iPhone y serait fausse.
+     - À essayer (UX) : sur un vrai iPhone, l'annonce peut se perdre pendant que la fenêtre se ferme, ou être lue deux fois ; avec des proches, retouchent-ils le bouton après la panne ?
+     - En construction : lot A, cinquième tour, demandé par l'orchestrateur.
+     - Ne touche pas la question des couleurs du soir sur l'attente (D-116, « Ne décide pas ») : la règle suit l'une ou l'autre réponse.
+     - Source : `lotA-bande-details-da.md`, question 2 ; `lotA-tour4-revue-code.md`, constat 1 ; `carte-du-soir-etat-systeme-ux.md`.
+   - **c. « 8 px dessinés, 7,5 px mesurés au moins » entre deux noms sous les visages.**
+     - Le code et le test tolèrent un demi-pixel de chaque côté (revue, remarque 7). La Direction artistique l'accepte, et recommande de ne pas serrer. Un demi-pixel fait un seul pixel physique sur l'iPhone SE. Chromium et WebKit n'arrondissent pas pareil. Serrer couperait les noms plus tôt, pour un gain que personne ne verra.
+     - **Modifie la lettre de D-118 point 10 e, pas son fond.**
+     - Construit et relu : `d92d550`. Rien à construire.
+     - Source : `lotA-bande-details-da.md`, question 3 ; `lotA-tour4-revue-code.md`, remarque 7.
+   - **d. Une garde de 0,3 s après la fermeture de toute feuille.**
+     - Le cas : au quatrième tour (`b426b8a`), l'écran entier ignorait les touchers pendant 0,6 s après la fermeture d'une feuille, sans aucun signe. La revue a mesuré qu'un toucher sur « Passer » à 450 et à 580 ms était perdu (remarque 4). Aucune entrée du journal ne nommait cette garde.
+     - **La règle** (UX) : 0,3 s, à partir du toucher qui ferme la feuille. Si la feuille se ferme seule, à partir du début de sa fermeture. Si elle met plus de 0,3 s à disparaître, jusqu'à sa disparition.
+     - Elle couvre tout ce qui est affiché, l'écran suivant compris, et ne montre aucun signe. Le défilement reste libre. Le toucher arrêté ne prend pas la main. La main revient au bouton qui a ouvert la feuille.
+     - Pourquoi 0,3 s : le second toucher d'un double toucher involontaire arrive avant ; c'est le seuil d'Android pour reconnaître un double toucher. Après, le joueur a eu le temps de voir et de viser.
+     - Exemple probable (UX, non vérifié sur l'écran) : dans les Réglages, on ferme « Signaler » par le voile. Un double toucher éteindrait l'interrupteur du message de 18h, juste dessous.
+     - Pourquoi aucun signe : un signe de 0,3 s ferait clignoter l'écran à chaque fermeture de feuille.
+     - **« Valider » et les boutons de la carte d'accord reprennent leur garde de 0,6 s, visible et grisée, quand une feuille qui les couvrait se ferme** (pour la carte : « Qui, durée, droits »). Un accord ne doit jamais partir d'un toucher égaré. Coût : après « Relire » sur la dernière réponse, « Valider » reste gris 0,6 s.
+     - L'écran qui suit « + Créer un cercle » n'est pas exclu : le joueur touche le champ du nom après 0,3 s, jamais avant.
+     - Écartés : 0,6 s avec un signe (l'écran qui pâlit se lit « ça charge ») ; 0,6 s autour du seul toucher qui ferme ; la seule garde de « Valider ».
+     - La garde de 0,6 s ne vaut de nouveau que pour « Valider » et la carte d'accord (D-118 points 1 et 9 a). **Touche D-118 point 1** : après la fermeture d'une feuille, « Passer » est gardé 0,3 s, comme tout l'écran. **Précise D-118 point 9 a** : quand une feuille se ferme sur « Valider », le bouton « paraît sous le doigt ». La garde de 0,3 s est une garde à part, écrite ici pour la première fois, avec sa valeur et ce qu'elle couvre. D-115 point 6 et D-112 tiennent. 0 px.
+     - À essayer avec cinq personnes, sur un vrai iPhone : après « Relire », combien de touchers faut-il refaire ?
+     - Source : `lotA-garde-arrivee-serveur-muet-ux.md`, question 1 ; `lotA-tour4-revue-code.md`, point 4 et remarque 4 ; `lotA-tour4-construit.md`, remarque 7.
+   - **e. La nouvelle phrase du serveur muet vaut partout : « Elenchos ne répond pas. Réessaie dans un moment. »** L'ancienne ne reste nulle part.
+     - La clé (`COMMUN.reseau.injoignable`) sert à une cinquantaine d'endroits, et non aux seuls lieux que nommait D-118 point 10 a (revue, remarque 6). UX les passe en revue : la phrase convient partout.
+     - Les lieux, en plus de la ligne de l'en-tête, de la ligne d'avis et de l'écran entier de l'ouverture : l'écran de la révélation injoignable ; l'écran du lien ; les lignes d'avis de l'entrée, du compte, des Réglages, des cercles et de Moi ; la carte du soir.
+     - Dans les Réglages, après « Tout effacer » ou « Quitter », elle ne dit pas si le geste est passé, et c'est juste : un serveur muet a pu le faire. Il ne faut rien ajouter : « rien n'est effacé » pourrait être faux.
+     - Une condition, non vérifiée : l'écran de la révélation injoignable et celui du lien offrent un moyen de réessayer. Sinon, c'est l'écran qu'il faut corriger, pas la phrase.
+     - Hauteur : jamais plus haute qu'avant. La carte du soir est l'endroit le plus étroit (296 px à 360 de large) : une ligne d'après le calcul, à mesurer.
+     - **Précise D-118 point 10 a**, avec la liste des lieux, sans changer son fond. Sa modification de N18, quatrième tiret, tient.
+     - Construit et relu : `fbf1c63`. La mesure dans la carte du soir se fait avec le test du point b : rapprochement de l'orchestrateur.
+     - Source : `lotA-garde-arrivee-serveur-muet-ux.md`, question 3 ; `lotA-tour4-revue-code.md`, point 2 et remarque 6.
+   - **f. La phrase d'arrivée qui attend : la limite est acceptée, et un test est demandé.**
+     - Le cas : si le message du réseau tient la ligne de l'en-tête, « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » attend dans la mémoire de l'écran. Elle se perd si l'application se ferme avant.
+     - Pourquoi l'accepter (UX) : le cas est rare, et la phrase ne fait que confirmer un geste que le joueur vient de faire.
+     - Le test : une phrase « Tu as rejoint {nom}. » jamais montrée revient-elle au chargement suivant, après une fermeture de l'application ? Si oui, la limite ne vaut que pour la phrase du créateur.
+     - Écartée : garder la phrase dans le téléphone. C'est une mémoire de plus pour une phrase de confirmation, et Juridique serait à consulter.
+     - Confirme la limite de D-118 point 10 c. D-118 points 9 d et 10 c se préciseront après le test, pour « Tu as rejoint ».
+     - Source : `lotA-garde-arrivee-serveur-muet-ux.md`, question 2 ; `lotA-tour4-revue-code.md`, remarque 5.
+   - **g. La marque `data-ouvre` sur « {cercle} ▾ ».**
+     - Le cas (revue, constat 2) : le bouton qui ouvre « Tes cercles » s'appelle « Famille ▾ ». Après le choix d'« Amis », il s'appelle « Amis ▾ ». Le code le cherchait par son nom, ne le trouvait pas, et la main ne revenait à rien.
+     - La marque, comme pour « Devine aussi pourquoi », et un test.
+     - Source : `lotA-tour4-revue-code.md`, constat 2.
+   - **h. La marque « modale » et `inert` pour toutes les feuilles.**
+     - Le cas (lot A, quatrième tour, trouvé par l'auteur) : le voile « Fermer » est hors de la zone marquée « modale ». Sur iPhone, VoiceOver ne l'atteint pas (déduit de la règle de WebKit, non mesuré). Quatre feuilles n'ont alors aucune sortie : Relire, Pourquoi, Emporter mes données et Signaler. Dans Chrome, au contraire, tout l'écran sous la feuille reste atteignable, « Valider » compris.
+     - Le remède : la marque « modale » et le nom de la feuille sur le fond qui contient le voile et la feuille (0 px), plus `inert` sur le reste de l'écran tant que la feuille est ouverte. Les deux ensemble couvrent l'iPhone et Android.
+     - Un test dans l'arbre d'accessibilité de Chromium pour `inert`. **Un essai sur un vrai iPhone, avec VoiceOver, avant la sortie** : rien ne le prouve ici, faute de WebKit. Cet essai demande un vrai iPhone, donc le porteur, ou un essai à préparer pour lui : hypothèse de Cohérence, qu'aucune source ne dit.
+     - Source : `lotA-tour4-construit.md`, partie 1 ; `lotA-tour4-revue-code.md`, point 5 et constat 3.
+   - **i. La planche pour le porteur se refait.**
+     - La planche : cinq écrans en 375 × 667, côte à côte, avec un cercle de quatre (Léa, Thomas, Hugo, Inès) et un texte de démonstration sans enjeu partisan.
+     - Les deux réserves de la revue : l'écran 4 (« Tu as rejoint Famille. ») montre Deviner coché et « Qui avait dit quoi ? », peu vraisemblable pour qui vient d'entrer ; l'écran 3 ne suit pas l'écran 2, où Hugo était posé.
+     - Source : `lotA-tour4-construit.md`, partie 7 ; `lotA-tour4-revue-code.md`, point 6.
+
+**La carte des données**
+
+6. **La carte des données (`docs/etape-6/donnees.md`) est alignée sur Juridique.** C'est un document de l'équipe, pas une décision.
+   - **La règle du ménage**, à la suite de la phrase en gras de la ligne 399 : « Sauf mention contraire, une durée de ce tableau est une échéance : la donnée part au premier passage du ménage qui suit, chaque jour à partir de 4h, heure de Paris, soit moins de 24 heures plus tard en temps normal. Quand une donnée doit cesser de servir à l'instant exact, sa ligne le dit (par exemple le score du défi). Un jour sans passage réussi du ménage est un incident : le porteur en est prévenu, il est réparé en priorité, et sa durée est notée. » La ligne ajoute que l'alerte reste à construire.
+   - Pourquoi une règle générale (Juridique, question 4) : une borne chiffrée par ligne, « 7 jours et 24 heures au plus », deviendrait fausse dès que le ménage échoue. Le vrai risque est un ménage qui échoue sans que personne le sache : toutes les durées deviennent fausses en même temps, la plus sensible d'abord, les réponses d'un invité sans compte.
+   - **La ligne du score et du miroir** (l. 413) est remplacée par celle de Juridique. Le score suit la phrase de 2.4 (point 1 j). Le lien jamais servi et le lien de créateur sont « valables 7 jours ». Le miroir, qui n'avait aucune ligne, « part avec le score, ou au départ du créateur ; jusqu'au ménage, seul le fichier du créateur le donne encore ».
+   - Ferme le constat 7 de la revue du septième tour : la ligne disait encore « 7 jours au plus après la liaison du lien ». Complète la règle de la ligne 399 (P-31), d'après Juridique. La ligne cite D-118 point 3 : la limite des 7 jours attend le porteur.
+   - Fait, aux mots de Juridique (vérifié pour cette entrée). Aucune relecture n'est citée. La ligne 413 porte encore son propre statut : « Proposé, à confirmer par UX ».
+   - Source : `duree-score-verrou-soir-juridique.md`, questions 2 et 4 ; `lot7-serveur-tour7-revue-code.md`, constat 7.
+
+**Ne décide pas** :
+- l'exception « sauf fuite de données » pour un retour en arrière entre 17h30 et 18h30 (point 2 a). Elle étendrait D-078 point 1, ratifié par D-101, à ce qu'il exclut, et ferait exception à D-102 point 2 : elle va au porteur. À savoir pour sa question (Cohérence, sur le point 2 b) : un retour en arrière rouvre un jeu coupé ; en cas de fuite, c'est un risque de plus. D'ici sa réponse, une fuite se traite par la coupure, à toute heure ;
+- l'annonce passé 7 jours : le désaccord de D-118 point 3 attend toujours le porteur ;
+- restaurer sans les journaux, où des joueurs qui ont tout effacé reviendraient (point 1 a) : avec le porteur et Juridique (Juridique écrit « le porteur et l'avocat »). S'y joint, pour Juridique, le retour, vides, des cercles effacés par « Tout effacer » depuis la copie (point 1 a ; Cohérence) ;
+- qui tient le clavier pendant une restauration (la décision de la lancer est au porteur) : le LISEZMOI se dit « référence pour un développeur », et D-048 dit que les agents n'accèdent jamais à la base réelle, et que c'est le porteur qui regarde un incident ;
+- ce que la restauration ne rejoue pas (huitième tour, « Établi »). Seuls les effacements et les départs ont un journal : un choix fait après la copie revient donc à son état d'avant.
+  - Le refus d'être compté : le joueur est compté de nouveau, contre son refus (art. 21).
+  - Le message de 18h coupé : il reprend chaque soir (D-029).
+  - La marque de la carte refusée : le message de 18h reprend (D-117 point 7 a ; le message d'arrivée aussi, D-118 point 2).
+  - L'appareil retiré : le message y repart.
+  - L'appareil déconnecté : il redevient connecté jusqu'à l'échéance de sa session, perdu ou volé peut-être. Le rapport y voit un problème de sécurité.
+  - Sont aussi perdus un pseudo changé et un accord donné depuis la copie, qui sera redemandé.
+  - Une correction est proposée, non faite : ajouter les refus manquants, sans jamais en retirer ; supprimer les sessions et les abonnements de la copie absents de la base perdue ; ne jamais recréer une session ouverte depuis la copie. Juridique a répondu le 24 décembre : rejouer les cinq choix en un seul pas, sous huit conditions. On ne rétablit que des refus et des coupures, et on ne recrée jamais un accord, une session ni un abonnement. Construction demandée au neuvième tour du lot 7 serveur ; elle sera consignée dans l'entrée suivante ;
+- l'alerte « un jour sans ménage réussi » : elle n'existe pas. Un ménage en échec écrit une ligne au journal du serveur, puis réessaie au bout de 15 minutes ; rien ne prévient le porteur (huitième tour). La règle est écrite (point 6) ; la façon de le prévenir lui revient ;
+- la borne des 7 jours dans « Qui voit quoi » : Juridique recommande d'attendre la réponse du porteur au point 3 de D-118, puis de l'ajouter s'il confirme la perte ; si l'option de Game design passe, Juridique est à reconsulter ;
+- le membre qui retouche le lien qui l'a fait entrer. Beaucoup de gens se servent du lien du message comme raccourci vers le jeu. Si le serveur leur répond « déjà servi », 5.14 dit à un membre de demander une nouvelle invitation. UX demande de le vérifier en premier : le cas est peut-être fréquent. Peut-être à régler au serveur (UX) ; à établir à la phase 7 du lot 7, écrans (orchestrateur) ;
+- les exceptions à D-112 : chaque écran qui défile encore, ou qui entame sa marge, sera présenté au porteur, un par un (D-118 points 6 g, 9 m et 10 h ; point 3 f) ;
+- s'y ajoutent, non repris ici : les questions de Juridique « pour l'avocat » ; et un cas limite du miroir, lu dans le code par le huitième tour, non joué. La lecture de l'annonce efface les scores et les miroirs de tous les cercles, alors qu'un seul miroir se montre à la fois : un créateur qui a deux miroirs en attente, dans deux cercles, perd le second sans l'avoir joué. Il va à Front-end et à Back-end. Juridique y voit un enjeu de jeu, pas de droit. La correction est demandée au neuvième tour, et sera consignée dans l'entrée suivante.
+
+**À aligner** après relecture :
+- la note : retirer « , sauf fuite de données » (ou le marquer « en attente de votre réponse ») ; septième tour de l'intégration 1, demandé par l'orchestrateur (point 2 a).
+- `lot7-serveur-tour7-construit.md`, « Limite » : fait, par un erratum de l'orchestrateur (l. 97), qui renvoie au huitième tour.
+- Le LISEZMOI, pas 5 : dire ce qu'une restauration ne rejoue pas, tant que la correction n'est pas construite.
+- Les limites du lot 7, écrans : une ligne pour le lien retouché sur la porte web (point 3 g).
+- Le message de D-118 au porteur, s'il n'est pas encore parti : la phrase du serveur muet change dans tout le jeu, pas seulement en haut de l'écran (point 5 e).
+- Les documents qui citent l'ancienne phrase du serveur muet, au-delà de la page de coupure et de la page « si les données fuient », déjà dans D-118 : UX écrit qu'ils n'ont été vérifiés par personne.
+- `jeu/src/base/carte.ts`, ligne 132 (le défi d'un compte, « 7 jours au plus […] (ménage) ») : alignée au huitième tour (`4ba04a0`), relue, à faire confirmer par Juridique (point 1 j). « La carte des données, ligne 132 » de la revue du septième tour et du rapport du huitième est la carte du code, pas `docs/etape-6/donnees.md`, dont la ligne 132 est la règle P-04. Rien n'est à aligner dans `donnees.md` pour ce point.
+
+**À dire au porteur après coup.** Un message court, à part, rédigé après la relecture de cette entrée (Cohérence, puis Vérificateur). Il dit, en exemples : après une panne, lancer une restauration reste sa décision, et deux gestes sont sur son compte (le conteneur des migrations, la mesure d'une restauration, prix dit d'abord) ; ce qu'une restauration ne refait pas (un refus d'être compté, un appareil déconnecté) ; on ne rouvre pas le jeu de 17h30 à 18h30 après une restauration, au prix d'un soir sans message ; la question de la fuite pendant cette heure, qui lui revient ; une perte de données se note dans un registre, à confirmer par l'avocat ; il faut une nouvelle version pour l'iPhone ; le défi arrêté venu d'un lien, et sa phrase sur « Nomme ton cercle » ; la phrase du serveur muet, qui change dans tout le jeu ; le tiers de seconde après une feuille ; que chaque écran qui entame sa marge lui sera présenté. Les questions viennent en QCM, à part.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
