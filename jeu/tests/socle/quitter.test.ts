@@ -1582,7 +1582,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const { texte, json } = await fichierDe(m.hugo.id);
       assert.deepEqual(json.departs_gardes_35_jours, [LIGNE]);
       assert.ok((json.lire_ce_fichier as string[]).includes(typographier(
-        'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.')));
+        'Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.')));
       // Ni le numéro ni le nom du cercle ; ni le numéro de sa place quittée, que le journal garde (revue du troisième tour,
       // remarque 2).
       for (const v of [m.b.id, m.b.intitule, m.b.membres.get(m.hugo.id) as string]) assert.ok(!texte.includes(v), v);

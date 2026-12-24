@@ -70,9 +70,9 @@ const ENTETE = [
   // Pas « tous les comptes » : `textes_repondus` est tenu à chaque réponse et donné tel quel (il ne dit rien des autres ;
   // voir plus bas). La phrase le dit, pour rester vraie.
   'Les comptes de la semaine s’arrêtent à la dernière révélation de 18h, sauf « textes_repondus », à jour à chaque réponse. Les devinettes faites depuis, les tiennes comme celles des autres sur tes réponses, y entreront à la prochaine.',
-  // Le journal des départs (lot 7), mots de Juridique et d'UX, confirmés par Juridique
-  // (docs/etape-6/rapports/carte-refusee-compte-sans-accord-juridique.md).
-  'Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour (« departs_gardes_35_jours »). Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
+  // Le journal des départs (lot 7), mots de Juridique, mot pour mot : la place quittée y entre, et le fichier dit qu'il
+  // ne recopie pas les identifiants (docs/etape-6/rapports/lot7-tour3-mots-juridique.md, point 2).
+  'Quand tu quittes un cercle, le jeu note aussi, à part, lequel, quelle place tu y avais et quel jour (« departs_gardes_35_jours »). Ta place est ton entrée dans ce cercle, pas un rang. Le cercle et la place sont notés sous des identifiants que ce fichier ne recopie pas. Le jeu garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.',
 ].map(typographier);
 /** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
 const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
