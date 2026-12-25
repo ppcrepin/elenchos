@@ -1,6 +1,64 @@
 # L'envoi à Apple avec la nouvelle version : le chemin et le guide mis à jour
 
-*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026.*
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026 (avec ses corrections d'après Cohérence).*
+
+## Corrections de Cohérence appliquées
+
+*25 décembre 2026, au soir. Rapport de Cohérence : `docs/etape-6/rapports/chemin-apple-coherence.md`, compatible avec réserves. Écarts 1 à 13 appliqués aux deux fichiers, avec les arbitrages de l'orchestrateur. Rien n'est commité. La suite de ce rapport, écrite avant ces corrections, garde la première version ; là où elle diffère, cette partie l'emporte.*
+
+1. **Les Logs.**
+   - Chemin : au dimanche, au lundi et au geste 4, « vous nous écrivez les mots demandés. Aucune capture des Logs ». Le geste 7 reprend la même phrase.
+   - L'annonce du dimanche donne les mots attendus, sans nombre de la vraie base, et dit si la réparation change la base (partie 5, ligne 4).
+   - Guide : l'onglet **Logs** est ajouté aux captures interdites, dans la règle 1 et dans la liste « jamais ».
+2. **Les textes, comptés au jour d'ouverture.**
+   - Le tableau de Cohérence est repris : pour un envoi le 28, 1 texte manque avec 27 textes, 0 avec le jour 28 en ligne.
+   - Le jour 27 ouvre le 17 janvier. Le jour 28 est dit « écrit et en vérification », sans plus. D'autres jours sont en écriture.
+   - « Aucun texte propre » est retiré.
+   - La marge de 14 jours tient jusqu'au 3 janvier avec 27 textes, jusqu'au 4 avec 28. Le 3 est un dimanche. Rien n'entre en ligne pendant la relecture.
+   - La question de la case à pourvoir ne se pose que si le jour 28 tombe à sa vérification.
+   - La vérification du lundi se lit « ouvre au plus tôt le 18 janvier ». En bref, ligne 6, réécrite.
+3. **L'e-mail et le premier passage chez Apple, fondus en un seul QCM** (partie 8, question 1) : « l'e-mail avant l'envoi » ou « l'envoi sans l'e-mail, qui est un premier passage ». La partie 7 le dit aussi. Les deux options sont celles de Cohérence ; laquelle est recommandée reste à fixer quand le QCM sera écrit.
+4. **L'essai de l'alerte, avec son coût, devient la troisième question.**
+   - Son prix : 0 € pendant la période gratuite, jusque vers le 20 janvier. Ensuite, moins d'un centime par lancement, environ 2 centimes au pire. Chaque lancement compte, réussi ou non.
+   - En bref (ligne 8), samedi et geste 1 parlent de trois questions. Le geste 12 attend l'accord.
+   - Partie 7 : le service d'envoi d'e-mails coûte « 0 €, à confirmer à la source ». Je n'ai pas lu ce prix à la source.
+5. **La raison écrite.**
+   - En bref, ligne 9, et partie 8 : le chemin suppose une mise à jour après la sortie, visée fin janvier, recommandée par l'équipe. La question a été posée à part. Si le porteur choisit la première version, tout le chemin change.
+   - Partie 3.4 : « Rien sur les candidats », ni dans la version ni dans les notes.
+6. **La pose de l'alerte le dimanche soir est retirée.** Le réglage se pose le lundi matin, et la décision ne change pas. Le renvoi cite cette décision.
+7. **La fenêtre du dimanche.** Au repli et en partie 4, une réserve s'ajoute : « sauf si elle change un seuil ou une constante du portrait : elle attend alors le lundi 18h30, ou votre levée de la règle ».
+8. **La marge de 21 jours** : « Ce choix se fait par délégation. Il est inscrit au journal et vous est dit en une ligne. Le guide (1.9) est alors corrigé. » La formule « si l'équipe hésite » est retirée. Avec le jour 28 en ligne, la question ne se pose pas pour le 28.
+9. **Le classement des questions.**
+   - En bref, ligne 3 : « C'est une proposition : le jour de l'envoi reste votre choix. »
+   - La boîte de contact (3.5) et les images de la fiche (3.6) sont dites au porteur en une ligne.
+   - La réparation du relecteur ne vise que les comptes entrés par son lien, et l'annonce du dimanche le dit (3.3).
+   - La partie 8 range ce qui n'est pas une question.
+10. **Le relecteur qui quitte.**
+    - Chemin, 3.3 et samedi : « Back-end vérifie le défaut et prépare la réparation pour la version du dimanche. Si elle n'est pas prête, les notes changent. » Si la base change, l'annonce le dit et la note de mise en ligne suit.
+    - Guide 6.3 : un avertissement en tête, jusqu'à la mise en ligne de la réparation.
+    - En bref, ligne 10 : « est en réparation ».
+11. **Les phrases publiées, gardées dans le guide.**
+    - Un avertissement en tête de 4.4 : attendre la réponse sur l'e-mail. Le déroulé est coupé en deux lignes : 4.1 à 4.3 quand vous voulez (25 min), puis 4.4 après la réponse (15 min). La règle 2 suit.
+    - Un avertissement en tête de 4.5 c : « collez celui du message de 1.9 ».
+    - 4.6 : « cinq types, ou six avec l'e-mail » ; les notes du message de 1.9.
+12. **La forme.**
+    - Chemin, parties 0 à 4 et état de départ : la branche, l'outil de fabrication et les commits sont dits en mots courants (« le serveur en ligne », « l'outil de fabrication », « la même version du code »). Les noms techniques sont passés dans les renvois. Le corps ne contient plus aucun code de décision ni nom de branche, vérifié par recherche.
+    - Partie 6 : « l'équipe », « nous écrire », comme dans le guide.
+    - Guide : les 16 codes de décision du corps sont passés dans une partie « Renvois » ajoutée à la fin. Deux passages sont reformulés : « Arbitrage de l'équipe (D-0xx) » devient « Choix de l'équipe, que vous avez validé le 22 décembre » ; en 1.6, « modifierait D-075, point 1 » devient « changerait un de vos choix ». Seules les notes d'en-tête, datées, gardent leurs codes.
+13. **Les petites contradictions.**
+    - Le dimanche : « le serveur avant 15h, l'application installée vers 17h », en bref, en partie 1 et dans les gestes.
+    - Le soir de l'envoi dure 35 minutes dans le chemin, comme dans le guide.
+    - Le total du guide gagne « plus environ 40 minutes pour les réglages cités en 1.9 ».
+    - La règle d'après la sortie devient « recommandée par Juridique ».
+    - L'annonce de l'iPhone porte la phrase d'UX sur le plus petit iPhone (partie 5, ligne 4).
+    - La fuite à toute heure : rien à changer, la précision est dans les renvois.
+
+**Ce qui n'est pas fait.**
+- La recommandation du QCM fondu (écart 3) reste à fixer.
+- Une passe du Vérificateur sur les deux fichiers corrigés reste à faire.
+- Le rapport ci-dessous n'est pas réécrit. Ses parties 2 (« alerte le soir »), 5 (les questions) et ses limites (point 7) sont remplacées par cette partie.
+
+---
 
 *25 décembre 2026, au soir. Pour l'orchestrateur. Rien n'est commité. Les deux fichiers changés sont `docs/etape-6/chemin-app-store.md` et `docs/etape-6/pas-a-pas-app-store.md`. Les changements sous `jeu/textes/a-ne-pas-ouvrir/` que montre `git status` ne sont pas les miens : je ne les ai pas ouverts.*
 
