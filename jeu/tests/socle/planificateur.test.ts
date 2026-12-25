@@ -5,7 +5,8 @@
 // envoie ; un abonnement refusé par Apple est retiré ; deux abonnements au même jeton d'appareil : un seul message ;
 // « message envoyé » et « message reçu » comptés par jour, sans le joueur qui a refusé qu'on compte ses gestes. Puis
 // le ménage : une fois par jour, à partir de 4h, jamais de 17h30 à 18h30, jamais deux fois en même temps ; la note du
-// jour des badges rares, au premier tour après 18h.
+// jour des badges rares, au premier tour après 18h, en tête du tour : écrite pendant le message, qu'elle ne retarde
+// jamais.
 
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -165,6 +166,46 @@ describe('le message de 18h', () => {
     assert.equal(await compteur('message_recu', jour), 4);
     const r = await base.admin.query<{ n: string }>("SELECT count(*)::text AS n FROM envoi WHERE jour = $1 AND recu_a = $2", [jour, recuLe]);
     assert.equal(Number(r.rows[0]?.n), 5, 'l’heure de réception est celle du serveur');
+  });
+
+  test('la note du jour des badges, en tête du tour de 18h : écrite pendant le message, qu’elle ne retarde jamais (revue de la table des jours des badges, constat 3)', async () => {
+    // src/serveur/badges.ts, `creerNoteDuJourDesBadges` ; jours-des-badges.test.ts pour ce qu'elle tient.
+    const jours = async () => (await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM jour_des_badges ORDER BY 1')).rows.map((l) => l.jour);
+    const attendre = async (vrai: () => Promise<boolean>, quoi: string) => {
+      const t0 = Date.now();
+      while (!(await vrai()) && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
+      assert.ok(await vrai(), quoi);
+    };
+    const pools = { envoi: base.module('envoi'), menage: base.module('menage') };
+    // 1. Un envoi chez Apple qui ne finit pas tant qu'on ne le libère pas : la ligne du jour s'écrit pendant ce temps.
+    const jour = '2026-10-29';
+    let liberer = () => {};
+    const bloque = new Promise<void>((r) => { liberer = r; });
+    const partis: string[] = [];
+    const lent: EnvoyeurApns = {
+      async envoyer(jeton): Promise<ResultatApns> { partis.push(jeton); await bloque; return { statut: 200, raison: null, retirer: false }; },
+      fermer() {},
+    };
+    const tour = creerPlanificateur({ pools, envoyeur: lent, horloge: horlogeReglable(a18h(jour)), journal,
+      jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: a18h(jour, -8 * 3600) } }) }).tic();
+    await attendre(async () => partis.length > 0 && (await jours()).includes(jour), 'la ligne, pendant que le message part');
+    liberer();
+    await tour;
+    // 2. Une note qui ne finit pas : le message part quand même, en entier ; elle est attendue après lui, avant le ménage.
+    const lendemain = '2026-10-30';
+    let libererNote = () => {};
+    const noteBloquee = new Promise<void>((r) => { libererNote = r; });
+    let noteFinie = false;
+    const sienne: string[] = [];
+    const { e, envoyes } = fauxEnvoyeur();
+    const tour2 = creerPlanificateur({ pools, envoyeur: e, horloge: horlogeReglable(a18h(lendemain)), journal: creerJournal((t) => sienne.push(t)),
+      jourDesBadges: async () => { await noteBloquee; noteFinie = true; return true; } }).tic();
+    await attendre(async () => sienne.some((l) => l.includes('"detail":"soir fini"')), 'le message parti, la note pas encore finie');
+    assert.equal(noteFinie, false);
+    assert.equal(envoyes.length, partis.length, 'les mêmes abonnements, tous partis');
+    libererNote();
+    await tour2;
+    assert.equal(noteFinie, true);
   });
 
   test('le journal du planificateur : ni jeton d’appareil, ni identifiant, ni numéro d’envoi, ni texte', () => {

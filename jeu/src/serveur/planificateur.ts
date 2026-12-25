@@ -153,9 +153,9 @@ export type DependancesPlanificateur = {
    *  routes/revelation.ts, `figerLesTitresEnAttente`) : chaque jour, juste avant le ménage, qui efface le mardi les
    *  comptes qu'ils lisent (CONTRAT.md, partie 9, point 11). Absent : rien. */
   titresEnAttente?: (maintenant: Date) => Promise<unknown>;
-  /** Le jour des badges rares (badges.ts, en tête, `creerNoteDuJourDesBadges`) : à chaque tour, après le message du
-   *  soir, la ligne du jour dont la révélation vient de commencer, si ce serveur la sert ; elle fait foi pour un serveur
-   *  redémarré ce soir-là. Absent (en local, dans les tests) : rien. */
+  /** Le jour des badges rares (badges.ts, en tête, `creerNoteDuJourDesBadges`) : à chaque tour, en tête, sans être
+   *  attendue avant le message du soir, la ligne du jour dont la révélation vient de commencer, si ce serveur la sert ;
+   *  elle fait foi pour un serveur redémarré ce soir-là. Absent (en local, dans les tests) : rien. */
   jourDesBadges?: (maintenant: Date) => Promise<unknown>;
   /** Le cercle de démonstration du relecteur d'Apple (travail 2-10 ; demonstration.ts, `matinDeLaDemonstration`) : ses
    *  membres inventés répondent au texte du jour, et un relecteur arrivé il y a 30 jours part. Une fois par jour, dans le
@@ -446,11 +446,29 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return true;
   }
 
+  /** La note du jour des badges rares, lancée sans être attendue. Ne lève jamais : une erreur va au journal, et la note
+   *  se retente au tour suivant. */
+  function noterLeJourDesBadges(maintenant: Date): Promise<void> {
+    const noter = d.jourDesBadges;
+    if (!noter) return Promise.resolve();
+    return (async () => {
+      try {
+        await noter(maintenant);
+      } catch (e) {
+        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+      }
+    })();
+  }
+
   async function tic(): Promise<void> {
     // La génération de ce tour, avant tout `await` : coupé pendant une de ses lectures, le tour ne fait plus rien de neuf.
     const g = generation;
     const maintenant = d.horloge.maintenant();
     const soir = creneauDuSoir(maintenant);
+    // Le jour des badges rares en tête, sans l'attendre (revue de la table des jours des badges, constat 3) : la ligne
+    // s'écrit avant le message du soir, une seule insertion, et ne le retarde jamais. Un serveur qui tombe pendant
+    // l'envoi l'a déjà écrite. Elle est attendue après le message, avant le ménage.
+    const note = noterLeJourDesBadges(maintenant);
     // La file web d'abord, sans l'attendre : elle ne retarde jamais celle d'Apple (en tête).
     if (soir !== null) lancerLeWeb(soir, g);
     if (soir !== null && d.envoyeur && !envoiEnCours) {
@@ -463,24 +481,14 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         envoiEnCours = false;
       }
     }
-    // Coupé pendant le message du soir : ni ménage, ni compte des jours, ni démonstration ne commencent. Ce qui a déjà
-    // commencé va au bout (CONTRAT.md, partie 13). Cette première garde est une prudence : seul un tour du soir attend
-    // avant elle, et il n'a plus ici que la note du jour des badges, qu'un tour suivant fait aussi bien, les créneaux du
-    // soir et du ménage ne se croisant jamais (P-31, tenu par planificateur-sans-base.test.ts). Aucun test ne peut la voir
-    // tant que c'est vrai. Celle qui suit la note sert le matin, pour un arrêt pendant la note ; aucun test ne la voit.
-    // Les trois suivantes servent : un arrêt pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le
-    // matin »).
+    // La note, lancée en tête : attendue ici, avant le ménage.
+    await note;
+    // Coupé pendant le message du soir ou pendant la note : ni ménage, ni compte des jours, ni démonstration ne
+    // commencent. Ce qui a déjà commencé va au bout (CONTRAT.md, partie 13). Cette première garde sert le matin, pour un
+    // arrêt pendant la note ; le soir, elle est une prudence, les créneaux du soir et du ménage ne se croisant jamais
+    // (P-31, tenu par planificateur-sans-base.test.ts). Aucun test ne la voit. Les trois suivantes servent : un arrêt
+    // pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le matin »).
     if (g !== generation) return;
-    // Le jour des badges rares : après le message du soir, qu'il ne retarde jamais. Une erreur va au journal et se
-    // retente au tour suivant. Coupé pendant qu'il s'écrit, le tour s'arrête là, comme ailleurs.
-    if (d.jourDesBadges) {
-      try {
-        await d.jourDesBadges(maintenant);
-      } catch (e) {
-        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
-      }
-      if (g !== generation) return;
-    }
     const jourMenage = creneauDuMenage(maintenant);
     if (jourMenage !== null && menageFait !== jourMenage && !menageEnCours
       && maintenant.getTime() - menageEchoueLe >= MENAGE_REESSAI_MS) {
