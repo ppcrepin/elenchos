@@ -41,7 +41,7 @@ import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerAlerte } from './alerte.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
-import { creerNoteDuJourDesBadges, fermerLaGarde, type GardeDesBadges } from './badges.ts';
+import { creerNoteDuJourDesBadges, demarrerLaGarde, fermerLaGarde, type GardeDesBadges } from './badges.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { creerCoupure } from './coupure.ts';
@@ -156,8 +156,9 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const horlogeDeBase = accelere ? horlogeAcceleree(config.local.horlogeDepart, vitesse) : horlogeSysteme;
   const horlogeReglable = config.protege ? undefined : horlogeSautable(horlogeDeBase);
   const horloge = horlogeReglable ?? horlogeDeBase;
-  // La garde des badges rares (badges.ts, en tête) : l'instant où ce serveur démarre, une fois ses migrations jouées.
-  // En ligne seulement : en local, l'horloge peut être accélérée ou sauter ; aucune garde (null), comme dans les tests.
+  // La garde des badges rares (badges.ts, en tête) : l'instant où ce serveur démarre, une fois ses migrations jouées,
+  // repris à l'écoute du port (`demarrerLaGarde`, plus bas). En ligne seulement : en local, l'horloge peut être
+  // accélérée ou sauter ; aucune garde (null), comme dans les tests.
   const gardeDesBadges: GardeDesBadges = config.enLigne ? { demarrage: horloge.maintenant() } : null;
 
   // Les textes du jeu (étape 2, travail 2-1 ; textes.ts) : importés au nom du propriétaire, à l'heure de l'horloge du
@@ -266,8 +267,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, coupure, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {
-    // La garde des badges rares en place, ou non (revue de la table des jours des badges, constat 4) : sans elle, en
-    // ligne, les badges d'avant la mise en ligne sortiraient sans bruit.
+    // La garde des badges rares d'abord : son heure de démarrage est celle de l'écoute (badges.ts, `demarrerLaGarde` ;
+    // revue de la table des jours des badges, remarque d) ; puis le journal dit si elle est en place (constat 4) : sans
+    // elle, en ligne, les badges d'avant la mise en ligne sortiraient sans bruit.
+    demarrerLaGarde(gardeDesBadges, horloge.maintenant());
     journal.ecrire({ evenement: 'demarrage', detail: 'garde des badges', nombre: gardeDesBadges === null ? 0 : 1 });
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });
     // La relecture de la coupure, et le planificateur si le jeu est ouvert.

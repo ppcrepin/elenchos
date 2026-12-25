@@ -195,10 +195,20 @@ export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Pro
 /** Un membre, tel que la révélation le lit. */
 export type MembreDuBadge = { readonly membre: string; readonly joueur: string; readonly arrive: Date };
 
-/** La garde des badges rares (en tête) : l'instant où ce serveur a démarré, à son horloge ; `fermee`, vraie dès l'ordre
- *  d'arrêt (`fermerLaGarde`). null : aucune garde (les tests, sauf ceux des jours des badges, et le serveur local,
- *  principal.ts). */
+/** La garde des badges rares (en tête) : l'instant où ce serveur a démarré, à son horloge, celui où il commence d'écouter
+ *  (`demarrerLaGarde`) ; `fermee`, vraie dès l'ordre d'arrêt (`fermerLaGarde`). null : aucune garde (les tests, sauf
+ *  ceux des jours des badges, et le serveur local, principal.ts). */
 export type GardeDesBadges = { demarrage: Date; fermee?: boolean } | null;
+
+/** L'écoute du port (principal.ts, en tête du rappel de `listen`) : l'heure de démarrage de la garde devient celle-ci
+ *  (revue de la table des jours des badges, remarque d). Prise plus tôt, après les migrations, elle avançait de la durée
+ *  du démarrage (l'import des textes, la carte, les pages), dans le sens le moins sûr. Elle ne recule jamais, et une garde
+ *  fermée le reste. Avant l'écoute, rien ne la lit : ni une demande (le port n'écoute pas), ni le planificateur (il
+ *  démarre dans ce même rappel). */
+export function demarrerLaGarde(garde: GardeDesBadges, maintenant: Date): void {
+  if (garde === null || garde.fermee === true) return;
+  if (maintenant.getTime() > garde.demarrage.getTime()) garde.demarrage = maintenant;
+}
 
 /** L'ordre d'arrêt (SIGTERM, principal.ts, avant tout le reste) : la garde se ferme. Le serveur qui s'en va ne sert plus
  *  aucun 18h à coup sûr, une autre version reçoit déjà les joueurs (revue de la table des jours des badges, constat 2) :
@@ -221,7 +231,9 @@ export function serveurDu18h(jour: string, garde: NonNullable<GardeDesBadges>): 
 
 /** Les badges rares du jour `jour` (le jour d'une révélation, ou le dimanche d'une semaine) peuvent-ils se calculer
  *  (en tête) ? Sans garde, toujours. Sinon, si ce serveur sert la révélation de 18h de ce jour (`serveurDu18h`), ou si
- *  ce jour a sa ligne dans `jour_des_badges`. Une lecture au nom du jeu ou du ménage. */
+ *  ce jour a sa ligne dans `jour_des_badges`. Une lecture au nom du jeu ou du ménage, jamais d'un autre module : elle
+ *  échouerait en mode « roles » (permission refusée), et rendrait faux sans erreur en mode « repli », la règle de
+ *  lecture n'y montrant aucune ligne (revue de la table des jours des badges, remarque c). */
 export async function badgesDuJour(c: pg.ClientBase, jour: string, garde: GardeDesBadges): Promise<boolean> {
   if (garde === null || serveurDu18h(jour, garde)) return true;
   return ((await c.query('SELECT 1 FROM jour_des_badges WHERE jour = $1', [jour])).rowCount ?? 0) > 0;
