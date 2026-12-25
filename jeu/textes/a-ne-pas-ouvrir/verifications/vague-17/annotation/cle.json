@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "6116ED": {
+   "id": "T45",
+   "tension": "S",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "C45EFB": {
+   "id": "T45",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "S",
+   "sens": 0
+  },
+  "08F1D1": {
+   "id": "T45",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "S",
+   "sens": 0
+  },
+  "985F91": {
+   "id": "T45",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "S",
+   "sens": 0
+  },
+  "AC6A60": {
+   "id": "T45",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "S",
+   "sens": 0
+  }
+ }
+}
