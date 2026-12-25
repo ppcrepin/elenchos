@@ -1,0 +1,2 @@
+5 éléments comparés ; 1 écarts
+- T44 r1 : valeur 0 au lieu de aucun

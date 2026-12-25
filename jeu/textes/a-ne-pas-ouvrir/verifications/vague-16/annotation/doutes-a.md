@@ -1,0 +1,3 @@
+# Doutes · vérificateur A · vague 16
+
+- 7868C8 : hésitation entre EP (retenue) et T. Les trois lignes décrivent une réorganisation de la gestion (un établissement public reçoit, entretient, met à disposition, vend) : on peut y lire « garder l'organisation actuelle ou la changer » (T, favorable = tradition) autant que « l'État garde ses biens ou les cède » (EP). Dans EP, le sens tient à un seul mot, « vendrait les inutiles » : le destinataire des bâtiments reste un établissement public, donc le pôle « privé » n'est présent que par la vente. L envisagée un instant, écartée : rien de local dans le texte.

@@ -1,0 +1,22 @@
+{
+  "5227": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-01-28",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Emmanuel Maurel",
+      "groupe": "Gauche Démocrate et Républicaine",
+      "depot": "2026-01-22"
+    },
+    "commission": "commission des finances",
+    "orateurs": {
+      "Emmanuel Maurel": {"vote": "pour", "groupe": "Gauche Démocrate et Républicaine"},
+      "François Jolivet": {"vote": "contre", "groupe": "Horizons & Indépendants"},
+      "Julie Ozenne": {"vote": "pour", "groupe": "Écologiste et Social"},
+      "Thomas Cazenave": {"vote": "contre", "groupe": "Ensemble pour la République"}
+    }
+  }
+}
