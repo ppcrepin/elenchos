@@ -153,6 +153,10 @@ export type DependancesPlanificateur = {
    *  routes/revelation.ts, `figerLesTitresEnAttente`) : chaque jour, juste avant le ménage, qui efface le mardi les
    *  comptes qu'ils lisent (CONTRAT.md, partie 9, point 11). Absent : rien. */
   titresEnAttente?: (maintenant: Date) => Promise<unknown>;
+  /** Le jour des badges rares (badges.ts, en tête, `creerNoteDuJourDesBadges`) : à chaque tour, après le message du
+   *  soir, la ligne du jour dont la révélation vient de commencer, si ce serveur la sert ; elle fait foi pour un serveur
+   *  redémarré ce soir-là. Absent (en local, dans les tests) : rien. */
+  jourDesBadges?: (maintenant: Date) => Promise<unknown>;
   /** Le cercle de démonstration du relecteur d'Apple (travail 2-10 ; demonstration.ts, `matinDeLaDemonstration`) : ses
    *  membres inventés répondent au texte du jour, et un relecteur arrivé il y a 30 jours part. Une fois par jour, dans le
    *  créneau du ménage, à part de lui (un échec se retente un quart d'heure plus tard, sans retarder le ménage).
@@ -461,10 +465,22 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     }
     // Coupé pendant le message du soir : ni ménage, ni compte des jours, ni démonstration ne commencent. Ce qui a déjà
     // commencé va au bout (CONTRAT.md, partie 13). Cette première garde est une prudence : seul un tour du soir attend
-    // avant elle, et il n'a rien à faire ici, les créneaux du soir et du ménage ne se croisant jamais (P-31, tenu par
-    // planificateur-sans-base.test.ts). Aucun test ne peut la voir tant que c'est vrai. Les trois suivantes servent : un
-    // arrêt pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le matin »).
+    // avant elle, et il n'a plus ici que la note du jour des badges, qu'un tour suivant fait aussi bien, les créneaux du
+    // soir et du ménage ne se croisant jamais (P-31, tenu par planificateur-sans-base.test.ts). Aucun test ne peut la voir
+    // tant que c'est vrai. Celle qui suit la note sert le matin, pour un arrêt pendant la note ; aucun test ne la voit.
+    // Les trois suivantes servent : un arrêt pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le
+    // matin »).
     if (g !== generation) return;
+    // Le jour des badges rares : après le message du soir, qu'il ne retarde jamais. Une erreur va au journal et se
+    // retente au tour suivant. Coupé pendant qu'il s'écrit, le tour s'arrête là, comme ailleurs.
+    if (d.jourDesBadges) {
+      try {
+        await d.jourDesBadges(maintenant);
+      } catch (e) {
+        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+      }
+      if (g !== generation) return;
+    }
     const jourMenage = creneauDuMenage(maintenant);
     if (jourMenage !== null && menageFait !== jourMenage && !menageEnCours
       && maintenant.getTime() - menageEchoueLe >= MENAGE_REESSAI_MS) {

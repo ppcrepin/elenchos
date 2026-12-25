@@ -276,6 +276,10 @@ export const CARTE: Record<string, Table> = {
     usage: 'technique', duree: 'Tant que la base existe : une seule ligne, posée par la migration 0013. L’instant de la coupure en un geste (vide : le jeu est ouvert) et l’empreinte SHA-256 du jeton du lien qui coupe, sans aucune donnée de joueur (src/serveur/coupure.ts)',
     colonnes: { ligne: 'booleen', coupe_depuis: 'instant', empreinte_lien: 'empreinte' },
   },
+  jour_des_badges: {
+    usage: 'technique', duree: 'Tant que la base existe : une ligne par jour de jeu, la date seule, écrite après 18h par un serveur qui sert la révélation de ce jour-là et calcule les badges rares (Le Pas de Côté, Le Sans-Faute) ; aucune donnée de joueur (src/serveur/badges.ts, en tête)',
+    colonnes: { jour: 'date' },
+  },
   migration: {
     usage: 'technique', duree: 'Tant que la base existe',
     colonnes: { numero: 'entier', nom: 'nom_migration', empreinte: 'empreinte', jouee_le: 'instant' },
@@ -287,7 +291,7 @@ export const VUES = ['mesure_aucune', 'mesure_compteurs', 'mesure_histogramme', 
 
 /** Les tables sans aucune donnée de joueur. */
 export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'texte_version', 'carte_accord', 'compte_aucune', 'compteur',
-  'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'coupure', 'migration'];
+  'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'coupure', 'jour_des_badges', 'migration'];
 
 /** Les colonnes réelles d'un schéma : { table: [colonnes] }, vues comprises. */
 export async function colonnesReelles(client: pg.Pool | pg.ClientBase, schema: string): Promise<Record<string, string[]>> {

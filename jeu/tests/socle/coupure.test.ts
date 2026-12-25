@@ -726,7 +726,7 @@ describe('le message d’arrivée : la coupure revue avant chaque appareil, et j
     const config = lireConfig(envDeTest({ VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee }));
     const cercles = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: pool }, config, verificateur: null, journal: creerJournal(() => {}),
-      envoyeur: files.includes('apple') ? apple : null, ...(files.includes('web') ? { envoyeurWeb: web } : {}), badgesDepuis: null, estCoupe: () => coupure.estCoupe(),
+      envoyeur: files.includes('apple') ? apple : null, ...(files.includes('web') ? { envoyeurWeb: web } : {}), gardeDesBadges: null, estCoupe: () => coupure.estCoupe(),
     });
     return { coupure, cercles, partis, demandes: () => demandes };
   }

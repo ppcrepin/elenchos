@@ -286,7 +286,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       }
     };
     const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false });
+      config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
     const b = (k: { id: string }) => `b-${k.id}-pas_de_cote`;
     const badgesMontres = async () => ids(await revelation('Rina')).filter((x) => x.startsWith('b-'));
     const signal = async (id: string) =>
@@ -381,10 +381,10 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     const lignes: string[] = [];
     const journal = creerJournal((x) => lignes.push(x));
     const pools = { jeu: base.module('jeu'), menage: base.module('menage') };
-    await figerLesTitresEnAttente({ badgesDepuis: null, pools, hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: A_PARIS(VENDREDI, 4, 5), cle: CLE_REPONSES_TEST });
+    await figerLesTitresEnAttente({ garde: null, pools, hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: A_PARIS(VENDREDI, 4, 5), cle: CLE_REPONSES_TEST });
     assert.deepEqual(await titresEnBase(FAMILLE.id, JEUDI), pasDeCoteEnBase(FAMILLE.id, ['Thomas', 'Ines', 'Paul'], T(11)));
     // Rejoué : rien de plus ; deux cercles en ont un.
-    assert.equal(await figerLesPasDeCoteEnAttente({ badgesDepuis: null, pools, cle: CLE_REPONSES_TEST, journal, maintenant: A_PARIS(VENDREDI, 4, 6) }), 2);
+    assert.equal(await figerLesPasDeCoteEnAttente({ garde: null, pools, cle: CLE_REPONSES_TEST, journal, maintenant: A_PARIS(VENDREDI, 4, 6) }), 2);
     assert.equal((await titresEnBase(FAMILLE.id, JEUDI)).length, 3);
     assert.equal((await titresEnBase(AMIS.id, JEUDI)).length, 2);
     assert.ok(!lignes.some((l) => l.includes('"evenement":"erreur"')), lignes.join('\n'));
@@ -647,7 +647,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
 
     test('vu annoncé : la marque la plus avancée, qui ne recule pas ; rien avant 18h ; au 18h suivant, même ce que sa révélation n’annonçait pas', async () => {
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
       const a = (nom: string, cercle: { id: string }, quoi: Annonce, maintenant: Date, jour = DIMANCHE_2) =>
         commeJoueur(base, n(nom).id, (c) => rev.aVuLAnnonce(c, n(nom).id, cercle.id, jour, quoi, maintenant), undefined, maintenant);
       const QUOI: readonly Annonce[] = ['pas_de_cote', 'sans_faute', 'titres', 'surprise'];
@@ -719,7 +719,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     test('vu annoncé, en une lecture (`ceQueLeJoueurAVu`) : chaque titre ; la semaine des titres passés, même avec seulement une surprise ou un Sans-Faute', async () => {
       // Revue du lot 3, constat 1. Une seule lecture de sa révélation répond à tout ; elle ne bouge plus ensuite.
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
       const ici = A_PARIS(DIMANCHE_2, 18, 25);
       s.horloge.regler(ici);
       const vuDe = (nom: string) => commeJoueur(base, n(nom).id, (c) => rev.ceQueLeJoueurAVu(c, n(nom).id, ici), undefined, ici);
@@ -919,7 +919,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         places.set(`${cercle.id}:${nom}`, (r.rows[0] as { id: string }).id);
       };
       const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false });
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
       const fin = async () => {
         await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1', [n('Nina').id]);
         await base.admin.query('DELETE FROM portrait_dimanche WHERE joueur_id = $1', [n('Nina').id]);
@@ -1123,7 +1123,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       await base.admin.query('DELETE FROM journee_cercle WHERE cercle_id = $1 AND jour = $2', [AUTRE.id, DIMANCHE_2]);
       const lignes: string[] = [];
       const pools = { jeu: base.module('jeu'), menage: base.module('menage') };
-      await figerLesTitresEnAttente({ badgesDepuis: null, pools, hasard: tirageDuServeur(s.config.secretSession), journal: creerJournal((x) => lignes.push(x)),
+      await figerLesTitresEnAttente({ garde: null, pools, hasard: tirageDuServeur(s.config.secretSession), journal: creerJournal((x) => lignes.push(x)),
         maintenant: A_PARIS(DIMANCHE_2, 18, 5), cle: CLE_REPONSES_TEST });
       assert.equal((await ligneDu(DIMANCHE_1))?.titres_calcules, true);
       assert.ok(!lignes.some((l) => l.includes('"evenement":"erreur"')), lignes.join('\n'));
@@ -1445,7 +1445,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
       const r = await appel('Zoe', 'GET', '/api/revelation');
       assert.equal(r.json.erreur, 'rien_a_reveler', r.texte);
       const lignes: string[] = [];
-      await figerLesTitresEnAttente({ badgesDepuis: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, hasard: tirageDuServeur(s.config.secretSession),
+      await figerLesTitresEnAttente({ garde: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, hasard: tirageDuServeur(s.config.secretSession),
         journal: creerJournal((x) => lignes.push(x)), maintenant: A_PARIS(DIMANCHE_4, 18, 12), cle: CLE_REPONSES_TEST });
       assert.deepEqual((await base.admin.query('SELECT eveille, titres_calcules FROM journee_cercle WHERE cercle_id = $1 AND jour = $2',
         [AUTRE.id, DIMANCHE_4])).rows, [{ eveille: true, titres_calcules: true }]);
@@ -1464,7 +1464,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     try {
       await depart.query('BEGIN');
       await depart.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [AMIS.id]);
-      const planificateur = figerLesPasDeCoteEnAttente({ badgesDepuis: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, cle: CLE_REPONSES_TEST,
+      const planificateur = figerLesPasDeCoteEnAttente({ garde: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, cle: CLE_REPONSES_TEST,
         journal: creerJournal((x) => lignes.push(x)), maintenant: A_PARIS(VENDREDI, 17) });
       const fin = Date.now() + 10_000;
       while (((await base.admin.query("SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND objsubid = 1")).rowCount ?? 0) < 1) {
@@ -1531,7 +1531,7 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
     assert.ok(avant.length > 0);
     await base.admin.query("DELETE FROM titre WHERE cercle_id = $1 AND jour = $2 AND sorte = 'pas_de_cote'", [FAMILLE.id, JEUDI]);
     const lignes: string[] = [];
-    const planificateur = (jour: string) => figerLesPasDeCoteEnAttente({ badgesDepuis: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') },
+    const planificateur = (jour: string) => figerLesPasDeCoteEnAttente({ garde: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') },
       cle: CLE_REPONSES_TEST, journal: creerJournal((x) => lignes.push(x)), maintenant: A_PARIS(jour, 4, 6) });
     // Le matin du jour J + 5, la dernière révélation est celle de J + 4 : jeudi est la quatrième d'avant.
     await planificateur(ajouterJours(JEUDI, 5));

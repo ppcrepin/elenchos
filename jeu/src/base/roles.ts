@@ -58,6 +58,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       compte_semaine: ['SELECT', 'INSERT', 'UPDATE(points, raisons_trouvees, tentatives_subies, erreurs_subies, jours_avec_cartes, erreurs_faites, passes_faites, textes_repondus)'],
       compte_texte_cercle: ['SELECT', 'INSERT', 'UPDATE(attributions, fausses)'],
       titre: ['SELECT', 'INSERT'],
+      // Les jours des badges rares (la migration des jours des badges ; badges.ts, `badgesDuJour`) : lus seulement.
+      jour_des_badges: ['SELECT'],
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
       // Une ligne par joueur, réécrite à chaque révélation du dimanche qu'il ouvre : les tensions que sa phrase de la
       // semaine lui a annoncées (nettes), et celles d'entre elles annoncées avant ce dimanche (nettes_avant, la
@@ -150,6 +152,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       depart: ['SELECT', 'INSERT', 'DELETE'],
       // La tâche du jour : le ménage ne tourne qu'une fois par jour (migration 0004, menage.ts).
       tache_du_jour: ['SELECT', 'INSERT', 'DELETE'],
+      // Les jours des badges rares : le planificateur note, après 18h, le jour dont ce serveur sert la révélation
+      // (badges.ts, `creerNoteDuJourDesBadges`). Jamais changés ni effacés.
+      jour_des_badges: ['SELECT', 'INSERT'],
       // Les cercles de démonstration (migration 0009, travail 2-10) : trouver les vrais joueurs à effacer au bout de
       // 30 jours ou à la fin d'une relecture ; le rangement efface ensuite le cercle et ses joueurs inventés.
       demonstration_cercle: ['SELECT'],

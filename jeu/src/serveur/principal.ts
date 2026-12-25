@@ -35,12 +35,13 @@
 // jamais sa valeur, et aucune alerte ne part.
 
 import { creerPoolModule, enTransaction } from '../base/connexion.ts';
-import { installerBase, lireLePremierJourDesBadges, RepliSansCloison } from '../base/installation.ts';
+import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerAlerte } from './alerte.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
+import { creerNoteDuJourDesBadges, type GardeDesBadges } from './badges.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { creerCoupure } from './coupure.ts';
@@ -128,19 +129,6 @@ async function demarrerLeJeu(config: Config): Promise<void> {
     process.exit(1);
   }
 
-  // Le premier jour des badges rares (badges.ts, en tête) : relevé dans la base, au premier démarrage de cette version.
-  // En ligne seulement : en local, l'horloge peut être accélérée ou sauter, et la base est une base d'essai ; aucune
-  // borne (null), comme dans les tests.
-  let badgesDepuis: string | null = null;
-  if (config.enLigne) {
-    try {
-      badgesDepuis = await lireLePremierJourDesBadges(urlBase, config.modeRoles);
-    } catch (e) {
-      journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
-      process.exit(1);
-    }
-  }
-
   // Le témoin des clés : rangé la première fois, comparé ensuite. Une clé changée arrête tout, avant toute connexion
   // des modules : aucune réponse n'est lue ni écrite avec une clé qui ne les ouvre pas.
   try {
@@ -168,6 +156,9 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const horlogeDeBase = accelere ? horlogeAcceleree(config.local.horlogeDepart, vitesse) : horlogeSysteme;
   const horlogeReglable = config.protege ? undefined : horlogeSautable(horlogeDeBase);
   const horloge = horlogeReglable ?? horlogeDeBase;
+  // La garde des badges rares (badges.ts, en tête) : l'instant où ce serveur démarre, une fois ses migrations jouées.
+  // En ligne seulement : en local, l'horloge peut être accélérée ou sauter ; aucune garde (null), comme dans les tests.
+  const gardeDesBadges: GardeDesBadges = config.enLigne ? { demarrage: horloge.maintenant() } : null;
 
   // Les textes du jeu (étape 2, travail 2-1 ; textes.ts) : importés au nom du propriétaire, à l'heure de l'horloge du
   // serveur. Un lot refusé laisse la base telle qu'elle était : le jeu tourne avec le lot précédent, et le journal ne
@@ -231,11 +222,13 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // réponses (les tempéraments, lot 1) ; et Le Pas de Côté de la veille (lot 3).
   const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
     pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant, cle: cleReponses,
-    badgesDepuis,
+    garde: gardeDesBadges,
   });
+  // Le jour des badges : noté après 18h, une fois par jour, si ce serveur tournait depuis 17h45 au plus tard (badges.ts).
+  const jourDesBadges = gardeDesBadges === null ? undefined : creerNoteDuJourDesBadges({ pool: pools.menage, garde: gardeDesBadges });
   // Ce qui attend chaque joueur à 18h, lu dans ce que les gestes ont noté (travail 2-8 ; attente.ts).
   let tirage: ReturnType<typeof tirageDuServeur> | null = null;
-  const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)), badgesDepuis });
+  const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)), garde: gardeDesBadges });
   // Le cercle de démonstration du relecteur d'Apple, chaque matin (travail 2-10 ; demonstration.ts).
   const demonstration = (maintenant: Date) => matinDeLaDemonstration({ pools: { jeu: pools.jeu, menage: pools.menage }, cle: cleReponses, maintenant });
   // Le lot de lancement (D-075 ; textes.ts) : pas de message un soir sans texte ; moins de sept jours à servir, dit
@@ -250,6 +243,7 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const planificateur = creerPlanificateur({
     pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
     texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE, alerte: alerte.verifier,
+    ...(jourDesBadges ? { jourDesBadges } : {}),
     // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
     ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });
@@ -265,7 +259,7 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // `estCoupe` : le message d'arrivée revoit la coupure avant chaque appareil (revue de code de l'intégration 1, constat 4).
   const { table, recu, retourGoogle } = creerRoutes({
     pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
-    estCoupe: () => coupure.estCoupe(), badgesDepuis,
+    estCoupe: () => coupure.estCoupe(), gardeDesBadges,
   });
   // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
   const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });

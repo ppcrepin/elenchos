@@ -5,6 +5,7 @@
 
 import type pg from 'pg';
 import type { EnvoyeurApns } from '../apns.ts';
+import type { GardeDesBadges } from '../badges.ts';
 import type { Config } from '../config.ts';
 import type { DependancesConnexion } from '../connexion.ts';
 import type { Horloge } from '../horloge.ts';
@@ -39,12 +40,11 @@ export type DependancesRoutes = DependancesConnexion & {
    *  coupé (revue des corrections de l'intégration 1, constat B). Les tests qui n'en ont pas besoin passent
    *  `() => false`. */
   estCoupe: () => boolean;
-  /** Le premier jour des badges rares (badges.ts, en tête, `avantLesBadges` ; Game design, 24 décembre) : le jour de jeu
-   *  du premier 18h qui suit le premier démarrage de cette version, relevé par principal.ts au démarrage
-   *  (`lireLePremierJourDesBadges`, src/base/installation.ts). Avant lui, aucun Pas de Côté ni Sans-Faute ne se calcule
-   *  ni ne s'écrit. null : aucune borne, pour les tests et le serveur local seulement. Obligatoire, comme `estCoupe` :
-   *  facultatif, son oubli dans principal.ts passerait le typage et les tests. */
-  badgesDepuis: string | null;
+  /** La garde des badges rares (badges.ts, en tête, `badgesDuJour` ; Game design, 24 décembre ; D-140 point 4) :
+   *  l'instant où ce serveur a démarré (principal.ts). Un jour dont la révélation de 18h n'a pas été servie par cette
+   *  version n'a ni Pas de Côté ni Sans-Faute. null : aucune garde, pour les tests et le serveur local seulement.
+   *  Obligatoire, comme `estCoupe` : facultative, son oubli dans principal.ts passerait le typage et les tests. */
+  gardeDesBadges: GardeDesBadges;
 };
 
 // --- Les parties pas encore construites --------------------------------------------------------------------------

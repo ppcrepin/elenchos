@@ -133,11 +133,11 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
     ...(await base.admin.query('SELECT attributions, fausses FROM compte_texte_cercle WHERE cercle_id = $1 AND texte_id = $2', [cercle.id, texte])).rows[0],
   });
   /** Ce qui attend un joueur, lu comme le planificateur le lit à 18h (en lecture seule, au nom du joueur). */
-  const attenteDe = (nom: Nom, jour: string): Promise<Attente> => creerCeQuiAttend({ badgesDepuis: null, pool: base.module('jeu'), hasard })(J[nom].id, jour);
+  const attenteDe = (nom: Nom, jour: string): Promise<Attente> => creerCeQuiAttend({ garde: null, pool: base.module('jeu'), hasard })(J[nom].id, jour);
   /** Le planificateur, avec la vraie lecture de ce qui attend (principal.ts la branche de même). */
   const planificateur = (e: EnvoyeurApns) => creerPlanificateur({
     pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge: s.horloge, journal: creerJournal(() => {}),
-    ceQuiAttend: creerCeQuiAttend({ badgesDepuis: null, pool: base.module('jeu'), hasard }),
+    ceQuiAttend: creerCeQuiAttend({ garde: null, pool: base.module('jeu'), hasard }),
   });
   const texteAttendu = (a: Attente): string => MESSAGES_18H[(a.avaitDesCartes ? 0 : a.avaitReponduAuTexteRevele ? 1 : 2) + (a.titresCeSoir ? 3 : 0)] as string;
 

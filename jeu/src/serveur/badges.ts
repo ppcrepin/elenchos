@@ -38,14 +38,18 @@
 //   version publique (Game design, 24 décembre, la règle finale, Limites) : un joueur qui rejoint un autre cercle répond
 //   à de nouveaux textes d'entrée (règle 15), qui comptent dans un calcul refait après ; pendant l'essai, un seul trio
 //   sert à tous (D-065 point 2).
-// - LE PREMIER JOUR DES BADGES RARES (Game design, 24 décembre, pas-de-cote-avant-mise-en-ligne-game-design.md, décidé
-//   par délégation). Le Pas de Côté d'un texte n'est calculé ni écrit que si la révélation de ce texte a commencé à 18h
-//   sous une version qui le calcule ; Le Sans-Faute d'une semaine, que si la révélation de son dimanche l'a fait. Avant
-//   ce jour, rien, par aucun chemin : ni la lecture de la révélation, ni le planificateur et son rattrapage, ni un
-//   recalcul des titres (`avantLesBadges`). Seul compte le jour de l'annonce : la semaine du premier Sans-Faute compte en
-//   entier, cartes révélées par l'ancienne version comprises. Le premier jour est le jour de jeu du premier 18h qui suit
-//   le premier démarrage de cette version (`lireLePremierJourDesBadges`, src/base/installation.ts). Ce qui est déjà
-//   écrit se relit tel quel : la borne ne retire rien, elle empêche seulement d'écrire.
+// - LES JOURS DES BADGES RARES (Game design, 24 décembre, pas-de-cote-avant-mise-en-ligne-game-design.md ; D-140 point 4 ;
+//   la migration des jours des badges). Le Pas de Côté d'un texte n'est calculé ni écrit que si la révélation de ce texte
+//   a commencé à 18h sous une version qui le calcule ; Le Sans-Faute d'une semaine, que si la révélation de son dimanche
+//   l'a fait. Sinon, rien, par aucun chemin : ni la lecture de la révélation, ni le planificateur et son rattrapage, ni
+//   un recalcul des titres (`badgesDuJour`). Vrai avant la mise en ligne, après un retour arrière, et quand une
+//   installation échoue après ses migrations : ces 18h-là, l'ancienne version les a servis. La preuve, pour le jour J :
+//   ce serveur tourne depuis 17h45 au plus tard ce jour-là (`serveurDu18h`) ; ou un serveur de cette version l'a fait,
+//   et l'a noté après 18h dans `jour_des_badges` (`creerNoteDuJourDesBadges`, appelée par le planificateur), puis a
+//   redémarré. Seul compte le jour de l'annonce : la semaine du premier Sans-Faute compte en entier, cartes révélées par
+//   l'ancienne version comprises. Ce qui est déjà écrit se relit tel quel : la garde ne retire rien, elle empêche
+//   seulement d'écrire. Un redémarrage entre 17h45 et le premier passage du planificateur après 18h fait perdre les
+//   badges du jour (accepté : un badge en moins vaut mieux qu'un badge muet).
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
@@ -101,7 +105,8 @@ import {
   type ReponseDatee, type ReponseMoteur, type TexteMoteur,
 } from '../regles/index.ts';
 import { dechiffrerReponse } from './crypto.ts';
-import { ajouterJours, fermetureDuJour, jourDeDateISO } from './horloge.ts';
+import { enTransaction } from '../base/connexion.ts';
+import { ajouterJours, fermetureDuJour, instantParis, jourDeDateISO, jourDeJeu } from './horloge.ts';
 import { curseurAffiche } from './routes/entree.ts';
 import { lireTextes, texteMoteur, type TexteGarde } from './textes.ts';
 
@@ -188,11 +193,41 @@ export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Pro
 /** Un membre, tel que la révélation le lit. */
 export type MembreDuBadge = { readonly membre: string; readonly joueur: string; readonly arrive: Date };
 
-/** Le jour `jour` (le jour d'une révélation, ou le dimanche d'une semaine) vient-il avant le premier jour des badges
- *  rares (en tête) ? `depuis` : ce premier jour (« AAAA-MM-JJ ») ; null, aucune borne (les tests, et le serveur local,
- *  principal.ts). Avant lui, aucun Pas de Côté ni Sans-Faute ne se calcule. */
-export function avantLesBadges(jour: string, depuis: string | null): boolean {
-  return depuis !== null && jour < depuis;
+/** La garde des badges rares (en tête) : l'instant où ce serveur a démarré, à son horloge. null : aucune garde (les
+ *  tests, sauf ceux des jours des badges, et le serveur local, principal.ts). */
+export type GardeDesBadges = { readonly demarrage: Date } | null;
+
+/** 17h45 : un serveur qui tourne depuis cette heure-là au plus tard sert la révélation de 18h ; démarré après, l'ancienne
+ *  version a pu la servir (une installation fait tourner deux conteneurs un moment). */
+const DEMARRE_AVANT = { heure: 17, minute: 45 } as const;
+
+/** Ce serveur sert-il, à coup sûr, la révélation de 18h du jour `jour` ? Il a démarré avant 17h45 ce jour-là, ou un jour
+ *  d'avant. Après 18h, c'est un fait : il tourne encore, il tournait donc à 18h. Avant, c'est ce qu'il fera. */
+export function serveurDu18h(jour: string, garde: NonNullable<GardeDesBadges>): boolean {
+  return garde.demarrage.getTime() < instantParis(jour, DEMARRE_AVANT.heure, DEMARRE_AVANT.minute).getTime();
+}
+
+/** Les badges rares du jour `jour` (le jour d'une révélation, ou le dimanche d'une semaine) peuvent-ils se calculer
+ *  (en tête) ? Sans garde, toujours. Sinon, si ce serveur sert la révélation de 18h de ce jour (`serveurDu18h`), ou si
+ *  ce jour a sa ligne dans `jour_des_badges`. Une lecture au nom du jeu ou du ménage. */
+export async function badgesDuJour(c: pg.ClientBase, jour: string, garde: GardeDesBadges): Promise<boolean> {
+  if (garde === null || serveurDu18h(jour, garde)) return true;
+  return ((await c.query('SELECT 1 FROM jour_des_badges WHERE jour = $1', [jour])).rowCount ?? 0) > 0;
+}
+
+/** Pour le planificateur, à chaque tour : après 18h, la ligne du jour dont la révélation vient de commencer, si ce
+ *  serveur la sert (`serveurDu18h`), sous le module du ménage, une fois par jour. Rend vrai si elle vient d'être
+ *  écrite (ou l'était déjà). Rien d'un joueur. */
+export function creerNoteDuJourDesBadges(d: { pool: pg.Pool; garde: NonNullable<GardeDesBadges> }): (maintenant: Date) => Promise<boolean> {
+  let note: string | null = null;
+  return async (maintenant) => {
+    const jour = ajouterJours(jourDeJeu(maintenant), -1);
+    if (note === jour || !serveurDu18h(jour, d.garde)) return false;
+    await enTransaction(d.pool, { instant: maintenant }, (c) =>
+      c.query('INSERT INTO jour_des_badges (jour) VALUES ($1) ON CONFLICT (jour) DO NOTHING', [jour]));
+    note = jour;
+    return true;
+  };
 }
 
 /**
@@ -216,8 +251,8 @@ export async function pasDeCoteDuCercle(c: pg.ClientBase, cle: Buffer, o: {
   readonly reponsesAuTexte: ReadonlyMap<string, ReponseMoteur>;
   readonly figer: boolean;
   readonly besoin?: () => void;
-  /** Le premier jour des badges rares (en tête, `avantLesBadges`) : avant lui, rien ne se calcule ni ne s'écrit. */
-  readonly badgesDepuis: string | null;
+  /** La garde des badges rares (en tête, `badgesDuJour`) : un jour sans elle, rien ne se calcule ni ne s'écrit. */
+  readonly garde: GardeDesBadges;
 }): Promise<string[]> {
   const lireFiges = async (): Promise<Set<string>> => new Set((await c.query<{ membre: string }>(
     `SELECT membre_id AS membre FROM titre
@@ -226,8 +261,8 @@ export async function pasDeCoteDuCercle(c: pg.ClientBase, cle: Buffer, o: {
   const dansLOrdre = (s: ReadonlySet<string>): string[] => o.membres.filter((m) => s.has(m.membre)).map((m) => m.membre);
   const figes = await lireFiges();
   if (figes.size > 0) return dansLOrdre(figes);
-  // Une révélation que la nouvelle version n'a pas servie dès 18h : rien à calculer, rien à écrire (en tête).
-  if (avantLesBadges(o.jourRevele, o.badgesDepuis)) return [];
+  // Une révélation que cette version n'a pas servie dès 18h : rien à calculer, rien à écrire (en tête).
+  if (!(await badgesDuJour(c, o.jourRevele, o.garde))) return [];
 
   const calcules = await calculerLesPasDeCote(c, cle, o);
   if (calcules.length === 0) return calcules;

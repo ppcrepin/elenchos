@@ -32,6 +32,7 @@ import type { EtapeEnAttendant } from '../contrat.ts';
 import type { Hasard } from '../regles/index.ts';
 import { ajouterJours, fermetureDuJour, jourDeJeu } from './horloge.ts';
 import type { Attente, CeQuiAttend } from './planificateur.ts';
+import type { GardeDesBadges } from './badges.ts';
 import { titresCeSoir } from './routes/revelation.ts';
 import { commeJoueurDesigne } from './transaction.ts';
 
@@ -55,10 +56,10 @@ export async function ceQuiSeRevele(c: pg.ClientBase, joueur: string, maintenant
 }
 
 /** Tout ce qui attend le joueur au prochain 18h, vu à `maintenant` (avant ce 18h) : les cartes, le vote, les titres.
- *  `badgesDepuis` : le premier jour des badges rares (badges.ts, en tête), comme pour la révélation, qui en dépend. */
-export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date, badgesDepuis: string | null): Promise<Attente> {
+ *  `garde` : la garde des badges rares (badges.ts, en tête), comme pour la révélation, qui en dépend. */
+export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date, garde: GardeDesBadges): Promise<Attente> {
   const { avaitDesCartes, avaitReponduAuTexteRevele } = await ceQuiSeRevele(c, joueur, maintenant);
-  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant, badgesDepuis) };
+  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant, garde) };
 }
 
 /** Quelque chose se révèle ce soir-là : des cartes, un vote ou des titres. */
@@ -86,10 +87,10 @@ export function veilleDe18h(jour: string): Date {
 
 /** Ce qui attend, pour le planificateur (`DependancesPlanificateur.ceQuiAttend`) : lu à 18h, tel qu'au dernier instant
  *  du jour de jeu, dans une transaction en lecture seule au nom du joueur de l'abonnement, sous le module du jeu. */
-export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard; badgesDepuis: string | null }): CeQuiAttend {
+export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard; garde: GardeDesBadges }): CeQuiAttend {
   return (joueur, jour) => {
     const veille = veilleDe18h(jour);
     return commeJoueurDesigne(d.pool, { maintenant: veille, session: null, lecture: true }, joueur,
-      (c) => ceQuiAttend(c, d.hasard(), joueur, veille, d.badgesDepuis));
+      (c) => ceQuiAttend(c, d.hasard(), joueur, veille, d.garde));
   };
 }

@@ -128,7 +128,7 @@ describe('le serveur HTTP de l’étape 1', () => {
     // `/dev/`, montées en local seulement, ont leur test : dev.test.ts.
     const { table } = creerRoutes({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') },
-      config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
+      config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false,
     });
     const duContrat = (Object.keys(ROUTES_PAR_MODULE) as NomRoute[]).filter((r) => r.includes(' /api/'));
     for (const r of PAS_ENCORE_SERVIES) assert.ok(duContrat.includes(r), `${r} : pas une route du contrat`);

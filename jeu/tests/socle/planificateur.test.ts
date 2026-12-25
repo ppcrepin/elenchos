@@ -4,7 +4,8 @@
 // jamais deux fois ; redémarré à 18h00m30, il rattrape ; après 18h30, plus rien ; deux serveurs en même temps : un seul
 // envoie ; un abonnement refusé par Apple est retiré ; deux abonnements au même jeton d'appareil : un seul message ;
 // « message envoyé » et « message reçu » comptés par jour, sans le joueur qui a refusé qu'on compte ses gestes. Puis
-// le ménage : une fois par jour, à partir de 4h, jamais de 17h30 à 18h30, jamais deux fois en même temps.
+// le ménage : une fois par jour, à partir de 4h, jamais de 17h30 à 18h30, jamais deux fois en même temps ; la note du
+// jour des badges rares, au premier tour après 18h.
 
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -15,6 +16,7 @@ import type { MessageApns } from '../../src/contrat.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerNoteDuJourDesBadges } from '../../src/serveur/badges.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Planificateur } from '../../src/serveur/planificateur.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
@@ -152,7 +154,7 @@ describe('le message de 18h', () => {
     assert.equal(await compteur('message_envoye', jour), 4, 'Paul n’est pas compté');
     const { recu } = creerRoutes({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: lireConfig(envDeTest()), verificateur: null, journal, badgesDepuis: null, estCoupe: () => false,
+      config: lireConfig(envDeTest()), verificateur: null, journal, gardeDesBadges: null, estCoupe: () => false,
     });
     const recuLe = a18h(jour, 4);
     for (const x of envoyes) await recu({ envoi: x.message.envoi }, recuLe);
@@ -221,6 +223,27 @@ describe('le ménage quotidien', () => {
     const r = await Promise.all([1, 2, 3].map(() => menageDuJour(base.module('menage'), a(jour, 4), jour, journal)));
     assert.equal(r.filter((x) => x !== null).length, 1);
     assert.deepEqual(await taches(), ['2026-11-12'], 'les lignes du 2 et du 4 novembre ont plus de 7 jours');
+  });
+
+  test('le jour des badges rares : noté au premier tour après 18h ; une panne va au journal, et le ménage passe quand même', async () => {
+    // src/serveur/badges.ts, `creerNoteDuJourDesBadges` ; jours-des-badges.test.ts pour ce qu'elle tient.
+    const jours = async () => (await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM jour_des_badges ORDER BY 1')).rows.map((l) => l.jour);
+    const horloge = horlogeReglable(a('2026-11-20', 17, 59));
+    const p = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null, horloge, journal,
+      jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: a('2026-11-20', 10) } }) });
+    await p.tic();
+    assert.deepEqual(await jours(), []);
+    horloge.regler(a('2026-11-20', 18, 0));
+    await p.tic();
+    assert.deepEqual(await jours(), ['2026-11-20']);
+    // Une panne de la note, le lendemain à 4h : une ligne d'erreur, puis le ménage, dans le même tour.
+    const avant = lignes.length;
+    await creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null,
+      horloge: horlogeReglable(a('2026-11-21', 4, 0)), journal,
+      jourDesBadges: async () => { throw Object.assign(new Error('refus'), { code: '42501' }); } }).tic();
+    const apres = lignes.slice(avant);
+    assert.ok(apres.some((l) => l.includes('"evenement":"erreur"') && l.includes('"erreur":"42501"')), apres.join('\n'));
+    assert.ok((await taches()).includes('2026-11-21'));
   });
 
   test('seul le module du ménage écrit la tâche du jour', async () => {
