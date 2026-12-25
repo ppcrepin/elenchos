@@ -10,8 +10,12 @@
 //   en palette du soir) ;
 // - en haut, la légende : la ligne forte en Alegreya gras (--ft, --ink), la ligne plus petite en Alegreya Sans (--fb,
 //   --muted), comme les titres et les petites lignes de l'application ;
-// - dessous, l'écran brut réduit, centré, aux coins arrondis, avec le filet (--line) et l'ombre douce (--shadow) des
-//   cartes de l'application ; ni cadre d'appareil ni marque d'Apple (règles de la fiche de l'App Store).
+// - dessous, l'écran brut, centré, aux coins arrondis, avec le filet (--line) et l'ombre douce (--shadow) des cartes de
+//   l'application ; ni cadre d'appareil ni marque d'Apple (règles de la fiche de l'App Store).
+// L'écran brut est pris en 414 × 736 points, la taille de l'iPhone 8 Plus, en 3× (`FORMAT`) : moins de vide, un texte
+// plus grand d'un quart sur la planche (Direction artistique, 26 décembre 2026 :
+// docs/etape-6/rapports/captures-jeu-complet-da.md, partie 3). Si un écran déborde à cette taille, toute la série
+// revient au format d'avant (`FORMATS['iphone-6-7']`), jamais une seule image : un seul format vaut pour la série.
 // Les couleurs et les polices ne sont pas recopiées ici : la page charge public/style.css et public/polices/, ceux de
 // l'application. Rien d'autre n'est servi, et aucune requête ne sort.
 //
@@ -35,7 +39,7 @@ export type Legende = { nom: string; palette: 'jour' | 'soir'; forte: string; pe
 // Dans l'ordre des captures, qui raconte une journée (fiche, partie 2). La capture 3 n'a pas de ligne plus petite tant
 // que l'écran ne montre ni le vote ni l'auteur.
 export const LEGENDES: readonly Legende[] = [
-  { nom: '1-question-du-jour', palette: 'jour', forte: 'Chaque jour, un vrai texte de l’Assemblée.', petite: 'Tu donnes ton avis, et ta raison.' },
+  { nom: '1-question-du-jour', palette: 'jour', forte: 'Chaque jour, un vrai texte de l’Assemblée.', petite: 'Tu donnes ton avis.' },
   { nom: '2-deviner', palette: 'jour', forte: 'Qui, dans ton cercle, a pensé ça\u202F?', petite: 'Le lendemain, tu devines.' },
   { nom: '3-revelation-18h', palette: 'soir', forte: 'À 18h, le cercle découvre qui avait dit quoi.', petite: null },
   { nom: '4-titres-du-dimanche', palette: 'soir', forte: 'Entre proches, de 3 à 10.', petite: 'Le dimanche, les titres de la semaine.' },
@@ -74,18 +78,41 @@ export function ecartsAvecLaFiche(md: string): string[] {
   return ecarts;
 }
 
-// La planche : 1290 × 2796, le format des captures (captures-app-store.ts). L'écran garde ses proportions ; ses marges
-// de côté et du bas sont égales. La légende a le haut de la planche jusqu'à ECART au-dessus de l'écran.
-const PLANCHE = { largeur: 1290, hauteur: 2796 };
-const MARGE_ECRAN = 168;
+/** Les deux formats de la série : la taille de l'écran brut, en points, la marge de l'écran sur la planche, et le haut
+ *  de la légende. 'iphone-8-plus' : celui de la Direction artistique (captures-jeu-complet-da.md, partie 3).
+ *  'iphone-6-7' : celui du 21 décembre 2026, l'écran entier de la planche, à reprendre pour toute la série si un écran
+ *  déborde en 414 × 736. */
+export const FORMATS = {
+  'iphone-8-plus': { ecran: { largeur: 414, hauteur: 736 }, marge: 72, legendeHaut: 160 },
+  'iphone-6-7': { ecran: { largeur: 430, hauteur: 932 }, marge: 168, legendeHaut: 132 },
+} as const;
+/** Le format de toute la série : les écrans bruts (captures-app-store.ts) et la planche (ici). */
+export const FORMAT: (typeof FORMATS)[keyof typeof FORMATS] = FORMATS['iphone-8-plus'];
+/** La densité de l'écran brut : 3 pixels par point, celle des iPhone. */
+export const DENSITE = 3;
+/** La taille de l'écran brut, en pixels. */
+export const ECRAN_BRUT = { largeur: FORMAT.ecran.largeur * DENSITE, hauteur: FORMAT.ecran.hauteur * DENSITE };
+
+// La planche : 1290 × 2796, le format d'Apple. L'écran garde les proportions de l'écran brut ; ses marges de côté et du
+// bas sont égales. La légende a le haut de la planche jusqu'à ECART au-dessus de l'écran. En 'iphone-8-plus' : l'écran
+// fait 1146 × 2037 et commence à 687 px.
+export const PLANCHE = { largeur: 1290, hauteur: 2796 };
+const MARGE_ECRAN = FORMAT.marge;
 const ECRAN_LARGEUR = PLANCHE.largeur - 2 * MARGE_ECRAN;
-const ECRAN_HAUTEUR = (ECRAN_LARGEUR * PLANCHE.hauteur) / PLANCHE.largeur;
+const ECRAN_HAUTEUR = Math.round((ECRAN_LARGEUR * FORMAT.ecran.hauteur) / FORMAT.ecran.largeur);
 const ECRAN_HAUT = PLANCHE.hauteur - MARGE_ECRAN - ECRAN_HAUTEUR;
-const LEGENDE_HAUT = 132;
+const LEGENDE_HAUT = FORMAT.legendeHaut;
 const LEGENDE_MARGE = 96;
 const ECART = 72;
-// L'échelle des pixels de l'écran brut (3 par point) vers la planche : pour tirer de l'application le rayon et l'ombre.
-const ECHELLE = (ECRAN_LARGEUR / PLANCHE.largeur) * 3;
+// Les pixels de planche par point de l'écran (2,768 en 'iphone-8-plus') : le rayon, le filet et l'ombre restent en
+// points, ceux des cartes de l'application.
+const ECHELLE = ECRAN_LARGEUR / FORMAT.ecran.largeur;
+
+/** La taille d'une image PNG, lue dans son en-tête (IHDR). */
+export function tailleDuPng(octets: Buffer): { largeur: number; hauteur: number } {
+  if (octets.subarray(12, 16).toString('latin1') !== 'IHDR') throw new Error('pas une image PNG');
+  return { largeur: octets.readUInt32BE(16), hauteur: octets.readUInt32BE(20) };
+}
 
 const html = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -135,6 +162,11 @@ export async function composer(dossier: string, legendes: readonly Legende[]): P
     for (const l of legendes) {
       const brut = join(dossier, SOUS_DOSSIER_ECRANS, `ecran-${l.nom}.png`);
       if (!existsSync(brut)) throw new Error(`${l.nom} : écran brut absent (${brut}) ; le refaire avec captures-app-store.ts`);
+      const octets = readFileSync(brut);
+      const t = tailleDuPng(octets);
+      if (t.largeur !== ECRAN_BRUT.largeur || t.hauteur !== ECRAN_BRUT.hauteur) {
+        throw new Error(`${l.nom} : écran brut de ${t.largeur} × ${t.hauteur}, pas ${ECRAN_BRUT.largeur} × ${ECRAN_BRUT.hauteur} (FORMAT) ; le refaire avec captures-app-store.ts`);
+      }
       const contexte = await navigateur.newContext({
         viewport: { width: PLANCHE.largeur, height: PLANCHE.hauteur }, deviceScaleFactor: 1, colorScheme: 'light', locale: 'fr-FR', serviceWorkers: 'block',
       });
@@ -144,7 +176,7 @@ export async function composer(dossier: string, legendes: readonly Legende[]): P
           const u = new URL(route.request().url());
           if (u.origin !== ADRESSE) { refusees.push(u.origin); return route.abort('blockedbyclient'); }
           if (u.pathname === '/') return route.fulfill({ status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, body: page(l) });
-          if (u.pathname === '/ecran.png') return route.fulfill({ status: 200, headers: { 'content-type': 'image/png' }, body: readFileSync(brut) });
+          if (u.pathname === '/ecran.png') return route.fulfill({ status: 200, headers: { 'content-type': 'image/png' }, body: octets });
           // De l'application, seulement sa feuille de style et ses polices.
           const relatif = normalize(decodeURIComponent(u.pathname)).replace(/^[/\\]+/, '');
           const permis = relatif === 'style.css' || (relatif.startsWith(`polices${sep}`) && extname(relatif) === '.woff2' && !relatif.includes('..'));
