@@ -2,14 +2,18 @@
 // docs/etape-6/rapports/captures-legendes.md) : les mots sont ceux de la fiche, avec la typographie française, et les
 // quatre captures du dossier sont au format qu'Apple accepte. Sans navigateur ni base. Il lit docs/ : il n'a pas le
 // suffixe « -sans-base », pour ne pas tourner à la fabrication chez l'hébergeur, qui n'a que jeu/.
+// Le dossier lu est celui du dépôt (docs/etape-6/sortie/captures/), ou celui que donne ELENCHOS_CAPTURES : pour
+// vérifier des captures fraîches avant de les ranger (outils/captures-app-store.ts).
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { ecartsAvecLaFiche, FICHE, LEGENDES, legendesDeLaFiche, SOUS_DOSSIER_ECRANS, typographier } from '../../outils/legendes-app-store.ts';
 
-const CAPTURES = join(import.meta.dirname, '..', '..', '..', 'docs', 'etape-6', 'sortie', 'captures');
+const CAPTURES = process.env.ELENCHOS_CAPTURES
+  ? resolve(process.env.ELENCHOS_CAPTURES)
+  : join(import.meta.dirname, '..', '..', '..', 'docs', 'etape-6', 'sortie', 'captures');
 
 test('la typographie française : apostrophe courbe, espace fine insécable avant « ? »', () => {
   assert.equal(typographier("Qui, dans ton cercle, a pensé ça ?"), 'Qui, dans ton cercle, a pensé ça\u202F?');

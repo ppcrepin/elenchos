@@ -123,9 +123,16 @@ const TYPES: Record<string, string> = { '.css': 'text/css; charset=utf-8', '.wof
 export async function composerLesCaptures(dossier: string): Promise<void> {
   const ecarts = existsSync(FICHE) ? ecartsAvecLaFiche(readFileSync(FICHE, 'utf8')) : [`fiche introuvable (${FICHE})`];
   if (ecarts.length > 0) throw new Error(`légendes : la fiche et l'outil ne concordent pas : ${ecarts.join(' ; ')}`);
+  await composer(dossier, LEGENDES);
+}
+
+/** Pose chaque légende donnée sur son écran brut (<dossier>/ecrans/ecran-<nom>.png) et écrit <dossier>/<nom>.png. Les
+ *  quatre captures passent par `composerLesCaptures`, qui vérifie d'abord la fiche ; les captures en option de
+ *  captures-app-store.ts viennent ici directement, avec une légende de la fiche. */
+export async function composer(dossier: string, legendes: readonly Legende[]): Promise<void> {
   const navigateur = await chromium.launch({ args: ['--font-render-hinting=none'] });
   try {
-    for (const l of LEGENDES) {
+    for (const l of legendes) {
       const brut = join(dossier, SOUS_DOSSIER_ECRANS, `ecran-${l.nom}.png`);
       if (!existsSync(brut)) throw new Error(`${l.nom} : écran brut absent (${brut}) ; le refaire avec captures-app-store.ts`);
       const contexte = await navigateur.newContext({
