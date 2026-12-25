@@ -15,6 +15,9 @@
 // - dimanche 3 janvier 2027, Le Sans-Faute de Sami, normalement, sur la semaine entière, cartes d'avant comprises ;
 // - démarrée le mardi à 20h, la nouvelle version a pour premier jour le mercredi 30 : la révélation du mardi, servie par
 //   l'ancienne, n'a pas de Pas de Côté, ni à la lecture, ni par le planificateur ;
+// - démarrée le dimanche 27 à 17h50, dans la marge : le premier jour est le lundi 28 (l'ancienne version a pu servir le
+//   18h) ; la révélation du dimanche n'a ni Pas de Côté ni Sans-Faute, et le message de 18h ne compte pas un Sans-Faute
+//   seul parmi « des titres ce soir » ;
 // - la date se relève dans la base (`migration.jouee_le`, la migration venue avec les badges) : 10h, le jour même ;
 //   17h44, le jour même ; 17h50 ou 20h, le lendemain ; la ligne absente, le serveur ne démarre pas.
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
@@ -28,6 +31,7 @@ import { avantLesBadges } from '../../src/serveur/badges.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerCeQuiAttend } from '../../src/serveur/attente.ts';
 import { figerLesTitresEnAttente, tirageDuServeur } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
@@ -273,6 +277,37 @@ describe('le premier jour des badges rares : la nouvelle version démarrée le m
   test('dimanche 3 janvier : Le Sans-Faute de Sami, sur la semaine entière', async () => {
     const r = await m.revelation('Sami', A_PARIS(DIMANCHE_3, 18, 15));
     assert.deepEqual(m.badges(r), ['sans_faute Sami']);
+  });
+});
+
+describe('le premier jour des badges rares : la nouvelle version démarrée le dimanche 27 décembre à 17h50, dans la marge', () => {
+  let m: Monde;
+  before(async () => {
+    m = await monde(A_PARIS(DIMANCHE_27, 17, 50));
+    // Sami sans point cette semaine-là : Le Sans-Faute serait son seul titre du dimanche (ni Devin, ni Mystère, ni Fidèle,
+    // ni surprise).
+    await m.base.admin.query('UPDATE compte_semaine SET points = 0 WHERE semaine = $1 AND membre_id IN (SELECT id FROM membre WHERE joueur_id = $2)',
+      [DIMANCHE_27, m.n('Sami').id]);
+  });
+  after(async () => { await m?.fin(); });
+
+  test('le premier jour est le lundi 28 : « des titres ce soir » ne compte pas un Sans-Faute seul ; la révélation du dimanche n’a aucun badge', async () => {
+    assert.equal(m.badgesDepuis, LUNDI_28);
+    const attente = (badgesDepuis: string | null) => creerCeQuiAttend({
+      pool: m.base.module('jeu'), hasard: () => tirageDuServeur(m.s.config.secretSession), badgesDepuis })(m.n('Sami').id, DIMANCHE_27);
+    assert.equal((await attente(m.badgesDepuis)).titresCeSoir, false);
+    // Témoin, sans borne : Le Sans-Faute seul suffirait.
+    assert.equal((await attente(null)).titresCeSoir, true);
+    // À 18h05, la nouvelle version sert la révélation du dimanche : ni Le Pas de Côté de Nina, ni Le Sans-Faute de Sami.
+    const r = await m.revelation('Sami', A_PARIS(DIMANCHE_27, 18, 5));
+    assert.ok(r !== null);
+    assert.equal(r.jour, DIMANCHE_27);
+    assert.deepEqual(m.badges(r), []);
+    await m.revelation('Sami', A_PARIS(DIMANCHE_27, 18, 15));
+    await m.planificateur(A_PARIS(LUNDI_28, 4, 5));
+    assert.deepEqual(await m.badgesEnBase(), []);
+    // Lundi 18h05, le premier jour : Le Pas de Côté de Léa, normalement.
+    assert.deepEqual(m.badges(await m.revelation('Lea', A_PARIS(LUNDI_28, 18, 5))), ['pas_de_cote Lea']);
   });
 });
 
