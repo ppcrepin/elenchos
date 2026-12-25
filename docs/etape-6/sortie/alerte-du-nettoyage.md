@@ -58,6 +58,8 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
    - Cherchez ensuite `ALERTE_PORTEUR`. Le serveur écrit ses lignes de démarrage à la suite, et `"pret"` vient à la fin. Regardez donc juste au-dessus de cette ligne `"pret"`, à la même minute : aucune ne doit contenir `ALERTE_PORTEUR`.
    - Une ligne plus ancienne le contient peut-être, avec « reglages incomplets ». Elle date d'avant votre réglage : c'est normal.
    - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas votre réglage. Corrigez son nom ou sa valeur dans **Environment** ▲, puis refaites les gestes 4 à 6.
+   - Cherchez enfin `APPLE_ID_CLE_CONNEXION`, puis `APPLE_CLE_CONNEXION`. Ce sont deux noms de réglage d'Apple, pas des secrets. Regardez les mêmes lignes : juste au-dessus de la ligne `"pret"`, à la même minute.
+   - Écrivez-nous seulement « Clés Apple nommées : oui » si l'une de ces lignes contient l'un des deux noms, ou « Clés Apple nommées : non » sinon. Rien d'autre de la ligne. Ne touchez pas à ces deux réglages.
 7. Sur l'iPhone, effacez le fichier. Dans Fichiers, appuyez longuement dessus, puis touchez « Supprimer » ▲. Effacez-le ensuite dans « Supprimés récemment » ▲.
 
 ## 3. Le soir, après 18h30 : l'essai
@@ -150,5 +152,8 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 - **Le geste sur son compte** : D-102 point 3, D-048 (l'équipe ne voit ni la base ni la valeur) ; D-120 point 2 (seul un code passe à l'équipe) ; D-120 point 3 (le registre).
 - **Avant d'envoyer** : l'essai est une commande `scalingo run`, donc une dépense ; prix dit d'abord et accord écrit du porteur, comme pour `lien-coupure.md` (D-063 ; D-102 point 3). La version qui porte l'alerte est en ligne (D-141 point 5). Les « À vérifier » sont dans le rapport de rédaction (`alerte-guide-construit.md`, partie 3) ; son point 4 (`CONTAINER`) est réduit : l'outil reconnaît Scalingo à `CONTAINER`, `APP` ou `STACK`, et, s'il n'en trouve aucune, le dit au porteur par sa phrase propre, sans lui faire refaire le réglage.
 - **Forme** : D-082 ; `lien-coupure.md` et `porte-web-allumer.md` pour les gestes chez Scalingo.
+- **Les deux noms de réglage d'Apple** (partie 2, geste 6) : D-143, point 2, J4. Ils vérifient que le serveur lit la clé de connexion d'Apple, qui sert au retrait d'Elenchos chez Apple au moment de « Tout effacer » (`jeu/src/serveur/config.ts`, `cleApple` : un réglage manquant est signalé par son nom, jamais par sa valeur). Le porteur répond par oui ou par non : ce qu'il écrit reste borné (D-048 ; D-140 point 1).
 
 *Relu par Cohérence (`rapports/alerte-guide-coherence.md`, puis `rapports/alerte-et-fuite-version-en-ligne-coherence.md`) et par le Vérificateur (`rapports/alerte-et-fuite-version-en-ligne-verificateur.md`, OK avec corrections mineures, faites), le 25 décembre 2026.*
+
+*Complété le 25 décembre 2026, tard le soir, par délégation (D-143, J4 ; `rapports/essai-suppression-et-notes-coherence.md`, écart 13) : la partie 2, geste 6, demande aussi si les lignes du démarrage nomment les deux réglages de la clé de connexion d'Apple, par oui ou par non. À relire par le Vérificateur.*
