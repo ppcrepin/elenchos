@@ -1773,3 +1773,41 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - P sens 1 et EP sens 0, cases permises jamais criblées pour elles-mêmes au jour 31 ;
   - les réponses à Q1 et Q2.
 - Votes nouveaux : pas avant le 5 janvier.
+
+## 26 décembre 2026 (suite 3) — vingt-neuvième agent Contenu : P sens 1 et EP sens 0 criblées au jour 31 ; 5476 bloquée par la seule lecture de la loi promulguée ; aucune fiche écrite
+
+*Brief de l'orchestrateur : cribler P sens 1, puis EP sens 0, dans toutes les formes permises au jour 31 (C21) ; garder le premier texte qui passe toutes les règles, écrire sa fiche et préparer la vague 18 ; pour 5476, dire quel hôte il faudrait si le Journal officiel ou Légifrance est nécessaire. Scripts : `contenu-29-scripts/` (`crible28.py` recopié tel quel ; `pinno29.py`, copie de `contenu-22-scripts/pinno.py` qui lit le second champ des lignes du crible) ; sorties : `contenu-29/` (scratchpad). Pages téléchargées : `contenu-29/dl-an-51672/`.*
+
+### 1. Le crible
+
+- **Formes** : amendement adopté, article adopté ou rejeté, texte adopté ou rejeté, résolution rejetée (C21 et voisinage : ni amendement rejeté, ni résolution adoptée). Depuis le 18 juillet 2024, dossiers pleins, exclus et des essais écartés, orateurs de T45 et à trois raisons écartés, deux groupes de fond par côté. **361 votes** passent, les mêmes pour les deux tensions ; seul le tri change (mots du thème dans le passage du scrutin). Sorties : `crible-P.txt`, `crible-EP.txt`, `pinno-P.txt`.
+- Le crible surcompte toujours les orateurs d'un article (point 2 de la passe précédente) : rien de ce qui suit n'a été pris sur sa seule foi.
+
+### 2. P sens 1 (« pour » sert l'innovation) : aucun candidat
+
+- **Marques par côté** (`pinno29.py`, innovation chez les « pour », précaution chez les « contre ») : 4 votes jamais cités ici.
+  - 1319 (texte entier, commission mixte paritaire, avril 2025) : l'« expérimentation » du débat est celle d'un seuil de prix ; la tension se lit « État ou privé » ou « solidarité ou responsabilité », pas P. Vote de plus de 18 mois au service (C27).
+  - 4963 (texte entier, première lecture) : loi à mesures multiples.
+  - 1202 (texte entier) : hors de la tension.
+  - 242 (deuxième partie entière de la sécurité sociale 2025) : mesures multiples ; sort final non lisible, comme 199 (D-073 point 7).
+- **Lus au passage, hors P** : 3538, 3534 et 3634 (sécurité sociale 2026, première lecture) ; 6530 (même dossier que 6529, une exonération de cotisations : déjà écarté) ; 10261 à 10271 (titres seuls : tension indécise, aucune marque d'innovation dans le passage).
+- Le constat du 25 décembre (vingt-quatrième agent) tient : P sens 1 n'a pas de texte dans le stock, au jour 31.
+
+### 3. EP sens 0 (« pour » sert l'État) : 5476, et rien d'autre de lisible
+
+- **Tri du crible** : 5476 loin devant (62 occurrences de « lucratif » dans son passage). Les suivants non cités ici tombent sur une règle connue : 296, 267, 348 (première partie du budget 2025, rejetée ensuite : D-073 point 5) ; 208 (sécurité sociale 2025, première lecture, comme 199). Non lus : 3634, 3534 et 3523 (sécurité sociale 2026, première lecture) ; leur sort final est à établir avant toute lecture du débat (D-073 point 7).
+- **5476, ce qui est établi** (dossier DLR5L17N51672, deuxième lecture, 17 février 2026, 128 pour, 50 contre) :
+  - dispositif (`amendement.py`, sous-amendement 224 au texte de la commission, article 10) : « Compléter la première phrase de l'alinéa 17 par les mots : « à but non lucratif ». » L'exposé dit qu'il rétablit la règle de la première lecture, retirée par le Sénat ;
+  - texte adopté par l'Assemblée en deuxième lecture (T.A. n° 242, 25 février 2026, lu sur l'hôte de l'Assemblée, `dl-an-51672/ta242-od.html`) : « Les maisons d'accompagnement et de soins palliatifs relèvent d'établissements de droit public ou d'établissements de droit privé à but non lucratif. » La mesure y est ;
+  - forme permise au jour 31 (amendement adopté) ; EP au jour 29, pas au jour 30 : permis ; clé `C24:lot:-:tension:EP:8` (D-074 point 5, par D-102 point 1) ;
+  - commission des affaires sociales : sixième texte de la fenêtre 4-31 (T25, T10, T41, T42, T45, puis 5476), à la borne de C25, sans septième.
+- **Ce qui bloque (D-073 point 7)** : le Sénat a voté la deuxième lecture le 11 mai 2026, libellé « modifiée » (son T.A. n° 108), puis la loi n° 2026-404 est promulguée le 26 mai 2026 (Journal officiel du 27 mai, NOR SFHX2515568L), sans commission mixte paritaire ni autre lecture, dans l'open data comme sur la page du dossier de l'Assemblée. Un texte modifié par le Sénat ne peut pas être promulgué ainsi : soit le libellé est faux et la loi est le T.A. n° 242 (la mesure tient), soit des actes manquent. Seul le texte promulgué tranche. Le Sénat avait déjà retiré la règle en première lecture : le risque est réel.
+  - L'hôte de l'Assemblée ne sert pas le texte du Sénat (404 sur la page de données de son T.A. n° 108). Le baromètre de l'application des lois, sur la page du dossier, ne cite aucune mesure de cet article.
+  - **Hôte nécessaire : `www.legifrance.gouv.fr`** (article de la loi n° 2026-404 sur les maisons d'accompagnement). À défaut, `www.senat.fr` (T.A. n° 108 du Sénat, deuxième lecture) le dirait aussi, s'il est le texte promulgué. Les deux ont été refusés par le proxy (un essai chacun, sans contournement).
+- **Pas encore lu pour 5476** : les orateurs de la mesure (le crible donne six groupes de fond côté « pour » et quatre côté « contre » ; pour un amendement il ne surcompte pas, mais tout est à relire à la main, discussion commune comprise), la tension à l'aveugle (« État ou privé », sens 0, se lit si l'exclusion du privé lucratif est le cœur du débat ; un annotateur pourrait lire « solidarité ou responsabilité »), les titres et la ligne 3.
+
+### 4. Où en est le jour 31
+
+- **Aucune fiche, aucune vague 18.** P sens 1 : aucun candidat. EP sens 0 : 5476, seule piste lisible, arrêtée avant la fiche faute de pouvoir établir le sort final.
+- **Dès que `www.legifrance.gouv.fr` est permis** : lire l'article ; si la loi garde « à but non lucratif », écrire la fiche de 5476 (orateurs relus à la main), puis la vague 18 ; sinon, 5476 sort (D-073 point 7) et le jour 31 n'a plus de piste sans décision nouvelle (Q1 et Q2 de la passe précédente).
+- **Jour 32 : non traité**, faute de temps.
