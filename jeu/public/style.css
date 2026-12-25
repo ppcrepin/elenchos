@@ -94,10 +94,11 @@ h1:focus, h2:focus { outline: none; }
    l'écran (0,36 em de rayon, 8 px à la taille du texte par défaut) : quand le corps défile (en 320 × 568, de 18 px au
    plus), le filet du titre passe dessous sans la traverser, et le titre garde tous ses mots ; au repos, elle ne se voit
    pas (UX, 24 décembre, condition 5 ; intégration 3). En `em`, elle suit la croix, en `rem` : un navigateur réglé sur un
-   texte plus grand agrandit les deux (revue des écrans de l'intégration 3, partie 3, remarque a). Sa boîte fait 44 px au
-   moins, et grandit avec son dessin quand il les dépasse (1,4 rem : 44,8 px à 32 px de base), au lieu de le laisser
-   déborder (revue des écrans de l'intégration 3, partie 4, remarque d) ; à la taille par défaut, rien ne change. */
-.croix { position: absolute; top: calc(env(safe-area-inset-top) + 4px); right: max(4px, env(safe-area-inset-right)); min-width: 44px; min-height: 44px;
+   texte plus grand agrandit les deux (revue des écrans de l'intégration 3, partie 3, remarque a). Sa boîte, carrée,
+   fait 44 px, ou la taille de son dessin quand il les dépasse (1,4 rem : 44,8 px à 32 px de base) : une cible contient
+   son dessin, la pastille et la croix gardent le même centre (revue des écrans de l'intégration 3, partie 4,
+   remarque d ; Direction artistique, iphone1-trois-valeurs-da.md, 3). À la taille par défaut, rien ne change. */
+.croix { position: absolute; top: calc(env(safe-area-inset-top) + 4px); right: max(4px, env(safe-area-inset-right)); width: max(44px, 1.4rem); height: max(44px, 1.4rem);
   display: grid; place-items: center; font: 400 1.4rem/1 var(--fb); background: radial-gradient(circle 0.36em, var(--screen) 0.31em, transparent 0.36em);
   border: 0; cursor: pointer; z-index: 2; }
 
@@ -385,6 +386,11 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* La feuille qui monte du bas (2.2 « Devine aussi pourquoi », « Relire ») */
 .feuille-fond { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end; }
 .voile { position: absolute; inset: 0; background: rgba(28, 22, 18, 0.45); border: 0; padding: 0; cursor: pointer; }
+/* En sombre et le soir, la feuille a la couleur du fond (#1C1612) : un voile de cette couleur ne pouvait pas la
+   détacher, à aucune opacité. Du noir, celui de l'ombre en sombre (--shadow), à 60 % : le fond sous le voile devient
+   #0B0907 (UX, fermer-colle-ux.md, partie 2 ; D-140 point 6 ; Direction artistique, 25 décembre). */
+@media (prefers-color-scheme: dark) { .voile { background: rgba(0, 0, 0, 0.6); } }
+:root[data-palette="soir"] .voile { background: rgba(0, 0, 0, 0.6); }
 .feuille { position: relative; background: var(--screen); border-radius: 16px 16px 0 0; padding: 8px var(--gouttiere) max(14px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; max-height: 85%; }
 .feuille-defile { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: grid; gap: 10px; min-height: 0; }
@@ -719,18 +725,29 @@ button.listrow { cursor: pointer; min-height: 44px; }
    de « Fermer », dont le texte ne dépasse pas). Sur une partie, la rangée prend deux lignes en 320 px de large et 32 px
    de texte (83,5 px), mais une partie ne défile pas (revue des écrans de l'intégration 3, partie 4, remarque a). */
 [data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }
-[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }
+[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; scroll-padding-bottom: 1.5rem; }
 /* Les bords de la feuille quand elle défile (UX, fermer-colle-ux.md, 1 et 3 a ; D-140 point 6 ; droits-pages.js,
    `suivreLesBords`). Dès que du contenu est passé sous la rangée de « Fermer », un filet de 1 px en `--line` au bas de
    la rangée, sur toute la largeur de la feuille : le filet qui sépare déjà la barre des onglets de l'écran, pas une
    ombre. Tant qu'il reste du contenu à venir, un fondu de 24 px en bas de la zone qui défile, du transparent vers la
    couleur de la feuille ; le doigt passe à travers. Au repos, en haut, et sur tout écran qui ne défile pas, ni l'un ni
-   l'autre : la feuille des maquettes (D-014). La hauteur du fondu est celle qu'UX propose (« environ 24 px ») ; la
-   Direction artistique ne l'a pas encore réglée. */
+   l'autre : la feuille des maquettes (D-014).
+   - Le fondu fait 1,5 rem, la hauteur d'une ligne : 24 px au texte par défaut, 48 px à 32 px (Direction artistique,
+     iphone1-trois-valeurs-da.md, 2). Quand il reste moins à défiler, il n'est pas plus haut que ce reste (`--reste`,
+     posé par `suivreLesBords`) : il ne voile pas une ligne déjà presque entière (revue de code de la version iPhone,
+     partie 1, constat 4 ; à confirmer par la Direction artistique).
+   - Il part de la couleur de la feuille à 0 % (`--feuille-transparente`, par palette), pas de `transparent` : un
+     WebKit d'avant iOS 15.4 ferait passer le dégradé par du noir transparent (même revue, constat 5).
+   - Ce que la main amène au clavier, ou avec VoiceOver, s'arrête au-dessus de lui : `scroll-padding-bottom`, de sa
+     hauteur (même revue, constat 1). */
+:root { --feuille-transparente: rgba(242, 238, 232, 0); }
+@media (prefers-color-scheme: dark) { :root { --feuille-transparente: rgba(28, 22, 18, 0); } }
+:root[data-palette="soir"] { --feuille-transparente: rgba(28, 22, 18, 0); }
 [data-ecran="entree_carte"] .feuille-n6::before,
 [data-ecran="entree_carte"] .feuille-n6::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; visibility: hidden; }
 [data-ecran="entree_carte"] .feuille-n6::before { top: calc(var(--bas-rangee, 0px) - 1px); height: 1px; background: var(--line); }
-[data-ecran="entree_carte"] .feuille-n6::after { bottom: var(--bas-zone, 0px); height: 24px; background: linear-gradient(to bottom, transparent, var(--screen)); }
+[data-ecran="entree_carte"] .feuille-n6::after { bottom: var(--bas-zone, 0px); height: min(1.5rem, var(--reste, 1.5rem));
+  background: linear-gradient(to bottom, var(--feuille-transparente), var(--screen)); }
 [data-ecran="entree_carte"] .feuille-n6[data-dessus]::before,
 [data-ecran="entree_carte"] .feuille-n6[data-dessous]::after { visibility: visible; }
 

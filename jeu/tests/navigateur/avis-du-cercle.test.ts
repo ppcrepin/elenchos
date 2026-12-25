@@ -605,9 +605,9 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     assert.deepEqual([avant.base.rayon, avant.grand.rayon], [8, 8], `contre-épreuve : en pixels fixes, la pastille ne suit pas la croix (${JSON.stringify(avant)})`);
   });
 
-  test('la boîte de la croix : 44 × 44 à 16 px de base ; à 32 px, elle contient son dessin de 44,8 px ; contre-épreuve : fixée à 44 px, le dessin déborde', async () => {
-    // Revue des écrans de l'intégration 3, partie 4, remarque d.
-    const FIXEE = { fichier: 'style.css', de: 'min-width: 44px; min-height: 44px;\n  display: grid; place-items: center; font: 400 1.4rem/1', par: 'width: 44px; height: 44px;\n  display: grid; place-items: center; font: 400 1.4rem/1' };
+  test('la boîte de la croix, carrée : 44 × 44 à 16 px de base ; à 32 px, 44,8 × 44,8, elle contient son dessin ; contre-épreuve : fixée à 44 px, le dessin déborde', async () => {
+    // Revue des écrans de l'intégration 3, partie 4, remarque d ; Direction artistique, iphone1-trois-valeurs-da.md, 3.
+    const FIXEE = { fichier: 'style.css', de: 'width: max(44px, 1.4rem); height: max(44px, 1.4rem);', par: 'width: 44px; height: 44px;' };
     const LIRE = `(() => {
       const e = document.querySelector('section.ecran > .croix');
       const c = getComputedStyle(e);
@@ -632,7 +632,7 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     const tel = await mesurer([]);
     assert.deepEqual([tel.base.large, tel.base.haut], [44, 44], `à 16 px de base, 44 × 44 : ${JSON.stringify(tel.base)}`);
     assert.equal(tel.grand.dessin, 44.8);
-    assert.ok(tel.grand.haut >= tel.grand.dessin - 0.01 && tel.grand.large >= 44, `à 32 px, la boîte contient son dessin : ${JSON.stringify(tel.grand)}`);
+    assert.ok(Math.abs(tel.grand.haut - 44.8) < 0.01 && Math.abs(tel.grand.large - 44.8) < 0.01, `à 32 px, la boîte carrée contient son dessin : ${JSON.stringify(tel.grand)}`);
     const avant = await mesurer([FIXEE]);
     assert.ok(avant.grand.haut < avant.grand.dessin, `contre-épreuve : fixée, la boîte (${avant.grand.haut}) est plus petite que son dessin (${avant.grand.dessin})`);
   });

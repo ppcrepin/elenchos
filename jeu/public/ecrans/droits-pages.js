@@ -169,29 +169,42 @@ let bordsSuivis = null;
  * de « Fermer » dès que du contenu est passé dessous (`data-dessus`), un fondu en bas tant qu'il en reste à venir
  * (`data-dessous`). Au repos, et sur tout écran qui ne défile pas, ni l'un ni l'autre : la feuille des maquettes. Les
  * deux sont dessinés par la feuille (public/style.css), sur toute sa largeur, aux hauteurs mesurées ici (`--bas-rangee`,
- * `--bas-zone`) : la zone qui défile couperait ce qui dépasse d'elle. Relus au défilement, et quand la zone ou ce qu'elle
- * contient change de taille (les polices, la fenêtre, le texte agrandi).
+ * `--bas-zone`) : la zone qui défile couperait ce qui dépasse d'elle. Le fondu n'est pas plus haut que ce qui reste à
+ * défiler (`--reste`). Au défilement, seuls changent les deux marques et ce reste, lus sur la zone ; les hauteurs se
+ * mesurent quand la zone ou ce qu'elle contient change de taille (les polices, la fenêtre, le texte agrandi), et la
+ * rangée collée ne bouge pas en défilant (revue de code de la version iPhone, partie 1, constats 4 et 7). La zone
+ * partie (la feuille fermée ou redessinée), son observateur s'arrête (même revue, constat 6).
  * @param {HTMLElement} cadre
  */
 function suivreLesBords(cadre) {
   const zone = cadre.querySelector(':scope > .feuille-defile');
   if (!(zone instanceof HTMLElement)) return;
-  const poser = () => {
-    if (!zone.isConnected) return;
+  const marquer = () => {
+    const reste = zone.scrollHeight - zone.clientHeight - zone.scrollTop;
+    cadre.style.setProperty('--reste', `${Math.max(0, reste)}px`);
+    cadre.toggleAttribute('data-dessus', zone.scrollTop > 0);
+    cadre.toggleAttribute('data-dessous', reste > 1);
+  };
+  /** @param {unknown} _ @param {ResizeObserver} [suivi] */
+  const mesurer = (_, suivi) => {
+    if (!zone.isConnected) {
+      if (suivi !== undefined) suivi.disconnect();
+      if (bordsSuivis === suivi) bordsSuivis = null;
+      return;
+    }
     const c = cadre.getBoundingClientRect();
     const z = zone.getBoundingClientRect();
     const rangee = zone.querySelector(':scope > .hd-n6');
     const basRangee = rangee instanceof HTMLElement ? rangee.getBoundingClientRect().bottom : z.top;
     cadre.style.setProperty('--bas-rangee', `${basRangee - c.top}px`);
     cadre.style.setProperty('--bas-zone', `${c.bottom - z.bottom}px`);
-    cadre.toggleAttribute('data-dessus', zone.scrollTop > 0);
-    cadre.toggleAttribute('data-dessous', zone.scrollHeight - zone.clientHeight - zone.scrollTop > 1);
+    marquer();
   };
-  zone.addEventListener('scroll', poser, { passive: true });
+  zone.addEventListener('scroll', marquer, { passive: true });
   if (bordsSuivis !== null) bordsSuivis.disconnect();
   bordsSuivis = null;
-  if (typeof ResizeObserver !== 'function') { requestAnimationFrame(poser); return; }
-  bordsSuivis = new ResizeObserver(poser);
+  if (typeof ResizeObserver !== 'function') { requestAnimationFrame(() => mesurer(null)); return; }
+  bordsSuivis = new ResizeObserver(mesurer);
   bordsSuivis.observe(zone);
   for (const x of zone.children) bordsSuivis.observe(x);
 }
