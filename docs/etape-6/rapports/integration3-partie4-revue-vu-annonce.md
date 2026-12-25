@@ -102,3 +102,7 @@ Une contre-épreuve : dans `cercles.ts`, la marque remplacée par « tout vu ».
 - La surprise d'un proche (`vu.verdict`) : lue, et couverte par les tests du commit ; pas de sonde à moi, notamment sur des cartes identiques redistribuées.
 - L'interface (`jeu/public`, `jeu/web`) n'est pas relue : seul le serveur l'est.
 - Autre modèle que les auteurs, mais une partie des angles morts est commune.
+
+---
+
+*Note de l'orchestrateur, 25 décembre 2026.* Les renvois à « D-122 point 4 », ici et dans le brief, sont faux : le texte cité (« l'étape vue la plus avancée » ; « Paul n'a pas répondu au texte révélé dimanche ») est D-116 point 4, en a et en b. D-122 n'a que deux points (Game design, `rapports/titres-passes-dimanche-game-design.md`). Le constat 2 est tranché par Game design : forme A, inscrite en D-140 point 7.
