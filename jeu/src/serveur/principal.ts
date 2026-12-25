@@ -266,6 +266,9 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, coupure, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {
+    // La garde des badges rares en place, ou non (revue de la table des jours des badges, constat 4) : sans elle, en
+    // ligne, les badges d'avant la mise en ligne sortiraient sans bruit.
+    journal.ecrire({ evenement: 'demarrage', detail: 'garde des badges', nombre: gardeDesBadges === null ? 0 : 1 });
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });
     // La relecture de la coupure, et le planificateur si le jeu est ouvert.
     coupure.demarrer();

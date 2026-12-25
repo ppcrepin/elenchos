@@ -103,6 +103,10 @@ const DETAILS = [
   // valeur), faute d'envoyeur sur ce serveur (ni clé d'Apple ni porte web, ou en local), ou faute d'appareil de ce
   // compte qui reçoive les messages du jeu. Comme l'essai (revue de code du douzième tour, remarque 4).
   'alerte envoyee', 'alerte sans compte', 'alerte sans envoyeur', 'alerte sans appareil',
+  // Les jours des badges rares (badges.ts ; revue de la table des jours des badges, constat 4) : au démarrage, la garde
+  // en place (`nombre` : 1 en ligne, 0 sans garde, en local) ; une fois par jour, la ligne du jour en place, notée par ce
+  // serveur (planificateur.ts). Jamais le jour lui-même.
+  'garde des badges', 'jour des badges note',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 

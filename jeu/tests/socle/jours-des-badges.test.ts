@@ -20,13 +20,17 @@
 // - Un redémarrage autour de 18h : à 17h50, les badges du jour sont perdus (accepté) ; à 18h03, après la note du
 //   planificateur, ils restent. Le dimanche à 17h50 : ni badge, ni « des titres ce soir » pour un Sans-Faute seul.
 // - La base tient la règle : une ligne ne s'écrit jamais avant 18h ce jour-là, ni par un autre module que le ménage.
+// - Le vrai démarrage (`node src/serveur/principal.ts`, sur une base neuve) dit au journal si la garde est en place :
+//   1 en ligne (CONTAINER), 0 en local ; avant « pret ».
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
-import { enTransaction } from '../../src/base/connexion.ts';
+import { creerPool, enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import { creerCeQuiAttend } from '../../src/serveur/attente.ts';
 import { badgesDuJour, creerNoteDuJourDesBadges, fermerLaGarde, serveurDu18h, type GardeDesBadges } from '../../src/serveur/badges.ts';
@@ -37,7 +41,7 @@ import { figerLesTitresEnAttente, tirageDuServeur } from '../../src/serveur/rout
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
-import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
+import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest, type Joueur } from './aides.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -514,5 +518,54 @@ describe('les jours des badges : la règle, et la base qui la tient', () => {
       assert.equal(await badgesDuJour(c, MARDI_29, garde), true, 'mardi : sa ligne, écrite avant');
       assert.equal(await badgesDuJour(c, MERCREDI_30, garde), false, 'mercredi : ni la garde, ni la ligne');
     });
+  });
+});
+
+describe('les jours des badges : le vrai démarrage dit au journal si la garde est en place (revue de la table, constat 4)', () => {
+  /** `node src/serveur/principal.ts`, sur une base neuve qu'il installe lui-même, jusqu'à « pret » ; puis l'ordre d'arrêt.
+   *  Rend les lignes du journal. */
+  async function demarrerLeVrai(reglages: Record<string, string>) {
+    const racine = creerPool(urlDeTest(), {}, { max: 1 });
+    await racine.query(`DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${PROPRIETAIRE_DE_TEST}') THEN
+        CREATE ROLE ${PROPRIETAIRE_DE_TEST} LOGIN CREATEROLE NOSUPERUSER NOBYPASSRLS;
+      END IF; END $$`);
+    const nom = `garde_${randomBytes(5).toString('hex')}`;
+    await racine.query(`CREATE DATABASE ${nom} OWNER ${PROPRIETAIRE_DE_TEST}`);
+    const u = new URL(urlDeTest());
+    u.pathname = `/${nom}`;
+    u.username = PROPRIETAIRE_DE_TEST;
+    u.password = '';
+    const cle = () => randomBytes(32).toString('base64url');
+    const enfant = spawn(process.execPath, [join(import.meta.dirname, '..', '..', 'src', 'serveur', 'principal.ts')], {
+      cwd: join(import.meta.dirname, '..', '..'), stdio: ['ignore', 'pipe', 'pipe'],
+      env: { PATH: process.env.PATH ?? '', DATABASE_URL: u.toString(), PORT: '0', SECRET_SESSION: cle(), CLE_REPONSES: cle(), CLE_IDENTITES: cle(), ...reglages },
+    });
+    let sortie = '';
+    enfant.stdout.on('data', (m: Buffer) => { sortie += m.toString('utf8'); });
+    enfant.stderr.on('data', (m: Buffer) => { sortie += m.toString('utf8'); });
+    try {
+      const debut = Date.now();
+      while (!sortie.includes('"detail":"pret"') && enfant.exitCode === null && Date.now() - debut < 60_000) await new Promise((r) => setTimeout(r, 50));
+      assert.ok(sortie.includes('"detail":"pret"'), sortie);
+      return sortie.split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as { evenement?: string; detail?: string; nombre?: number });
+    } finally {
+      if (enfant.exitCode === null) {
+        const fini = new Promise((r) => enfant.once('exit', r));
+        enfant.kill('SIGTERM');
+        await fini;
+      }
+      await racine.query(`DROP DATABASE ${nom} WITH (FORCE)`);
+      await racine.end();
+    }
+  }
+
+  test('en ligne, « garde des badges » à 1 ; en local, à 0 ; une fois, avant « pret »', async () => {
+    const cas = [['en ligne', { CONTAINER: 'web-1', ADRESSE_PUBLIQUE: 'https://elenchos.exemple.invalid' }, 1], ['en local', {}, 0]] as const;
+    for (const [mode, reglages, nombre] of cas) {
+      const lignes = await demarrerLeVrai(reglages);
+      assert.deepEqual(lignes.filter((l) => l.detail === 'garde des badges'), [{ evenement: 'demarrage', detail: 'garde des badges', nombre }], mode);
+      assert.ok(lignes.findIndex((l) => l.detail === 'garde des badges') < lignes.findIndex((l) => l.detail === 'pret'), mode);
+    }
   });
 });

@@ -269,14 +269,21 @@ describe('le ménage quotidien', () => {
   test('le jour des badges rares : noté au premier tour après 18h ; une panne va au journal, et le ménage passe quand même', async () => {
     // src/serveur/badges.ts, `creerNoteDuJourDesBadges` ; jours-des-badges.test.ts pour ce qu'elle tient.
     const jours = async () => (await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM jour_des_badges ORDER BY 1')).rows.map((l) => l.jour);
+    // La ligne du journal, une fois par jour, sans le jour (revue de la table des jours des badges, constat 4).
+    const notes = () => lignes.filter((l) => l.includes('jour des badges'));
     const horloge = horlogeReglable(a('2026-11-20', 17, 59));
     const p = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null, horloge, journal,
       jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: a('2026-11-20', 10) } }) });
     await p.tic();
     assert.deepEqual(await jours(), []);
+    assert.deepEqual(notes(), []);
     horloge.regler(a('2026-11-20', 18, 0));
     await p.tic();
     assert.deepEqual(await jours(), ['2026-11-20']);
+    assert.deepEqual(notes(), ['{"evenement":"planificateur","detail":"jour des badges note"}\n']);
+    horloge.regler(a('2026-11-20', 18, 1));
+    await p.tic();
+    assert.equal(notes().length, 1, 'une fois par jour');
     // Une panne de la note, le lendemain à 4h : une ligne d'erreur, puis le ménage, dans le même tour.
     const avant = lignes.length;
     await creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null,
@@ -284,6 +291,7 @@ describe('le ménage quotidien', () => {
       jourDesBadges: async () => { throw Object.assign(new Error('refus'), { code: '42501' }); } }).tic();
     const apres = lignes.slice(avant);
     assert.ok(apres.some((l) => l.includes('"evenement":"erreur"') && l.includes('"erreur":"42501"')), apres.join('\n'));
+    assert.equal(notes().length, 1, 'une panne : aucune ligne « jour des badges note »');
     assert.ok((await taches()).includes('2026-11-21'));
   });
 

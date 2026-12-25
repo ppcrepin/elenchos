@@ -155,8 +155,9 @@ export type DependancesPlanificateur = {
   titresEnAttente?: (maintenant: Date) => Promise<unknown>;
   /** Le jour des badges rares (badges.ts, en tête, `creerNoteDuJourDesBadges`) : à chaque tour, en tête, sans être
    *  attendue avant le message du soir, la ligne du jour dont la révélation vient de commencer, si ce serveur la sert ;
-   *  elle fait foi pour un serveur redémarré ce soir-là. Absent (en local, dans les tests) : rien. */
-  jourDesBadges?: (maintenant: Date) => Promise<unknown>;
+   *  elle fait foi pour un serveur redémarré ce soir-là. Vrai : la ligne est en place, une fois par jour ; le journal le
+   *  dit (« jour des badges note »). Absent (en local, dans les tests) : rien. */
+  jourDesBadges?: (maintenant: Date) => Promise<boolean>;
   /** Le cercle de démonstration du relecteur d'Apple (travail 2-10 ; demonstration.ts, `matinDeLaDemonstration`) : ses
    *  membres inventés répondent au texte du jour, et un relecteur arrivé il y a 30 jours part. Une fois par jour, dans le
    *  créneau du ménage, à part de lui (un échec se retente un quart d'heure plus tard, sans retarder le ménage).
@@ -446,14 +447,15 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return true;
   }
 
-  /** La note du jour des badges rares, lancée sans être attendue. Ne lève jamais : une erreur va au journal, et la note
-   *  se retente au tour suivant. */
+  /** La note du jour des badges rares, lancée sans être attendue. La ligne en place, une ligne au journal (revue de la
+   *  table des jours des badges, constat 4). Ne lève jamais : une erreur va au journal, et la note se retente au tour
+   *  suivant. */
   function noterLeJourDesBadges(maintenant: Date): Promise<void> {
     const noter = d.jourDesBadges;
     if (!noter) return Promise.resolve();
     return (async () => {
       try {
-        await noter(maintenant);
+        if (await noter(maintenant)) d.journal.ecrire({ evenement: 'planificateur', detail: 'jour des badges note' });
       } catch (e) {
         d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
       }
