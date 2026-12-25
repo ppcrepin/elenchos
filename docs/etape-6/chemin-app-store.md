@@ -13,7 +13,7 @@
 3. La cible : le serveur mis à jour le dimanche 27 avant 15h, l'application installée vers 17h, puis l'envoi le lundi 28 au soir. C'est une proposition : le jour de l'envoi reste votre choix.
 4. Le plus probable : l'envoi le mardi 29 ou le mercredi 30, si un pas doit être repris.
 5. Avec un envoi le 28 et un accord d'Apple du premier coup, la sortie tombe au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier. Avec un envoi le 29 ou le 30, comptez un ou deux jours de plus. Si Apple demande une correction, deux à quatre jours de plus. Ce n'est pas un engagement.
-6. Pour un envoi le 28, il faut le texte du jour 28. Il a passé ses cinq vérifications ; la relecture de quatre retouches de mots est en cours. Il doit être en ligne avant l'envoi, au mieux avec la version du dimanche. Un envoi le 29 demande un texte de plus, écrit et en vérification. Un envoi le 30 en demande deux de plus, sans garantie.
+6. Les textes des jours 28, 29 et 30 ont passé toutes leurs vérifications et sont entrés au lot. Ils partent avec la version du dimanche. Une fois en ligne, ils permettent un envoi jusqu'au mercredi 30.
 7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage.
 8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
 9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
@@ -48,7 +48,7 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
-| La version finale : les finitions, la réparation du relecteur, le texte du jour 28 s'il est entré au lot, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
+| La version finale : les finitions, la réparation du relecteur, les textes des jours 28 à 30, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
 | L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base. Les mots à trouver dans les Logs viennent avec le message d'envoi | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
 | La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce, puis votre « allez-y », à la question qui la suit | 5 min, puis le redémarrage ; **avant 15h** |
 | La fabrication de la version 25, depuis la même version du code, puis son traitement chez Apple | Équipe, puis Apple | la mise à jour du serveur | 15 à 20 min, puis 10 à 30 min |
@@ -56,7 +56,7 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 | Jouer : ce jour-là, attendre notre message de 17h avant de répondre ; puis répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
 | Vos lignes du soir, sans aucune capture d'une réponse | Porteur | 18h | 2 min |
 
-Si la version n'est pas dans TestFlight le dimanche vers 17h, votre soir de jeu passe au lundi. L'envoi recule alors d'un jour (mardi 29).
+Si la version n'est pas prête dans TestFlight à 17h30, vous l'installez le lundi 28 après 18h, hors de la fenêtre du dimanche : votre soir de jeu passe alors au mardi 29, et l'envoi au mercredi 30.
 
 ### Lundi 28 décembre : les réglages, la vidéo, puis l'envoi (la cible)
 
@@ -80,7 +80,7 @@ Chaque pas manqué recule l'envoi d'un jour, et peut demander un texte de plus (
 - les finitions ou leurs relectures ne sont pas finies le samedi ;
 - l'outil de fabrication n'a pas de Mac libre, ou Apple traite la version lentement ;
 - votre soir de jeu montre un défaut qu'il faut réparer, ce qui demande une nouvelle version, donc un nouveau soir de jeu ;
-- les textes d'un envoi le 29 ou le 30 ne sont pas prêts : celui du jour 29 est en vérification, les suivants restent à écrire.
+- les textes d'un envoi le 29 ou le 30 sont prêts : les jours 28 à 30 sont entrés au lot et partent avec la version du dimanche.
 
 Un défaut vu le dimanche soir se répare le lundi matin. Sa réparation n'est pas visée par la fenêtre du dimanche, puisque les deux numéros sont déjà en ligne (partie 4). Sauf si elle change un seuil ou une constante du portrait : elle attend alors le lundi 18h30, ou votre levée de la règle. Dans le cas ordinaire, vous jouez la version réparée le lundi soir, et l'envoi part le mardi 29.
 
@@ -108,8 +108,8 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 
 | Quand | Quoi | Pourquoi |
 |---|---|---|
-| le 3 janvier avec le lot d'aujourd'hui, le 4 avec le texte du jour 28 | La date jusqu'à laquelle tient la marge de 14 jours. Le lot allongé doit être en ligne avant, avec votre feu vert la veille. Le 3 janvier est un dimanche, jour sans mise en ligne. Si la relecture d'Apple dure encore, rien n'entre en ligne | Après la sortie, il faut 14 jours de textes devant le jeu |
-| le 3 janvier au plus tard, seulement si le texte du jour 28 n'entre pas au lot | La question de la case à pourvoir vous est posée, sans dire de quelle tension il s'agit | les règles du lot |
+| le 6 janvier, avec les textes jusqu'au jour 30 | La date jusqu'à laquelle tient la marge de 14 jours. Le lot allongé doit être en ligne avant, avec votre feu vert la veille. Si la relecture d'Apple dure encore, rien n'entre en ligne | Après la sortie, il faut 14 jours de textes devant le jeu |
+| le 6 janvier au plus tard, seulement si aucun texte du jour 31 n'entre au lot | La question de la case à pourvoir vous est posée, sans dire de quelle tension il s'agit | les règles du lot |
 | avant le 9 janvier | Relire le sort des lois des jours 21 et 23 (le 11 et le 13 janvier) | une loi peut avoir changé de sort depuis son vote |
 | 13 janvier | La question de l'hébergement : environ 26 € par mois, à partir du 20 janvier environ | la fin de l'essai gratuit de Scalingo |
 | après l'accord d'Apple | Toute nouvelle fabrication porte le numéro de version 1.0.1 | de mémoire, Apple refuse une version déjà acceptée |

@@ -3683,6 +3683,26 @@ Sources : l'avis d'UX (`docs/etape-6/rapports/essai-suppression-iphone-ux.md`) ;
 
 **Alignés par l'orchestrateur** (25 décembre 2026) : `sortie/fiche-app-store-technique.md`, partie 5, point 4, et `sortie/juridique.md`, « Limites et doutes », risque 2, disent maintenant quatre vidéos.
 
+### D-144 — La mise en ligne du dimanche 27 et la version 25 de l'application : la fenêtre du dimanche, le retour en arrière, les mots du contrôle · Décidé par délégation (D-102 point 1), 26 décembre 2026, renversable
+
+Sources : la note `docs/etape-6/sortie/note-mise-en-ligne.md`, mise à jour par Back-end pour l'intégration 4 (`docs/etape-6/rapports/note-mise-en-ligne-integration4-backend.md`, partie 3) ; le rapport de Cohérence sur l'annonce et la note (`rapports/annonce-integration4-coherence.md`, compatible avec réserves, écart 3) ; l'avis d'UX sur l'annonce (`rapports/annonce-integration4-ux.md`) ; la revue de code des numéros de fabrication (`rapports/numeros-fabrication-25-revue-de-code.md`). L'option recommandée vaut décision.
+
+a) **La version d'avant devient `5144f10`.** La lettre de D-119 point 2 a, déjà modifiée par D-140 point 1, nomme maintenant la version en ligne au 25 décembre (D-141 point 4). Le reste de la règle 1 de la note ne change pas.
+
+b) **La fenêtre du dimanche s'étend à la version qui montre à l'iPhone 25 la phrase d'un portrait flou.** Cette version écrit à 25 les deux numéros de fabrication (`jeu/DECISIONS-TECHNIQUES.md`, 1.10). Elle ne part pas du dimanche 18h au lundi 18h. Cela étend D-126 point 5 e et D-140 point 2, et restreint une fois de plus D-075 point 2. C'est une règle de l'équipe : le porteur peut la lever, et l'annonce le lui dit.
+
+c) **Un retour en arrière le dimanche soir est jugé acceptable en urgence**, par analogie avec D-140 point 2, troisième tiret. Il retirerait des relectures la phrase d'un portrait flou, sur l'iPhone 25 seulement. Les exceptions des fuites (D-078 point 1, D-101, D-125) ne changent pas.
+
+d) **La puce du badge non annoncé sort de la règle 1 de la note**, tant que la version d'avant annonce les mêmes badges : `5144f10` les calcule et les annonce comme la nouvelle (lu dans le code par Back-end, pas joué). D-140 point 4 tient. La puce revient dès qu'une version change le calcul ou l'annonce des badges.
+
+e) **« Les quatre mots y sont. » s'ajoute à ce que le porteur nous écrit après le contrôle** (liste de D-140 point 1). La phrase ne porte ni nombre de la vraie base ni capture. Le nombre de migrations jouées, qui est dans les quatre mots, est admis par D-120 point 2.
+
+f) **Si la version 25 n'est pas prête dans TestFlight le dimanche à 17h30, le porteur l'installe le lundi 28 après 18h**, hors de la fenêtre. Son soir de jeu passe alors au mardi 29, et l'envoi à Apple au mercredi 30. Le seuil de 17h30 laisse le temps de répondre avant 18h avec la nouvelle application. La version minimale passe à 25 seulement une fois la 25 installée sur l'iPhone du porteur (D-141 point 1 ; chemin, 3.1).
+
+**Appliqué dans** : la note « Mise en ligne » (renvois, « Après un retour en arrière », la version minimale, les badges rares) ; le chemin, `docs/etape-6/chemin-app-store.md` (parties 0, 1, 2 et 6) ; l'annonce de la version du dimanche, avant son envoi au porteur.
+
+**Dit au porteur après coup**, dans l'annonce même : la fenêtre du dimanche, dite comme une règle de l'équipe qu'il peut lever (b) ; le cas où l'application arrive après 17h30 (f) ; la phrase « Les quatre mots y sont. », dans le message d'envoi (e). Les points a, c et d ne changent rien à ce qu'il fait.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
