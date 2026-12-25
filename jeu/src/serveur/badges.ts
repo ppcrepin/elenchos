@@ -49,7 +49,9 @@
 //   redémarré. Seul compte le jour de l'annonce : la semaine du premier Sans-Faute compte en entier, cartes révélées par
 //   l'ancienne version comprises. Ce qui est déjà écrit se relit tel quel : la garde ne retire rien, elle empêche
 //   seulement d'écrire. Un redémarrage entre 17h45 et le premier passage du planificateur après 18h fait perdre les
-//   badges du jour (accepté : un badge en moins vaut mieux qu'un badge muet).
+//   badges du jour (accepté : un badge en moins vaut mieux qu'un badge muet). Un retour en arrière fait après 18h, lui,
+//   laisse la ligne du jour : la nouvelle version, revenue, écrit les badges de ce jour, qu'un joueur qui a touché
+//   « Finir » sous l'ancienne voit sans les avoir vus annoncés (une limite : DECISIONS-TECHNIQUES.md, partie 5).
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il

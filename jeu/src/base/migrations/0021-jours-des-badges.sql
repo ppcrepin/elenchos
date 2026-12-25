@@ -9,9 +9,10 @@
 -- ensuite sous les visages et dans Mes titres. La preuve qu'une telle version a servi le 18h du jour J : un serveur qui
 -- tournait depuis 17h45 au plus tard ce jour-là, et tourne encore après 18h (src/serveur/badges.ts, `serveurDu18h`). Il
 -- l'écrit ici, une fois, après 18h (le planificateur). Un serveur démarré plus tard le même soir la relit : les badges
--- de J restent calculables après un redémarrage. L'ancienne version n'écrit jamais cette ligne ; un jour qu'elle a
--- servi (avant la mise en ligne, après un retour arrière, ou quand une installation échoue après ses migrations) n'a
--- donc pas sa ligne, ni de badge. Un redémarrage entre 17h45 et le premier passage du planificateur après 18h fait
+-- de J restent calculables après un redémarrage. L'ancienne version n'écrit jamais cette ligne ; un jour dont elle a
+-- servi le 18h (avant la mise en ligne, après un retour arrière fait avant 18h, ou quand une installation échoue après
+-- ses migrations) n'a donc pas sa ligne, ni de badge. Un retour en arrière fait après 18h laisse la ligne du jour : une
+-- limite (DECISIONS-TECHNIQUES.md, partie 5). Un redémarrage entre 17h45 et le premier passage du planificateur après 18h fait
 -- perdre les badges du jour : accepté, un badge en moins vaut mieux qu'un badge muet.
 --
 -- Une ligne par jour de jeu, la date seule, aucune donnée de joueur. Écrite par le ménage seul (le module du

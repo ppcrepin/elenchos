@@ -14,6 +14,9 @@
 // - Une installation qui échoue après ses migrations (le lundi à 10h), puis réussit (le mardi à 10h) : rien pour lundi.
 // - Un retour arrière qui enjambe un 18h : la nouvelle version sert lundi, l'ancienne revient mardi, la nouvelle de
 //   nouveau mercredi : rien pour mardi ; de même pour un dimanche (Le Sans-Faute).
+// - Un retour en arrière fait après 18h, à 18h02 (une limite, constatée, pas fermée : DECISIONS-TECHNIQUES.md, partie 5) :
+//   la ligne de mardi existe ; la nouvelle version, revenue mercredi, écrit Le Pas de Côté de Paul, et Paul, qui a touché
+//   « Finir » sous l'ancienne, le voit sans qu'il lui ait été annoncé.
 // - Un redémarrage autour de 18h : à 17h50, les badges du jour sont perdus (accepté) ; à 18h03, après la note du
 //   planificateur, ils restent. Le dimanche à 17h50 : ni badge, ni « des titres ce soir » pour un Sans-Faute seul.
 // - La base tient la règle : une ligne ne s'écrit jamais avant 18h ce jour-là, ni par un autre module que le ménage.
@@ -338,6 +341,33 @@ describe('les jours des badges : un retour arrière qui enjambe un 18h', () => {
     assert.ok(titres.some((l) => l.sorte === 'devin'), 'les titres du dimanche sont figés');
     assert.ok(!titres.some((l) => l.sorte === 'sans_faute'), titres.map((l) => l.sorte).join(', '));
     assert.ok(!(await m.badgesVus('Sami', A_PARIS(LUNDI_4, 12))).some((x) => x.includes('sans_faute')));
+  });
+});
+
+describe('les jours des badges : un retour en arrière fait après 18h (une limite, constatée, pas fermée)', () => {
+  // Revue de la table des jours des badges, constat 1 ; gardé comme limite par délégation (DECISIONS-TECHNIQUES.md,
+  // partie 5). La ligne du jour prouve que cette version servait la révélation à 18h, pas qu'elle l'a servie jusqu'au
+  // 18h suivant. Ce test décrit ce qu'on voit ; il ne le ferme pas. Le jour où la limite serait fermée, il tomberait.
+  let m: Monde;
+  before(async () => { m = await monde(A_PARIS(LUNDI_28, 10)); });
+  after(async () => { await m?.fin(); });
+
+  test('mardi 18h00, la ligne ; 18h02, l’ancienne version ; mercredi 10h, la nouvelle écrit Le Pas de Côté de Paul, qui le voit sans qu’il lui ait été annoncé', async () => {
+    await m.tour(A_PARIS(MARDI_29, 18, 0));
+    assert.deepEqual(await m.joursNotes(), [MARDI_29]);
+    // Mardi 18h02, retour à l'ancienne version : Paul ouvre la révélation sous elle et touche « Finir ». Elle ne montre
+    // aucun Pas de Côté.
+    await m.marquer('Paul', MARDI_29, 'fin');
+    // Mercredi 10h, la nouvelle version revient : son planificateur rattrape la révélation de mardi, qui a sa ligne.
+    m.redemarrer(A_PARIS(MERCREDI_30, 10));
+    await m.tour(A_PARIS(MERCREDI_30, 10, 5));
+    assert.deepEqual(await m.badgesEnBase(), [`${MARDI_29} pas_de_cote Paul`]);
+    // Paul le voit sous son visage et dans Mes titres : « Finir » vaut, pour cette version, toutes les étapes vues.
+    assert.deepEqual(await m.badgesVus('Paul', A_PARIS(MERCREDI_30, 12)), ['Mes titres : pas_de_cote', 'sous Paul : pas_de_cote']);
+    // Léa, qui n'a pas ouvert la révélation de mardi, ne voit rien avant le 18h suivant ; ensuite, comme tout badge d'une
+    // révélation qu'elle n'a pas ouverte.
+    assert.deepEqual(await m.badgesVus('Lea', A_PARIS(MERCREDI_30, 12, 5)), []);
+    assert.deepEqual(await m.badgesVus('Lea', A_PARIS(MERCREDI_30, 18, 1)), ['l’écran de Paul : pas_de_cote', 'sous Paul : pas_de_cote']);
   });
 });
 
