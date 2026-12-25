@@ -466,30 +466,42 @@ describe('une erreur du serveur pendant l’effacement, tout effacé quand même
     { entree: 'provisoire_compte', nom: '« Effacer mes réponses », l’écran du compte (compte.js)', ecran: 'compte_efface_incertain' },
     { entree: 'provisoire_arrete', nom: '« Effacer mes réponses », le défi arrêté (defi-arrete.js)', ecran: 'defi_arrete_efface_incertain' },
   ];
-  for (const { entree, nom, ecran } of CHEMINS) {
-    test(`iPhone : ${nom}`, async () => {
+  // Les quatre chemins sur l'iPhone ; dans Chrome, le code est le même : les Réglages suffisent, avec ce que Chrome y
+  // ajoute (la marque du garde-fou et l'abonnement du navigateur, qui partent avec le jeton ; relecture des corrections
+  // de la partie 4, la remarque).
+  const CAS: readonly { porte: Porte; entree: Entree; nom: string; ecran: string }[] = [
+    ...CHEMINS.map((c) => ({ ...c, porte: 'iphone' as const })),
+    ...CHEMINS.filter((c) => c.entree === 'reglages').map((c) => ({ ...c, porte: 'web' as const })),
+  ];
+  for (const { porte, entree, nom, ecran } of CAS) {
+    test(`${porte === 'web' ? 'Chrome' : 'iPhone'} : ${nom}`, async () => {
       const provisoire = entree.startsWith('provisoire');
-      const srv = serveur('iphone', entree, { premier: { erreur: 'erreur_serveur', efface: true } });
-      const o = await ouvrir('iphone', srv, provisoire);
+      const srv = serveur(porte, entree, { premier: { erreur: 'erreur_serveur', efface: true } });
+      const o = await ouvrir(porte, srv, provisoire);
       try {
         const page = o.page;
-        const { confirmation, bouton } = await versLaConfirmation(page, 'iphone', entree);
+        const { confirmation, bouton } = await versLaConfirmation(page, porte, entree);
         await attendreEcranCharge(page, confirmation);
+        if (porte === 'web') await poserLaMarque(page);
         // Le premier envoi efface tout, mais le serveur répond 500 : « Ça n'a pas marché », la confirmation reste.
         await page.getByRole('button', { name: bouton, exact: true }).click();
         await attendre(async () => (await texte(page)).includes('ça n’a pas marché'));
-        await verifie(page, 'iphone', confirmation);
+        await verifie(page, porte, confirmation);
         assert.equal(srv.effaces(), 1, 'tout est effacé');
         // Le joueur réessaie : la session est partie avec lui, le serveur refuse ; l'écran dit qu'on ne sait pas.
         await page.getByRole('button', { name: bouton, exact: true }).click();
-        await verifie(page, 'iphone', ecran);
+        await verifie(page, porte, ecran);
         const fin = await lireEcranDeFin(page);
         const [titre, phrase] = provisoire ? INCERTAIN_PROVISOIRE : INCERTAIN_COMPTE;
         assert.deepEqual([fin.titre, fin.phrases, fin.boutons], [titre, [phrase], ['Fermer']], 'le titre, la phrase, « Fermer », rien d’autre');
         assert.ok(!(await texte(page)).includes('rien n’a été effacé'));
-        assert.equal(await jetonRange(o, 'iphone'), null, 'le jeton part');
+        assert.equal(await jetonRange(o, porte), null, 'le jeton part');
+        if (porte === 'web') {
+          await attendre(async () => (await marque(page)) === null);
+          if (!provisoire) await attendre(async () => (await retraits(page)) === 1);
+        }
         await page.getByRole('button', { name: 'Fermer' }).click();
-        await verifie(page, 'iphone', 'accueil');
+        await verifie(page, porte, 'accueil');
         assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
