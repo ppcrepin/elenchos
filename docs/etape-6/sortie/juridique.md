@@ -490,7 +490,7 @@ Deux phrases changent. Le reste est celui de A, mot pour mot. **3 944 octets** (
 
 ### 5.3 Les cas à prévoir
 
-- **La vidéo n'est pas jointe**, ou la page n'a pas de champ « Pièce jointe » : retirer « An attached video shows steps 6 and 7, with a Google account. », avec l'espace d'avant (62 octets). A fait alors 3 865 octets, B 3 882. Ce champ n'est pas dans l'aide d'Apple lue le 25 décembre : le guide (4.5 i) le donne de mémoire.
+- **La vidéo de 3.5 (« Quitter » puis « Tout effacer ») n'est pas jointe**, ou la page n'a pas de champ « Pièce jointe » : retirer « An attached video shows steps 6 and 7, with a Google account. », avec l'espace d'avant (62 octets). A fait alors 3 865 octets, B 3 882. Ce champ n'est pas dans l'aide d'Apple lue le 25 décembre : le guide (4.5 i) le donne de mémoire.
 - **Le vrai lien dépasse 96 signes** : chaque signe de plus compte un octet. A tient jusqu'à un lien de 169 signes, B jusqu'à 152 ; 151 et 134 si chaque saut de ligne compte double.
 - **La voie e-mail ou la raison écrite entre dans la version envoyée** : les notes sont à reprendre. Les deux phrases [e-mail] de `mots-jeu-entier.md` 11.2 pèsent bien plus que la marge. La raison écrite rendrait fausses « Players write only a nickname and a circle name » et « There are no posts, comments, messages ».
 

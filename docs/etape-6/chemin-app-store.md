@@ -17,7 +17,7 @@
 7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage.
 8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
 9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
-10. Un défaut trouvé dans le code est en réparation : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
+10. Un défaut trouvé dans le code est réparé, relu, et part dans la version du dimanche 27 : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
 
 ---
 
@@ -171,7 +171,7 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 - **Pourquoi il n'est jamais effacé.** L'effacement des relecteurs ne les retrouve que par leur place dans un cercle de démonstration, ou par leur invitation dans un tel cercle. Après le départ, il n'y a plus ni l'une ni l'autre. Ni la commande du jour de la sortie, ni le nettoyage des 30 jours ne le trouvent.
 - **Ce qui deviendrait faux sans la réparation.** La phrase des notes « Review accounts and their demo circles are also erased automatically after 30 days ». Et la promesse de l'équipe d'effacer les relecteurs.
 - **Ce qui reste vrai.** Le relecteur peut tout effacer lui-même, depuis « Nomme ton cercle ». Aucune donnée d'un vrai joueur n'est en cause.
-- **Où on en est.** Le défaut est confirmé par un test. La réparation est construite et relue : une migration de plus, la 0022, sur une branche à part, pas encore fusionnée ni en ligne. Elle part dans la version du dimanche 27.
+- **Où on en est.** Le défaut est confirmé par un test. La réparation est construite et relue : une migration de plus, la 0022, relue et fusionnée dans une intégration qui n'est pas encore en ligne. Elle part dans la version du dimanche 27.
 - **Les notes, selon qu'elle est en ligne ou non** (partie 3.4). Avec elle, la version A : c'est la cible. Sans elle, la version B.
   - B invite toujours à essayer « Quitter » en dernier. Puis elle demande d'effacer le compte. Elle ne promet l'effacement à 30 jours qu'aux comptes restés dans leur cercle de démonstration.
   - **B remplace la consigne d'avant**, selon laquelle les notes « n'invitent plus à quitter, et ne promettent plus l'effacement dans ce cas ». B reste vraie dans le code, et garde les deux phrases de Juridique, qui supposent qu'on quitte.

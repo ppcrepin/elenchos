@@ -64,7 +64,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
 
 ## 3. Le soir, après 18h30 : l'essai
 
-L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que parle le message, avec « sauf si c'est ton essai ». Il se lance entre 18h30 et minuit.
+L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que parle le message, avec « sauf si c'est ton essai ». Il se lance entre 18h30 et minuit. Le soir de la vidéo pour Apple, faites-le en dernier, une fois revenu dans votre compte : le message va aux appareils de votre compte.
 
 1. Sur votre PC, connectez-vous à Scalingo dans PowerShell. Si vous avez déjà fait le lien pour couper le jeu, suivez les gestes 1 et 2 de son guide. Sinon, suivez les gestes 3 à 6 du guide « Le lien pour la personne d'Apple » ; si l'outil de Scalingo n'est pas encore sur votre PC, commencez à son geste 1.
 2. Tapez cette ligne, guillemets compris, puis Entrée :

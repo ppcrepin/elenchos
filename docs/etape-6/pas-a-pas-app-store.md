@@ -89,7 +89,7 @@ Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique,
 - **qu'il reste au moins 21 jours de textes devant le jeu** : sinon, le relecteur pourrait tomber sur un soir sans texte ;
 - que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure si vous l'avez choisi. Chacun a son guide.
 
-Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi si une phrase des notes change (4.5 i).
+Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i).
 
 Ensuite seulement, vous écrivez dans la conversation :
 > Allez-y pour l'envoi à Apple.
@@ -164,7 +164,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 ### 3.2 Vous déconnecter (2 min, avant 17h, 0 €)
 1. Si ce n'est pas déjà fait, répondez au texte du jour dans votre compte. Vous n'y revenez que le soir, après 18h30 (3.7).
-2. Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Puis **Me déconnecter**, à droite de « Connexion : Apple ». « Quitter » est juste en dessous, sur la ligne de votre cercle : si l'écran qui s'ouvre dit « Quitter … ? », touchez **Annuler**, puis recommencez. Sinon, il dit « Te déconnecter ? » : touchez **Me déconnecter**. Rien n'est effacé : votre cercle et vos réponses restent, avec votre père s'il est déjà entré.
+2. Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Puis **Me déconnecter**, à droite de « Connexion : Apple ». « Quitter » est juste en dessous, sur la ligne de votre cercle. L'écran qui s'ouvre doit dire « Te déconnecter ? » : alors seulement, touchez **Me déconnecter**. S'il dit autre chose, « Quitter … ? », « Quel cercle quitter ? » ou « Tout effacer ? », touchez **Annuler** ou **Fermer**, puis recommencez. Rien n'est effacé : votre cercle et vos réponses restent, avec votre père s'il est déjà entré.
 3. Elenchos revient à l'accueil. Ne touchez ni « Créer mon cercle » ni « J'ai déjà un compte ».
 
 ### 3.3 Le parcours, filmé en deux vidéos (25 min, avant 17h, 0 €)
@@ -436,10 +436,10 @@ Contact: {contact}
   - **« Open in Elenchos »**, dans le point 1, est de mémoire ▲ : c'est le geste essayé en 3.3. Si le menu ne l'a pas proposé, l'équipe vous donne une autre phrase.
   - **« (Google is also offered) »**, dans le point 3 : ces mots ne se retirent que si vous avez choisi, par QCM, de sortir avec Apple seul (1.6) ; ils partent alors avec l'espace d'avant.
   - **« Moi › Réglages › Signaler un problème »**, dans « User-written content » : ce chemin est celui du premier pas-à-pas, 5.3, geste 7 ; n'y touchez pas.
-  - **« An attached video shows steps 6 and 7, with a Google account. »**, dans le point 7 : elle ne reste que si vous joignez les vidéos (« Pièce jointe », plus bas). Sinon, retirez-la, avec l'espace d'avant.
+  - **« An attached video shows steps 6 and 7, with a Google account. »**, dans le point 7 : elle ne reste que si la vidéo de 3.5, « Quitter » puis « Tout effacer », est jointe (« Pièce jointe », plus bas). Sinon, retirez-la, avec l'espace d'avant.
 
   Le champ accepte 4 000 octets, d'après l'aide d'Apple : un octet par lettre simple, deux ou trois pour quelques signes, comme « é » ou « › ». Le texte A comme le texte B en font un peu plus de 3 900 une fois le lien et l'adresse posés. Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ. Si Apple dit que le texte est trop long, n'en coupez rien : écrivez-nous.
-- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer », enregistrez, et écrivez-nous.
+- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, retirez des notes la phrase « An attached video… », avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
   **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien. Retirez alors des notes la phrase « An attached video… », dans le point 7, avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
 
 **j. « Publication de la version »** (Version Release) ▲ : **« Publier manuellement cette version »** (Manually release this version) ▲. Une fois acceptée, la version attendra votre geste (6.1).
