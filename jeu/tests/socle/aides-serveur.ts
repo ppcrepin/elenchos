@@ -44,9 +44,11 @@ export type ServeurDeTest = Awaited<ReturnType<typeof serveurDeTest>>;
  *  `porteWeb`, la porte (porte-web.ts) sur ce dossier de faux fichiers du navigateur, ou, sans `dossierWeb`, sur le vrai
  *  (jeu/web/), montée même réglage éteint, pour prouver que le serveur ne la sert pas ; `envoyeurWeb`, un faux envoyeur
  *  vers les navigateurs (l'annonce d'arrivée) ; `port`, le port où écouter (les tests du navigateur, dont l'adresse
- *  publique doit être celle du serveur : `portLibre`), 0 sinon. */
+ *  publique doit être celle du serveur : `portLibre`), 0 sinon ; `badgesDepuis`, le premier jour des badges rares
+ *  (badges.ts, en tête), null sinon (aucune borne). */
 export async function serveurDeTest(base: BaseDeTest, depart: Date, complements: Record<string, string | undefined> = {},
-  externes: { fetch?: typeof fetch; pages?: boolean; porteWeb?: { dossierWeb?: string }; envoyeurWeb?: EnvoyeurWeb; port?: number } = {}) {
+  externes: { fetch?: typeof fetch; pages?: boolean; porteWeb?: { dossierWeb?: string }; envoyeurWeb?: EnvoyeurWeb; port?: number;
+    badgesDepuis?: string | null } = {}) {
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
   const config = lireConfig(envDeTest(complements));
@@ -55,7 +57,7 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   // `menage` : « Tout effacer » efface le joueur sous le module du ménage (travail 2-9).
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
-  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, estCoupe: () => false,
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, badgesDepuis: externes.badgesDepuis ?? null, estCoupe: () => false,
     ...(externes.fetch ? { fetchExterne: externes.fetch } : {}), ...(externes.envoyeurWeb ? { envoyeurWeb: externes.envoyeurWeb } : {}) });
   const pages = externes.pages ? await creerPages({ config, lienAppStore: null, ...(config.voieWeb ? { porteWeb: true } : {}) }) : undefined;
   const porteWeb = externes.porteWeb

@@ -625,7 +625,7 @@ describe('la porte web, côté serveur (D-094)', () => {
     const cercles = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: w.config, verificateur: null, journal: creerJournal((t) => journal.push(t)), envoyeur: apple.envoyeur, envoyeurWeb: webFaux.envoyeur,
-      estCoupe: () => false,
+      badgesDepuis: null, estCoupe: () => false,
     });
     const texte = 'Paul-W7Q2 a relevé ton défi.';
     await cercles.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
@@ -650,7 +650,7 @@ describe('la porte web, côté serveur (D-094)', () => {
     assert.equal((await abonner(helene, fauxNavigateur())).statut, 200);
     const cerclesSansWeb = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, estCoupe: () => false,
+      config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, badgesDepuis: null, estCoupe: () => false,
     });
     await cerclesSansWeb.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
     // Réglage éteint, même avec un envoyeur web (une retouche du câblage) : rien ne part par le web (revue de la fusion,
@@ -659,7 +659,7 @@ describe('la porte web, côté serveur (D-094)', () => {
     const cerclesEteints = creerCercles({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: absent.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, envoyeurWeb: eteintAvecEnvoyeur.envoyeur,
-      estCoupe: () => false,
+      badgesDepuis: null, estCoupe: () => false,
     });
     await cerclesEteints.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
     assert.equal(eteintAvecEnvoyeur.envoyes.length, 0);

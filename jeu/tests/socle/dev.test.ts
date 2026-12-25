@@ -91,7 +91,7 @@ describe('les routes /dev/ et les joueurs inventés', () => {
     for (const marqueur of [{ CI: 'true' }, { CONTAINER: 'web-1' }]) {
       const config = lireConfig(envDeTest(marqueur));
       assert.equal(config.protege, true);
-      const { table } = creerRoutes({ pools, config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false });
+      const { table } = creerRoutes({ pools, config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false });
       assert.deepEqual(Object.keys(table).filter((r) => r.includes('/dev/')), []);
       const enLigne = await serveurDeTest(base, MARDI_15H, marqueur);
       try {

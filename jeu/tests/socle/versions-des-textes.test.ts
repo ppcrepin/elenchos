@@ -144,7 +144,7 @@ describe('les versions d’un texte corrigé, datées par jour de jeu (règle 20
     return curseur;
   };
   const planificateur = (quand: Date) => figerLesPasDeCoteEnAttente({
-    pools: { jeu: base.module('jeu'), menage: base.module('menage') }, cle: CLE_REPONSES_TEST, journal: creerJournal(() => {}), maintenant: quand,
+    badgesDepuis: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, cle: CLE_REPONSES_TEST, journal: creerJournal(() => {}), maintenant: quand,
   });
 
   /** Importe le lot courant avec ces corrections, à l'instant donné ; le lot importé devient le lot courant. */

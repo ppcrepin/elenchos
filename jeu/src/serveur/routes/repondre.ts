@@ -226,7 +226,7 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
     }
     // La règle de ../attente.ts, la même que le message de 18h et la révélation (E1) : les cartes, le vote, et, le
     // dimanche, les titres (lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 6).
-    const attente = await ceQuiAttend(c, hasard(), joueur, ctx.maintenant);
+    const attente = await ceQuiAttend(c, hasard(), joueur, ctx.maintenant, d.badgesDepuis);
     // Un cercle de moins de trois, ou un cercle qui dort : la règle de `bandeauRien`, les membres comptés tous ; et le
     // nombre de ses cercles.
     const cercles = (await c.query<{ n: number; lances: number }>(

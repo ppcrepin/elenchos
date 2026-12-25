@@ -38,6 +38,14 @@
 //   version publique (Game design, 24 décembre, la règle finale, Limites) : un joueur qui rejoint un autre cercle répond
 //   à de nouveaux textes d'entrée (règle 15), qui comptent dans un calcul refait après ; pendant l'essai, un seul trio
 //   sert à tous (D-065 point 2).
+// - LE PREMIER JOUR DES BADGES RARES (Game design, 24 décembre, pas-de-cote-avant-mise-en-ligne-game-design.md, décidé
+//   par délégation). Le Pas de Côté d'un texte n'est calculé ni écrit que si la révélation de ce texte a commencé à 18h
+//   sous une version qui le calcule ; Le Sans-Faute d'une semaine, que si la révélation de son dimanche l'a fait. Avant
+//   ce jour, rien, par aucun chemin : ni la lecture de la révélation, ni le planificateur et son rattrapage, ni un
+//   recalcul des titres (`avantLesBadges`). Seul compte le jour de l'annonce : la semaine du premier Sans-Faute compte en
+//   entier, cartes révélées par l'ancienne version comprises. Le premier jour est le jour de jeu du premier 18h qui suit
+//   le premier démarrage de cette version (`lireLePremierJourDesBadges`, src/base/installation.ts). Ce qui est déjà
+//   écrit se relit tel quel : la borne ne retire rien, elle empêche seulement d'écrire.
 // - LE PAS DE CÔTÉ D'UN CERCLE, à la révélation du texte X (le texte du jour d − 1, révélé à la fin du jour d). Il se
 //   calcule pour les membres actuels du cercle qui l'étaient déjà à la fermeture de X et y ont répondu : « un texte se
 //   répond, se devine et se révèle entre les mêmes personnes » (CONTRAT.md, partie 3), comme l'avis du cercle. Il
@@ -180,6 +188,13 @@ export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Pro
 /** Un membre, tel que la révélation le lit. */
 export type MembreDuBadge = { readonly membre: string; readonly joueur: string; readonly arrive: Date };
 
+/** Le jour `jour` (le jour d'une révélation, ou le dimanche d'une semaine) vient-il avant le premier jour des badges
+ *  rares (en tête) ? `depuis` : ce premier jour (« AAAA-MM-JJ ») ; null, aucune borne (les tests, et le serveur local,
+ *  principal.ts). Avant lui, aucun Pas de Côté ni Sans-Faute ne se calcule. */
+export function avantLesBadges(jour: string, depuis: string | null): boolean {
+  return depuis !== null && jour < depuis;
+}
+
 /**
  * Les Pas de Côté d'un cercle à la révélation du texte X (règle 14 ; en tête) : les membres qui le décrochent, dans
  * l'ordre des membres donnés. Figés : ceux déjà écrits pour ce texte ; sinon calculés, et écrits si `figer`. Deux
@@ -201,6 +216,8 @@ export async function pasDeCoteDuCercle(c: pg.ClientBase, cle: Buffer, o: {
   readonly reponsesAuTexte: ReadonlyMap<string, ReponseMoteur>;
   readonly figer: boolean;
   readonly besoin?: () => void;
+  /** Le premier jour des badges rares (en tête, `avantLesBadges`) : avant lui, rien ne se calcule ni ne s'écrit. */
+  readonly badgesDepuis: string | null;
 }): Promise<string[]> {
   const lireFiges = async (): Promise<Set<string>> => new Set((await c.query<{ membre: string }>(
     `SELECT membre_id AS membre FROM titre
@@ -209,6 +226,8 @@ export async function pasDeCoteDuCercle(c: pg.ClientBase, cle: Buffer, o: {
   const dansLOrdre = (s: ReadonlySet<string>): string[] => o.membres.filter((m) => s.has(m.membre)).map((m) => m.membre);
   const figes = await lireFiges();
   if (figes.size > 0) return dansLOrdre(figes);
+  // Une révélation que la nouvelle version n'a pas servie dès 18h : rien à calculer, rien à écrire (en tête).
+  if (avantLesBadges(o.jourRevele, o.badgesDepuis)) return [];
 
   const calcules = await calculerLesPasDeCote(c, cle, o);
   if (calcules.length === 0) return calcules;

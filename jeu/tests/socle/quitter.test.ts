@@ -1038,7 +1038,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // journal : celui des effacements la remplace.
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       const tous = { jeu: base.module('jeu'), menage: base.module('menage') };
       assert.deepEqual(await rejouerLesDeparts(tous, lus.departs, plusTard, service, avantDepart), { refaits: 2, cerclesEffaces: 1 });
@@ -1163,7 +1163,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await placeDe(J.Ivo), places.Ivo, 'la copie contient la place d’Ivo');
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       bilan = await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, A_PARIS('2026-10-22', 10), service, avantDepart);
       assert.deepEqual(bilan, { refaits: 1, cerclesEffaces: 0 });
@@ -1182,7 +1182,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal((await base.admin.query('SELECT 1 FROM depart')).rowCount, 3, 'chaque ligne revient au journal');
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage: base.module('menage') }, lus.departs, A_PARIS('2026-10-22', 11), service, avantDepart),
         { refaits: 0, cerclesEffaces: 0 });
@@ -1278,7 +1278,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Puis les départs (Quentin, Tom, Ugo).
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, service, avantDepart),
         { refaits: 3, cerclesEffaces: 0 });
@@ -1379,7 +1379,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await existe(seul), false, '« Seul », qui n’était plus en service, repart avec Zoé');
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, enService, avantDepart), { refaits: 0, cerclesEffaces: 0 });
       assert.deepEqual((await viserLesCerclesDisparus(menage, listes)).vises.ids, [], 'rien à effacer de plus');
@@ -1459,7 +1459,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await rejouerLesEffacements(menage, lus.effacements, plusTard, enService), []);
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config: s.config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       assert.deepEqual(await rejouerLesDeparts({ jeu: base.module('jeu'), menage }, lus.departs, plusTard, enService, avantDepart),
         { refaits: 1, cerclesEffaces: 0 });
@@ -2224,7 +2224,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       // Sans le pas des migrations, les deux rejeux échouent, en entier : rien ne bouge.
       const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') };
       const { avantDepart } = creerDeviner({
-        pools, config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+        pools, config, verificateur: null, journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false,
       });
       const tous = { jeu: base.module('jeu'), menage };
       await assert.rejects(rejouerLesEffacements(menage, lus.effacements, plusTard, enService), { code: '42P01' });

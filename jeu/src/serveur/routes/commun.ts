@@ -39,6 +39,12 @@ export type DependancesRoutes = DependancesConnexion & {
    *  coupé (revue des corrections de l'intégration 1, constat B). Les tests qui n'en ont pas besoin passent
    *  `() => false`. */
   estCoupe: () => boolean;
+  /** Le premier jour des badges rares (badges.ts, en tête, `avantLesBadges` ; Game design, 24 décembre) : le jour de jeu
+   *  du premier 18h qui suit le premier démarrage de cette version, relevé par principal.ts au démarrage
+   *  (`lireLePremierJourDesBadges`, src/base/installation.ts). Avant lui, aucun Pas de Côté ni Sans-Faute ne se calcule
+   *  ni ne s'écrit. null : aucune borne, pour les tests et le serveur local seulement. Obligatoire, comme `estCoupe` :
+   *  facultatif, son oubli dans principal.ts passerait le typage et les tests. */
+  badgesDepuis: string | null;
 };
 
 // --- Les parties pas encore construites --------------------------------------------------------------------------

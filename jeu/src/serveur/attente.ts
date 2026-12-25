@@ -54,10 +54,11 @@ export async function ceQuiSeRevele(c: pg.ClientBase, joueur: string, maintenant
   return { avaitDesCartes: r?.cartes === true, avaitReponduAuTexteRevele: r?.vote === true };
 }
 
-/** Tout ce qui attend le joueur au prochain 18h, vu à `maintenant` (avant ce 18h) : les cartes, le vote, les titres. */
-export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date): Promise<Attente> {
+/** Tout ce qui attend le joueur au prochain 18h, vu à `maintenant` (avant ce 18h) : les cartes, le vote, les titres.
+ *  `badgesDepuis` : le premier jour des badges rares (badges.ts, en tête), comme pour la révélation, qui en dépend. */
+export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date, badgesDepuis: string | null): Promise<Attente> {
   const { avaitDesCartes, avaitReponduAuTexteRevele } = await ceQuiSeRevele(c, joueur, maintenant);
-  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant) };
+  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant, badgesDepuis) };
 }
 
 /** Quelque chose se révèle ce soir-là : des cartes, un vote ou des titres. */
@@ -85,10 +86,10 @@ export function veilleDe18h(jour: string): Date {
 
 /** Ce qui attend, pour le planificateur (`DependancesPlanificateur.ceQuiAttend`) : lu à 18h, tel qu'au dernier instant
  *  du jour de jeu, dans une transaction en lecture seule au nom du joueur de l'abonnement, sous le module du jeu. */
-export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard }): CeQuiAttend {
+export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard; badgesDepuis: string | null }): CeQuiAttend {
   return (joueur, jour) => {
     const veille = veilleDe18h(jour);
     return commeJoueurDesigne(d.pool, { maintenant: veille, session: null, lecture: true }, joueur,
-      (c) => ceQuiAttend(c, d.hasard(), joueur, veille));
+      (c) => ceQuiAttend(c, d.hasard(), joueur, veille, d.badgesDepuis));
   };
 }

@@ -133,11 +133,11 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
     ...(await base.admin.query('SELECT attributions, fausses FROM compte_texte_cercle WHERE cercle_id = $1 AND texte_id = $2', [cercle.id, texte])).rows[0],
   });
   /** Ce qui attend un joueur, lu comme le planificateur le lit à 18h (en lecture seule, au nom du joueur). */
-  const attenteDe = (nom: Nom, jour: string): Promise<Attente> => creerCeQuiAttend({ pool: base.module('jeu'), hasard })(J[nom].id, jour);
+  const attenteDe = (nom: Nom, jour: string): Promise<Attente> => creerCeQuiAttend({ badgesDepuis: null, pool: base.module('jeu'), hasard })(J[nom].id, jour);
   /** Le planificateur, avec la vraie lecture de ce qui attend (principal.ts la branche de même). */
   const planificateur = (e: EnvoyeurApns) => creerPlanificateur({
     pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge: s.horloge, journal: creerJournal(() => {}),
-    ceQuiAttend: creerCeQuiAttend({ pool: base.module('jeu'), hasard }),
+    ceQuiAttend: creerCeQuiAttend({ badgesDepuis: null, pool: base.module('jeu'), hasard }),
   });
   const texteAttendu = (a: Attente): string => MESSAGES_18H[(a.avaitDesCartes ? 0 : a.avaitReponduAuTexteRevele ? 1 : 2) + (a.titresCeSoir ? 3 : 0)] as string;
 
@@ -375,7 +375,7 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
     }
     // La même règle, dans la même transaction que l'écran : ce qu'En attendant lit est ce que lit le planificateur.
     const direct = await enTransaction(base.module('jeu'), { joueur: J.Marie.id, instant: A_PARIS(DIMANCHE, 10, 1) },
-      (c) => ceQuiAttend(c, hasard(), J.Marie.id, A_PARIS(DIMANCHE, 10, 1)));
+      (c) => ceQuiAttend(c, hasard(), J.Marie.id, A_PARIS(DIMANCHE, 10, 1), null));
     assert.deepEqual(direct, await attenteDe('Marie', DIMANCHE));
 
     // Thomas, à 16h59 : les titres seulement ; il ouvre Deviner à 17h : des cartes l'attendent désormais (E1).

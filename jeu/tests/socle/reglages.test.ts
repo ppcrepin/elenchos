@@ -144,7 +144,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const route = (env: Record<string, string>) => {
         const config = lireConfig(envDeTest(env));
         const d = { pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') }, config, verificateur: null,
-          journal: creerJournal(() => {}), estCoupe: () => false };
+          journal: creerJournal(() => {}), badgesDepuis: null, estCoupe: () => false };
         const t = creerReglages(d, { avantDepart: async () => {} }).table['GET /api/droits'];
         assert.ok(t);
         return t.traiter({ maintenant: new Date(MARDI_MIDI), session: null, lecture: true }, null);

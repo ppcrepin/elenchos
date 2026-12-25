@@ -207,7 +207,7 @@ for (const mode of ['roles', 'repli'] as const) {
       assert.match(envoiDeLAlerte, /^[0-9a-f-]{36}$/);
       const { recu } = creerRoutes({
         pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-        config: lireConfig(envDeTest({ VOIE_WEB: 'oui' })), verificateur: null, journal, estCoupe: () => false,
+        config: lireConfig(envDeTest({ VOIE_WEB: 'oui' })), verificateur: null, journal, badgesDepuis: null, estCoupe: () => false,
       });
       await recu({ envoi: envoiDeLAlerte }, instantParis('2026-11-02', 9, 5));
       const n = await base.admin.query("SELECT 1 FROM compteur WHERE sorte = 'message_recu'");

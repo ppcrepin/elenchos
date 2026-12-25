@@ -78,7 +78,7 @@ import type {
   AvisCercle, Badge, CarteRevelee, CercleCourt, EtapeRevelation, Fiche, IdTexte, Position, RaisonAffichee, RangRaison, ReponseAffichee,
   Revelation, Titre, Verdict, Visage,
 } from '../../contrat.ts';
-import { pasDeCoteDuCercle, phraseDuDimanche, verrouillerLeCercle } from '../badges.ts';
+import { avantLesBadges, pasDeCoteDuCercle, phraseDuDimanche, verrouillerLeCercle } from '../badges.ts';
 import { eveilleLeDimanche, MARGE_APRES_LE_RETARD_MS } from '../eveil.ts';
 import { figerLesTemperaments } from '../temperaments.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
@@ -358,9 +358,12 @@ async function lireTitresFiges(c: pg.ClientBase, cercle: string, dimanche: strin
  * null : calculer sans rien écrire. L'écriture passe par la ligne de `journee_cercle`, prise une fois : deux lectures
  * en même temps n'écrivent qu'une fois (la seconde attend la première, puis relit ce qu'elle a écrit). Avant elle, les
  * verrous des membres (`verrouillerLesTemperaments`) ; une lecture de plusieurs cercles les a déjà tous pris.
+ * `badgesDepuis` : le premier jour des badges rares (../badges.ts, en tête) ; un dimanche d'avant n'a pas de Sans-Faute,
+ * ni calculé, ni écrit. Les titres, eux, se calculent comme avant.
  */
 async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, membresLus: readonly MembreLu[], dimanche: string,
-  maintenant: Date, figer: { readonly cle: Buffer; readonly journal: Journal; readonly rejeu?: boolean } | null): Promise<TitresDuCercle | null> {
+  maintenant: Date, figer: { readonly cle: Buffer; readonly journal: Journal; readonly rejeu?: boolean } | null,
+  badgesDepuis: string | null): Promise<TitresDuCercle | null> {
   const lus = await lireTitresFiges(c, cercle, dimanche);
   if (lus !== 'pas_encore') return lus;
   let membres = membresLus;
@@ -374,7 +377,8 @@ async function titresDuCercle(c: pg.ClientBase, hasard: Hasard, cercle: string, 
   // L'éveil du jour de jeu du dimanche, pause comprise (règle 5 ; lot 2, eveil.ts) : la ligne du dimanche si elle
   // existe ; sinon le jugement de samedi 18h, écrit ici seulement quand les titres se figent (la ligne garde l'éveil).
   const eveille = await eveilleLeDimanche(c, cercle, dimanche, maintenant, figer !== null);
-  const calcules = await calculerLesTitres(c, hasard, cercle, membres, dimanche, eveille);
+  const tous = await calculerLesTitres(c, hasard, cercle, membres, dimanche, eveille);
+  const calcules = tous !== null && avantLesBadges(dimanche, badgesDepuis) ? { ...tous, sansFaute: [] } : tous;
   if (figer === null) return calcules;
   const pris = await c.query(
     `INSERT INTO journee_cercle (cercle_id, jour, eveille, titres_calcules) VALUES ($1, $2, $3, true)
@@ -702,7 +706,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
       if (o.badges) {
         for (const k of parCercle(cercles.filter(montre))) {
           pasDeCote.set(k.id, await pasDeCoteDuCercle(c, cle(), {
-            cercle: k.id, membres: k.membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer,
+            cercle: k.id, membres: k.membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer, badgesDepuis: d.badgesDepuis,
             ...(o.besoins ? { besoin: () => o.besoins?.cercles.add(k.id) } : {}),
           }));
         }
@@ -744,7 +748,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         }
       }
       for (const k of presents) {
-        const t = await titresDuCercle(c, hasard(), k.id, k.membres, jour, maintenant, prise);
+        const t = await titresDuCercle(c, hasard(), k.id, k.membres, jour, maintenant, prise, d.badgesDepuis);
         if (t !== null) titres.set(k.id, t);
       }
     }
@@ -1051,11 +1055,12 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
  * tenus jusqu'ici, sans rien écrire : une seule règle pour les trois, ils ne peuvent pas se contredire (lecture de Game
  * design, etape2-lectures-gd.md, 2-6 lecture 6). Faux un autre jour. Dans une transaction déjà ouverte au nom du joueur.
  */
-export async function titresCeSoir(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date): Promise<boolean> {
+export async function titresCeSoir(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date,
+  badgesDepuis: string | null): Promise<boolean> {
   const dimanche = jourDeJeu(maintenant);
   if (!estDimanche(dimanche)) return false;
   for (const k of await lireMesCercles(c, joueur)) {
-    const t = await titresDuCercle(c, hasard, k.id, k.membres, dimanche, maintenant, null);
+    const t = await titresDuCercle(c, hasard, k.id, k.membres, dimanche, maintenant, null, badgesDepuis);
     if (t !== null && (t.devin !== null || t.mystere !== null || t.fideles.length > 0 || t.surprise !== null || t.sansFaute.length > 0)) return true;
   }
   return false;
@@ -1114,6 +1119,8 @@ export async function figerLesTitresEnAttente(x: {
   /** La clé des réponses (`config.cleReponses`) : les tempéraments la demandent (`titresDuCercle`), et
    *  Le Pas de Côté de la dernière révélation se fige ici aussi (`figerLesPasDeCoteEnAttente`). */
   cle: Buffer;
+  /** Le premier jour des badges rares (../badges.ts, en tête) : obligatoire, comme pour la révélation. */
+  badgesDepuis: string | null;
 }): Promise<number> {
   const dimanche = dernierDimanche(x.maintenant);
   const ctx: Contexte = { maintenant: x.maintenant, session: null, lecture: false };
@@ -1128,14 +1135,14 @@ export async function figerLesTitresEnAttente(x: {
     try {
       await commeJoueurDesigne(x.pools.jeu, ctx, a.joueur, async (c) => {
         const membres = await lireMembres(c, [a.cercle]);
-        await titresDuCercle(c, x.hasard, a.cercle, membres, dimanche, x.maintenant, { cle: x.cle, journal: x.journal });
+        await titresDuCercle(c, x.hasard, a.cercle, membres, dimanche, x.maintenant, { cle: x.cle, journal: x.journal }, x.badgesDepuis);
       });
       figes += 1;
     } catch (e) {
       x.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
     }
   }
-  await figerLesPasDeCoteEnAttente({ pools: x.pools, cle: x.cle, journal: x.journal, maintenant: x.maintenant });
+  await figerLesPasDeCoteEnAttente({ pools: x.pools, cle: x.cle, journal: x.journal, maintenant: x.maintenant, badgesDepuis: x.badgesDepuis });
   return figes;
 }
 
@@ -1150,7 +1157,9 @@ const PAS_DE_COTE_RATTRAPES = 3;
  * encore jusqu'à 18h). Rattrape aussi les trois révélations d'avant (`PAS_DE_COTE_RATTRAPES`), si le planificateur n'a
  * pas tourné : déjà figées, elles se relisent sans rien écrire. Comme pour les titres, chaque cercle se calcule au nom
  * d'un de ses membres, exactement comme à sa première lecture : le calcul rend ce que la révélation a montré ou
- * montrera (../badges.ts, « tel qu'il était »). Rend le nombre de cercles où un Pas de Côté de la dernière révélation est
+ * montrera (../badges.ts, « tel qu'il était »). C'est vrai aussi le jour de la mise en ligne : une révélation que cette
+ * version n'a pas servie dès 18h n'a pas de Pas de Côté, ni ici ni dans la révélation (`badgesDepuis` ; ../badges.ts,
+ * « le premier jour des badges rares »). Rend le nombre de cercles où un Pas de Côté de la dernière révélation est
  * écrit ou déjà là ; le journal ne reçoit aucun identifiant (P-07).
  */
 export async function figerLesPasDeCoteEnAttente(x: {
@@ -1158,6 +1167,8 @@ export async function figerLesPasDeCoteEnAttente(x: {
   cle: Buffer;
   journal: Journal;
   maintenant: Date;
+  /** Le premier jour des badges rares (../badges.ts, en tête). */
+  badgesDepuis: string | null;
 }): Promise<number> {
   let derniere = 0;
   for (let k = 0; k <= PAS_DE_COTE_RATTRAPES; k++) {
@@ -1186,7 +1197,7 @@ async function figerLesPasDeCoteDuJour(x: Parameters<typeof figerLesPasDeCoteEnA
         const membres = await lireMembres(c, [a.cercle]);
         const reponses = await lireReponses(c, x.cle, texte.id, membres.map((m) => m.joueur));
         return (await pasDeCoteDuCercle(c, x.cle, {
-          cercle: a.cercle, membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer: true,
+          cercle: a.cercle, membres, texte, jourTexte, jourRevele: jour, reponsesAuTexte: reponses, figer: true, badgesDepuis: x.badgesDepuis,
         })).length;
       });
       if (n > 0) avec += 1;

@@ -326,7 +326,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       cercles = creerCercles({
         pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
         config: { ...s.config, voieWeb: true }, verificateur: null, journal: creerJournal((t) => journal.push(t)),
-        envoyeur, envoyeurWeb: navigateurs, estCoupe: () => false,
+        envoyeur, envoyeurWeb: navigateurs, badgesDepuis: null, estCoupe: () => false,
       });
     });
     after(async () => {
