@@ -718,6 +718,19 @@ button.listrow { cursor: pointer; min-height: 44px; }
    de texte (83,5 px), mais une partie ne défile pas (revue des écrans de l'intégration 3, partie 4, remarque a). */
 [data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }
 [data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }
+/* Les bords de la feuille quand elle défile (UX, fermer-colle-ux.md, 1 et 3 a ; D-140 point 6 ; droits-pages.js,
+   `suivreLesBords`). Dès que du contenu est passé sous la rangée de « Fermer », un filet de 1 px en `--line` au bas de
+   la rangée, sur toute la largeur de la feuille : le filet qui sépare déjà la barre des onglets de l'écran, pas une
+   ombre. Tant qu'il reste du contenu à venir, un fondu de 24 px en bas de la zone qui défile, du transparent vers la
+   couleur de la feuille ; le doigt passe à travers. Au repos, en haut, et sur tout écran qui ne défile pas, ni l'un ni
+   l'autre : la feuille des maquettes (D-014). La hauteur du fondu est celle qu'UX propose (« environ 24 px ») ; la
+   Direction artistique ne l'a pas encore réglée. */
+[data-ecran="entree_carte"] .feuille-n6::before,
+[data-ecran="entree_carte"] .feuille-n6::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; visibility: hidden; }
+[data-ecran="entree_carte"] .feuille-n6::before { top: calc(var(--bas-rangee, 0px) - 1px); height: 1px; background: var(--line); }
+[data-ecran="entree_carte"] .feuille-n6::after { bottom: var(--bas-zone, 0px); height: 24px; background: linear-gradient(to bottom, transparent, var(--screen)); }
+[data-ecran="entree_carte"] .feuille-n6[data-dessus]::before,
+[data-ecran="entree_carte"] .feuille-n6[data-dessous]::after { visibility: visible; }
 
 /* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton ; sur
    le refus d'une nouvelle carte, sous « Tout effacer ». Ce que VoiceOver lit seul de la rangée des cercles (« Tes

@@ -442,6 +442,8 @@ const SANS_RANGEE_COLLEE = {
   de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }',
   par: '',
 };
+/** Le suivi des bords de la feuille (ecrans/droits-pages.js) : retiré pour la contre-épreuve. */
+const SANS_SUIVI_DES_BORDS = { fichier: 'ecrans/droits-pages.js', de: '    suivreLesBords(cadre);\n', par: '' };
 /** La marge du défilement sous la rangée collée (public/style.css) : retirée pour la contre-épreuve. */
 const SANS_MARGE_DU_DEFILEMENT = { fichier: 'style.css', de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }', par: '' };
 
@@ -528,6 +530,72 @@ describe('« Qui, durée, droits » dans la feuille de la carte, sur les petits 
       }
     }
   });
+  // D-140 point 6 (UX, fermer-colle-ux.md, 1 et 3 a) : le filet sous la rangée collée, dès que du contenu est passé
+  // dessous ; le fondu en bas, tant qu'il en reste à venir ; ni l'un ni l'autre au repos, ni là où rien ne défile.
+  test('le filet sous « Fermer » dès le premier pixel défilé, le fondu en bas tant qu’il reste à lire ; rien au repos en 375 × 667 ; contre-épreuve : sans le suivi des bords, aucun', async (t) => {
+    const lire = (p: PageOuverte) => p.page.evaluate(`(() => {
+      const f = document.querySelector('.feuille.feuille-n6');
+      const z = f.querySelector('.feuille-defile');
+      const c = f.getBoundingClientRect();
+      const r = f.querySelector('.hd-n6').getBoundingClientRect();
+      const avant = getComputedStyle(f, '::before');
+      const apres = getComputedStyle(f, '::after');
+      const bas = z.getBoundingClientRect().bottom;
+      // Le doigt passe à travers le fondu : ce qu'on touche 12 px au-dessus du bas de la zone est ce qui est dessous.
+      const touche = document.elementFromPoint(c.left + 40, bas - 12);
+      return { filet: avant.visibility === 'visible', fondu: apres.visibility === 'visible', descendu: z.scrollTop,
+        filetHaut: c.top + parseFloat(avant.top), filetLarge: parseFloat(avant.width), filetCouleur: avant.backgroundColor,
+        rangeeBas: r.bottom, largeur: c.width, fonduBas: c.bottom - parseFloat(apres.bottom), fonduHaut: parseFloat(apres.height), zoneBas: bas,
+        sousLeFondu: touche === null ? null : touche.closest('.feuille-defile') !== null };
+    })()`) as Promise<{ filet: boolean; fondu: boolean; descendu: number; filetHaut: number; filetLarge: number; filetCouleur: string; rangeeBas: number; largeur: number;
+      fonduBas: number; fonduHaut: number; zoneBas: number; sousLeFondu: boolean | null }>;
+    const defiler = async (p: PageOuverte, quoi: string) => {
+      await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = ${quoi}; })()`);
+      await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+    };
+    for (const [suivi, theme] of [[true, 'clair'], [true, 'sombre'], [false, 'clair']] as const) {
+      const p = await ouvrirSE({ carte: true, theme, ecran: { width: 320, height: 568 }, remplacer: suivi ? [] : [SANS_SUIVI_DES_BORDS] });
+      try {
+        await versLaFeuille(p);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        const repos = await lire(p);
+        await defiler(p, '1');
+        const un = await lire(p);
+        await defiler(p, 'z.scrollHeight');
+        const bout = await lire(p);
+        await defiler(p, '0');
+        const retour = await lire(p);
+        t.diagnostic(`${suivi ? theme : 'sans le suivi'} : au repos ${JSON.stringify([repos.filet, repos.fondu])}, à 1 px ${JSON.stringify([un.filet, un.fondu])}, au bout (${bout.descendu} px) ${JSON.stringify([bout.filet, bout.fondu])}, revenue ${JSON.stringify([retour.filet, retour.fondu])}`);
+        if (!suivi) {
+          assert.deepEqual([repos.fondu, un.filet, bout.filet], [false, false, false], 'la contre-épreuve : ni filet ni fondu');
+          continue;
+        }
+        assert.deepEqual([repos.filet, repos.fondu], [false, true], 'au repos : pas de filet, le fondu (la suite est en bas)');
+        assert.deepEqual([un.filet, un.fondu], [true, true], 'au premier pixel : le filet');
+        assert.deepEqual([bout.filet, bout.fondu], [true, false], 'au bout : le filet, plus de fondu');
+        assert.deepEqual([retour.filet, retour.fondu], [false, true], 'revenue en haut : plus de filet');
+        assert.ok(Math.abs(un.filetHaut + 1 - un.rangeeBas) < 0.5, `le filet au bas de la rangée : ${JSON.stringify(un)}`);
+        assert.ok(Math.abs(un.filetLarge - un.largeur) < 0.5, `le filet sur toute la largeur de la feuille : ${JSON.stringify(un)}`);
+        assert.equal(un.filetCouleur, theme === 'clair' ? 'rgba(42, 33, 28, 0.18)' : 'rgba(242, 236, 227, 0.18)', 'le filet en --line');
+        assert.ok(Math.abs(repos.fonduBas - repos.zoneBas) < 0.5 && repos.fonduHaut === 24, `le fondu, 24 px, au bas de la zone : ${JSON.stringify(repos)}`);
+        assert.equal(repos.sousLeFondu, true, 'le doigt passe à travers le fondu');
+        assert.deepEqual(await verifierEcran(p.page), []);
+      } finally {
+        await p.fermer();
+      }
+    }
+    // En 375 × 667, l'ouverture tient : ni filet ni fondu, la feuille des maquettes.
+    const p = await ouvrirSE({ carte: true });
+    try {
+      await versLaFeuille(p);
+      await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+      const x = await lire(p);
+      assert.deepEqual([x.descendu, x.filet, x.fondu], [0, false, false], `375 × 667 : ${JSON.stringify(x)}`);
+    } finally {
+      await p.fermer();
+    }
+  });
+
   // Revue des écrans de l'intégration 3, partie 4, remarque a : sans marge de défilement, rien ne garantit que ce que le
   // lecteur d'écran fait venir s'arrête sous la rangée collée. Au clavier, seuls « Fermer » et les titres du sommaire
   // prennent la main, et les titres, au bas de l'ouverture, n'y passent jamais. Une ligne de l'« En bref » amenée au plus

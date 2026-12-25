@@ -152,11 +152,48 @@ export function partie(l, d, web, niveau, rendre) {
 export function feuilleEnPages(contenu, gestes, o) {
   const f = feuille(contenu, o);
   const cadre = f.querySelector('.feuille');
-  if (cadre !== null) {
+  if (cadre instanceof HTMLElement) {
     cadre.classList.add('feuille-n6');
     if (gestes !== null) cadre.append(gestes);
+    suivreLesBords(cadre);
   }
   return f;
+}
+
+/** Ce qui suit les bords de la feuille dessinée en dernier ; une seule à la fois, la précédente n'est plus suivie.
+ *  @type {ResizeObserver | null} */
+let bordsSuivis = null;
+
+/**
+ * Les bords de la feuille quand elle défile (UX, fermer-colle-ux.md, 1 et 3 a ; D-140 point 6) : un filet sous la rangée
+ * de « Fermer » dès que du contenu est passé dessous (`data-dessus`), un fondu en bas tant qu'il en reste à venir
+ * (`data-dessous`). Au repos, et sur tout écran qui ne défile pas, ni l'un ni l'autre : la feuille des maquettes. Les
+ * deux sont dessinés par la feuille (public/style.css), sur toute sa largeur, aux hauteurs mesurées ici (`--bas-rangee`,
+ * `--bas-zone`) : la zone qui défile couperait ce qui dépasse d'elle. Relus au défilement, et quand la zone ou ce qu'elle
+ * contient change de taille (les polices, la fenêtre, le texte agrandi).
+ * @param {HTMLElement} cadre
+ */
+function suivreLesBords(cadre) {
+  const zone = cadre.querySelector(':scope > .feuille-defile');
+  if (!(zone instanceof HTMLElement)) return;
+  const poser = () => {
+    if (!zone.isConnected) return;
+    const c = cadre.getBoundingClientRect();
+    const z = zone.getBoundingClientRect();
+    const rangee = zone.querySelector(':scope > .hd-n6');
+    const basRangee = rangee instanceof HTMLElement ? rangee.getBoundingClientRect().bottom : z.top;
+    cadre.style.setProperty('--bas-rangee', `${basRangee - c.top}px`);
+    cadre.style.setProperty('--bas-zone', `${c.bottom - z.bottom}px`);
+    cadre.toggleAttribute('data-dessus', zone.scrollTop > 0);
+    cadre.toggleAttribute('data-dessous', zone.scrollHeight - zone.clientHeight - zone.scrollTop > 1);
+  };
+  zone.addEventListener('scroll', poser, { passive: true });
+  if (bordsSuivis !== null) bordsSuivis.disconnect();
+  bordsSuivis = null;
+  if (typeof ResizeObserver !== 'function') { requestAnimationFrame(poser); return; }
+  bordsSuivis = new ResizeObserver(poser);
+  bordsSuivis.observe(zone);
+  for (const x of zone.children) bordsSuivis.observe(x);
 }
 
 /** La lecture dessinée en dernier, et sa zone, pour la remesurer quand la fenêtre change de taille.
