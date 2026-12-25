@@ -1,6 +1,45 @@
 # L'envoi à Apple avec la nouvelle version : le chemin et le guide mis à jour
 
-*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026 (avec ses corrections d'après Cohérence).*
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026 (avec ses corrections d'après Cohérence puis le Vérificateur).*
+
+## Corrections du Vérificateur appliquées
+
+*25 décembre 2026, au soir. Rapport : `docs/etape-6/rapports/chemin-apple-verificateur.md`, OK avec corrections. Corrections 1 à 12 appliquées, avec les arbitrages de l'orchestrateur. Rien n'est commité.*
+
+1. **La date de sortie avec ses conditions** (En bref, ligne 5) : la phrase est celle proposée, mot pour mot.
+2. **Le statut des textes, aligné partout** : En bref ligne 6, samedi, dimanche, la liste des retards, la partie 2, la partie 5 ligne 12, la ligne de la case à pourvoir, la partie 9 point 2.
+   - Jour 28 : cinq vérifications passées, relecture à l'aveugle de reprise des quatre retouches en cours ; il entre au lot si elle passe.
+   - Jour 29 : écrit, ses vérifications tournent. Les jours suivants restent à écrire.
+   - La case à pourvoir reste conditionnelle : « seulement si le texte du jour 28 n'entre pas au lot ».
+3. **La consigne du dimanche** :
+   - chemin, ligne « Jouer » du dimanche et geste 3 ;
+   - guide 1.3, un paragraphe en gras : ne pas répondre avant d'avoir installé la nouvelle version, et le dire si c'est déjà fait.
+4. **Partie 4, « Ce que cela coûte »** : avant 15h, entre 15h et 17h30, après 17h30, mot pour mot.
+5. **L'essai « Quitter » puis « Tout effacer » sans cercle** :
+   - une ligne au samedi et une en partie 5 (ligne 12 b) ;
+   - la partie 5 ajoute la lecture dans le code du portrait d'un membre inventé ;
+   - geste 11 : « selon le guide corrigé ».
+6. **Partie 7** : la nouvelle relecture d'Apple est dite « à vérifier à la source avant la question ».
+7. **Partie 3.4** : la limite de 4 000 est dite « de mémoire : octets ou signes, à vérifier, car la version resserrée n'a que 100 de marge » ; le refus est dit probable « d'après Juridique ».
+8. **Geste 9** : la phrase proposée, mot pour mot.
+9. **La règle d'après la sortie** : « Juridique recommande d'ajouter une règle… Elle sera inscrite au journal avant la sortie, par délégation, et vous sera dite en une ligne. »
+10. **Le numéro** : « sans doute `1.0 (25)` », au dimanche et au geste 5.
+11. **Guide** :
+    - la tête de la partie 4 : 4.1 à 4.3, puis 4.4 une fois la réponse donnée sur l'e-mail ;
+    - 4.4 point 3 : « la connexion par e-mail est éteinte » ;
+    - 5.2 : « un à trois jours », comme le chemin.
+12. **Guide, l'historique** : les trois paragraphes d'en-tête sont déplacés à la fin, sous « Historique des relectures », au-dessus de « Renvois ». En tête, une seule ligne : « Mis à jour le 25 décembre pour la nouvelle version. »
+
+L'en-tête du chemin dit qu'il est la référence de l'équipe et qu'un message court part au porteur.
+
+**Livrables préparés, pas envoyés :**
+- le message au porteur : `message-chemin-apple-jet1.md` ;
+- les trois QCM : `qcm-chemin-apple-jet1.md`.
+
+Les deux fichiers sont dans le même dossier que ce rapport. **La question 1 ne peut pas partir** : aucun prix n'a été lu à la source, car les sites de Scaleway, d'OVHcloud et de Gandi sont bloqués par le réseau de la session.
+
+---
+
 
 ## Corrections de Cohérence appliquées
 

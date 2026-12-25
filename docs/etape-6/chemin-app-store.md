@@ -1,6 +1,6 @@
 # Le chemin vers l'App Store avec le jeu complet
 
-*25 décembre 2026, au soir. Écrit par un agent de l'équipe, à la demande de l'orchestrateur. Remplace la version du 23 décembre, qui visait un envoi le samedi 26 avec l'ancienne version de l'application. Relu par Cohérence le même soir (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : ses écarts 1 à 13 sont appliqués, avec les arbitrages de l'orchestrateur. Reste le Vérificateur avant de partir au porteur. Les renvois sont à la fin.*
+*25 décembre 2026, au soir. Écrit par un agent de l'équipe, à la demande de l'orchestrateur. Remplace la version du 23 décembre, qui visait un envoi le samedi 26 avec l'ancienne version de l'application. Relu par Cohérence le même soir (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : ses écarts 1 à 13 sont appliqués, avec les arbitrages de l'orchestrateur. Relu par le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : ses corrections 1 à 12 sont appliquées. Ce document est la référence de l'équipe ; au porteur part un message court. Les renvois sont à la fin.*
 
 *État de départ, vérifié le 25 décembre au soir. Le jeu complet tourne dans Chrome depuis 18h33. Le serveur en ligne porte exactement le code du jeu tel qu'il est aujourd'hui dans le dépôt. La dernière version de l'application est la 24, du 23 décembre, dans TestFlight. La prochaine que fabriquera l'outil de fabrication portera le numéro 25. Personne d'autre que le porteur n'a l'application, et aucune version n'est chez Apple.*
 
@@ -12,8 +12,8 @@
 2. C'est cette version qui part chez Apple, et aucune autre. Vous la jouez d'abord un soir : votre réponse avant 18h, puis la révélation.
 3. La cible : le serveur mis à jour le dimanche 27 avant 15h, l'application installée vers 17h, puis l'envoi le lundi 28 au soir. C'est une proposition : le jour de l'envoi reste votre choix.
 4. Le plus probable : l'envoi le mardi 29 ou le mercredi 30, si un pas doit être repris.
-5. La sortie sur l'App Store tombe au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier. Ce n'est pas un engagement.
-6. Pour un envoi le 28, il manque un texte. Il est écrit et en vérification. Il doit être en ligne avant l'envoi, au mieux avec la version du dimanche.
+5. Avec un envoi le 28 et un accord d'Apple du premier coup, la sortie tombe au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier. Avec un envoi le 29 ou le 30, comptez un ou deux jours de plus. Si Apple demande une correction, deux à quatre jours de plus. Ce n'est pas un engagement.
+6. Pour un envoi le 28, il faut le texte du jour 28. Il a passé ses cinq vérifications ; la relecture de quatre retouches de mots est en cours. Il doit être en ligne avant l'envoi, au mieux avec la version du dimanche. Un envoi le 29 demande un texte de plus, écrit et en vérification. Un envoi le 30 en demande deux de plus, sans garantie.
 7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage.
 8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
 9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
@@ -35,7 +35,8 @@ Les durées de l'équipe sont des estimations, pas des mesures. « Porteur » d�
 | L'outil des captures, adapté au jeu complet, puis essayé à blanc | Front-end | les finitions | 2 h |
 | Les notes pour Apple et les textes de la fiche, corrigés (parties 3.4 et 3.6), puis relus | Juridique, UX, Cohérence, Vérificateur | rien | 2 h |
 | Le guide de l'alerte du nettoyage, relu par le Vérificateur ; le guide de la version minimale, écrit et relu | Back-end, UX, relectures | rien | 1 h 30 |
-| La dernière vérification du texte du jour 28, et l'écriture des jours suivants (partie 2) | Contenu | rien | sans garantie |
+| La relecture de reprise du texte du jour 28, puis son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | rien | sans garantie |
+| L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (partie 3.2) | UX, Juridique, relectures | rien | 1 à 2 h |
 | Trois questions au porteur, en un seul envoi (partie 8) : la connexion par e-mail, le lien de coupure, l'essai de l'alerte | Orchestrateur, puis porteur | les prix | 5 min pour vous |
 | Porteur, si ce n'est pas déjà fait : le lien du relecteur d'Apple, jamais de 17h30 à 18h30 | Porteur | rien | 15 min |
 
@@ -47,12 +48,12 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
-| La version finale : les finitions, la réparation du relecteur, le texte du jour 28 s'il a passé sa vérification, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
+| La version finale : les finitions, la réparation du relecteur, le texte du jour 28 s'il est entré au lot, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
 | L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base, et quels mots vous attendrez dans les Logs | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
 | La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce ; votre accord vaut « allez-y », sauf si vous écrivez « attends » | 5 min, puis le redémarrage ; **avant 15h** |
 | La fabrication de la version 25, depuis la même version du code, puis son traitement chez Apple | Équipe, puis Apple | la mise à jour du serveur | 15 à 20 min, puis 10 à 30 min |
-| Installer la version 25 depuis TestFlight, et lire son numéro, `1.0 (25)` | Porteur | le message de l'équipe | 3 min ; **vers 17h** |
-| Jouer : répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
+| Installer la version 25 depuis TestFlight, et lire son numéro, sans doute `1.0 (25)` | Porteur | le message de l'équipe | 3 min ; **vers 17h** |
+| Jouer : ce jour-là, attendre notre message de 17h avant de répondre ; puis répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
 | Vos lignes du soir, sans aucune capture d'une réponse | Porteur | 18h | 2 min |
 
 Si la version n'est pas dans TestFlight le dimanche vers 17h, votre soir de jeu passe au lundi. L'envoi recule alors d'un jour (mardi 29).
@@ -79,7 +80,7 @@ Chaque pas manqué recule l'envoi d'un jour, et peut demander un texte de plus (
 - les finitions ou leurs relectures ne sont pas finies le samedi ;
 - l'outil de fabrication n'a pas de Mac libre, ou Apple traite la version lentement ;
 - votre soir de jeu montre un défaut qu'il faut réparer, ce qui demande une nouvelle version, donc un nouveau soir de jeu ;
-- le texte du jour 28 ne passe pas sa dernière vérification.
+- les textes d'un envoi le 29 ou le 30 ne sont pas prêts : celui du jour 29 est en vérification, les suivants restent à écrire.
 
 Un défaut vu le dimanche soir se répare le lundi matin. Sa réparation n'est pas visée par la fenêtre du dimanche, puisque les deux numéros sont déjà en ligne (partie 4). Sauf si elle change un seuil ou une constante du portrait : elle attend alors le lundi 18h30, ou votre levée de la règle. Dans le cas ordinaire, vous jouez la version réparée le lundi soir, et l'envoi part le mardi 29.
 
@@ -101,14 +102,14 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 | Inviter chaque proche sur iPhone : il installe Elenchos depuis l'App Store, puis touche son invitation | Porteur, puis chaque proche | 2 min par proche |
 | Remettre la règle des heures dans les deux outils de fabrication ; brancher le test de 18h une fois ses tests réparés | Équipe | 30 min |
 
-**Dès la sortie, les règles de mise en ligne reviennent.** Rien chez Scalingo de 15h à 19h ni le dimanche, et votre feu vert écrit la veille. **Une règle recommandée par Juridique s'ajoute** : une mise en ligne qui rend faux un texte embarqué dans l'application exige, le jour même, la nouvelle version de l'application.
+**Dès la sortie, les règles de mise en ligne reviennent.** Rien chez Scalingo de 15h à 19h ni le dimanche, et votre feu vert écrit la veille. **Juridique recommande d'ajouter une règle** : une mise en ligne qui rend faux un texte embarqué dans l'application exige, le jour même, la nouvelle version de l'application. Elle sera inscrite au journal avant la sortie, par délégation, et vous sera dite en une ligne.
 
 ### Après la sortie : les échéances
 
 | Quand | Quoi | Pourquoi |
 |---|---|---|
 | le 3 janvier avec le lot d'aujourd'hui, le 4 avec le texte du jour 28 | La date jusqu'à laquelle tient la marge de 14 jours. Le lot allongé doit être en ligne avant, avec votre feu vert la veille. Le 3 janvier est un dimanche, jour sans mise en ligne. Si la relecture d'Apple dure encore, rien n'entre en ligne | Après la sortie, il faut 14 jours de textes devant le jeu |
-| le 3 janvier au plus tard, seulement si le texte du jour 28 ne passe pas sa vérification | La question de la case à pourvoir vous est posée, sans dire de quelle tension il s'agit | les règles du lot |
+| le 3 janvier au plus tard, seulement si le texte du jour 28 n'entre pas au lot | La question de la case à pourvoir vous est posée, sans dire de quelle tension il s'agit | les règles du lot |
 | avant le 9 janvier | Relire le sort des lois des jours 21 et 23 (le 11 et le 13 janvier) | une loi peut avoir changé de sort depuis son vote |
 | 13 janvier | La question de l'hébergement : environ 26 € par mois, à partir du 20 janvier environ | la fin de l'essai gratuit de Scalingo |
 | après l'accord d'Apple | Toute nouvelle fabrication porte le numéro de version 1.0.1 | de mémoire, Apple refuse une version déjà acceptée |
@@ -121,7 +122,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 
 **Comment on compte : au jour où le texte ouvre.** Un soir sans texte, c'est un 18h où rien n'ouvre. La règle se lit donc ainsi : le dernier texte en ligne ouvre au plus tôt le jour de l'envoi plus 21 jours.
 
-**Où on en est.** Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Le texte du jour 28 est écrit et en vérification ; il ouvrirait le 18 janvier. D'autres jours sont en écriture.
+**Où on en est.** Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Le texte du jour 28 a passé ses cinq vérifications. Quatre retouches de mots y sont faites, et leur relecture à l'aveugle de reprise est en cours : il entre au lot si elle passe. Il ouvrirait le 18 janvier. Le texte du jour 29 est écrit, et ses cinq vérifications tournent. D'autres jours restent à écrire.
 
 | Envoi le | Dernier texte ouvert au plus tôt le | Manquent, avec 27 textes | Manquent, avec le jour 28 en ligne |
 |---|---|---|---|
@@ -167,10 +168,10 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 
 Les notes actuelles (guide 4.5 i) décrivent l'ancienne version. Elles ne sont pas fausses mot pour mot, mais elles manquent trois choses :
 - le portrait, que chaque membre d'un cercle voit désormais chez les autres ;
-- les étapes « Quitter » et « Tout effacer » sans cercle, avec les deux phrases de Juridique, sans lesquelles un refus est probable ;
+- les étapes « Quitter » et « Tout effacer » sans cercle, avec les deux phrases de Juridique, sans lesquelles, d'après Juridique, un refus est probable ;
 - la phrase sur l'effacement automatique, qui dépend de la partie 3.3.
 
-**Le texte complet préparé pour le jeu entier ne tient pas dans le champ.** Une fois le lien et l'adresse posés, il fait environ 4 700 octets, et Apple en accepte 4 000. Une version resserrée, qui garde les deux phrases de Juridique mot pour mot, fait environ 3 900 octets. Elle est donnée dans le rapport de ce travail, pour Juridique et Cohérence. Rien n'est appliqué au guide : ce sont des mots publiés au nom du porteur.
+**Le texte complet préparé pour le jeu entier ne tient pas dans le champ.** Une fois le lien et l'adresse posés, il fait environ 4 700 octets, et Apple en accepte 4 000, de mémoire : octets ou signes, à vérifier, car la version resserrée n'a que 100 de marge. Une version resserrée, qui garde les deux phrases de Juridique mot pour mot, fait environ 3 900 octets. Elle est donnée dans le rapport de ce travail, pour Juridique et Cohérence. Rien n'est appliqué au guide : ce sont des mots publiés au nom du porteur.
 
 **Rien sur les candidats.** Les questions de campagne ne sont pas dans la version envoyée à Apple. Les notes n'en disent rien.
 
@@ -200,7 +201,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 - **La règle.** Une version qui change le calcul du portrait, un seuil ou une constante, ne part pas du dimanche 18h au lundi 18h. L'équipe l'a étendue à la première version qui a montré la phrase de la semaine, celle de Chrome, déjà en ligne.
 - **La version 25 ne change aucun seuil ni aucune constante du portrait.** Mais l'un des deux numéros fait voir à l'application, pour la première fois, la phrase de la semaine sans curseur. C'est proche du cas pour lequel la règle a été étendue.
 - **La conduite proposée : prudence.** L'équipe ne met pas cette version en ligne du dimanche 27 à 18h au lundi 28 à 18h. D'où la cible : le serveur avant 15h le dimanche.
-- **Ce que cela coûte.** Rien si le serveur est à jour le dimanche avant 17h30. Sinon, il attend le lundi après 18h30. Vous jouez alors la version le mardi, et l'envoi part au plus tôt le mercredi 30.
+- **Ce que cela coûte.** Rien si le serveur est à jour avant 15h. Entre 15h et 17h30, la version est en ligne, mais l'application arrive trop tard pour votre réponse d'avant 18h : vous la jouez lundi, et l'envoi part mardi 29. Après 17h30, le serveur attend le lundi 18h30, et l'envoi part au plus tôt le mercredi 30.
 - **L'autre lecture.** L'équipe peut juger que la règle ne vise pas cette version, puisqu'aucune annonce de curseur n'en dépend. Elle doit alors le dire, et vous pouvez la lever. Le gain est d'un jour : la version part le lundi matin, vous la jouez le lundi soir, et l'envoi part le mardi 29.
 - **Ne sont pas visés** : les deux réglages du lundi, qui ne changent aucun code ; la fabrication elle-même, qui ne touche pas le serveur ; une réparation qui suit la version 25, puisque les deux numéros seront déjà en ligne, sauf si elle change un seuil ou une constante du portrait : elle attend alors le lundi 18h30, ou votre levée de la règle. Tous suivent la règle de 17h30 à 18h30.
 
@@ -221,7 +222,8 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 9 | La page de Chrome restée ouverte quand la version minimale monte : ce qu'elle affiche (3.1) | Back-end | samedi 26 |
 | 10 | Les trois questions au porteur, en un seul envoi, avec leurs prix (partie 8) | Orchestrateur | samedi 26 |
 | 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) | Back-end, orchestrateur | samedi 26 |
-| 12 | La dernière vérification du texte du jour 28, et l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
+| 12 | La relecture de reprise du texte du jour 28 et son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
+| 12 b | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (3.2). L'équipe lit aussi dans le code si le portrait d'un membre inventé s'affiche (guide 3.3, geste 9) | UX, Juridique, relectures | samedi 26 |
 | 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 |
 | 14 | Les captures refaites sur la version 25, et leur chemin jusqu'au PC du porteur | Front-end, UX | lundi 28, le matin |
 | 15 | La vérification du jour de l'envoi, et le message « tout est prêt pour l'envoi » | Équipe | le jour de l'envoi |
@@ -238,15 +240,15 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 |---|---|---|---|
 | 1 | Samedi 26, dès le message de l'équipe | Répondre à trois questions : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage | 5 min |
 | 2 | Samedi 26, si ce n'est pas déjà fait ; jamais de 17h30 à 18h30 | Fabriquer le lien du relecteur d'Apple, puis vous l'envoyer par e-mail. Ne le touchez pas sur votre iPhone | 15 min |
-| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version. Sans « attends » de votre part, elle part | 5 min |
+| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version. Sans « attends » de votre part, elle part. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
 | 4 | Dimanche 27, après la mise à jour du serveur | Le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | 5 min |
-| 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, `1.0 (25)` | 3 min |
+| 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, sans doute `1.0 (25)` | 3 min |
 | 6 | Dimanche 27, avant 18h, puis à 18h | Jouer avec la nouvelle version : répondre au texte du jour, puis la révélation. Regarder Le Cercle et Moi › Réglages. Puis vos lignes du soir | 15 min |
 | 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture | 25 min |
 | 8 | Lundi 28, le matin, si vous l'avez choisi | Fabriquer le lien de coupure (guidé) | 10 min |
-| 9 | Lundi 28, le matin | Trois vérifications, puis récupérer les quatre images de la fiche | 10 min |
+| 9 | Lundi 28, le matin | Récupérer les quatre images de la fiche et les regarder, noter le numéro de la version, ouvrir la page de confidentialité (guide, 1.2 à 1.4) | 10 min |
 | 10 | Lundi 28, avant 17h | Répondre dans votre compte, vous déconnecter, puis filmer le parcours avec un compte de passage, créé avec Google | 30 min |
-| 11 | Lundi 28, après 18h | Filmer la révélation ; effacer le compte de passage, après avoir lu les deux lignes de contrôle ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | 40 min |
+| 11 | Lundi 28, après 18h | Filmer la révélation ; effacer le compte de passage, selon le guide corrigé, après avoir lu les deux lignes de contrôle ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | 40 min |
 | 12 | Lundi 28, après 18h30, si vous avez accepté son coût | Essayer l'alerte du nettoyage | 5 min |
 | 13 | Lundi 28, le soir | Remplir la page de la version, nous écrire « allez-y », puis envoyer à Apple | 35 min |
 | 14 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis inviter chaque proche sur iPhone | 20 min, puis 2 min par proche |
@@ -266,7 +268,7 @@ Vous avez demandé le jeu entier sur l'App Store, connexion par e-mail comprise.
 
 L'e-mail s'allume avant l'envoi, jamais pendant la relecture d'Apple. Il n'oblige pas à refaire l'application : la version 25 montre le bouton dès que le serveur l'allume. Mais il recule probablement l'envoi d'un ou deux jours, donc d'un ou deux textes.
 
-L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par le seul serveur, avec une nouvelle relecture d'Apple pour la fiche. C'est un premier passage chez Apple avant la version complète. Cela change votre choix du jeu entier : la question vous revient (partie 8, question 1).
+L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par le seul serveur. La page « Confidentialité de l'app » devra gagner son sixième type le même jour. Savoir si Apple demande alors une nouvelle relecture est à vérifier à la source avant la question. C'est un premier passage chez Apple avant la version complète. Cela change votre choix du jeu entier : la question vous revient (partie 8, question 1).
 
 ---
 
@@ -287,7 +289,7 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 ## 9. Ce qui n'est pas atteignable vite, dit franchement
 
 1. **L'App Store avant le mercredi 30 décembre : non.** Il faut la version 25, un soir de jeu, une journée pour la vidéo et l'envoi, puis au moins un jour de relecture, puis une publication un matin de semaine.
-2. **L'envoi le lundi 28 : seulement si tout passe du premier coup**, et si le texte du jour 28 est en ligne avant.
+2. **L'envoi le lundi 28 : seulement si tout passe du premier coup**, et si le texte du jour 28 est entré au lot et en ligne avant.
 3. **Une correction demandée par Apple** coûte deux à quatre jours : une nouvelle version, un nouveau soir de jeu, un nouvel envoi, et un texte de plus par jour.
 4. **Le nombre de certificats est limité.** Chaque version envoyée garde le sien. La limite peut être atteinte dans les premiers jours ; il faudra alors retirer un ancien certificat, par un geste séparé.
 5. **Après l'accord d'Apple, une nouvelle fabrication doit porter 1.0.1** (de mémoire).
