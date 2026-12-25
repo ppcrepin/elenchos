@@ -1,0 +1,3 @@
+- C45EFB : valeur 1 retenue, mais la raison s'appuie sur « la loi laisse déjà » : on peut la lire comme un argument de cohérence du droit (« aucun »). Côté sans hésitation.
+- AC6A60 : valeur 0 retenue (protéger d'un geste sans retour) ; légère hésitation, car la raison invoque aussi ce que la personne « aurait voulu », donc sa volonté réelle. Côté sans hésitation.
+- 08F1D1 et 985F91 : aucune hésitation.

@@ -3499,6 +3499,112 @@
       ],
       "erratum": null,
       "empreinte": "2aed841db48cfbf7940e10658a7c53b76c3ad37d1d41ff29da6a20f816dd2653"
+    },
+    {
+      "id": "T45",
+      "role": "jour",
+      "rang": 30,
+      "titre": "Réserver l'aide à mourir aux souffrances que rien ne soulage",
+      "lignes": [
+        "Une loi ouvrirait l'aide à mourir aux malades incurables dont la vie est menacée.",
+        "Il faudrait une souffrance rebelle aux traitements, ou insupportable selon qui les refuse.",
+        "Cet amendement exigerait toujours qu'un médecin constate que rien ne la soulage."
+      ],
+      "tension": "S",
+      "sens": 0,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "depute",
+        "nom": "Christine Loir",
+        "feminin": true,
+        "groupe": "Rassemblement National",
+        "depot": "2026-06-18"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-06-24",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 7536
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7536",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Avant un geste sans retour, il faut vérifier que tous les traitements raisonnables ont été essayés.",
+          "depute": {
+            "nom": "Lisette Pollet",
+            "feminin": true,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+            "date": "2026-06-24",
+            "extrait": "La rédaction actuelle permettrait à une personne de demander l'euthanasie après avoir refusé un traitement pourtant susceptible d'apaiser sa souffrance, ce qui soulève une difficulté évidente. Le but affiché du texte est de répondre aux souffrances réfractaires, non d'encourager le renoncement à des soins efficaces. Avant d'envisager un acte irréversible, il paraît légitime de vérifier que toutes les possibilités thérapeutiques raisonnables ont été examinées et mises en œuvre. Cette exigence constitue l'un des garde-fous les plus élémentaires du dispositif."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Qui arrête un traitement efficace souffre à nouveau ; soigné, il aurait peut-être voulu continuer à vivre.",
+          "depute": {
+            "nom": "Justine Gruet",
+            "feminin": true,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+            "date": "2026-06-24",
+            "extrait": "Si l'on met à la disposition du patient un traitement qui lui permet de ne pas souffrir, mais qu'il l'arrête, ses souffrances réapparaissent et le rendent éligible à l'aide à mourir – alors que, s'il poursuivait ce traitement, il ne souffrirait plus et aurait peut-être envie de continuer à vivre."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Qui arrête un traitement le fait parce qu'il est devenu insupportable : ce choix doit rester le sien.",
+          "depute": {
+            "nom": "Michel Lauzzana",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+            "date": "2026-06-24",
+            "extrait": "Il suffit pourtant de lire le texte, qui est parfaitement clair quand il parle d'une souffrance qui n'est pas seulement psychologique et qui est réfractaire au traitement ou insupportable : si les personnes décident d'arrêter leur traitement, c'est parce que cela leur est devenu insupportable. Mais vous, vous voulez les obliger à continuer de souffrir parce que vous ne voulez pas leur laisser le choix !"
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "La loi laisse déjà un malade, au bout du chemin, refuser un traitement de plus : il doit garder cette aide.",
+          "depute": {
+            "nom": "Philippe Vigier",
+            "feminin": false,
+            "groupe": "Les Démocrates",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+            "date": "2026-06-24",
+            "extrait": "Vous voulez que le patient ne puisse demander à mourir, mais la loi Kouchner est passée par là et elle lui offre, lorsqu'il est au bout du chemin, la possibilité de refuser un traitement de plus parce que celui lui serait insupportable."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "93d39dd7ea6a4241c14460b8fcf8443de2008c583de1053d7599e9663249a1a1"
     }
   ]
 }

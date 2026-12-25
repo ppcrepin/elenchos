@@ -1676,3 +1676,17 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - 10118 à 10168 (pharmacies des communes rurales, novembre 2026) : plutôt « État ou privé » ou « solidarité ou responsabilité » ; à lire si le jour 31 prend une autre tension.
   - La case de la table au jour 31 reste « solidarité ou responsabilité », sens 1, une suppression adoptée. Elle rétablirait l'égalité des sens de cette tension (3 contre 3), mais demanderait la clé `C24:lot:-:tension:SR:6` (D-074 point 5).
 - **Rien d'écrit pour le jour 31** ; pas de vague 18.
+
+## 26 décembre 2026 — vingt-septième agent Contenu : T45 entrée au jour 30
+
+*Brief de l'orchestrateur : juger les doutes de la relecture à l'aveugle de reprise de T45 (A.7 point 10), puis entrer T45 au jour 30 selon `contenu-vague-17-reprise-comparaison.md` ; ensuite, les pistes du jour 31. Scripts : `contenu-27-scripts/` (`entrer45.py`) ; sorties : `contenu-27/` (scratchpad), sauvegarde des fichiers d'avant dans `contenu-27/sauvegarde/`.*
+
+- **Relecture à l'aveugle de reprise** (`verifications/vague-17/annotation-reprise/`) : 5 éléments (le texte, les quatre raisons), **0 écart**.
+- **Doutes jugés (A.7 point 10)** :
+  - A retient la tension de la clé et le sens 0 ; envisage « précaution ou innovation » puis « tradition ou changement », écarte « solidarité ou responsabilité ». Seconde lecture qui hésite ainsi (vague 17, A) ; les deux retiennent la clé : aucune lecture concurrente retenue.
+  - B : r4 lue pôle 1, doute vers « aucun » (« la loi laisse déjà » se lit comme un argument de cohérence du droit). Seconde lecture de r4 qui hésite ainsi (la première portait sur r4 avant la réécriture de la fidélité) : point faible connu, noté dans la fiche ; la variante du même extrait proposée par la fidélité de la vague 17 serait à éprouver si une lecture future la donnait « aucun ». r2 lue pôle 0, hésitation légère (la raison invoque ce que la personne « aurait voulu ») ; raison de repli déjà nommée (même paragraphe 4131369). r1, r3 et les quatre côtés sans hésitation. Rien à remplacer.
+- **L'entrée** (`entrer45.py`) : T45 au rang 30 dans `source/lot-source.json` ; note « Attente » remplacée par « Annotation (reprise) », « Place » et « Entrée » ; case « remplacement AD » retirée (25 cases prévues) ; fiche retirée de `source/en-attente/` (restent 7260 et T15).
+- **`planifier.py`** (ordre trouvé à l'essai 1, 58 cases), **`table_md.py`**, **`construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22`** : 33 textes, **0 bloquant**, 40 à confirmer (les mêmes familles qu'avant). `table.json`, `table.md` et `lot-test.json` identiques, octet pour octet, à l'essai du 26 décembre (`contenu-26/e45/`) ; `fiches.md` ne diffère que des notes de T45. Les 32 textes déjà au lot sont inchangés, empreinte comprise.
+- **Clé** : le serveur, sans clé neuve, ne bloquait que sur `C24:lot:-:tension:S:6` (P = 22 et 21) ; elle est posée (27 clés). La clé `C24:lot:-:tension:EP:6` reste « sans objet » (une note).
+- **Serveur** (`--lancement --comptes --confirmations --organes`), P = 22 puis 21 : **OK**, 33 textes. **Vrai démarrage** (base jetable démarrée puis arrêtée dans le même geste) : « textes importes », « pret » ; 33 textes, 30 jours au calendrier, du 23 décembre au 21 janvier (P = 22), du 22 décembre au 20 janvier (P = 21) (`contenu-27/demarrage-45-*.log`). **`npm run -s controle`** dans `jeu/` : **code 0** (`contenu-27/npm-controle-45.txt`).
+- **Le jour 31 de la table** est désormais la case « solidarité ou responsabilité », sens 1, suppression adoptée.
