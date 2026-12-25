@@ -1,0 +1,34 @@
+{
+ "7536": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-24",
+  "suite": null,
+  "auteur": {
+   "type": "depute",
+   "nom": "Christine Loir",
+   "groupe": "Rassemblement National",
+   "depot": "2026-06-18"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Justine Gruet": {
+    "vote": "pour",
+    "groupe": "Droite Républicaine"
+   },
+   "Lisette Pollet": {
+    "vote": "pour",
+    "groupe": "Rassemblement National"
+   },
+   "Michel Lauzzana": {
+    "vote": "contre",
+    "groupe": "Ensemble pour la République"
+   },
+   "Philippe Vigier": {
+    "vote": "contre",
+    "groupe": "Les Démocrates"
+   }
+  }
+ }
+}

@@ -3969,6 +3969,127 @@
     "Place": "Écrite pour le jour 29 et entrée à ce jour le 25 décembre 2026 (vingt-cinquième agent Contenu). S'ouvre le 18 janvier 2027 à 18h avec P = 21, le 19 avec P = 22 ; jour de jeu : le 19 janvier 2027 (P = 21) ou le 20 (P = 22). Voisins : jour 28 T43 (« précaution ou innovation ») ; aucun orateur commun avec T43. Deux suppressions rejetées de suite aux jours 28 et 29 (point 8 de la fidélité de la vague 16 : recommandation, pas une condition d'entrée) ; le jour 30 ne sera pas une suppression rejetée.",
     "Entrée": "Entrée au lot le 25 décembre 2026 (vingt-cinquième agent Contenu), au jour 29, sur instruction de l'orchestrateur. Vérifications faites : vague 16 (annotation à l'aveugle, 1 écart sur r1, raison remplacée selon A.7 point 10 ; relevé, 0 écart ; recoupement n° 15, libre ; fidélité « à corriger », 4 écarts appliqués, point 7 établi : texte définitif lu, décision du Conseil constitutionnel « Conforme ») ; relecture à l'aveugle de reprise du texte et des quatre raisons (verifications/vague-16/annotation-reprise/ : 5 éléments, 0 écart). Doutes jugés (A.7 point 10) : A hésite entre la tension de la clé (retenue) et « tradition ou changement », avec le même sens, comme l'annotateur A de la vague 16 ; aucune lecture concurrente retenue. B : r3 lue pôle 1 pour la seconde fois, avec un doute vers « aucun » (point faible connu ; raison de repli notée dans « Raisons ») ; r4 lue « aucun », doute vers 0 ; r2 lue 0, doute léger ; r1 (nouvelle) sans doute. Rien à remplacer. Case retirée des cases prévues : « remplacement W ». Clés à l'entrée : C17 (r3, « l'État » désigne le propriétaire) et C24 « État ou privé » à 7 (D-074 point 5, décision par délégation, D-102 point 1)."
    }
+  },
+  {
+   "id": "T45",
+   "role": "jour",
+   "rang": 30,
+   "titre": "Réserver l'aide à mourir aux souffrances que rien ne soulage",
+   "lignes": [
+    "Une loi ouvrirait l'aide à mourir aux malades incurables dont la vie est menacée.",
+    "Il faudrait une souffrance rebelle aux traitements, ou insupportable selon qui les refuse.",
+    "Cet amendement exigerait toujours qu'un médecin constate que rien ne la soulage."
+   ],
+   "tension": "S",
+   "sens": 0,
+   "commission": "commission des affaires sociales",
+   "auteur": {
+    "type": "depute",
+    "nom": "Christine Loir",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "depot": "2026-06-18"
+   },
+   "vote": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-06-24",
+    "suite": null,
+    "rejetDeProcedure": false
+   },
+   "scrutin": {
+    "legislature": 17,
+    "numero": 7536
+   },
+   "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7536",
+   "raisons": [
+    {
+     "id": "r1",
+     "cote": "pour",
+     "pole": 0,
+     "texte": "Avant un geste sans retour, il faut vérifier que tous les traitements raisonnables ont été essayés.",
+     "depute": {
+      "nom": "Lisette Pollet",
+      "feminin": true,
+      "groupe": "Rassemblement National",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+      "date": "2026-06-24",
+      "extrait": "La rédaction actuelle permettrait à une personne de demander l'euthanasie après avoir refusé un traitement pourtant susceptible d'apaiser sa souffrance, ce qui soulève une difficulté évidente. Le but affiché du texte est de répondre aux souffrances réfractaires, non d'encourager le renoncement à des soins efficaces. Avant d'envisager un acte irréversible, il paraît légitime de vérifier que toutes les possibilités thérapeutiques raisonnables ont été examinées et mises en œuvre. Cette exigence constitue l'un des garde-fous les plus élémentaires du dispositif."
+     }
+    },
+    {
+     "id": "r2",
+     "cote": "pour",
+     "pole": 0,
+     "texte": "Qui arrête un traitement efficace souffre à nouveau ; soigné, il aurait peut-être voulu continuer à vivre.",
+     "depute": {
+      "nom": "Justine Gruet",
+      "feminin": true,
+      "groupe": "Droite Républicaine",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+      "date": "2026-06-24",
+      "extrait": "Si l'on met à la disposition du patient un traitement qui lui permet de ne pas souffrir, mais qu'il l'arrête, ses souffrances réapparaissent et le rendent éligible à l'aide à mourir – alors que, s'il poursuivait ce traitement, il ne souffrirait plus et aurait peut-être envie de continuer à vivre."
+     }
+    },
+    {
+     "id": "r3",
+     "cote": "contre",
+     "pole": 1,
+     "texte": "Qui arrête un traitement le fait parce qu'il est devenu insupportable : ce choix doit rester le sien.",
+     "depute": {
+      "nom": "Michel Lauzzana",
+      "feminin": false,
+      "groupe": "Ensemble pour la République",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+      "date": "2026-06-24",
+      "extrait": "Il suffit pourtant de lire le texte, qui est parfaitement clair quand il parle d'une souffrance qui n'est pas seulement psychologique et qui est réfractaire au traitement ou insupportable : si les personnes décident d'arrêter leur traitement, c'est parce que cela leur est devenu insupportable. Mais vous, vous voulez les obliger à continuer de souffrir parce que vous ne voulez pas leur laisser le choix !"
+     }
+    },
+    {
+     "id": "r4",
+     "cote": "contre",
+     "pole": 1,
+     "texte": "La loi laisse déjà un malade, au bout du chemin, refuser un traitement de plus : il doit garder cette aide.",
+     "depute": {
+      "nom": "Philippe Vigier",
+      "feminin": false,
+      "groupe": "Les Démocrates",
+      "elision": "de"
+     },
+     "source": {
+      "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N283",
+      "date": "2026-06-24",
+      "extrait": "Vous voulez que le patient ne puisse demander à mourir, mais la loi Kouchner est passée par là et elle lui offre, lorsqu'il est au bout du chemin, la possibilité de refuser un traitement de plus parce que celui lui serait insupportable."
+     }
+    }
+   ],
+   "erratum": null,
+   "empreinte": "",
+   "_notes": {
+    "Choix": "Écrite le 25 décembre 2026 (vingt-cinquième agent Contenu) pour le jour 30, après T44 (jour 29, « État ou privé »). Règles : D-102 point 1 (D-074 point 5 et D-097 valent décision par délégation). D-097 point 1 : le sens qui manque. Le sens le plus en manque (SO, sens 1) n'a aucun texte propre dans le stock relu cette nuit ; la tension S est à 2 sens 0 pour 3 sens 1 sur les jours 1 à 29 : le sens 0 rétablit l'égalité (3 contre 3). Sixième texte de la tension : clé C24 au titre de D-074 point 5 (grande tension, cible d'environ 10). Dossier DLR5L17N51670 (fin de vie) : aucun texte au lot (T08, 7438, est sortie le 22 décembre : étiquetée « tradition ou changement », lue « sécurité ou liberté » à l'aveugle, D-081 point 1) ; la réserve 7894 (candidat, à lire) est du même dossier : deux textes au plus (D-073 point 6), tenu si elle entre. Commission des affaires sociales : cinquième texte de la fenêtre 3-30 (jours 5, 8, 21, 23). Forme (C21) : amendement rejeté, titre « Réserver », sans la ligne fixe des suppressions (les jours 28 et 29 sont deux suppressions rejetées). Orateurs (D-073 point 8) : aucun ne parle au jour 29 ; Justine Gruet et Philippe Vigier passent à 2 raisons (T10, jour 8), Lisette Pollet et Michel Lauzzana à 1. Quatre raisons attendues, aucune inattendue (C13 le permet : 0 de chaque côté), comme T43.",
+    "Objet": "Amendement n° 1293 (Christine Loir, Rassemblement National, première signataire, déposé le 18 juin 2026) à l'article 4 de la proposition de loi relative au droit à l'aide à mourir (dossier DLR5L17N51670), nouvelle lecture, texte de la commission n° 2915 ; rejeté le 24 juin 2026 (scrutin 7536 : 80 pour, 113 contre, 2 abstentions). Discussion commune de plusieurs amendements sur le même point (la souffrance d'une personne qui refuse ou arrête un traitement) ; celui-ci est le premier mis aux voix.",
+    "Lignes": "Article 4 du texte n° 2915 (https://www.assemblee-nationale.fr/dyn/opendata/PIONANR5L17BTC2915.html), article L. 1111-12-2. Ligne 1 rend le 3° (« affection grave et incurable, quelle qu'en soit la cause, qui engage le pronostic vital, en phase avancée […] ou en phase terminale ») : « incurables dont la vie est menacée » ; la phase avancée ou terminale et les quatre autres conditions ne sont pas dites. Ligne 2 (« rebelle aux traitements » pour « réfractaire ») rend le 4° (« une souffrance liée à cette affection, qui est soit réfractaire aux traitements, soit insupportable selon la personne lorsque celle-ci a choisi de ne pas recevoir ou d'arrêter de recevoir un traitement ») ; « selon qui les refuse » rend « insupportable selon la personne lorsque celle-ci a choisi de ne pas recevoir ou d'arrêter de recevoir un traitement » (ligne complétée le 26 décembre 2026, fidélité de la vague 17, écart 2, formule du vérificateur, 90 signes : c'est le jugement de la personne que l'amendement remplace par un constat médical ; ancienne fin : « ou insupportable s'ils les refusent »). Ligne 3 : le dispositif (open data des amendements, lu le 25 décembre 2026) substitue à « liée à cette affection, qui est soit réfractaire aux traitements, soit insupportable selon la personne lorsque celle-ci » les mots « directement liée à une affection grave et incurable, qui est médicalement constatée comme réfractaire aux traitements et qui persiste nonobstant une prise en charge appropriée, lorsque la personne » ; « toujours » rend la disparition du second cas, « un médecin constate » rend « médicalement constatée », « rien ne la soulage » rend « réfractaire aux traitements et qui persiste nonobstant une prise en charge appropriée ». À relire : la phrase qui résulte de l'amendement garde la fin « a choisi de ne pas recevoir ou d'arrêter de recevoir un traitement », ce qui la rend peu claire ; le sens retenu s'appuie sur le dispositif (la souffrance « insupportable selon la personne » disparaît ; reste une souffrance « médicalement constatée comme réfractaire » et qui « persiste nonobstant une prise en charge appropriée »), sur l'exposé (une souffrance « insupportable » ne se mesure pas objectivement) et sur le débat de la discussion commune, où l'amendement n'a pas été défendu à l'oral (« sont défendus », paragraphe 4131361) : Hadrien Clouet résume l'ensemble des amendements, paragraphe 4132120 (« uniquement ouvert aux malades qui présentent une douleur réfractaire et non plus aussi à ceux qui décident d'arrêter leur traitement ») ; Patrick Hetzel (n° 37) et Lisette Pollet (n° 1129) défendent des amendements voisins (note corrigée le 26 décembre 2026, fidélité de la vague 17, écart 4). La fidélité a essayé les deux lectures de la phrase qui résulte de l'amendement : dans les deux, le cas « insupportable selon la personne » disparaît ; « toujours » tient. Titre : « Réserver » (60 signes).",
+    "Suite": "Lecture définitive (scrutin 8280, 15 juillet 2026). Le texte définitif (texte adopté n° 332, https://www.assemblee-nationale.fr/dyn/opendata/PIONANR5L17BTA0332.html, lu le 25 décembre 2026) garde le 4° tel quel : « soit réfractaire aux traitements, soit insupportable selon la personne lorsque celle-ci a choisi de ne pas recevoir ou d'arrêter de recevoir un traitement ». Conseil constitutionnel : décision n° 2026-910 DC du 14 août 2026, « Conforme » (open data, dossier DLR5L17N51670, acte CC-CONCLUSION, statut TCD01). Loi promulguée le 18 août 2026 (acte PROM-PUB). Le rejet n'a pas été renversé : D-073 point 7 tenu. Décision du Conseil non lue (site refusé par le réseau). Confirmé par la fidélité de la vague 17 (point 7, `verifications/vague-17/fidelite/verif-fidelite-vague-17.md`) : article 4 identique aux textes n° 2915 rect. et n° 332 ; aucune autre voie ne restreint la condition ; statut TCD01 « Conforme » distinct de TCD02 et TCD03 dans la même copie de l'open data ; décision et Journal officiel non lus (hors des sites permis).",
+    "Raisons": "r1 (Lisette Pollet, défense de son amendement n° 1129 dans la même discussion commune, paragraphe 4132101) : vérifier que tous les traitements raisonnables ont été essayés avant un acte irréversible, « garde-fou » (pôle 0, attendue « pour »). r2 (Justine Gruet, paragraphe 4131369) : un traitement efficace arrêté fait revenir la souffrance ; soigné, le malade aurait peut-être voulu vivre (pôle 0, attendue « pour »). r3 (Michel Lauzzana, paragraphe 4132125) : arrêter un traitement devenu insupportable est un choix à laisser aux malades (pôle 1, attendue « contre »). r4 (Philippe Vigier, rapporteur général, avis de la commission sur toute la discussion commune, paragraphe 4132112), réécrite le 26 décembre 2026 (fidélité de la vague 17, écart 1, formule du vérificateur, mot pour mot, 107 signes ; même orateur, même extrait) : la loi laisse déjà au malade, au bout du chemin, le droit de refuser un traitement de plus (la loi relative aux droits des malades, nommée au paragraphe 4132109, même orateur) ; il doit garder cette aide (pôle 1, attendue « contre »). L'ancienne r4 (« Au bout du chemin, un malade peut refuser un traitement de plus, devenu insupportable, sans perdre cette aide. ») redisait r3, et sa fin donnait pour un fait de droit une déduction. Philippe Vigier a quitté l'Assemblée, donc son groupe, le 30 novembre 2026 (démission pour incompatibilité, open data des acteurs, PA331582) ; il garde le groupe du jour de la séance (FORMAT.md, partie 4) ; l'écran dira « député », comme la règle du moment le veut (même cas que T44 r4). Votes au scrutin 7536 : Pollet et Gruet pour, Lauzzana et Vigier contre ; groupes au jour de la séance vérifiés (ajouter.py). Écartés : Yannick Monnet (trois raisons au lot, D-073 point 8) ; Hadrien Clouet (La France insoumise, groupe parmi les plus servis, C22) ; Philippe Juvin (deux raisons) ; les interventions d'une ligne. Doute à éprouver à l'aveugle : r2 peut se lire « aucun » (une observation médicale) ; si elle l'était, le côté « pour » garderait r1 (C13) mais compterait une inattendue de plus que l'autre côté : réécrire alors. Lecture voisine de la tension : « tradition ou changement » (aucun texte au lancement, D-081 point 1) ; les raisons parlent de protection et de choix, pas de tradition.",
+    "Age": "Vote du 24 juin 2026 : environ 7 mois au jour servi ; aucune clé C27.",
+    "Fidélité (vague 17)": "« À corriger », 4 écarts mineurs, appliqués le 26 décembre 2026 (vingt-sixième agent Contenu) : r4 réécrite (écart 1) ; ligne 2 complétée (écart 2) ; notes « Raisons » (écart 3) et « Lignes » (écart 4). Non retenues : la formule plus sèche du titre (point 1 : elle ferait repasser l'aveugle pour un gain faible) ; la ligne 1 avec la phase avancée ou terminale (point 2 : elle échange une omission contre une autre). Recommandation de voisinage (point 8) : le jour 31 ne doit pas être un amendement rejeté (trois « Texte rejeté. » d'amendements aux jours 28 à 30) ; C21 l'interdit déjà au jour 31 (formes permises calculées par `contenu-16-scripts/fenetres.py` du scratchpad, 25 et 26 décembre 2026 : ni amendement rejeté, ni résolution adoptée).",
+    "Annotation (vague 17)": "5 éléments, 0 écart (`verifications/vague-17/annotation/comparaison.txt`). Doutes : A retient S, hésite avec P puis T ; B lit r4 au pôle 1 avec une hésitation légère vers « aucun », r2 au pôle 0 en notant qu'elle frôle la liberté. Aucune lecture concurrente retenue (A.7 point 10). r4 et la ligne 2 ont changé depuis : relecture de reprise.",
+    "Relevé (vague 17)": "1 élément, 0 écart (`verifications/vague-17/releve/comparaison.txt`).",
+    "Recoupement": "Résultat n° 16 (25 décembre 2026) : libre par les trois voies (numéro, dossier, mesure). Deux points tranchés le 26 décembre 2026 (ETAT.md) : la réserve 7894 (texte entier du même dossier, qui contient la mesure de T45) est retirée de la table (D-081 point 1 : elle tombait déjà avec T08 ; précédent de la réserve 2 et de T38) ; le dossier ne porte donc qu'une ligne, T45 (T08 est sortie sans avoir été ouverte), sous le plafond de deux de D-073 point 6.",
+    "Annotation (reprise)": "Relecture à l'aveugle de reprise, après la vague 17 (verifications/vague-17/annotation-reprise/) : le texte (paquet A) et les quatre raisons (paquet B, la ligne 2 pesant sur leur lecture), deux annotateurs neufs ; 5 éléments, 0 écart. Doutes jugés le 26 décembre 2026 (A.7 point 10) : A retient la tension de la clé et le sens 0, envisage P puis T et écarte SR ; c'est la seconde lecture qui hésite ainsi (vague 17, A), et les deux retiennent la clé : aucune lecture concurrente retenue. B lit r4 au pôle 1, avec un doute vers « aucun » (un argument de cohérence du droit, « la loi laisse déjà ») : c'est la seconde lecture de r4 qui hésite ainsi (vague 17, B, avant la réécriture de la fidélité), point faible connu de la fiche ; si une lecture future la donnait « aucun », la variante du même extrait proposée par la fidélité de la vague 17 serait à éprouver. B lit r2 au pôle 0, avec une hésitation légère (la raison invoque ce que la personne « aurait voulu ») ; raison de repli : la question qui suit, même paragraphe (4131369, point 5 de la fidélité de la vague 17). r1 et r3 sans hésitation. Côtés lus sans hésitation. Rien à remplacer.",
+    "Place": "Écrite pour le jour 30 et entrée à ce jour le 26 décembre 2026 (vingt-septième agent Contenu). S'ouvre le 19 janvier 2027 à 18h avec P = 21, le 20 avec P = 22 ; jour de jeu : le 20 janvier 2027 (P = 21) ou le 21 (P = 22). Voisin : jour 29 T44 (« État ou privé ») ; aucun orateur commun. Trois « Texte rejeté. » d'amendements aux jours 28 à 30 (point 8 de la fidélité de la vague 17 : recommandation) ; le jour 31 ne sera ni un amendement rejeté ni une résolution adoptée (C21).",
+    "Entrée": "Entrée au lot le 26 décembre 2026 (vingt-septième agent Contenu), au jour 30, sur instruction de l'orchestrateur. Vérifications faites : vague 17 (annotation à l'aveugle, 0 écart ; relevé, 0 écart ; recoupement n° 16, libre, deux points tranchés le 26 décembre : la réserve du même dossier retirée de la table, le plafond de D-073 point 6 tenu ; fidélité « à corriger », 4 écarts appliqués, point 7 établi) ; relecture à l'aveugle de reprise du texte et des quatre raisons (5 éléments, 0 écart ; doutes jugés, note « Annotation (reprise) »). Case retirée des cases prévues : « remplacement AD ». Clé à l'entrée : C24 « sécurité ou liberté » à 6 (D-074 point 5, décision par délégation, D-102 point 1). Aucune clé C17 ni C27."
+   }
   }
  ]
 }

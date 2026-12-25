@@ -1621,3 +1621,108 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Doute à éprouver** : r2 peut se lire « aucun » (une observation médicale) ; le côté « pour » garderait une attendue, mais compterait une inattendue que l'autre côté n'a pas (C13) : réécrire alors, ou remplacer dans le même débat (A.7 point 10).
 - **Pistes relues cette nuit, écartées** : la nouvelle lecture du même texte, d'autres amendements (un côté sans second orateur, ou des orateurs à leur plafond) ; un texte de la protection de l'enfance (suppression rejetée de fait, sens contraire au manque) ; la formation des élus locaux (amendements quasi identiques, vote de plus de 18 mois) ; la loi contre les fraudes (suppressions rejetées, discussions communes) ; la sécurité sociale 2026 (dossier déjà deux fois au lot) ; la programmation militaire (retouches du rapport annexé). Le marqueur « VU » de `candidats.py` ne voit pas les plages écrites « 6136 à 6151 » : relire ETAT avant toute piste.
 - **Jour 31 et suivants** : rien d'écrit.
+
+## 26 décembre 2026 — vingt-sixième agent Contenu : la vague 17 traitée ; T45 corrigée, relecture de reprise prête
+
+- **Résultats de la vague 17** (T45, jour 30), rangés sous `verifications/vague-17/` :
+  - annotation : 5 éléments, 0 écart. Doutes : A retient la tension de la clé, hésite avec « précaution ou innovation » puis « tradition ou changement » ; B lit r4 au pôle 1 avec une hésitation légère vers « aucun », r2 au pôle 0 en notant qu'elle frôle la liberté. Aucune lecture concurrente retenue (A.7 point 10) ;
+  - relevé : 1 élément, 0 écart ;
+  - recoupement : résultat n° 16 (`verifications/recoupement/resultat-16-2026-12-25.md`), libre par les trois voies, deux points à trancher (ci-dessous) ;
+  - fidélité : « à corriger », 4 écarts mineurs, point 7 établi (`vague-17/fidelite/verif-fidelite-vague-17.md`).
+- **Recoupement, point 1 (la réserve 7894 contient la mesure du jour 30) : la réserve est retirée de la table.**
+  - Elle était déjà tombée : D-081 point 1 dit que la réserve 1, du même dossier que T08, « tombe avec lui ». Sa tension est aussi celle que le lot de lancement n'a plus (D-081 point 1).
+  - Elle contient la mesure de T45 : servies toutes deux, le lot poserait deux fois la même question. Une réserve qui ne peut pas servir à côté d'un jour n'est pas une réserve (précédent : la réserve 2 et T38, 22 décembre, dix-huitième agent).
+  - Fait : `source/cases-prevues.json` sans réserve ; `planifier.py` (ordre trouvé à l'essai 1, 58 cases), `table_md.py`, `construire.py` : 32 textes, 0 bloquant. `lot-test.json` et `fiches.md` identiques, octet pour octet ; aucun jour ne bouge. La table n'a plus de réserve ; le lot de lancement n'en avait pas (C4 le permet : « reserve:0 »).
+- **Recoupement, point 2 (trois lignes dans un dossier) : le lot a la même règle, et elle est tenue.**
+  - Règle du lot : D-073 point 6, deux textes au plus par dossier dans tout le lot (entrée, jour, réserve), quatre pour une loi de budget (D-074 point 5). C'est le plafond du second essai.
+  - Compte : T08 (7438, l'ancien jour 5) est sortie le 22 décembre (`source/retirees/`) ; une fiche retirée n'est pas au lot. Le dossier n'a donc que T45, une ligne. Avec la réserve, il en aurait eu deux.
+  - Le recoupement n'avait pas accès au lot : il a compté l'ancien jour 5. Aucune règle neuve n'est nécessaire.
+- **Les quatre écarts de la fidélité, appliqués** à `source/en-attente/T45-7536.json` (par `corriger.py` sur une copie, `contenu-26/t45/`) :
+  - écart 1 : r4 réécrite selon la formule du vérificateur (107 signes, même orateur, même extrait) : le droit de refuser un traitement existe déjà dans la loi ; r4 ne redit plus r3 ;
+  - écart 2 : ligne 2 complétée, « selon qui les refuse » (90 signes, la borne) ;
+  - écart 3 : note « Raisons », départ de l'orateur de r4 (30 novembre 2026) et sa règle (groupe du jour de la séance) ;
+  - écart 4 : note « Lignes », d'où vient le sens retenu (dispositif, exposé, débat ; l'amendement n'a pas été défendu à l'oral).
+  - Non retenus : le titre plus sec (point 1 : gain faible) ; la ligne 1 avec la phase avancée (point 2 : une omission contre une autre). Notes neuves : « Fidélité (vague 17) », « Annotation (vague 17) », « Relevé (vague 17) », « Recoupement » ; « Suite » et « Attente » complétées.
+- **Voisinage (point 8 de la fidélité)** : trois « Texte rejeté. » d'amendements aux jours 28 à 30. Recommandation suivie : le jour 31 sera une adoption ou un autre objet. C21 l'impose déjà (formes permises au jour 31 : ni amendement rejeté, ni résolution adoptée).
+- **Essai sur copie** (`contenu-26/e45/`, fiche corrigée, T45 au rang 30, case « remplacement AD » retirée) : 33 textes, 0 bloquant. Serveur, P = 22 puis 21 : seule la clé `C24:lot:-:tension:S:6` est à poser, à l'entrée. Aucune clé C17 ni C27.
+- **Relecture à l'aveugle de reprise** : paquets dans `vague-17/annotation-reprise/` (texte seul ; les quatre raisons, la ligne 2 pesant sur leur lecture ; clé à part), faits par `sous_lot.py` et `paquets.py` sur la fiche corrigée. Briefs dans le scratchpad, chacun seul dans son fichier (`contenu-brief-vague-17-reprise-A.md`, `-B.md`) ; comparaison et lecture à part (`contenu-vague-17-reprise-comparaison.md`). **T45 n'entre pas avant ce résultat.**
+
+## 26 décembre 2026 — vingt-sixième agent Contenu, suite : pistes du jour 31 ; aucune fiche écrite
+
+- **Ce que le jour 31 demande** (D-097 point 1, D-074 point 5 par D-102 point 1 ; comptes des jours 1 à 30 avec T45) :
+  - d'abord le sens qui manque à une tension déséquilibrée de plus d'un texte : « indépendance ou ouverture », sens 1 (4 sens 0 pour 2 sens 1) ;
+  - sinon la tension la plus en retard sur sa cible : L (un seul texte, de sens 1) ; il lui faut le sens 0, un sens 1 créerait un déséquilibre ; puis « égalité ou mérite », sens 1 ;
+  - pas « sécurité ou liberté » (jour 30) ;
+  - forme : ni amendement rejeté, ni résolution adoptée (C21, et recommandation de voisinage de la fidélité de la vague 17) ;
+  - orateurs : aucun de T45, aucun à trois raisons.
+- **Méthode neuve** : crible sur l'index entier et les débats, pas sur le stock filtré (`contenu-26-scripts/crible26.py` du scratchpad). Il ne garde que les formes permises au jour 31. Pour un article ou un texte entier, il compte aussi les orateurs des scrutins précédents de la même séance sur le même texte. Il demande deux groupes par côté avec des orateurs de fond. Sorties : `contenu-26/crible-SO.txt`, `crible-L.txt`, `crible-EM.txt`. Puis lecture des votes, des groupes et des orateurs.
+- **« Indépendance ou ouverture », sens 1 : rien ne passe.**
+  - 10384 (ratification, texte adopté, décembre 2026) : un seul groupe vote contre, un autre s'abstient ; quatre groupes impossibles (C14).
+  - 841, 2634, 4801, 6284, 3057 (approbations d'accords) : votes presque unanimes (C14).
+  - 823, 825, 827 (adaptation au droit de l'Union, articles) : un seul groupe d'orateurs contre (C14).
+  - 961 à 988 (résolution européenne, mars 2025) : plus de 18 mois au service ; le débat se lit en sécurité ou en solidarité, pas en ouverture ; amendements non lus.
+  - 5308 à 5313 (résolution européenne sur un accord commercial, février 2026) et 686 à 691 (résolution sur un autre accord commercial) : la résolution s'oppose à l'accord, donc sens 0. L'amendement adopté 5312 n'a pas été lu : seule piste restante de cette famille.
+  - 5301 à 5307 (résolution sur un pays) et 8696 (convention d'extradition avec un pays, article adopté, octobre 2026) : visent un pays (prudence, D-053 point 2). 8696 se lit aussi en « sécurité ou liberté », la tension du jour 30.
+  - 4242 et 6288 : déjà écartés (22 décembre, onzième agent).
+- **L, sens 0 : rien ne passe** (le constat du 23 décembre, vingt-deuxième agent, tient).
+  - Dossier DLR5L17N54608 (206 scrutins, la loi la plus « locale » de la session) : déjà deux textes au lot (jours 6 et 24), plein (D-073 point 6).
+  - 4706 (statut d'une collectivité d'outre-mer, texte entier) : même dossier et même défaut que 4700, une décision locale contre une autre.
+  - 3182 (report d'élections locales outre-mer, texte entier, octobre 2025) : « pour » sert la décision nationale ; ce serait L de sens 1, le sens qui ne manque pas. 6753 (corps électoral d'une collectivité, par la naissance) : prudence, D-053 point 2.
+  - 5840 à 5844 (collectivités et inondations, mars 2026) : un seul groupe pour les amendements ; un seul groupe contre le texte (C14).
+  - 10364, 10366 : déjà écartés (23 décembre). 3018 : dossier des essais (même relevé).
+- **« Égalité ou mérite », sens 1 : rien de neuf.** Le crible depuis juillet 2025 ne donne, hors votes déjà cités ici, que les budgets et la sécurité sociale, dossiers pleins.
+- **Pistes non lues, à prendre en premier** :
+  - 5312 (amendement adopté, février 2026) : lire le dispositif et le débat, voir si « pour » sert l'ouverture ;
+  - 10118 à 10168 (pharmacies des communes rurales, novembre 2026) : plutôt « État ou privé » ou « solidarité ou responsabilité » ; à lire si le jour 31 prend une autre tension.
+  - La case de la table au jour 31 reste « solidarité ou responsabilité », sens 1, une suppression adoptée. Elle rétablirait l'égalité des sens de cette tension (3 contre 3), mais demanderait la clé `C24:lot:-:tension:SR:6` (D-074 point 5).
+- **Rien d'écrit pour le jour 31** ; pas de vague 18.
+
+## 26 décembre 2026 — vingt-septième agent Contenu : T45 entrée au jour 30
+
+*Brief de l'orchestrateur : juger les doutes de la relecture à l'aveugle de reprise de T45 (A.7 point 10), puis entrer T45 au jour 30 selon `contenu-vague-17-reprise-comparaison.md` ; ensuite, les pistes du jour 31. Scripts : `contenu-27-scripts/` (`entrer45.py`) ; sorties : `contenu-27/` (scratchpad), sauvegarde des fichiers d'avant dans `contenu-27/sauvegarde/`.*
+
+- **Relecture à l'aveugle de reprise** (`verifications/vague-17/annotation-reprise/`) : 5 éléments (le texte, les quatre raisons), **0 écart**.
+- **Doutes jugés (A.7 point 10)** :
+  - A retient la tension de la clé et le sens 0 ; envisage « précaution ou innovation » puis « tradition ou changement », écarte « solidarité ou responsabilité ». Seconde lecture qui hésite ainsi (vague 17, A) ; les deux retiennent la clé : aucune lecture concurrente retenue.
+  - B : r4 lue pôle 1, doute vers « aucun » (« la loi laisse déjà » se lit comme un argument de cohérence du droit). Seconde lecture de r4 qui hésite ainsi (la première portait sur r4 avant la réécriture de la fidélité) : point faible connu, noté dans la fiche ; la variante du même extrait proposée par la fidélité de la vague 17 serait à éprouver si une lecture future la donnait « aucun ». r2 lue pôle 0, hésitation légère (la raison invoque ce que la personne « aurait voulu ») ; raison de repli déjà nommée (même paragraphe 4131369). r1, r3 et les quatre côtés sans hésitation. Rien à remplacer.
+- **L'entrée** (`entrer45.py`) : T45 au rang 30 dans `source/lot-source.json` ; note « Attente » remplacée par « Annotation (reprise) », « Place » et « Entrée » ; case « remplacement AD » retirée (25 cases prévues) ; fiche retirée de `source/en-attente/` (restent 7260 et T15).
+- **`planifier.py`** (ordre trouvé à l'essai 1, 58 cases), **`table_md.py`**, **`construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22`** : 33 textes, **0 bloquant**, 40 à confirmer (les mêmes familles qu'avant). `table.json`, `table.md` et `lot-test.json` identiques, octet pour octet, à l'essai du 26 décembre (`contenu-26/e45/`) ; `fiches.md` ne diffère que des notes de T45. Les 32 textes déjà au lot sont inchangés, empreinte comprise.
+- **Clé** : le serveur, sans clé neuve, ne bloquait que sur `C24:lot:-:tension:S:6` (P = 22 et 21) ; elle est posée (27 clés). La clé `C24:lot:-:tension:EP:6` reste « sans objet » (une note).
+- **Serveur** (`--lancement --comptes --confirmations --organes`), P = 22 puis 21 : **OK**, 33 textes. **Vrai démarrage** (base jetable démarrée puis arrêtée dans le même geste) : « textes importes », « pret » ; 33 textes, 30 jours au calendrier, du 23 décembre au 21 janvier (P = 22), du 22 décembre au 20 janvier (P = 21) (`contenu-27/demarrage-45-*.log`). **`npm run -s controle`** dans `jeu/` : **code 0** (`contenu-27/npm-controle-45.txt`).
+- **Le jour 31 de la table** est désormais la case « solidarité ou responsabilité », sens 1, suppression adoptée.
+
+## 26 décembre 2026 (suite) — vingt-septième agent Contenu : pistes du jour 31 ; aucune ne passe, aucune fiche écrite
+
+*Mêmes règles que la passe précédente : C21, D-073 point 6, D-097 point 1 et D-074 point 5 (applicable par D-102 point 1), puis la recommandation de voisinage de la fidélité de la vague 17. Comptes des jours 1 à 30 avec T45 au lot : S 3-3, EM 1-1, SR 3-2, P 2-1, SO 4-2, EP 3-4, L 0-1. Orateurs interdits au jour 31 : ceux de T45 (jour 30) et ceux qui ont déjà trois raisons. Script : `contenu-27-scripts/crible27.py` (copie de `crible26.py`, avec T45 au lot ; `SUPPR=1` ne garde que les titres d'amendements de suppression) ; sorties : `contenu-27/` (scratchpad).*
+
+- **5312 (« indépendance ou ouverture », sens 1) : écartée.**
+  - L'amendement ajoute à la résolution un considérant sur la saisine de la Cour de justice de l'Union au sujet d'un autre accord : c'est une raison de droit (D-073 point 4).
+  - Un seul député parle : le rapporteur, côté « pour ». Le gouvernement parle contre. Quatre groupes avec des orateurs de fond sont impossibles (C14).
+  - Le considérant renforce le rejet de l'accord : sens 0, pas le sens qui manque.
+  - C'était la dernière piste de cette famille (passe précédente) : « indépendance ou ouverture », sens 1, n'a plus de piste.
+- **10118 à 10168 (pharmacies des communes rurales, un seul dossier) : écartées.**
+  - Formes permises au jour 31 (ni amendement rejeté, ni résolution adoptée) : les amendements adoptés 10123, 10126, 10128, 10129, 10134, 10138, 10152, 10159 et 10160 ; les articles 10139, 10158 et 10161 ; le texte entier, 10168.
+  - Votes presque unanimes, ou avec un seul groupe d'un côté (C14) : 10126, 10128, 10129, 10134, 10138, 10139, 10158, 10159, 10160, 10161 et 10168.
+  - 10152 : sous-amendement adopté à un amendement rejeté juste après (10157). « Texte adopté. » tromperait le joueur (D-073 point 7).
+  - 10123 (passage lu) : un seul orateur de fond côté « pour », la rapporteure ; côté « contre », un orateur de fond et une interjection (C14). Tension indécise, entre « État ou privé » et « précaution ou innovation ».
+- **Le repli « solidarité ou responsabilité », sens 1, suppression adoptée : aucun candidat.**
+  - Crible des amendements de suppression adoptés depuis juillet 2024, deux groupes de fond par côté (`contenu-27/crible-SR-suppr.txt`) : 22 votes.
+  - Sans mesure à lire (articles liminaires ou articles de chiffres d'une loi de finances ou de financement) : 3399, 3400, 3401, 9808, 440, 3877, 179 et 180.
+  - 4641 (passage lu) : supprimer l'article sert la solidarité. C'est le sens 0, qui créerait un déséquilibre (D-097 point 1).
+  - Hors de la tension (passages lus) : 4517, une taxe qui vise un seul territoire ; 1673, un article sur l'école.
+  - Déjà écartés par les passes précédentes, sans fait nouveau : 4488 et 4518 (techniques), 2983, 4857, 532 et 219.
+  - 218 : un texte d'immigration, écarté par prudence (D-053 point 2), titre seul lu.
+  - Non lus, tension douteuse, votes de plus de 24 mois : 99, 100, 134 (budget 2025), 178 (sécurité sociale 2025).
+  - Crible large de la tension sur toutes les formes permises (`contenu-27/crible-SR.txt`, 354 votes). Lus à la marge :
+    - 3570 : se lirait « local ou national », sens 0. Côté « contre », un seul groupe a un orateur de fond sur la mesure votée, une fois écarté l'orateur de T45. L'orateur « contre » d'un autre groupe et l'un des orateurs « pour » parlent d'un autre amendement de la même discussion commune (règle 8 d'A.7). Quatre groupes sont impossibles (C14), au jour 31 comme au jour 32.
+    - 7039 (avec 7028) : tension indécise ; le débat porte sur la sécurité au travail et la rémunération.
+    - 4642 (passage lu) : suspend la réforme que T28 propose d'abroger ; le lot poserait deux fois la même question.
+    - 4696 et 4758 : textes entiers d'une loi de financement, à mesures multiples.
+- **Jour 31 : rien d'écrit, pas de vague 18.**
+  - Après cette passe, aucune des priorités de D-097 point 1 n'a de texte propre dans ce qui a été lu : « indépendance ou ouverture », sens 1 ; « local ou national », sens 0 ; « égalité ou mérite », sens 1 ; « solidarité ou responsabilité », sens 1.
+  - La case de la table reste « solidarité ou responsabilité », sens 1, une suppression adoptée. La clé `C24:lot:-:tension:SR:6` n'est pas posée.
+- **Jour 32 : non traité**, faute de temps. Seul 3570 a été vu ; il ne passe pas.
+- **Ce qui reste à lire**, dans les mêmes dossiers non pleins :
+  - les amendements adoptés sans « suppression » dans le titre, mais qui suppriment un alinéa ;
+  - les articles rejetés.
+  - Le crible ne les sépare pas : il faut lire les dispositifs (`amendement.py`).

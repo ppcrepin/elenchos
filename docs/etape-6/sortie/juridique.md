@@ -46,7 +46,7 @@ Le détail est dans la partie 4. Les noms des menus sont donnés de mémoire et 
 - [ ] **Chiffrement** : rien à faire, le réglage est déjà dans l'application. Si la question apparaît : « None of the algorithms mentioned above ».
 - [ ] **Droits sur le contenu (« Content Rights »)** : « Yes », puis « I have the necessary rights ».
 - [ ] **Disponibilité** : la France seulement (D-077, point 10, à ratifier). Décocher le Mac et l'Apple Vision Pro : le jeu y montre un écran de refus.
-- [ ] **Informations pour la relecture (« App Review Information »)** : coller les notes de la partie 5, avec le lien de relecture que l'équipe vous fabrique. « Sign-in required » : décoché ; les notes expliquent que le compte se crée avec Apple. Vos coordonnées de contact ne sont vues que par Apple. En pièce jointe : les trois vidéos du parcours du relecteur, que vous enregistrez vous-même (fiche technique, partie 5, point 4).
+- [ ] **Informations pour la relecture (« App Review Information »)** : coller les notes de la partie 5, version A ou B, comme l'équipe vous le dit, avec le lien de relecture qu'elle vous fabrique. « Sign-in required » : décoché ; les notes expliquent que le compte se crée avec Apple. Vos coordonnées de contact ne sont vues que par Apple. En pièce jointe, si la page le permet : les quatre vidéos que vous enregistrez vous-même. Ce sont le parcours du relecteur en deux parties, la révélation, puis « Quitter » et « Tout effacer » (`pas-a-pas-app-store.md`, 3.8 ; fiche technique, partie 5, point 4).
 - [ ] **Description** : ajouter « Elenchos n'est pas lié à l'Assemblée nationale. » Aucun nom ni visage de député, de candidat ou de parti sur les captures d'écran.
 
 ---
@@ -441,35 +441,79 @@ Ce qu'Apple écrit (vérifié) :
 
 Arbitrage de l'orchestrateur : on ne cite pas la règle 5.1.1 (ix). Les faits restent, sous le titre « Privacy and data ».
 
-> **What Elenchos is**
-> Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a link received from a member. On each game day, the app shows one real bill or amendment voted by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members try to guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (17:00 UTC; 9:00 am Pacific Time in winter). The app is in French and is designed for iPhone. On iPad it runs in iPhone compatibility mode.
->
-> **How to review**
-> 1. Open this review link on the review device: {REVIEW_LINK}. Please tap it from Notes or Messages so that it opens the app; typed into Safari's address bar, it opens the web page instead. It works several times and stays valid for 30 days. If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos" ▲. Without the link you can still tap "Créer mon cercle" on the home screen: you can review consent, the three entry texts, sign-in and account deletion, but you will be alone in your circle.
-> 2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each of the three entry texts ends with an immediate reveal (your guess, Camille's answer, the Assembly's vote), so the core loop can be reviewed at any time of day.
-> 3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration", a demo circle whose four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
-> 4. You can then guess the demo members' answers from the previous day and answer today's text. The daily reveal at 6:00 pm Paris time shows the same kind of screen for the daily text.
-> 5. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). Review accounts and their demo circles are also erased automatically within 30 days.
->
-> **Privacy and data**
-> Political opinions are the substance of the game. They are collected only after an explicit consent card shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. They are never sold or shared with third parties, never used for advertising, never sent to any AI service, and are stored encrypted on a server in France. Players can erase everything at any time from within the app. There are no ads, no in-app purchases and no tracking. The bill summaries are written with the help of AI from the official texts and debates; the app says so.
->
-> **User-written content**
-> The only text players write is a nickname (up to 24 characters) and a circle name (up to 40 characters). Both are visible only to members of the same private circle, who invited each other. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail to {contact}.
->
-> Contact: {contact}
+*Récrit le 25 décembre 2026, tard le soir, pour le jeu complet, par délégation (D-143) : avis de Juridique (`rapports/essai-suppression-et-notes-juridique.md`, partie 2) et rapport de Cohérence (`rapports/essai-suppression-et-notes-coherence.md`), qui prime là où il corrige l'avis. Cette partie est la référence. Ses copies, alignées mot pour mot (D-117 point 4 d) : `mots-jeu-entier.md` 11.2 ; `pas-a-pas-app-store.md` 4.5 i, version A ; `sortie/etape3-relecture-apple.md`, texte C, version A. À relire par le Vérificateur.*
 
-Six remarques pour qui colle ce texte.
+### 5.1 Version A : la réparation du relecteur qui quitte, en ligne (la cible)
+
+**Valables sans la voie e-mail et sans la raison écrite ; à reprendre sinon.**
+
+- **Sa condition** : la migration 0022 (`0022-relecteurs.sql`, `rapports/relecteur-quitte-construit.md`) est dans la version en ligne avant l'envoi. Sans elle, la dernière phrase de l'étape 7 est fausse pour un relecteur qui a quitté. Elle est relue, et part dans la version du dimanche 27.
+- **Le contrôle** : le jour de l'envoi, Back-end constate que 0022 est dans la version d'où Scalingo installe (branche `mise-en-ligne`). Le message « tout est prêt pour l'envoi » (guide 1.9) dit A ou B.
+- **La taille** : 3 927 octets (3 907 signes), lien posé sur 96 signes et adresse posée une fois, sur 28 ; 3 945 si chaque saut de ligne compte double. La limite est de 4 000 octets (aide d'App Store Connect, « App Review information », lue le 25 décembre 2026). Marge : 73 octets, ou 55.
+
+```text
+What Elenchos is
+Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a member's link. Each day, the app shows one real bill or amendment voted on by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (9:00 am Pacific Time in winter). Over the weeks, the answers also draw each player's portrait on tensions such as security and freedom, without any number. The app is in French and designed for iPhone; on iPad it runs in iPhone compatibility mode.
+
+How to review
+1. Open this review link on the review device: {REVIEW_LINK}. Tap it from Notes or Messages so that it opens the app. It works several times for 30 days. If it opens Safari instead, touch and hold the link and choose "Open in Elenchos". Without it, "Créer mon cercle" on the home screen lets you review consent, the entry texts, sign-in and deletion, alone in your circle.
+2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each entry text ends with an immediate reveal, so the core loop can be reviewed at any time.
+3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration": its four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
+4. Guess the demo members' answers from the previous day and answer today's text. In "Le Cercle", tap a member's face to see their portrait next to yours.
+5. Weekly titles and rare badges need at least a week of play, temperaments about eight weeks: a new demo circle most likely shows none yet.
+6. Leaving a circle is in Moi › Réglages › Quitter ("Leave"). Please try it last: an account that has left the demo circle cannot join a new one. With no circle left, the app shows only the "Nomme ton cercle" screen ("Name your circle"), with Réglages at the bottom. To start again, delete the account (step 7) and reopen the link.
+7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. It erases the account, answers and guesses at once; it is not a deactivation. With Sign in with Apple, an Apple sheet first asks you to confirm; closing it still erases everything. An attached video shows steps 6 and 7, with a Google account. Review accounts and their demo circles are also erased automatically after 30 days.
+
+Privacy and data
+Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
+
+User-written content
+Players write only a nickname and a circle name, visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail.
+
+Contact: {contact}
+```
+
+### 5.2 Version B : la réparation pas en ligne (le repli)
+
+**Valables sans la voie e-mail et sans la raison écrite ; à reprendre sinon.**
+
+Deux phrases changent. Le reste est celui de A, mot pour mot. **3 944 octets** (3 924 signes) ; 3 962 si chaque saut de ligne compte double. Marge : 56 octets, ou 38.
+
+- Étape 6, la dernière phrase devient :
+  `Then please delete the account (step 7); to start again, reopen the link.`
+- Étape 7, la dernière phrase devient :
+  `Review accounts that stay in their demo circle are also erased automatically after 30 days.`
+
+- **B remplace la consigne de `chemin-app-store.md` 3.3**, selon laquelle, sans la réparation, les notes « n'invitent plus à quitter, et ne promettent plus l'effacement dans ce cas ». B invite toujours à quitter en dernier, puis à effacer. Elle garde ainsi les deux phrases de D-117 point 4 d, qui supposent qu'on quitte.
+- **Son coût** : un relecteur qui quitte sans effacer reste en base, sans fin prévue (RGPD, art. 5.1 e). L'effacement à 30 jours (D-065 point 3, P-19 a) n'est plus tenu pour lui. Il faudra le chercher à la main à la sortie, ce qui demande une décision. C'est à traiter avant le lancement, sans bloquer l'envoi.
+- **Envoyer avec B se décide, et s'inscrit au journal.** Juridique et Back-end recommandent d'envoyer avec A.
+
+### 5.3 Les cas à prévoir
+
+- **La vidéo de 3.5 (« Quitter » puis « Tout effacer ») n'est pas jointe**, ou la page n'a pas de champ « Pièce jointe » : retirer « An attached video shows steps 6 and 7, with a Google account. », avec l'espace d'avant (62 octets). A fait alors 3 865 octets, B 3 882. Ce champ n'est pas dans l'aide d'Apple lue le 25 décembre : le guide (4.5 i) le donne de mémoire.
+- **Le vrai lien dépasse 96 signes** : chaque signe de plus compte un octet. A tient jusqu'à un lien de 169 signes, B jusqu'à 152 ; 151 et 134 si chaque saut de ligne compte double.
+- **La voie e-mail ou la raison écrite entre dans la version envoyée** : les notes sont à reprendre. Les deux phrases [e-mail] de `mots-jeu-entier.md` 11.2 pèsent bien plus que la marge. La raison écrite rendrait fausses « Players write only a nickname and a circle name » et « There are no posts, comments, messages ».
+
+### 5.4 Remarques pour qui colle ce texte
+
 - **Rien de faux.** Chaque phrase est tenue par le code ou par une décision :
-  - lien de relecture, cercle de démonstration et effacement à 30 jours : D-065 (point 3), P-19 a, rapport 2-10 ;
+  - lien de relecture, cercle de démonstration et effacement à 30 jours : D-065 (point 3), P-19 a, rapport 2-10 ; pour un relecteur qui a quitté, la migration 0022 (version A) ;
+  - « after 30 days » et non « within » : le ménage passe une fois par jour, à partir de 4h ; l'effacement tombe donc entre 30 et 31 jours. La durée de D-065 point 3 ne change pas ;
   - ordre du parcours : défi, puis compte, puis entrée dans le cercle (`jeu/src/serveur/demonstration.ts`, en tête) ;
-  - longueurs du pseudo et du nom de cercle : 24 et 40 caractères (`config.ts`, `routes/cercles.ts`) ;
+  - étapes 6 et 7 : les deux phrases de D-117 point 4 d, mot pour mot ; « cannot join a new one » vient de l'en-tête de `demonstration.ts` (`mots-jeu-entier.md` 11.2) ;
+  - étape 5 : les règles 12 à 14 (Le Fidèle demande sept jours ; Le Sans-Faute une semaine ; les tempéraments 56 jours et 20 réponses) ;
+  - « at once; it is not a deactivation » : l'écran « Tout effacer ? » dit « tout de suite ». Il ajoute les copies de secours, effacées en quatre semaines environ ; les notes ne promettent rien de plus ;
+  - la fenêtre d'Apple : `jeu/public/ecrans/reglages.js` (`toutEffacer`) ; fermée, l'effacement part quand même. L'écran le dit : « Apple va te demander de confirmer […] Si tu fermes sa fenêtre, tout est quand même effacé. » ;
   - réponses chiffrées : P-02 ; aucune IA : D-043 ; « Tout effacer » : P-38.
-- **« A player creates a circle from the home screen »** ne vaut que si « Créer mon cercle » est branché le jour de l'envoi (travail en cours, `accueil.js`). Sinon, écrire : « It is invitation-only: a player joins through a link received from a member. »
+- **La fenêtre d'Apple, sans le mot « revocation »** (D-143, J3). Le retrait chez Apple n'est jamais essayé avant l'envoi. La phrase reprend donc les mots de l'écran, où c'est le joueur qui confirme.
+- **« voted on by »** : certains textes sont rejetés ; « voted by » se lirait « adopté ».
+- **« a party or a candidate »** : c'est la ligne rouge du §9 (jamais de « parti le plus proche »). Les notes ne disent rien des questions de campagne, absentes de la version envoyée à Apple (D-142 point 3) : le mot « candidate » ne vient que de la ligne rouge. La phrase resterait vraie avec ces questions, puisqu'aucun écran ne regroupe les réponses d'un joueur par candidat. Elle reste.
+- **« A player creates a circle from the home screen »** vaut parce que « Créer mon cercle » est branché (`accueil.js`, `POST /api/creer`). S'il cessait de l'être, écrire : « It is invitation-only: a player joins through a link received from a member. »
 - **« (Google is also offered) »** ne se retire que si vous avez choisi, par QCM, de sortir avec Apple seul. Sans ce choix, l'envoi attend que Google soit réglé (D-075, point 1 ; `pas-a-pas-app-store.md`, 1.6).
 - **« Signaler un problème »** ne reste que si le lien de 2.3 (point 5) est construit. Sinon, écrire : « Abuse can be reported to {contact}, shown in the app under Moi › Réglages › Qui, durée, droits. »
-- **L'iPad** : la phrase de compatibilité suppose que le jeu a été essayé sur un vrai iPad avant l'envoi : connexion Apple, feuille de partage, mise en page.
-- **Le ▲ de l'étape 1** : « touch and hold the link and choose "Open in Elenchos" » est un geste d'iOS cité de mémoire. À essayer pendant l'enregistrement de la vidéo (fiche technique, partie 5, point 4) : s'il marche, retirer le ▲ ; sinon, retirer la phrase. Le ▲ ne part jamais chez Apple.
+- **L'iPad** : la phrase de compatibilité suppose que le jeu a été essayé sur un vrai iPad avant l'envoi : connexion Apple, feuille de partage, mise en page (`pas-a-pas-app-store.md`, 3.6).
+- **« Open in Elenchos »**, à l'étape 1, est un geste d'iOS cité de mémoire. Il est essayé pendant la vidéo (`pas-a-pas-app-store.md`, 3.3, geste 2) : s'il marche, la phrase reste ; sinon, l'équipe la retire ou la remplace.
+- **Retiré du texte long, pour la place** (Juridique) : les longueurs du pseudo et du nom de cercle ; « to {contact} » après « Signaler un problème », l'adresse étant sur la dernière ligne ; la parenthèse sur ce qui calcule le portrait, que « Qui, durée, droits » garde ; « Players can erase everything at any time in the app », que l'étape 7 dit mieux ; « "Moi" shows your portrait, titles and answer history ».
 
 ---
 
@@ -559,7 +603,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 **Les risques de refus par Apple, classés** (d'après le Vérificateur, repris et complétés).
 1. **Règle 5.1.1 (ix), données sensibles publiées par un particulier : probabilité élevée.** Parade : les notes ne citent pas la règle et gardent les faits. Si Apple refuse, la question de la structure vous revient (D-075).
 2. **Règle 2.1, le relecteur n'arrive pas à entrer : moyenne à élevée.** Parades :
-   - la vidéo du parcours du relecteur, jointe aux notes (fiche technique, partie 5, point 4 ; pas-à-pas App Store, partie 3). Après vos deux révélations, vous vous déconnectez, sans rien effacer : le lien de relecture ne s'ouvre pas sur un téléphone où un compte est connecté. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez la carte et les trois textes. L'enregistrement s'arrête à l'écran du compte. Vous créez le compte de la vidéo avec Google, car sur cet iPhone Apple vous ramènerait dans votre vrai compte. Deviner et Répondre sont filmés ensuite, puis la révélation après 18h : trois vidéos en tout. **Avant « Tout effacer » sur ce compte, vous lisez « Connexion : Google » et « Cercles : Cercle de démonstration ».** Puis vous revenez dans votre compte avec Apple. Votre cercle, vos réponses et votre père ne sont pas touchés. En contrepartie, « Tout effacer » n'est plus vérifié contre le vrai Apple avant l'envoi (règle 5.1.1 (v), risque 8) : le relecteur sera le premier à le faire. Avec un iPad sous la main, le même parcours s'y refait une fois, avec la même lecture avant « Tout effacer » ;
+   - la vidéo du parcours du relecteur, jointe aux notes (fiche technique, partie 5, point 4 ; pas-à-pas App Store, partie 3). Après vos deux révélations, vous vous déconnectez, sans rien effacer : le lien de relecture ne s'ouvre pas sur un téléphone où un compte est connecté. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez la carte et les trois textes. L'enregistrement s'arrête à l'écran du compte. Vous créez le compte de la vidéo avec Google, car sur cet iPhone Apple vous ramènerait dans votre vrai compte. Deviner et Répondre sont filmés ensuite, puis la révélation à partir de 18h30, puis « Quitter » et « Tout effacer » avec le compte de passage : quatre vidéos en tout. **Avant « Tout effacer » sur ce compte, vous lisez « Connexion : Google » et « Cercles : Cercle de démonstration ».** Puis vous revenez dans votre compte avec Apple. Votre cercle, vos réponses et votre père ne sont pas touchés. En contrepartie, « Tout effacer » n'est plus vérifié contre le vrai Apple avant l'envoi (règle 5.1.1 (v), risque 8) : le relecteur sera le premier à le faire. Avec un iPad sous la main, le même parcours s'y refait une fois, avec la même lecture avant « Tout effacer » ;
    - la révélation immédiate des trois textes d'entrée, dite dans les notes ;
    - dire que le compte se crée avec Apple ;
    - si le lien s'ouvre dans Safari, le geste « Open in Elenchos », et sans le lien, « Créer mon cercle » (notes, étape 1).

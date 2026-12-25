@@ -17,7 +17,7 @@
 | Avant le jour de l'envoi, dès le message de l'équipe | 1.3 : installer la nouvelle version depuis TestFlight, puis la jouer un soir : votre réponse avant 18h, puis la révélation | 15 min |
 | Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur, s'il n'est pas déjà fait | 25 min |
 | Le jour de l'envoi, avant 17h | 3.1 à 3.3 : votre déconnexion, puis le parcours du relecteur, filmé | 30 min |
-| Le jour de l'envoi, après 18h | 3.4 à 3.8 : la révélation filmée, le compte de la vidéo effacé, l'iPad, le retour dans votre compte, les vidéos sur le PC | 40 min |
+| Le jour de l'envoi, à partir de 18h30 | 3.4 à 3.8 : la révélation filmée, « Quitter » puis « Tout effacer » avec le compte de la vidéo, filmés, l'iPad, le retour dans votre compte, les vidéos sur le PC | 45 min |
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
@@ -59,7 +59,7 @@ L'équipe vous écrit quand les images sont prêtes, et comment les récupérer 
 ### 1.3 Le numéro de la version que vous avez jouée (2 min, 0 €)
 Sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** : la version s'affiche sous la forme `1.0 (N)`, où N est un nombre ▲. Notez-le. C'est cette version-là, et aucune autre, que vous choisirez en 4.5 (fiche technique, partie 5). Si TestFlight en montre plusieurs, prenez celle qui est installée, et écrivez-nous son numéro.
 
-La version à jouer est la nouvelle, celle du jeu complet : l'équipe vous écrit quand elle est dans TestFlight, avec son numéro, sans doute `1.0 (25)`. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Une version plus ancienne, même installée, ne part pas.
+La version à jouer est la nouvelle, celle du jeu complet : l'équipe vous écrit quand elle est dans TestFlight, avec son numéro, sans doute `1.0 (25)`. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Dans Réglages, regardez sans toucher : la nouvelle version ajoute « Quitter » sur la ligne de votre cercle. Ne touchez ni « Quitter », ni « Tout effacer ». Une version plus ancienne, même installée, ne part pas.
 
 **Le dimanche de son arrivée, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version** : l'équipe vous écrit vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lendemain.
 
@@ -89,7 +89,7 @@ Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique,
 - **qu'il reste au moins 21 jours de textes devant le jeu** : sinon, le relecteur pourrait tomber sur un soir sans texte ;
 - que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure si vous l'avez choisi. Chacun a son guide.
 
-Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi si une phrase des notes change (4.5 i).
+Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i).
 
 Ensuite seulement, vous écrivez dans la conversation :
 > Allez-y pour l'envoi à Apple.
@@ -148,7 +148,7 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 
 **Ce que ça coûte** : rien. Votre compte, votre cercle et vos réponses restent. Vous filmez avec un compte de passage, créé avec Google (plus bas : « le compte de la vidéo »), que vous effacez le soir même (3.5).
 
-> **Un seul vrai danger : effacer votre vrai compte.** Vos réponses partiraient, et votre père resterait seul dans votre cercle. D'où une règle, à chaque « Tout effacer » de cette partie : **avant de le toucher, lisez deux lignes dans Réglages.** La ligne « Connexion » doit dire Google. La ligne des cercles, juste en dessous, doit dire Cercle de démonstration, rien d'autre. Sinon, ne touchez à rien. Dernier filet : l'écran « Tout effacer ? » ne parle d'Apple que dans votre vrai compte.
+> **Un seul vrai danger : toucher votre vrai compte.** « Quitter » vous sortirait de votre cercle : pour y revenir, il faudrait une nouvelle invitation, et vos titres passés ne seraient plus dans Moi. « Tout effacer » effacerait votre compte et vos réponses. Vous ne touchez « Quitter » qu'en 3.5. Vous ne touchez « Tout effacer » qu'en 3.5, puis en 3.6 si vous avez un iPad. Chaque fois avec un compte de passage, et seulement après avoir lu trois lignes dans Réglages : « Pseudo » montre le pseudo de la vidéo, « Connexion » dit Google, la ligne des cercles dit Cercle de démonstration, rien d'autre. Sinon, ne touchez à rien. Deux derniers filets : l'écran « Quitter … ? » porte le nom du cercle, et l'écran « Tout effacer ? » ne parle d'Apple que dans votre vrai compte.
 
 **Votre père dans Chrome** : il peut déjà être dans votre cercle. Cette vidéo ne le touche pas. S'il joue ce jour-là, la révélation de 18h de votre cercle tombe pendant votre vidéo : vous la verrez en revenant dans votre compte (3.7). Vos proches sur iPhone, eux, entrent à la sortie, par l'App Store.
 
@@ -163,8 +163,8 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 4. Ayez sous la main l'adresse et le mot de passe de votre compte Gmail, celui de la connexion avec Google. Il n'est lié à aucun compte Elenchos : l'écran vous l'a dit quand vous avez essayé Google (premier pas-à-pas, 5.5).
 
 ### 3.2 Vous déconnecter (2 min, avant 17h, 0 €)
-1. Si ce n'est pas déjà fait, répondez au texte du jour dans votre compte. Vous n'y revenez qu'après 18h (3.7).
-2. Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Puis **Me déconnecter**, à droite de « Connexion : Apple ». Puis **Me déconnecter** sous « Te déconnecter ? ». Rien n'est effacé : votre cercle et vos réponses restent, avec votre père s'il est déjà entré.
+1. Si ce n'est pas déjà fait, répondez au texte du jour dans votre compte. Vous n'y revenez que le soir, après 18h30 (3.7).
+2. Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Puis **Me déconnecter**, à droite de « Connexion : Apple ». « Quitter » est juste en dessous, sur la ligne de votre cercle. L'écran qui s'ouvre doit dire « Te déconnecter ? » : alors seulement, touchez **Me déconnecter**. S'il dit autre chose, « Quitter … ? », « Quel cercle quitter ? » ou « Tout effacer ? », touchez **Annuler** ou **Fermer**, puis recommencez. Rien n'est effacé : votre cercle et vos réponses restent, avec votre père s'il est déjà entré.
 3. Elenchos revient à l'accueil. Ne touchez ni « Créer mon cercle » ni « J'ai déjà un compte ».
 
 ### 3.3 Le parcours, filmé en deux vidéos (25 min, avant 17h, 0 €)
@@ -190,22 +190,44 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 - **Vous avez touché « Continuer avec Apple »** : vous êtes dans votre vrai compte, et rien n'y est perdu. Ne touchez pas « Tout effacer ». Refaites 3.2, puis reprenez au geste 1.
 - **Le lien ouvre Safari, ou autre chose bloque** : arrêtez l'enregistrement, et écrivez-nous les mots de l'écran.
 
-### 3.4 Après 18h : la révélation, filmée (5 min, 0 €)
+### 3.4 À partir de 18h30 : la révélation, filmée (5 min, 0 €)
+La révélation est là dès 18h. Commencez quand même à 18h30 : par prudence, rien de cette partie ne se fait entre 17h30 et 18h30.
 1. Remettez « Ne pas déranger », puis lancez l'enregistrement.
 2. Ouvrez Elenchos : la révélation du cercle de démonstration vous attend ▲. Suivez-la jusqu'au bout. Ce soir, le message de 18h, s'il arrive, vient de ce compte-là : c'est normal.
 3. Arrêtez l'enregistrement. Une troisième vidéo est rangée dans Photos.
 
-### 3.5 Effacer le compte de la vidéo (3 min, 0 €)
-1. Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Avant tout, lisez deux lignes : **« Connexion » doit dire Google, et la ligne des cercles, juste en dessous, doit dire Cercle de démonstration, rien d'autre.** Si « Connexion » dit Apple, ou si vous voyez le nom de votre cercle, vous êtes dans votre vrai compte : ne touchez à rien, et écrivez-nous.
-2. Touchez **Tout effacer**. L'écran « Tout effacer ? » s'ouvre. **Lisez-le. S'il parle d'Apple (« Apple va te demander de confirmer »), vous êtes dans votre vrai compte : touchez Annuler, et écrivez-nous.** S'il n'en parle pas, touchez **Tout effacer**. Aucune fenêtre d'Apple ne s'ouvre : c'est normal.
-3. L'écran dit « C'est effacé. », et qu'Elenchos reste dans les connexions de votre compte Google, sans aucune donnée du jeu. Il n'y a rien à faire chez Google. L'écran dit aussi que vous pouvez supprimer l'application. Ne le faites pas : vous en avez besoin en 3.7. Touchez **Fermer**.
+### 3.5 Quitter le cercle, puis tout effacer : l'essai d'avant l'envoi, filmé (5 min, à partir de 18h30, 0 €)
+
+Apple demande qu'on trouve sans peine où effacer son compte. Le relecteur le cherchera après avoir quitté le cercle de démonstration, quand il n'a plus d'onglet Moi. Vous essayez ce chemin avant lui, avec le compte de la vidéo, et vous le filmez. **Jamais avec votre compte : « Quitter » vous sortirait de votre cercle, et « Tout effacer » effacerait tout.**
+
+Faites-le le même soir, juste après 3.4. « Ne pas déranger » reste en place.
+
+1. **Avant de filmer, vérifiez le compte.** Elenchos › **Moi** › **⚙ Réglages**, en haut à droite. Lisez trois lignes : **« Pseudo » montre le pseudo de la vidéo (3.3, geste 4), « Connexion » dit Google, et la ligne des cercles dit Cercle de démonstration, rien d'autre.** Si vous voyez votre pseudo, Apple ou le nom de votre cercle, vous êtes dans votre vrai compte : ne touchez à rien, et écrivez-nous.
+2. Touchez **← Moi**, en haut à gauche. Puis lancez l'enregistrement.
+3. Touchez **⚙ Réglages**. Sur la ligne des cercles, touchez **Quitter**, le dernier des trois mots à droite.
+4. L'écran « Quitter Cercle de démonstration ? » s'ouvre. **Si le titre porte un autre nom, touchez Annuler**, arrêtez l'enregistrement, et écrivez-nous. Sinon, laissez l'écran deux secondes, puis touchez **Quitter**.
+5. L'écran « Nomme ton cercle » s'ouvre, sans les onglets du bas. Il dit « Tu n'es plus dans aucun cercle. ». Ne touchez ni la case du nom, ni « Créer le cercle ». Touchez **Réglages**, juste au-dessus de « Créer le cercle ».
+6. Les Réglages s'ouvrent, avec **← Retour** en haut à gauche. « Connexion » dit Google, et la ligne des cercles n'y est plus. Touchez **Tout effacer**, en bas de la liste.
+7. L'écran « Tout effacer ? » s'ouvre. **Il ne doit dire que deux choses : « Ton compte, tes réponses et tes devinettes sont effacés du jeu, tout de suite. », puis une phrase sur les copies de secours.** S'il parle d'Apple, ou de « tes cercles », touchez **Annuler**, arrêtez l'enregistrement, et écrivez-nous. Sinon, laissez l'écran deux secondes, puis touchez **Tout effacer**. Aucune fenêtre d'Apple ne s'ouvre : c'est normal.
+8. L'écran dit « C'est effacé. », et qu'Elenchos reste dans les connexions de votre compte Google, sans aucune donnée du jeu. Il n'y a rien à faire chez Google. Laissez l'écran deux secondes, puis arrêtez l'enregistrement : une quatrième vidéo est rangée dans Photos. L'écran dit aussi que vous pouvez supprimer l'application : ne le faites pas, vous en avez besoin en 3.7. Touchez **Fermer**.
+9. **La preuve, sans filmer (1 min).** Elenchos est revenu à l'accueil. Touchez **J'ai déjà un compte**, puis **Continuer avec Google**, avec votre compte Gmail. L'écran doit dire « Aucun compte Elenchos n'est lié à ce compte Google. ». Ne touchez ni « Créer mon cercle », ni « Se connecter avec Apple ».
+10. Écrivez-nous une ligne :
+    > Quitter puis Tout effacer : fait et filmé. Ensuite, « Aucun compte Elenchos ».
+    Ou ce qui a coincé, avec les mots de l'écran.
+
+**En cas de souci :**
+- **Après « Quitter », l'écran dit « Tu n'es plus dans aucun cercle. » avec un bouton Continuer** : touchez-le. « Nomme ton cercle » suit : reprenez au geste 5.
+- **« Nomme ton cercle » n'a pas de ligne « Réglages »** : ce n'est pas la bonne version de l'application. Arrêtez l'enregistrement, ne créez pas de cercle, et écrivez-nous.
+- **« Tout effacer » n'a pas abouti**, ou Elenchos s'est fermé : rouvrez Elenchos. Si « Nomme ton cercle » revient, reprenez au geste 5. Ne laissez pas ce compte en l'état : écrivez-nous.
+- **L'écran dit « On ne sait pas si c'est effacé. »** : touchez **Fermer**, puis faites le geste 9.
+- **Au geste 9, Elenchos ouvre « Nomme ton cercle »** : le compte existe encore. Reprenez au geste 5, puis écrivez-nous.
 
 ### 3.6 Sur un iPad, si vous en avez un sous la main (20 min, 0 €)
 Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et le jeu n'y a jamais tourné. Faites-le **après 3.5** : votre compte Gmail doit d'abord être libéré du compte de la vidéo.
 1. Sur l'iPad, installez **TestFlight** depuis l'App Store. Il doit être ouvert avec le compte Apple qui a reçu l'invitation TestFlight ▲ (même geste qu'en 5.3, geste 2, du premier pas-à-pas). Installez Elenchos depuis TestFlight ▲.
 2. Mettez le lien dans Notes, comme en 3.1 (geste 3), puis ouvrez-le comme en 3.3 (geste 2).
-3. Jouez le parcours de 3.3 : la carte, les trois textes, votre pseudo. À l'écran du compte, touchez **Continuer avec Apple** et regardez la fenêtre d'Apple s'ouvrir, sans rien de coupé. Fermez-la **sans confirmer**, par la croix ou « Annuler » ▲. Si vous avez confirmé par erreur : ne touchez pas « Tout effacer », et écrivez-nous les mots de l'écran. Touchez ensuite **Continuer avec Google**, avec le même compte Gmail. Puis Deviner et Répondre. Regardez aussi : rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
-4. Puis **Moi** › **⚙ Réglages**, sur l'iPad. Avant « Tout effacer », lisez les deux mêmes lignes : **« Connexion » doit dire Google, et la ligne des cercles, juste en dessous, doit dire Cercle de démonstration, rien d'autre.** Sinon, ne touchez à rien, et écrivez-nous. Alors seulement, touchez **Tout effacer**. Sur l'écran « Tout effacer ? », même lecture qu'en 3.5 : s'il parle d'Apple, touchez **Annuler** et écrivez-nous. Sinon, touchez **Tout effacer**.
+3. Jouez le parcours de 3.3 : la carte, les trois textes, puis le même pseudo qu'en 3.3, jamais le vôtre. À l'écran du compte, touchez **Continuer avec Apple** et regardez la fenêtre d'Apple s'ouvrir, sans rien de coupé. Fermez-la **sans confirmer**, par la croix ou « Annuler » ▲. Si vous avez confirmé par erreur : ne touchez pas « Tout effacer », et écrivez-nous les mots de l'écran. Touchez ensuite **Continuer avec Google**, avec le même compte Gmail. Puis Deviner et Répondre. Regardez aussi : rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
+4. Puis **Moi** › **⚙ Réglages**, sur l'iPad. Ne touchez pas « Quitter » : ici, vous effacez le compte sans quitter le cercle. Avant « Tout effacer », lisez trois lignes : **« Pseudo » montre le pseudo de la vidéo, « Connexion » dit Google, et la ligne des cercles dit Cercle de démonstration, rien d'autre.** Sinon, ne touchez à rien, et écrivez-nous. Alors seulement, touchez **Tout effacer**. L'écran « Tout effacer ? » s'ouvre. Ici, il parle de « tes cercles » : c'est normal, ce compte a encore le sien. **Il ne doit jamais parler d'Apple.** S'il en parle, touchez **Annuler**, et écrivez-nous. Sinon, touchez **Tout effacer**.
 5. Écrivez-nous une ligne : « iPad : parcours fait », et ce qui a coincé. Pas de capture d'Elenchos.
 
 Sans iPad, sautez cette étape.
@@ -216,10 +238,10 @@ Sans iPad, sautez cette étape.
 3. **Moi** › **⚙ Réglages** : « Connexion » doit dire Apple, la ligne des cercles doit montrer votre cercle, et « Recevoir le message de 18h » doit être allumé. S'il est éteint, touchez-le.
 4. Répondez au texte du jour, s'il vous attend. Coupez « Ne pas déranger ».
 
-### 3.8 Les trois vidéos sur votre PC (10 min, 0 €) ▲
+### 3.8 Les vidéos sur votre PC (10 min, 0 €) ▲
 1. Branchez l'iPhone au PC avec son câble. Sur l'iPhone, touchez **« Faire confiance »** si la question vient, et tapez votre code ▲.
-2. Sur le PC, ouvrez l'application **Photos** de Windows › **Importer** › depuis l'appareil connecté ▲. Choisissez les trois vidéos de 3.3 et 3.4, rien d'autre. Si vous avez repris le parcours, prenez celles du dernier essai.
-3. Notez le dossier où Windows les range ▲ : vous les joindrez en 4.5 i.
+2. Sur le PC, ouvrez l'application **Photos** de Windows › **Importer** › depuis l'appareil connecté ▲. Choisissez les vidéos de 3.3, 3.4 et 3.5, rien d'autre : quatre en tout. Si vous avez repris un geste, prenez celles du dernier essai.
+3. Notez le dossier où Windows les range ▲ : vous les joindrez en 4.5 i, si la page le permet.
 
 Ces vidéos ne vont qu'à Apple. Ne nous les envoyez pas.
 
@@ -380,39 +402,45 @@ jeu,quotidien,famille,amis,cercle,loi,assemblée,nationale,parlement,débat,quiz
 **i. « Informations pour la vérification de l'app »** (App Review Information) ▲.
 - **« Connexion requise »** (Sign-in required) ▲ : **décochez**. Il n'y a pas de compte de démonstration à donner : le relecteur crée le sien avec Apple, et les notes l'expliquent (fiche technique, partie 4).
 - **« Coordonnées »** (Contact Information) ▲ : vos prénom et nom ; votre téléphone, avec l'indicatif +33 ▲ ; en e-mail, votre adresse de contact (celle de `RESPONSABLE_CONTACT`). Seul Apple les voit.
-- **« Notes »** (Notes) : collez le texte ci-dessous, en anglais, pour le relecteur. Puis remplacez :
+- **« Notes »** (Notes) : collez le texte A ci-dessous, en anglais, pour le relecteur. Puis remplacez :
   - `{REVIEW_LINK}` → le lien de 2.3, copié dans votre e-mail ;
-  - `{contact}`, deux fois → votre adresse de contact (celle de `RESPONSABLE_CONTACT`).
+  - `{contact}`, une fois, à la dernière ligne → votre adresse de contact (celle de `RESPONSABLE_CONTACT`).
 
-> **Ces notes décrivent l'ancienne version, et vont changer.** Avec le jeu complet, elles doivent parler du portrait, de « Quitter » et de « Tout effacer » sans cercle. L'équipe vous donnera le nouveau texte, relu, dans son message de 1.9. Collez celui-là, pas celui-ci.
+> **Ces notes sont celles du jeu complet, en deux versions.** Le texte A, ci-dessous, est la cible. Il suppose qu'une réparation de l'équipe est en ligne : celle du relecteur qui quitte le cercle de démonstration. Si elle ne l'est pas, c'est le texte B, où deux phrases changent. Le message de 1.9 vous dit lequel coller, et vous donne le texte B en entier s'il le faut.
+>
+> **Les deux valent sans la connexion par e-mail et sans la raison écrite par le joueur.** Si l'une des deux entre dans cette version, les notes sont à reprendre : l'équipe vous donne alors un autre texte, relu.
 
 ```text
 What Elenchos is
-Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a link received from a member. On each game day, the app shows one real bill or amendment voted by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members try to guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (17:00 UTC; 9:00 am Pacific Time in winter). The app is in French and is designed for iPhone. On iPad it runs in iPhone compatibility mode.
+Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a member's link. Each day, the app shows one real bill or amendment voted on by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (9:00 am Pacific Time in winter). Over the weeks, the answers also draw each player's portrait on tensions such as security and freedom, without any number. The app is in French and designed for iPhone; on iPad it runs in iPhone compatibility mode.
 
 How to review
-1. Open this review link on the review device: {REVIEW_LINK}. Please tap it from Notes or Messages so that it opens the app; typed into Safari's address bar, it opens the web page instead. It works several times and stays valid for 30 days. If the link opens Safari instead of the app, touch and hold the link and choose "Open in Elenchos". Without the link you can still tap "Créer mon cercle" on the home screen: you can review consent, the three entry texts, sign-in and account deletion, but you will be alone in your circle.
-2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each of the three entry texts ends with an immediate reveal (your guess, Camille's answer, the Assembly's vote), so the core loop can be reviewed at any time of day.
-3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration", a demo circle whose four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
-4. You can then guess the demo members' answers from the previous day and answer today's text. The daily reveal at 6:00 pm Paris time shows the same kind of screen for the daily text.
-5. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). Review accounts and their demo circles are also erased automatically within 30 days.
+1. Open this review link on the review device: {REVIEW_LINK}. Tap it from Notes or Messages so that it opens the app. It works several times for 30 days. If it opens Safari instead, touch and hold the link and choose "Open in Elenchos". Without it, "Créer mon cercle" on the home screen lets you review consent, the entry texts, sign-in and deletion, alone in your circle.
+2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each entry text ends with an immediate reveal, so the core loop can be reviewed at any time.
+3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration": its four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
+4. Guess the demo members' answers from the previous day and answer today's text. In "Le Cercle", tap a member's face to see their portrait next to yours.
+5. Weekly titles and rare badges need at least a week of play, temperaments about eight weeks: a new demo circle most likely shows none yet.
+6. Leaving a circle is in Moi › Réglages › Quitter ("Leave"). Please try it last: an account that has left the demo circle cannot join a new one. With no circle left, the app shows only the "Nomme ton cercle" screen ("Name your circle"), with Réglages at the bottom. To start again, delete the account (step 7) and reopen the link.
+7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. It erases the account, answers and guesses at once; it is not a deactivation. With Sign in with Apple, an Apple sheet first asks you to confirm; closing it still erases everything. An attached video shows steps 6 and 7, with a Google account. Review accounts and their demo circles are also erased automatically after 30 days.
 
 Privacy and data
-Political opinions are the substance of the game. They are collected only after an explicit consent card shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. They are never sold or shared with third parties, never used for advertising, never sent to any AI service, and are stored encrypted on a server in France. Players can erase everything at any time from within the app. There are no ads, no in-app purchases and no tracking. The bill summaries are written with the help of AI from the official texts and debates; the app says so.
+Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
 
 User-written content
-The only text players write is a nickname (up to 24 characters) and a circle name (up to 40 characters). Both are visible only to members of the same private circle, who invited each other. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail to {contact}.
+Players write only a nickname and a circle name, visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail.
 
 Contact: {contact}
 ```
 
-  **Trois phrases qui dépendent du jour de l'envoi** (`juridique.md`, partie 5). L'équipe vous dit, dans son message de 1.9, s'il faut en changer une :
+  **Quatre phrases qui dépendent du jour de l'envoi** (`juridique.md`, partie 5). Pour les trois premières, l'équipe vous dit, dans son message de 1.9, s'il faut en changer une. La quatrième dépend de la page :
   - **« Open in Elenchos »**, dans le point 1, est de mémoire ▲ : c'est le geste essayé en 3.3. Si le menu ne l'a pas proposé, l'équipe vous donne une autre phrase.
   - **« (Google is also offered) »**, dans le point 3 : ces mots ne se retirent que si vous avez choisi, par QCM, de sortir avec Apple seul (1.6) ; ils partent alors avec l'espace d'avant.
   - **« Moi › Réglages › Signaler un problème »**, dans « User-written content » : ce chemin est celui du premier pas-à-pas, 5.3, geste 7 ; n'y touchez pas.
+  - **« An attached video shows steps 6 and 7, with a Google account. »**, dans le point 7 : elle ne reste que si la vidéo de 3.5, « Quitter » puis « Tout effacer », est jointe (« Pièce jointe », plus bas). Sinon, retirez-la, avec l'espace d'avant.
 
-  Le texte fait environ 3 400 signes une fois le lien et l'adresse posés, sous la limite du champ (4 000, de mémoire ▲). Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ.
-- **« Pièce jointe »** (Attachment) ▲ : les trois vidéos de 3.8, dans l'ordre : les deux du parcours, puis la révélation ▲. Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, enregistrez, et écrivez-nous.
+  Le champ accepte 4 000 octets, d'après l'aide d'Apple : un octet par lettre simple, deux ou trois pour quelques signes, comme « é » ou « › ». Le texte A comme le texte B en font un peu plus de 3 900 une fois le lien et l'adresse posés. Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ. Si Apple dit que le texte est trop long, n'en coupez rien : écrivez-nous.
+- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, retirez des notes la phrase « An attached video… », avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
+  **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien. Retirez alors des notes la phrase « An attached video… », dans le point 7, avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
 
 **j. « Publication de la version »** (Version Release) ▲ : **« Publier manuellement cette version »** (Manually release this version) ▲. Une fois acceptée, la version attendra votre geste (6.1).
 
@@ -428,7 +456,7 @@ Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez
 - [ ] 4.2 : « Ceci n'est pas un compte de commerçant ».
 - [ ] 4.3 : gratuit ; la France seulement ; Mac et Apple Vision Pro décochés.
 - [ ] 4.4 : cinq types, ou six avec l'e-mail, comme l'équipe vous l'a dit ; aucun suivi ; réponses publiées.
-- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; les notes du message de 1.9, aucune `{` ; « Connexion requise » décochée ; trois vidéos jointes ; publication manuelle.
+- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; les notes, texte A ou B comme le dit le message de 1.9, aucune `{` ; « Connexion requise » décochée ; les vidéos jointes que l'équipe vous a indiquées ; publication manuelle.
 - [ ] Google est réglé (1.6), ou vous avez choisi par QCM de sortir avec Apple seul.
 - [ ] Votre « allez-y » d'aujourd'hui est écrit (1.9).
 
@@ -556,6 +584,8 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *Mis à jour le 25 décembre 2026 au soir pour la nouvelle version de l'application, celle du jeu complet, relu par Cohérence et par le Vérificateur. Passages retouchés, sans décision nouvelle : le déroulé ; « Le jour de l'envoi » ; 1.1, 1.3, 1.4, 1.7 et 1.9 ; l'encadré du danger et celui de votre père (partie 3) ; 3.2 geste 2 ; 3.3 gestes 3 et 9 ; 3.5 geste 1 ; 3.6 geste 4 ; 3.7 geste 3 ; un avertissement en tête des notes (4.5 i) ; l'estimation de 5.2 ; 6.3 geste 3. Ne sont pas encore changés, car ils attendent une décision ou une relecture : la page « Confidentialité de l'app » (4.4, selon la connexion par e-mail), la description (4.5 c), les notes elles-mêmes (4.5 i) et la liste de 4.6. Source : `chemin-app-store.md`, version du 25 décembre. Corrigé le même soir d'après Cohérence (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : l'onglet Logs ajouté aux captures interdites (règle 1, liste « jamais ») ; 4.4 placée après votre réponse sur l'e-mail (déroulé, règle 2, avertissement en tête de 4.4) ; avertissements en tête de 4.5 c et de 6.3 ; 4.6 ; le temps des réglages ajouté au total ; les codes de décision du corps déplacés dans « Renvois », à la fin. Corrigé de nouveau le même soir d'après le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : la consigne du dimanche (1.3), la tête de la partie 4, 4.4 point 3, le délai de 5.2, et cet historique déplacé ici.*
 
+*Mis à jour le 25 décembre 2026, tard le soir, pour l'essai de la suppression du compte et les notes du jeu complet, d'après les avis d'UX et de Juridique et le rapport de Cohérence, qui prime (`rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md`), et D-143. Passages changés : le déroulé ; 1.3 ; 3.2 gestes 1 et 2 ; l'encadré du danger ; 3.4 ; 3.5, récrit (« Quitter », puis « Tout effacer » sans cercle, filmés) ; 3.6 gestes 3 et 4 ; 3.8 ; 4.5 i (les notes A, la pièce jointe et son repli) ; 4.6. À relire par le Vérificateur.*
+
 ---
 
 ## Renvois
@@ -571,3 +601,5 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 - 5.4 (la question de la structure) : D-075.
 - 6 (les règles de mise en ligne reviennent à la sortie) : D-075 point 2 ; (le lancement discret) : D-076 point 2.
 - Les choix validés le 22 décembre : D-077 et D-079, ratifiés par D-083 point 1.
+- 3.5, l'encadré du danger, 3.6 et 4.5 i (l'essai d'avant l'envoi sur l'iPhone, avec Google, sans le retrait chez Apple ; les notes A et B et leurs conditions ; la pièce jointe) : D-143, qui modifie la lettre de D-117 point 4 ; les deux phrases des notes, mot pour mot : D-117 point 4 d ; ce que « Quitter » coûterait à votre compte : D-121 point 1 ; le compte de test laissé de côté : D-111.
+- 3.4 et 3.5 (à partir de 18h30) : une prudence de l'équipe ; D-102 point 2 et D-125 visent les gestes sur le serveur, pas ceux d'un joueur.

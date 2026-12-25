@@ -1,6 +1,6 @@
 # Le chemin vers l'App Store avec le jeu complet
 
-*25 décembre 2026, au soir. Écrit par un agent de l'équipe, à la demande de l'orchestrateur. Remplace la version du 23 décembre, qui visait un envoi le samedi 26 avec l'ancienne version de l'application. Relu par Cohérence le même soir (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : ses écarts 1 à 13 sont appliqués, avec les arbitrages de l'orchestrateur. Relu par le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : ses corrections 1 à 12 sont appliquées. Ce document est la référence de l'équipe ; au porteur part un message court. Les renvois sont à la fin.*
+*25 décembre 2026, au soir. Écrit par un agent de l'équipe, à la demande de l'orchestrateur. Remplace la version du 23 décembre, qui visait un envoi le samedi 26 avec l'ancienne version de l'application. Relu par Cohérence le même soir (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : ses écarts 1 à 13 sont appliqués, avec les arbitrages de l'orchestrateur. Relu par le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : ses corrections 1 à 12 sont appliquées. Mis à jour le 25 décembre, tard le soir, par délégation, d'après les avis d'UX et de Juridique sur l'essai de la suppression et les notes, et le rapport de Cohérence, qui prime : partie 1 (lundi), parties 3.2 à 3.4, partie 6 (gestes 7, 11 et 12), limite 8 ; à relire par le Vérificateur. Ce document est la référence de l'équipe ; au porteur part un message court. Les renvois sont à la fin.*
 
 *État de départ, vérifié le 25 décembre au soir. Le jeu complet tourne dans Chrome depuis 18h33. Le serveur en ligne porte exactement le code du jeu tel qu'il est aujourd'hui dans le dépôt. La dernière version de l'application est la 24, du 23 décembre, dans TestFlight. La prochaine que fabriquera l'outil de fabrication portera le numéro 25. Personne d'autre que le porteur n'a l'application, et aucune version n'est chez Apple.*
 
@@ -17,7 +17,7 @@
 7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage.
 8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
 9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
-10. Un défaut trouvé dans le code est en réparation : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
+10. Un défaut trouvé dans le code est réparé, relu, et part dans la version du dimanche 27 : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
 
 ---
 
@@ -49,8 +49,8 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
 | La version finale : les finitions, la réparation du relecteur, le texte du jour 28 s'il est entré au lot, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
-| L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base, et quels mots vous attendrez dans les Logs | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
-| La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce ; votre accord vaut « allez-y », sauf si vous écrivez « attends » | 5 min, puis le redémarrage ; **avant 15h** |
+| L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base. Les mots à trouver dans les Logs viennent avec le message d'envoi | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
+| La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce, puis votre « allez-y », à la question qui la suit | 5 min, puis le redémarrage ; **avant 15h** |
 | La fabrication de la version 25, depuis la même version du code, puis son traitement chez Apple | Équipe, puis Apple | la mise à jour du serveur | 15 à 20 min, puis 10 à 30 min |
 | Installer la version 25 depuis TestFlight, et lire son numéro, sans doute `1.0 (25)` | Porteur | le message de l'équipe | 3 min ; **vers 17h** |
 | Jouer : ce jour-là, attendre notre message de 17h avant de répondre ; puis répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
@@ -62,14 +62,14 @@ Si la version n'est pas dans TestFlight le dimanche vers 17h, votre soir de jeu 
 
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
-| Le matin : lire sur votre iPhone l'instant de création de votre compte, puis poser chez Scalingo les deux réglages, l'alerte du nettoyage et la version minimale à 25, puis un seul redémarrage, puis le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Porteur, guidé | la version 25 installée sur votre iPhone ; les deux guides relus | 25 min ; jamais de 17h30 à 18h30 |
+| Le matin : lire sur votre iPhone l'instant de création de votre compte, puis poser chez Scalingo les deux réglages, l'alerte du nettoyage et la version minimale à 25, puis un seul redémarrage, puis le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs. Les mots demandés comprennent deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne écrite après le redémarrage en nomme-t-elle un ? Vous répondez par oui ou par non. Lire l'instant de création passe par « Emporter mes données » : ce geste prouve aussi que le fichier arrive sur l'iPhone | Porteur, guidé | la version 25 installée sur votre iPhone ; les deux guides relus | 25 min ; jamais de 17h30 à 18h30 |
 | Le lien de coupure, si vous l'avez choisi | Porteur, guidé | votre réponse à sa question | 10 min |
 | Le lien du relecteur, s'il n'est pas déjà fait | Porteur | rien | 15 min |
 | Les quatre captures, refaites sur la version 25 avec de vrais textes déjà révélés, puis rangées dans le dépôt ; vous les récupérez sur votre PC | Équipe, puis porteur | la version 25 ; les mots donnés par Contenu, vus par Juridique | 1 h pour l'équipe, 10 min pour vous |
-| La vérification de l'équipe : le serveur répond, le fichier qui ouvre l'application par un lien est servi, et le dernier texte en ligne ouvre au plus tôt le 18 janvier | Équipe | le texte du jour 28, en ligne | 30 min |
+| La vérification de l'équipe : le serveur répond, le fichier qui ouvre l'application par un lien est servi, et le dernier texte en ligne ouvre au plus tôt le 18 janvier. Back-end constate aussi que la réparation du relecteur qui quitte est dans la version en ligne, celle d'où Scalingo installe. Vous nous dites seulement si un retour en arrière a été fait chez Scalingo depuis dimanche : la branche ne le montrerait pas. Les notes sont alors la version A, sinon la version B (partie 3.3). Le message « tout est prêt pour l'envoi » dit laquelle | Équipe | le texte du jour 28, en ligne | 30 min |
 | Avant 17h : répondre dans votre compte, vous déconnecter, puis filmer le parcours du relecteur avec un compte de passage, créé avec Google | Porteur | le lien du relecteur ; la version 25 | 30 min |
-| Après 18h : filmer la révélation ; effacer le compte de passage, après avoir lu les deux lignes de contrôle ; l'iPad, si vous en avez un ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | Porteur | 18h | 40 min |
-| Après 18h30 : l'essai de l'alerte du nettoyage | Porteur | votre accord écrit sur son coût | 5 min |
+| Après 18h30 : filmer la révélation ; puis « Quitter » et « Tout effacer » avec le compte de passage, filmés, après avoir lu les lignes de contrôle ; l'iPad, si vous en avez un ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | Porteur | 18h30 | 45 min |
+| Ensuite seulement : l'essai de l'alerte du nettoyage. Il vient après la vidéo, jamais pendant : son message va aux appareils de votre compte, et votre iPhone n'y revient qu'à la fin de la vidéo | Porteur | votre accord écrit sur son coût ; le retour dans votre compte | 5 min |
 | Le soir : la page de la version, avec les notes et la fiche corrigées ; puis votre « allez-y » ; puis l'envoi | Porteur | le message « tout est prêt pour l'envoi » | 35 min |
 
 Cette journée vous demande environ trois heures.
@@ -122,7 +122,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 
 **Comment on compte : au jour où le texte ouvre.** Un soir sans texte, c'est un 18h où rien n'ouvre. La règle se lit donc ainsi : le dernier texte en ligne ouvre au plus tôt le jour de l'envoi plus 21 jours.
 
-**Où on en est.** Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Le texte du jour 28 a passé ses cinq vérifications. Quatre retouches de mots y sont faites, et leur relecture à l'aveugle de reprise est en cours : il entre au lot si elle passe. Il ouvrirait le 18 janvier. Le texte du jour 29 est écrit, et ses cinq vérifications tournent. D'autres jours restent à écrire.
+**Où on en est** (nuit du 25 au 26 décembre). Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Les textes des jours 28, 29 et 30 ont passé toutes leurs vérifications et sont entrés au lot : ils ouvrent les 18, 19 et 20 janvier. Ils partent avec la version du dimanche 27. Une fois en ligne, l'envoi peut se faire jusqu'au mercredi 30. Le jour 31 se cherche.
 
 | Envoi le | Dernier texte ouvert au plus tôt le | Manquent, avec 27 textes | Manquent, avec le jour 28 en ligne |
 |---|---|---|---|
@@ -147,33 +147,50 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 - **Le numéro peut être plus grand que 25** si une fabrication échoue avant de réussir. Ce n'est pas grave : les numéros écrits à 25 restent justes. Vous lisez le vrai numéro dans TestFlight.
 - **La version minimale passe à 25**, dès que la version 25 est installée sur votre iPhone : c'est une condition de Juridique. C'est un réglage chez Scalingo, donc avant l'envoi. Chrome n'en est pas touché : sa page prend d'elle-même le numéro minimal (lu dans le code). Une page de Chrome restée ouverte pendant le redémarrage garde l'ancien numéro : Back-end vérifie ce qu'elle affiche.
 
-### 3.2 La règle d'Apple sur la suppression du compte : réglée dans le code
+### 3.2 La règle d'Apple sur la suppression du compte : réglée dans le code, essayée avant l'envoi
 
 Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un joueur sans cercle n'avait plus accès à « Tout effacer ».
 
 - **La nouvelle version le règle, d'après son code.** L'écran « Nomme ton cercle » porte une ligne « Réglages » en bas. Elle ouvre « Tout effacer », « Emporter mes données », « Me déconnecter », « Qui, durée, droits » et « Signaler un problème ». La même ligne est sur l'écran qui suit le refus de la carte d'accord.
 - **Reste avant l'envoi, d'après Juridique** : les deux phrases des notes qui le disent au relecteur (partie 3.4, étapes 6 et 7), et un essai du parcours du relecteur sur un vrai appareil.
-- **Cet essai ne peut pas se faire sur le simulateur** de l'outil de fabrication, qui tourne contre un faux serveur sans données. **Proposition, non appliquée au guide** : le faire sur votre iPhone, le soir de la vidéo, avec le compte de passage. Après la révélation filmée, vous lisez les deux lignes de contrôle. Puis Moi › Réglages › Quitter, Cercle de démonstration. Puis, sur « Nomme ton cercle », Réglages › Tout effacer. C'est trois minutes de plus. Cela essaie le vrai chemin, et efface le compte de passage par la même occasion. Le retrait chez Apple, lui, n'est pas essayé : le compte de passage est un compte Google. À trancher par UX et Juridique.
+- **L'essai est retenu, et écrit dans le guide (3.5).** Le simulateur de l'outil de fabrication ne peut pas le faire : il tourne contre un faux serveur sans données. Vous le faites donc sur votre iPhone, le soir de la vidéo, avec le compte de passage, créé avec Google.
+  - Le moment : à partir de 18h30, juste après la révélation filmée. C'est une prudence de l'équipe : aucune règle n'interdit ce geste de joueur entre 17h30 et 18h30.
+  - Le contrôle : avant de filmer, vous lisez trois lignes dans Réglages, le pseudo, la connexion et le cercle. Puis deux filets : le titre de « Quitter … ? », et l'écran « Tout effacer ? », qui ne doit parler ni d'Apple ni de cercles.
+  - Le geste : Moi › Réglages › Quitter, Cercle de démonstration. Puis, sur « Nomme ton cercle », Réglages › Tout effacer. Il est filmé : c'est une quatrième vidéo, jointe à la fiche si la page le permet.
+  - La preuve, sans filmer : « J'ai déjà un compte », avec Google, doit répondre qu'aucun compte Elenchos n'est lié.
+  - La durée : cinq minutes de plus. Le soir passe de 40 à 45 minutes.
+- **Ce que l'essai ne prouve pas** (Juridique) :
+  - **le retrait chez Apple.** Le compte de passage est un compte Google, et Apple, sur cet iPhone, ramène toujours à votre compte. L'effacement n'en dépend pas : il part même si la fenêtre d'Apple est fermée. Si le retrait échoue, l'écran de fin dit comment retirer Elenchos à la main. Le risque : un refus d'Apple, si le relecteur vérifie ses réglages Apple. Il coûterait deux à quatre jours (partie 9.3) ;
+  - **la trace du départ dans le fichier « Emporter mes données », sur l'iPhone.** Le contenu du fichier, trace comprise, est prouvé par le test navigateur. Sa livraison sur l'iPhone l'est le lundi matin, quand vous lisez l'instant de création de votre compte (partie 1). Mais ce geste se fait sur votre compte : ni après « Quitter », ni avec la trace du départ. S'il échoue, c'est un défaut à signaler avant l'envoi, à réparer avant le lancement ; il ne fait pas refuser au titre de la suppression du compte ;
+  - **qu'on trouve le chemin sans peine.** Vous le connaissez déjà. La question prévue avec de vraies personnes reste due : « Tu veux supprimer ton compte : que touches-tu ? ».
+- **Une parade sans frais, pour le retrait chez Apple.** Les mots des Logs du lundi disent si les deux réglages de la clé de connexion d'Apple sont lus (partie 1, lundi). Vous répondez par oui ou par non : ce sont des noms de réglage, pas des secrets.
 
 ### 3.3 Un défaut trouvé dans le code : le relecteur qui quitte
 
 - **Ce qui se passe.** Les nouvelles notes invitent le relecteur à essayer « Quitter ». S'il quitte le cercle de démonstration, sa place disparaît. Le cercle de démonstration, sans vraie personne, est alors effacé, avec ses membres inventés. Mais le compte du relecteur reste, avec ses réponses d'entrée.
 - **Pourquoi il n'est jamais effacé.** L'effacement des relecteurs ne les retrouve que par leur place dans un cercle de démonstration, ou par leur invitation dans un tel cercle. Après le départ, il n'y a plus ni l'une ni l'autre. Ni la commande du jour de la sortie, ni le nettoyage des 30 jours ne le trouvent.
-- **Ce qui devient faux.** La phrase des notes « Review accounts and their demo circles are also erased automatically within 30 days ». Et la promesse de l'équipe d'effacer les relecteurs.
+- **Ce qui deviendrait faux sans la réparation.** La phrase des notes « Review accounts and their demo circles are also erased automatically after 30 days ». Et la promesse de l'équipe d'effacer les relecteurs.
 - **Ce qui reste vrai.** Le relecteur peut tout effacer lui-même, depuis « Nomme ton cercle ». Aucune donnée d'un vrai joueur n'est en cause.
-- **Où on en est.** Back-end vérifie le défaut et prépare la réparation pour la version du dimanche. Si elle n'est pas prête, les notes changent : elles n'invitent plus à quitter, et ne promettent plus l'effacement dans ce cas.
+- **Où on en est.** Le défaut est confirmé par un test. La réparation est construite et relue : une migration de plus, la 0022, relue et fusionnée dans une intégration qui n'est pas encore en ligne. Elle part dans la version du dimanche 27.
+- **Les notes, selon qu'elle est en ligne ou non** (partie 3.4). Avec elle, la version A : c'est la cible. Sans elle, la version B.
+  - B invite toujours à essayer « Quitter » en dernier. Puis elle demande d'effacer le compte. Elle ne promet l'effacement à 30 jours qu'aux comptes restés dans leur cercle de démonstration.
+  - **B remplace la consigne d'avant**, selon laquelle les notes « n'invitent plus à quitter, et ne promettent plus l'effacement dans ce cas ». B reste vraie dans le code, et garde les deux phrases de Juridique, qui supposent qu'on quitte.
+  - Son coût : un relecteur qui quitte sans effacer reste en base, sans fin prévue. Il faudrait le chercher à la main à la sortie, ce qui demande une décision, avant le lancement. Envoyer avec B se décide donc, et s'inscrit au journal. Back-end recommande d'attendre la réparation avant l'envoi.
+- **Qui vérifie, et où.** Le jour de l'envoi, Back-end constate que la réparation est dans la version en ligne, celle d'où Scalingo installe. Le message « tout est prêt pour l'envoi » dit alors A ou B.
 - **Deux conditions.** La réparation ne vise que les comptes entrés par le lien du relecteur, ce que l'annonce du dimanche dit. Si elle change la base, l'annonce le dit aussi, et la note de mise en ligne suit.
 
 ### 3.4 Les notes pour Apple
 
-Les notes actuelles (guide 4.5 i) décrivent l'ancienne version. Elles ne sont pas fausses mot pour mot, mais elles manquent trois choses :
-- le portrait, que chaque membre d'un cercle voit désormais chez les autres ;
-- les étapes « Quitter » et « Tout effacer » sans cercle, avec les deux phrases de Juridique, sans lesquelles, d'après Juridique, un refus est probable ;
-- la phrase sur l'effacement automatique, qui dépend de la partie 3.3.
+**Elles sont écrites pour le jeu complet**, en deux versions, et alignées mot pour mot dans toutes leurs copies : `sortie/juridique.md` partie 5, la référence, `mots-jeu-entier.md` 11.2, le guide 4.5 i et `sortie/etape3-relecture-apple.md`. Elles parlent du portrait, de « Quitter » et de « Tout effacer » sans cercle, avec les deux phrases de Juridique, mot pour mot.
 
-**Le texte complet préparé pour le jeu entier ne tient pas dans le champ.** Une fois le lien et l'adresse posés, il fait environ 4 700 octets, et Apple en accepte 4 000, de mémoire : octets ou signes, à vérifier, car la version resserrée n'a que 100 de marge. Une version resserrée, qui garde les deux phrases de Juridique mot pour mot, fait environ 3 900 octets. Elle est donnée dans le rapport de ce travail, pour Juridique et Cohérence. Rien n'est appliqué au guide : ce sont des mots publiés au nom du porteur.
+**Valables sans la voie e-mail et sans la raison écrite ; à reprendre sinon.** Les deux phrases sur l'e-mail, écrites le 23 décembre, n'y tiennent pas sans coupes. La raison écrite rendrait fausses deux phrases sur ce que les joueurs écrivent.
 
-**Rien sur les candidats.** Les questions de campagne ne sont pas dans la version envoyée à Apple. Les notes n'en disent rien.
+- **La version A est la cible** : la réparation de la partie 3.3 est en ligne. À l'étape 7, elle dit que l'effacement est immédiat, et non une désactivation. Avec Sign in with Apple, elle dit qu'une fenêtre d'Apple demande de confirmer, et que la fermer n'empêche pas l'effacement. Une phrase renvoie à la vidéo jointe ; elle part si la vidéo ne l'est pas.
+- **La version B est le repli** : deux phrases changent (partie 3.3).
+- **La place.** Apple accepte 4 000 octets : l'aide d'App Store Connect le dit, lue par Juridique le 25 décembre. Le doute est levé. Lien posé sur 96 signes et adresse sur 28, A fait 3 927 octets et B 3 944. Si un saut de ligne compte double, 3 945 et 3 962. Sans la phrase de la vidéo, 62 octets de moins. A tient jusqu'à un lien de 169 signes, B jusqu'à 152.
+- **Le désaccord sur la fenêtre d'Apple.** UX ne voulait rien en dire : la fenêtre est celle d'Apple, et l'écran le dit déjà. Juridique voulait écrire qu'elle confirme le retrait chez Apple. L'équipe garde la phrase, avec les mots de l'écran, sans promettre ce retrait, jamais essayé : c'était la position du milieu de Cohérence.
+
+**Rien sur les questions de campagne.** Elles ne sont pas dans la version envoyée à Apple, et les notes n'en disent rien. Le mot « candidate » n'y vient que de la ligne rouge : « The app never links a player to a party or a candidate. » Cette phrase reste. Elle resterait vraie avec ces questions, puisqu'aucun écran ne regroupe les réponses d'un joueur par candidat.
 
 ### 3.5 La page de confidentialité et « Qui, durée, droits »
 
@@ -214,7 +231,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 1 | Les finitions d'écran et leurs relectures | Front-end, UX, Direction artistique, relectures | samedi 26 |
 | 2 | La réparation du relecteur qui quitte, pour la version du dimanche ; sinon, les notes changées (3.3) | Back-end, Juridique | samedi 26 |
 | 3 | Les deux numéros de fabrication, écrits à 25 dans la version finale ; l'outil de fabrication ne tourne pas avant (3.1) | Front-end, Back-end | dimanche 27, le matin |
-| 4 | L'annonce de la version 25 au porteur, en mots courants. Elle porte la phrase d'UX sur le plus petit iPhone, après son circuit ; ce que la réparation du relecteur change ; et les mots attendus dans les Logs, sans aucun nombre de la vraie base | Orchestrateur, UX, relectures | dimanche 27, le matin |
+| 4 | L'annonce de la version 25 au porteur, en mots courants. Elle porte la phrase d'UX sur le plus petit iPhone, après son circuit ; ce que la réparation du relecteur change. Les mots attendus dans les Logs, sans aucun nombre de la vraie base, viennent avec le message d'envoi | Orchestrateur, UX, relectures | dimanche 27, le matin |
 | 5 | Les notes pour Apple, resserrées sous 4 000 octets, avec les deux phrases de Juridique (3.4) | Juridique, UX, Cohérence, Vérificateur | samedi 26 |
 | 6 | La description et les notes internes de la fiche (3.6) | Juridique, UX | samedi 26 |
 | 7 | La boîte de contact : la décision, dite au porteur en une ligne (3.5) | Juridique | avant l'envoi |
@@ -240,16 +257,16 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 |---|---|---|---|
 | 1 | Samedi 26, dès le message de l'équipe | Répondre à trois questions : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage | 5 min |
 | 2 | Samedi 26, si ce n'est pas déjà fait ; jamais de 17h30 à 18h30 | Fabriquer le lien du relecteur d'Apple, puis vous l'envoyer par e-mail. Ne le touchez pas sur votre iPhone | 15 min |
-| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version. Sans « attends » de votre part, elle part. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
+| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version, puis répondre à la question du moment : votre « allez-y » la fait partir. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
 | 4 | Dimanche 27, après la mise à jour du serveur | Le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | 5 min |
 | 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, sans doute `1.0 (25)` | 3 min |
 | 6 | Dimanche 27, avant 18h, puis à 18h | Jouer avec la nouvelle version : répondre au texte du jour, puis la révélation. Regarder Le Cercle et Moi › Réglages. Puis vos lignes du soir | 15 min |
-| 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture | 25 min |
+| 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture. Parmi eux, deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne du démarrage en nomme-t-elle un ? Répondez par oui ou par non | 25 min |
 | 8 | Lundi 28, le matin, si vous l'avez choisi | Fabriquer le lien de coupure (guidé) | 10 min |
 | 9 | Lundi 28, le matin | Récupérer les quatre images de la fiche et les regarder, noter le numéro de la version, ouvrir la page de confidentialité (guide, 1.2 à 1.4) | 10 min |
 | 10 | Lundi 28, avant 17h | Répondre dans votre compte, vous déconnecter, puis filmer le parcours avec un compte de passage, créé avec Google | 30 min |
-| 11 | Lundi 28, après 18h | Filmer la révélation ; effacer le compte de passage, selon le guide corrigé, après avoir lu les deux lignes de contrôle ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | 40 min |
-| 12 | Lundi 28, après 18h30, si vous avez accepté son coût | Essayer l'alerte du nettoyage | 5 min |
+| 11 | Lundi 28, à partir de 18h30 | Filmer la révélation ; puis « Quitter » et « Tout effacer » avec le compte de passage, filmés, après avoir lu les lignes de contrôle ; l'iPad, si vous en avez un ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | 45 min |
+| 12 | Lundi 28, après le geste 11, si vous avez accepté son coût | Essayer l'alerte du nettoyage. Seulement après la vidéo, une fois revenu dans votre compte : le message va aux appareils de votre compte | 5 min |
 | 13 | Lundi 28, le soir | Remplir la page de la version, nous écrire « allez-y », puis envoyer à Apple | 35 min |
 | 14 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis inviter chaque proche sur iPhone | 20 min, puis 2 min par proche |
 
@@ -307,7 +324,7 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 5. **Les délais d'Apple viennent de mémoire.** Apple n'annonce aucun délai pour les fêtes.
 6. **Les durées de l'équipe sont des estimations.** Je ne connais pas l'état des finitions de l'autre équipe.
 7. **La page de Chrome restée ouverte** quand la version minimale monte n'est pas vérifiée.
-8. **Le texte des notes préparé pour le jeu entier** n'a été relu par personne ; sa version resserrée non plus.
+8. **Les notes, versions A et B**, viennent de la version resserrée, relue par Juridique et par Cohérence le 25 décembre au soir, puis corrigée. Le texte final n'est pas encore relu par le Vérificateur, ni par personne dont l'anglais est la langue.
 9. **Votre disponibilité** les 27 et 28 décembre est une hypothèse.
 
 ---
@@ -323,7 +340,7 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 - **L'alerte du nettoyage** : D-126 point 8 (le réglage posé le matin, jamais de 17h30 à 18h30 ; l'essai après 18h30) ; `sortie/alerte-du-nettoyage.md` (relu par Cohérence, pas encore par le Vérificateur ; son coût).
 - **La fenêtre du dimanche** : D-126 point 5 e ; D-140 point 2. La conduite de la partie 4 est une prudence de l'équipe, que le porteur peut lever.
 - **Les textes** : `sortie/echeances.md` (21 jours, puis 14 ; le compte au jour d'ouverture) ; D-097 points 2 et 3 (le jour 28, la question de la case à pourvoir, à ne poser que s'il tombe) ; l'état des jours 27 et 28, donné par l'orchestrateur le 25 décembre au soir ; jamais la tension d'un jour (D-097, en-tête).
-- **La suppression du compte** : D-117 point 4 d (les deux phrases de Juridique ; bloquant avant l'envoi ; l'essai du parcours du relecteur) ; `jeu/public/ecrans/cercles.js` (`dessinerNommer`, `ligneReglages`) ; `jeu/public/ecrans/entree.js` (écran du refus).
+- **La suppression du compte** : D-117 point 4 d (les deux phrases de Juridique ; bloquant avant l'envoi ; l'essai du parcours du relecteur) ; D-143 (l'essai sur le vrai iPhone, avec Google, qui modifie la lettre de D-117 point 4 ; J1 à J5 ; les notes A et B et leurs conditions ; la version B remplace la consigne de la partie 3.3) ; `rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md` ; `jeu/public/ecrans/cercles.js` (`dessinerNommer`, `ligneReglages`) ; `jeu/public/ecrans/entree.js` (écran du refus).
 - **Le relecteur qui quitte** : `jeu/src/serveur/routes/quitter.ts` (`partir`) ; migration `0015-departs.sql` (le déclencheur avant départ) ; migration 0009 (`demonstration_ranger`) ; `jeu/src/serveur/demonstration.ts` (`effacerLesRelecteurs`, le module du matin) ; promesse P-19. La note de mise en ligne suit le modèle de D-140 point 1.
 - **Les notes et la fiche** : `mots-jeu-entier.md` 11.1 et 11.2 (non relus) ; `sortie/juridique.md` partie 5 ; `sortie/etape3-relecture-apple.md`, texte C ; `sortie/fiche-app-store-textes.md` ; `sortie/fiche-app-store-technique.md` partie 5 ; `jeu/public/textes/revelation.js` (Le Fidèle) ; D-142 point 3 (rien sur les candidats dans la version envoyée à Apple, ni dans ses notes) ; D-102 point 1 (une décision par délégation qui touche une phrase publiée est dite au porteur).
 - **L'e-mail et le premier passage chez Apple** : D-110 points 1 et 3 ; `plan-jeu-entier-avant-sortie.md`, parties E et G ; `mots-jeu-entier.md` 11.1.

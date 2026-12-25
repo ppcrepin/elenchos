@@ -1,0 +1,2 @@
+- C45EFB : valeur 1 retenue, mais la raison parle aussi d'accès à l'aide (conséquence pratique) ; hésitation légère avec « aucun ».
+- AC6A60 : valeur 0 retenue (protéger le malade d'une décision qu'un soin aurait évitée) ; la raison invoque aussi ce que le malade « aurait voulu », ce qui frôle la liberté.
