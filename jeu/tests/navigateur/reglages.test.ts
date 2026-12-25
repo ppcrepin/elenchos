@@ -1171,7 +1171,7 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
     assert.ok(!x.includes(m(PANNE)), `${quand} : rien sous les rangées : « ${x} »`);
   };
 
-  test('constat 2 : la panne ne s’écrit que là où on l’attend ; revenu aux Réglages, ou la feuille « Signaler » fermée, rien ; témoins : sur N6, et la feuille ouverte', async () => {
+  test('constat 2 : la panne ne s’écrit que là où on l’attend ; revenu aux Réglages, ou la feuille « Signaler » fermée, rien ; témoins : sur N6, et la feuille ouverte, rien sous les rangées', async () => {
     const { srv, lachers } = droitsRetenus();
     const p = await versTesDonnees({ srv });
     try {
@@ -1199,8 +1199,10 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
       await feuille.waitFor();
       await lacher(p.page, lachers, 2, null);
       await feuille.getByText(PANNE).waitFor();
+      await rienDessous(p.page, 'la feuille ouverte');
       await p.page.locator('.voile').click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await rienDessous(p.page, 'la feuille fermée');
       // Témoin : N6 encore à l'écran quand le serveur se tait ; la panne s'y lit.
       await apresLaFeuille(p.page);
       await p.page.getByRole('button', { name: /^Tes données/ }).click();
