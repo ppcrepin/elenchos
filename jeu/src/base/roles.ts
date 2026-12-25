@@ -159,6 +159,8 @@ export const DROITS: Record<Module, DroitsModule> = {
       // 30 jours ou à la fin d'une relecture ; le rangement efface ensuite le cercle et ses joueurs inventés.
       demonstration_cercle: ['SELECT'],
       demonstration_joueur: ['SELECT'],
+      // La marque du relecteur (migration 0022) : le retrouver aussi après qu'il a quitté son cercle de démonstration.
+      demonstration_relecteur: ['SELECT'],
     },
     fonctions: [...FONCTIONS_DES_REGLES],
   },

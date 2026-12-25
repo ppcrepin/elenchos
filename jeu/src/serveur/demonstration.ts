@@ -33,8 +33,9 @@
 //
 // LES BORNES (P-19 a) : la marque ne se pose que par ce lien ; aucune invitation ne part d'un cercle marqué
 // (routes/cercles.ts) ; rien n'entre dans un total (la base : `totaux_refuses`, migration 0009) ; le compte du relecteur
-// part à la fin de la relecture (l'outil) et au plus 30 jours après la naissance de son cercle (`matinDeLaDemonstration`) ;
-// quand il part, son cercle et ses membres inventés partent avec lui (la base : `demonstration_ranger`).
+// part à la fin de la relecture (l'outil) et au plus 30 jours après la naissance de son cercle (`matinDeLaDemonstration`),
+// même s'il l'a quitté depuis : une marque posée à cette naissance le garde (migration 0022) ; quand il part, son cercle
+// et ses membres inventés partent avec lui (la base : `demonstration_ranger`).
 
 import { randomBytes, randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -211,10 +212,13 @@ export async function estUnCercleDeDemonstration(c: pg.ClientBase, cercle: strin
 // --- Le départ des relecteurs -----------------------------------------------------------------------------------------
 
 /** Efface, comme « Tout effacer », les vraies personnes des cercles de démonstration nés avant `neesAvant` (tous si
- *  null) : leurs membres qui ne sont pas inventés, et les joueurs provisoires liés à leurs liens. Dans une transaction du
- *  module du ménage, l'instant déclaré. Rend le nombre de joueurs effacés ; leurs cercles et leurs membres inventés
- *  partent avec eux (la base, `demonstration_ranger`). Sert au module du matin (30 jours) et à l'outil du porteur
- *  (outils/lien-relecture.ts, à la fin d'une relecture). */
+ *  null) : leurs membres qui ne sont pas inventés, les joueurs provisoires liés à leurs liens, et les relecteurs marqués
+ *  à la naissance de leur premier cercle (`demonstration_relecteur`, migration 0022), même partis de ce cercle depuis :
+ *  « Quitter » range le cercle et ses membres inventés, et seule la marque dit encore que ce compte est celui d'un
+ *  relecteur. Dans une transaction du module du ménage, l'instant déclaré. Rend le nombre de joueurs effacés ; leurs
+ *  cercles et leurs membres inventés partent avec eux (la base, `demonstration_ranger`), et leur marque aussi (clé
+ *  étrangère). Sert au module du matin (30 jours) et à l'outil du porteur (outils/lien-relecture.ts, à la fin d'une
+ *  relecture). */
 export async function effacerLesRelecteurs(c: pg.ClientBase, o: { readonly neesAvant: Date | null; readonly maintenant: Date }): Promise<number> {
   const joueurs = (await c.query<{ joueur: string }>(
     `SELECT DISTINCT x.joueur FROM (
@@ -222,7 +226,9 @@ export async function effacerLesRelecteurs(c: pg.ClientBase, o: { readonly neesA
         WHERE ($1::timestamptz IS NULL OR k.nait_le <= $1) AND NOT EXISTS (SELECT 1 FROM demonstration_joueur i WHERE i.joueur_id = m.joueur_id)
        UNION
        SELECT v.invite_joueur_id FROM invitation v JOIN demonstration_cercle k ON k.cercle_id = v.cercle_id
-        WHERE ($1::timestamptz IS NULL OR k.nait_le <= $1) AND v.invite_joueur_id IS NOT NULL) x`,
+        WHERE ($1::timestamptz IS NULL OR k.nait_le <= $1) AND v.invite_joueur_id IS NOT NULL
+       UNION
+       SELECT r.joueur_id FROM demonstration_relecteur r WHERE ($1::timestamptz IS NULL OR r.nait_le <= $1)) x`,
     [o.neesAvant])).rows.map((l) => l.joueur);
   return (await effacerJoueurs(c, joueurs, partiesParis(o.maintenant).dateISO)).effaces.length;
 }

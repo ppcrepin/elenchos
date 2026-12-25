@@ -153,6 +153,14 @@ export const CARTE: Record<string, Table> = {
     usage: 1, duree: 'Comme son cercle de démonstration : effacée avec le joueur inventé, que le rangement efface avec le cercle',
     colonnes: { joueur_id: 'reference', cercle_id: 'reference', rang: 'entier' },
   },
+  // La marque du relecteur (migration 0022 ; P-19 a) : le joueur provisoire qui a fait naître un cercle de démonstration
+  // par le lien de relecture, devenu compte ou non, et la naissance de son premier cercle. Elle seule le retrouve après
+  // « Quitter », qui range ce cercle. Une vraie personne (le relecteur d'Apple), mais aucune donnée sur lui : un
+  // identifiant tiré au hasard et une heure.
+  demonstration_relecteur: {
+    usage: 1, duree: 'Tant que le compte du relecteur existe, et effacée avec lui : par l’outil du porteur à la fin de la relecture, au plus 30 jours après la naissance de son premier cercle (le module du matin), par Tout effacer, ou avec le joueur provisoire effacé à 7 jours',
+    colonnes: { joueur_id: 'reference', nait_le: 'instant' },
+  },
   reponse: {
     usage: 1, duree: 'Tant que le compte existe ; au départ d’un cercle, elles quittent ce cercle',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', moment: 'liste', chiffre: 'chiffre', en_retard: 'booleen',
