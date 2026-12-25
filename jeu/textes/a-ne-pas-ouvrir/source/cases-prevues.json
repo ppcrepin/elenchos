@@ -243,18 +243,6 @@
   },
   {
    "scrutin": null,
-   "tension": "SO",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement W)",
-   "sujet": "À remplacer (8696 écarté : convention avec un pays précis, tension illisible)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
    "tension": "T",
    "sens": 1,
    "issue": "adopte",

@@ -1,0 +1,4 @@
+- 09FC94 : valeur hésitante entre « aucun » et 0. La raison parle d'un circuit d'argent (raison pratique), mais on peut y lire un État qui entretient mieux son propre patrimoine ; retenu « aucun ».
+- 2CF616 : valeur 1 retenue parce que la raison rejette l'État propriétaire ; elle ne nomme pas le privé, et l'établissement reste public, donc lecture « aucun » possible.
+- 2B0A44 : valeur 0 retenue (défense du service public contre une logique de loyers et de ventes) ; la raison ne dit pas explicitement que l'État doit rester propriétaire.
+- 0DC53E : pas de doute sur le fond ; noté pour mémoire que le coût est une raison pratique, côté déduit du titre en « Supprimer ».

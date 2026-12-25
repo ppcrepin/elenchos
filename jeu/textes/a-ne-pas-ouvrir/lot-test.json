@@ -3393,6 +3393,112 @@
       ],
       "erratum": null,
       "empreinte": "124a350fda9f69175e2ed551acea298c2897d60227d8366cf4ea0ca85e872469"
+    },
+    {
+      "id": "T44",
+      "role": "jour",
+      "rang": 29,
+      "titre": "Supprimer l'établissement prévu pour les bâtiments de l'État",
+      "lignes": [
+        "Des bâtiments de l'État pourraient passer, gratuitement, à un établissement public.",
+        "Il les entretiendrait, les louerait aux services et pourrait vendre ceux devenus inutiles.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "EP",
+      "sens": 0,
+      "commission": "commission des finances",
+      "auteur": {
+        "type": "depute",
+        "nom": "Emmanuel Maurel",
+        "feminin": false,
+        "groupe": "Gauche Démocrate et Républicaine",
+        "depot": "2026-01-22"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-01-28",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 5227
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5227",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "Selon un rapport de députés, cet établissement pourrait coûter 53 millions d'euros de plus la première année.",
+          "depute": {
+            "nom": "Emmanuel Maurel",
+            "feminin": false,
+            "groupe": "Gauche Démocrate et Républicaine",
+            "elision": "d'"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N130",
+            "date": "2026-01-28",
+            "extrait": "de nos collègues François Jolivet et Kévin Mauvieux, qui envisage cette option, reconnaît que la création d'une foncière sous forme d'Epic pourrait induire un surcoût de 53 millions la première année et de 150 millions les deux années suivantes."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Ce texte confie les bâtiments des services publics à un opérateur qui raisonne en loyers et en ventes.",
+          "depute": {
+            "nom": "Julie Ozenne",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N130",
+            "date": "2026-01-28",
+            "extrait": "Ce texte organise un basculement profond : il dissocie la propriété des biens de leur affectation aux missions de service public et confie la gestion du patrimoine immobilier de l'État à un opérateur fonctionnant selon une logique de foncière patrimoniale, ce qui se traduira concrètement par la perception de loyers, la valorisation d'actifs, des arbitrages de cession, mais aussi par le recours à l'endettement."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Pour mieux servir agents et usagers, il faut rompre avec le dogme de l'État propriétaire de ce qu'il occupe.",
+          "depute": {
+            "nom": "François Jolivet",
+            "feminin": false,
+            "groupe": "Horizons & Indépendants",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N130",
+            "date": "2026-01-28",
+            "extrait": "L'objectif premier de ce texte est d'améliorer la qualité de service rendu par l'immobilier de l'État aux agents publics et aux usagers du service public. Il rompt ainsi avec le dogme de l'État propriétaire-occupant."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "Aujourd'hui, l'argent des ventes ne va pas aux bâtiments ; demain, il paiera entretien et rénovation.",
+          "depute": {
+            "nom": "Thomas Cazenave",
+            "feminin": false,
+            "groupe": "Ensemble pour la République",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N130",
+            "date": "2026-01-28",
+            "extrait": "aujourd'hui, en cas de cession immobilière, le produit de la cession ne va pas à l'immobilier, à la rénovation ou à l'entretien des locaux. Demain, avec la foncière, les produits de valorisation et de cessions seront utilisés pour des enjeux immobiliers, ce qui est une manière de garantir un meilleur entretien du parc, une meilleure rénovation et une meilleure adaptation."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "2aed841db48cfbf7940e10658a7c53b76c3ad37d1d41ff29da6a20f816dd2653"
     }
   ]
 }

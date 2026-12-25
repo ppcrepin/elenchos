@@ -1,0 +1,26 @@
+{
+  "textes": {
+    "7868C8": {
+      "tension": "EP",
+      "favorable": 0
+    }
+  },
+  "raisons": {
+    "09FC94": {
+      "cote": "contre",
+      "valeur": "aucun"
+    },
+    "0DC53E": {
+      "cote": "pour",
+      "valeur": "aucun"
+    },
+    "2CF616": {
+      "cote": "contre",
+      "valeur": 1
+    },
+    "2B0A44": {
+      "cote": "pour",
+      "valeur": 0
+    }
+  }
+}

@@ -1,0 +1,1 @@
+7868C8 : hésitation entre EP (retenu) et T ; avec T, favorable servirait aussi la première valeur (0). Le résumé ne dit pas pourquoi l’amendement veut supprimer l’article : la lecture EP repose sur la seule mention de la location aux services et de la vente des bâtiments inutiles.

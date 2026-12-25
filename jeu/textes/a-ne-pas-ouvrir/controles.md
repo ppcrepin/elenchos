@@ -1,6 +1,6 @@
 # Contrôles automatiques (FORMAT.md, partie 7)
 
-Lot écrit : 31 textes. Table : 59 cases.
+Lot écrit : 32 textes. Table : 59 cases.
 
 ## Bloquants
 
@@ -29,20 +29,21 @@ Lot écrit : 31 textes. Table : 59 cases.
 - T36 C16 r1 : élision devant Hélène Laporte (d')
 - T36 C18 : « européen » dans « Cet article l'imposerait pour tout alime… »
 - T38 C18 : « européen » dans « Soutenir l'avenir européen de la Géorgie… »
-- C4 (lot écrit) : 3 d'entrée, 28 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
-- C22 (lot écrit, 124 raisons, part égale 11.3, bornes 7.5 à 15.0) : Rassemblement National 12, Ensemble pour la République 12, La France insoumise - Nouveau Front Populaire 14, Socialistes et apparentés 12, Droite Républicaine 13, Écologiste et Social 13, Les Démocrates 11, Horizons & Indépendants 6, Libertés, Indépendants, Outre-mer et Territoires 10, Gauche Démocrate et Républicaine 10, Union des droites pour la République 11 ; hors bornes : {'Horizons & Indépendants': 6}
-- C23 (lot écrit) : fenêtre 1 tension EP : 2 sens 0, 4 sens 1
+- T44 C17 r3 : mot « état »
+- C4 (lot écrit) : 3 d'entrée, 29 du jour, 0 de réserve ; le lot complet demande 3, au moins 56, au moins 3
+- C22 (lot écrit, 128 raisons, part égale 11.6, bornes 7.8 à 15.5) : Rassemblement National 12, Ensemble pour la République 13, La France insoumise - Nouveau Front Populaire 14, Socialistes et apparentés 12, Droite Républicaine 13, Écologiste et Social 14, Les Démocrates 11, Horizons & Indépendants 7, Libertés, Indépendants, Outre-mer et Territoires 10, Gauche Démocrate et Républicaine 11, Union des droites pour la République 11 ; hors bornes : {'Horizons & Indépendants': 7}
 - C23 (lot écrit) : fenêtre 1 tension SO : 4 sens 0, 2 sens 1
 - C24 (lot écrit) : tension T : 0 textes (attendu 2 à 5)
 - C24 (lot écrit) : tension SO : 6 textes (attendu 2 à 5)
-- C24 (lot écrit) : tension EP : 6 textes (attendu 2 à 5)
+- C24 (lot écrit) : tension EP : 7 textes (attendu 2 à 5)
 - C24 (lot écrit) : tension L : 1 textes (attendu 2 à 5)
 - C27 (premier jour 2026-12-21) T28 : vote de plus de 18 mois (vote du 2025-06-05, servi le 2027-01-09) [clé C27:T28:0eabcc39:vote.date]
 - C27 (premier jour 2026-12-21) T39 : vote de plus de 18 mois (vote du 2025-06-27, servi le 2027-01-16) [clé C27:T39:f3e0ec43:vote.date]
-- C27 (premier jour 2026-12-21) : 2 vote(s) de plus de 18 mois avant leur service sur 31 textes, plafond 6 (T28, T39)
+- C27 (premier jour 2026-12-21) : 2 vote(s) de plus de 18 mois avant leur service sur 32 textes, plafond 6 (T28, T39)
 - C27 (premier jour 2026-12-22) T28 : vote de plus de 18 mois (vote du 2025-06-05, servi le 2027-01-10) [clé C27:T28:0eabcc39:vote.date]
 - C27 (premier jour 2026-12-22) T39 : vote de plus de 18 mois (vote du 2025-06-27, servi le 2027-01-17) [clé C27:T39:f3e0ec43:vote.date]
-- C27 (premier jour 2026-12-22) : 2 vote(s) de plus de 18 mois avant leur service sur 31 textes, plafond 6 (T28, T39)
+- C27 (premier jour 2026-12-22) : 2 vote(s) de plus de 18 mois avant leur service sur 32 textes, plafond 6 (T28, T39)
 - Orateurs à deux ou trois raisons : Alexis Jolly 2, Charles Rodwell 2, Colette Capdevielle 2, Constance de Pélichy 3, Gabrielle Cathala 2, Jean-Pierre Vigier 2, Léa Balage El Mariky 2, Marie Pochon 2, Matthieu Bloch 2, Maxime Michelet 2, Michaël Taverne 2, Nicole Dubré-Chirat 2, Olivier Fayssat 2, Philippe Juvin 2, Shéhérazade Bentorki 2, Stéphane Peu 2, Sylvie Bonnet 3, Yannick Monnet 3, Éric Michoux 2
 - C24 (table entière) : tension SR : 9 textes (attendu 5 à 8)
 - C24 (table entière) : tension T : 4 textes (attendu 5 à 8)
+- C24 (table entière) : tension EP : 9 textes (attendu 5 à 8)

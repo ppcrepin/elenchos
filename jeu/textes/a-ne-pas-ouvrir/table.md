@@ -35,40 +35,40 @@
 | jour 26 | EP | 1 | adopte | commission des lois | 2745 | Supprimer l'expropriation d'urgence à Mayotte | rédigé (fiche) | fiche écrite |
 | jour 27 | SO | 1 | adopte | commission des affaires étrangères | 6525 | Soutenir l'avenir européen de la Géorgie | rédigé (fiche) | fiche écrite |
 | jour 28 | P | 0 | rejete | commission du développement durable et de l'aménagement du territoire | 6605 | Supprimer la nouvelle règle pour bâtir en montagne | rédigé (fiche) | fiche écrite |
-| jour 29 | EP | 0 | rejete | à déterminer (remplacement O) | — | À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b) | à remplacer | basse |
-| jour 30 | EM | 0 | adopte | à déterminer (remplacement F) | — | À remplacer (8738 écarté : tension illisible) | à remplacer | basse |
-| jour 31 | T | 0 | rejete | à déterminer (remplacement S) | — | À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition | à remplacer | basse |
-| jour 32 | SR | 1 | adopte | à déterminer (remplacement Q) | — | À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21) | à remplacer | basse |
-| jour 33 | EM | 0 | rejete | à déterminer (remplacement J) | — | À remplacer (8828 écarté : pas d attendue « mérite » côté contre) | à remplacer | basse |
-| jour 34 | S | 0 | adopte | à déterminer (remplacement A) | — | À remplacer (recoupement, ancien jour 40) | à remplacer | basse |
-| jour 35 | SR | 1 | rejete | commission des affaires sociales | 9242 | Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement) | candidat, à lire | basse |
-| jour 36 | L | 0 | rejete | à déterminer (remplacement AH) | — | À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle) | à remplacer | basse |
-| jour 37 | SO | 1 | rejete | à déterminer (remplacement D) | — | À remplacer (place laissée par 3261, passé au jour 4) | à remplacer | basse |
-| jour 38 | L | 0 | adopte | à déterminer (remplacement V) | — | À remplacer (case ajoutée : 3061 pris pour le jour 12) | à remplacer | basse |
-| jour 39 | SR | 1 | rejete | commission des affaires sociales | 8956 | Supprimer le plafond d'exonération des indemnités de rupture (sécurité sociale 2027, article 6) | candidat, à lire | moyenne |
-| jour 40 | L | 1 | rejete | à déterminer (fenêtre de 24 mois) bis | — | À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
-| jour 41 | SO | 1 | adopte | à déterminer (remplacement W) | — | À remplacer (8696 écarté : convention avec un pays précis, tension illisible) | à remplacer | basse |
-| jour 42 | SR | 0 | rejete | à déterminer (remplacement AJ) | — | À remplacer (3478 écarté : discussion commune de dix amendements, sur le coût du travail plus que sur la solidarité) | à remplacer | basse |
-| jour 43 | L | 0 | adopte | à déterminer (remplacement L) | — | À remplacer (8887 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a) ; un amendement de suppression adopté (C21) | à remplacer | basse |
-| jour 44 | EM | 1 | adopte | à déterminer (remplacement AI) | — | À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite ») | à remplacer | basse |
-| jour 45 | T | 1 | adopte | à déterminer (remplacement X) | — | À remplacer (7001 écarté : article qui demande un rapport) | à remplacer | basse |
-| jour 46 | P | 1 | adopte | à déterminer (fenêtre de 24 mois) ter | — | À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
-| jour 47 | L | 1 | adopte | à déterminer (fenêtre de 24 mois) | — | À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
-| jour 48 | P | 0 | rejete | à déterminer (remplacement E) | — | À remplacer (T31, 10277, retirée le 22 décembre 2026 : même question que l'entrée 2, vote devinable) | à remplacer | basse |
-| jour 49 | L | 0 | adopte | à déterminer (remplacement Z) | — | À remplacer (8421 écarté : aucune raison « décision nationale ») | à remplacer | basse |
-| jour 50 | P | 1 | rejete | à déterminer (fenêtre de 24 mois) quater | — | À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
-| jour 51 | T | 1 | adopte | commission des lois | 3061 | Inscrire le consentement dans la définition du viol (T15, en attente : source/en-attente/) | fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21) | fiche écrite |
+| jour 29 | EP | 0 | rejete | commission des finances | 5227 | Supprimer l'établissement prévu pour les bâtiments de l'État | rédigé (fiche) | fiche écrite |
+| jour 30 | L | 1 | adopte | à déterminer (fenêtre de 24 mois) | — | À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
+| jour 31 | SR | 1 | adopte | à déterminer (remplacement Q) | — | À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21) | à remplacer | basse |
+| jour 32 | L | 0 | adopte | à déterminer (remplacement L) | — | À remplacer (8887 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a) ; un amendement de suppression adopté (C21) | à remplacer | basse |
+| jour 33 | SR | 1 | rejete | commission des affaires sociales | 9242 | Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement) | candidat, à lire | basse |
+| jour 34 | L | 1 | rejete | à déterminer (fenêtre de 24 mois) bis | — | À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
+| jour 35 | S | 0 | adopte | à déterminer (remplacement A) | — | À remplacer (recoupement, ancien jour 40) | à remplacer | basse |
+| jour 36 | L | 0 | adopte | à déterminer (remplacement Z) | — | À remplacer (8421 écarté : aucune raison « décision nationale ») | à remplacer | basse |
+| jour 37 | P | 0 | rejete | à déterminer (remplacement E) | — | À remplacer (T31, 10277, retirée le 22 décembre 2026 : même question que l'entrée 2, vote devinable) | à remplacer | basse |
+| jour 38 | EM | 0 | rejete | à déterminer (remplacement J) | — | À remplacer (8828 écarté : pas d attendue « mérite » côté contre) | à remplacer | basse |
+| jour 39 | T | 0 | rejete | à déterminer (remplacement AB) | — | À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition | à remplacer | basse |
+| jour 40 | L | 0 | rejete | à déterminer (remplacement AH) | — | À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle) | à remplacer | basse |
+| jour 41 | EP | 0 | rejete | à déterminer (remplacement O) | — | À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b) | à remplacer | basse |
+| jour 42 | P | 1 | adopte | à déterminer (fenêtre de 24 mois) ter | — | À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
+| jour 43 | EM | 1 | adopte | à déterminer (remplacement AI) | — | À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite ») | à remplacer | basse |
+| jour 44 | L | 0 | adopte | à déterminer (remplacement V) | — | À remplacer (case ajoutée : 3061 pris pour le jour 12) | à remplacer | basse |
+| jour 45 | SR | 0 | rejete | à déterminer (remplacement AJ) | — | À remplacer (3478 écarté : discussion commune de dix amendements, sur le coût du travail plus que sur la solidarité) | à remplacer | basse |
+| jour 46 | SO | 1 | rejete | à déterminer (remplacement D) | — | À remplacer (place laissée par 3261, passé au jour 4) | à remplacer | basse |
+| jour 47 | P | 0 | adopte | à déterminer (fenêtre de 18 mois) | — | À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées | à pourvoir | basse |
+| jour 48 | T | 1 | adopte | commission des lois | 3061 | Inscrire le consentement dans la définition du viol (T15, en attente : source/en-attente/) | fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21) | fiche écrite |
+| jour 49 | S | 0 | rejete | à déterminer (remplacement AD) | — | À remplacer (T22, 5287, retirée : recoupe un essai) | à remplacer | basse |
+| jour 50 | EM | 0 | adopte | à déterminer (remplacement F) | — | À remplacer (8738 écarté : tension illisible) | à remplacer | basse |
+| jour 51 | P | 1 | rejete | à déterminer (fenêtre de 24 mois) quater | — | À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement ») | à pourvoir | basse |
 | jour 52 | EP | 0 | adopte | commission des affaires culturelles et de l'éducation | 7880 | Sport professionnel : amendement après l'article 9 | candidat, à lire | moyenne |
-| jour 53 | S | 0 | rejete | à déterminer (remplacement AD) | — | À remplacer (T22, 5287, retirée : recoupe un essai) | à remplacer | basse |
-| jour 54 | P | 0 | adopte | à déterminer (fenêtre de 18 mois) | — | À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées | à pourvoir | basse |
-| jour 55 | T | 0 | rejete | à déterminer (remplacement AB) | — | À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition | à remplacer | basse |
+| jour 53 | T | 0 | rejete | à déterminer (remplacement S) | — | À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition | à remplacer | basse |
+| jour 54 | SR | 1 | rejete | commission des affaires sociales | 8956 | Supprimer le plafond d'exonération des indemnités de rupture (sécurité sociale 2027, article 6) | candidat, à lire | moyenne |
+| jour 55 | T | 1 | adopte | à déterminer (remplacement X) | — | À remplacer (7001 écarté : article qui demande un rapport) | à remplacer | basse |
 | reserve 1 | T | 1 | adopte | commission des affaires sociales | 7894 | Fin de vie (ensemble) : seulement si le texte du jour 5 tombe (même dossier) | candidat, à lire | moyenne |
 
 ## Comptes
 
-- Rejets parmi les 55 jours : 28 (fenêtres de 28 jours : 10 à 18, C20, vérifié).
-- Par tension (sens 0 / sens 1) : S 4/3 ; EM 3/2 ; SR 4/5 ; P 4/3 ; T 2/2 ; SO 4/4 ; EP 4/4 ; L 4/3.
+- Rejets parmi les 55 jours : 29 (fenêtres de 28 jours : 10 à 18, C20, vérifié).
+- Par tension (sens 0 / sens 1) : S 4/3 ; EM 3/2 ; SR 4/5 ; P 4/3 ; T 2/2 ; SO 4/3 ; EP 5/4 ; L 4/3.
 - « Tradition ou changement » : 2 « tradition » pour 2 « changement » (D-064 : au moins un quart de « tradition ») ; 4 textes du jour (C24 : 6 à 8 sur 56).
 - Commissions : plafond de 6 par fenêtre de 28 jours tenu (C25) ; la commission des affaires sociales est au plafond dans la fenêtre des jours 1 à 28.
 - Textes entiers adoptés : deux au plus par fenêtre de 28 jours (C21, objet du vote) ; T04 et T09 tiennent la première fenêtre, T15 et T19 attendent en réserve leur jour (29 ou après).
-- États : rédigé (fiche) 31, à remplacer 18, candidat, à lire 4, à pourvoir 5, fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21) 1.
+- États : rédigé (fiche) 32, à pourvoir 5, à remplacer 17, candidat, à lire 4, fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21) 1.
