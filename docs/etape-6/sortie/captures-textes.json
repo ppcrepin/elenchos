@@ -1,0 +1,49 @@
+{
+ "origine": "Contenu, le 26 décembre 2026 : le texte du jour 2 du jeu (T12), révélé le 25 décembre à 18h, aux deux places, faute d’un second texte déjà révélé qui suive les sept règles (fiche-app-store-textes.md, 2.1). EN ATTENTE, ne part pas chez Apple : Juridique n’a pas vu ces mots (règle 5, santé ou soins, à juger) ; UX et la Direction artistique n’ont pas accepté le même texte en capture 1 et en captures 2 et 3.",
+ "duJour": {
+  "titre": "Parkings gratuits dans les hôpitaux publics",
+  "lignes": [
+   "Se garer à l’hôpital public deviendrait gratuit pour patients, visiteurs et personnel.",
+   "L’État paierait aux hôpitaux ce que ces parkings leur coûtent.",
+   "Aucun contrat avec une société privée ne pourrait être signé ni renouvelé pour les gérer."
+  ],
+  "raisons": [
+   "Se soigner est un droit : on ne devrait pas payer pour se garer devant l’hôpital.",
+   "Gérer un parking est un métier : celui de sociétés spécialisées, pas celui de l’hôpital.",
+   "Ces frais de parking sont souvent élevés et ne se justifient pas.",
+   "Entretenir et éclairer un parking a un prix, que quelqu’un devra payer."
+  ]
+ },
+ "reponseDuJour": {
+  "position": 4,
+  "raison": 3
+ },
+ "hier": {
+  "titre": "Parkings gratuits dans les hôpitaux publics",
+  "lignes": [
+   "Se garer à l’hôpital public deviendrait gratuit pour patients, visiteurs et personnel.",
+   "L’État paierait aux hôpitaux ce que ces parkings leur coûtent.",
+   "Aucun contrat avec une société privée ne pourrait être signé ni renouvelé pour les gérer."
+  ],
+  "raisons": [
+   "Se soigner est un droit : on ne devrait pas payer pour se garer devant l’hôpital.",
+   "Gérer un parking est un métier : celui de sociétés spécialisées, pas celui de l’hôpital.",
+   "Ces frais de parking sont souvent élevés et ne se justifient pas.",
+   "Entretenir et éclairer un parking a un prix, que quelqu’un devra payer."
+  ]
+ },
+ "reponsesHier": [
+  {
+   "position": 4,
+   "raison": 3
+  },
+  {
+   "position": 2,
+   "raison": 4
+  },
+  {
+   "position": 1
+  }
+ ],
+ "surpriseDeLaSemaine": "Parkings gratuits dans les hôpitaux publics"
+}
