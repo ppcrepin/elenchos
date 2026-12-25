@@ -1,6 +1,6 @@
 # Intégration 3, partie 4, les écrans : ce qui est construit
 
-*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026. Travaux en cours, non relus.*
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026, corrections après la revue comprises.*
 
 Copie de travail `(seconde copie de l’intégration 3)`, branche `integration-3-ecrans`, partie de `914e71e`. Cinq commits, un par thème. Rien n'est poussé ni fusionné. `jeu/src/` n'est pas touché : aucun point ne l'a exigé.
 
@@ -189,7 +189,7 @@ Le garde-fou de 24 px tient partout. Dans les Réglages en 360 × 640, l'ouvertu
 | Fichier | Résultat | Durée |
 |---|---|---|
 | reglages | 55/55 | 39 s |
-| avis-du-cercle | 15/15 | 54 s |
+| avis-du-cercle | 15 passés, 1 sauté (les captures, sans `ELENCHOS_CAPTURES`) | 54 s |
 | entree | 110/110 | 212 s |
 | droits-pages | 22/22 | 52 s |
 | droits-sans-cercle | 24/24 | 31 s |
@@ -222,3 +222,138 @@ Le garde-fou de 24 px tient partout. Dans les Réglages en 360 × 640, l'ouvertu
 - **La rangée collée** était une proposition de la Direction artistique, « à faire valider par UX ». Ce qui défile glisse sous elle sans filet de séparation : les captures sont faites pour qu'UX en juge.
 - **Les nombres d'écrans dans les documents.** Je n'ai touché aucun document. Le test cite « mots-jeu-entier.md, 10.5, « Le compte des écrans » », mais je n'ai pas trouvé cette expression dans ce fichier. Si un document écrit les nombres en 360 × 640, il doit suivre le tableau ci-dessus.
 - **Aucun essai sur WebKit, VoiceOver ou un vrai téléphone.** Tout est mesuré dans Chromium. Comment VoiceOver fait défiler les lignes sous la rangée collée n'est pas vérifié, ni la hauteur qu'un vrai Chrome Android donne à `max-height`.
+
+## Corrections après la revue
+
+Revue : `docs/etape-6/rapports/integration3-partie4-revue-ecrans.md`, verdict « OK avec corrections ». Cinq commits de plus, un par point, avec le nettoyage automatique de git désactivé. Rien n'est poussé ni fusionné. `jeu/src/` n'est pas touché : je l'ai lu sans le modifier.
+
+**Migration : non.**
+
+**La nouvelle tête :** `e776ecd`.
+
+| Commit | Point |
+|---|---|
+| `b191c58` | 1. La feuille « Signaler » a son propre avis (constat 1) |
+| `3e1a04a` | 2. Une erreur du serveur pose aussi la marque d'incertitude (constat 2) |
+| `4a2c7b1` | 3. Une marge de défilement sous la rangée collée (remarque a) |
+| `c660781` | 4. Le refus du défi arrêté gardé sur son lien seulement (remarque b) |
+| `e776ecd` | 5. Le témoin du test du constat 2 regarde sous les rangées (remarque f) |
+
+En tout, 9 fichiers changés, 361 lignes ajoutées et 41 retirées.
+
+### 1. Constat 1 : la panne de « Signaler » sous les rangées
+
+**Ce qui change** (`public/ecrans/reglages.js`). J'applique la correction proposée.
+- `chargerDroits` reçoit d'où part la demande, N6 ou la feuille.
+- Pour N6, la panne va dans `memoire.avis`, seulement si N6 est encore à l'écran et ouvert par le même geste. Ce dernier point est un ajout : un compteur d'ouvertures règle le même défaut quand N6 est rouvert.
+- Pour la feuille, la panne va dans `memoire.signaler.avis`, seulement si c'est la même ouverture (le même objet) et qu'elle attend encore les blancs.
+- La feuille dessine son attente et sa panne avec son propre avis.
+
+**Les tests** (`reglages.test.ts`).
+- Les quatre temps du scénario, avec « rien sous les rangées » vérifié à chaque temps. Le texte est lu hors de la feuille.
+- La variante rare : la demande de N6 est encore en route quand « Signaler » s'ouvre.
+- N6 rouvert pendant que la demande d'avant est en route.
+
+**Contre-épreuve.** Sur l'ancien `reglages.js`, les trois tests échouent. Le test du constat 2 échoue aussi (voir le point 5).
+
+### 2. Constat 2 : la marque d'incertitude après une erreur du serveur
+
+**Ce que dit le serveur, lu sans le modifier.**
+- `src/base/effacement.ts` : le second passage ne bute pas sur un joueur déjà parti. Toutes ses requêtes ne touchent alors aucune ligne, et il réussit. Le scénario exact de la revue (« échoue sur un joueur déjà parti ») ne se produit donc pas : le serveur répond « C'est effacé. ».
+- Mais un 500 peut quand même suivre un effacement fait. Exemple : la base est perdue au moment de valider, la validation est passée, et le second passage échoue sur la même panne. Toute erreur levée pendant le travail donne `erreur_serveur` (`src/serveur/serveur.ts`). Le trou de la revue est donc réel.
+- `indisponible` n'est pas dans le contrat de cette route (`AvecSession | ErreurCommune`). Je l'ai compté par prudence, comme demandé.
+- Les autres refus (trop de demandes, requête invalide, origine refusée, mise à jour requise) viennent avant le travail de la route. Ils ne posent pas la marque.
+
+**La phrase incertaine reste vraie dans les quatre chemins**, dans le cas demandé : une erreur 500 qui n'a rien effacé, puis la session expirée entre-temps.
+- **Les trois chemins provisoires** (défi arrêté, `entree.js`, `compte.js`) disent « C'est effacé, ou ça le sera. », puis « Si ce n'est pas déjà fait, tes réponses s'effacent d'elles-mêmes au bout de 7 jours ». C'est vrai : le ménage efface tout joueur provisoire 7 jours après sa création, quoi qu'il arrive à sa session (`src/base/menage.ts`). Et une session provisoire ne dure jamais plus de 7 jours.
+- **Les Réglages** disent « On ne sait pas si c'est effacé. », puis « touche « J'ai déjà un compte » : … sinon, touche de nouveau « Tout effacer » ». C'est vrai dans tous les cas.
+
+J'ai donc touché les quatre chemins.
+
+**Ce qui change.**
+- `effacementPeutEtreFait` (`compte.js`) réunit les deux codes.
+- Chacun des quatre chemins pose la marque sur ces codes.
+- Les commentaires des marques sont mis à jour.
+
+**Les tests** (`rien-efface.test.ts`).
+- Un test par chemin, sur l'iPhone : le premier envoi efface tout et répond 500 (« Ça n'a pas marché »). Retouché, le serveur refuse faute de session, et l'écran dit qu'on ne sait pas.
+- Un témoin : un refus 429, rien d'effacé, puis la session échue. L'écran dit « Rien n'a été effacé. ».
+
+**Contre-épreuves.**
+- Chaque chemin privé de sa ligne fait échouer son seul test : 4 fois sur 4.
+- Une aide trop large, qui accepte toute erreur, fait échouer le témoin.
+
+### 3. Remarque a : une marge de défilement sous la rangée collée
+
+**Ce qui change** (`public/style.css`) : `scroll-padding-top: 44px` sur la zone qui défile de la feuille.
+
+**La hauteur est mesurée.** Sur l'ouverture, la rangée fait 44 px avec le texte de 16, 20, 24 et 32 px, en 320 × 568, 360 × 640 et 375 × 667. C'est la cible de « Fermer » : son texte ne la dépasse pas.
+
+**Une limite.** Sur une partie, la rangée prend deux lignes en 320 px de large avec 32 px de texte (83,5 px). Mais une partie est coupée pour tenir, et ne défile pas.
+
+**Le test** (`droits-pages.test.ts`). En 320 × 568, la feuille défilée au bout, on fait venir la première ligne de l'« En bref » au plus près. Elle s'arrête sous la rangée, à 127 px.
+
+**Contre-épreuves.**
+- Dans le test, sans la règle : la ligne s'arrête à 83 px, sous la rangée.
+- Avec l'ancienne feuille de style : le test échoue, la marge n'est pas posée.
+
+**Pourquoi ni le clavier ni le titre.**
+- Au clavier, seuls « Fermer » et les titres du sommaire prennent la main. Les titres sont au bas de l'ouverture, et ne passent jamais sous la rangée, même avec le texte doublé.
+- Le titre de la feuille qui reprend la main ne montre rien : Chromium le centre, et il ne passe pas sous la rangée même sans la marge.
+
+### 4. Remarque b : l'issue `inconnu` restreinte au lien du défi arrêté
+
+C'était simple et sûr, je l'ai fait.
+
+**Ce qui change** (`defi-arrete.js`, `entree.js`).
+- Le refus garde le lien que l'écran montrait au toucher (`lienDuRefus`).
+- L'issue `inconnu` ne montre le refus que pour ce lien (`refusSurLeLien`).
+- Un autre lien mort dit « Ce lien ne marche pas ».
+- Le refus revient ensuite à l'accueil (`refusGarde`, inchangé).
+
+**Le test** (`defi-arrete.test.ts`). L'état est relu : le refus reste sur son lien. Puis un autre lien mort est touché : « Ce lien ne marche pas » paraît.
+
+**Contre-épreuve.** Sur l'ancien code, le test échoue : le refus s'affichait.
+
+### 5. Remarques e et f
+
+**Remarque f.** Le témoin « la feuille ouverte » du test du constat 2 vérifie maintenant qu'il n'y a rien sous les rangées, la feuille ouverte puis fermée, et son titre le dit. Sur l'ancien code, il échoue à ce témoin.
+
+**Remarque e.** `avis-du-cercle` compte 16 tests : 15 passés et 1 sauté (les captures, sans `ELENCHOS_CAPTURES`). C'est corrigé plus haut dans ce rapport.
+
+### Ce qui n'est pas fait
+
+Les remarques c et d, et le filet ou le fondu proposés par UX : non faits, comme demandé.
+
+### Vérifications
+
+Base jetable sur le port 55071, `IGNORER_HORAIRES=oui`, fichier par fichier, chaque série sous 10 min :
+
+| Fichier | Résultat | Durée |
+|---|---|---|
+| reglages | 58/58 | 50 s |
+| defi-arrete | 14/14 | 14 s |
+| rien-efface | 72/72 | 94 s |
+| droits-pages | 23/23 | 57 s |
+| defi-arrete-lien | 51/51 | 98 s |
+| entree | 110/110 | 213 s |
+| compte | 20/20 | 14 s |
+| porte-web | 70/70 | 134 s |
+| porte-web-serveur | 6/6 | 20 s |
+| reseau-place | 10/10 | 19 s |
+| droits-sans-cercle | 24/24 | 30 s |
+| avis-du-cercle | 15 passés, 1 sauté | 59 s |
+
+**Le reste :**
+- `npx tsc -p tsconfig.interface.json` : 0.
+- `npm run -s controle` : 0. Lu en entier : les textes sont OK, puis « Historique git non lu (git absent) », puis « Contrôle : OK ». C'est le même objet manquant que dans la première partie. J'ai passé les quatre motifs de secrets du contrôle sur mes cinq nouveaux commits : rien trouvé.
+- `npm run -s build` : 0, 217 tests.
+- La base est arrêtée et effacée. Mes fichiers de travail sont effacés ; il reste ce rapport et les captures.
+
+### Limites
+
+- **Tant que l'état lu dit encore « défi arrêté », le choix se fait par l'état, pas par le lien.** Je n'ai pas touché cette condition, qui existait avant moi : dans ce cas, tout lien mort touché montre l'écran du défi arrêté. La restriction du point 4 ne joue qu'une fois l'état relu.
+- **`indisponible` ne peut pas revenir de cette route aujourd'hui.** Il est compté par prudence.
+- **Le scénario de la revue pour le constat 2 n'est pas exact.** Le second passage réussit sur un joueur déjà parti. Le trou vient d'ailleurs : la validation faite puis perdue, avec une base toujours en panne au second passage. Je l'ai établi à la lecture, sans le reproduire sur une vraie base.
+- **La marge de défilement** n'est vérifiée que dans Chromium, pour une ligne amenée par `scrollIntoView`. Le défilement de VoiceOver sur WebKit reste à voir à la main.
+- **L'historique git de la copie** reste abîmé : le contrôle complet est à refaire dans une copie saine avant de pousser.
