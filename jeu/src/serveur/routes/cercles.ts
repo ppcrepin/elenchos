@@ -51,7 +51,8 @@
 // l'a vu annoncé, ou au plus tard au 18h suivant. Dans les titres passés, chaque ligne suit sa propre borne (D-140
 // point 7) : celle d'un jour d'avant le jour révélé y entre à 18h, quand elle quitte les visages ; celle du jour révélé
 // (le dimanche), une fois vue annoncée, et sa semaine aussi, ou au 18h suivant. La marque est l'étape vue la plus
-// avancée de sa révélation (D-116 point 4 a ; `ceQueLeJoueurAVu`, routes/revelation.ts), lue une fois par demande. Les tempéraments, qui ne sont pas annoncés, ne passent pas par elle.
+// avancée de sa révélation (D-116 point 4 a ; `ceQueLeJoueurAVu`, routes/revelation.ts), lue une fois par demande au plus, et seulement s'il reste une ligne du jour révélé à juger
+// (`vuALaDemande`). Les tempéraments, qui ne sont pas annoncés, ne passent pas par elle.
 // La pause et le sommeil (règle 5 ; lot 2, `membresActifs`, eveil.ts) : le bandeau « Il faut trois joueurs pour
 // deviner. », dans Le Cercle comme dans Aujourd'hui, compte les membres hors pause ; tout le reste compte les membres.
 // Un membre en pause garde sa place sur les barres et sous son visage, sans marque : rien n'est annoncé au cercle.
@@ -91,7 +92,7 @@ import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../texte
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { compterLaReponseDejaDonnee } from './repondre.ts';
-import { creerRevelation, type Annonce, type CeQueLeJoueurAVu } from './revelation.ts';
+import { creerRevelation, vuALaDemande, type Annonce, type CeQueLeJoueurAVu, type VuALaDemande } from './revelation.ts';
 import type { TableDuModule } from './index.ts';
 import type { GestesVu } from './vu.ts';
 
@@ -300,14 +301,16 @@ export type LireLeVu = (c: pg.ClientBase, joueur: string, maintenant: Date) => P
  *    dimanche, fait sur les seules réponses déjà révélées (CONTRAT.md, 1.4 et partie 8). Comme un titre, un tempérament
  *    n'y entre que si le 18h du jour dont il date (`depuis`, son dimanche) est passé : rien d'annoncé plus tard (P-26). */
 export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date,
-  vu: CeQueLeJoueurAVu): Promise<{ readonly distinctions: ReadonlyMap<string, readonly Distinction[]>; readonly surprise: string | null }> {
+  vu: VuALaDemande): Promise<{ readonly distinctions: ReadonlyMap<string, readonly Distinction[]>; readonly surprise: string | null }> {
   // Aucun membre (le joueur déclaré n'en est pas, `membresDuCercle`) : rien du cercle.
   if (membres.length === 0) return { distinctions: new Map(), surprise: null };
   const f = fenetreDesTitres(maintenant);
-  const titres = (await c.query<{ sorte: Annonce; jour: string; membre: string | null; texte: string | null }>(
+  const lues = (await c.query<{ sorte: Annonce; jour: string; membre: string | null; texte: string | null }>(
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre, t.texte_id AS texte FROM titre t
       WHERE t.cercle_id = $1 AND t.jour >= $2::date AND t.jour < $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
-    [cercle, f.depuis, f.avant])).rows.filter((t) => vu.annonce(cercle, t.jour, t.sorte));
+    [cercle, f.depuis, f.avant])).rows;
+  const lu = await vu(lues.map((t) => t.jour));
+  const titres = lues.filter((t) => lu.annonce(cercle, t.jour, t.sorte));
   const temperaments = await temperamentsDuCercle(c, cercle, membres);
   const distinctions = new Map<string, readonly Distinction[]>();
   for (const m of membres) {
@@ -334,13 +337,14 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
  *    partant est effacé par la base (D-066, point 1) ;
  *  - la surprise de la semaine n'est pas un titre : elle n'y est pas. Aucun total (R7). */
 export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, membres: readonly MembreLu[], maintenant: Date,
-  vu: CeQueLeJoueurAVu): Promise<TitresPasses['semaines']> {
+  vu: VuALaDemande): Promise<TitresPasses['semaines']> {
   if (membres.length === 0) return [];
-  const lignes = (await c.query<{ sorte: TitrePasse['titre']; jour: string; membre: string | null }>(
+  const lues = (await c.query<{ sorte: TitrePasse['titre']; jour: string; membre: string | null }>(
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre FROM titre t
       WHERE t.cercle_id = $1 AND t.sorte = ANY ($2::text[]) AND t.jour <= $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
-    [cercle, ORDRE_DISTINCTIONS, fenetreDesTitres(maintenant).depuis])).rows
-    .filter((l) => l.jour < vu.jour || (vu.semaine(cercle, dimancheDeLaSemaine(l.jour)) && vu.annonce(cercle, l.jour, l.sorte)));
+    [cercle, ORDRE_DISTINCTIONS, fenetreDesTitres(maintenant).depuis])).rows;
+  const vue = await vu(lues.map((l) => l.jour));
+  const lignes = lues.filter((l) => l.jour < vue.jour || (vue.semaine(cercle, dimancheDeLaSemaine(l.jour)) && vue.annonce(cercle, l.jour, l.sorte)));
   // Une place vidée (null) n'est celle d'aucun membre actuel : le moteur la rend « un ancien membre ».
   const passes = titresPasses(
     lignes.map((l): TitrePasse => ({ dimanche: jourDeDateISO(dimancheDeLaSemaine(l.jour)), titre: l.sorte, titulaire: l.membre ?? '' })),
@@ -403,7 +407,7 @@ export function creerCercles(d: DependancesRoutes, o: { readonly ceQueLeJoueurAV
   /** Le Cercle (4.2, 1.15, 5.9, 5.13). */
   async function cercleVu(c: pg.PoolClient, ctx: ContexteAvecSession, place: Place): Promise<Cercle> {
     const membres = await membresDuCercle(c, place.cercle.id, ctx.session.joueur);
-    const vu = await lireLeVu(c, ctx.session.joueur, ctx.maintenant);
+    const vu = vuALaDemande(lireLeVu, c, ctx.session.joueur, ctx.maintenant);
     const sous = await sousLesVisages(c, place.cercle.id, membres, ctx.maintenant, vu);
     const surprise = sous.surprise === null ? null : await lireTexte(c, sous.surprise);
     const vus = await portraitsVus(c, cleReponses(), membres.map((m) => m.joueur), ctx.maintenant);
@@ -516,7 +520,7 @@ export function creerCercles(d: DependancesRoutes, o: { readonly ceQueLeJoueurAV
           const place = await maPlace(c, ctx.session.joueur, e.cercle);
           if (place === null) return null;
           const membres = await membresDuCercle(c, place.cercle.id, ctx.session.joueur);
-          const vu = await lireLeVu(c, ctx.session.joueur, ctx.maintenant);
+          const vu = vuALaDemande(lireLeVu, c, ctx.session.joueur, ctx.maintenant);
           return { cercle: place.cercle, semaines: await titresPassesDuCercle(c, place.cercle.id, membres, ctx.maintenant, vu) };
         });
         return r === null ? { erreur: 'introuvable' } : { donnees: r };

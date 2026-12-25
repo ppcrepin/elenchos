@@ -76,7 +76,7 @@ import type { LireLeVu } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { curseurAffiche } from './entree.ts';
 import type { TableDuModule } from './index.ts';
-import { creerRevelation, type CeQueLeJoueurAVu } from './revelation.ts';
+import { creerRevelation, vuALaDemande, type VuALaDemande } from './revelation.ts';
 import type { GestesVu } from './vu.ts';
 
 /** L'ordre des distinctions dans une semaine de Mes titres : les titres de la semaine (règle 12), puis les badges
@@ -84,18 +84,20 @@ import type { GestesVu } from './vu.ts';
 const ORDRE_DISTINCTIONS: readonly (Titre | Badge)[] = ['devin', 'mystere', 'fidele', 'sans_faute', 'pas_de_cote'];
 
 /** Ses titres et badges (5.2), semaine par semaine (voir en tête). */
-async function sesSemaines(c: pg.ClientBase, joueur: string, vu: CeQueLeJoueurAVu): Promise<MesTitres['semaines']> {
+async function sesSemaines(c: pg.ClientBase, joueur: string, vu: VuALaDemande): Promise<MesTitres['semaines']> {
   // Les titres que la base rattache à lui : ceux d'une de ses places. Ceux d'un cercle quitté n'y sont pas : c'est la
   // base qui les écarte. Au départ, sa place est effacée et `titre.membre_id` passe à NULL (« un ancien membre »,
   // migration 0001 ; déclencheur `membre_avant_depart`, migration 0002), et la jointure sur `membre` ne les trouve plus.
   // Les garder ici demanderait d'abord qu'un départ garde ce lien (une migration, lot 7).
-  const lignes = (await c.query<{ sorte: Titre | Badge; jour: string; cercle: string; arrive: Date; cercle_id: string }>(
+  const lues = (await c.query<{ sorte: Titre | Badge; jour: string; cercle: string; arrive: Date; cercle_id: string }>(
     `SELECT t.sorte, t.jour::text AS jour, k.intitule AS cercle, m.arrive_le AS arrive, k.id AS cercle_id
        FROM titre t
        JOIN membre m ON m.id = t.membre_id
        JOIN cercle k ON k.id = t.cercle_id
       WHERE m.joueur_id = $1 AND t.sorte <> 'surprise' AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
-    [joueur])).rows.filter((l) => vu.annonce(l.cercle_id, l.jour, l.sorte));
+    [joueur])).rows;
+  const lu = await vu(lues.map((l) => l.jour));
+  const lignes = lues.filter((l) => lu.annonce(l.cercle_id, l.jour, l.sorte));
   const parSemaine = new Map<string, typeof lignes>();
   for (const l of lignes) {
     const dimanche = dimancheDeLaSemaine(l.jour);
@@ -193,7 +195,7 @@ export function creerMoi(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu?: 
         const joueur = ctx.session.joueur;
         const donnees = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<MesTitres> => ({
           temperaments: await temperamentsDeLaPersonne(c, joueur),
-          semaines: await sesSemaines(c, joueur, await lireLeVu(c, joueur, ctx.maintenant)),
+          semaines: await sesSemaines(c, joueur, vuALaDemande(lireLeVu, c, joueur, ctx.maintenant)),
         }));
         return { donnees };
       },

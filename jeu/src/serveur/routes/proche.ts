@@ -40,7 +40,7 @@ import { champsExacts } from '../routeur.ts';
 import { lireTextes, raisonsAffichees, texteNomme, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { maPlace, membresDuCercle, sousLesVisages, visageDe, type LireLeVu, type MembreLu, type Place } from './cercles.ts';
-import { creerRevelation, type CeQueLeJoueurAVu } from './revelation.ts';
+import { creerRevelation, vuALaDemande, type VuALaDemande } from './revelation.ts';
 import type { DependancesRoutes } from './commun.ts';
 import type { TableDuModule } from './index.ts';
 
@@ -62,7 +62,7 @@ function reponseAffichee(t: TexteGarde, r: ReponseClaire): ReponseAffichee {
  *  révèle à la fin de son jour de jeu (18h) : avant, elle n'est pas lue. Une carte de la manche du soir ne compte
  *  qu'une fois son verdict vu (`vu.verdict`), ou au 18h suivant. */
 async function sesSurprisesPourMoi(c: pg.ClientBase, cle: Buffer, place: Place, membres: readonly MembreLu[], lui: MembreLu,
-  vu: CeQueLeJoueurAVu): Promise<SurpriseProche[]> {
+  vu: VuALaDemande): Promise<SurpriseProche[]> {
   const manches = (await c.query<{ id: string; texte: string; jour: string }>(
     `SELECT m.id, m.texte_id AS texte, m.jour::text AS jour FROM manche m
       WHERE m.devineur_membre_id = $1 AND fin_du_jour_de_jeu(m.jour) <= instant_du_jeu()
@@ -87,7 +87,7 @@ async function sesSurprisesPourMoi(c: pg.ClientBase, cle: Buffer, place: Place, 
   }
   const lus = await lireTextes(c, textes);
   const ordreArrivee = membres.map((m) => m.joueur);
-  const surprises: SurpriseProche[] = [];
+  const candidates: { readonly jour: string; readonly ordre: number; readonly surprise: SurpriseProche }[] = [];
   for (const manche of manches) {
     const texte = lus.get(manche.texte);
     if (texte === undefined) throw new Error('proche : texte introuvable');
@@ -104,12 +104,14 @@ async function sesSurprisesPourMoi(c: pg.ClientBase, cle: Buffer, place: Place, 
     const sienne = reponses.get(`${lui.joueur} ${manche.texte}`);
     ici.forEach((x, i) => {
       if (comptes[i] !== lui.joueur || x.carte.verdict !== 'faux' || sienne === undefined) return;
-      if (!vu.verdict(place.cercle.id, manche.jour, x.carte.ordre)) return;
       const pose = x.carte.visage === null ? undefined : parMembre.get(x.carte.visage);
-      surprises.push({ texte: texteNomme(texte), reponse: reponseAffichee(texte, sienne), tuPensais: pose === undefined ? null : visageDe(pose) });
+      candidates.push({ jour: manche.jour, ordre: x.carte.ordre,
+        surprise: { texte: texteNomme(texte), reponse: reponseAffichee(texte, sienne), tuPensais: pose === undefined ? null : visageDe(pose) } });
     });
   }
-  return surprises;
+  // La marque, seulement s'il reste une surprise du soir à juger (`vuALaDemande`).
+  const lu = await vu(candidates.map((x) => x.jour));
+  return candidates.filter((x) => lu.verdict(place.cercle.id, x.jour, x.ordre)).map((x) => x.surprise);
 }
 
 /** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`). */
@@ -128,7 +130,7 @@ export function creerProche(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu
     const lui = membres.find((m) => m.membre === e.membre && !m.moi);
     if (lui === undefined) return null;
     const cle = cleReponses();
-    const vu = await lireLeVu(c, ctx.session.joueur, ctx.maintenant);
+    const vu = vuALaDemande(lireLeVu, c, ctx.session.joueur, ctx.maintenant);
     const distinctions = (await sousLesVisages(c, place.cercle.id, [lui], ctx.maintenant, vu)).distinctions.get(lui.membre) ?? [];
     const toi = (await portraitDuJoueur(c, cle, ctx.session.joueur)).portrait;
     const sien = (await portraitsVus(c, cle, [lui.joueur], ctx.maintenant)).get(lui.joueur);

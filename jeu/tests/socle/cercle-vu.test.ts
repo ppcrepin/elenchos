@@ -41,7 +41,7 @@ import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { membresDuCercle, sousLesVisages, titresPassesDuCercle } from '../../src/serveur/routes/cercles.ts';
-import type { CeQueLeJoueurAVu } from '../../src/serveur/routes/revelation.ts';
+import type { VuALaDemande } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { temperamentsDeLaPersonne } from '../../src/serveur/temperaments.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -630,7 +630,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         const lisible = (await c.query<{ id: string }>('SELECT id FROM membre WHERE cercle_id = $1', [FAMILLE])).rows.map((l) => l.id);
         const membres = await membresDuCercle(c, FAMILLE, J.Nina.id);
         // Tout vu de la révélation : seule la garde de `membresDuCercle` laisse le cercle vide.
-        const toutVu: CeQueLeJoueurAVu = { jour: '2026-11-18', annonce: () => true, semaine: () => true, verdict: () => true };
+        const toutVu: VuALaDemande = async () => ({ jour: '2026-11-18', annonce: () => true, semaine: () => true, verdict: () => true });
         const sous = await sousLesVisages(c, FAMILLE, membres, JEUDI_10H, toutVu);
         return { lisible, membres, distinctions: [...sous.distinctions], surprise: sous.surprise,
           titres: await titresPassesDuCercle(c, FAMILLE, membres, JEUDI_10H, toutVu) };

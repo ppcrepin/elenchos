@@ -34,6 +34,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
+import type pg from 'pg';
 import { enTransaction, nomRole } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation, Visage } from '../../src/contrat.ts';
 import { F } from '../../src/regles/fraction.ts';
@@ -43,7 +44,8 @@ import { ajouterJours, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
 import { curseurAffiche } from '../../src/serveur/routes/entree.ts';
-import { creerRevelation, figerLesPasDeCoteEnAttente, figerLesTitresEnAttente, tirageDuServeur, type Annonce } from '../../src/serveur/routes/revelation.ts';
+import { membresDuCercle, sousLesVisages, titresPassesDuCercle } from '../../src/serveur/routes/cercles.ts';
+import { creerRevelation, figerLesPasDeCoteEnAttente, figerLesTitresEnAttente, tirageDuServeur, vuALaDemande, type Annonce, type VuALaDemande } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -955,6 +957,34 @@ describe('le dimanche soir : Le Pas de Côté, Le Sans-Faute, la phrase de la se
         s.horloge.regler(ici);
         await marque();
       }
+    });
+
+    test('vu annoncé, lu seulement s’il le faut : sans ligne du jour révélé, la révélation ne se recalcule pas ; avec, une fois pour Le Cercle entier ; les mêmes réponses (revue de « vu annoncé », constat 3)', async () => {
+      const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
+      let lectures = 0;
+      const comptee = (c: pg.ClientBase, joueur: string, maintenant: Date) => { lectures += 1; return rev.ceQueLeJoueurAVu(c, joueur, maintenant); };
+      /** Le Cercle de Marie dans « Famille », comme la route le lit : sous les visages, puis les titres passés, avec le même
+       *  `vu`. `toujours` : la marque lue dans tous les cas, comme avant (la référence). */
+      const leCercle = (maintenant: Date, toujours: boolean) => commeJoueur(base, n('Marie').id, async (c) => {
+        const membres = await membresDuCercle(c, FAMILLE.id, n('Marie').id);
+        const vu: VuALaDemande = toujours ? async () => rev.ceQueLeJoueurAVu(c, n('Marie').id, maintenant)
+          : vuALaDemande(comptee, c, n('Marie').id, maintenant);
+        const sous = await sousLesVisages(c, FAMILLE.id, membres, maintenant, vu);
+        return { sous: [...sous.distinctions], surprise: sous.surprise, passes: await titresPassesDuCercle(c, FAMILLE.id, membres, maintenant, vu) };
+      }, undefined, maintenant);
+      // Vendredi soir : aucune ligne de « Famille » n'est du vendredi ; Le Pas de Côté de jeudi est sous les visages.
+      assert.equal((await base.admin.query('SELECT 1 FROM titre WHERE cercle_id = $1 AND jour = $2', [FAMILLE.id, VENDREDI])).rowCount, 0);
+      const vendredi = A_PARIS(VENDREDI, 18, 25);
+      const sansLire = await leCercle(vendredi, false);
+      assert.equal(lectures, 0, 'vendredi : aucune lecture de la révélation');
+      assert.deepEqual(sansLire, await leCercle(vendredi, true));
+      assert.ok(sansLire.sous.some(([, d]) => d.includes('pas_de_cote')), 'le badge de jeudi, sous les visages');
+      // Dimanche soir : les lignes du dimanche se jugent à la marque, lue une fois pour les deux listes.
+      const dimanche = A_PARIS(DIMANCHE_2, 18, 25);
+      const lu = await leCercle(dimanche, false);
+      assert.equal(lectures, 1, 'dimanche : une lecture, pour sous les visages et les titres passés');
+      assert.deepEqual(lu, await leCercle(dimanche, true));
     });
 
     /** Un coin à part, effacé par `fin` : Nina, dans trois cercles (A, B, C, dans l'ordre de son arrivée), chacun avec Le

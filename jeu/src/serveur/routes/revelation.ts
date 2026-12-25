@@ -522,6 +522,22 @@ export type CeQueLeJoueurAVu = {
   verdict(cercle: string, jour: string, ordre: number): boolean;
 };
 
+/** `ceQueLeJoueurAVu`, lu seulement s'il le faut (revue de « vu annoncé », constat 3). On lui donne les jours des lignes à
+ *  juger. Si aucune n'est du jour révélé, la marque ne change aucune réponse (`auJour`, dans `ceQueLeJoueurAVu` : avant ce
+ *  jour, vu ; après, pas vu) : la révélation ne se recalcule pas, et les réponses viennent de cette seule borne. Sinon,
+ *  elle se lit, une fois au plus par demande, même pour plusieurs listes (Le Cercle : sous les visages, puis les titres
+ *  passés). Une ligne du jour révélé oubliée dans la liste ne fuirait pas : elle serait cachée jusqu'au 18h suivant. */
+export type VuALaDemande = (jours: readonly string[]) => Promise<CeQueLeJoueurAVu>;
+
+export function vuALaDemande(lire: (c: pg.ClientBase, joueur: string, maintenant: Date) => Promise<CeQueLeJoueurAVu>,
+  c: pg.ClientBase, joueur: string, maintenant: Date): VuALaDemande {
+  const revele = jourRevele(maintenant);
+  const parLaBorne = (_cercle: string, jour: string): boolean => jour < revele;
+  const sansLaMarque: CeQueLeJoueurAVu = { jour: revele, annonce: parLaBorne, semaine: parLaBorne, verdict: parLaBorne };
+  let lu: Promise<CeQueLeJoueurAVu> | null = null;
+  return async (jours) => (jours.includes(revele) ? (lu ??= lire(c, joueur, maintenant)) : sansLaMarque);
+}
+
 /** Le cercle d'une étape qui en porte un (une attribution, un titre, une surprise, un badge), sinon null. */
 const cercleDeLEtape = (id: string): string | null => new RegExp(`^[atsb]-(${UUID})(?:-|$)`).exec(id)?.[1] ?? null;
 
