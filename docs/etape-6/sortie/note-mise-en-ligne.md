@@ -63,9 +63,10 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
 - **Pendant le chevauchement** (25 secondes environ, la dernière fois), l'ancienne version répond encore aux joueurs. Elle lit et écrit sur la base déjà changée. D'après le code, rien de ce qu'elle écrit n'est refusé ni faussé. Elle respecte la coupure, comme la nouvelle.
 - **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
 - **Les pages déjà ouvertes dans Chrome** gardent les écrans d'aujourd'hui jusqu'à ce qu'on les recharge. Elles continuent de jouer : le serveur leur envoie seulement ce qu'elles savent dessiner. Les nouveaux écrans viennent quand on recharge la page.
-- **L'application iPhone d'aujourd'hui** marche avec le nouveau serveur. Aucune nouvelle version n'est obligatoire. Le serveur lui envoie seulement ce qu'elle sait dessiner. Deux écrans attendent sa prochaine version :
+- **L'application iPhone d'aujourd'hui** marche avec le nouveau serveur. Aucune nouvelle version n'est obligatoire tant que vous êtes seul à l'avoir : l'annonce dit pourquoi. Le serveur lui envoie seulement ce qu'elle sait dessiner. Deux écrans attendent sa prochaine version :
   - la phrase de la semaine quand le portrait est encore flou : d'ici là, elle est sautée ;
   - l'écran de l'invité dont le défi s'est arrêté : d'ici là, il voit l'écran d'avant.
+- **Un redémarrage entre 17h45 et 18h** fait perdre les badges rares de ce soir-là. C'est voulu : un badge en moins vaut mieux qu'un badge sans annonce. Les heures interdites, de 17h30 à 18h30, l'évitent déjà pour une mise en ligne.
 - **Les lignes du journal des premiers jours.**
   - *L'alerte du nettoyage, muette.* Tant que vous n'avez pas posé le réglage `ALERTE_PORTEUR`, le journal dit à chaque démarrage :
     `{"evenement":"reglages","detail":"reglages incomplets","manquants":["ALERTE_PORTEUR"]}`
