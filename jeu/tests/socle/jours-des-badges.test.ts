@@ -19,7 +19,8 @@
 //   « Finir » sous l'ancienne, le voit sans qu'il lui ait été annoncé.
 // - Un redémarrage autour de 18h : à 17h50, les badges du jour sont perdus (accepté) ; à 18h03, après la note du
 //   planificateur, ils restent. Le dimanche à 17h50 : ni badge, ni « des titres ce soir » pour un Sans-Faute seul.
-// - La base tient la règle : une ligne ne s'écrit jamais avant 18h ce jour-là, ni par un autre module que le ménage.
+// - La base tient la règle : une ligne ne s'écrit jamais avant 18h ce jour-là, ni à partir du 18h suivant, ni par un
+//   autre module que le ménage ; un jeu coupé à 18h et rouvert le lendemain avant 18h note encore son jour.
 // - Le vrai démarrage (`node src/serveur/principal.ts`, sur une base neuve) dit au journal si la garde est en place :
 //   1 en ligne (CONTAINER), 0 en local ; avant « pret ».
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
@@ -35,8 +36,9 @@ import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contr
 import { creerCeQuiAttend } from '../../src/serveur/attente.ts';
 import { badgesDuJour, creerNoteDuJourDesBadges, fermerLaGarde, serveurDu18h, type GardeDesBadges } from '../../src/serveur/badges.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
-import { instantParis, partiesParis } from '../../src/serveur/horloge.ts';
+import { horlogeReglable, instantParis, partiesParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
+import { creerPlanificateur, type Minuteur } from '../../src/serveur/planificateur.ts';
 import { figerLesTitresEnAttente, tirageDuServeur } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
@@ -518,6 +520,32 @@ describe('les jours des badges : la règle, et la base qui la tient', () => {
       assert.equal(await badgesDuJour(c, MARDI_29, garde), true, 'mardi : sa ligne, écrite avant');
       assert.equal(await badgesDuJour(c, MERCREDI_30, garde), false, 'mercredi : ni la garde, ni la ligne');
     });
+  });
+
+  test('la borne haute : seul le dernier jour clos s’inscrit ; un jeu coupé à 18h, rouvert le lendemain avant 18h, note encore son jour (revue de la table, constat 5)', async () => {
+    const [J, J1, K, K1] = ['2027-02-01', '2027-02-02', '2027-02-03', '2027-02-04'];
+    const inscrire = (jour: string, instant: Date) => enTransaction(base.module('menage'), { instant }, (c) =>
+      c.query('INSERT INTO jour_des_badges (jour) VALUES ($1)', [jour]));
+    const lus = async (de: string) => (await base.admin.query<{ j: string }>('SELECT jour::text AS j FROM jour_des_badges WHERE jour >= $1 ORDER BY 1', [de])).rows.map((l) => l.j);
+    await assert.rejects(inscrire('2020-01-01', A_PARIS(J, 18, 5)), /row-level security/, 'un jour ancien');
+    await assert.rejects(inscrire(J, A_PARIS(J1, 18, 0)), /row-level security/, 'au 18h suivant');
+    await inscrire(K, A_PARIS(K1, 17, 59, 59));
+    assert.deepEqual(await lus(J), [K], 'jusqu’à la dernière seconde avant le 18h suivant');
+    // Le jeu coupé avant le tour de 18h du lundi 1er février (le planificateur arrêté), rouvert le mardi à 17h40 : son
+    // premier tour note le lundi, dont la révélation est encore en cours.
+    const horloge = horlogeReglable(A_PARIS(J, 17, 50));
+    const jamais: Minuteur = { attendre: () => ({ annuler() {} }) };
+    const p = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null, horloge,
+      journal: creerJournal(() => {}), minuteur: jamais,
+      jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: A_PARIS(J, 10) } }) });
+    p.demarrer();
+    p.arreter();
+    horloge.regler(A_PARIS(J1, 17, 40));
+    p.demarrer();
+    const t0 = Date.now();
+    while (!(await lus(J)).includes(J) && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
+    p.arreter();
+    assert.deepEqual(await lus(J), [J, K]);
   });
 });
 

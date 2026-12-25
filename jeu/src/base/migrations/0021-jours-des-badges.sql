@@ -16,7 +16,7 @@
 -- perdre les badges du jour : accepté, un badge en moins vaut mieux qu'un badge muet.
 --
 -- Une ligne par jour de jeu, la date seule, aucune donnée de joueur. Écrite par le ménage seul (le module du
--- planificateur), jamais avant 18h ce jour-là ; lue par le jeu (la révélation, le planificateur qui fige au nom d'un
+-- planificateur), jamais avant 18h ce jour-là, ni à partir du 18h suivant : seul le dernier jour clos s'inscrit ; lue par le jeu (la révélation, le planificateur qui fige au nom d'un
 -- membre) et par le ménage. Jamais changée ni effacée : une ligne par jour, gardée tant que la base existe.
 --
 -- Un retour en arrière, en mode « roles » : un serveur d'avant cette migration qui démarre pendant qu'un serveur plus
@@ -34,6 +34,11 @@ ALTER TABLE jour_des_badges FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE jour_des_badges FROM PUBLIC;
 CREATE POLICY jour_des_badges_lecture ON jour_des_badges FOR SELECT USING (module_courant() IN ('jeu', 'menage'));
 -- Jamais avant 18h ce jour-là, à l'heure déclarée du serveur (`instant_du_jeu`) : une ligne écrite d'avance ne prouverait
--- rien.
+-- rien. Jamais à partir du 18h suivant (revue de la table des jours des badges, constat 5) : seul le dernier jour clos
+-- reste inscriptible, celui dont la révélation est en cours, le seul que le code écrive (src/serveur/badges.ts,
+-- `creerNoteDuJourDesBadges`) ; une ligne pour un jour plus ancien, écrite par un défaut ou par un geste, donnerait les
+-- badges d'un jour que l'ancienne version a pu servir. Un serveur dont le planificateur n'a pas tourné entre deux 18h
+-- (plus de 24 heures de panne, ou un jeu coupé jusque-là) perd ce jour-là.
 CREATE POLICY jour_des_badges_ecriture ON jour_des_badges FOR INSERT
-  WITH CHECK (module_courant() = 'menage' AND fin_du_jour_de_jeu(jour) <= instant_du_jeu());
+  WITH CHECK (module_courant() = 'menage' AND fin_du_jour_de_jeu(jour) <= instant_du_jeu()
+    AND instant_du_jeu() < fin_du_jour_de_jeu(jour + 1));
