@@ -361,7 +361,9 @@ let ouverturesN6 = 0;
  *  pas. » sans rien qui l'explique (revue des écrans de l'intégration 3, partie 3, constat 2). La feuille et l'écran ne
  *  partagent plus d'avis : une panne lue dans la feuille ne reste pas sous les rangées des Réglages, et la feuille
  *  rouverte ne montre pas l'ancienne panne pendant que sa demande est en route (revue des écrans de l'intégration 3,
- *  partie 4, constat 1). @param {Gestes} g @param {'droits' | 'signaler'} depuis */
+ *  partie 4, constat 1). Les blancs venus, d'une demande plus ancienne que celle qui a échoué, la panne de la feuille
+ *  s'efface : elle ne reste pas sous l'adresse (relecture des corrections de la partie 4, constat B ; N6, lui, ne dessine
+ *  son avis que pendant l'attente). @param {Gestes} g @param {'droits' | 'signaler'} depuis */
 async function chargerDroits(g, depuis) {
   const pour = generation;
   const n6 = ouverturesN6;
@@ -374,6 +376,8 @@ async function chargerDroits(g, depuis) {
     return;
   }
   memoire.droits = d;
+  // Seule la panne part : la phrase d'une copie (« Adresse copiée », ou son échec) reste.
+  if (memoire.signaler.avis === C.reseau.injoignable) memoire.signaler.avis = null;
 }
 
 /** L'interrupteur du message de 18h. @param {Vue} vue @param {Gestes} g */

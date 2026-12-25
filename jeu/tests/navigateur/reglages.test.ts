@@ -1259,6 +1259,36 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
     }
   });
 
+  // Relecture des corrections de la partie 4, constat B : la panne de la demande la plus récente restait sous l'adresse
+  // quand une demande plus ancienne répondait ensuite.
+  test('relecture des corrections, constat B : la demande récente échoue, puis l’ancienne répond ; l’adresse, sans la panne dessous', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versLesReglages({ srv });
+    const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+    try {
+      // Ouverte, le serveur lent ; fermée, rouverte : une seconde demande part.
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      await attendre(async () => lachers.length > 0);
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await apresLaFeuille(p.page);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      // La seconde échoue tout de suite : la panne, dans la feuille.
+      await lacher(p.page, lachers, 1, null);
+      await feuille.getByText(PANNE).waitFor();
+      // La première répond enfin : l'adresse, sans la panne dessous.
+      await lacher(p.page, lachers, 0, BLANCS);
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      assert.ok(!m(await feuille.innerText()).includes(m(PANNE)), `pas la panne sous l’adresse : « ${await feuille.innerText()} »`);
+      await rienDessous(p.page, 'l’adresse venue');
+      assert.equal(srv.corpsDe('GET /api/droits').length, 2);
+    } finally {
+      await p.fermer();
+    }
+  });
+
   test('partie 4, constat 1, la variante : la demande de N6 encore en route quand « Signaler » s’ouvre ; sa panne ne s’écrit pas dans la feuille, qui attend la sienne', async () => {
     const { srv, lachers } = droitsRetenus();
     const p = await versTesDonnees({ srv });
