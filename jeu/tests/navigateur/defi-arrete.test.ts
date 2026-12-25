@@ -70,7 +70,7 @@ function serveur(o: { arrete?: boolean; perdreLaReponse?: boolean } = {}) {
         faits += 1;
         return enveloppe(revelationDe(faits as 2));
       // Le lien touché de nouveau : sa ligne est partie avec la place de Thomas.
-      case 'POST /api/lien': return enveloppe(arrete ? { etat: 'inconnu' } : { etat: 'entree_en_cours' });
+      case 'POST /api/lien': return enveloppe(arrete || (d.corps as { jeton?: string } | null)?.jeton !== JETON ? { etat: 'inconnu' } : { etat: 'entree_en_cours' });
       case 'POST /api/tout-effacer':
         if (session === 'aucune') return erreur('non_connecte', 401);
         session = 'aucune';
@@ -352,6 +352,38 @@ describe('« Effacer » quand la session est perdue, depuis le lien touché de n
       await attendreEcran(page, 'accueil');
       assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien ne repart pas');
       assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+  // Revue des écrans de l'intégration 3, partie 4, remarque b : pendant qu'un refus attend son « Fermer », un autre lien
+  // mort montrait ce refus, pas « Ce lien ne marche pas ».
+  test('un autre lien mort, touché pendant que le refus attend son « Fermer » : « Ce lien ne marche pas », pas le refus', async () => {
+    const srv = serveur({ arrete: true });
+    const o = await ouvrirPage({
+      taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api: srv.repondre,
+      pont: { jeton: PROVISOIRE, accord: 'granted', adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` },
+    });
+    try {
+      const page = o.page;
+      await verifierLEcran(page);
+      await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      await attendreEcranCharge(page, 'defi_arrete_effacer');
+      srv.perdreLaSession();
+      await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await attendreEcranCharge(page, 'defi_arrete_rien_efface');
+      // L'état relu (le retour au premier plan) ne connaît plus de session : le refus reste, sur son lien.
+      const lus = srv.corpsDe('GET /api/etat').length;
+      await page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+      for (let i = 0; i < 100 && srv.corpsDe('GET /api/etat').length === lus; i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), 'defi_arrete_rien_efface', 'gardé sur son lien');
+      // Un autre lien, mort lui aussi.
+      const AUTRE = 'M'.repeat(43);
+      await page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${AUTRE}' })`);
+      await attendreEcranCharge(page, 'lien_illisible');
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }, { jeton: AUTRE }]);
+      assert.deepEqual(await verifierEcran(page), []);
     } finally {
       await o.fermer();
     }
