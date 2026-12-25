@@ -85,11 +85,11 @@ export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
 /** La première fabrication de l'application qui sait montrer `defi_arrete` (revue de code du lot 7, second tour,
  *  constat 3). Une application installée avant ne connaît pas cet état : elle ne montrerait aucun écran. Elle reçoit
  *  donc `dehors`, ce qu'elle recevait avant lui, et montre l'accueil. 25 : le prochain numéro d'exécution
- *  d'`app-testflight.yml` au 25 décembre 2026 (la 24 est la dernière) ; la première fabrication qui porte ces écrans a
- *  ce numéro ou un plus grand (null tant qu'aucune ne les portait). Le numéro s'écrit ici, dans un changement relu,
- *  quand la fabrication qui porte les écrans du lot 7 part sur TestFlight, jamais avant (Juridique) ; ses numéros ne
- *  font que monter (`.github/workflows/app-testflight.yml`), donc toutes les suivantes le connaissent aussi. Sur la
- *  liste du départ d'une fabrication : DECISIONS-TECHNIQUES.md, 1.10. */
+ *  d'`app-testflight.yml` au 25 décembre 2026 (la 24 est la dernière) ; la première fabrication qui porte ces
+ *  écrans a ce numéro ou un plus grand (null tant qu'aucune ne les portait). Le numéro s'écrit ici, dans un
+ *  changement relu, quand la fabrication qui porte les écrans du lot 7 part sur TestFlight, jamais avant
+ *  (Juridique) ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les suivantes
+ *  le connaissent aussi. Sur la liste du départ d'une fabrication : DECISIONS-TECHNIQUES.md, 1.10. */
 export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = 25;
 
 /** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui

@@ -51,7 +51,7 @@ test('`connaitDefiArrete` : une page de la porte web de cette version ; une appl
   assert.equal(connaitDefiArrete({ porte: 'web', ecrans: 1 }, null, 2), false);
   assert.equal(connaitDefiArrete({ ecrans: 1 }, null), false, 'sans la porte, la génération ne compte pas');
   assert.equal(connaitDefiArrete({}, null), false);
-  assert.equal(connaitDefiArrete({ fabrication: 999_999_999 }, null), false, 'aucune fabrication ne le connaît encore');
+  assert.equal(connaitDefiArrete({ fabrication: 999_999_999 }, null), false, 'sans numéro écrit (`null`), aucune');
   assert.equal(connaitDefiArrete({ fabrication: 41 }, 42), false);
   assert.equal(connaitDefiArrete({ fabrication: 42 }, 42), true);
   assert.equal(connaitDefiArrete({ fabrication: 43 }, 42), true);
