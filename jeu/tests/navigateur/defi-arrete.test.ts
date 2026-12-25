@@ -7,7 +7,11 @@
 // - les deux autres chemins : l'état relu à l'ouverture, et le lien touché de nouveau ;
 // - ce que l'écran ne dit jamais : la cause, le pseudo de l'invitant ; pas de « Continuer » ; la ligne de la reprise,
 //   cachée tant que son réglage est éteint ;
-// - la porte web ; chaque écran passe les vérifications communes, aux deux tailles du jeu et dans les deux palettes.
+// - la porte web ; chaque écran passe les vérifications communes, aux deux tailles du jeu et dans les deux palettes ;
+// - « Effacer » quand la session est perdue : « Rien n'a été effacé. » et la phrase des 7 jours, ou, après un envoi
+//   resté sans réponse, « C'est effacé, ou ça le sera. », comme les autres chemins de « Effacer mes réponses » ; gardé
+//   au retour au premier plan, « Fermer » mène à l'accueil ; mesuré en 360 × 640 et en 320 × 568, avec sa contre-épreuve
+//   (relevé de Front-end, annonce-integration3-frontend.md, partie 3).
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
@@ -38,12 +42,16 @@ const REPRISE = 'Si un proche t’envoie une nouvelle invitation avant, elles se
 const REPRISE_ALLUMEE = { fichier: 'ecrans/defi-arrete.js', de: 'export const MONTRER_LA_REPRISE = false;', par: 'export const MONTRER_LA_REPRISE = true;' };
 
 /** Le serveur d'un invité de Thomas, au milieu de son défi (un texte répondu). `arrete()` : Thomas quitte le cercle ; le
- *  lien part avec sa place, et le défi avec lui. */
-function serveur(o: { arrete?: boolean } = {}) {
+ *  lien part avec sa place, et le défi avec lui. `perdreLaSession()` : la session provisoire prend fin (ses 7 jours) ;
+ *  comme le vrai serveur (routes/reglages.ts), `POST /api/tout-effacer` répond alors `non_connecte`, avant tout
+ *  effacement. `perdreLaReponse` : le premier effacement se fait, la session part avec le joueur, mais sa réponse se perd
+ *  (une réponse illisible, comme le réseau coupé au retour). */
+function serveur(o: { arrete?: boolean; perdreLaReponse?: boolean } = {}) {
   const recus: { route: string; corps: unknown; jeton: string | null }[] = [];
   let session: Etat['session'] = 'provisoire';
   let arrete = o.arrete === true;
   let faits = 1;
+  let effaces = 0;
   const etat = (): Etat => ({
     session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: true, email: false },
     message: { disponible: true }, finDuTest: null,
@@ -66,11 +74,17 @@ function serveur(o: { arrete?: boolean } = {}) {
       case 'POST /api/tout-effacer':
         if (session === 'aucune') return erreur('non_connecte', 401);
         session = 'aucune';
+        effaces += 1;
+        // Une réponse illisible, que client.js traite comme rien de revenu (rien-efface.test.ts, `perdre`).
+        if (o.perdreLaReponse && effaces === 1) return { statut: 502, corps: 'réponse perdue' };
         return enveloppe({ efface: true, voie: null, revoque: false });
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, arreter: () => { arrete = true; }, corpsDe: (route: string) => recus.filter((x) => x.route === route) };
+  return {
+    repondre, recus, arreter: () => { arrete = true; }, corpsDe: (route: string) => recus.filter((x) => x.route === route),
+    perdreLaSession: () => { session = 'aucune'; }, effaces: () => effaces,
+  };
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ');
@@ -203,6 +217,141 @@ describe('le défi arrêté : les autres chemins', () => {
     try {
       await verifierLEcran(o.page);
       await effacerEtFermer(o, srv, true);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
+/** L'écran tel qu'il se montre : ce que le corps contient et ce qu'il montre, ce qui défile, et « Fermer ». */
+async function mesurerLEcran(page: import('playwright-core').Page) {
+  return page.evaluate(`document.fonts.ready.then(() => {
+    const s = document.querySelector('section.ecran');
+    const c = s.querySelector(':scope > .corps');
+    const visible = c.clientHeight;
+    c.style.flex = 'none';
+    const contenu = c.getBoundingClientRect().height;
+    c.style.flex = '';
+    const defilent = [...document.querySelectorAll('section.ecran, section.ecran *')]
+      .filter((e) => { const y = getComputedStyle(e).overflowY; return (y === 'auto' || y === 'scroll') && e.scrollHeight > e.clientHeight + 1; })
+      .map((e) => e.className);
+    const d = document.scrollingElement;
+    const f = [...s.querySelectorAll('button')].find((x) => x.textContent === 'Fermer').getBoundingClientRect();
+    return { contenu, visible, defilent, pageDefile: d.scrollHeight > d.clientHeight + 1, fermer: { haut: f.top, bas: f.bottom, hauteur: f.height }, fenetre: innerHeight };
+  })`) as Promise<{ contenu: number; visible: number; defilent: string[]; pageDefile: boolean; fermer: { haut: number; bas: number; hauteur: number }; fenetre: number }>;
+}
+
+/** L'écran de fin : son titre, ses phrases, ses boutons, et si le titre a la main (VoiceOver le lit en premier). */
+async function lireLaFin(page: import('playwright-core').Page) {
+  const l = await page.evaluate(`(() => {
+    const s = document.querySelector('section.ecran');
+    const t = s.querySelector('h1');
+    return { titre: t ? t.textContent : '', phrases: [...s.querySelectorAll('.corps p')].map((x) => x.textContent), boutons: [...s.querySelectorAll('button')].map((x) => x.textContent),
+      main: t !== null && document.activeElement === t };
+  })()`) as { titre: string; phrases: string[]; boutons: string[]; main: boolean };
+  return { ...l, titre: m(l.titre), phrases: l.phrases.map(m), boutons: l.boutons.map(m) };
+}
+
+describe('« Effacer » quand la session est perdue : le même écran de fin que les autres chemins de « Effacer mes réponses »', () => {
+  const RIEN = ['Rien n’a été effacé.', 'Tes réponses s’effacent quand même d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.'];
+  const INCERTAIN = ['C’est effacé, ou ça le sera.', 'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.'];
+  const TAILLES = [
+    { nom: 'iPhone, 320 × 568', porte: 'iphone' as const },
+    { nom: 'Chrome, 360 × 640', porte: 'web' as const },
+  ];
+  for (const taille of TAILLES) {
+    for (const incertain of [false, true]) {
+      test(`${taille.nom} : ${incertain ? 'après un envoi resté sans réponse, « C’est effacé, ou ça le sera. »' : '« Rien n’a été effacé. », puis la phrase des 7 jours'} ; gardé au retour au premier plan ; « Fermer » mène à l’accueil ; l’écran tient sans défiler`, async (t) => {
+        const srv = serveur({ arrete: true, perdreLaReponse: incertain });
+        const web = taille.porte === 'web';
+        const o = web
+          ? await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: PROVISOIRE } })
+          : await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 320, height: 568 }, pont: { jeton: PROVISOIRE, accord: 'granted' }, api: srv.repondre });
+        try {
+          const page = o.page;
+          if (web) await page.setViewportSize({ width: 360, height: 640 });
+          else {
+            // L'iPhone SE de 2016 : la barre d'état de 20 points.
+            const cdp = await o.contexte.newCDPSession(page);
+            await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: 20, bottom: 0 } } as never);
+          }
+          await verifierLEcran(page);
+          await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+          await attendreEcranCharge(page, 'defi_arrete_effacer');
+          if (incertain) {
+            // Le premier envoi efface tout, mais sa réponse se perd : « Elenchos ne répond pas. », et le joueur réessaie.
+            await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+            await page.locator('section.ecran', { hasText: 'Elenchos ne répond pas.' }).waitFor();
+            assert.equal(srv.effaces(), 1);
+          } else {
+            // La session prend fin, la confirmation ouverte ; puis le toucher.
+            srv.perdreLaSession();
+          }
+          await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+          const nom = incertain ? 'defi_arrete_efface_incertain' : 'defi_arrete_rien_efface';
+          await attendreEcranCharge(page, nom);
+          const fin = await lireLaFin(page);
+          const [titre, phrase] = (incertain ? INCERTAIN : RIEN).map(m);
+          assert.deepEqual([fin.titre, fin.phrases, fin.boutons], [titre, [phrase], ['fermer']], 'le titre, la phrase, « Fermer », rien d’autre');
+          // Le titre reçoit la main, et VoiceOver le lit en premier.
+          for (let i = 0; i < 40 && !(await lireLaFin(page)).main; i++) await page.waitForTimeout(50);
+          assert.ok((await lireLaFin(page)).main, 'la main sur le titre');
+          if (web) assert.ok(!(await texte(page)).includes('iphone'), 'aucun mot de l’iPhone');
+          assert.deepEqual(await verifierEcran(page), [], nom);
+          // D-112 : d'un bloc, sans défiler ; « Fermer » entier dans la fenêtre, 44 px au moins.
+          const e = await mesurerLEcran(page);
+          t.diagnostic(`${taille.nom}, ${nom} : ${Math.round(e.contenu)} px de contenu pour ${e.visible} px visibles, ${Math.round(e.visible - e.contenu)} px de marge ; « Fermer » de ${Math.round(e.fermer.haut)} à ${Math.round(e.fermer.bas)} px, fenêtre de ${e.fenetre} px`);
+          assert.deepEqual([e.defilent, e.pageDefile], [[], false], 'rien ne défile');
+          assert.ok(e.contenu <= e.visible - 24 + 1, `la marge de D-112 : ${Math.round(e.contenu)} px pour ${e.visible}`);
+          assert.ok(e.fermer.hauteur >= 44 && e.fermer.bas <= e.fenetre, `« Fermer » : ${JSON.stringify(e.fermer)}`);
+          // Un seul envoi refusé, sous la session provisoire ; le jeton part de l'appareil.
+          assert.deepEqual(srv.corpsDe('POST /api/tout-effacer').map((x) => x.jeton), incertain ? [PROVISOIRE, PROVISOIRE] : [PROVISOIRE]);
+          assert.equal(await page.evaluate(web ? "localStorage.getItem('elenchos.jeton')" : 'globalThis.__fauxPont.trousseau()'), null, 'le jeton part');
+          // Le joueur quitte l'application, puis revient : l'état relu ne connaît plus de session, et l'écran reste.
+          const lus = srv.corpsDe('GET /api/etat').length;
+          await page.evaluate(web ? "document.dispatchEvent(new Event('visibilitychange'))" : "globalThis.__fauxPont.emettre('App', 'resume', {})");
+          for (let i = 0; i < 100 && srv.corpsDe('GET /api/etat').length === lus; i++) await page.waitForTimeout(50);
+          assert.ok(srv.corpsDe('GET /api/etat').length > lus, 'l’état relu');
+          await page.waitForTimeout(400);
+          assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), nom, 'gardé jusqu’à « Fermer »');
+          // « Fermer » : l'accueil.
+          await page.getByRole('button', { name: 'Fermer' }).click();
+          await attendreEcran(page, 'accueil');
+          assert.deepEqual(await verifierEcran(page), []);
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});
+
+describe('« Effacer » quand la session est perdue, depuis le lien touché de nouveau', () => {
+  test('le refus, gardé au retour au premier plan (l’état relu dit `dehors`, le lien est encore là) ; « Fermer » : l’accueil, et le lien ne repart pas', async () => {
+    const srv = serveur({ arrete: true });
+    const o = await ouvrirPage({
+      taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api: srv.repondre,
+      pont: { jeton: PROVISOIRE, accord: 'granted', adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON}` },
+    });
+    try {
+      const page = o.page;
+      await verifierLEcran(page);
+      await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      await attendreEcranCharge(page, 'defi_arrete_effacer');
+      srv.perdreLaSession();
+      await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await attendreEcranCharge(page, 'defi_arrete_rien_efface');
+      const lus = srv.corpsDe('GET /api/etat').length;
+      await page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+      for (let i = 0; i < 100 && srv.corpsDe('GET /api/etat').length === lus; i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), 'defi_arrete_rien_efface', 'gardé jusqu’à « Fermer », pas « Ce lien ne marche pas »');
+      assert.deepEqual(await verifierEcran(page), []);
+      await page.getByRole('button', { name: 'Fermer' }).click();
+      await attendreEcran(page, 'accueil');
+      assert.equal(srv.corpsDe('POST /api/lien').length, 1, 'le lien ne repart pas');
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

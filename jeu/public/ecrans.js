@@ -22,7 +22,7 @@ import { isolerLaFeuille, placerLeReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
 import { ecranDeConnexion, oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, oublierLeSuiviDuDefi, refusGarde as refusGardeDuCompte } from './ecrans/compte.js';
-import { defiArrete, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefiArrete } from './ecrans/defi-arrete.js';
+import { defiArrete, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefiArrete, refusGarde as refusGardeDuDefiArrete } from './ecrans/defi-arrete.js';
 import { oublierDeviner } from './ecrans/deviner.js';
 import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi, refusGarde as refusGardeDuDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
@@ -72,17 +72,18 @@ function point(vue, g) {
 }
 
 /** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
- *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
- *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. Un refus
- *  d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », à la place de l'accueil
- *  (`accueilOuRefus` ; revue de code de « Rien n'a été effacé », constat 2). Une nouvelle session rangée (`nouvelleSession`,
- *  app.js) les emporte tous, refus compris : aucun ne se montre à un joueur reconnecté (constat 3).
+ *  Réglages, du parcours de compte, du défi ou du défi arrêté (seconde revue de code du 23 décembre 2026, constat 1).
+ *  L'écran de fin reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est
+ *  l'accueil. Un refus d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », à la
+ *  place de l'accueil (`accueilOuRefus` ; revue de code de « Rien n'a été effacé », constat 2). Une nouvelle session
+ *  rangée (`nouvelleSession`, app.js) les emporte tous, refus compris : aucun ne se montre à un joueur reconnecté
+ *  (constat 3).
  *  @param {{ nouvelleSession?: boolean }} [o] */
 export function oublierLesFinsDEffacement(o = {}) {
   oublierLaFinDEffacementDesReglages(o);
   oublierLaFinDEffacementDuCompte(o);
   oublierLaFinDEffacementDuDefi(o);
-  oublierLaFinDEffacementDuDefiArrete();
+  oublierLaFinDEffacementDuDefiArrete(o);
 }
 
 /** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
@@ -125,7 +126,7 @@ export function oublierLaSession(o = {}) {
  *  vient de le toucher. @type {Ecran} */
 const accueilOuRefus = {
   dessiner: (vue, g) => ecranDeConnexion(vue, g) ?? refusGardeDesReglages(vue, g) ?? refusGardeDuCompte(vue, g) ?? refusGardeDuDefi(vue, g)
-    ?? accueil.dessiner(vue, g),
+    ?? refusGardeDuDefiArrete(vue, g) ?? accueil.dessiner(vue, g),
 };
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */

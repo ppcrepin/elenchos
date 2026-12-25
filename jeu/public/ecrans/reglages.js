@@ -343,12 +343,20 @@ export async function lireDroits(g) {
   return r.reponse.ok ? r.reponse.donnees : 'indisponible';
 }
 
-/** `GET /api/droits`, pour N6 et « Signaler un problème ». @param {Gestes} g */
+/** `GET /api/droits`, pour N6 et « Signaler un problème ». Sans réponse, la panne ne se dit que là où elle se lit : sur
+ *  N6, ou dans la feuille « Signaler un problème » encore ouverte, qui attend les blancs. Le joueur revenu à « Tes
+ *  données » ou aux Réglages avant la fin du délai, ou qui a fermé la feuille, n'y lit pas « Elenchos ne répond pas. »
+ *  sans rien qui l'explique (revue des écrans de l'intégration 3, partie 3, constat 2). La feuille rouverte après
+ *  « indisponible » garde sa phrase pendant qu'elle redemande (constat 3) : la panne ne se poserait alors que sous les
+ *  rangées, derrière elle, et y resterait après sa fermeture. @param {Gestes} g */
 async function chargerDroits(g) {
   const pour = generation;
   const d = await lireDroits(g);
   if (pour !== generation) return;
-  if (d === null) { memoire.avis = C.reseau.injoignable; return; }
+  if (d === null) {
+    if (memoire.ou === 'droits' || (memoire.signaler.ouvert && memoire.droits === null)) memoire.avis = C.reseau.injoignable;
+    return;
+  }
   memoire.droits = d;
 }
 
@@ -808,7 +816,10 @@ function dessinerReglages(vue, g, r, onglets) {
         ligne(R.signaler.lien, '', () => {
           memoire.signaler = { ouvert: true, avis: null };
           g.rendre();
-          if (memoire.droits === null) void chargerDroits(g).then(() => g.rendre());
+          // Pas encore lus, ou « indisponible » (429 et 500 compris, `lireDroits`) : la feuille redemande à chaque
+          // ouverture, comme celle de la carte (entree.js, `ouvrirDroits`), pour que « Réessaie dans un moment » marche
+          // (revue des écrans de l'intégration 3, partie 3, constat 3).
+          if (memoire.droits === null || memoire.droits === 'indisponible') void chargerDroits(g).then(() => g.rendre());
         }),
         // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
         // sépare « Me déconnecter » : ni écart ni second filet.

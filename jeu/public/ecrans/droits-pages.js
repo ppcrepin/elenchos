@@ -141,9 +141,12 @@ export function partie(l, d, web, niveau, rendre) {
 }
 
 /**
- * La feuille de la carte, en pages : toujours de la même hauteur, la plus grande (85 % de l'écran), pour que « Fermer »
- * reste à la même place d'un écran à l'autre (mots-jeu-entier.md, 10.5, point 4) ; les gestes de page en bas de la
- * feuille, hors de ce qui défile, comme le bas d'un écran.
+ * La feuille de la carte, en pages : toujours de la même hauteur, la plus grande, pour que « Fermer » reste à la même
+ * place d'un écran à l'autre (mots-jeu-entier.md, 10.5, point 4) : 85 % de l'écran ; sur les petits écrans (moins de
+ * 660 px de haut, ou moins de 370 px de large et de 720 px de haut), tout l'écran sous la barre d'état moins une bande
+ * de voile de 48 px (public/style.css ; Direction artistique, qdd-360x640-resserrement-da.md, voie A). Les gestes de page
+ * en bas de la feuille, hors de ce qui défile, comme le bas d'un écran ; quand l'ouverture défile, la rangée de
+ * « Fermer » reste en haut.
  * @param {EnfantSimple[]} contenu @param {HTMLElement | null} gestes @param {{ fermer: () => void, nomFermer: string, nom: string }} o
  */
 export function feuilleEnPages(contenu, gestes, o) {
