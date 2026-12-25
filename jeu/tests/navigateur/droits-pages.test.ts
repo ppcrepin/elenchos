@@ -442,6 +442,8 @@ const SANS_RANGEE_COLLEE = {
   de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }',
   par: '',
 };
+/** La marge du défilement sous la rangée collée (public/style.css) : retirée pour la contre-épreuve. */
+const SANS_MARGE_DU_DEFILEMENT = { fichier: 'style.css', de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }', par: '' };
 
 /** La feuille de la carte, son ouverture et « Fermer » : leurs places, ce qui défile, et ce que le doigt touche au milieu
  *  de « Fermer ». */
@@ -521,6 +523,37 @@ describe('« Qui, durée, droits » dans la feuille de la carte, sur les petits 
         await attendreEcran(p.page, 'entree_carte');
         for (const nom of [TEXTES.entree.carte.accepter, TEXTES.entree.carte.refuser]) assert.equal(await p.page.getByRole('button', { name: nom }).count(), 1, nom);
         assert.deepEqual(p.erreurs, []);
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+  // Revue des écrans de l'intégration 3, partie 4, remarque a : sans marge de défilement, rien ne garantit que ce que le
+  // lecteur d'écran fait venir s'arrête sous la rangée collée. Au clavier, seuls « Fermer » et les titres du sommaire
+  // prennent la main, et les titres, au bas de l'ouverture, n'y passent jamais. Une ligne de l'« En bref » amenée au plus
+  // près (`scrollIntoView`, `nearest`), la feuille défilée au bout, le montre ; le titre de la feuille qui reprend la main
+  // ne le montre pas : Chromium le centre, il ne passe pas dessous même sans la marge.
+  test('320 × 568 : défilée au bout, une ligne de l’« En bref » qu’on fait venir s’arrête sous la rangée collée ; contre-épreuve : sans la marge du défilement, dessous', async (t) => {
+    for (const marge of [true, false]) {
+      const p = await ouvrirSE({ carte: true, ecran: { width: 320, height: 568 }, remplacer: marge ? [] : [SANS_MARGE_DU_DEFILEMENT] });
+      try {
+        await versLaFeuille(p);
+        await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = z.scrollHeight; })()`);
+        await p.page.evaluate(`document.querySelector('.feuille .box p').scrollIntoView({ block: 'nearest' })`);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        const x = await p.page.evaluate(`(() => {
+          const z = document.querySelector('.feuille-defile');
+          const rangee = document.querySelector('.feuille .hd-n6').getBoundingClientRect();
+          return { haut: document.querySelector('.feuille .box p').getBoundingClientRect().top, rangee: rangee.bottom, hauteurRangee: rangee.height,
+            marge: getComputedStyle(z).scrollPaddingTop, descendu: z.scrollTop };
+        })()`) as { haut: number; rangee: number; hauteurRangee: number; marge: string; descendu: number };
+        t.diagnostic(`${marge ? 'avec' : 'sans'} la marge (${x.marge}) : la première ligne dès ${Math.round(x.haut)} px, la rangée de ${x.hauteurRangee} px jusqu’à ${Math.round(x.rangee)} px`);
+        if (marge) {
+          assert.equal(x.marge, `${x.hauteurRangee}px`, 'la marge, à la hauteur de la rangée');
+          assert.ok(x.haut >= x.rangee - 1, `la ligne sous la rangée, jamais dessous : ${JSON.stringify(x)}`);
+        } else {
+          assert.ok(x.haut < x.rangee - 1, `la contre-épreuve : la ligne dessous : ${JSON.stringify(x)}`);
+        }
       } finally {
         await p.fermer();
       }
