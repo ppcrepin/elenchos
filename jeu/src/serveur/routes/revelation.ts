@@ -122,12 +122,14 @@ const BADGES: readonly Badge[] = ['pas_de_cote', 'sans_faute'];
  *  portrait encore flou, règle 18, forme 3 ; Front-end, annonce-integration3-frontend.md, partie 2). Une application
  *  installée avant dessine toujours un curseur : sans lui, le dessin de l'étape échoue (le « Suivant » qui y mène ne fait
  *  rien, « Finir la révélation » attend sans fin). Elle ne reçoit donc pas l'étape de la phrase quand le curseur manque ;
- *  elle la reçoit quand il y en a un. null : aucune fabrication de l'application ne le sait encore. Le numéro s'écrit
- *  ici, dans un changement relu, quand la fabrication qui porte les écrans de cette version part sur TestFlight, jamais
- *  avant (Juridique) ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`), donc toutes les
- *  suivantes le savent aussi. Sur le modèle de `PREMIERE_FABRICATION_DEFI_ARRETE` (entree.ts), et sur la même liste
- *  du départ d'une fabrication (DECISIONS-TECHNIQUES.md, 1.10). */
-export const PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR: number | null = null;
+ *  elle la reçoit quand il y en a un. 25 : le prochain numéro d'exécution d'`app-testflight.yml` au 25 décembre
+ *  2026 (la 24 est la dernière) ; la première fabrication qui porte ces écrans a ce numéro ou un plus grand (null
+ *  tant qu'aucune ne les portait). Le numéro s'écrit ici, dans un changement relu, quand la fabrication qui porte les
+ *  écrans de cette version part sur TestFlight, jamais avant (Juridique) ; ses numéros ne font que monter
+ *  (`.github/workflows/app-testflight.yml`), donc toutes les suivantes le savent aussi. Sur le modèle de
+ *  `PREMIERE_FABRICATION_DEFI_ARRETE` (entree.ts), et sur la même liste du départ d'une fabrication
+ *  (DECISIONS-TECHNIQUES.md, 1.10). */
+export const PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR: number | null = 25;
 
 /** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui sait
  *  dessiner la phrase sans curseur : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js). Une page
