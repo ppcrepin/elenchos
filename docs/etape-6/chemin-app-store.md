@@ -49,8 +49,8 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
 | La version finale : les finitions, la réparation du relecteur, le texte du jour 28 s'il est entré au lot, et les deux numéros de fabrication écrits à la valeur 25 | Équipe | les relectures du samedi | 1 h |
-| L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base, et quels mots vous attendrez dans les Logs | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
-| La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce ; votre accord vaut « allez-y », sauf si vous écrivez « attends » | 5 min, puis le redémarrage ; **avant 15h** |
+| L'annonce de la version : ce qui change sur votre iPhone. Elle dit aussi si la réparation du relecteur change la base. Les mots à trouver dans les Logs viennent avec le message d'envoi | Orchestrateur, puis porteur | la version relue | 10 min pour vous |
+| La mise à jour du serveur, puis votre contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | Équipe, puis porteur | l'annonce, puis votre « allez-y », à la question qui la suit | 5 min, puis le redémarrage ; **avant 15h** |
 | La fabrication de la version 25, depuis la même version du code, puis son traitement chez Apple | Équipe, puis Apple | la mise à jour du serveur | 15 à 20 min, puis 10 à 30 min |
 | Installer la version 25 depuis TestFlight, et lire son numéro, sans doute `1.0 (25)` | Porteur | le message de l'équipe | 3 min ; **vers 17h** |
 | Jouer : ce jour-là, attendre notre message de 17h avant de répondre ; puis répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
@@ -122,7 +122,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 
 **Comment on compte : au jour où le texte ouvre.** Un soir sans texte, c'est un 18h où rien n'ouvre. La règle se lit donc ainsi : le dernier texte en ligne ouvre au plus tôt le jour de l'envoi plus 21 jours.
 
-**Où on en est.** Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Le texte du jour 28 a passé ses cinq vérifications. Quatre retouches de mots y sont faites, et leur relecture à l'aveugle de reprise est en cours : il entre au lot si elle passe. Il ouvrirait le 18 janvier. Le texte du jour 29 est écrit, et ses cinq vérifications tournent. D'autres jours restent à écrire.
+**Où on en est** (nuit du 25 au 26 décembre). Le premier jour du jeu est le 22 décembre. 27 textes du jour sont en ligne : le dernier, celui du jour 27, ouvre le 17 janvier. Les textes des jours 28, 29 et 30 ont passé toutes leurs vérifications et sont entrés au lot : ils ouvrent les 18, 19 et 20 janvier. Ils partent avec la version du dimanche 27. Une fois en ligne, l'envoi peut se faire jusqu'au mercredi 30. Le jour 31 se cherche.
 
 | Envoi le | Dernier texte ouvert au plus tôt le | Manquent, avec 27 textes | Manquent, avec le jour 28 en ligne |
 |---|---|---|---|
@@ -231,7 +231,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 1 | Les finitions d'écran et leurs relectures | Front-end, UX, Direction artistique, relectures | samedi 26 |
 | 2 | La réparation du relecteur qui quitte, pour la version du dimanche ; sinon, les notes changées (3.3) | Back-end, Juridique | samedi 26 |
 | 3 | Les deux numéros de fabrication, écrits à 25 dans la version finale ; l'outil de fabrication ne tourne pas avant (3.1) | Front-end, Back-end | dimanche 27, le matin |
-| 4 | L'annonce de la version 25 au porteur, en mots courants. Elle porte la phrase d'UX sur le plus petit iPhone, après son circuit ; ce que la réparation du relecteur change ; et les mots attendus dans les Logs, sans aucun nombre de la vraie base | Orchestrateur, UX, relectures | dimanche 27, le matin |
+| 4 | L'annonce de la version 25 au porteur, en mots courants. Elle porte la phrase d'UX sur le plus petit iPhone, après son circuit ; ce que la réparation du relecteur change. Les mots attendus dans les Logs, sans aucun nombre de la vraie base, viennent avec le message d'envoi | Orchestrateur, UX, relectures | dimanche 27, le matin |
 | 5 | Les notes pour Apple, resserrées sous 4 000 octets, avec les deux phrases de Juridique (3.4) | Juridique, UX, Cohérence, Vérificateur | samedi 26 |
 | 6 | La description et les notes internes de la fiche (3.6) | Juridique, UX | samedi 26 |
 | 7 | La boîte de contact : la décision, dite au porteur en une ligne (3.5) | Juridique | avant l'envoi |
@@ -257,7 +257,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 |---|---|---|---|
 | 1 | Samedi 26, dès le message de l'équipe | Répondre à trois questions : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage | 5 min |
 | 2 | Samedi 26, si ce n'est pas déjà fait ; jamais de 17h30 à 18h30 | Fabriquer le lien du relecteur d'Apple, puis vous l'envoyer par e-mail. Ne le touchez pas sur votre iPhone | 15 min |
-| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version. Sans « attends » de votre part, elle part. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
+| 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version, puis répondre à la question du moment : votre « allez-y » la fait partir. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
 | 4 | Dimanche 27, après la mise à jour du serveur | Le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | 5 min |
 | 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, sans doute `1.0 (25)` | 3 min |
 | 6 | Dimanche 27, avant 18h, puis à 18h | Jouer avec la nouvelle version : répondre au texte du jour, puis la révélation. Regarder Le Cercle et Moi › Réglages. Puis vos lignes du soir | 15 min |
