@@ -9,7 +9,7 @@
 //   provisoire) ; sinon le ménage les efface avec lui, 7 jours après son accord, et pas avant ;
 // - l'état n'est servi qu'aux écrans qui le connaissent (revue de code du lot 7, second tour, constat 3) : une page de
 //   la porte web de cette version (`Elenchos-Ecrans`, C3) ; une application installée, seulement à partir de la première
-//   fabrication qui le connaît (`PREMIERE_FABRICATION_DEFI_ARRETE`, encore aucune) ; aux autres, `dehors`, comme avant
+//   fabrication qui le connaît (`PREMIERE_FABRICATION_DEFI_ARRETE`, la 25) ; aux autres, `dehors`, comme avant
 //   lui, une page Chrome restée ouverte sur une version d'avant comprise (Back-end, annonce-integration3-backend.md,
 //   question 5).
 // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
@@ -171,9 +171,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await sesReponses(marie.id), ['T01'], 'aucun refus n’a rien écrit');
     });
 
-    test('une application installée ne connaît pas encore `defi_arrete` : Marie y reçoit `dehors`, comme avant cet état, quel que soit son numéro ; la porte web, `defi_arrete`', async () => {
-      for (const fabrication of [undefined, '1', '999999999']) {
+    test('une application d’avant la fabrication 25 ne connaît pas `defi_arrete` : Marie y reçoit `dehors`, comme avant cet état ; à partir de la 25, et dans la porte web, `defi_arrete`', async () => {
+      for (const fabrication of [undefined, '1', '24']) {
         assert.deepEqual((await etatApplication(marie.jeton, fabrication)).parcours, { etape: 'dehors' }, String(fabrication));
+      }
+      for (const fabrication of ['25', '26']) {
+        assert.deepEqual((await etatApplication(marie.jeton, fabrication)).parcours, { etape: 'defi_arrete' }, fabrication);
       }
       assert.deepEqual((await etat(marie.jeton)).parcours, { etape: 'defi_arrete' });
     });

@@ -225,6 +225,8 @@ Les migrations sont des fichiers SQL numérotés (`src/base/migrations/`), joué
 
   **On ne les écrit qu'avec la fabrication qui porte ces écrans, jamais avant** (Juridique) : dans la version même que cette fabrication fabrique, le numéro qu'elle va prendre (le prochain numéro d'exécution d'`app-testflight.yml` ; 1000 de plus pour `app-testflight-manuelle.yml`). Écrit avant, il ferait servir à une application d'avant ce qu'elle ne sait pas dessiner. Trop grand, il ne fait que retarder ces écrans d'une fabrication. Un écran nouveau qui a la même garde ajoute son numéro à cette liste.
 
+  **Écrits à 25 le 25 décembre 2026**, dans la version du dimanche 27 (intégration 4) : la fabrication 25, qui part juste après elle, est la première qui reçoit ces deux formes ; la 24 ne les reçoit pas (revue de code des numéros de fabrication).
+
 ### 1.11 Les tests et le contrôle
 
 - **`node --test`**, en quatre groupes, comme le test de 18h : sans base (aussi joués chez Scalingo à l'installation), avec base, navigateur (un vrai Chromium), journal de PostgreSQL.

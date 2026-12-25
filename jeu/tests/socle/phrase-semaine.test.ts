@@ -619,7 +619,7 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
       return r.json.donnees as Revelation;
     };
     const phraseDe = (r: Revelation) => r.etapes.find((e): e is Etape<'phrase_semaine'> => e.type === 'phrase_semaine');
-    const D_AVANT = ['page_d_avant', {}, { fabrication: '1' }, { fabrication: '999999999' }] as const;
+    const D_AVANT = ['page_d_avant', {}, { fabrication: '1' }, { fabrication: '24' }] as const;
 
     // Rosa : « encore flou » le 6 décembre, comme Léa. La page de cette version reçoit la phrase, sans curseur.
     const rosa = await joueur('Rosa', 30, [...tout('P', 31, 1), [49, 0]]);
@@ -631,6 +631,11 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
       assert.equal(phraseDe(avant), undefined, `${JSON.stringify(ecran)} : pas d’étape de la phrase`);
       assert.deepEqual(avant.etapes, page.etapes.filter((e) => e.id !== 'phrase'), 'les autres étapes, les mêmes');
       assert.deepEqual([avant.jour, avant.texte], [page.jour, page.texte]);
+    }
+    // À partir de la fabrication 25, l'application la reçoit, comme la page de cette version.
+    for (const fabrication of ['25', '26']) {
+      assert.deepEqual(phraseDe(await par('Rosa', 50, { fabrication })), { id: 'phrase', type: 'phrase_semaine', phrase: FLOU, curseur: null },
+        `fabrication ${fabrication} : la phrase, sans curseur`);
     }
     assert.deepEqual(await rosa.gardee(), ligne(50, 0, 0));
     // La page de cette version a lu la phrase jusqu'au bout : l'application d'avant reprend à sa dernière étape.
@@ -668,7 +673,9 @@ describe('la phrase de la semaine : un curseur devenu net par dimanche (D-122)',
     assert.equal(connaitPhraseSansCurseur({ porte: 'web', ecrans: 1 }, null, 2), false);
     assert.equal(connaitPhraseSansCurseur({ ecrans: 1 }), false, 'sans la porte, la génération ne compte pas');
     assert.equal(connaitPhraseSansCurseur({}), false);
-    assert.equal(connaitPhraseSansCurseur({ fabrication: 999_999_999 }), false, 'aucune fabrication ne la sait encore');
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 24 }), false, 'la fabrication 24, d’avant');
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 25 }), true, 'la fabrication 25, la première qui la sait dessiner');
+    assert.equal(connaitPhraseSansCurseur({ fabrication: 999_999_999 }), true, 'toutes les suivantes');
     assert.equal(connaitPhraseSansCurseur({ fabrication: 41 }, 42), false);
     assert.equal(connaitPhraseSansCurseur({ fabrication: 42 }, 42), true);
     assert.equal(connaitPhraseSansCurseur({}, 42), false, 'sans numéro');
