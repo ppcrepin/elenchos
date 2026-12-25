@@ -77,6 +77,7 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
     `{"evenement":"menage","detail":"cercles vides effaces","nombre":0}`
     Le premier nettoyage après la mise en ligne vient en général le lendemain, vers 4h. Il peut dire plus que 0 : il efface les cercles restés sans personne avant cette version, avec ce qui en restait. D'après le code, un seul cas a pu en laisser un : un « Tout effacer » coupé en plein milieu par une panne. Ce nombre est pour vous seul. Ne nous l'envoyez pas, même 0 : nous ne lisons aucun chiffre de la vraie base. Si vous nous envoyez une capture du journal, que cette ligne n'y soit pas.
   - Si vous lisez `cercles vides non effaces`, le nettoyage a gardé ces cercles, et il réessaiera le lendemain. L'alerte ne le voit pas. Écrivez-nous le seul mot qui suit `"erreur":`.
+  - *Les badges rares.* Au démarrage, juste avant `pret`, le journal dit `{"evenement":"demarrage","detail":"garde des badges","nombre":1}`. Chaque soir après 18h, une ligne dit `jour des badges note`. Les deux sont normales et ne demandent rien.
   - *Les textes.* Une ligne dit `textes inchanges` ou `textes importes` : c'est normal. Si elle dit `textes refuses`, le jeu garde les textes d'avant. Écrivez-nous le mot qui suit `"erreur":`, par exemple `C30`.
 
 ## Cinq règles
