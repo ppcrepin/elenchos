@@ -1508,3 +1508,39 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Ce que l'inscription ne couvre pas** : les listes de travail hors du dépôt (`contenu-9/derive/exclus.txt`, `contenu-12/exclus.txt`, `dos_exclus` de `contenu-22-scripts/candidats.py`) ne sont pas touchées. Qui reprend ces scripts ajoute le dossier à la main.
 - **Le dossier** : encadrement des loyers (proposition de loi n° 2039), 40 scrutins dans les données du 20 décembre (10022 à 10062, deuxième lecture). Ceux qu'on a lus étaient déjà écartés pour d'autres raisons (lignes « 10055 » et « 10022, 10043, 10062 » plus haut). Il est « État ou privé », sens 0 : c'est le sens prioritaire de la case du jour 28 (D-097 point 1), et il reste exclu pour cette case tant que la vidéo circule.
 - **Levée** : seulement sur décision écrite de l'orchestrateur, quand la vidéo ne circule plus ; retirer alors la ligne de `EXCLUS_DOSSIERS` et le noter ici.
+
+## 25 décembre 2026 — vingt-quatrième agent Contenu : T43 écrite pour le jour 28 ; jours 29 et suivants bloqués sans l'arbitrage de D-074 point 5
+
+*Brief de l'orchestrateur : établir l'état, préparer les textes jusqu'au 20 janvier au moins (puis, consigne ajoutée en cours de route, jusqu'au 15 février), sur les seules règles en vigueur, sans s'appuyer sur un choix non ratifié par le porteur ; ne pas vérifier soi-même. Données du 20 décembre (votes jusqu'au 18 décembre), mêmes outils. Sorties et essais dans le scratchpad (`contenu-24/`). Aucun commit par Contenu.*
+
+### 1. L'état
+
+- Lot : 30 textes, 3 d'entrée et 27 du jour (rangs 1 à 27), identique sur `main` et sur `mise-en-ligne`. Premier jour : 22 décembre. Le rang 27 s'ouvre le 17 janvier à 18h ; son jour de jeu (calendrier du serveur, P + k) est le 18 janvier. Le chiffre « jusqu'au 16 janvier » d'`echeances.md` date d'avant D-097 point 3.
+- En attente : 7260 (écartée : même mesure que T25) et T15 (tension retirée par D-081) ; aucune ne peut entrer.
+
+### 2. Ce que la consigne laisse ouvert
+
+- C24 sans l'arbitrage de D-074 point 5 : borne haute 5 de 28 à 32 textes du jour, 6 de 33 à 40, 7 dès 41. Les quatre grandes tensions sont à 5 (S, SR) et 6 (SO, EP, clés posées au titre de D-074 point 5). Jusqu'à 32 textes du jour, un texte neuf ne peut donc porter que P, EM ou L (T est retirée, D-081). Au-delà, la répartition ordinaire demande encore environ un texte sur huit par tension : P, EM et L restent le goulot.
+- Sens voulus (textes du jour, puis avec l'entrée) : P 1-1 (entrée P1) → P0 ; EM 1-1 (entrée EM0) → EM1 ; L 0-1 → L0.
+- La première priorité de D-097 point 1 (le sens 0 d'EP, le sens 1 de SO) demanderait une septième occurrence, donc une clé C24 au titre de D-074 point 5 : exclue par la consigne.
+- C26 : votes antérieurs au 22 décembre ; aucun vote neuf ne peut entrer.
+
+### 3. T43 (scrutin 6605), écrite pour le jour 28
+
+- Fiche : `source/en-attente/T43-6605.json` (notes « Choix », « Objet », « Lignes », « Suite », « Raisons », « Âge », « Attente »).
+- Essai sur copie (`contenu-24/essai/`) : `construire.py` avec le premier jour au 22 puis au 21 décembre, 31 textes, 0 bloquant ; C24 sur le lot écrit : seules les quatre clés déjà posées ; serveur `--lancement --comptes --confirmations --organes`, P = 22 et P = 21 : OK, aucune clé neuve. `npm run -s controle` dans `jeu/` : OK, code 0 (dépôt inchangé hors cette fiche et la vague 15).
+- Vague 15 (`verifications/vague-15/`) : `annotation/` (paquet A, paquet B, clé), `releve/` (feuille, clé), `recoupement/liste.md`, `fidelite/a-verifier.md` et `fiches-en-attente.md`, faits par `paquets.py` sur un lot réduit à T43.
+- Bloquant avant l'entrée : la décision du Conseil constitutionnel du 14 août 2026 n'a pas été lue (point 7 de `a-verifier.md`).
+- Voisinage : même dossier et même séance que T33 (jour 22) ; deux textes du dossier, le plafond (D-073 point 6). T32, du même dossier, avait été retirée parce qu'elle recoupait un essai : le recoupement de T43 est demandé.
+
+### 4. Lus et écartés dans cette passe
+
+- 8614 (débat de procédure, aucune raison de fond) ; 13 (budget 2025 : pas de raison « mérite » au « contre ») ; 10121, 4245 (hors des trois tensions ouvertes) ; 852 et le dossier des substances perfluoroalkylées (dossier d'un essai ; au « contre », un seul groupe) ; 10272 (même dossier que T02, même mesure).
+- Crible des thèmes « précaution ou innovation » sur l'index entier : presque rien hors des dossiers exclus, des essais ou des dossiers pleins.
+
+### 5. Ce qui reste
+
+- Jour 29 et suivants : aucun texte. Sans l'arbitrage de D-074 point 5 (ou une autre règle levée), le lot ne peut pas aller au-delà du jour 28.
+- À l'entrée de T43 : retirer la case « jour 28 » de `source/cases-prevues.json`, refaire `planifier.py`, `table_md.py`, `construire.py`, les contrôles du serveur et le démarrage ; prendre aucune clé neuve (essai : aucune).
+- Pistes non lues, pour le jour 29 (une tension qui n'est pas celle du jour 28) : scrutins 2971, 2984 et 3008 (même proposition de loi, juillet 2025 ; vote de plus de 18 mois au jour servi : clé C27 au titre de D-080, sous le plafond). Jamais citées par les passes précédentes ; tension à établir.
+- Lecture de la consigne : D-102 point 1 dit que les arbitrages d'équipe encore « à ratifier », D-074 point 5 et D-097 compris, « sont lus de la même façon » (décidés par délégation). La consigne de l'orchestrateur les écartait ; si l'orchestrateur lit D-102 point 1 comme applicable, le blocage du point 2 tombe et la passe suivante peut écrire les jours 29 et suivants avec les clés C24 de D-074 point 5.
