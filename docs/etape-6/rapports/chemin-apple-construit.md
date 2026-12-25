@@ -1,0 +1,168 @@
+# L'envoi à Apple avec la nouvelle version : le chemin et le guide mis à jour
+
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026.*
+
+*25 décembre 2026, au soir. Pour l'orchestrateur. Rien n'est commité. Les deux fichiers changés sont `docs/etape-6/chemin-app-store.md` et `docs/etape-6/pas-a-pas-app-store.md`. Les changements sous `jeu/textes/a-ne-pas-ouvrir/` que montre `git status` ne sont pas les miens : je ne les ai pas ouverts.*
+
+## 1. Ce qui a changé, fichier par fichier
+
+### `docs/etape-6/chemin-app-store.md` : réécrit en entier
+
+- **0. En bref**, en dix lignes. Cible : la version 25 dans TestFlight le dimanche 27 avant 17h30, puis l'envoi le lundi 28 au soir. Probable : l'envoi le mardi 29 ou le mercredi 30. Sortie au plus tôt le mercredi 30, plus probablement du 31 décembre au lundi 4 janvier.
+- **1. Le chemin, date par date** : samedi 26 (finir et relire), dimanche 27 (mise en ligne avant 15h, fabrication, soir de jeu du porteur), lundi 28 (deux réglages et un seul redémarrage, vidéo, essai de l'alerte, envoi), le repli du 29 et du 30, la relecture d'Apple, la sortie, les échéances d'après.
+- **2. Les textes** : la règle des 21 jours, expliquée (14 jours après la sortie, plus une semaine de relecture), puis les deux comptes possibles.
+
+  | Envoi le | Tenir jusqu'au | Manquent, lot au 16 janvier | Manquent, lot au 17 janvier |
+  |---|---|---|---|
+  | dimanche 27 | 17 janvier | 1 | 0 |
+  | lundi 28 | 18 janvier | 2 | 1 |
+  | mardi 29 | 19 janvier | 3 | 2 |
+  | mercredi 30 | 20 janvier | 4 | 3 |
+
+  Le premier jour qui manque est la case à pourvoir. Le 23 décembre, aucun texte propre n'avait été trouvé pour elle. Aucun vote nouveau n'arrive avant le 5 janvier.
+- **3.1** : la version 25, et aucune autre. Les deux numéros sont écrits à 25. Aucune exécution d'`app-testflight.yml` ne doit partir avant celle de la nouvelle version : une exécution lancée par erreur prendrait le numéro 25 avec l'ancien code. La version minimale passe à 25 quand la version est installée.
+- **3.2** : la règle d'Apple sur la suppression du compte est réglée dans le code de `main`. Restent les deux phrases des notes et un essai sur un vrai appareil. Une manière de faire l'essai est proposée.
+- **3.3** : le défaut du relecteur qui quitte le cercle de démonstration (partie 4 ci-dessous).
+- **3.4 à 3.6** : les notes, la confidentialité, la fiche. La partie 3.7 renvoie au guide.
+- **4. La fenêtre du dimanche soir** : elle touche ce plan. La conduite proposée est la prudence, avec son coût et l'autre lecture possible.
+- **5. Ce que l'équipe prépare** : 17 lignes. **6. Vos gestes** : 14 gestes, environ quatre heures sur quatre jours.
+- **7.** Ce que l'e-mail ajouterait au chemin. **8.** Les questions. **9.** L'irréalisable. Puis les limites, et les renvois, regroupés à la fin.
+
+### `docs/etape-6/pas-a-pas-app-store.md` : retouches sans décision, appliquées
+
+1. Une note d'en-tête datée du 25 décembre, qui liste les passages retouchés et ceux qui ne le sont pas.
+2. **Déroulé** : une ligne nouvelle, « installer la nouvelle version, puis la jouer un soir ».
+3. **« Le jour de l'envoi »** : il suit au moins un soir joué sur la nouvelle version. Au plus tôt le lundi 28.
+4. **1.1** : les révélations du 24 et du 25 sont décrites au passé. Les consignes « du mercredi 23 au samedi 26 » sont retirées. « Le samedi 26 au soir » devient « le jour de l'envoi ».
+5. **1.3** : la version à jouer est la nouvelle, sans doute `1.0 (25)`. Le porteur la joue au moins un soir, et regarde Le Cercle et Moi › ⚙ Réglages. Une version plus ancienne ne part pas.
+6. **1.4** : la page doit dire « Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté ».
+7. **1.7** : « une coupure en un geste est en construction » devient : le lien de coupure est construit et relu. Il se fabrique avant l'envoi, jamais pendant la relecture.
+8. **1.9** : la vérification de l'équipe couvre aussi les réglages à poser avant la relecture.
+9. **L'encadré du danger** (partie 3) : « la rubrique « Cercles » » devient « la ligne des cercles, juste en dessous [de Connexion] ». Les écrans de `main` n'ont plus d'intitulé « Cercles ».
+10. **L'encadré du père** : « sa première révélation… le samedi 26 » devient « s'il joue ce jour-là ».
+11. **3.2 geste 2** : « Moi › ⚙ Réglages, en haut à droite », puis « Me déconnecter, à droite de « Connexion : Apple » ».
+12. **3.3 geste 3** : le nouvel ordre du défi. Le texte vient seul, puis « Donner mon avis ». À « Ton avis ? », la carte s'ouvre au premier toucher d'une position. Viennent ensuite la raison, le pari et la révélation.
+13. **3.3 geste 9** : Répondre se fait en trois écrans. Un geste est ajouté : toucher le visage de Camille dans Le Cercle pour voir son portrait, avec une issue s'il est vide.
+14. **3.5 geste 1, 3.6 geste 4, 3.7 geste 3** : ⚙ Réglages et la ligne des cercles. En 3.7, on vérifie aussi que la ligne des cercles montre le cercle du porteur.
+15. **4.5 i** : un avertissement avant le bloc des notes, « Ces notes décrivent l'ancienne version… collez celui-là [le nouveau] ». Le bloc lui-même n'est pas touché.
+16. **5.2** : l'estimation passe au 25 décembre.
+17. **6.3 geste 3** : « les mises à jour des deux premières semaines » devient « chaque version suivante, une correction ou la 1.0.1 ».
+
+Tous les libellés viennent de `jeu/public/ecrans/` et `jeu/public/textes/` sur `main` : `reglages.js`, `moi.js`, `entree.js`, `repondre.js`, `cercles.js`, `commun.js`.
+
+## 2. Les retouches non faites, et pourquoi
+
+| Passage du guide | Ce qui change | Pourquoi ce n'est pas fait |
+|---|---|---|
+| 4.4, « exactement ces cinq types » ; « Ne cochez ni adresse e-mail… » ; 4.6 « cinq types » | Avec l'e-mail : un sixième type, l'adresse e-mail (liée, pour le fonctionnement de l'app, pas de suivi) | Dépend de la question de l'e-mail (partie 5, question 1). Sans l'e-mail, rien ne change |
+| 4.5 c, la description | Le Fidèle ; une ligne sur le portrait, au choix | Phrase publiée : à Juridique et Cohérence (partie 3) |
+| 4.5 i, les notes | Le texte nouveau (partie 3) | Phrase publiée ; elle dépend aussi du défaut du relecteur qui quitte (partie 4) |
+| 4.5 i, « environ 3 400 signes » ; « Trois phrases qui dépendent du jour » | À refaire avec le nouveau texte | Suit les notes |
+| 3.5 : quitter le cercle de démonstration, puis tout effacer depuis « Nomme ton cercle » | Essai sur un vrai appareil, demandé par Juridique avant l'envoi | Change le parcours filmé et le geste de contrôle : à UX et Juridique (chemin, 3.2) |
+| 6.3 geste 2 : « Cela efface les comptes des relecteurs » | Faux pour un relecteur qui a quitté | Dépend de la réparation choisie (partie 4) |
+| 1.2, les captures | L'outil ne doit plus taire le portrait ; la note de la capture 4 | Choix de la Direction artistique et de Juridique |
+| 4.5 k, « Nouveautés » | Rien pour une 1.0 | — |
+
+## 3. Les phrases publiées ou à publier qui deviennent fausses, avec une proposition
+
+*Rien n'est appliqué : c'est pour Juridique et Cohérence.*
+
+### 3.1 Les notes pour Apple
+
+On les trouve dans le guide 4.5 i, dans `sortie/juridique.md` partie 5 et dans `sortie/etape3-relecture-apple.md` texte C.
+
+- **Ce qui manque ou devient faux.**
+  - Le portrait, que chaque membre voit désormais chez les autres, n'est pas dit. Une phrase y reste vraie à la lettre : « visible only inside the player's own circles ».
+  - Les étapes « Quitter » et « Tout effacer » sans cercle manquent, avec les deux phrases de Juridique. Juridique dit : « sans elles, refus probable ».
+  - « Review accounts and their demo circles are also erased automatically within 30 days » est faux pour un relecteur qui a quitté le cercle (partie 4).
+- **Le texte complet de `mots-jeu-entier.md` 11.2 ne tient pas dans le champ.** Il fait 4 685 octets une fois le lien posé (compté sur 96 signes) et l'adresse aussi (28 signes), marques [e-mail] retirées. Apple accepte 4 000 octets.
+- **Proposition : une version resserrée, de 3 879 octets au même compte.** Les deux phrases de Juridique y sont mot pour mot. Le nombre de tensions est retiré, puisque la question des sept ou huit tensions reste ouverte. La phrase « 17:00 UTC » est retirée aussi. Le texte se trouve aussi dans `(scratchpad de la session)/chemin-notes-proposees.txt`.
+
+```text
+What Elenchos is
+Elenchos is a daily game for small private circles of friends or family (3 to 10 people). A player creates a circle from the home screen, or joins one through a member's link. Each day, the app shows one real bill or amendment voted by the French National Assembly, summarised in three lines, with its author hidden. Each player gives their opinion and the reason that weighed most. The next day, the other members guess who answered what. The answers, the Assembly's vote and the authors are revealed to the circle at 6:00 pm Paris time (9:00 am Pacific Time in winter). Over the weeks, the answers also draw each player's portrait on tensions such as security and freedom, without any number. The app is in French and designed for iPhone; on iPad it runs in iPhone compatibility mode.
+
+How to review
+1. Open this review link on the review device: {REVIEW_LINK}. Tap it from Notes or Messages so that it opens the app. It works several times for 30 days. If it opens Safari instead, touch and hold the link and choose "Open in Elenchos". Without it, "Créer mon cercle" on the home screen lets you review consent, the entry texts, sign-in and deletion, alone in your circle.
+2. Accept the consent card, answer the three entry texts, and guess what "Camille" answered. Each entry text ends with an immediate reveal, so the core loop can be reviewed at any time.
+3. Create the account with Sign in with Apple (Google is also offered). No demo credentials are needed. You then join "Cercle de démonstration": its four other members (Camille, Sacha, Alex, Morgan) and all their answers are invented. You never see a real circle or a real player's answers.
+4. Guess the demo members' answers from the previous day and answer today's text. In "Le Cercle", tap a member's face to see their portrait next to yours. "Moi" shows your portrait, titles and answer history.
+5. Weekly titles need a week of play, rare badges and temperaments several weeks: a new demo circle shows none yet.
+6. Leaving a circle is in Moi › Réglages › Quitter ("Leave"). Please try it last: an account that has left the demo circle cannot join a new one. With no circle left, the app shows only the "Nomme ton cercle" screen ("Name your circle"), with Réglages at the bottom. To start again, delete the account (step 7) and reopen the link.
+7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. Review accounts and their demo circles are also erased automatically within 30 days.
+
+Privacy and data
+Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait (from entry answers and answers already revealed) and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. Players can erase everything at any time in the app. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
+
+User-written content
+Players write only a nickname (up to 24 characters) and a circle name (up to 40), visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail to {contact}.
+
+Contact: {contact}
+```
+
+**Réserves sur cette proposition.**
+- La dernière phrase de l'étape 7 n'est juste que si le défaut de la partie 4 est réparé. Sinon, il faut la retirer, ou ne plus inviter à quitter à l'étape 6.
+- Avec l'e-mail, il faut ajouter les marques [e-mail] de 11.2 et recompter les octets.
+- La phrase « Open in Elenchos » reste celle du geste essayé pendant la vidéo (guide 3.3).
+
+### 3.2 La description (`sortie/fiche-app-store-textes.md` ; guide 4.5 c)
+
+- **Le Fidèle.** Le texte publié dit : « Le Fidèle, qui a répondu chaque jour ». Le jeu dit maintenant « a répondu à chaque texte cette semaine », parce qu'une semaine peut avoir un jour sans texte. Proposé : « Le Fidèle, qui a répondu à chaque texte de la semaine. » L'écart est mince, mais réel.
+- **Le portrait.** Ne pas en parler n'est pas inexact. Mais il est vu par le cercle, et Apple relit de près les données sensibles. Proposé, d'après `mots-jeu-entier.md` 11.1, en puce après celle du dimanche : « • Avec les semaines, tes réponses dessinent ton portrait : où tu te situes entre sécurité et liberté, égalité et mérite… Ton cercle le voit, sans aucun chiffre. » Ce choix revient à Juridique.
+- **Le reste reste vrai** à la lecture des écrans, par exemple « Seuls ton cercle et les proches que tu invites voient tes réponses ».
+
+### 3.3 Les notes internes et techniques (non publiées)
+
+- `sortie/fiche-app-store-textes.md`. Faux : « Ce qui n'y est pas, exprès : ni le portrait, ni les tempéraments, ni les badges rares. Ils arrivent avec des mises à jour ». Faux aussi : la note de la capture 4, « absents de la version 1.0 ». Proposé : « Le portrait, les tempéraments et les badges rares sont dans la version 1.0. La description ne nomme que le portrait, si la ligne est retenue. »
+- `sortie/fiche-app-store-technique.md`, partie 5, point 4. « Cercles : Cercle de démonstration » devient « la ligne des cercles, sous « Connexion », dit Cercle de démonstration ». Les notes des captures 1 à 4 sont à refaire sur la version 25.
+- L'en-tête de `jeu/outils/captures-app-store.ts` dit « Elles ne montrent que ce que la version 1.0 contient : ni portrait… ». C'est faux depuis le choix du jeu entier. À Front-end.
+
+### 3.4 « Qui, durée, droits » et la page publique
+
+Rien n'est faux sur `main` ni en ligne. La page publique dit déjà que le cercle voit le portrait. Seule la copie embarquée dans l'application 24 est fausse, et la version 25 la corrige. Reste ouverte, avant l'envoi : la boîte de contact « un an au plus », que Juridique doit trancher.
+
+## 4. Constats à signaler
+
+1. **Le relecteur qui quitte le cercle de démonstration n'est jamais effacé.** C'est une lecture du code, jamais jouée ; Back-end doit la confirmer.
+   - `partir()` (`jeu/src/serveur/routes/quitter.ts`) supprime la place du relecteur. Le déclencheur d'avant départ (`0015-departs.sql`) vide son lien d'invitation. `demonstration_ranger` (migration 0009) efface alors le cercle de démonstration et ses membres inventés.
+   - `effacerLesRelecteurs` (`jeu/src/serveur/demonstration.ts`, vers la ligne 218) ne cherche les vraies personnes que par `membre` ou par `invitation.invite_joueur_id`, joints à `demonstration_cercle`. Après le départ, aucun des deux ne le trouve.
+   - Ni `--effacer` (guide 6.3), ni le nettoyage des 30 jours ne l'effacent donc. Son compte garde ses réponses d'entrée, des opinions, sans fin prévue.
+   - Recommandé : une marque durable du compte de relecteur, lue par l'effacement. C'est un changement de la base, à mettre dans la version du dimanche. Autre voie : changer les notes. À Back-end et Juridique.
+2. **Le texte des notes de 11.2 dépasse la limite d'Apple** : 4 685 octets pour 4 000 (partie 3.1).
+3. **La version minimale est déjà posée chez Scalingo.** Je le déduis de deux faits : le code signale ce réglage quand il manque (`config.ts`, lignes 276 à 279), et le contrôle du 25 décembre ne l'a pas signalé. Le geste du porteur est donc de changer une valeur, pas d'en ajouter une.
+   - La page de Chrome prend d'elle-même le numéro minimal (`porte-web.ts`). Mais une page restée ouverte pendant le redémarrage garde l'ancien numéro. Back-end doit vérifier ce qu'elle affiche alors.
+4. **Une seule exécution d'`app-testflight.yml` doit partir d'ici la nouvelle version.** La dernière est la 24, réussie le 23 décembre. Une exécution lancée avec l'ancien code prendrait le numéro 25. Le serveur, qui aura ses numéros écrits à 25, lui servirait alors des écrans qu'elle ne sait pas dessiner.
+5. **La fenêtre du dimanche 18h au lundi 18h touche ce plan.** La version 25 ne change aucun seuil. Mais l'un des numéros fait voir à l'application la phrase de la semaine sans curseur, pour la première fois.
+   - Proposé : la prudence, tout avant 17h30 le dimanche.
+   - Si ce n'est pas tenu, l'envoi part au plus tôt le mercredi 30. Si l'équipe juge la règle hors sujet, le mardi 29.
+   - Une réparation qui suit la version 25 n'est pas visée.
+6. **La règle d'Apple sur la suppression du compte est réglée dans le code de `main`.**
+   - Elle tient à la ligne « Réglages » en bas de « Nomme ton cercle » (`ecrans/cercles.js`, `dessinerNommer`, `ligneReglages(g,'nommer')`) et sur l'écran du refus de la carte (`ecrans/entree.js`, vers la ligne 885).
+   - Restent les deux phrases des notes et l'essai sur un vrai appareil. Le simulateur de GitHub ne le permet pas : il tourne contre un faux serveur sans données.
+
+## 5. Les questions qui restent au porteur
+
+1. **La connexion par e-mail : avant l'envoi, ou juste après la sortie ?**
+   - D'où elle vient : son choix du jeu entier, qui comprend l'e-mail. L'achat du domaine, prix d'abord, lui revient aussi. La question n'est pas posée depuis.
+   - Ce qu'elle change : avec l'e-mail avant l'envoi, la fiche gagne un sixième type de données, les notes changent, et l'envoi recule d'un ou deux jours. Sans l'e-mail avant l'envoi, son choix du jeu entier est modifié.
+2. **Le lien de coupure : le fabriquer avant l'envoi ?**
+   - D'où elle vient : son choix de ne pas essayer la coupure à la main. Sa question doit lui revenir avec son coût.
+   - Ce qu'il faut savoir : le lien est construit et relu. Il se fabrique avant l'envoi ou après la réponse d'Apple, jamais pendant. La condition suspendue ne retient pas l'envoi.
+3. **Le premier passage chez Apple avant la version complète.**
+   - D'où elle vient : cette question lui revenait avec le choix du jeu entier.
+   - Elle est sans doute sans objet, puisque la version complète part en une fois. À fermer en une ligne.
+4. **Ne lui revient que si l'équipe hésite : baisser la marge de 21 jours si les textes manquent.** C'est une règle de l'équipe (`sortie/echeances.md`).
+5. **Le jour de son soir de jeu** : ce n'est pas une question. L'équipe lui dit quand la version est prête.
+
+À passer par l'équipe, sans aller au porteur : la réparation du relecteur qui quitte (Back-end, Juridique) ; la boîte de contact (Juridique) ; l'essai depuis « Nomme ton cercle » pendant la vidéo (UX, Juridique) ; le portrait dans les captures (Direction artistique, Juridique) ; l'alerte posée le soir plutôt que le matin (Back-end).
+
+## Limites
+
+1. **Je n'ai accès ni à App Store Connect ni à Scalingo.** Les exécutions de GitHub sont lues par `gh api` le 25 décembre au soir. Que la version minimale soit déjà posée est une déduction.
+2. **Le compte des textes vient des documents**, `echeances.md` et D-097, pas du lot, qui est dans un dossier fermé. Les deux comptes diffèrent d'un jour. Contenu doit recompter.
+3. **Je ne sais pas si le lien du relecteur est déjà fait.** Aucune trace dans le dépôt.
+4. **Le défaut du relecteur qui quitte est une lecture du code**, jamais jouée. Que les membres inventés aient un portrait visible est probable, puisqu'ils ont des réponses d'entrée (`demonstration.ts`), mais ce n'est pas vérifié à l'écran. D'où l'issue prévue dans le geste 9 de 3.3.
+5. **`mots-jeu-entier.md` 11.1 et 11.2 ne sont pas relus.** Ma version resserrée des notes ne l'est pas non plus.
+6. **Les durées de l'équipe sont des estimations.** Je ne connais pas l'état des finitions de l'autre équipe. Les délais d'Apple sont de mémoire.
+7. **Le guide de l'alerte** dit de lire la valeur un matin. Je ne sais pas si le soir convient aussi : c'est écrit comme une réserve dans le chemin.
+8. Par erreur, j'ai lu plus tôt quelques lignes d'un rapport que le porteur n'ouvre pas, `rapports/jour-26-game-design.md`, sur les jours de janvier. Rien de ce passage n'est repris ici.
