@@ -40,7 +40,7 @@ import { remplir } from '../typo.js';
 import {
   ecranCompte, ecranRejoindre, effacementPeutEtreFait, finDuLienDite, lienDejaRejoint, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien,
 } from './compte.js';
-import { dessinerDefiArrete, refusSurLeLien } from './defi-arrete.js';
+import { defiArreteSurLeLien, dessinerDefiArrete } from './defi-arrete.js';
 import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import {
   dessinerReglagesHorsOnglets, dessinerToutEffacer, ligneReglages, lireDroits, ouvrirToutEffacerDepuisLaCarte, reglagesHorsOnglets, texteDeN6,
@@ -1182,9 +1182,9 @@ function dessinerIssue(vue, g, i) {
     case 'inconnu':
       // Le lien d'un défi arrêté, touché de nouveau (D-115, point 18) : l'écran du défi arrêté, pas « Ce lien ne marche
       // pas », qui renverrait vers l'invitant parti. Son « Effacer » refusé faute de session reste jusqu'à « Fermer »,
-      // même quand l'état relu ne dit plus `defi_arrete`, sur ce lien seulement (intégration 3, partie 4, et sa revue,
-      // remarque b).
-      if (vue.etat?.parcours.etape === 'defi_arrete' || refusSurLeLien(lienAffiche(vue))) return dessinerDefiArrete(vue, g);
+      // même quand l'état relu ne dit plus `defi_arrete`, sur ce lien seulement, que l'état ait été relu ou non
+      // (intégration 3, partie 4, sa revue, remarque b, et la relecture des corrections, constat A ; `defiArreteSurLeLien`).
+      if (defiArreteSurLeLien(vue)) return dessinerDefiArrete(vue, g);
       return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
     case 'complet':
       return page('lien_complet', t(E.complet.titre), [p(t(E.complet.texte)), p(remplir(E.complet.dire, { pseudo: i.invitant }))], false);

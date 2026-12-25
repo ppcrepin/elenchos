@@ -357,8 +357,9 @@ describe('« Effacer » quand la session est perdue, depuis le lien touché de n
     }
   });
   // Revue des écrans de l'intégration 3, partie 4, remarque b : pendant qu'un refus attend son « Fermer », un autre lien
-  // mort montrait ce refus, pas « Ce lien ne marche pas ».
-  test('un autre lien mort, touché pendant que le refus attend son « Fermer » : « Ce lien ne marche pas », pas le refus', async () => {
+  // mort montrait ce refus, pas « Ce lien ne marche pas ». Avec l'état relu entre les deux (le retour au premier plan), et
+  // sans (relecture des corrections, constat A : l'état d'avant le refus disait encore `defi_arrete`).
+  for (const relu of [true, false]) test(`un autre lien mort, touché pendant que le refus attend son « Fermer », ${relu ? 'l’état relu entre les deux' : 'sans relecture de l’état'} : « Ce lien ne marche pas », pas le refus`, async () => {
     const srv = serveur({ arrete: true });
     const o = await ouvrirPage({
       taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api: srv.repondre,
@@ -372,17 +373,21 @@ describe('« Effacer » quand la session est perdue, depuis le lien touché de n
       srv.perdreLaSession();
       await page.getByRole('button', { name: 'Effacer', exact: true }).click();
       await attendreEcranCharge(page, 'defi_arrete_rien_efface');
-      // L'état relu (le retour au premier plan) ne connaît plus de session : le refus reste, sur son lien.
       const lus = srv.corpsDe('GET /api/etat').length;
-      await page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
-      for (let i = 0; i < 100 && srv.corpsDe('GET /api/etat').length === lus; i++) await page.waitForTimeout(50);
-      await page.waitForTimeout(400);
-      assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), 'defi_arrete_rien_efface', 'gardé sur son lien');
+      if (relu) {
+        // L'état relu (le retour au premier plan) ne connaît plus de session : le refus reste, sur son lien.
+        await page.evaluate("globalThis.__fauxPont.emettre('App', 'resume', {})");
+        for (let i = 0; i < 100 && srv.corpsDe('GET /api/etat').length === lus; i++) await page.waitForTimeout(50);
+        await page.waitForTimeout(400);
+        assert.equal(await page.locator('section.ecran').getAttribute('data-ecran'), 'defi_arrete_rien_efface', 'gardé sur son lien');
+      }
       // Un autre lien, mort lui aussi.
       const AUTRE = 'M'.repeat(43);
       await page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${AUTRE}' })`);
       await attendreEcranCharge(page, 'lien_illisible');
       assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }, { jeton: AUTRE }]);
+      // Sans relecture, l'état d'avant le refus n'a pas été relu avant le lien (le cas du constat A est bien celui-ci).
+      if (!relu) assert.equal(srv.corpsDe('GET /api/etat').length, lus, 'l’état n’est pas relu');
       assert.deepEqual(await verifierEcran(page), []);
     } finally {
       await o.fermer();

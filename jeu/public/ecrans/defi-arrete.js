@@ -114,12 +114,17 @@ function refusEnCours() {
   return memoire.ou === 'efface' && memoire.rienEfface;
 }
 
-/** Le même refus, sur le lien touché de nouveau (entree.js, l'issue `inconnu`) : seulement si c'est le lien que l'écran
- *  montrait au refus. Un autre lien mort, touché pendant que le refus attend son « Fermer », dit « Ce lien ne marche
- *  pas » ; le refus revient à l'accueil (revue des écrans de l'intégration 3, partie 4, remarque b).
- *  @param {string | null} jeton le lien que l'écran montre */
-export function refusSurLeLien(jeton) {
-  return refusEnCours() && jeton !== null && memoire.lienDuRefus === jeton;
+/** L'issue `inconnu` d'un lien touché (entree.js) : l'écran du défi arrêté, plutôt que « Ce lien ne marche pas » ? Le
+ *  lien d'un défi arrêté, oui, d'après l'état. Mais un refus qui attend son « Fermer » ne croit plus cet état : le jeton
+ *  est parti, et l'état n'est pas toujours relu avant le lien suivant. Seul le lien que l'écran montrait au refus le
+ *  garde ; un autre lien mort dit « Ce lien ne marche pas », et le refus revient à l'accueil (revue des écrans de
+ *  l'intégration 3, partie 4, remarque b ; relecture de ses corrections, constat A). @param {Vue} vue */
+export function defiArreteSurLeLien(vue) {
+  if (refusEnCours()) {
+    const jeton = lienAffiche(vue);
+    return jeton !== null && memoire.lienDuRefus === jeton;
+  }
+  return vue.etat?.parcours.etape === 'defi_arrete';
 }
 
 /** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) : son
