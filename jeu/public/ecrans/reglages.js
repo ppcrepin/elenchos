@@ -79,7 +79,9 @@ import { infosEnMots, infosNommees } from './repondre.js';
 const SANS_QUITTER = Object.freeze({ choisir: false, cercle: null, miennes: null, seul: false, autres: null });
 /** La feuille « Emporter mes données » : ouverte ou non, le fichier quand il est prêt, un avis.
  *  @typedef {{ ouvert: boolean, fichier: FichierDonnees | null, avis: string | null }} Emporter */
-/** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée). @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
+/** La feuille « Signaler un problème » : ouverte ou non, un avis (l'adresse copiée, ou la panne de `GET /api/droits`).
+ *  Chaque ouverture et chaque fermeture en pose un nouvel objet (`chargerDroits` y reconnaît son ouverture).
+ *  @typedef {{ ouvert: boolean, avis: string | null }} Signaler */
 
 const { commun: C, reglages: R, repondre: REP, compte: K, web: W, cercles: CE, revelation: RV } = TEXTES;
 
@@ -343,18 +345,29 @@ export async function lireDroits(g) {
   return r.reponse.ok ? r.reponse.donnees : 'indisponible';
 }
 
-/** `GET /api/droits`, pour N6 et « Signaler un problème ». Sans réponse, la panne ne se dit que là où elle se lit : sur
- *  N6, ou dans la feuille « Signaler un problème » encore ouverte, qui attend les blancs. Le joueur revenu à « Tes
- *  données » ou aux Réglages avant la fin du délai, ou qui a fermé la feuille, n'y lit pas « Elenchos ne répond pas. »
- *  sans rien qui l'explique (revue des écrans de l'intégration 3, partie 3, constat 2). La feuille rouverte après
- *  « indisponible » garde sa phrase pendant qu'elle redemande (constat 3) : la panne ne se poserait alors que sous les
- *  rangées, derrière elle, et y resterait après sa fermeture. @param {Gestes} g */
-async function chargerDroits(g) {
+/** Le nombre d'ouvertures de N6 (« Qui, durée, droits », depuis « Tes données ») : une demande partie pour une ouverture
+ *  ne dit pas sa panne à la suivante, qui attend encore la sienne. */
+let ouverturesN6 = 0;
+
+/** `GET /api/droits`, pour N6 (`depuis` : `droits`) et pour la feuille « Signaler un problème » (`signaler`). Sans
+ *  réponse, la panne ne se dit que là où elle se lit, et seulement à l'ouverture qui l'a demandée :
+ *  - N6 : dans son avis (`memoire.avis`), s'il est encore à l'écran, ouvert par le même geste ;
+ *  - la feuille : dans son avis à elle (`memoire.signaler.avis`), si c'est encore la même ouverture, et qu'elle attend
+ *    les blancs. Rouverte après « indisponible », elle garde sa phrase pendant qu'elle redemande (constat 3).
+ *  Le joueur revenu à « Tes données » ou aux Réglages, ou qui a fermé la feuille, n'y lit pas « Elenchos ne répond
+ *  pas. » sans rien qui l'explique (revue des écrans de l'intégration 3, partie 3, constat 2). La feuille et l'écran ne
+ *  partagent plus d'avis : une panne lue dans la feuille ne reste pas sous les rangées des Réglages, et la feuille
+ *  rouverte ne montre pas l'ancienne panne pendant que sa demande est en route (revue des écrans de l'intégration 3,
+ *  partie 4, constat 1). @param {Gestes} g @param {'droits' | 'signaler'} depuis */
+async function chargerDroits(g, depuis) {
   const pour = generation;
+  const n6 = ouverturesN6;
+  const feuille = memoire.signaler;
   const d = await lireDroits(g);
   if (pour !== generation) return;
   if (d === null) {
-    if (memoire.ou === 'droits' || (memoire.signaler.ouvert && memoire.droits === null)) memoire.avis = C.reseau.injoignable;
+    if (depuis === 'droits' && memoire.ou === 'droits' && n6 === ouverturesN6) memoire.avis = C.reseau.injoignable;
+    if (depuis === 'signaler' && memoire.signaler === feuille && feuille.ouvert && memoire.droits === null) feuille.avis = C.reseau.injoignable;
     return;
   }
   memoire.droits = d;
@@ -819,7 +832,7 @@ function dessinerReglages(vue, g, r, onglets) {
           // Pas encore lus, ou « indisponible » (429 et 500 compris, `lireDroits`) : la feuille redemande à chaque
           // ouverture, comme celle de la carte (entree.js, `ouvrirDroits`), pour que « Réessaie dans un moment » marche
           // (revue des écrans de l'intégration 3, partie 3, constat 3).
-          if (memoire.droits === null || memoire.droits === 'indisponible') void chargerDroits(g).then(() => g.rendre());
+          if (memoire.droits === null || memoire.droits === 'indisponible') void chargerDroits(g, 'signaler').then(() => g.rendre());
         }),
         // Le filet de la ligne « Signaler un problème » sépare déjà « Tout effacer » du reste, comme celui de « Connexion »
         // sépare « Me déconnecter » : ni écart ni second filet.
@@ -938,9 +951,10 @@ function dessinerTesDonnees(vue, g, r, onglets) {
       ligne(R.droits, '', () => {
         memoire.droits = null;
         memoire.lecture = nouvelleLecture();
+        ouverturesN6 += 1;
         aller('droits');
         g.rendre();
-        void chargerDroits(g).then(() => g.rendre());
+        void chargerDroits(g, 'droits').then(() => g.rendre());
       }),
       ligne(R.emporter.lien, '', () => {
         memoire.emporter = { ouvert: true, fichier: null, avis: null };
@@ -991,7 +1005,8 @@ function dessinerSignaler(g) {
   };
   /** @type {import('../composants.js').EnfantSimple[]} */
   let contenu;
-  if (d === null) contenu = [h('div', { 'aria-busy': memoire.avis === null ? 'true' : 'false' }), avis(memoire.avis)];
+  // Les blancs attendus : l'attente, ou la panne de cette ouverture (`chargerDroits`), jamais celle de l'écran derrière.
+  if (d === null) contenu = [h('div', { 'aria-busy': memoire.signaler.avis === null ? 'true' : 'false' }), avis(memoire.signaler.avis)];
   else if (d === 'indisponible') contenu = [p(t(R.n6.indisponible))];
   else {
     contenu = [
