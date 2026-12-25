@@ -5,6 +5,7 @@
 //
 //   appareil, mise_a_jour, hors_ligne, injoignable, chargement, accueil   ecrans/socle.js (2-0)
 //   lien, carte, entree, fin_entree                                        ecrans/entree.js (2-2)
+//   defi_arrete (« Ce lien ne marche plus », le défi arrêté)               ecrans/defi-arrete.js (lot 7)
 //   nommer_cercle, annonce, et l'onglet Le Cercle                          ecrans/cercles.js (2-4)
 //   l'onglet Aujourd'hui                                                   ecrans/aujourdhui.js (2-0), qui passe
 //                                                                          l'étape à deviner.js (2-5), repondre.js (2-6)
@@ -17,10 +18,11 @@
 // Les écrans du compte (1.8, 1.9, Rejoindre) sont des suites de fin_entree et de l'accueil : ecrans/compte.js (2-3), à
 // créer par 2-3.
 
-import { bandeauReseau } from './composants.js';
+import { isolerLaFeuille, placerLeReseau } from './composants.js';
 import { chargerAujourdhui, chargerPourLePoint, journeeAFaire, ongletAujourdhui, oublierAujourdhui } from './ecrans/aujourdhui.js';
 import { annonce, chargerCercle, nommerCercle, ongletCercle, oublierLeCercle } from './ecrans/cercles.js';
-import { ecranDeConnexion, oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, refusGarde as refusGardeDuCompte } from './ecrans/compte.js';
+import { ecranDeConnexion, oublierLaConnexion, oublierLaFinDEffacement as oublierLaFinDEffacementDuCompte, oublierLeSuiviDuDefi, refusGarde as refusGardeDuCompte } from './ecrans/compte.js';
+import { defiArrete, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefiArrete, refusGarde as refusGardeDuDefiArrete } from './ecrans/defi-arrete.js';
 import { oublierDeviner } from './ecrans/deviner.js';
 import { carte, entree, finEntree, lien, oublierLaFinDEffacement as oublierLaFinDEffacementDuDefi, oublierLeDefi, refusGarde as refusGardeDuDefi } from './ecrans/entree.js';
 import { chargerMoi, ongletMoi, quitterMoi } from './ecrans/moi.js';
@@ -70,16 +72,18 @@ function point(vue, g) {
 }
 
 /** L'état relu ne connaît plus de session (app.js) : aucun « C'est effacé. » laissé sans « Fermer » ne reste, celui des
- *  Réglages, du parcours de compte ou du défi (seconde revue de code du 23 décembre 2026, constat 1). L'écran de fin
- *  reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est l'accueil. Un refus
- *  d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », à la place de l'accueil
- *  (`accueilOuRefus` ; revue de code de « Rien n'a été effacé », constat 2). Une nouvelle session rangée (`nouvelleSession`,
- *  app.js) les emporte tous, refus compris : aucun ne se montre à un joueur reconnecté (constat 3).
+ *  Réglages, du parcours de compte, du défi ou du défi arrêté (seconde revue de code du 23 décembre 2026, constat 1).
+ *  L'écran de fin reste tant que l'état n'est pas relu ; relu (le retour au premier plan, le réseau revenu), c'est
+ *  l'accueil. Un refus d'effacer (« Rien n'a été effacé. », ou le cas incertain), lui, reste jusqu'à « Fermer », à la
+ *  place de l'accueil (`accueilOuRefus` ; revue de code de « Rien n'a été effacé », constat 2). Une nouvelle session
+ *  rangée (`nouvelleSession`, app.js) les emporte tous, refus compris : aucun ne se montre à un joueur reconnecté
+ *  (constat 3).
  *  @param {{ nouvelleSession?: boolean }} [o] */
 export function oublierLesFinsDEffacement(o = {}) {
   oublierLaFinDEffacementDesReglages(o);
   oublierLaFinDEffacementDuCompte(o);
   oublierLaFinDEffacementDuDefi(o);
+  oublierLaFinDEffacementDuDefiArrete(o);
 }
 
 /** Un lien d'invitation arrive sans session (app.js, `adresseRecue`) : le défi et la connexion laissés par quelqu'un
@@ -109,6 +113,7 @@ export function oublierLaSession(o = {}) {
   oublierLaRevelation();
   oublierLeCercle();
   oublierLeCompte();
+  oublierLeSuiviDuDefi();
   if (o.parcours) {
     oublierLeDefi();
     oublierLaConnexion();
@@ -121,13 +126,13 @@ export function oublierLaSession(o = {}) {
  *  vient de le toucher. @type {Ecran} */
 const accueilOuRefus = {
   dessiner: (vue, g) => ecranDeConnexion(vue, g) ?? refusGardeDesReglages(vue, g) ?? refusGardeDuCompte(vue, g) ?? refusGardeDuDefi(vue, g)
-    ?? accueil.dessiner(vue, g),
+    ?? refusGardeDuDefiArrete(vue, g) ?? accueil.dessiner(vue, g),
 };
 
 /** Chaque écran du choix (ecran.js). Le type exige un écran pour chaque `Choix`. @type {Readonly<Record<NomEcran, Ecran>>} */
 export const ECRANS = Object.freeze({
   appareil, mise_a_jour: miseAJour, hors_ligne: horsLigne, injoignable, chargement, accueil: accueilOuRefus,
-  lien, carte, entree, fin_entree: finEntree,
+  lien, carte, entree, fin_entree: finEntree, defi_arrete: defiArrete,
   nommer_cercle: nommerCercle, annonce,
   revelation,
   fin_du_test: finDuTest,
@@ -135,12 +140,15 @@ export const ECRANS = Object.freeze({
 });
 
 /**
- * L'écran entier, avec le bandeau du réseau en haut s'il le faut (N18 : il ne cache jamais le geste principal).
+ * L'écran entier, avec le message du réseau s'il le faut (N18 : il ne cache jamais le geste principal) : dans l'en-tête
+ * d'Aujourd'hui, dans la ligne d'avis d'un écran de passage, ou en haut (composants.js, `placerLeReseau`). Sous une
+ * feuille ouverte, le reste de l'écran est inerte (composants.js, `isolerLaFeuille`).
  * @param {Vue} vue @param {Gestes} g @returns {HTMLElement}
  */
 export function dessiner(vue, g) {
   const e = ECRANS[vue.affichage.choix.ecran].dessiner(vue, g);
-  if (vue.affichage.bandeau !== null) e.insertBefore(bandeauReseau(vue.affichage.bandeau), e.firstChild);
+  if (vue.affichage.bandeau !== null) placerLeReseau(e, vue.affichage.bandeau);
+  isolerLaFeuille(e);
   return e;
 }
 

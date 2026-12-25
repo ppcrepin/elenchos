@@ -35,6 +35,10 @@ type Options = {
   pseudo?: (p: string) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
   rejoindreEnvoi?: (corps: unknown) => ReturnType<typeof enveloppe> | ReturnType<typeof erreur>;
   depart?: 'fin_entree' | 'dehors' | 'jeu_defi';
+  /** Les routes qui ne répondent pas (une coupure), tant qu'elles sont là : le test les retire pour le retour du serveur. */
+  muet?: Set<string>;
+  /** Les routes que le serveur refuse, et leur refus, tant qu'elles sont là : le test les retire pour le retour du serveur. */
+  refus?: Map<string, ReturnType<typeof erreur>>;
 };
 
 /** Un serveur joué par le test : un invité au bout de son défi, puis son compte. */
@@ -52,6 +56,9 @@ function serveur(o: Options = {}) {
   const compte = (): EcranCompte => ({ but: 'creation', pour: 'invite', invitant: THOMAS, pseudo: null, voies, cercleComplet: false, ...o.compte });
   const repondre = (d: Demande) => {
     recus.push({ route: d.route, corps: d.corps, jeton: d.jeton });
+    if (o.muet?.has(d.route)) return null;
+    const refus = o.refus?.get(d.route);
+    if (refus !== undefined) return refus;
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat());
       case 'GET /api/entree': return enveloppe({ etat: 'finie' });
@@ -81,7 +88,11 @@ function serveur(o: Options = {}) {
       default: return erreur('introuvable', 404);
     }
   };
-  return { repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps) };
+  return {
+    repondre, recus, corpsDe: (route: string) => recus.filter((x) => x.route === route).map((x) => x.corps),
+    /** Le serveur revenu : la route n'est plus refusée. */
+    oublierLeRefus: (route: string) => { o.refus?.delete(route); },
+  };
 }
 
 const m = (s: string) => s.toLowerCase().replace(/[\u00a0\u202f]/g, ' ');
@@ -326,6 +337,95 @@ describe('N15, « Effacer mes réponses », la fusion, Rejoindre', () => {
         await attendreEcran(page, 'aujourdhui');
         // Déjà membre : « Continuer » arrête le défi ; les autres obstacles le laissent en cours.
         assert.equal(srv.corpsDe('POST /api/rejoindre').length, obstacle === 'deja_membre' ? 1 : 0);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+// Revue de la phase 7 du lot 7 écrans, constat 1 : le serveur ne répond pas au chargement de l'écran du compte ou de
+// Rejoindre. L'écran garde l'avis, avec « Réessayer », et rien ne repart avant ce toucher (avant : remis « à charger »,
+// chaque dessin relançait la demande, des centaines de fois par seconde). Le serveur revenu, « Réessayer » charge l'écran,
+// sans l'avis.
+describe('le serveur ne répond pas : l’écran du compte et Rejoindre attendent « Réessayer »', () => {
+  for (const [nom, route] of [['compte', 'GET /api/compte'], ['rejoindre', 'GET /api/rejoindre']] as const) {
+    test(`${nom} : une seule demande en une seconde ; le serveur revenu, « Réessayer » charge l’écran, sans l’avis`, async () => {
+      const muet = new Set<string>([route]);
+      const srv = nom === 'compte' ? serveur({ muet })
+        : serveur({ depart: 'jeu_defi', muet, rejoindre: { invitant: THOMAS, pseudo: 'Lea', pseudoPris: false, obstacle: null } });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: nom === 'compte' ? PROVISOIRE : COMPTE }, api: srv.repondre });
+      const demandes = () => srv.recus.filter((x) => x.route === route).length;
+      try {
+        const page = o.page;
+        if (nom === 'compte') await versLeCompte(page);
+        else {
+          await attendreEcran(page, 'aujourdhui');
+          await page.getByRole('button', { name: 'Finir le défi de Thomas' }).click();
+          await attendreEcranCharge(page, 'entree_bilan');
+          await page.getByRole('button', { name: 'Continuer' }).click();
+        }
+        await page.getByText('Elenchos ne répond pas. Réessaie dans un moment.').waitFor();
+        const avant = demandes();
+        await page.waitForTimeout(1000);
+        assert.equal(demandes() - avant, 0, `${demandes() - avant} demandes en une seconde, sans toucher`);
+        assert.equal(demandes(), 1);
+        await verifie(page, nom);
+        const reessayer = page.getByRole('button', { name: 'Réessayer' });
+        assert.ok(await reessayer.isVisible());
+        muet.delete(route);
+        await reessayer.click();
+        if (nom === 'compte') await page.getByLabel('Ton pseudo').waitFor();
+        else await page.getByRole('button', { name: 'Rejoindre', exact: true }).waitFor();
+        await verifie(page, nom);
+        const tout = await texte(page);
+        contient(tout, [nom === 'compte' ? 'Pour que Thomas sache que c’était toi' : 'Le cercle de Thomas']);
+        assert.ok(!tout.includes(m('ne répond pas')), `l’avis effacé : ${tout}`);
+        assert.equal(await reessayer.count(), 0);
+        assert.equal(demandes(), 2);
+        // La seule trace : la demande coupée, que Chromium écrit dans la console.
+        assert.deepEqual(o.erreurs, ['console (error) : Failed to load resource: net::ERR_CONNECTION_FAILED']);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+});
+
+// Revue de la phase 8, remarque 1 : le serveur refuse l'écran du compte, sur une erreur ou sur « trop de demandes », que
+// son limiteur produit vraiment. L'écran restait occupé, la phrase seule, sans bouton, pour toujours. Il garde désormais
+// la phrase du refus, déjà écrite, avec « Réessayer », comme sans réponse ; rien ne repart avant ce toucher.
+describe('le serveur refuse l’écran du compte : sa phrase et « Réessayer »', () => {
+  for (const [cas, refus, phrase] of [
+    ['erreur 500', erreur('erreur_serveur', 500), 'Ça n’a pas marché'],
+    ['trop de demandes', erreur('trop_de_demandes', 429), 'Trop de demandes. Réessaie dans un quart d’heure.'],
+  ] as const) {
+    test(`${cas} : la phrase, une seule demande en une seconde ; le serveur revenu, « Réessayer » charge l’écran, sans la phrase`, async () => {
+      const route = 'GET /api/compte';
+      const srv = serveur({ refus: new Map([[route, refus]]) });
+      const o = await ouvrirPage({ taille: 'iphoneSE', pont: { jeton: PROVISOIRE }, api: srv.repondre });
+      const demandes = () => srv.recus.filter((x) => x.route === route).length;
+      try {
+        const page = o.page;
+        await versLeCompte(page);
+        await page.getByText(phrase, { exact: true }).waitFor();
+        const avant = demandes();
+        await page.waitForTimeout(1000);
+        assert.equal(demandes() - avant, 0, `${demandes() - avant} demandes en une seconde, sans toucher`);
+        assert.equal(demandes(), 1);
+        await verifie(page, 'compte');
+        const reessayer = page.getByRole('button', { name: 'Réessayer' });
+        assert.ok(await reessayer.isVisible());
+        srv.oublierLeRefus(route);
+        await reessayer.click();
+        await page.getByLabel('Ton pseudo').waitFor();
+        await verifie(page, 'compte');
+        const tout = await texte(page);
+        contient(tout, ['Pour que Thomas sache que c’était toi']);
+        assert.ok(!tout.includes(m(phrase)), `la phrase effacée : ${tout}`);
+        assert.equal(await reessayer.count(), 0);
+        assert.equal(demandes(), 2);
+        assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();
       }

@@ -48,16 +48,22 @@
 // à 2-6.
 //
 // Lectures tranchées ici (proposées, à relire par Game design) :
-// - « éveillé » à l'étape 2 : sans la pause (2-13, étape 3), un cercle est éveillé pendant le jour d s'il comptait au
-//   moins trois membres à 18h la veille, c'est-à-dire trois membres arrivés avant la fermeture du texte d − 1 (règle 5,
-//   et le décor des journées de regles.md : « Amis », créé le mercredi, n'a sa première manche que le jeudi). Une ligne
-//   de `journee_cercle` pour ce jour, quand 2-13 l'écrira, l'emporte. Une manche déjà ouverte reste jouable même si un
-//   départ fait passer le cercle sous trois membres dans la journée ;
+// - « éveillé » (règle 5, la pause et le sommeil) : le jugement de 18h la veille, que tient ../eveil.ts (lot 2 du jeu
+//   entier) : au moins trois membres hors pause parmi ceux arrivés avant la fermeture du texte d − 1 (le décor des
+//   journées de regles.md : « Amis », créé le mercredi, n'a sa première manche que le jeudi). Il se fige dans la ligne
+//   de `journee_cercle` à la première lecture d'Aujourd'hui à partir de 18h11, à l'ouverture d'une manche, et juste
+//   avant un départ (`avantDepart`). Une manche déjà ouverte reste jouable même si un départ fait passer le cercle sous
+//   trois membres dans la journée ;
 // - une manche ouverte dont un départ a retiré toutes les cartes n'a plus rien à jouer : elle est sautée (« rien »), ou
 //   « fait » si elle était validée ;
 // - si les cercles du joueur changent dans la journée (il rejoint un cercle, un proche en quitte un), le plan peut
 //   changer : un proche dont une carte est déjà écrite dans une manche ouverte n'est ni servi ni proposé ailleurs ce
 //   jour-là, et il reste proposé dans la manche de sa carte (« une fois par jour », R8) ;
+// - `POST /api/deviner/ouvrir` prend le verrou du cercle avant de lire la journée, comme « Quitter » et l'entrée
+//   (lot 7, constat 5) : une manche ne se tire jamais avec un proche en train de partir. Les autres gestes tiennent la
+//   manche (`FOR UPDATE`), que le départ prend aussi. « Tout effacer » prend lui aussi le verrou de chacun de ses
+//   cercles, en ordre croissant, dès son premier temps (reglages.ts, src/base/effacement.ts) : une manche ne se tire
+//   pas non plus avec un joueur en train de tout effacer ;
 // - `POST /api/deviner/ouvrir` est sans effet sur une manche déjà ouverte (deux appareils, un renvoi). `/valider` sur un
 //   cercle dont la manche du jour n'existe pas répond `manche_fermee` si la manche de la veille existait (l'écran est
 //   resté sur la veille), `introuvable` sinon ; il n'ouvre jamais une manche qui ne s'est pas affichée (R10) ;
@@ -71,17 +77,18 @@ import {
   type Visage,
 } from '../../contrat.ts';
 import { ajouterCompteur } from '../../base/totaux.ts';
-import { REGLES } from '../../regles/constantes.ts';
 import {
-  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, portraitVu, redistribuer, revelerManche,
+  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, redistribuer, revelerManche,
   servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur, type EtatManche, type Geste,
-  type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste, type ReponseDatee, type ReponseDuJour,
+  type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste, type ReponseDuJour,
   type ReponseMoteur, type TexteMoteur, type Verdict,
 } from '../../regles/index.ts';
 import { chiffrerPourquoi, dechiffrerPourquoi, dechiffrerReponse, deriverCle } from '../crypto.ts';
+import { eveilsDuJour, figerAvantDepart, figerLesEveils } from '../eveil.ts';
 import { ajouterJours, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu } from '../horloge.ts';
+import { portraitsVus } from '../portrait-du-joueur.ts';
 import { champsExacts, PasEncoreConstruit, type Contexte } from '../routeur.ts';
-import { lireTextes, raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
+import { raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { LireAujourdhui, PartieDeviner, ResultatDeviner } from './aujourdhui.ts';
 import type { DependancesRoutes } from './commun.ts';
@@ -122,6 +129,7 @@ type MancheLue = { readonly id: string; readonly cercle: string; readonly valide
 
 /** Tout ce qu'il faut pour la journée d'un joueur qui devine, lu dans sa transaction. */
 type Journee = {
+  readonly maintenant: Date; // l'heure déclarée de la demande, d'où viennent `jour` et `D`
   readonly jour: string; // jour de jeu en cours (DateCivile)
   readonly D: Jour;
   readonly moi: string; // joueur
@@ -151,15 +159,13 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
     `SELECT m.id AS membre, m.cercle_id AS cercle, m.joueur_id AS joueur, j.pseudo, m.rond, m.arrive_le AS arrive
        FROM membre m JOIN joueur j ON j.id = m.joueur_id WHERE m.cercle_id = ANY ($1::uuid[]) ORDER BY m.arrive_le, m.id`,
     [ids])).rows;
-  const eveils = new Map((await c.query<{ cercle: string; eveille: boolean }>(
-    'SELECT cercle_id AS cercle, eveille FROM journee_cercle WHERE cercle_id = ANY ($1::uuid[]) AND jour = $2', [ids, jour])).rows
-    .map((l) => [l.cercle, l.eveille]));
+  // L'éveil du jour (règle 5) : la ligne figée, sinon le jugement calculé ici, sans rien écrire (../eveil.ts).
+  const eveils = await eveilsDuJour(c, ids, jour, maintenant, false);
   const cercles: CercleLu[] = places.map((p) => {
     const ms = membres.filter((m) => m.cercle === p.cercle).map((m): MembreLu => ({
       membre: m.membre, joueur: m.joueur, pseudo: m.pseudo ?? '', rond: m.rond, jourArrivee: jourMoteurDe(m.arrive),
     }));
-    const presents = ms.filter((m) => m.jourArrivee <= D - 1).length;
-    return { id: p.cercle, nom: p.nom ?? '', moi: p.membre, membres: ms, eveille: eveils.get(p.cercle) ?? presents >= REGLES.membresEveilles };
+    return { id: p.cercle, nom: p.nom ?? '', moi: p.membre, membres: ms, eveille: eveils.get(p.cercle) ?? false };
   });
 
   const texte = await texteDuJour(c, hier);
@@ -198,34 +204,24 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
       });
     }
   }
-  return { jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };
+  return { maintenant, jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };
 }
 
 /** Les curseurs des auteurs possibles sur la tension du texte, tels que le joueur qui devine les voit pendant le jour D
- *  (règle 19, lecture A : l'entrée et les réponses déjà révélées, jusqu'au texte du jour D − 2). La base ne rend même pas
- *  le texte de la veille : la requête ne le demande pas. */
+ *  (règle 19, lecture A : l'entrée et les réponses déjà révélées, jusqu'au texte du jour D − 2). C'est la lecture du
+ *  Cercle et de l'écran d'un proche (`portraitsVus`, ../portrait-du-joueur.ts), pour que R3 compte avec le même curseur
+ *  que celui qu'on voit sous la barre (règle 8 ; revue du lot 4, constat 5 ; intégration 2). Une réponse ne touche que
+ *  la tension de son texte (règle 17) : prendre celle du texte d'hier dans le portrait entier, c'est le curseur que
+ *  lisait l'ancienne requête, bornée à cette tension. */
 async function lireCurseursVus(c: pg.ClientBase, cle: Buffer, j: Journee, personnes: readonly string[]): Promise<Map<string, Curseur>> {
   const vus = new Map<string, Curseur>();
   if (j.moteur === null || personnes.length === 0) return vus;
-  const lignes = (await c.query<{ joueur: string; texte: string; moment: 'entree' | 'jour'; chiffre: Buffer; jour: string | null }>(
-    `SELECT r.joueur_id AS joueur, r.texte_id AS texte, r.moment, r.chiffre, k.jour::text AS jour
-       FROM reponse r JOIN texte t ON t.id = r.texte_id LEFT JOIN calendrier k ON k.texte_id = r.texte_id
-      WHERE r.joueur_id = ANY ($1::uuid[]) AND t.tension = $2 AND (r.moment = 'entree' OR k.jour <= $3::date)`,
-    [personnes, j.moteur.tension, ajouterJours(j.jour, -2)])).rows;
-  const textes = await lireTextes(c, [...new Set(lignes.map((l) => l.texte))]);
-  const parPersonne = new Map<string, ReponseDatee[]>();
-  for (const l of lignes) {
-    const t = textes.get(l.texte);
-    const r = dechiffrerReponse(cle, l.joueur, l.texte, l.chiffre);
-    if (t === undefined || r === null) throw new Error('deviner : une réponse passée ne s’ouvre pas');
-    const liste = parPersonne.get(l.joueur) ?? [];
-    liste.push({
-      texte: texteMoteur(t), reponse: reponseMoteur(r.position, r.raison), entree: l.moment === 'entree',
-      jour: l.jour === null ? 0 : jourDeDateISO(l.jour), instant: 0,
-    });
-    parPersonne.set(l.joueur, liste);
+  const portraits = await portraitsVus(c, cle, personnes, j.maintenant);
+  for (const p of personnes) {
+    const portrait = portraits.get(p);
+    if (portrait === undefined) throw new Error('deviner : un auteur possible sans portrait vu');
+    vus.set(p, portrait[j.moteur.tension]);
   }
-  for (const p of personnes) vus.set(p, portraitVu(parPersonne.get(p) ?? [], j.D)[j.moteur.tension]);
   return vus;
 }
 
@@ -750,6 +746,16 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
         if (avecSession(ctx) && ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
         return geste(ctx, ['introuvable', 'etape_incorrecte'], async (c, x) => {
           if (!UUID.test(e.cercle)) throw new Refus('introuvable');
+          // Le verrou du cercle, avant de lire la journée (revue de code du lot 7, constat 5) : un départ de ce cercle
+          // (« Quitter », qui le prend en premier) finit d'abord, et la manche se tire sans le partant ; ou elle est écrite
+          // d'abord, et le départ l'attend. Seulement dans un cercle dont il est membre.
+          const membre = await c.query('SELECT 1 FROM membre WHERE cercle_id = $1 AND joueur_id = $2', [e.cercle, x.session.joueur]);
+          if (membre.rowCount !== 1) throw new Refus('introuvable');
+          await c.query("SELECT pg_advisory_xact_lock(hashtextextended('cercle:' || $1::uuid::text, 0))", [e.cercle]);
+          // La manche s'ouvre sur l'éveil du jour : à partir de 18h11, il se fige ici s'il ne l'est pas déjà (../eveil.ts).
+          // Après le verrou, jamais avant (intégration 3) : un départ de ce cercle prend le verrou, puis écrit la même
+          // ligne de l'éveil (`figerAvantDepart`) ; écrite ici avant le verrou, chacun attendrait l'autre.
+          await figerLesEveils(c, x.session.joueur, x.maintenant);
           const j = await lireJournee(c, cle(), x.session.joueur, x.maintenant);
           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');
           // Deux appareils qui ouvrent ensemble : la base n'écrit la manche qu'une fois (ON CONFLICT), et le second relit.
@@ -834,6 +840,8 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
     const places = (await c.query<{ membre: string; cercle: string }>(
       'SELECT id AS membre, cercle_id AS cercle FROM membre WHERE joueur_id = $1', [joueur])).rows
       .filter((p) => cercles === undefined || cercles.includes(p.cercle));
+    // L'éveil du jour et celui du dernier dimanche se figent avant que le départ ne change les membres (../eveil.ts).
+    await figerAvantDepart(c, places.map((p) => p.cercle), maintenant);
     for (const p of places) {
       const manches = (await c.query<{ id: string; devineur: string; texte: string }>(
         `SELECT DISTINCT m.id, m.devineur_membre_id AS devineur, m.texte_id AS texte FROM manche m LEFT JOIN carte k ON k.manche_id = m.id

@@ -1,8 +1,9 @@
 // Comparaison avec le moteur du second essai (docs/essai/a-ne-pas-ouvrir-2/outillage/page/moteur.js et noyau.js, lus
 // pour leur code seulement), sur des milliers de cas tirés au hasard, pour les fonctions communes. Là où regles.md
 // change un chiffre (seuil net, largeur, Pas de Côté), le moteur reçoit les chiffres de l'essai pour la comparaison ;
-// là où regles.md change une règle (carte « qui et pourquoi », ordre, seuils des tempéraments, « Entre … »), la
-// comparaison porte sur la partie commune et l'écart est dit en tête du fichier du moteur.
+// là où regles.md change une règle (carte « qui et pourquoi », ordre, seuils des tempéraments, « Entre … », le côté de
+// l'avis du cercle pour deux milieux, D-134), la comparaison porte sur la partie commune et l'écart est dit en tête du
+// fichier du moteur.
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -239,15 +240,31 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
 
   test('l’avis du cercle : 10 000 répartitions', () => {
     const r = alea(6);
+    let ecarts = 0;
     for (let i = 0; i < 10_000; i++) {
       const niveaux = Array.from({ length: r.entier(0, 10) }, () => r.entier(1, 5) as Niveau);
       const membres = niveaux.map((_, k) => `m${k}`);
       const ctx = { scelle: { textes: { X: {} } }, estEntree: () => false, membres, reponse: (m: string) => ({ niveau: niveaux[membres.indexOf(m)] }) };
-      const a = avisDuCercle(niveaux);
+      // Le vote de l'Assemblée ne change que la phrase (« aussi », D-130 point 3), que l'essai n'avait pas.
+      const vote = i % 2 === 0 ? 'adopte' : 'rejete';
+      const a = avisDuCercle(niveaux, vote);
       const b = R.avisCercle(ctx, 'X');
       if (b === null) assert.equal(a, null);
-      else assert.deepEqual([a?.comptes, a?.milieu, a?.ligne], [b.comptes, b.milieu, b.ligne]);
+      else {
+        assert.deepEqual([a?.comptes, a?.milieu], [b.comptes, b.milieu]);
+        // D-134 point 5 change la règle pour deux milieux, dit en tête de src/regles/revelation.ts : le côté suit le mot
+        // sous le trait, Défavorable pour Très défavorable et Neutre, Favorable pour Neutre et Très favorable.
+        const ecart = ({ '1,3': 'rejete', '3,5': 'adopte' } as const)[String(a?.milieu) as '1,3' | '3,5'];
+        if (ecart === undefined) assert.equal(a?.ligne, b.ligne);
+        else {
+          assert.equal(a?.ligne, ecart, String(a?.milieu));
+          ecarts += 1;
+        }
+        assert.equal(a?.aussi, a?.ligne === vote);
+      }
     }
+    // Les deux milieux de l'écart ont bien été rencontrés.
+    assert.ok(ecarts > 50, `milieux de l'écart : ${ecarts}`);
   });
 
   test('les titres de la semaine : 1 000 semaines (Le Devin, Le Mystère, Le Fidèle, la surprise, Le Sans-Faute)', () => {
@@ -445,6 +462,8 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
   test('la phrase de la semaine, chiffres de l’essai : 3 000 portraits (« Entre … » comparé hors de L)', () => {
     const r = alea(11);
     const cas = new Map<string, number>();
+    let attentes = 0;
+    let annonceesEnAttente = 0;
     for (let i = 0; i < 3_000; i++) {
       const K = r.entier(7, 90);
       const textes = new Map<string, TexteMoteur>();
@@ -492,11 +511,38 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
         texte: (id: string) => textes.get(id),
       };
       const b = R.phraseSemaine(ctx, 1, K + 1, K - 7);
+      // Le nouveau sens (D-122) : les tensions annoncées avant ce dimanche, telles que les dimanches d'avant les ont
+      // laissées, un tous les sept jours, lus chaque fois (au premier, aucune). L'essai, lui, se comparait aux tensions
+      // nettes sept jours plus tôt. Les deux coïncident tant qu'aucune tension nette n'attend son dimanche ; la
+      // comparaison à l'essai ne vaut que là.
+      let annoncees: readonly CodeTension[] = [];
+      for (let d = K - 7 * Math.floor((K - 1) / 7); d <= K - 7; d += 7) {
+        annoncees = phraseDimanche({
+          portrait: portrait(datees.filter((x) => x.jour <= d), {}, ESSAI), annonceesAuparavant: annoncees,
+          reponsesSemaine: datees.filter((x) => x.jour >= d - 6 && x.jour <= d),
+        }).annoncees;
+      }
+      const nettesSeptJoursAvant = QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net);
       const a = phraseDimanche({
         portrait: portrait(datees, {}, ESSAI),
-        nettesAuparavant: QUATRE.filter((q) => portrait(datees.filter((x) => x.jour <= K - 7), {}, ESSAI)[q].net),
+        annonceesAuparavant: annoncees,
         reponsesSemaine: datees.filter((x) => x.jour >= K - 6),
       });
+      // Rien que des tensions nettes, et parmi elles (D-122 ; J10).
+      assert.ok(annoncees.every((t) => nettesSeptJoursAvant.includes(t)), `${annoncees} ⊄ ${nettesSeptJoursAvant}`);
+      if (annoncees.length !== nettesSeptJoursAvant.length) {
+        // Une tension nette attend encore son dimanche (ou reste au milieu exact) : l'écart voulu par D-122. Si l'une
+        // d'elles est encore nette et hors du milieu, elle passe avant le résumé : la phrase annonce une tension pas
+        // encore annoncée.
+        attentes += 1;
+        const enAttente = nettesSeptJoursAvant.filter((t) => !annoncees.includes(t) && a.nettes.includes(t) && a.enLice.includes(t));
+        if (enAttente.length > 0) {
+          annonceesEnAttente += 1;
+          assert.equal(a.cas, 'nette');
+          assert.ok(a.tension !== null && !annoncees.includes(a.tension));
+        }
+        continue;
+      }
       cas.set(a.cas, (cas.get(a.cas) ?? 0) + 1);
       if (a.cas === 'aucune') {
         // Écart voulu (D-052, R2 précisée) : l'essai écrivait « encore flou » chez qui avait déjà un curseur net.
@@ -508,6 +554,8 @@ describe('Comparaison avec le moteur de l’essai 2', () => {
       if (a.tension !== 'L') assert.equal(a.phrase, normaliser(b.phrase));
     }
     for (const c of ['nette', 'difference', 'egalite', 'floue', 'aucune']) assert.ok((cas.get(c) ?? 0) > 20, `${c} : ${cas.get(c)}`);
+    // L'écart voulu par D-122 est bien parcouru.
+    assert.ok(attentes > 20 && annonceesEnAttente > 20, `${attentes} écarts, dont ${annonceesEnAttente} annonces d'une tension qui attendait`);
   });
 
   test('l’ordre de Moi, chiffres de l’essai : 5 000 portraits à quatre tensions', () => {

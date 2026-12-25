@@ -87,7 +87,8 @@ export type ReglagesPont = {
 };
 
 /** Une demande vue par le répondeur : la route du contrat (« GET /api/etat »), le corps lu, la session envoyée ; sur la
- *  porte web, aussi les en-têtes qui la disent (`elenchos-porte`, `elenchos-fabrication`, `origin`, `sec-fetch-site`). */
+ *  porte web, aussi les en-têtes qui la disent (`elenchos-porte`, `elenchos-fabrication`, `elenchos-ecrans`, `origin`,
+ *  `sec-fetch-site`). */
 export type Demande = { route: string; corps: unknown; jeton: string | null; entetes?: Readonly<Record<string, string>> };
 /** Ce que rend un répondeur : un statut et un corps JSON, ou `null` pour un serveur muet (coupure). */
 export type Repondeur = (d: Demande) => { statut: number; corps: unknown } | null | Promise<{ statut: number; corps: unknown } | null>;
@@ -135,6 +136,10 @@ export type ReglagesWeb = {
    *  répond vrai (natif-web.js, `depuisLIcone`). Chromium n'émule pas ce mode (essayé par son protocole,
    *  `Emulation.setEmulatedMedia`, le 24 décembre 2026 : accepté, sans effet) : le faux le pose avant la page. */
   depuisLIcone?: boolean;
+  /** Une porte web sans `depuisLIcone` dans ses gestes (`PorteWeb`), comme le natif-web.js d'avant : la page reçoit
+   *  /jouer/natif-web.js sans lui (revue de la phase 5 du lot 7 écrans, remarque 7 ; public/ecrans/reglages.js,
+   *  `refusDuNavigateur`). La fonction reste dans le module, qui s'en sert lui-même. */
+  sansDepuisLIcone?: boolean;
   /** La page de Google. Avec le répondeur : elle mène à /jouer/connexion#code={code}, ou à /jouer/connexion sans code
    *  (`code: null`), comme le serveur. Avec le vrai serveur : elle lit l'adresse que le serveur a faite (`state`, `nonce`,
    *  `redirect_uri`), demande au test le code à rendre (`preparer`, qui le donne au faux Google du serveur ; null : le
@@ -412,7 +417,7 @@ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demand
       try { corps = texte ? JSON.parse(texte) : null; } catch { corps = null; }
       const auth = req.headers.authorization;
       const entetes: Record<string, string> = {};
-      for (const n of ['elenchos-porte', 'elenchos-fabrication', 'origin', 'sec-fetch-site', 'referer']) {
+      for (const n of ['elenchos-porte', 'elenchos-fabrication', 'elenchos-ecrans', 'origin', 'sec-fetch-site', 'referer']) {
         const v = req.headers[n];
         if (typeof v === 'string') entetes[n] = v;
       }
@@ -522,7 +527,7 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
       const e: Record<string, string> = {};
       entetes.push(e);
       void req.allHeaders().then((h) => {
-        for (const n of ['elenchos-porte', 'elenchos-fabrication', 'origin', 'sec-fetch-site', 'authorization']) if (h[n] !== undefined) e[n] = h[n];
+        for (const n of ['elenchos-porte', 'elenchos-fabrication', 'elenchos-ecrans', 'origin', 'sec-fetch-site', 'authorization']) if (h[n] !== undefined) e[n] = h[n];
       });
     });
   }
@@ -577,6 +582,16 @@ async function ouvrirPorteWeb(o: OptionsPage): Promise<PageOuverte> {
 })();` });
   }
   if (w.sourdeAuStockage) await contexte.addInitScript({ content: "addEventListener('storage', (e) => e.stopImmediatePropagation(), true)" });
+  if (w.sansDepuisLIcone) {
+    const de = 'horsDeChrome, depuisLIcone, icone: ICONE,';
+    await contexte.route((u) => u.origin === adresse && u.pathname === '/jouer/natif-web.js', async (route) => {
+      const r = await route.fetch();
+      const texte = await r.text();
+      // Le texte remplacé y est une fois exactement : sinon rien ne se sert, et le test échoue.
+      if (texte.split(de).length !== 2) return route.abort('failed');
+      return route.fulfill({ response: r, body: texte.replace(de, 'horsDeChrome, icone: ICONE,') });
+    });
+  }
   const page = await contexte.newPage();
   const rangees = { ...(w.jeton === undefined ? {} : { 'elenchos.jeton': w.jeton }), ...w.stockage };
   if (Object.keys(rangees).length > 0) {

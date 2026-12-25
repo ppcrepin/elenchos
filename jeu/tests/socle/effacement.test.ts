@@ -151,8 +151,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       for (const s of [m.b.id, m.b.intitule, m.lea.id, m.lea.pseudo, m.invitations.invInes.id]) assert.ok(!tout.includes(s), s);
       assert.deepEqual(new Set((vu.reponse as { joueur_id: string }[]).map((r) => r.joueur_id)), new Set([m.ines.id]));
       // Témoin : si le lien la désignait encore, elle lirait le nom du cercle, le pseudo de Léa et ses trois réponses
-      // d'entrée (le cas relevé par Juridique, que le test sait voir).
-      await base.admin.query('UPDATE invitation SET invite_joueur_id = $1 WHERE id = $2', [m.ines.id, m.invitations.invInes.id]);
+      // d'entrée (le cas relevé par Juridique, que le test sait voir). Depuis le lot 7, le départ retire aussi l'heure de
+      // la liaison (1er janvier 1970, migration des départs) : le témoin la remet à maintenant, puis la rend.
+      const avant = (await base.admin.query<{ lie_le: Date }>('SELECT lie_le FROM invitation WHERE id = $1', [m.invitations.invInes.id])).rows[0]?.lie_le;
+      await base.admin.query('UPDATE invitation SET invite_joueur_id = $1, lie_le = now() WHERE id = $2', [m.ines.id, m.invitations.invInes.id]);
       try {
         const temoin = await toutCeQuIlVoit(base, 'jeu', tables, { joueur: m.ines.id });
         const t = JSON.stringify(temoin);
@@ -160,7 +162,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.deepEqual((temoin.reponse as { joueur_id: string; texte_id: string }[]).filter((r) => r.joueur_id === m.lea.id)
           .map((r) => r.texte_id).sort(), ['T01', 'T02', 'T03']);
       } finally {
-        await base.admin.query('UPDATE invitation SET invite_joueur_id = NULL WHERE id = $1', [m.invitations.invInes.id]);
+        await base.admin.query('UPDATE invitation SET invite_joueur_id = NULL, lie_le = $2 WHERE id = $1', [m.invitations.invInes.id, avant]);
       }
     });
 

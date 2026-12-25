@@ -1,7 +1,8 @@
 // L'interface face à un jeu coupé (D-102 ; CONTRAT.md, partie 13 ; src/serveur/coupure.ts). Le vrai serveur du jeu
 // (creerServeur), sans base : la ligne de la coupure est une fausse base en mémoire, les routes de l'API une petite
 // table qui sert l'état. Rien de la page n'a changé pour la coupure (règle 0) : ces tests vérifient que l'écran déjà là
-// (« Elenchos ne répond pas pour l'instant », N18) est celui que voit un joueur quand le serveur répond 503 en texte nu.
+// (« Elenchos ne répond pas. Réessaie dans un moment. », N18) est celui que voit un joueur quand le serveur répond 503 en
+// texte nu.
 // - l'application (la page embarquée, comme dans l'iPhone) : ouverte jeu coupé, l'écran entier « injoignable »,
 //   puis le jeu rouvert, « Réessayer » mène à l'accueil ; coupé pendant la partie, le bandeau ;
 // - la porte web (Chrome, sans application ; Chromium seulement, jamais dans la passe WebKit) : la page de /jouer/
@@ -98,16 +99,18 @@ async function monter(o: { coupe: boolean; etat: Etat; porteWeb?: boolean }): Pr
   return { adresse, coupure, jeton, fin: () => new Promise<void>((r) => { coupure.arreter(); s.close(() => r()); s.closeAllConnections(); }) };
 }
 
-const BANDEAU = 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.';
+// La phrase du serveur muet, celle du lot A (textes/commun.js, `injoignable` ; D-118 point 10 a ; intégration 3 :
+// l'ancienne phrase, sur deux lignes, ne reste nulle part, D-119 point 5 e).
+const BANDEAU = 'Elenchos ne répond pas. Réessaie dans un moment.';
 
-describe('l’application face à un jeu coupé : l’écran « Elenchos ne répond pas pour l’instant », rien de plus', () => {
+describe('l’application face à un jeu coupé : l’écran « Elenchos ne répond pas », rien de plus', () => {
   test('ouverte jeu coupé : l’écran entier ; le jeu rouvert, « Réessayer » mène à l’accueil', async () => {
     const m = await monter({ coupe: true, etat: etat({}) });
     const o = await ouvrirPage({ taille: 'iphoneSE', api: { serveur: m.adresse } });
     try {
       await attendreEcran(o.page, 'injoignable');
       assert.deepEqual(await verifierEcran(o.page), []);
-      assert.ok((await o.page.locator('section.ecran').innerText()).includes('Elenchos ne répond pas pour l’instant'));
+      assert.ok((await o.page.locator('section.ecran').innerText()).includes(BANDEAU));
       assert.deepEqual(o.demandes, ['GET /api/etat']);
       assert.equal((await m.coupure.traiter({ jeton: m.jeton, action: 'rouvrir' })).statut, 200);
       await o.page.getByRole('button', { name: 'Réessayer' }).click();
@@ -149,7 +152,7 @@ if (NAVIGATEUR_PAR_DEFAUT === 'chromium') {
       try {
         await attendreEcran(o.page, 'injoignable');
         assert.deepEqual(await verifierEcran(o.page), []);
-        assert.ok((await o.page.locator('section.ecran').innerText()).includes('Elenchos ne répond pas pour l’instant'));
+        assert.ok((await o.page.locator('section.ecran').innerText()).includes(BANDEAU));
         assert.equal((await m.coupure.traiter({ jeton: m.jeton, action: 'rouvrir' })).statut, 200);
         await o.page.getByRole('button', { name: 'Réessayer' }).click();
         await attendreEcran(o.page, 'accueil');

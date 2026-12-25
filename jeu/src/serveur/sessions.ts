@@ -4,7 +4,12 @@
 // scellés de test-18h/src/serveur.ts : sans cookie, une page d'un autre site ne peut pas agir au nom du joueur.
 //
 // - Un jeton : 32 octets, en base64url (43 caractères). Son empreinte : HMAC avec la clé dérivée « session » de
-//   SECRET_SESSION. Changer ce secret déconnecte tout le monde, sans perdre aucun compte.
+//   SECRET_SESSION. Changer ce secret déconnecte tout le monde, sans perdre aucun compte : aucun jeton d'avant n'ouvre
+//   plus rien. **Mais les sessions restent en base, avec leurs abonnements**, jusqu'à leur échéance (le ménage), et le
+//   message de 18h part encore vers ces appareils : l'envoi ne lit ni la session ni le secret (revue de code du lot 7,
+//   neuvième tour). **Après une fuite, supprimer aussi les sessions** : `toutDeconnecter` (restauration.ts), sous le
+//   module du ménage, les supprime toutes, et les abonnements avec elles ; plus personne ne reçoit le message de 18h
+//   avant de s'être reconnecté.
 // - L'échéance d'une session de compte : 30 jours, prolongée à chaque ouverture, jamais au-delà de la fin du test
 //   (FIN_DU_TEST, à minuit, heure de Paris : D-061, point 2). Pour qu'une lecture rejouée ne change rien (CONTRAT.md,
 //   1.5), la prolongation ne s'écrit qu'une fois par jour au plus.

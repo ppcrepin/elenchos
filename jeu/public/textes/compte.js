@@ -145,9 +145,19 @@ export const COMPTE = Object.freeze({
   }),
 
   /** La ligne d'Aujourd'hui « Défi de {pseudo} à finir › » (CONTRAT.md, 2.1 ; mots-etape2.md, partie 5), et ce que lit
-   *  VoiceOver. */
+   *  VoiceOver. `arrete` : le défi s'est arrêté sans que le joueur entre dans le cercle (D-117 point 3) ; une fois, à la
+   *  place de la ligne du défi, sur Répondre ou l'attente, sans « › » ni geste, et VoiceOver lit la même phrase ; ou, s'il
+   *  s'est arrêté pendant qu'il était ouvert et qu'Aujourd'hui revient sur Deviner, dans la ligne d'avis de Deviner. Ni
+   *  le pseudo, ni la cause, pour tous les arrêts. Sur une ligne (UX, defi-arrete-sur-deviner-ux.md, 3 : « Pour entrer »
+   *  part). */
   ligneDefi: Object.freeze({
     texte: 'Défi de {pseudo} à finir ›',
     lu: 'Finir le défi de {pseudo}',
+    arrete: 'Ton défi s’arrête là. Il faudra une nouvelle invitation.',
   }),
+
+  /** Clé d'essai du lot A, lue par les tests de Deviner seulement : la phrase du défi arrêté pendant qu'il est ouvert,
+   *  quand Aujourd'hui s'ouvre sur Deviner (D-117, point 3 d ; defi-arrete-sur-deviner-ux.md, décidé par délégation, en
+   *  relecture). À l'intégration, la clé du lot 7, `ligneDefi.arrete`, la remplace, et celle-ci part. */
+  essaiDefiArrete: 'Ton défi s’arrête là. Il faudra une nouvelle invitation.',
 });

@@ -30,9 +30,12 @@ import { typographier } from '../../src/serveur/phrases.ts';
 import { candidatsRond, creerCercles, insererPlace, rondLibre, texteAnnonce, type AnnonceAEnvoyer } from '../../src/serveur/routes/cercles.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { commeLeJoueur, type ContexteAvecSession } from '../../src/serveur/transaction.ts';
-import { baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, nouveauJoueur, repondre, type BaseDeTest, type Joueur } from './aides.ts';
+import type { ModeRoles } from '../../src/serveur/config.ts';
+import {
+  baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest, type Cercle, type Joueur,
+} from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
-import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, avecSaRevelation, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const MARDI_15H = new Date('2026-10-20T13:00:00Z'); // mardi 20 octobre 2026, 15h à Paris : jour de jeu du mardi
 const PLUS_TARD = (minutes: number) => new Date(MARDI_15H.getTime() + minutes * 60_000);
@@ -127,10 +130,10 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     }
     s = await serveurDeTest(base, MARDI_15H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
     faux = fauxEnvoyeur();
-    cercles = creerCercles({
+    cercles = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: s.config, verificateur: null, journal: creerJournal((t) => lignesJournal.push(t)), envoyeur: faux.envoyeur,
-      estCoupe: () => false,
+      gardeDesBadges: null, estCoupe: () => false,
     });
     for (const [nom, pseudo] of [['thomas', 'Thomas-A7Q2'], ['marie', 'Marie-A7Q2'], ['hugo', 'Hugo-A7Q2'], ['paul', 'Paul-A7Q2'],
       ['lea', 'Lea-B7Q2'], ['ines', 'Ines-B7Q2'], ['zoe', 'Zoe-C7Q2']] as const) {
@@ -389,16 +392,16 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
   });
 
   test('sans envoyeur, aucun message ne part ; l’entrée n’en est pas défaite', async () => {
-    const sans = creerCercles({
+    const sans = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: s.config, verificateur: null, journal: creerJournal(() => {}), estCoupe: () => false,
+      config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false,
     });
     const avant = (await base.admin.query('SELECT 1 FROM envoi')).rowCount;
     await sans.arrivee.envoyer({ invitant: (J.thomas as Joueur).id, texte: 'x' }, s.horloge.maintenant());
     assert.equal((await base.admin.query('SELECT 1 FROM envoi')).rowCount, avant);
   });
 
-  test('Le Cercle : les titres de la semaine sous les visages, la surprise, rien d’annoncé plus tard ; les barres viennent à l’étape 3', async () => {
+  test('Le Cercle : les titres de la semaine sous les visages, la surprise, rien d’annoncé plus tard ; les huit barres (lot 4)', async () => {
     const t = J.thomas as Joueur;
     const membres = new Map((await base.admin.query<{ joueur_id: string; id: string }>(
       'SELECT joueur_id, id FROM membre WHERE cercle_id = $1', [famille])).rows.map((l) => [l.joueur_id, l.id]));
@@ -419,21 +422,29 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
       assert.deepEqual(Object.keys(x).sort(), ['distinctions', 'moi', 'visage']);
       assert.deepEqual(Object.keys(x.visage).sort(), ['id', 'pseudo', 'rond']);
     }
+    // Le Pas de Côté de Hugo, révélé lundi à 18h : Thomas n'a pas ouvert sa révélation de lundi, il ne l'a pas vu annoncé ;
+    // il se montre au plus tard au 18h suivant, mardi (D-115 point 22).
     assert.deepEqual(c.membres.map((x: { visage: { pseudo: string; rond: string }; moi: boolean; distinctions: string[] }) =>
       [x.visage.pseudo, x.visage.rond, x.moi, x.distinctions]), [
       ['Thomas-A7Q2', 'T', true, []], ['Marie-A7Q2', 'M', false, ['devin']],
-      ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele', 'pas_de_cote']], ['Paul-A7Q2', 'P', false, []],
+      ['Hugo-A7Q2', 'H', false, ['mystere', 'fidele']], ['Paul-A7Q2', 'P', false, []],
     ]);
     assert.deepEqual(c.surpriseSemaine, { id: 'T05', titre: 'Texte T05' });
-    assert.deepEqual([c.barres, c.titresPasses, c.lance, c.complet], [[], false, true, false]);
+    assert.deepEqual([c.barres.length, c.titresPasses, c.lance, c.complet], [8, true, true, false]);
     // Les visages ne portent que pseudo et rond (P-27) : le numéro de membre n'est pas celui du joueur.
     for (const j of Object.values(J)) assert.ok(!JSON.stringify(c).includes(j.id));
-    // Le mardi 18h passé, le jour de jeu du mercredi commence : le Fidèle du mardi s'annonce, les autres restent.
+    // Le mardi 18h passé, le jour de jeu du mercredi commence : Le Pas de Côté du lundi se montre (le 18h suivant) ; le
+    // Fidèle du mardi, que la révélation du mardi n'annonce pas (un titre ne s'annonce que le dimanche), attend le 18h
+    // suivant, mercredi ; les autres restent.
     const maintenant = s.horloge.maintenant();
     s.horloge.regler(new Date('2026-10-20T16:00:00Z'));
     try {
       const apres = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;
-      assert.deepEqual(apres.membres[0].distinctions, ['fidele']);
+      assert.deepEqual(apres.membres.map((x: { distinctions: string[] }) => x.distinctions), [[], ['devin'], ['mystere', 'fidele', 'pas_de_cote'], []]);
+      s.horloge.regler(new Date('2026-10-21T15:59:59Z'));
+      assert.deepEqual((await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.membres[0].distinctions, []);
+      s.horloge.regler(new Date('2026-10-21T16:00:00Z'));
+      assert.deepEqual((await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees.membres[0].distinctions, ['fidele']);
       // Le dimanche 25 à 18h, une nouvelle semaine : les titres du 18 ne sont plus « de la semaine ».
       s.horloge.regler(new Date('2026-10-25T17:00:00Z'));
       const semaineSuivante = (await appel(t, 'POST', '/api/cercle/voir', { cercle: famille })).json.donnees;
@@ -552,3 +563,104 @@ test('l’annonce à l’écran (1.10) : le score à 2 ou 3, la phrase des surpr
   // Le pseudo n'est jamais typographié.
   assert.equal(texteAnnonce("Zo'e :", 0, false), "Tu as réussi à surprendre Zo'e : trois fois.");
 });
+
+// L'annonce d'arrivée et le miroir vivent au plus 7 jours après la liaison du lien, même sans le ménage (CONTRAT.md, 2.3
+// et 2.7 ; revue de code du lot 7, cinquième tour, constat 5) : le ménage n'efface le score qu'à son premier passage
+// après les 7 jours (4h), et la lecture borne d'elle-même. Thomas invite Marie, qui entre ; une minute avant les 7
+// jours, l'annonce et le miroir sont là ; une minute après, le ménage n'étant pas passé, le score et le miroir sont
+// encore en base, mais ni l'annonce ni le miroir ne se lisent, et on ne parie plus. Joueurs et cercle inventés.
+for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+  describe(`L’annonce et le miroir, au plus 7 jours après la liaison du lien, sans attendre le ménage, mode « ${mode} »`, () => {
+    let base: BaseDeTest;
+    let s: ServeurDeTest;
+    let thomas: Joueur;
+    let marie: Joueur;
+    let cercle: Cercle;
+    const LIE = new Date('2026-10-20T08:00:00Z'); // mardi 20 octobre 2026, 10h à Paris
+    const SEPT_JOURS = 7 * 86_400_000;
+    const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
+    /** Ce que lit Thomas à cet instant, et ce que la base garde. */
+    const aLInstant = async (instant: Date) => {
+      s.horloge.regler(instant);
+      const t = await jeton(thomas);
+      const etat = await s.demande('GET', '/api/etat', { jeton: t });
+      const miroir = await s.demande('GET', '/api/miroir', { jeton: t });
+      // Un pari sur un autre texte que le premier : « etape_incorrecte » si le miroir se lit, sans rien changer.
+      const pari = await s.demande('POST', '/api/miroir/parier', { jeton: t, corps: { cercle: cercle.id, texte: 'T02', pari: 3 } });
+      const l = (await base.admin.query<{ score: number | null; miroirs: number }>(
+        `SELECT i.score_entree AS score, (SELECT count(*) FROM miroir m WHERE m.invitation_id = i.id)::int AS miroirs
+           FROM invitation i WHERE i.cercle_id = $1 AND i.sorte = 'invite' AND i.lie_le IS NOT NULL`, [cercle.id])).rows[0];
+      return {
+        annonces: (etat.json.donnees?.annonces as unknown[] | undefined)?.length ?? etat.texte,
+        miroir: miroir.json.donnees?.etat ?? miroir.json.erreur, pari: pari.json.erreur ?? pari.texte, enBase: { ...l },
+      };
+    };
+    /** Les scores que donne le fichier « Emporter mes données » du joueur : une liste, en un seul endroit (Juridique,
+     *  docs/etape-6/rapports/score-defi-emporter-juridique.md, question 1). */
+    type Fichier = { lire_ce_fichier: string[]; cercles: Record<string, unknown>[];
+      score_de_ton_defi: { trouvees: number; premiere_reponse_au_defi_le: string }[]; miroir: { textes_devines: number; trouvees: number }[] };
+    const fichier = async (j: Joueur): Promise<Fichier> => {
+      const r = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(j) });
+      assert.equal(r.statut, 200, r.texte);
+      return JSON.parse(r.json.donnees.contenu) as Fichier;
+    };
+    const emporte = async (j: Joueur) => (await fichier(j)).score_de_ton_defi;
+
+    before(async () => {
+      base = await baseDeTest(mode);
+      await contenuPublic(base);
+      s = await serveurDeTest(base, LIE, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
+      thomas = await nouveauJoueur(base, 'Thomas-S7J', 'T');
+      marie = await nouveauJoueur(base, 'Marie-S7J', 'M');
+      cercle = await creerCercle(base, thomas, 'Famille S7J');
+      const lien = await inviter(base, cercle, thomas);
+      const cercles = avecSaRevelation(creerCercles, {
+        pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: fauxEnvoyeur().envoyeur,
+        gardeDesBadges: null, estCoupe: () => false,
+      });
+      const ctx: ContexteAvecSession = { maintenant: LIE, lecture: false,
+        session: { id: randomUUID(), joueur: marie.id, etat: 'compte', expireLe: new Date('2027-03-01T00:00:00Z') } };
+      const annonce = await commeJoueur(base, marie.id, async (c) => {
+        const inv = (await c.query<{ id: string }>(
+          `UPDATE invitation SET invite_joueur_id = $1, lie_le = instant_du_jeu(), score_entree = 2
+            WHERE empreinte_jeton = $2 AND lie_le IS NULL RETURNING id`, [marie.id, lien.jeton])).rows[0];
+        assert.ok(inv, 'le lien existe et n’a pas servi');
+        const { membre } = await insererPlace(c, { cercle: cercle.id, joueur: marie.id, pseudo: marie.pseudo, createur: false });
+        return cercles.arrivee.noter(c, ctx, { invitation: inv.id, membre });
+      }, lien.jeton, LIE);
+      assert.ok(annonce, 'l’arrivée de Marie est annoncée à Thomas');
+    });
+    after(async () => {
+      await s?.fin();
+      await base?.fin();
+    });
+
+    test('à la milliseconde d’avant les 7 jours, l’annonce et le miroir sont là ; à l’instant exact, sans ménage, plus rien ne se lit, et le score attend le ménage, donné par le seul fichier de l’invitée (revue du sixième tour, remarques et constat 8)', async () => {
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS - 1)),
+        { annonces: 1, miroir: 'texte', pari: 'etape_incorrecte', enBase: { score: 2, miroirs: 1 } });
+      assert.deepEqual(await aLInstant(new Date(LIE.getTime() + SEPT_JOURS)),
+        { annonces: 0, miroir: 'rien_a_deviner', pari: 'rien_a_deviner', enBase: { score: 2, miroirs: 1 } });
+      // D'ici le ménage, le fichier « Emporter mes données » de Marie le donne encore ; celui de Thomas, non (CONTRAT, 2.4).
+      assert.deepEqual([await emporte(marie), await emporte(thomas)], [[{ trouvees: 2, premiere_reponse_au_defi_le: LIE.toISOString() }], []]);
+      assert.ok((await fichier(marie)).cercles.every((x) => !('score_de_ton_defi' in x)), 'jamais en double dans « cercles »');
+      // Le miroir, à l'inverse : dans le seul fichier de Thomas, son créateur (carte des données, `miroir` ; huitième tour).
+      const [deMarie, deThomas] = [await fichier(marie), await fichier(thomas)];
+      assert.deepEqual([deMarie.miroir.length, deThomas.miroir.length], [0, 1]);
+      // Et chaque fichier dit ce que sont le défi en cours, le score et le miroir, et quand ils partent, dans cet ordre
+      // (mots de Juridique, neuvième tour : score-defi-emporter-juridique.md, questions 3 b et 2 ;
+      // restauration-choix-miroir-juridique.md, partie 3).
+      const phrases = [
+        '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+        '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+        '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
+      ].map(typographier);
+      for (const f of [deMarie, deThomas]) {
+        const ou = phrases.map((ph) => f.lire_ce_fichier.indexOf(ph));
+        assert.ok(ou.every((i) => i >= 0), 'les trois phrases, mot pour mot');
+        assert.deepEqual(ou, [ou[0], (ou[0] as number) + 1, (ou[0] as number) + 2], 'le défi, puis le score, puis le miroir, à la suite');
+      }
+    });
+  });
+}

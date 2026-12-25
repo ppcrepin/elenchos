@@ -234,6 +234,10 @@ export type Parcours =
   | { readonly etape: 'entree'; readonly mode: ModeEntree; readonly invitant: Visage | null; readonly faits: 0 | 1 | 2 }
   /** Session provisoire, trois textes répondus, pas encore de compte : bilan (1.7, N16), puis compte (1.8). */
   | { readonly etape: 'entree_finie'; readonly mode: ModeEntree }
+  /** Session provisoire, des réponses d'entrée, et plus de défi : son lien est parti (l'invitant a quitté le cercle ou
+   *  tout effacé, ou un lien de créateur est échu). L'état ne dit pas pourquoi. L'écran du défi arrêté (lot 7), qui
+   *  offre « Effacer mes réponses » (`POST /api/tout-effacer`) ; sans aucune réponse d'entrée, c'est `dehors`. */
+  | { readonly etape: 'defi_arrete' }
   /** Compte sans aucun cercle : 5.1. `premierCercle` faux : le joueur a quitté tous ses cercles (mots d'UX). */
   | { readonly etape: 'nommer_cercle'; readonly premierCercle: boolean }
   /** Compte dans au moins un cercle : les trois onglets. */
@@ -594,7 +598,8 @@ export type Cercle = {
 export type SurpriseProche = {
   readonly texte: TexteNomme;
   readonly reponse: ReponseAffichee;
-  /** « Tu pensais à Paul. » ; null : la personne désignée a quitté le cercle (« un ancien membre », mots d'UX). */
+  /** « Tu pensais à Paul. » ; null : la personne désignée a quitté le cercle, et l'écran n'écrit aucune ligne à la place
+   *  (D-067, précisé par délégation le 23 décembre). */
   readonly tuPensais: Visage | null;
 };
 
@@ -606,16 +611,20 @@ export type Proche = {
   /** Les huit tensions : d'abord celles où vous êtes nets tous les deux, puis les autres, dans l'ordre fixe (4.3). Ton
    *  curseur est ton portrait entier ; le sien, d'après ses réponses révélées (règle 19). */
   readonly curseurs: readonly { readonly toi: CurseurAffiche; readonly lui: CurseurAffiche }[];
-  /** De la plus récente à la plus ancienne. L'écran en montre deux, puis « Voir tout ». */
+  /** De la plus récente à la plus ancienne. L'écran d'un proche a deux pages, le portrait puis ses surprises, une liste
+   *  par pages (D-112). */
   readonly surprises: readonly SurpriseProche[];
 };
 
-/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et combien d'anciens membres l'avaient
- *  (D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). */
+/** Jamais leur nombre : un nombre aide à deviner qui (règle 4, R7). */
+export type AnciensMembres = 'aucun' | 'un' | 'plusieurs';
+
+/** Une ligne des titres passés : un titre ou un badge, ses titulaires présents, et s'il revenait aussi à un ou plusieurs
+ *  anciens membres (D-045 point 2 ; deux anciens membres ne se distinguent pas, règle 4). */
 export type LigneTitrePasse = {
   readonly distinction: Titre | Badge;
   readonly titulaires: readonly Visage[];
-  readonly anciensMembres: number;
+  readonly anciensMembres: AnciensMembres;
 };
 
 /** 5.5 : titres des semaines passées, de la plus récente à la plus ancienne, sans total (R7). */
@@ -688,8 +697,25 @@ export type EtapeEnAttendant = {
   /** Faite par le serveur (règle 18, R1, mots de D-053). null : aucun texte ne s'ouvre ce jour de jeu (avant le premier
    *  jour du calendrier, ou après le dernier) ; l'écran n'a alors ni phrase ni repère (ajout de 2-6). */
   readonly phraseDuJour: string | null;
-  /** « Révélation dans … » ou « Nouveau texte dans … » (E1) ; la cible est toujours `horloge.bascule`. */
+  /** « Révélation à 18h, dans … » ou « Nouveau texte à 18h, dans … » (E1) ; la cible est toujours `horloge.bascule`. */
   readonly compteARebours: 'revelation' | 'nouveau_texte';
+  /** Ce qui se révèle ce soir-là, par la même règle (E1) et dans l'ordre du message de 18h : `cartes` (des cartes dans
+   *  un de ses cercles), sinon `vote` (sa réponse au texte qui se révèle), sinon `titres` (le dimanche) ; null quand rien
+   *  ne se révèle, exactement quand `compteARebours` vaut `nouveau_texte`. L'écran en tire la question de la carte du
+   *  soir (2.5) : « Qui avait dit quoi ? », « Qu'a voté l'Assemblée ? », ou aucune (ajout du 24 décembre 2026, lot A).
+   *  Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran ne pose pas de question. */
+  readonly ceSoir?: 'cartes' | 'vote' | 'titres' | null;
+  /** Vrai quand aucun de ses cercles n'a trois membres, comptés tous, actifs ou non : la règle même de Répondre
+   *  (`EtapeRepondre.rienADeviner` vaut alors `pour_l_instant_moins_de_trois`). Avec `bandeau: 'cercle_incomplet'`, faux
+   *  veut dire un cercle qui dort : l'écran ne dit alors pas « Invite un proche : il essaiera de deviner tes 3 premières
+   *  réponses. » (maquette 5.10 ; D-115 point 9 ; cinq-ecarts-construits-ux.md, point 5). Ajout du 24 décembre 2026,
+   *  lot A. Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran garde la ligne, comme avant. */
+  readonly moinsDeTrois?: boolean;
+  /** Le nombre de ses cercles, endormis compris. Le repère ne le dit pas : un cercle endormi n'y figure pas (règle 5), et
+   *  quand aucun cercle n'a trois membres, tous dorment. Avec `bandeau: 'cercle_incomplet'` et plus d'un cercle, le bas
+   *  de l'écran ne dit que « Il faut trois joueurs pour deviner. » (quatre-derniers-defilements-ux.md, cas 1 b). Ajout
+   *  du 24 décembre 2026, lot A. Optionnel : sans lui, l'écran garde la raison d'inviter, comme avant. */
+  readonly nombreDeCercles?: number;
   /** « Déjà joué aujourd'hui », un groupe par cercle éveillé, dans l'ordre d'entrée ; un cercle où personne n'a joué
    *  n'y figure pas, et la ligne disparaît si aucun (E10). Jamais qui n'a pas joué. */
   readonly dejaJoue: readonly { readonly cercle: string; readonly visages: readonly Visage[] }[];
@@ -750,7 +776,10 @@ export type CarteRevelee = {
 
 /** L'avis du cercle (D-025), dès trois réponses (règle 10) ; jamais un pourcentage, jamais la réponse du joueur marquée. */
 export type AvisCercle = {
-  /** « Ton cercle, lui, l'aurait adopté. » (ou « rejeté », ou « était partagé »). */
+  /** « Ton cercle aussi l'aurait adopté. » quand le côté du mot sous le trait est celui du vote de l'Assemblée, « Ton
+   *  cercle, lui, l'aurait adopté. » quand il est l'autre (de même pour « rejeté ») ; « Ton cercle, lui, était
+   *  partagé. » quand ce mot est Neutre, quel que soit le vote (règle 10 ; D-130 point 3 ; D-134 point 5 ;
+   *  src/regles/revelation.ts, `phraseDuMot`). L'écran calcule le même mot à partir de `milieu`. */
   readonly ligne: string;
   /** Le nombre de réponses à chaque position, de Très défavorable à Très favorable. */
   readonly comptes: readonly [number, number, number, number, number];
@@ -816,8 +845,9 @@ export type EtapeRevelation =
       readonly type: 'phrase_semaine';
       /** Faite par le serveur (règle 18, R2, R12) ; l'étape n'existe pas les dimanches sans phrase. */
       readonly phrase: string;
-      /** Ton curseur sur la tension de la phrase, ton portrait entier (3.3e). */
-      readonly curseur: CurseurAffiche;
+      /** Ton curseur sur la tension de la phrase, ton portrait entier (3.3e). null quand la phrase ne parle d'aucune
+       *  tension : « Cette semaine, ton portrait est encore flou. Chaque réponse le précise. » (règle 18, forme 3). */
+      readonly curseur: CurseurAffiche | null;
     };
 
 /** 2.7a à 2.7f, 3.2, 3.3a à 3.3e : une seule révélation pour tous tes cercles (règle 3), valable du 18h au 18h suivant. */
@@ -830,6 +860,10 @@ export type Revelation = {
   /** L'étape où reprendre (E3), la dernière vue ; null : depuis le début. Si cette étape a disparu (un départ, règle 4),
    *  le serveur donne la suivante. */
   readonly reprise: string | null;
+  /** Le jour de jeu révélé (« AAAA-MM-JJ »), celui que garde la reprise. L'application le renvoie avec chaque étape vue
+   *  (`POST /api/revelation/etape`) : une révélation restée ouverte à travers 18h ne déplace pas la reprise de la
+   *  suivante (revue du lot 3, constat 2 ; changement du contrat proposé, CONTRAT.md 2.9). */
+  readonly jour: string;
 };
 
 /** 5.4. Avant la révélation : le texte et ta réponse seulement, sans lien officiel. */
@@ -911,8 +945,8 @@ export type LigneHistorique = {
   readonly quand: string;
   readonly titre: string;
   readonly position: Position;
-  /** null pour un texte d'entrée (pas de phrase du jour, règle 15). */
-  readonly phraseDuJour: string | null;
+  // Pas de phrase du jour : l'écran 5.3 ne la montre pas (mots-jeu-entier.md, partie 4), et la fiche non plus. Elle se
+  // lit le jour même, sur En attendant (intégration 2 ; CONTRAT.md, 2.11).
   /** « révélé vendredi à 18h », ou null si pas encore révélé. */
   readonly revelation: string | null;
   /** « Texte corrigé après ta réponse. » (mots d'UX) : vrai si le texte est sorti des portraits, erratum de sorte
@@ -940,6 +974,11 @@ export type Reglages = {
   /** « 31 mars 2027 » : le dernier jour du test, écrit par le serveur (« Tout est effacé à la fin du test, le … ») ;
    *  null sans le réglage FIN_DU_TEST, facultatif depuis D-075 (ajout du travail 2-9). */
   readonly finDuTest: string | null;
+  /** Vrai si le joueur a vu la nouvelle carte d'accord sans l'accepter (la marque, `POST /api/vu { objet: 'carte' }`)
+   *  et que son accord n'est pas à jour : la règle même qui retient ses messages, de 18h et d'arrivée (CONTRAT.md, 2.3
+   *  et 2.12). L'écran ne montre la ligne de la bascule du message que s'il est vrai. Toujours envoyé par ce serveur ;
+   *  absent (un serveur plus ancien, qui ne retient aucun message), il se lit faux (lot 7, cinquième tour). */
+  readonly carteRefusee?: boolean;
 };
 
 /** `GET /api/reglages/donnees` (« Emporter mes données », RGPD art. 15 et 20 ; P-36) : le fichier fait par le serveur,
@@ -1048,6 +1087,16 @@ export const MESSAGES_ARRIVEE = [
 ] as const;
 export type MessageArrivee = (typeof MESSAGES_ARRIVEE)[number];
 
+/** Le texte de l'alerte au porteur d'un jour sans ménage réussi (D-125 point 2 ; D-126 point 8 a ; UX,
+ *  docs/etape-6/rapports/alerte-porteur-menage-texte-ux.md, partie 1), le même pour son essai. Il ne part qu'aux
+ *  appareils du seul compte du porteur, hors des filtres du message de 18h (src/serveur/alerte.ts). Rien de personnel :
+ *  ni pseudo, ni nombre, ni date ; « nettoyage » ne dit rien des données à qui voit le téléphone. Liste fermée d'un seul
+ *  texte, comme `MESSAGES_18H` (P-05). */
+export const MESSAGES_ALERTE = [
+  'Le nettoyage du jeu n’est pas passé cette nuit, sauf si c’est ton essai. Écris à l’équipe dans la journée.',
+] as const;
+export type MessageAlerte = (typeof MESSAGES_ALERTE)[number];
+
 /** Gestes que l'application signale (mesures sur des gestes, jamais sur une réponse : D-041, P-39).
  *  `cercle_pendant_deviner` : Le Cercle ou l'écran d'un proche ouvert pendant une manche pas encore validée
  *  (`produit.md` §8, « Qui regarde Le Cercle pour deviner »). */
@@ -1080,8 +1129,10 @@ export type SorteCompteurServeur = (typeof SORTES_COMPTEUR_SERVEUR)[number];
 /** Ce qu'on marque comme vu, sans heure. `revelation` (première ouverture) déclenche aussi les compteurs du jour
  *  `revelation_ouverte` et `revelation_ouverte_le_soir` (D-066, point 4). `arrivee` et `cercle_lance` portent le cercle
  *  concerné, et s'effacent au départ de ce cercle ; les autres, `cercle: null`. `fin_du_test` : l'écran « Le test se
- *  termine le … », vu une fois (ajout du travail 2-9 ; migration 0010). */
-export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test'] as const;
+ *  termine le … », vu une fois (ajout du travail 2-9 ; migration 0010). `carte` (lot 7, troisième tour) : la nouvelle
+ *  carte d'accord, montrée à un compte dont l'accord n'est plus à jour ; sans jour ni cercle. Tant qu'elle est notée et
+ *  que l'accord n'est pas à jour, le message de 18h ne part pas vers lui ; elle part avec l'accord. */
+export const OBJETS_VU = ['revelation', 'arrivee', 'cercle_lance', 'annonces', 'barre_pleine', 'fin_du_test', 'carte'] as const;
 export type ObjetVu = (typeof OBJETS_VU)[number];
 
 /** `POST /api/duree-raison` : la durée de l'écran de la raison (2.4), en secondes entières, plafonnée à 600. Rangée
@@ -1192,7 +1243,9 @@ export type Routes = {
   'POST /api/repondre': Route<EnvoiReponseDuJour, ReponseFaite, AvecSession | 'accord_requis' | 'texte_ferme' | 'deja_repondu' | 'etape_incorrecte'>;
   // La révélation, la fiche
   'GET /api/revelation': Route<null, Revelation, AvecSession | 'rien_a_reveler'>;
-  'POST /api/revelation/etape': Route<{ readonly etape: string | 'fin' }, { readonly note: true }, AvecSession | 'rien_a_reveler'>;
+  // `jour` : celui de la révélation montrée (`Revelation.jour`) ; un signal d'un autre jour ne se garde pas. Sans lui (une
+  // application d'avant la revue du lot 3), le signal vaut pour la révélation du moment, comme avant.
+  'POST /api/revelation/etape': Route<{ readonly etape: string | 'fin'; readonly jour?: string }, { readonly note: true }, AvecSession | 'rien_a_reveler'>;
   'POST /api/fiche': Route<{ readonly texte: IdTexte }, Fiche, AvecSession | 'pas_encore_revele' | 'introuvable'>;
   'POST /api/vu': Route<{ readonly objet: ObjetVu; readonly cercle: IdCercle | null }, { readonly note: true }, AvecSession | 'introuvable'>;
   // Moi, Réglages, droits

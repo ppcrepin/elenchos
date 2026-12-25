@@ -11,8 +11,9 @@
 //   commun aux onglets et à l'icône installée : le jeton rangé n'est effacé que s'il est encore celui que la demande a
 //   envoyé (C6). « Me déconnecter » l'efface, quel qu'il soit (`oublierJeton`, `toutLeNavigateur` ; D-109).
 // - La porte web (D-094 ; docs/etape-6/android-construction.md, C3) : dans la page servie à /jouer/, un quatrième
-//   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page. Dans
-//   l'application, `porte` n'est pas donné : rien ne change.
+//   en-tête, `Elenchos-Porte: web`, et `Elenchos-Fabrication` porte le numéro écrit par le serveur dans la page ; depuis
+//   l'intégration 3, un cinquième, `Elenchos-Ecrans`, la génération des écrans de la page (`GENERATION_DES_ECRANS_WEB`).
+//   Dans l'application, `porte` n'est pas donné : rien ne change.
 
 import * as natif from './natif.js';
 
@@ -29,6 +30,13 @@ import * as natif from './natif.js';
  */
 
 const DELAI_MS = 15000;
+
+/** La génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3). Une page restée
+ *  ouverte sur une version d'avant ne l'envoie pas : le serveur ne lui sert que ce que ses écrans savent montrer
+ *  (`defi_arrete`, la phrase de la semaine sans curseur). Elle monte d'un cran quand des écrans de la porte apprennent à
+ *  montrer un état ou une forme nouvelle que le serveur garde pour eux ; jamais elle ne descend. L'application ne
+ *  l'envoie pas : son numéro de fabrication en tient lieu. */
+const GENERATION_DES_ECRANS_WEB = 1;
 
 /** @type {{ serveur: string, fabrication: number, jeton: string | null, fabricationMinimale: number | null, porte: 'web' | null }} */
 const etat = { serveur: '', fabrication: 0, jeton: null, fabricationMinimale: null, porte: null };
@@ -116,7 +124,10 @@ export async function appeler(route, envoi, o = {}) {
   const jetonEnvoye = o.jeton ?? etat.jeton;
   if (jetonEnvoye) entetes.Authorization = `Bearer ${jetonEnvoye}`;
   if (methode === 'POST') entetes['Content-Type'] = 'application/json';
-  if (etat.porte === 'web') entetes['Elenchos-Porte'] = 'web';
+  if (etat.porte === 'web') {
+    entetes['Elenchos-Porte'] = 'web';
+    entetes['Elenchos-Ecrans'] = String(GENERATION_DES_ECRANS_WEB);
+  }
 
   const arret = new AbortController();
   const minuterie = setTimeout(() => arret.abort(), DELAI_MS);

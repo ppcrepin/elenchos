@@ -1,6 +1,7 @@
 // L'envoyeur vers Apple (src/serveur/apns.ts), contre un faux service HTTP/2 local : ce qui part (chemin, en-têtes,
 // contenu), le jeton du fournisseur ES256 vérifié avec la clé publique et renouvelé au bout de 40 minutes seulement,
-// un abonnement refusé (410) à retirer, un 400 qui ne retire rien, une raison inconnue d'Apple qui ne passe pas.
+// un abonnement refusé (410) à retirer, un 400 qui ne retire rien, une raison inconnue d'Apple qui ne passe pas ; la
+// durée de vie de 8 heures de l'alerte au porteur, et 30 minutes sans elle.
 
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, verify } from 'node:crypto';
@@ -11,7 +12,8 @@ import { creerEnvoyeurApns, RENOUVELLEMENT_JETON_MS, type EnvoyeurApns } from '.
 import { deB64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { messageDu18h } from '../../src/serveur/planificateur.ts';
-import { MESSAGES_18H, type Message18h } from '../../src/contrat.ts';
+import { MESSAGES_18H, MESSAGES_ALERTE, type Message18h } from '../../src/contrat.ts';
+import { DUREE_DE_VIE_ALERTE_S, messageDeLAlerte } from '../../src/serveur/alerte.ts';
 
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 const JETON_OK = 'a'.repeat(64);
@@ -87,6 +89,21 @@ test('un envoi réussi : le chemin, les en-têtes d’Apple, le contenu MessageA
   const { entete, contenu } = jetonRecu(recu);
   assert.deepEqual(entete, { kid: 'CLEMSG1234', alg: 'ES256' });
   assert.deepEqual(contenu, { iss: 'EQUIPE1234', iat: Math.floor(DEPART.getTime() / 1000) });
+});
+
+test('l’alerte au porteur (alerte.ts) : 8 heures de vie chez Apple, par l’option ; le même envoyeur, sans l’option, garde 30 minutes', async () => {
+  recus.length = 0;
+  const { e } = envoyeur();
+  const envoi = '8f3c0000-0000-4000-8000-0000000000a1';
+  assert.deepEqual(await e.envoyer(JETON_OK, messageDeLAlerte(envoi), { dureeDeVieS: DUREE_DE_VIE_ALERTE_S }),
+    { statut: 200, raison: null, retirer: false });
+  await e.envoyer(JETON_OK, message('8f3c0000-0000-4000-8000-0000000000a2'));
+  e.fermer();
+  const depart = Math.floor(DEPART.getTime() / 1000);
+  assert.deepEqual(recus.map((r) => r.entetes['apns-expiration']), [String(depart + 8 * 3600), String(depart + 1800)]);
+  assert.deepEqual(JSON.parse(recus[0]?.corps ?? ''), {
+    aps: { alert: { title: 'Elenchos', body: MESSAGES_ALERTE[0] }, sound: 'default', 'mutable-content': 1 }, envoi,
+  });
 });
 
 test('le jeton du fournisseur sert 40 minutes, puis il est refait (jamais plus d’une fois par 20 minutes)', async () => {

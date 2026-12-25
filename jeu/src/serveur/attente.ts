@@ -2,8 +2,9 @@
 // de ce fichier pendant l'étape 2.
 //
 // UNE SEULE RÈGLE, trois lecteurs (lecture de Game design, etape2-lectures-gd.md, 2-6 lecture 6) :
-// - le compte à rebours d'En attendant (2.5, 1.13 ; 2-6, routes/repondre.ts) : « Révélation dans … » si quelque chose se
-//   révèle ce soir-là, « Nouveau texte dans … » sinon (`compteARebours`) ;
+// - le compte à rebours d'En attendant (2.5, 1.13 ; 2-6, routes/repondre.ts) : « Révélation à 18h, dans … » si quelque
+//   chose se révèle ce soir-là, « Nouveau texte à 18h, dans … » sinon (`compteARebours`) ; et, depuis le 24 décembre
+//   2026 (lot A), la question de la carte du soir, qui dit quoi : des cartes, le vote ou les titres (`ceSoir`) ;
 // - le message de 18h (planificateur.ts) : un des six textes de `MESSAGES_18H`, selon ce qui attend (`formeMessage18h`,
 //   le moteur) ;
 // - la révélation (2-7, routes/revelation.ts) : elle applique les mêmes conditions (E1) aux mêmes faits, lus après 18h ;
@@ -31,6 +32,7 @@ import type { EtapeEnAttendant } from '../contrat.ts';
 import type { Hasard } from '../regles/index.ts';
 import { ajouterJours, fermetureDuJour, jourDeJeu } from './horloge.ts';
 import type { Attente, CeQuiAttend } from './planificateur.ts';
+import type { GardeDesBadges } from './badges.ts';
 import { titresCeSoir } from './routes/revelation.ts';
 import { commeJoueurDesigne } from './transaction.ts';
 
@@ -53,10 +55,11 @@ export async function ceQuiSeRevele(c: pg.ClientBase, joueur: string, maintenant
   return { avaitDesCartes: r?.cartes === true, avaitReponduAuTexteRevele: r?.vote === true };
 }
 
-/** Tout ce qui attend le joueur au prochain 18h, vu à `maintenant` (avant ce 18h) : les cartes, le vote, les titres. */
-export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date): Promise<Attente> {
+/** Tout ce qui attend le joueur au prochain 18h, vu à `maintenant` (avant ce 18h) : les cartes, le vote, les titres.
+ *  `garde` : la garde des badges rares (badges.ts, en tête), comme pour la révélation, qui en dépend. */
+export async function ceQuiAttend(c: pg.ClientBase, hasard: Hasard, joueur: string, maintenant: Date, garde: GardeDesBadges): Promise<Attente> {
   const { avaitDesCartes, avaitReponduAuTexteRevele } = await ceQuiSeRevele(c, joueur, maintenant);
-  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant) };
+  return { avaitDesCartes, avaitReponduAuTexteRevele, titresCeSoir: await titresCeSoir(c, hasard, joueur, maintenant, garde) };
 }
 
 /** Quelque chose se révèle ce soir-là : des cartes, un vote ou des titres. */
@@ -64,10 +67,16 @@ export function seRevele(a: Attente): boolean {
   return a.avaitDesCartes || a.avaitReponduAuTexteRevele || a.titresCeSoir;
 }
 
-/** Le compte à rebours (E1 ; `produit.md` §5, « En attendant 18h ») : « Nouveau texte dans … » seulement les soirs où rien
- *  ne sera révélé. */
+/** Le compte à rebours (E1 ; `produit.md` §5, « En attendant 18h ») : « Nouveau texte à 18h, dans … » seulement les soirs
+ *  où rien ne sera révélé. */
 export function compteARebours(a: Attente): EtapeEnAttendant['compteARebours'] {
   return seRevele(a) ? 'revelation' : 'nouveau_texte';
+}
+
+/** Ce qui se révèle ce soir-là, pour la question de la carte du soir (2.5) : des cartes d'abord, puis le vote, puis les
+ *  titres, l'ordre du message de 18h (`formeMessage18h`) ; null exactement quand `compteARebours` dit « Nouveau texte ». */
+export function ceSoir(a: Attente): NonNullable<EtapeEnAttendant['ceSoir']> | null {
+  return a.avaitDesCartes ? 'cartes' : a.avaitReponduAuTexteRevele ? 'vote' : a.titresCeSoir ? 'titres' : null;
 }
 
 /** Le dernier instant du jour de jeu `jour` (« AAAA-MM-JJ », le jour civil de son 18h) : 17:59:59,999 à Paris. Ce qui
@@ -78,10 +87,10 @@ export function veilleDe18h(jour: string): Date {
 
 /** Ce qui attend, pour le planificateur (`DependancesPlanificateur.ceQuiAttend`) : lu à 18h, tel qu'au dernier instant
  *  du jour de jeu, dans une transaction en lecture seule au nom du joueur de l'abonnement, sous le module du jeu. */
-export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard }): CeQuiAttend {
+export function creerCeQuiAttend(d: { pool: pg.Pool; hasard: () => Hasard; garde: GardeDesBadges }): CeQuiAttend {
   return (joueur, jour) => {
     const veille = veilleDe18h(jour);
     return commeJoueurDesigne(d.pool, { maintenant: veille, session: null, lecture: true }, joueur,
-      (c) => ceQuiAttend(c, d.hasard(), joueur, veille));
+      (c) => ceQuiAttend(c, d.hasard(), joueur, veille, d.garde));
   };
 }

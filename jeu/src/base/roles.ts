@@ -35,6 +35,9 @@ export const DROITS: Record<Module, DroitsModule> = {
     tables: {
       texte: ['SELECT'],
       calendrier: ['SELECT'],
+      // Les versions remplacées d'un texte ouvert (la migration des versions) : les calculs datés les lisent
+      // (badges.ts, `texteAu`).
+      texte_version: ['SELECT'],
       carte_accord: ['SELECT'],
       joueur: ['SELECT', 'INSERT', 'UPDATE(pseudo, pseudo_comparaison)'],
       consentement: ['SELECT', 'INSERT'],
@@ -55,8 +58,13 @@ export const DROITS: Record<Module, DroitsModule> = {
       compte_semaine: ['SELECT', 'INSERT', 'UPDATE(points, raisons_trouvees, tentatives_subies, erreurs_subies, jours_avec_cartes, erreurs_faites, passes_faites, textes_repondus)'],
       compte_texte_cercle: ['SELECT', 'INSERT', 'UPDATE(attributions, fausses)'],
       titre: ['SELECT', 'INSERT'],
+      // Les jours des badges rares (la migration des jours des badges ; badges.ts, `badgesDuJour`) : lus seulement.
+      jour_des_badges: ['SELECT'],
       temperament: ['SELECT', 'INSERT', 'UPDATE(depuis)', 'DELETE'],
-      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes)'], // une ligne, remplacée chaque dimanche
+      // Une ligne par joueur, réécrite à chaque révélation du dimanche qu'il ouvre : les tensions que sa phrase de la
+      // semaine lui a annoncées (nettes), et celles d'entre elles annoncées avant ce dimanche (nettes_avant, la
+      // migration de la lecture d'avant ; règle 18, D-122).
+      portrait_dimanche: ['SELECT', 'INSERT', 'UPDATE(jour, nettes, nettes_avant)'],
       vu: ['SELECT', 'INSERT'],
       // La marque de l'écran Répondre ; « consommée » une fois (sa date devient celle de la fermeture du texte) par la
       // durée de la raison ou par un refus après 18h, pour les compter une fois par joueur et par texte (2-6).
@@ -71,6 +79,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       abonnement_web: ['SELECT', 'INSERT', 'UPDATE(jeton_web, cle_publique, cle_auth)'],
       message_coupe: ['SELECT', 'INSERT', 'DELETE'],
       mesures_refusees: ['SELECT', 'INSERT', 'DELETE'], // le refus des mesures, posé et retiré par le joueur (D-066)
+      // Le journal des départs (la migration des départs, `…-departs.sql`, lot 7) : la ligne du partant, écrite au départ ;
+      // relue seulement par son joueur, pour « Emporter mes données » (la règle de lecture ne montre que les siennes).
+      depart: ['SELECT', 'INSERT'],
     },
     fonctions: [
       ...FONCTIONS_DES_REGLES,
@@ -82,6 +93,9 @@ export const DROITS: Record<Module, DroitsModule> = {
       'cloison_entree_du_lien(text, text)', 'cloison_reprendre_le_lien(uuid)',
       // « Emporter mes données » (migration 0010, travail 2-9) : ses verrous de mesure, sorte et période (P-36).
       'cloison_mes_verrous()',
+      // « Emporter mes données », encore (migration du score du défi, lot 7) : le score de ses défis et l'heure de liaison,
+      // tant qu'ils sont en base ; rien d'autre du lien.
+      'cloison_mes_scores_de_defi()',
       // Le cercle de démonstration (migration 0009, travail 2-10) : sa naissance à la première réponse d'un lien de
       // relecture, les réponses de ses membres inventés, et ceux qui n'ont pas encore répondu au texte du jour.
       'demonstration_naitre(text, jsonb)', 'demonstration_repondre(uuid, text, text, bytea)', 'demonstration_a_repondre(text)',
@@ -110,8 +124,11 @@ export const DROITS: Record<Module, DroitsModule> = {
       abonnement_web: ['SELECT', 'DELETE'],
       envoi_web: ['SELECT', 'INSERT', 'UPDATE(reponse_code, recu_a)'],
     },
-    // « message envoyé » et « message reçu », comptés au moment de l'envoi et de la réception (D-066, point 4).
-    fonctions: [...FONCTIONS_DES_REGLES, 'ajouter_compteur(text, date)'],
+    // « message envoyé » et « message reçu », comptés au moment de l'envoi et de la réception (D-066, point 4). Le
+    // message du soir, seulement à qui a un cercle (lot 7, migration des départs, partie 4), et pas à qui a vu la
+    // nouvelle carte d'accord sans l'accepter (partie 5) : oui ou non, rien d'autre.
+    fonctions: [...FONCTIONS_DES_REGLES, 'ajouter_compteur(text, date)', 'cloison_a_un_cercle(uuid)',
+      'cloison_carte_refusee(uuid, timestamptz)'],
   },
   menage: {
     tables: {
@@ -124,10 +141,20 @@ export const DROITS: Record<Module, DroitsModule> = {
         'reprise_revelation', 'abonnement', 'message_coupe', 'mesures_refusees', 'envoi', 'apport_mesure',
         'abonnement_web', 'envoi_web']
         .map((t) => [t, ['SELECT', 'DELETE']])),
-      invitation: ['SELECT', 'DELETE', 'UPDATE(score_entree)'],
+      // Le score du défi, effacé à son terme ; l'heure de liaison, pour fermer comme servi un lien que la copie restaurée
+      // a rouvert (src/serveur/restauration.ts, `rejouerLesLiens` ; lot 7). Ces droits vont dans les deux sens : un
+      // déclencheur de la base les borne au seul sens permis, dans les deux modes (migration du sens unique des liens) :
+      // l'heure, de vide au 1er janvier 1970 ; le score, vers vide ; rien d'autre. Le même déclencheur refuse au ménage
+      // toute création d'un lien : ici, aucun droit ne la donne ; en mode « repli », il est le seul à la refuser.
+      invitation: ['SELECT', 'DELETE', 'UPDATE(score_entree, lie_le)'],
       effacement: ['SELECT', 'INSERT', 'DELETE'],
+      // Le journal des départs : effacé à son terme ou avec le joueur, remis après une restauration (lot 7).
+      depart: ['SELECT', 'INSERT', 'DELETE'],
       // La tâche du jour : le ménage ne tourne qu'une fois par jour (migration 0004, menage.ts).
       tache_du_jour: ['SELECT', 'INSERT', 'DELETE'],
+      // Les jours des badges rares : le planificateur note, après 18h, le jour dont ce serveur sert la révélation
+      // (badges.ts, `creerNoteDuJourDesBadges`). Jamais changés ni effacés.
+      jour_des_badges: ['SELECT', 'INSERT'],
       // Les cercles de démonstration (migration 0009, travail 2-10) : trouver les vrais joueurs à effacer au bout de
       // 30 jours ou à la fin d'une relecture ; le rangement efface ensuite le cercle et ses joueurs inventés.
       demonstration_cercle: ['SELECT'],
@@ -168,8 +195,9 @@ export async function creerRoles(client: pg.ClientBase): Promise<void> {
   }
 }
 
-/** Retire tous les droits des rôles des modules sur le schéma courant, puis donne exactement ceux de DROITS. */
-export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
+/** Retire tous les droits des rôles des modules sur le schéma courant, puis donne exactement ceux de DROITS.
+ *  `liste` : DROITS, sauf dans un test qui imite un serveur plus ancien (tests/socle/quitter.test.ts). */
+export async function appliquerDroits(client: pg.ClientBase, liste: Record<Module, DroitsModule> = DROITS): Promise<void> {
   const schema = (await client.query<{ s: string }>('SELECT current_schema() AS s')).rows[0]?.s;
   if (!schema) throw new Error('schéma courant introuvable');
   const roles = MODULES.map((m) => identifiant(nomRole(m))).join(', ');
@@ -188,7 +216,7 @@ export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
   for (const module of MODULES) {
     const role = identifiant(nomRole(module));
     await client.query(`GRANT USAGE ON SCHEMA ${s} TO ${role}`);
-    for (const [table, droits] of Object.entries(DROITS[module].tables)) {
+    for (const [table, droits] of Object.entries(liste[module].tables)) {
       for (const droit of droits) {
         const m = /^(SELECT|INSERT|UPDATE|DELETE)(?:\(([a-z_, ]+)\))?$/.exec(droit);
         if (!m) throw new Error('droit illisible');
@@ -196,7 +224,7 @@ export async function appliquerDroits(client: pg.ClientBase): Promise<void> {
         await client.query(`GRANT ${m[1]} ${cols} ON ${identifiant(table)} TO ${role}`);
       }
     }
-    for (const f of DROITS[module].fonctions) {
+    for (const f of liste[module].fonctions) {
       const m = /^([a-z_]+)\(([a-z, ]*)\)$/.exec(f);
       if (!m || !m[1]) throw new Error('fonction illisible');
       await client.query(`GRANT EXECUTE ON FUNCTION ${identifiant(m[1])}(${m[2] ?? ''}) TO ${role}`);

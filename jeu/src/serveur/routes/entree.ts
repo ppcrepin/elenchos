@@ -27,7 +27,8 @@
 //
 // Lectures de 2-2, proposées (rapport `docs/etape-6/rapports/etape2-2-2-entree.md`) :
 // - un joueur provisoire dont le lien a disparu (son invitant a quitté le cercle ou tout effacé avant sa première
-//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ;
+//   réponse : le lien part avec lui) est « dehors » : l'application montre N1, qui dit de toucher le lien reçu ; s'il
+//   a déjà des réponses d'entrée, il est `defi_arrete` (lot 7 : l'écran du défi arrêté lui offre de les effacer) ;
 // - un compte qui ouvre un lien de créateur reçoit `ouvert`, `createur`, `dejaInscrit` : il n'a rien à y relever
 //   (l'écran le dit, mots à écrire ; il crée un cercle depuis Le Cercle), et rien n'est lié ;
 // - un lien dont le cercle s'est rempli après son ouverture reste jouable jusqu'au bout du défi (règle 2) : N15 vient
@@ -36,20 +37,20 @@
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import type {
-  BilanEntree, CodeTension, CurseurAffiche, Entree, IdTexte, LienOuvert, Parcours, Position, ReponseAffichee,
+  BilanEntree, CodeTension, Entree, IdTexte, LienOuvert, Parcours, Position, ReponseAffichee,
   RevelationEntree, Visage, DefiEnCours, ChoixRaison,
 } from '../../contrat.ts';
 import { ordreMoi, barre as barreDuPortrait } from '../../regles/portrait.ts';
 import { bilanDefi, devinetteEntreeJuste } from '../../regles/entree.ts';
-import type { Fraction } from '../../regles/fraction.ts';
 import type { Curseur, Niveau } from '../../regles/types.ts';
 import { compterReponse } from '../../base/totaux.ts';
 import { carteDuJour, responsableDeLaCarte } from '../accord.ts';
 import { chiffrerReponse, dechiffrerReponse, empreinte, jetonAuHasard, type ReponseClaire } from '../crypto.ts';
 import { proposePar, taRaison, voteAffiche } from '../phrases.ts';
-import { champsExacts, rien } from '../routeur.ts';
+import { champsExacts, rien, type Contexte } from '../routeur.ts';
 import { finDuTest, ouvrirSession } from '../sessions.ts';
 import { lireTexte, lireTextes, raisonDeRang, raisonsAffichees, texteARepondre, type TexteGarde } from '../textes.ts';
+import { curseurAffiche } from '../curseurs.ts';
 import { portraitDuJoueur } from '../portrait-du-joueur.ts';
 import { aLHeure, avecSession, commeJoueurDesigne, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { DEMONSTRATION_POUR_UN_COMPTE, INVITANT_AVANT_LA_NAISSANCE, naitreCercleDeDemonstration } from '../demonstration.ts';
@@ -81,6 +82,31 @@ class Refus<E extends string> extends Error {
  *  `POST /api/creer` (migration 0011 : la base n'en accepte pas de plus long). */
 export const DUREE_LIEN_CREATEUR_MS = 7 * 24 * 3_600_000;
 
+/** La première fabrication de l'application qui sait montrer `defi_arrete` (revue de code du lot 7, second tour,
+ *  constat 3). Une application installée avant ne connaît pas cet état : elle ne montrerait aucun écran. Elle reçoit
+ *  donc `dehors`, ce qu'elle recevait avant lui, et montre l'accueil. null : aucune fabrication de l'application ne le
+ *  connaît encore. Le numéro s'écrit ici, dans un changement relu, quand la fabrication qui porte les écrans du lot 7
+ *  part sur TestFlight, jamais avant (Juridique) ; ses numéros ne font que monter (`.github/workflows/app-testflight.yml`),
+ *  donc toutes les suivantes le connaissent aussi. Sur la liste du départ d'une fabrication : DECISIONS-TECHNIQUES.md,
+ *  1.10. */
+export const PREMIERE_FABRICATION_DEFI_ARRETE: number | null = null;
+
+/** La première génération des écrans de la porte web (en-tête `Elenchos-Ecrans`, CONTRAT.md, partie 12, C3) qui
+ *  connaît `defi_arrete` : celle de cette version (`GENERATION_DES_ECRANS_WEB`, public/client.js ; ses écrans montrent
+ *  « Ce lien ne marche plus » : public/ecran.js, ecrans/defi-arrete.js). Une page Chrome restée ouverte sur une version d'avant tourne
+ *  avec les écrans de son chargement, pas avec ceux de ce serveur : elle n'envoie pas cet en-tête, et reçoit `dehors`,
+ *  comme l'application d'avant (Back-end, annonce-integration3-backend.md, question 5). */
+export const PREMIERS_ECRANS_WEB_DEFI_ARRETE = 1;
+
+/** Vrai si cette demande vient d'un écran qui connaît `defi_arrete` : une page de la porte web dont la génération des
+ *  écrans (`Elenchos-Ecrans`) est au moins `premiersEcransWeb`, ou une application dont le numéro de fabrication
+ *  (en-tête `Elenchos-Fabrication`) est au moins `premiere`. Sans l'un ou l'autre, faux. */
+export function connaitDefiArrete(ctx: Pick<Contexte, 'porte' | 'fabrication' | 'ecrans'>,
+  premiere: number | null = PREMIERE_FABRICATION_DEFI_ARRETE, premiersEcransWeb: number = PREMIERS_ECRANS_WEB_DEFI_ARRETE): boolean {
+  if (ctx.porte === 'web') return ctx.ecrans !== undefined && ctx.ecrans >= premiersEcransWeb;
+  return premiere !== null && ctx.fabrication !== undefined && ctx.fabrication >= premiere;
+}
+
 /** Un joueur provisoire vit 7 jours au plus (DECISIONS-TECHNIQUES, partie 3), sa session aussi. */
 export const DUREE_PROVISOIRE_MS = 7 * 24 * 3_600_000;
 
@@ -95,19 +121,9 @@ function lireRaison(v: unknown): ChoixRaison | undefined {
 
 // --- Les règles, sans base ---------------------------------------------------------------------------------------------
 
-/** Une valeur de 0 à 1 en millièmes entiers (`Millieme`), arrondie au plus proche, la moitié vers le haut : deux
- *  curseurs égaux sont égaux octet pour octet (P-27 a). */
-export function milliemes(f: Fraction): number {
-  if (f.d <= 0n) throw new RangeError('fraction');
-  const q = (f.n * 2000n + f.d) / (2n * f.d);
-  const n = Number(q);
-  return Math.max(0, Math.min(1000, n));
-}
-
-/** Un curseur du moteur tel qu'il se dessine (`CurseurAffiche`). */
-export function curseurAffiche(tension: CodeTension, c: Curseur): CurseurAffiche {
-  return { tension, net: c.net, centre: milliemes(c.c), largeur: milliemes(c.l) };
-}
+// `milliemes` et `curseurAffiche` vivent dans ../curseurs.ts (revue du lot 4, constat 8) ; réexportés ici pour leurs
+// lecteurs d'avant (moi.ts, emporter.ts, des tests).
+export { curseurAffiche, milliemes } from '../curseurs.ts';
 
 /** Le bilan d'un défi (E10) : « 2 sur 3 » à 2 ou 3 trouvées, les surprises à 0 ou 1 (D-006), d'après le moteur. */
 export function formeDuBilan(trouves: number): { forme: 'score' | 'surprises'; trouves: 0 | 1 | 2 | 3; surprises: 0 | 1 | 2 | 3 } {
@@ -297,10 +313,17 @@ export function creerEntree(d: DependancesRoutes): {
   };
   const responsable = responsableDeLaCarte(d.config);
 
-  /** Le parcours d'un joueur provisoire (`GET /api/etat`). */
+  /** Le parcours d'un joueur provisoire (`GET /api/etat`). Plus de défi, et des réponses d'entrée : `defi_arrete`, sans
+   *  dire pourquoi (son invitant a quitté le cercle ou tout effacé, et le lien est parti avec sa place ; ou un lien de
+   *  créateur est échu). Ses réponses restent jusqu'à l'effacement du joueur provisoire, à 7 jours (ménage), ou jusqu'à
+   *  son « Effacer mes réponses » (`POST /api/tout-effacer`). Seulement à qui connaît cet état ; aux autres, `dehors`,
+   *  comme avant lui (`connaitDefiArrete`, plus bas). */
   async function parcoursProvisoire(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<Parcours> {
     const defi = await defiProvisoire(c, ctx.session.joueur);
-    if (defi === null) return { etape: 'dehors' };
+    if (defi === null) {
+      const reponses = await c.query("SELECT 1 FROM reponse WHERE joueur_id = $1 AND moment = 'entree' LIMIT 1", [ctx.session.joueur]);
+      return reponses.rowCount === 0 || !connaitDefiArrete(ctx) ? { etape: 'dehors' } : { etape: 'defi_arrete' };
+    }
     const faits = (await reponsesDEntree(c, ctx.session.joueur, defi.textes)).size;
     const mode = defi.sorte === 'createur' ? 'createur' : 'invite';
     if (faits >= 3) return { etape: 'entree_finie', mode };

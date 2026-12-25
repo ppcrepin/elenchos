@@ -69,7 +69,7 @@ async function monter(base: BaseDeTest, complements: Record<string, string | und
   const cles = fauxServiceDeCles(() => [CLE_APPLE]);
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
-  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, estCoupe: () => false });
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, gardeDesBadges: null, estCoupe: () => false });
   const allumee = (config as { voieWeb?: boolean }).voieWeb === true;
   const pages = await creerPages({ config, lienAppStore: null, ...(allumee ? { porteWeb: true } : {}) });
   // La porte web n'existe pas dans le code d'avant : importée seulement si elle est là.

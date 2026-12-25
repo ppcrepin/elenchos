@@ -6,6 +6,7 @@ import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { creerVerificateurApple } from '../../src/serveur/apple.ts';
+import type { GardeDesBadges } from '../../src/serveur/badges.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { b64url } from '../../src/serveur/crypto.ts';
 import { horlogeReglable } from '../../src/serveur/horloge.ts';
@@ -14,6 +15,9 @@ import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
 import { creerPages } from '../../src/serveur/pages.ts';
 import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
+import type { LireLeVu } from '../../src/serveur/routes/cercles.ts';
+import type { DependancesRoutes } from '../../src/serveur/routes/commun.ts';
+import { creerRevelation } from '../../src/serveur/routes/revelation.ts';
 import { creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 import { AUDIENCE, cleDeTest, fauxServiceDeCles } from './aides-apple.ts';
 import type { BaseDeTest } from './aides.ts';
@@ -44,9 +48,11 @@ export type ServeurDeTest = Awaited<ReturnType<typeof serveurDeTest>>;
  *  `porteWeb`, la porte (porte-web.ts) sur ce dossier de faux fichiers du navigateur, ou, sans `dossierWeb`, sur le vrai
  *  (jeu/web/), montée même réglage éteint, pour prouver que le serveur ne la sert pas ; `envoyeurWeb`, un faux envoyeur
  *  vers les navigateurs (l'annonce d'arrivée) ; `port`, le port où écouter (les tests du navigateur, dont l'adresse
- *  publique doit être celle du serveur : `portLibre`), 0 sinon. */
+ *  publique doit être celle du serveur : `portLibre`), 0 sinon ; `gardeDesBadges`, la garde des badges rares
+ *  (badges.ts, en tête), null sinon (aucune garde). */
 export async function serveurDeTest(base: BaseDeTest, depart: Date, complements: Record<string, string | undefined> = {},
-  externes: { fetch?: typeof fetch; pages?: boolean; porteWeb?: { dossierWeb?: string }; envoyeurWeb?: EnvoyeurWeb; port?: number } = {}) {
+  externes: { fetch?: typeof fetch; pages?: boolean; porteWeb?: { dossierWeb?: string }; envoyeurWeb?: EnvoyeurWeb; port?: number;
+    gardeDesBadges?: GardeDesBadges } = {}) {
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
   const config = lireConfig(envDeTest(complements));
@@ -55,7 +61,7 @@ export async function serveurDeTest(base: BaseDeTest, depart: Date, complements:
   const verificateur = config.apple ? creerVerificateurApple({ audience: config.apple.idApplication, horloge, fetch: cles.fetch }) : null;
   // `menage` : « Tout effacer » efface le joueur sous le module du ménage (travail 2-9).
   const pools = { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi'), menage: base.module('menage') };
-  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, estCoupe: () => false,
+  const { table, recu, retourGoogle } = creerRoutes({ pools, config, verificateur, journal, horlogeReglable: horloge, gardeDesBadges: externes.gardeDesBadges ?? null, estCoupe: () => false,
     ...(externes.fetch ? { fetchExterne: externes.fetch } : {}), ...(externes.envoyeurWeb ? { envoyeurWeb: externes.envoyeurWeb } : {}) });
   const pages = externes.pages ? await creerPages({ config, lienAppStore: null, ...(config.voieWeb ? { porteWeb: true } : {}) }) : undefined;
   const porteWeb = externes.porteWeb
@@ -112,4 +118,11 @@ export async function portLibre(): Promise<number> {
 export function verificateurEtDefi(): { verificateur: string; defi: string } {
   const verificateur = b64url(randomBytes(32));
   return { verificateur, defi: b64url(createHash('sha256').update(verificateur, 'ascii').digest()) };
+}
+
+/** Un module qui lit la marque de la révélation (Le Cercle, l'écran d'un proche, Moi), créé seul : avec une révélation à
+ *  lui, qui lit les mêmes tables de la même façon. Dans le serveur, routes.ts leur donne la même (revue de « vu
+ *  annoncé », remarque d). */
+export function avecSaRevelation<T>(creer: (d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu: LireLeVu }) => T, d: DependancesRoutes): T {
+  return creer(d, { ceQueLeJoueurAVu: creerRevelation(d).ceQueLeJoueurAVu });
 }

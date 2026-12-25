@@ -96,6 +96,18 @@ export function de(nom) {
   return VOYELLE.test(nom) ? `d’${nom}` : `de ${nom}`;
 }
 
+/** Les mots en h aspiré, devant lesquels « de » ne s'élide pas (« de hasard ») ; devant tout autre h, muet, il s'élide
+ *  (« d’humanité »). La langue ne le dit par aucune règle, d'où la liste. Aucun des seize pôles d'aujourd'hui ne
+ *  commence par un h : elle n'est là que pour qu'un pôle nouveau ne trompe pas `elideDevant`. */
+const H_ASPIRE = /^h(?:asard|aine|andicap|aut|ausse|éros|iérarchie|onte|ors)/i;
+
+/** Vrai si « de » s'élide devant ce mot fixe (un pôle, jamais un pseudo, qui passe par `de`) : une voyelle, accentuée
+ *  ou non, ou un h muet. « De Sécurité à Liberté », mais « D’Égalité à Mérite », « D’État à Privé » (lecture d'une
+ *  barre, `cercle.netsLus`). @param {string} mot */
+export function elideDevant(mot) {
+  return VOYELLE.test(mot) || (/^h/i.test(mot) && !H_ASPIRE.test(mot));
+}
+
 /**
  * Un gabarit de textes/ rempli. Les nombres entrent avant la typographie, comme des mots du gabarit (« 2 sur 3 »
  * prend son espace insécable) ; les textes entrent après, tels quels : un pseudo ou un nom de cercle n'est jamais

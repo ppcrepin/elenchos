@@ -1,9 +1,12 @@
 // Le planificateur sur une base d'essai (src/serveur/planificateur.ts ; DECISIONS-TECHNIQUES 1.13), avec l'horloge
-// réglable et un faux envoyeur : à 18h, un message par abonnement actif (le message coupé respecté, la pause non) ;
+// réglable et un faux envoyeur : à 18h, un message par abonnement actif d'un joueur qui a un cercle (le message coupé
+// respecté, la pause non ; sans cercle, rien : quitter.test.ts, lot 7) ;
 // jamais deux fois ; redémarré à 18h00m30, il rattrape ; après 18h30, plus rien ; deux serveurs en même temps : un seul
 // envoie ; un abonnement refusé par Apple est retiré ; deux abonnements au même jeton d'appareil : un seul message ;
 // « message envoyé » et « message reçu » comptés par jour, sans le joueur qui a refusé qu'on compte ses gestes. Puis
-// le ménage : une fois par jour, à partir de 4h, jamais de 17h30 à 18h30, jamais deux fois en même temps.
+// le ménage : une fois par jour, à partir de 4h, jamais de 17h30 à 18h30, jamais deux fois en même temps ; la note du
+// jour des badges rares, au premier tour après 18h, en tête du tour : écrite pendant le message, qu'elle ne retarde
+// jamais.
 
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -14,6 +17,7 @@ import type { MessageApns } from '../../src/contrat.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { lireConfig } from '../../src/serveur/config.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerNoteDuJourDesBadges } from '../../src/serveur/badges.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPlanificateur, type Planificateur } from '../../src/serveur/planificateur.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
@@ -55,6 +59,9 @@ describe('le message de 18h', () => {
     creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge, journal });
   const compteur = async (sorte: string, jour: string) => Number((await base.admin.query<{ n: number }>(
     'SELECT nombre AS n FROM compteur WHERE sorte = $1 AND jour = $2', [sorte, jour])).rows[0]?.n ?? 0);
+  /** Une place dans « Famille » : le message du soir ne part qu'à qui a un cercle (lot 7, quitter.test.ts). */
+  const dansUnCercle = (j: Joueur) => base.admin.query(
+    'INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, false, now())', [randomUUID(), m.a.id, j.id, j.rond]);
   const envoisDuJour = async (jour: string) => (await base.admin.query<{ abonnement_id: string }>(
     "SELECT abonnement_id FROM envoi WHERE sorte = 'soir' AND jour = $1", [jour])).rows.map((l) => l.abonnement_id);
 
@@ -85,10 +92,12 @@ describe('le message de 18h', () => {
     assert.equal(autre.envoyes.length, 0);
     // Un abonnement pris à 18h10 est rattrapé ; un autre, pris à 18h30, attend le lendemain.
     const zoe = await nouveauJoueur(base, 'Zoe-Q7', 'Z');
+    await dansUnCercle(zoe);
     horloge.regler(a18h(jour, 600));
     await p.tic();
     assert.equal(envoyes.at(-1)?.jeton, zoe.jeton);
     const yann = await nouveauJoueur(base, 'Yann-Q7', 'Y');
+    await dansUnCercle(yann);
     horloge.regler(a18h(jour, 1800));
     await p.tic();
     assert.ok(!envoyes.some((x) => x.jeton === yann.jeton), 'après 18h30, plus rien');
@@ -146,7 +155,7 @@ describe('le message de 18h', () => {
     assert.equal(await compteur('message_envoye', jour), 4, 'Paul n’est pas compté');
     const { recu } = creerRoutes({
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: lireConfig(envDeTest()), verificateur: null, journal, estCoupe: () => false,
+      config: lireConfig(envDeTest()), verificateur: null, journal, gardeDesBadges: null, estCoupe: () => false,
     });
     const recuLe = a18h(jour, 4);
     for (const x of envoyes) await recu({ envoi: x.message.envoi }, recuLe);
@@ -157,6 +166,46 @@ describe('le message de 18h', () => {
     assert.equal(await compteur('message_recu', jour), 4);
     const r = await base.admin.query<{ n: string }>("SELECT count(*)::text AS n FROM envoi WHERE jour = $1 AND recu_a = $2", [jour, recuLe]);
     assert.equal(Number(r.rows[0]?.n), 5, 'l’heure de réception est celle du serveur');
+  });
+
+  test('la note du jour des badges, en tête du tour de 18h : écrite pendant le message, qu’elle ne retarde jamais (revue de la table des jours des badges, constat 3)', async () => {
+    // src/serveur/badges.ts, `creerNoteDuJourDesBadges` ; jours-des-badges.test.ts pour ce qu'elle tient.
+    const jours = async () => (await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM jour_des_badges ORDER BY 1')).rows.map((l) => l.jour);
+    const attendre = async (vrai: () => Promise<boolean>, quoi: string) => {
+      const t0 = Date.now();
+      while (!(await vrai()) && Date.now() - t0 < 10_000) await new Promise((r) => setTimeout(r, 20));
+      assert.ok(await vrai(), quoi);
+    };
+    const pools = { envoi: base.module('envoi'), menage: base.module('menage') };
+    // 1. Un envoi chez Apple qui ne finit pas tant qu'on ne le libère pas : la ligne du jour s'écrit pendant ce temps.
+    const jour = '2026-10-29';
+    let liberer = () => {};
+    const bloque = new Promise<void>((r) => { liberer = r; });
+    const partis: string[] = [];
+    const lent: EnvoyeurApns = {
+      async envoyer(jeton): Promise<ResultatApns> { partis.push(jeton); await bloque; return { statut: 200, raison: null, retirer: false }; },
+      fermer() {},
+    };
+    const tour = creerPlanificateur({ pools, envoyeur: lent, horloge: horlogeReglable(a18h(jour)), journal,
+      jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: a18h(jour, -8 * 3600) } }) }).tic();
+    await attendre(async () => partis.length > 0 && (await jours()).includes(jour), 'la ligne, pendant que le message part');
+    liberer();
+    await tour;
+    // 2. Une note qui ne finit pas : le message part quand même, en entier ; elle est attendue après lui, avant le ménage.
+    const lendemain = '2026-10-30';
+    let libererNote = () => {};
+    const noteBloquee = new Promise<void>((r) => { libererNote = r; });
+    let noteFinie = false;
+    const sienne: string[] = [];
+    const { e, envoyes } = fauxEnvoyeur();
+    const tour2 = creerPlanificateur({ pools, envoyeur: e, horloge: horlogeReglable(a18h(lendemain)), journal: creerJournal((t) => sienne.push(t)),
+      jourDesBadges: async () => { await noteBloquee; noteFinie = true; return true; } }).tic();
+    await attendre(async () => sienne.some((l) => l.includes('"detail":"soir fini"')), 'le message parti, la note pas encore finie');
+    assert.equal(noteFinie, false);
+    assert.equal(envoyes.length, partis.length, 'les mêmes abonnements, tous partis');
+    libererNote();
+    await tour2;
+    assert.equal(noteFinie, true);
   });
 
   test('le journal du planificateur : ni jeton d’appareil, ni identifiant, ni numéro d’envoi, ni texte', () => {
@@ -215,6 +264,35 @@ describe('le ménage quotidien', () => {
     const r = await Promise.all([1, 2, 3].map(() => menageDuJour(base.module('menage'), a(jour, 4), jour, journal)));
     assert.equal(r.filter((x) => x !== null).length, 1);
     assert.deepEqual(await taches(), ['2026-11-12'], 'les lignes du 2 et du 4 novembre ont plus de 7 jours');
+  });
+
+  test('le jour des badges rares : noté au premier tour après 18h ; une panne va au journal, et le ménage passe quand même', async () => {
+    // src/serveur/badges.ts, `creerNoteDuJourDesBadges` ; jours-des-badges.test.ts pour ce qu'elle tient.
+    const jours = async () => (await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM jour_des_badges ORDER BY 1')).rows.map((l) => l.jour);
+    // La ligne du journal, une fois par jour, sans le jour (revue de la table des jours des badges, constat 4).
+    const notes = () => lignes.filter((l) => l.includes('jour des badges'));
+    const horloge = horlogeReglable(a('2026-11-20', 17, 59));
+    const p = creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null, horloge, journal,
+      jourDesBadges: creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: a('2026-11-20', 10) } }) });
+    await p.tic();
+    assert.deepEqual(await jours(), []);
+    assert.deepEqual(notes(), []);
+    horloge.regler(a('2026-11-20', 18, 0));
+    await p.tic();
+    assert.deepEqual(await jours(), ['2026-11-20']);
+    assert.deepEqual(notes(), ['{"evenement":"planificateur","detail":"jour des badges note"}\n']);
+    horloge.regler(a('2026-11-20', 18, 1));
+    await p.tic();
+    assert.equal(notes().length, 1, 'une fois par jour');
+    // Une panne de la note, le lendemain à 4h : une ligne d'erreur, puis le ménage, dans le même tour.
+    const avant = lignes.length;
+    await creerPlanificateur({ pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null,
+      horloge: horlogeReglable(a('2026-11-21', 4, 0)), journal,
+      jourDesBadges: async () => { throw Object.assign(new Error('refus'), { code: '42501' }); } }).tic();
+    const apres = lignes.slice(avant);
+    assert.ok(apres.some((l) => l.includes('"evenement":"erreur"') && l.includes('"erreur":"42501"')), apres.join('\n'));
+    assert.equal(notes().length, 1, 'une panne : aucune ligne « jour des badges note »');
+    assert.ok((await taches()).includes('2026-11-21'));
   });
 
   test('seul le module du ménage écrit la tâche du jour', async () => {

@@ -29,13 +29,19 @@
 // marche alors sans message, et la page `/preparer-message` les tire). Une page de l'application qui n'a pas la forme
 // attendue écrit « porte web impossible » : le jeu démarre quand même, comme réglage éteint. En local, rien ne part par le
 // web, comme rien ne part vers Apple. Réglage éteint, rien de cela : pas même une ligne au journal.
+//
+// L'alerte au porteur d'un jour sans ménage réussi (D-126 point 8 ; alerte.ts) : branchée au planificateur, vers les
+// mêmes envoyeurs que le message de 18h. Sans ALERTE_PORTEUR, une ligne « reglages incomplets » le nomme au démarrage,
+// jamais sa valeur, et aucune alerte ne part.
 
 import { creerPoolModule, enTransaction } from '../base/connexion.ts';
 import { installerBase, RepliSansCloison } from '../base/installation.ts';
 import { MigrationModifiee } from '../base/migrations.ts';
 import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
+import { creerAlerte } from './alerte.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
+import { creerNoteDuJourDesBadges, demarrerLaGarde, fermerLaGarde, type GardeDesBadges } from './badges.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { creerCoupure } from './coupure.ts';
@@ -109,6 +115,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // d'au-dessus) ; jamais une valeur.
   const blancsDeLaCarte = [...new Set([...(responsableDeLaCarte(config) === null ? ['RESPONSABLE'] : []), ...blancsDeN6Manquants(config)])];
   if (blancsDeLaCarte.length > 0) journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: blancsDeLaCarte });
+  // L'alerte au porteur : son réglage absent, il est nommé ici ; illisible, il l'est par la ligne des manques.
+  if (config.alertePorteur === null && !config.manquants.includes('ALERTE_PORTEUR')) {
+    journal.ecrire({ evenement: 'reglages', detail: 'reglages incomplets', manquants: ['ALERTE_PORTEUR'] });
+  }
 
   try {
     await installerBase(urlBase, config.modeRoles, {}, journal);
@@ -146,6 +156,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const horlogeDeBase = accelere ? horlogeAcceleree(config.local.horlogeDepart, vitesse) : horlogeSysteme;
   const horlogeReglable = config.protege ? undefined : horlogeSautable(horlogeDeBase);
   const horloge = horlogeReglable ?? horlogeDeBase;
+  // La garde des badges rares (badges.ts, en tête) : l'instant où ce serveur démarre, une fois ses migrations jouées,
+  // repris à l'écoute du port (`demarrerLaGarde`, plus bas). En ligne seulement : en local, l'horloge peut être
+  // accélérée ou sauter ; aucune garde (null), comme dans les tests.
+  const gardeDesBadges: GardeDesBadges = config.enLigne ? { demarrage: horloge.maintenant() } : null;
 
   // Les textes du jeu (étape 2, travail 2-1 ; textes.ts) : importés au nom du propriétaire, à l'heure de l'horloge du
   // serveur. Un lot refusé laisse la base telle qu'elle était : le jeu tourne avec le lot précédent, et le journal ne
@@ -205,22 +219,32 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   const envoyeurWeb = config.voieWeb && config.vapid && config.enLigne
     ? creerEnvoyeurWeb({ vapid: config.vapid, adressePublique: config.adressePublique, horloge })
     : null;
-  // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7).
+  // Les titres du dimanche figés avant le lundi 18h, même si personne n'ouvre le jeu (travail 2-7), avec la clé des
+  // réponses (les tempéraments, lot 1) ; et Le Pas de Côté de la veille (lot 3).
   const titresEnAttente = (maintenant: Date) => figerLesTitresEnAttente({
-    pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant,
+    pools: { jeu: pools.jeu, menage: pools.menage }, hasard: tirageDuServeur(config.secretSession), journal, maintenant, cle: cleReponses,
+    garde: gardeDesBadges,
   });
+  // Le jour des badges : noté après 18h, une fois par jour, si ce serveur tournait depuis 17h45 au plus tard (badges.ts).
+  const jourDesBadges = gardeDesBadges === null ? undefined : creerNoteDuJourDesBadges({ pool: pools.menage, garde: gardeDesBadges });
   // Ce qui attend chaque joueur à 18h, lu dans ce que les gestes ont noté (travail 2-8 ; attente.ts).
   let tirage: ReturnType<typeof tirageDuServeur> | null = null;
-  const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)) });
+  const ceQuiAttend = creerCeQuiAttend({ pool: pools.jeu, hasard: () => (tirage ??= tirageDuServeur(config.secretSession)), garde: gardeDesBadges });
   // Le cercle de démonstration du relecteur d'Apple, chaque matin (travail 2-10 ; demonstration.ts).
   const demonstration = (maintenant: Date) => matinDeLaDemonstration({ pools: { jeu: pools.jeu, menage: pools.menage }, cle: cleReponses, maintenant });
   // Le lot de lancement (D-075 ; textes.ts) : pas de message un soir sans texte ; moins de sept jours à servir, dit
   // chaque jour au journal.
   const texteCeSoir = (jour: string) => enTransaction(pools.jeu, {}, (c) => texteSOuvreLe(c, jour), { lectureSeule: true });
   const joursRestants = (maintenant: Date) => enTransaction(pools.jeu, {}, (c) => joursAServir(c, maintenant), { lectureSeule: true });
+  // L'alerte au porteur d'un jour sans ménage réussi, vers les mêmes envoyeurs, hors des filtres du soir (alerte.ts).
+  const alerte = creerAlerte({
+    pools: { envoi: pools.envoi, menage: pools.menage }, creeLe: config.alertePorteur, envoyeur, journal,
+    ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
+  });
   const planificateur = creerPlanificateur({
     pools, envoyeur, horloge, journal, vitesse, titresEnAttente, ceQuiAttend, demonstration,
-    texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE,
+    texteCeSoir, joursAServir: joursRestants, seuilJours: JOURS_D_AVANCE, alerte: alerte.verifier,
+    ...(jourDesBadges ? { jourDesBadges } : {}),
     // La file web, seulement porte allumée (la condition de `envoyeurWeb`, redite ici : revue de la fusion, constat 3).
     ...(config.voieWeb && envoyeurWeb ? { web: { envoyeur: envoyeurWeb, adressePublique: config.adressePublique } } : {}),
   });
@@ -236,13 +260,18 @@ async function demarrerLeJeu(config: Config): Promise<void> {
   // `estCoupe` : le message d'arrivée revoit la coupure avant chaque appareil (revue de code de l'intégration 1, constat 4).
   const { table, recu, retourGoogle } = creerRoutes({
     pools, config, verificateur, journal, envoyeur, ...(envoyeurWeb ? { envoyeurWeb } : {}), ...(horlogeReglable ? { horlogeReglable } : {}),
-    estCoupe: () => coupure.estCoupe(),
+    estCoupe: () => coupure.estCoupe(), gardeDesBadges,
   });
   // Les pages web : celles de la porte, faites plus haut, ou celles d'avant, réglage éteint.
   const pages = pagesDeLaPorte ?? await creerPages({ config, lienAppStore: reglagesPages.lienAppStore });
   const serveur = creerServeur({ config, pools, horloge, vitesse, journal, table, recu, retourGoogle, pages, coupure, ...(porteWeb ? { porteWeb } : {}) });
 
   serveur.listen(config.port, () => {
+    // La garde des badges rares d'abord : son heure de démarrage est celle de l'écoute (badges.ts, `demarrerLaGarde` ;
+    // revue de la table des jours des badges, remarque d) ; puis le journal dit si elle est en place (constat 4) : sans
+    // elle, en ligne, les badges d'avant la mise en ligne sortiraient sans bruit.
+    demarrerLaGarde(gardeDesBadges, horloge.maintenant());
+    journal.ecrire({ evenement: 'demarrage', detail: 'garde des badges', nombre: gardeDesBadges === null ? 0 : 1 });
     journal.ecrire({ evenement: 'demarrage', detail: 'pret' });
     // La relecture de la coupure, et le planificateur si le jeu est ouvert.
     coupure.demarrer();
@@ -250,6 +279,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
 
   // Scalingo envoie SIGTERM, puis attend 30 secondes.
   process.on('SIGTERM', () => {
+    // La garde des badges rares d'abord (badges.ts, `fermerLaGarde` ; revue de la table des jours des badges, constat 2) :
+    // une autre version reçoit déjà les joueurs ; ce serveur n'écrit plus la ligne du jour, ni un badge qu'elle ne
+    // permet pas, même pour une demande déjà ouverte.
+    fermerLaGarde(gardeDesBadges);
     journal.ecrire({ evenement: 'arret', detail: 'signal' });
     coupure.arreter();
     planificateur.arreter();

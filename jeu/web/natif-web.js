@@ -571,7 +571,8 @@ if (typeof window !== 'undefined') {
 
 /** Elenchos s'ouvre-t-il depuis son icône, dans la fenêtre de Chrome sans barre d'adresse ? Ce test décrit la fenêtre,
  *  pas le chemin d'entrée : un lien du jeu peut aussi s'ouvrir dans cette fenêtre, une fois l'icône posée. Les phrases du
- *  message de 18h le lisent (ecrans/repondre.js, `phrasesDuMessage`) ; pas `ICONE.installee()`, vraie aussi dans un onglet
+ *  message de 18h le lisent (ecrans/repondre.js, `phrasesDuMessage`), et le refus du message dans les Réglages
+ *  (ecrans/reglages.js) ; pas `ICONE.installee()`, vraie aussi dans un onglet
  *  une fois l'icône posée, où la barre d'adresse est là (recherche, chrome-depuis-l-icone-notifications.md, 1.5). */
 function depuisLIcone() {
   return window.matchMedia('(display-mode: standalone)').matches;

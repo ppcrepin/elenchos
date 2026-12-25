@@ -17,6 +17,8 @@ const EVENEMENTS = [
   'effacement', 'menage', 'erreur',
   // La coupure en un geste (coupure.ts ; CONTRAT.md, partie 13).
   'coupure',
+  // L'alerte au porteur d'un jour sans ménage réussi (alerte.ts ; D-126 point 8).
+  'alerte',
 ] as const;
 export type Evenement = (typeof EVENEMENTS)[number];
 
@@ -92,6 +94,19 @@ const DETAILS = [
   // La coupure en un geste (D-102 ; coupure.ts) : un changement d'état vu par ce serveur ; un lien faux, retiré ou mal
   // formé, sur la ligne de sa demande. Jamais le jeton, ni son empreinte.
   'jeu coupe', 'jeu rouvert', 'lien de coupure refuse',
+  // Le ménage (lot 7 ; revue de code du second tour, note 5) : l'effacement des cercles restés vides a échoué ; la passe
+  // a gardé tout le reste, et le ménage suivant réessaie. Le type de l'erreur dans `erreur`, jamais un identifiant.
+  // Réussi, son nombre dans `nombre` (intégration 3, revue de code de la partie 3, constat 1), jamais un identifiant.
+  'cercles vides non effaces', 'cercles vides effaces',
+  // L'alerte au porteur (alerte.ts) : partie, avec le nombre d'appareils qui l'ont acceptée ; pas partie, faute d'un
+  // seul compte désigné par ALERTE_PORTEUR (`nombre` : 0 ou 2, les comptes trouvés ; le réglage par son nom, jamais sa
+  // valeur), faute d'envoyeur sur ce serveur (ni clé d'Apple ni porte web, ou en local), ou faute d'appareil de ce
+  // compte qui reçoive les messages du jeu. Comme l'essai (revue de code du douzième tour, remarque 4).
+  'alerte envoyee', 'alerte sans compte', 'alerte sans envoyeur', 'alerte sans appareil',
+  // Les jours des badges rares (badges.ts ; revue de la table des jours des badges, constat 4) : au démarrage, la garde
+  // en place (`nombre` : 1 en ligne, 0 sans garde, en local) ; une fois par jour, la ligne du jour en place, notée par ce
+  // serveur (planificateur.ts). Jamais le jour lui-même.
+  'garde des badges', 'jour des badges note',
 ] as const;
 export type Detail = (typeof DETAILS)[number];
 
@@ -137,7 +152,11 @@ export function creerJournal(sortie: (texte: string) => void = (t) => process.st
 }
 
 /** Le type d'une erreur, sans son message : un code d'erreur PostgreSQL (dont nos codes « EL… »), un code de
- *  bibliothèque, ou une classe connue. */
+ *  bibliothèque, ou une classe connue. **Jamais une donnée dans le `code` d'une erreur** (Juridique,
+ *  docs/etape-6/rapports/alerte-porteur-menage-juridique.md, partie 3 ; D-126 point 8 b) : le filtre ci-dessous
+ *  laisserait passer un code de forme fixe fait d'une donnée (« MARIE », cinq capitales ; « ELODIE »). La garantie vient
+ *  de ce que nos codes sont des constantes : c'est ce mot qui part chez l'équipe un jour sans ménage. Une revue le
+ *  vérifie à chaque changement du ménage. */
 export function typeErreur(e: unknown): string {
   if (e && typeof e === 'object') {
     const o = e as { code?: unknown; name?: unknown };

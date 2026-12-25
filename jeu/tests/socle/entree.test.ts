@@ -9,6 +9,9 @@
 //   seul gardé, sur le lien (ce que lit 2-4) ;
 // - le lien de créateur (P-42) ; le défi d'un joueur inscrit, réponses reprises (règle 15) ;
 // - les issues d'un lien (inconnu, échu, déjà servi, déjà membre, trois cercles, complet, une entrée en cours) ;
+// - aucun refus d'échéance ne repose sur l'absence d'une ligne (Back-end, echeance-ou-menage-backend.md) : sans ménage,
+//   à l'échéance + 1 minute, l'ouverture, l'accord et la première réponse sont refusés, rien de l'invitant ni aucune
+//   réponse écrite ; à la liaison + 7 jours + 1 minute, la réponse de l'invitant ne se lit plus ;
 // - une nouvelle carte redemande l'accord ; le joueur provisoire part à 7 jours (ménage), son lien reste servi ;
 // - la ligne rouge du cloisonnement (rien d'un autre cercle, rien d'un autre membre que l'invitant) ; rien avant 18h
 //   (ni le texte du jour, ni une réponse du jour, et 18h ne change rien au défi) ; les lectures ne changent rien ;
@@ -398,6 +401,54 @@ describe('le lien, la carte, le défi (2-2)', () => {
     }
   });
 
+  // Back-end (echeance-ou-menage-backend.md) : chaque échéance se refuse par une comparaison d'heure, jamais parce que le
+  // ménage a effacé la ligne. Ici, le ménage ne passe jamais, et les lignes sont encore là quand le refus tombe.
+  test('aucun refus d’échéance ne repose sur l’absence d’une ligne : sans ménage, à l’échéance + 1 minute, le lien jamais servi rend `expire`, l’accord `lien_expire`, et la première réponse après un accord d’avant `lien_expire`, sans rien de l’invitant ni ligne écrite ; à la liaison + 7 jours + 1 minute, la réponse de l’invitant ne se lit plus', async () => {
+    const thomas = J.thomas as Joueur;
+    const jamais = await lienDe(thomas, famille);
+    const accepte = await lienDe(thomas, famille);
+    const empreintes = [jamais, accepte].map((x) => empreinteDuLien(s.config.secretSession as Buffer, x));
+    const lignes = async () => (await base.admin.query<{ n: number }>('SELECT count(*)::int AS n FROM invitation WHERE empreinte_jeton = ANY ($1)', [empreintes])).rows[0]?.n;
+    const echeance = (await base.admin.query<{ fin: Date }>('SELECT expire_le AS fin FROM invitation WHERE empreinte_jeton = $1', [empreintes[0]])).rows[0]?.fin as Date;
+    assert.equal(echeance.getTime(), MERCREDI_11H.getTime() + 7 * 86_400_000, 'un lien vaut 7 jours');
+    const reponses = async () => (await base.admin.query<{ n: number }>('SELECT count(*)::int AS n FROM reponse')).rows[0]?.n;
+    const provisoires = async () => (await base.admin.query<{ id: string }>("SELECT id FROM joueur WHERE etat = 'provisoire'")).rows.map((x) => x.id);
+    const deja = new Set(await provisoires());
+    try {
+      // Une minute avant l'échéance : Nora accepte la carte avec le second lien, sans répondre.
+      s.horloge.regler(new Date(echeance.getTime() - 60_000));
+      const nora = await accepter(accepte);
+      // Une minute après : les deux lignes sont toujours là, et pourtant tout est refusé.
+      s.horloge.regler(new Date(echeance.getTime() + 60_000));
+      assert.equal(await lignes(), 2, 'aucun ménage : les deux liens sont encore en base');
+      assert.deepEqual((await entrant(null, 'POST', '/api/lien', { jeton: jamais })).json.donnees, { etat: 'expire', invitant: 'Thomas-F9Q' });
+      const carte = (await entrant(null, 'GET', '/api/accord')).json.donnees;
+      assert.equal((await entrant(null, 'POST', '/api/accord', { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: jamais })).json.erreur, 'lien_expire');
+      const avant = await reponses();
+      const r = await repondreA(nora, 'T01', { position: 2, raison: 1 }, 2);
+      assert.equal(r.json.erreur, 'lien_expire', r.texte);
+      assert.ok(!r.texte.includes('reponseInvitant') && !r.texte.includes('Thomas-F9Q'), `rien de l’invitant : ${r.texte}`);
+      assert.equal(await reponses(), avant, 'aucune ligne écrite dans `reponse`');
+      assert.equal(await lignes(), 2);
+      // Le lien de Marie, lié à MERCREDI_11H : la base ne lui montre les réponses de Thomas que 7 jours après la liaison.
+      const marieId = (await base.admin.query<{ id: string; lie: Date }>('SELECT invite_joueur_id AS id, lie_le AS lie FROM invitation WHERE empreinte_jeton = $1',
+        [empreinteDuLien(s.config.secretSession as Buffer, lienMarie)])).rows[0];
+      assert.ok(marieId?.id && marieId.lie);
+      const lit = (instant: Date) => commeJoueur(base, marieId.id, async (c) =>
+        (await c.query('SELECT texte_id FROM reponse WHERE joueur_id = $1', [thomas.id])).rowCount ?? 0, undefined, instant);
+      const fin = marieId.lie.getTime() + 7 * 86_400_000;
+      assert.ok(await lit(new Date(fin - 60_000)) > 0, 'une minute avant, Marie lit encore les réponses de son défi');
+      assert.equal(await lit(new Date(fin + 60_000)), 0, 'une minute après, plus rien');
+      assert.equal((await base.admin.query('SELECT 1 FROM invitation WHERE empreinte_jeton = $1', [empreinteDuLien(s.config.secretSession as Buffer, lienMarie)])).rowCount, 1,
+        'le lien servi est toujours en base');
+    } finally {
+      s.horloge.regler(MERCREDI_11H);
+      // Nora, entrée un jour plus tard que les autres, ne partirait pas au ménage du test suivant (8 jours) : elle s'en va.
+      const nouveaux = (await provisoires()).filter((x) => !deja.has(x));
+      await base.admin.query('DELETE FROM joueur WHERE id = ANY ($1::uuid[])', [nouveaux]);
+    }
+  });
+
   // --- Les lignes rouges -------------------------------------------------------------------------------------------------
 
   test('cloisonnement : un membre d’un autre cercle ne reçoit rien ; aucun entrant ne reçoit rien d’un autre membre que son invitant', async () => {
@@ -468,6 +519,30 @@ describe('le lien, la carte, le défi (2-2)', () => {
     } finally {
       await s2.fin();
     }
+  });
+
+  test('le bilan d’un joueur provisoire, passé 7 jours : sa session ne dure pas plus que la lecture de son lien ; il ne lit plus rien, et le score attend le ménage (huitième tour ; Juridique, la phrase de la 2.4)', async () => {
+    // Marie a accepté la carte et répondu au premier texte à MERCREDI_11H : sa session et la lecture de son lien lié
+    // finissent au même instant, 7 jours plus tard. En vrai, l'accord précède la première réponse, qui lie le lien : la
+    // session finit avant. Passé ce terme, seul le fichier de l'invité donnerait le score (CONTRAT, 2.4) : un joueur
+    // provisoire n'en a pas, et ne lit plus rien. Une session plus longue ne lirait pas davantage : la base ne montre le
+    // lien lié que 7 jours (contre-épreuve du huitième tour : `etape_incorrecte`).
+    const h = empreinteDuLien(s.config.secretSession as Buffer, lienMarie);
+    const SEPT_JOURS = 7 * 86_400_000;
+    s.horloge.regler(new Date(MERCREDI_11H.getTime() + SEPT_JOURS - 1));
+    try {
+      const b = await entrant(marie, 'GET', '/api/entree/bilan');
+      assert.equal(b.statut, 200, b.texte);
+      assert.equal(b.json.donnees.trouves, 2, 'à la milliseconde d’avant, le bilan est là');
+      s.horloge.regler(new Date(MERCREDI_11H.getTime() + SEPT_JOURS));
+      const apres = await entrant(marie, 'GET', '/api/entree/bilan');
+      assert.equal(apres.json.erreur, 'non_connecte', 'à l’instant exact, sa session est finie');
+      assert.equal((await entrant(marie, 'GET', '/api/etat')).json.donnees.session, 'aucune');
+    } finally {
+      s.horloge.regler(MERCREDI_11H);
+    }
+    assert.equal((await base.admin.query<{ s: number }>('SELECT score_entree AS s FROM invitation WHERE empreinte_jeton = $1', [h])).rows[0]?.s, 2,
+      'le score attend le ménage');
   });
 
   test('le joueur provisoire part à 7 jours (ménage) ; son lien reste servi, et ne s’ouvre pas à un autre', async () => {

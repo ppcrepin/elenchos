@@ -11,8 +11,14 @@
 // Changé :
 // - un envoi par soir vers chaque abonnement actif (un par appareil, CONTRAT.md, 2.13), au lieu des soirs et des
 //   téléphones numérotés du test ; un joueur qui a coupé le message n'en reçoit plus (D-029 ; CONTRAT.md, 2.12) ; un
-//   joueur en pause en reçoit toujours (D-029) ; deux abonnements qui portent le même jeton d'appareil (deux comptes
-//   sur un même iPhone) ne font partir qu'un message ;
+//   joueur en pause en reçoit toujours (D-029) ; un joueur sans aucun cercle n'en reçoit pas, son abonnement gardé, et
+//   le retrouve rentré dans un cercle (lot 7, demande du coordinateur : après « Quitter » de son dernier cercle, le
+//   message annoncerait une révélation et une question qu'il ne peut ni voir ni jouer ; lecture prudente, aucune règle
+//   n'en parle ; `cloison_a_un_cercle`, migration des départs) ; un compte à qui l'écran a montré une nouvelle carte
+//   d'accord, qu'il n'a pas acceptée, n'en reçoit pas tant que son accord n'est pas à jour, et le retrouve le soir de
+//   l'accord (Juridique, lot 7, troisième tour ; `cloison_carte_refusee`, migration des départs, partie 5) ; ces filtres
+//   passent sur chaque abonnement, avant d'en garder un par appareil : deux abonnements qui portent le même jeton
+//   d'appareil (deux comptes sur un même iPhone) ne font partir qu'un message, à celui des deux qui le reçoit encore ;
 // - l'envoi part directement chez Apple (apns.ts) ; un abonnement qu'Apple déclare inactif est retiré ;
 // - le texte est un des six de `MESSAGES_18H`, choisi selon ce qui attend le joueur (E1 ; `formeMessage18h`, le moteur) ;
 // - « message envoyé » se compte quand Apple accepte, au nom du joueur de l'abonnement, dans un total du jour sans
@@ -42,6 +48,11 @@
 // qu'elle. Deux abonnements au même chemin (deux comptes dans un même navigateur) ne font partir qu'un message. Un
 // abonnement que le service déclare inconnu ou expiré (404, 410) est retiré. Absent (réglage VOIE_WEB éteint, pas de
 // clés VAPID, ou en local), rien de cela ne tourne, et la file d'Apple est exactement celle d'avant.
+// L'alerte au porteur d'un jour sans ménage réussi (D-125 point 2 ; D-126 point 8 ; alerte.ts), que principal.ts
+// branche (absente, rien ne change) : à partir de 9h, heure de Paris, et jusqu'à 17h30, la fin du créneau du ménage ;
+// toujours après un essai du ménage par ce serveur, le jour même, et seulement si aucun n'a réussi. Un jour normal, ce
+// serveur le sait en mémoire (`menageFait`) : aucune requête de plus. Une fois regardé sans erreur, ce jour-là n'est
+// plus regardé ; une erreur est retentée un quart d'heure plus tard, comme le ménage. Coupé, rien ne part.
 
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -50,6 +61,7 @@ import { enTransaction } from '../base/connexion.ts';
 import { menageDuJour } from '../base/menage.ts';
 import { formeMessage18h } from '../regles/cercle.ts';
 import type { EnvoyeurApns } from './apns.ts';
+import { ALERTE_DEBUT_MINUTES } from './alerte.ts';
 import { ajouterJours, instantParis, partiesParis, type Horloge } from './horloge.ts';
 import { typeErreur, type Journal } from './journal.ts';
 import { messageWeb, type EnvoyeurWeb } from './message-web.ts';
@@ -113,6 +125,12 @@ export function creneauDuMenage(maintenant: Date): string | null {
   return m >= MENAGE_DEBUT_MINUTES && m < MENAGE_FIN_MINUTES ? p.dateISO : null;
 }
 
+/** Les minutes écoulées depuis minuit, heure de Paris. */
+function minutesParis(maintenant: Date): number {
+  const p = partiesParis(maintenant);
+  return p.heure * 60 + p.minute;
+}
+
 export type Minuteur = { attendre(ms: number, suite: () => void): { annuler(): void } };
 const minuteurSysteme: Minuteur = {
   attendre(ms, suite) {
@@ -135,6 +153,11 @@ export type DependancesPlanificateur = {
    *  routes/revelation.ts, `figerLesTitresEnAttente`) : chaque jour, juste avant le ménage, qui efface le mardi les
    *  comptes qu'ils lisent (CONTRAT.md, partie 9, point 11). Absent : rien. */
   titresEnAttente?: (maintenant: Date) => Promise<unknown>;
+  /** Le jour des badges rares (badges.ts, en tête, `creerNoteDuJourDesBadges`) : à chaque tour, en tête, sans être
+   *  attendue avant le message du soir, la ligne du jour dont la révélation vient de commencer, si ce serveur la sert ;
+   *  elle fait foi pour un serveur redémarré ce soir-là. Vrai : la ligne est en place, une fois par jour ; le journal le
+   *  dit (« jour des badges note »). Absent (en local, dans les tests) : rien. */
+  jourDesBadges?: (maintenant: Date) => Promise<boolean>;
   /** Le cercle de démonstration du relecteur d'Apple (travail 2-10 ; demonstration.ts, `matinDeLaDemonstration`) : ses
    *  membres inventés répondent au texte du jour, et un relecteur arrivé il y a 30 jours part. Une fois par jour, dans le
    *  créneau du ménage, à part de lui (un échec se retente un quart d'heure plus tard, sans retarder le ménage).
@@ -147,6 +170,9 @@ export type DependancesPlanificateur = {
    *  créneau du ménage ; sous `seuilJours` (7), une ligne au journal. Absent : rien. */
   joursAServir?: (maintenant: Date) => Promise<number>;
   seuilJours?: number;
+  /** L'alerte au porteur d'un jour sans ménage réussi (alerte.ts, `verifier`) : le jour, et `encore`, faux si le jeu a
+   *  été coupé depuis le début du tour. Absent : rien. */
+  alerte?: (jour: string, encore: () => boolean) => Promise<void>;
   minuteur?: Minuteur;
   /** 1 en ligne ; l'horloge accélérée du développement local avance plus vite que les minuteurs. */
   vitesse?: number;
@@ -174,6 +200,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let menageEnCours = false;
   let menageFait: string | null = null;
   let menageEchoueLe = -Infinity;
+  let menageEssaye: string | null = null; // le dernier jour où ce serveur a essayé le ménage
+  let alerteEnCours = false;
+  let alerteFaite: string | null = null; // le dernier jour regardé sans erreur
+  let alerteEchoueeLe = -Infinity;
   let demonstrationEnCours = false;
   let demonstrationFaite: string | null = null;
   let demonstrationEchoueeLe = -Infinity;
@@ -199,15 +229,17 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let retenus: { ab: LigneAbonnement; id: string; jour: string }[] = [];
   let retenusWeb: { ab: LigneAbonnementWeb; id: string; jour: string }[] = [];
 
-  /** Les envois retenus de `jour`, confirmés en base : l'abonnement existe encore, le joueur n'a pas coupé le message ;
+  /** Les envois retenus de `jour`, confirmés en base : l'abonnement existe encore, et son joueur recevrait encore le
+   *  message ce soir (il ne l'a pas coupé ; il a au moins un cercle ; aucune nouvelle carte d'accord ne le retient) ;
    *  avec le jeton d'appareil relu. Les autres sont laissés (leur verrou reste sans réponse : rien ne part). */
   async function retenusConfirmes(jour: string): Promise<{ ab: LigneAbonnement; verrou: string }[]> {
     const candidats = retenus.filter((x) => x.jour === jour);
     if (candidats.length === 0) return [];
     const r = await d.pools.envoi.query<LigneAbonnement>(
       `SELECT a.id, a.jeton, a.joueur_id FROM abonnement a
-        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)`,
-      [candidats.map((x) => x.ab.id)]);
+        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)`,
+      [candidats.map((x) => x.ab.id), d.horloge.maintenant()]);
     const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
     return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
   }
@@ -217,8 +249,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     if (candidats.length === 0) return [];
     const r = await d.pools.envoi.query<LigneAbonnementWeb>(
       `SELECT a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
-        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)`,
-      [candidats.map((x) => x.ab.id)]);
+        WHERE a.id = ANY($1) AND NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)`,
+      [candidats.map((x) => x.ab.id), d.horloge.maintenant()]);
     const verrous = new Map(candidats.map((x) => [x.ab.id, x.id]));
     return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
   }
@@ -227,9 +260,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnement>(
       `SELECT DISTINCT ON (a.jeton) a.id, a.jeton, a.joueur_id FROM abonnement a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi e JOIN abonnement b ON b.id = e.abonnement_id
                            WHERE b.jeton = a.jeton AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton, a.id`, [jour]);
+        ORDER BY a.jeton, a.id`, [jour, d.horloge.maintenant()]);
     return r.rows;
   }
 
@@ -281,9 +315,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     const r = await d.pools.envoi.query<LigneAbonnementWeb>(
       `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
+          AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi_web e JOIN abonnement_web b ON b.id = e.abonnement_web_id
                            WHERE b.jeton_web = a.jeton_web AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton_web, a.id`, [jour]);
+        ORDER BY a.jeton_web, a.id`, [jour, d.horloge.maintenant()]);
     return r.rows;
   }
 
@@ -412,11 +447,30 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return true;
   }
 
+  /** La note du jour des badges rares, lancée sans être attendue. La ligne en place, une ligne au journal (revue de la
+   *  table des jours des badges, constat 4). Ne lève jamais : une erreur va au journal, et la note se retente au tour
+   *  suivant. */
+  function noterLeJourDesBadges(maintenant: Date): Promise<void> {
+    const noter = d.jourDesBadges;
+    if (!noter) return Promise.resolve();
+    return (async () => {
+      try {
+        if (await noter(maintenant)) d.journal.ecrire({ evenement: 'planificateur', detail: 'jour des badges note' });
+      } catch (e) {
+        d.journal.ecrire({ evenement: 'erreur', erreur: typeErreur(e) });
+      }
+    })();
+  }
+
   async function tic(): Promise<void> {
     // La génération de ce tour, avant tout `await` : coupé pendant une de ses lectures, le tour ne fait plus rien de neuf.
     const g = generation;
     const maintenant = d.horloge.maintenant();
     const soir = creneauDuSoir(maintenant);
+    // Le jour des badges rares en tête, sans l'attendre (revue de la table des jours des badges, constat 3) : la ligne
+    // s'écrit avant le message du soir, une seule insertion, et ne le retarde jamais. Un serveur qui tombe pendant
+    // l'envoi l'a déjà écrite. Elle est attendue après le message, avant le ménage.
+    const note = noterLeJourDesBadges(maintenant);
     // La file web d'abord, sans l'attendre : elle ne retarde jamais celle d'Apple (en tête).
     if (soir !== null) lancerLeWeb(soir, g);
     if (soir !== null && d.envoyeur && !envoiEnCours) {
@@ -429,11 +483,13 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         envoiEnCours = false;
       }
     }
-    // Coupé pendant le message du soir : ni ménage, ni compte des jours, ni démonstration ne commencent. Ce qui a déjà
-    // commencé va au bout (CONTRAT.md, partie 13). Cette première garde est une prudence : seul un tour du soir attend
-    // avant elle, et il n'a rien à faire ici, les créneaux du soir et du ménage ne se croisant jamais (P-31, tenu par
-    // planificateur-sans-base.test.ts). Aucun test ne peut la voir tant que c'est vrai. Les trois suivantes servent : un
-    // arrêt pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le matin »).
+    // La note, lancée en tête : attendue ici, avant le ménage.
+    await note;
+    // Coupé pendant le message du soir ou pendant la note : ni ménage, ni compte des jours, ni démonstration ne
+    // commencent. Ce qui a déjà commencé va au bout (CONTRAT.md, partie 13). Cette première garde sert le matin, pour un
+    // arrêt pendant la note ; le soir, elle est une prudence, les créneaux du soir et du ménage ne se croisant jamais
+    // (P-31, tenu par planificateur-sans-base.test.ts). Aucun test ne la voit. Les trois suivantes servent : un arrêt
+    // pendant les titres ou le compte des jours (coupure-sans-base.test.ts, « le matin »).
     if (g !== generation) return;
     const jourMenage = creneauDuMenage(maintenant);
     if (jourMenage !== null && menageFait !== jourMenage && !menageEnCours
@@ -448,6 +504,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
           }
         }
         if (g === generation) {
+          menageEssaye = jourMenage;
           await menageDuJour(d.pools.menage, maintenant, jourMenage, d.journal);
           menageFait = jourMenage;
         }
@@ -456,6 +513,22 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
         d.journal.ecrire({ evenement: 'menage', erreur: typeErreur(e) });
       } finally {
         menageEnCours = false;
+      }
+    }
+    if (g !== generation) return;
+    // L'alerte au porteur : après l'essai du ménage de ce tour, s'il y en a eu un, jamais avant (en tête).
+    if (d.alerte && jourMenage !== null && minutesParis(maintenant) >= ALERTE_DEBUT_MINUTES && menageEssaye === jourMenage
+      && menageFait !== jourMenage && alerteFaite !== jourMenage && !menageEnCours && !alerteEnCours
+      && maintenant.getTime() - alerteEchoueeLe >= MENAGE_REESSAI_MS) {
+      alerteEnCours = true;
+      try {
+        await d.alerte(jourMenage, () => g === generation);
+        alerteFaite = jourMenage;
+      } catch (e) {
+        alerteEchoueeLe = maintenant.getTime();
+        d.journal.ecrire({ evenement: 'alerte', erreur: typeErreur(e) });
+      } finally {
+        alerteEnCours = false;
       }
     }
     if (g !== generation) return;

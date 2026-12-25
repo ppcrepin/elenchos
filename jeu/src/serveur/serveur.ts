@@ -365,9 +365,18 @@ export function creerServeur(d: DependancesServeur): Server {
 
     // Une lecture (tout GET, et les lectures par POST : routes/index.ts) : l'aide des transactions l'ouvre en lecture
     // seule (transaction.ts ; CONTRAT.md, 1.5).
-    const ctx: Contexte = porte === 'web'
-      ? { maintenant, session, lecture: estUneLecture(route as NomRoute), porte }
-      : { maintenant, session, lecture: estUneLecture(route as NomRoute) };
+    // Le numéro de fabrication, lu pour toute route, `GET /api/etat` compris (qui ne refuse jamais un numéro trop petit :
+    // plus haut) ; mal formé, il n'est pas lu (lot 7, `defi_arrete` : routes/entree.ts).
+    const enteteFabrication = req.headers['elenchos-fabrication'];
+    const fabrication = typeof enteteFabrication === 'string' && /^[0-9]{1,9}$/.test(enteteFabrication) ? Number(enteteFabrication) : undefined;
+    // La génération des écrans de la porte web (C3), lue pour elle seule ; mal formée, elle n'est pas lue, comme le
+    // numéro de fabrication : la page est alors une page d'avant (routes/entree.ts, routes/revelation.ts).
+    const enteteEcrans = porte === 'web' ? req.headers['elenchos-ecrans'] : undefined;
+    const ecrans = typeof enteteEcrans === 'string' && /^[0-9]{1,9}$/.test(enteteEcrans) ? Number(enteteEcrans) : undefined;
+    const ctx: Contexte = {
+      maintenant, session, lecture: estUneLecture(route as NomRoute),
+      ...(porte === 'web' ? { porte } : {}), ...(fabrication !== undefined ? { fabrication } : {}), ...(ecrans !== undefined ? { ecrans } : {}),
+    };
     let r: { donnees: unknown } | { erreur: CodeErreur };
     try {
       r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
@@ -470,7 +479,7 @@ export function creerServeur(d: DependancesServeur): Server {
           adresse = retourWebSansCode(config.adressePublique);
         }
         // Jeu coupé : rien n'est lu ni écrit en base ; la feuille revient seulement à l'application (ou à la page de la
-        // porte web), qui montre « Elenchos ne répond pas pour l'instant ».
+        // porte web), qui montre « Elenchos ne répond pas. Réessaie dans un moment. ».
         if (coupe) suivi.detail = 'jeu coupe';
         else if (passer(sansSession(clientDe(req))) && formulaire) {
           adresse = await d.retourGoogle(new URLSearchParams(corps), maintenant);

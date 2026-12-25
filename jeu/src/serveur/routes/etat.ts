@@ -2,11 +2,11 @@
 // Ce module écrit l'enveloppe de l'état et ce que l'étape 1 savait déjà (session, accord à jour, voies, message,
 // prolongation de la session) ; chaque autre morceau vient du module qui le connaît, et ce module ne change pas
 // quand un travail remplit sa partie :
-//   parcoursProvisoire  entree.ts (2-2)     `entree` ou `entree_finie` d'un joueur provisoire
+//   parcoursProvisoire  entree.ts (2-2)     `entree`, `entree_finie` ou `defi_arrete` (lot 7) d'un joueur provisoire
 //   defi                compte.ts (2-3)     le défi d'un autre cercle en cours, pour un compte (règle 15)
 //   annonces            cercles.ts (2-4)    les annonces d'arrivée (1.10)
 //   revelationAOuvrir   revelation.ts (2-7) la première ouverture après 18h (E3)
-//   premierCercle       moi.ts (2-14)       faux quand le joueur a quitté tous ses cercles
+//   premierCercle       quitter.ts (lot 7)  faux quand le joueur a quitté son dernier cercle (la marque `cercle_quitte`)
 //   finDuTest           reglages.ts (2-9)   le mois avant l'arrêt (31 jours), tant que l'écran n'est pas vu (ajout de 2-9)
 // Une lecture : sa transaction est en lecture seule (transaction.ts). Seule la prolongation de la session s'écrit, à
 // part, au plus une fois par jour (sessions.ts ; CONTRAT.md, 1.5).

@@ -186,10 +186,12 @@ async function unDefiJusquAuCompte(page: Page, srv: ReturnType<typeof serveurDef
   await attendreEcran(page, 'accueil');
   await page.getByRole('button', { name: 'Créer mon cercle' }).click();
   await attendreEcran(page, 'entree_texte');
+  await page.getByRole('button', { name: 'Donner mon avis' }).click();
+  await attendreEcran(page, 'entree_avis');
   await page.getByRole('button', { name: 'Favorable', exact: true }).click();
   await attendreEcranCharge(page, 'entree_carte');
   await page.locator('section.ecran .btn1').click();
-  await attendreEcran(page, 'entree_texte');
+  await attendreEcran(page, 'entree_avis');
   srv.finir();
   await relire(page);
   await attendreEcranCharge(page, 'entree_bilan');
@@ -341,6 +343,11 @@ describe('VoiceOver (constat 2)', () => {
       await attendreEcran(o.page, 'repondre');
       await pause(300);
       assert.equal(await o.page.evaluate('document.activeElement?.tagName ?? null'), 'H1', 'à l’arrivée, le titre a la main');
+      // Les positions sont sur le deuxième écran (D-114, point 1) : « Donner mon avis » donne la main à « Ton avis ? ».
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
+      await pause(300);
+      assert.equal(await o.page.evaluate("document.activeElement?.textContent?.replace(/\\s+/g, ' ') ?? null"), 'Ton avis ?', 'sur l’avis, la question a la main');
       await o.page.evaluate(`(() => { globalThis.__titre = 0; document.addEventListener('focusin', (e) => { if (e.target.matches('h1, h2')) globalThis.__titre += 1; }); })()`);
       for (const nom of ['Favorable', 'Neutre', 'Défavorable']) {
         await o.page.evaluate(`[...document.querySelectorAll('section.ecran button')].find((b) => b.textContent.trim() === '${nom}').click()`);
@@ -361,6 +368,8 @@ describe('le même lien touché de nouveau, sans session (constat 3)', () => {
     const o = await ouvrirPage({ pont: { adresseAuLancement: `${ADRESSE}/invitation#lien=${JETON_LIEN}` }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'entree_texte');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'entree_avis');
       await o.page.getByRole('button', { name: 'Très défavorable' }).click();
       await attendreEcranCharge(o.page, 'entree_carte');
       // L'iPhone change de main : le même lien, touché de nouveau.
@@ -370,6 +379,8 @@ describe('le même lien touché de nouveau, sans session (constat 3)', () => {
       await attendreEcranCharge(o.page, 'entree_texte');
       await pause(200);
       assert.equal(await ecranNom(o.page), 'entree_texte');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'entree_avis');
       assert.equal(await o.page.locator('[aria-pressed="true"]').count(), 0, 'rien de choisi');
       assert.deepEqual(o.erreurs, []);
     } finally {
@@ -567,6 +578,8 @@ describe('ce qui revient après le changement de session ne range rien (constat 
     const o = await ouvrirPage({ pont: { jeton: JETON_A }, api: srv.repondre });
     try {
       await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
       await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await o.page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(o.page, 'raison');

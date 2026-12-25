@@ -9,6 +9,7 @@
 //    aucune adresse en dur (les licences des polices à part) ; jeu/ios/adresse-serveur.txt est vide ou porte une seule
 //    adresse « https://hôte » ;
 // 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle ;
+//    aucun « A_ECRIRE » dans src/ (revue de code du lot 7, constat 3) ;
 // 6. les fichiers de textes (étape 2, 2-1 ; jeu/textes/FORMAT.md, partie 7) : outils/controle-textes.ts, en comptes
 //    seulement (aucun identifiant de texte dans ce journal-ci).
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
@@ -82,6 +83,12 @@ for (const f of textes) {
     && /console\.|process\.(stdout|stderr)\.write/.test(contenu)) {
     problemes.push(`${nom} : écrit hors du journal (P-07)`);
   }
+  // Aucun mot à écrire dans le code du serveur, de la base et des règles (revue de code du lot 7, constat 3) : la marque
+  // « A_ECRIRE » n'a sa place que dans les textes de l'interface (public/textes/, tests/interface/textes.test.ts), que
+  // la fabrication pour TestFlight refuse déjà. Seule exception : le contrôle des fichiers de textes, qui la cherche.
+  if (nom.startsWith('jeu/src/') && nom !== 'jeu/src/serveur/controles-textes.ts' && contenu.includes('A_ECRIRE')) {
+    problemes.push(`${nom} : un mot à écrire (A_ECRIRE) dans le code du jeu`);
+  }
   // L'aide unique des transactions (étape 2, 2-0) : une route ne parle à la base que par src/serveur/transaction.ts,
   // qui déclare le joueur et l'heure, et ouvre les lectures en lecture seule.
   if (nom.startsWith('jeu/src/serveur/routes/') && /base\/connexion\.ts|\benTransaction\b|pools\.[a-z]+\.(query|connect)\(/.test(contenu)) {
@@ -104,6 +111,9 @@ for (const f of fichiers(join(RACINE, 'public'))) {
   // Les licences des polices (SIL OFL) sont embarquées telles quelles, avec leurs adresses : ce ne sont pas du code.
   if (/[\\/]polices[\\/]OFL-[a-z]+\.txt$/.test(f)) continue;
   for (const adresse of readFileSync(f, 'utf8').match(/https?:\/\/[^\s'"`)<>]+/g) ?? []) {
+    // Le nom de l'espace de noms SVG, que `createElementNS` demande pour dessiner (l'amphore de l'avis du cercle,
+    // ecrans/revelation.js) : un identifiant, jamais une adresse que l'application appelle. Lui seul, mot pour mot.
+    if (adresse === 'http://www.w3.org/2000/svg') continue;
     if (!/^http:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(adresse)) problemes.push(`${relative(DEPOT, f)} : adresse en dur (${adresse.replace(/^(https?:\/\/[^/]+).*$/, '$1')})`);
   }
 }

@@ -37,7 +37,7 @@ import { lireSession, ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { dossierWebDeTest, fauxNavigateur, type FauxNavigateur } from './aides-porte-web.ts';
-import { ADRESSE_PUBLIQUE, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, avecSaRevelation, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
 
 const P = '2027-02-08';
 const MERCREDI_11H = instantParis('2027-02-10', 11, 0);
@@ -184,6 +184,13 @@ describe('la porte web, côté serveur (D-094)', () => {
     for (const [nom, pseudo, rond] of [['helene', 'Helene-W7Q2', 'H'], ['paul', 'Paul-W7Q2', 'P'], ['lea', 'Lea-W7Q2', 'L'],
       ['ines', 'Ines-W7Q2', 'I'], ['zoe', 'Zoe-W7Q2', 'Z'], ['hugo', 'Hugo-W7Q2', 'U']] as const) {
       J[nom] = await nouveauJoueur(base, pseudo, rond);
+    }
+    // Tous dans un même cercle : le message du soir ne part qu'à qui a un cercle (lot 7, quitter.test.ts).
+    const veille = randomUUID();
+    await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, 'Veille-W7Q2', 'T01', 'T02', 'T03')", [veille]);
+    for (const [i, j] of Object.values(J).entries()) {
+      await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES ($1, $2, $3, $4, $5, now())',
+        [randomUUID(), veille, j.id, j.rond, i === 0]);
     }
   });
   after(async () => {
@@ -615,10 +622,10 @@ describe('la porte web, côté serveur (D-094)', () => {
       return { statut, raison: statut === 201 ? null : 'refus', retirer: statut === 410 };
     });
     const journal: string[] = [];
-    const cercles = creerCercles({
+    const cercles = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: w.config, verificateur: null, journal: creerJournal((t) => journal.push(t)), envoyeur: apple.envoyeur, envoyeurWeb: webFaux.envoyeur,
-      estCoupe: () => false,
+      gardeDesBadges: null, estCoupe: () => false,
     });
     const texte = 'Paul-W7Q2 a relevé ton défi.';
     await cercles.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
@@ -641,18 +648,18 @@ describe('la porte web, côté serveur (D-094)', () => {
     assert.equal(lignes(journal).filter((l) => l.detail === 'abonnement web retire').length, 1);
     // Sans envoyeur web : rien ne part par le web.
     assert.equal((await abonner(helene, fauxNavigateur())).statut, 200);
-    const cerclesSansWeb = creerCercles({
+    const cerclesSansWeb = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
-      config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, estCoupe: () => false,
+      config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, gardeDesBadges: null, estCoupe: () => false,
     });
     await cerclesSansWeb.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
     // Réglage éteint, même avec un envoyeur web (une retouche du câblage) : rien ne part par le web (revue de la fusion,
     // constat 3).
     const eteintAvecEnvoyeur = fauxWeb();
-    const cerclesEteints = creerCercles({
+    const cerclesEteints = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: absent.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, envoyeurWeb: eteintAvecEnvoyeur.envoyeur,
-      estCoupe: () => false,
+      gardeDesBadges: null, estCoupe: () => false,
     });
     await cerclesEteints.arrivee.envoyer({ invitant: helene.id, texte }, MERCREDI_11H);
     assert.equal(eteintAvecEnvoyeur.envoyes.length, 0);

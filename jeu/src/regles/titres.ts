@@ -151,8 +151,9 @@ export function titresDuDimanche(entree: {
     }
   }
 
-  // Le Fidèle : tous ceux qui ont répondu aux 7 textes de la semaine, retard compris ; pas un membre arrivé en cours de
-  // semaine (arrivé pendant le jour de jeu du lundi, il a pu répondre aux sept : il n'est pas « en cours de semaine »).
+  // Le Fidèle : tous ceux qui ont répondu à tous les textes de la semaine (`aRepondu`, que l'appelant tient vrai pour un
+  // jour sans texte), retard compris ; pas un membre arrivé en cours de semaine (arrivé pendant le jour de jeu du lundi,
+  // il a pu répondre à tous : il n'est pas « en cours de semaine »). Une semaine sans texte n'en a pas (l'appelant).
   const lundi = jours[0] as Jour;
   const fideles = membres.filter((m) => m.jourArrivee <= lundi && jours.every((j) => entree.aRepondu(m.id, j))).map((m) => m.id);
 

@@ -74,7 +74,7 @@ test('témoin : la base refuse une adresse e-mail, une adresse internet ou une a
   const client = await base.admin.connect();
   try {
     for (const { table_name: t, column_name: c } of r.rows) {
-      if (t === 'migration' || ['texte', 'calendrier', 'carte_accord'].includes(t)) continue;
+      if (t === 'migration' || ['texte', 'calendrier', 'texte_version', 'carte_accord'].includes(t)) continue;
       const n = await client.query(`SELECT 1 FROM "${t}" LIMIT 1`);
       assert.equal(n.rowCount, 1, `le monde inventé doit remplir ${t} pour que ${t}.${c} soit essayée`);
       for (const v of valeurs) {
@@ -114,4 +114,11 @@ test('la base accepte un pseudo ordinaire, accents et espaces compris', async ()
     await client.query('ROLLBACK');
     client.release();
   }
+});
+
+// Les durées du miroir et du défi en cours, mots de Juridique, mot pour mot (lot 7, neuvième tour :
+// docs/etape-6/rapports/restauration-choix-miroir-juridique.md, partie 4, a et b).
+test('les durées du miroir et du défi en cours sont les chaînes de Juridique, mot pour mot', () => {
+  assert.equal(CARTE.miroir?.duree, 'Aussi longtemps que le score du défi du lien qu’il suit, et effacé avec lui : à la lecture de l’annonce par le créateur, sinon au premier passage du ménage qui suit les 7 jours après la liaison ; aussi au départ ou à l’effacement de l’invité (migration 0006) ; ou au départ du créateur. Passé ces 7 jours, il ne se montre plus au créateur ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du créateur le donne encore');
+  assert.equal(CARTE.defi_en_cours?.duree, 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), sinon effacé avec lui, à l’échéance de ses 7 jours. Compte : jusqu’à Rejoindre ; 7 jours après la liaison du lien, il ne se lit plus, et part au premier passage du ménage qui suit ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du joueur le donne encore ; effacé aussi avec le joueur, ou avec le lien');
 });

@@ -7,7 +7,8 @@
 //   nouvelle carte, l'écran d'arrêt. Le titre reçoit la main (VoiceOver le lit en premier). Depuis les Réglages, ce que
 //   dit la phrase est vrai : « J'ai déjà un compte », la connexion, puis de nouveau « Tout effacer », qui efface ;
 // - « Effacer mes réponses » d'un joueur provisoire : depuis le refus d'une nouvelle carte (entree.js), depuis l'écran
-//   du compte et depuis « Ce cercle est complet » (compte.js, `effacerMesReponses`) ;
+//   du compte et depuis « Ce cercle est complet » (compte.js, `effacerMesReponses`), et depuis « Ce lien ne marche
+//   plus », le défi arrêté (defi-arrete.js, `effacer` ; intégration 3, partie 4) ;
 // - D-109 tient : dans Chrome, l'abonnement du navigateur et la marque du garde-fou partent sur ce chemin, puis
 //   l'abonnement revient à la reconnexion, sans geste du joueur. Le jeton rangé d'une autre session, lui, reste
 //   (porte-web.test.ts, « un 401 sur un geste de l'ancienne page ») ;
@@ -60,8 +61,9 @@ const INCERTAIN_PROVISOIRE = ['C’est effacé, ou ça le sera.',
   'Si ce n’est pas déjà fait, tes réponses s’effacent d’elles-mêmes au bout de 7 jours : tu n’as rien à faire.'];
 
 /** D'où part l'effacement. Un compte : les Réglages, le refus d'une nouvelle carte, l'écran d'arrêt. Un joueur
- *  provisoire : le refus d'une nouvelle carte (entree.js), l'écran du compte, « Ce cercle est complet » (compte.js). */
-type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provisoire_compte' | 'provisoire_complet';
+ *  provisoire : le refus d'une nouvelle carte (entree.js), l'écran du compte, « Ce cercle est complet » (compte.js), le
+ *  défi arrêté (defi-arrete.js). */
+type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provisoire_compte' | 'provisoire_complet' | 'provisoire_arrete';
 
 /**
  * Le serveur joué : une session vivante, que `tuer` fait disparaître (échue entre la confirmation ouverte et le toucher).
@@ -73,9 +75,14 @@ type Entree = 'reglages' | 'carte' | 'fin_du_test' | 'provisoire_carte' | 'provi
  * et seule la réponse attend. `appleSeule` : sur l'iPhone, Apple est la seule voie (« Me connecter » ouvre alors
  * la feuille d'Apple tout de suite, app.js, `connexionApple`, qui range la session par `changerJeton` ; sinon
  * « Retrouver ton compte », compte.js, par `rangerJeton`). La connexion (Apple sur l'iPhone, Google dans
- * Chrome) ouvre une nouvelle session ; un lien d'invitation est mort (`expire`).
+ * Chrome) ouvre une nouvelle session ; un lien d'invitation est mort (`expire`). `premier` : le premier envoi de
+ * `POST /api/tout-effacer` répond cette erreur ; avec `efface`, l'effacement s'est fait avant (la base perdue au moment
+ * de valider, puis le second passage en échec : routes/reglages.ts).
  */
-function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean; tenir?: { promesse: Promise<void>; apres?: boolean }; appleSeule?: boolean } = {}) {
+function serveur(porte: Porte, entree: Entree, o: {
+  panne?: 'reseau' | 'erreur_serveur'; perdre?: boolean; tenir?: { promesse: Promise<void>; apres?: boolean }; appleSeule?: boolean;
+  premier?: { erreur: 'erreur_serveur' | 'trop_de_demandes'; efface: boolean };
+} = {}) {
   const provisoire = entree.startsWith('provisoire');
   const web = porte === 'web';
   const valables = new Map<string, 'compte' | 'provisoire'>([[provisoire ? PROVISOIRE : COMPTE, provisoire ? 'provisoire' : 'compte']]);
@@ -92,7 +99,8 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
     session, accordAJour: !(carte && jeton !== NOUVEAU && session !== 'aucune'), revelationAOuvrir: false, annonces: [], defi: null, voies,
     message: session === 'compte' ? (web ? { disponible: true, cleWeb: CLE_WEB } : { disponible: true }) : { disponible: false },
     parcours: session === 'aucune' ? { etape: 'dehors' } : session === 'compte' ? { etape: 'jeu' }
-      : entree === 'provisoire_carte' ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: 1 } : { etape: 'entree_finie', mode: 'invite' },
+      : entree === 'provisoire_carte' ? { etape: 'entree', mode: 'invite', invitant: THOMAS, faits: 1 }
+        : entree === 'provisoire_arrete' ? { etape: 'defi_arrete' } : { etape: 'entree_finie', mode: 'invite' },
     finDuTest: entree === 'fin_du_test' && jeton === COMPTE && session === 'compte' ? 'mercredi 31\u00a0mars' : null,
   });
   const compte = (session: Etat['session']): EcranCompte => (session === 'provisoire'
@@ -105,6 +113,13 @@ function serveur(porte: Porte, entree: Entree, o: { panne?: 'reseau' | 'erreur_s
     if (d.route === 'POST /api/tout-effacer' && o.tenir && !o.tenir.apres) await o.tenir.promesse;
     const session = d.jeton === null ? 'aucune' : valables.get(d.jeton) ?? 'aucune';
     if (d.route === 'POST /api/tout-effacer' && session !== 'aucune' && o.panne) return o.panne === 'reseau' ? null : erreur('erreur_serveur', 500);
+    if (d.route === 'POST /api/tout-effacer' && session !== 'aucune' && o.premier && recus.filter((x) => x.route === d.route).length === 1) {
+      if (o.premier.efface) {
+        if (d.jeton !== null) valables.delete(d.jeton);
+        effaces += 1;
+      }
+      return o.premier.erreur === 'erreur_serveur' ? erreur('erreur_serveur', 500) : erreur('trop_de_demandes', 429);
+    }
     if (session === 'aucune' && !LIBRES.has(d.route)) return erreur('non_connecte', 401);
     switch (d.route) {
       case 'GET /api/etat': return enveloppe(etat(d.jeton, session));
@@ -256,6 +271,10 @@ async function versLaConfirmation(page: Page, porte: Porte, entree: Entree): Pro
       await attendreEcranCharge(page, 'compte_complet');
       await page.getByRole('button', { name: 'Les effacer maintenant' }).click();
       return { confirmation: 'compte_effacer', bouton: 'Effacer' };
+    case 'provisoire_arrete':
+      await attendreEcranCharge(page, 'defi_arrete');
+      await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      return { confirmation: 'defi_arrete_effacer', bouton: 'Effacer' };
   }
 }
 
@@ -274,6 +293,7 @@ const ENTREES: readonly { entree: Entree; nom: string; ecran: string; phrase: st
   { entree: 'provisoire_carte', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis le refus d’une nouvelle carte', ecran: 'entree_rien_efface', phrase: PHRASE_PROVISOIRE },
   { entree: 'provisoire_compte', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis l’écran du compte', ecran: 'compte_rien_efface', phrase: PHRASE_PROVISOIRE },
   { entree: 'provisoire_complet', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis « Ce cercle est complet »', ecran: 'compte_rien_efface', phrase: PHRASE_PROVISOIRE },
+  { entree: 'provisoire_arrete', nom: '« Effacer mes réponses » d’un joueur provisoire, depuis « Ce lien ne marche plus »', ecran: 'defi_arrete_rien_efface', phrase: PHRASE_PROVISOIRE },
 ];
 
 describe('un effacement refusé faute de session : l’écran de fin dit « Rien n’a été effacé. »', () => {
@@ -370,7 +390,7 @@ describe('la phrase dit vrai : « J’ai déjà un compte », la connexion, puis
 });
 
 describe('témoins : les autres refus gardent leur écran, la confirmation et son avis', () => {
-  for (const [panne, avis] of [['erreur_serveur', 'Ça n’a pas marché'], ['reseau', 'Elenchos ne répond pas pour l’instant. Réessaie dans quelques minutes.']] as const) {
+  for (const [panne, avis] of [['erreur_serveur', 'Ça n’a pas marché'], ['reseau', 'Elenchos ne répond pas. Réessaie dans un moment.']] as const) {
     for (const entree of ['reglages', 'provisoire_carte', 'provisoire_compte'] as const) {
       test(`iPhone, ${entree}, ${panne === 'reseau' ? 'le réseau' : 'une erreur du serveur'} : la confirmation reste, avec « ${avis} »`, async () => {
         const srv = serveur('iphone', entree, { panne });
@@ -406,12 +426,13 @@ describe('un envoi resté sans réponse, puis un refus faute de session : l’é
           if (porte === 'web') await poserLaMarque(page);
           // Le premier envoi efface tout ; sa réponse se perd : la confirmation reste, avec l'avis du réseau.
           await page.getByRole('button', { name: bouton, exact: true }).click();
-          await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+          await attendre(async () => (await texte(page)).includes('elenchos ne répond pas. réessaie dans un moment.'));
           await verifie(page, porte, confirmation);
           assert.equal(srv.effaces(), 1, 'tout est effacé');
           // Le joueur réessaie : la session n'existe plus, le serveur refuse.
           await page.getByRole('button', { name: bouton, exact: true }).click();
-          const ecranAttendu = entree === 'provisoire_carte' ? 'entree_efface_incertain' : provisoire ? 'compte_efface_incertain' : 'efface_incertain';
+          const ecranAttendu = entree === 'provisoire_carte' ? 'entree_efface_incertain' : entree === 'provisoire_arrete' ? 'defi_arrete_efface_incertain'
+            : provisoire ? 'compte_efface_incertain' : 'efface_incertain';
           await verifie(page, porte, ecranAttendu);
           const fin = await lireEcranDeFin(page);
           const [titreAttendu, phraseAttendue] = provisoire ? INCERTAIN_PROVISOIRE : INCERTAIN_COMPTE;
@@ -436,6 +457,83 @@ describe('un envoi resté sans réponse, puis un refus faute de session : l’é
   }
 });
 
+// Revue des écrans de l'intégration 3, partie 4, constat 2 : une erreur du serveur revenue en bonne forme ne posait pas
+// la marque, et l'écran disait « Rien n'a été effacé. » alors que tout l'était.
+describe('une erreur du serveur pendant l’effacement, tout effacé quand même, puis un refus faute de session : l’écran dit qu’on ne sait pas', () => {
+  const CHEMINS: readonly { entree: Entree; nom: string; ecran: string }[] = [
+    { entree: 'reglages', nom: '« Tout effacer » d’un compte, les Réglages (reglages.js)', ecran: 'efface_incertain' },
+    { entree: 'provisoire_carte', nom: '« Effacer mes réponses », le refus d’une nouvelle carte (entree.js)', ecran: 'entree_efface_incertain' },
+    { entree: 'provisoire_compte', nom: '« Effacer mes réponses », l’écran du compte (compte.js)', ecran: 'compte_efface_incertain' },
+    { entree: 'provisoire_arrete', nom: '« Effacer mes réponses », le défi arrêté (defi-arrete.js)', ecran: 'defi_arrete_efface_incertain' },
+  ];
+  // Les quatre chemins sur l'iPhone ; dans Chrome, le code est le même : les Réglages suffisent, avec ce que Chrome y
+  // ajoute (la marque du garde-fou et l'abonnement du navigateur, qui partent avec le jeton ; relecture des corrections
+  // de la partie 4, la remarque).
+  const CAS: readonly { porte: Porte; entree: Entree; nom: string; ecran: string }[] = [
+    ...CHEMINS.map((c) => ({ ...c, porte: 'iphone' as const })),
+    ...CHEMINS.filter((c) => c.entree === 'reglages').map((c) => ({ ...c, porte: 'web' as const })),
+  ];
+  for (const { porte, entree, nom, ecran } of CAS) {
+    test(`${porte === 'web' ? 'Chrome' : 'iPhone'} : ${nom}`, async () => {
+      const provisoire = entree.startsWith('provisoire');
+      const srv = serveur(porte, entree, { premier: { erreur: 'erreur_serveur', efface: true } });
+      const o = await ouvrir(porte, srv, provisoire);
+      try {
+        const page = o.page;
+        const { confirmation, bouton } = await versLaConfirmation(page, porte, entree);
+        await attendreEcranCharge(page, confirmation);
+        if (porte === 'web') await poserLaMarque(page);
+        // Le premier envoi efface tout, mais le serveur répond 500 : « Ça n'a pas marché », la confirmation reste.
+        await page.getByRole('button', { name: bouton, exact: true }).click();
+        await attendre(async () => (await texte(page)).includes('ça n’a pas marché'));
+        await verifie(page, porte, confirmation);
+        assert.equal(srv.effaces(), 1, 'tout est effacé');
+        // Le joueur réessaie : la session est partie avec lui, le serveur refuse ; l'écran dit qu'on ne sait pas.
+        await page.getByRole('button', { name: bouton, exact: true }).click();
+        await verifie(page, porte, ecran);
+        const fin = await lireEcranDeFin(page);
+        const [titre, phrase] = provisoire ? INCERTAIN_PROVISOIRE : INCERTAIN_COMPTE;
+        assert.deepEqual([fin.titre, fin.phrases, fin.boutons], [titre, [phrase], ['Fermer']], 'le titre, la phrase, « Fermer », rien d’autre');
+        assert.ok(!(await texte(page)).includes('rien n’a été effacé'));
+        assert.equal(await jetonRange(o, porte), null, 'le jeton part');
+        if (porte === 'web') {
+          await attendre(async () => (await marque(page)) === null);
+          if (!provisoire) await attendre(async () => (await retraits(page)) === 1);
+        }
+        await page.getByRole('button', { name: 'Fermer' }).click();
+        await verifie(page, porte, 'accueil');
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    });
+  }
+
+  // Témoin : un refus qui vient avant le travail de la route (« trop de demandes ») ne pose pas la marque.
+  test('témoin, iPhone, les Réglages : « trop de demandes » (429), rien d’effacé, puis la session échue : « Rien n’a été effacé. »', async () => {
+    const srv = serveur('iphone', 'reglages', { premier: { erreur: 'trop_de_demandes', efface: false } });
+    const o = await ouvrir('iphone', srv, false);
+    try {
+      const page = o.page;
+      const { confirmation, bouton } = await versLaConfirmation(page, 'iphone', 'reglages');
+      await attendreEcranCharge(page, confirmation);
+      await page.getByRole('button', { name: bouton, exact: true }).click();
+      // L'avis du refus paraît, la confirmation reste.
+      await attendre(async () => srv.jetons('POST /api/tout-effacer').length === 1
+        && (await page.locator('section.ecran .avis-ligne').allInnerTexts()).some((x) => x.trim() !== ''));
+      await verifie(page, 'iphone', confirmation);
+      assert.equal(srv.effaces(), 0);
+      srv.tuer();
+      await page.getByRole('button', { name: bouton, exact: true }).click();
+      await verifie(page, 'iphone', 'rien_efface');
+      const fin = await lireEcranDeFin(page);
+      assert.deepEqual([fin.titre, fin.phrases], ['Rien n’a été effacé.', [PHRASE_COMPTE]]);
+    } finally {
+      await o.fermer();
+    }
+  });
+});
+
 /** Le retour au premier plan : `resume` de Capacitor sur l'iPhone, `visibilitychange` dans Chrome ; puis l'état relu. */
 async function auPremierPlan(page: Page, porte: Porte, srv: ReturnType<typeof serveur>): Promise<void> {
   const avant = srv.jetons('GET /api/etat').length;
@@ -450,7 +548,7 @@ describe('un refus reste jusqu’à « Fermer », même au retour au premier pla
   for (const porte of PORTES) {
     const ici = porte === 'web' ? 'Chrome' : 'iPhone';
     for (const [entree, ecranRefus, ecranIncertain] of [['reglages', 'rien_efface', 'efface_incertain'], ['provisoire_carte', 'entree_rien_efface', 'entree_efface_incertain'],
-      ['provisoire_compte', 'compte_rien_efface', 'compte_efface_incertain']] as const) {
+      ['provisoire_compte', 'compte_rien_efface', 'compte_efface_incertain'], ['provisoire_arrete', 'defi_arrete_rien_efface', 'defi_arrete_efface_incertain']] as const) {
       for (const incertain of [false, true]) {
         test(`${ici} : ${entree}, ${incertain ? 'le cas incertain' : '« Rien n’a été effacé. »'}`, async () => {
           const provisoire = entree !== 'reglages';
@@ -462,7 +560,7 @@ describe('un refus reste jusqu’à « Fermer », même au retour au premier pla
             await attendreEcranCharge(page, confirmation);
             if (incertain) {
               await page.getByRole('button', { name: bouton, exact: true }).click();
-              await attendre(async () => (await texte(page)).includes('elenchos ne répond pas pour l’instant.'));
+              await attendre(async () => (await texte(page)).includes('elenchos ne répond pas. réessaie dans un moment.'));
             } else {
               srv.tuer();
             }

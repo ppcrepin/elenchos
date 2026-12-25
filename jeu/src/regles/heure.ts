@@ -137,8 +137,12 @@ export function inactivite(entree: {
   return { effacer, envoyerEmail: !effacer && prevenir && !entree.emailDejaEnvoye, effacementLe };
 }
 
-/** Règle 20 (et D-043 pour une mise en ligne) : le retrait d'un texte des portraits s'applique hors de 15h–19h, heure
- *  de Paris, et jamais le dimanche, pour ne croiser ni les titres du dimanche ni la révélation préparée d'avance. */
+/** Règle 20 (et D-043 pour une mise en ligne) : le retrait d'un texte des portraits, et le recalcul après une étiquette
+ *  corrigée, s'appliquent hors de 15h–19h, heure de Paris, et jamais le dimanche, de 0h à 24h (le jour civil de Paris,
+ *  pas le jour de jeu : lu en jour de jeu, le dimanche permettrait une correction à 20h), pour ne jamais croiser les
+ *  titres du dimanche ni la révélation de 18h. Une correction permise compte à partir du jour de jeu où elle est faite
+ *  (textes.ts, l'import) : la révélation de chaque cercle, calculée à sa première lecture ou figée par le planificateur,
+ *  lit le texte tel qu'il était le jour de jeu qu'elle clôt, à toute heure (badges.ts, `texteAu`). */
 export function retraitPermis(msUtc: number): boolean {
   const p = paris(msUtc);
   if (jourSemaine(p.numeroJour) === 6) return false;

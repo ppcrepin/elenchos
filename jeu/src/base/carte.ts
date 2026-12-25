@@ -26,8 +26,10 @@
 //   titulaire (D-066, point 1) ; premier candidat au chiffrement à la version publique ;
 // - temperament : une part des réponses d'un joueur sur deux mois (règle 13 : L'Original, souvent seul de son côté ;
 //   Le Pont, souvent neutre sur les textes qui divisent ; Le Mesuré, souvent neutre ; Le Tranché, souvent « Très … ») ;
-// - portrait_dimanche.nettes : quelles tensions étaient nettes au dernier dimanche, sans leur sens (une ligne par
-//   joueur) ;
+// - portrait_dimanche.nettes : les tensions que la phrase de la semaine a déjà annoncées au joueur (« tu choisis le
+//   plus souvent… », règle 18, D-122), encore nettes à la lecture qui les écrit, sans leur sens (une ligne par joueur ;
+//   le nom de la colonne date d'avant D-122) ; portrait_dimanche.nettes_avant : celles d'entre elles annoncées avant le
+//   dimanche de la ligne, même durée que la ligne ;
 // - compte_semaine, compte_texte_cercle : des comptes de cartes justes, fausses ou passées, sans aucune position.
 // - miroir.trouves (migration 0006) : combien des trois réponses d'entrée de l'invité le créateur a trouvées, par leur
 //   côté, comme le score du défi ; il part avec ce score (déclencheur miroir_apres_score).
@@ -67,6 +69,14 @@ export const CARTE: Record<string, Table> = {
       empreinte: 'empreinte', erratum: 'contenu_public', retire_des_portraits_le: 'date' },
   },
   calendrier: { usage: 'public', duree: 'Tant que le texte est gardé', colonnes: { jour: 'date', texte_id: 'texte_id' } },
+  // Les versions remplacées d'un texte ouvert (la migration des versions ; règle 20) : la ligne de `texte` telle
+  // qu'elle était avant une correction, et le jour de jeu de cette correction. Un calcul daté lit la version de son
+  // jour (badges.ts, `texteAu`).
+  texte_version: {
+    usage: 'public', duree: 'Tant que le texte est gardé',
+    colonnes: { texte_id: 'texte_id', remplacee_le: 'date', tension: 'liste', sens: 'entier', contenu: 'contenu_public',
+      empreinte: 'empreinte', erratum: 'contenu_public' },
+  },
   carte_accord: {
     usage: 'public', duree: 'Tant qu’un accord s’y rapporte',
     colonnes: { version: 'entier', empreinte: 'empreinte', nouvel_accord: 'booleen' },
@@ -116,20 +126,20 @@ export const CARTE: Record<string, Table> = {
       arrive_le: 'instant' },
   },
   invitation: {
-    usage: 1, duree: 'Jamais servi : jusqu’à son échéance (7 jours). Servi : tant que le cercle existe, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que 7 jours après sa liaison. Lien de créateur : effacé à son échéance. Lien de relecture (migration 0009) : jamais lié, sert plusieurs fois, effacé à son échéance (30 jours). Score d’entrée : jusqu’à la lecture de l’annonce par l’invitant, 7 jours au plus après la liaison, effacé avec l’invité ou à son départ',
+    usage: 1, duree: 'Lien jamais servi : valable 7 jours, effacé au ménage qui suit ; il part plus tôt si l’invitant quitte le cercle ou efface tout. Servi : tant que l’invitant est dans le cercle, sans plus désigner personne après le départ ou l’effacement de l’invité ; ne fait lire l’invité que pendant les 7 jours qui suivent sa liaison. Lien de créateur : valable 7 jours, servi ou non. Lien de relecture (migration 0009) : jamais lié, sert plusieurs fois, effacé à son échéance (30 jours). Score du défi : jusqu’à la lecture de l’annonce par l’invitant, sinon jusqu’au premier passage du ménage qui suit les 7 jours après la liaison (passé ces 7 jours, l’annonce ne se montre plus), effacé avec l’invité ou à son départ',
     colonnes: { id: 'identifiant', sorte: 'liste', empreinte_jeton: 'empreinte', cercle_id: 'reference',
       invitant_membre_id: 'reference', accord_invitant_version: 'entier', accord_invitant_le: 'instant',
       expire_le: 'instant', lie_le: 'instant', invite_joueur_id: 'reference', score_entree: 'entier' },
   },
   miroir: {
-    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit : effacé avec lui (lecture de l’annonce par le créateur, 7 jours au plus après la liaison, départ ou effacement de l’invité ; migration 0006), ou au départ du créateur',
+    usage: 1, duree: 'Aussi longtemps que le score du défi du lien qu’il suit, et effacé avec lui : à la lecture de l’annonce par le créateur, sinon au premier passage du ménage qui suit les 7 jours après la liaison ; aussi au départ ou à l’effacement de l’invité (migration 0006) ; ou au départ du créateur. Passé ces 7 jours, il ne se montre plus au créateur ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du créateur le donne encore',
     colonnes: { invitation_id: 'reference', cercle_id: 'reference', devineur_membre_id: 'reference', faits: 'entier',
       trouves: 'entier' },
   },
   // Le défi en cours (migration 0007, travail 2-2) : le lien d'un joueur provisoire entre son accord et sa première
   // réponse ; pour un compte qui relève le défi d'un autre cercle (règle 15), combien de textes il a déjà devinés.
   defi_en_cours: {
-    usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), 7 jours au plus avec lui. Compte : jusqu’à Rejoindre, 7 jours au plus après la liaison du lien (ménage) ; effacé avec le joueur, ou avec le lien',
+    usage: 1, duree: 'Joueur provisoire : jusqu’à sa première réponse (le lien est alors lié à lui), sinon effacé avec lui, à l’échéance de ses 7 jours. Compte : jusqu’à Rejoindre ; 7 jours après la liaison du lien, il ne se lit plus, et part au premier passage du ménage qui suit ; entre ces 7 jours et ce passage, seul le fichier « Emporter mes données » du joueur le donne encore ; effacé aussi avec le joueur, ou avec le lien',
     colonnes: { joueur_id: 'reference', empreinte_jeton: 'empreinte', faits: 'entier' },
   },
   // Le cercle de démonstration du relecteur d'Apple (migration 0009, travail 2-10 ; P-19 a) : la marque du cercle, et
@@ -179,16 +189,16 @@ export const CARTE: Record<string, Table> = {
       texte_id: 'texte_id' },
   },
   temperament: {
-    usage: 1, duree: 'Tant qu’il est tenu',
+    usage: 1, duree: 'Tant qu’il est tenu ; Le Mesuré et Le Tranché, tant que la personne a au moins un cercle (« Quitter » les efface au départ du dernier)',
     colonnes: { id: 'identifiant', sorte: 'liste', joueur_id: 'reference', cercle_id: 'reference',
       membre_id: 'reference', depuis: 'date' },
   },
   portrait_dimanche: {
-    usage: 1, duree: 'Une seule lecture par joueur, remplacée chaque dimanche',
-    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier' },
+    usage: 1, duree: 'Une ligne par joueur, réécrite à chaque révélation du dimanche qu’il ouvre. nettes : les tensions que sa phrase de la semaine lui a déjà annoncées, encore nettes à cette lecture ; une tension qui ne l’est plus en sort à la réécriture suivante. nettes_avant : celles d’entre elles annoncées avant le dimanche de la ligne, qui ne servent que jusqu’au lundi 18h. Effacée avec le joueur',
+    colonnes: { joueur_id: 'reference', jour: 'date', nettes: 'entier', nettes_avant: 'entier' },
   },
   vu: {
-    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, et l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe',
+    usage: 1, duree: 'Sans heure. Révélation : jusqu’au 18h suivant (ménage). Objets d’un cercle : jusqu’au départ de ce cercle. Barre pleine, l’écran d’arrêt « Elenchos s’arrête le … » (objet fin_du_test, migration 0010) : tant que le compte existe. La marque d’avoir quitté au moins un cercle, sans dire lequel ni quand (objet cercle_quitte, posé par le serveur au départ du dernier cercle, migration de « Quitter ») : jusqu’à ce qu’il soit de nouveau dans un cercle (migration des départs), ou avec le compte. La nouvelle carte d’accord montrée à un compte et pas acceptée (objet carte, sans jour ni cercle, migration des départs) : jusqu’à l’accord, dans sa transaction, ou avec le compte ; tant qu’elle est là et que l’accord n’est pas à jour, le message de 18h ne part pas vers lui',
     colonnes: { joueur_id: 'reference', objet: 'liste', jour: 'date', cercle_id: 'reference' },
   },
   repondre_ouvert: {
@@ -250,8 +260,12 @@ export const CARTE: Record<string, Table> = {
     usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32) ; joueurs provisoires effacés par le ménage compris ; lu avant toute restauration',
     colonnes: { joueur_id: 'identifiant', efface_le: 'date' },
   },
+  depart: {
+    usage: 4, duree: 'Plus longue rotation des sauvegardes, plus 5 jours (P-32, élargi aux départs) : 35 jours après le départ (ménage) ; effacé avec le joueur par « Tout effacer » ; lu avant toute restauration (migration des départs, lot 7) ; ses lignes à lui, dans son fichier « Emporter mes données », sans le numéro ni le nom du cercle, ni le numéro de la place',
+    colonnes: { membre_id: 'identifiant', joueur_id: 'identifiant', cercle_id: 'identifiant', parti_le: 'date' },
+  },
   tache_du_jour: {
-    usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004)',
+    usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004) ; et, un jour sans ménage réussi, la marque posée avant l’alerte au porteur, pour qu’elle ne parte qu’une fois ce jour-là (src/serveur/alerte.ts). L’alerte va au seul compte que désigne le réglage ALERTE_PORTEUR, posé par le porteur chez l’hébergeur, jamais en base ni dans le dépôt, jamais transmis à l’équipe ; il contient l’instant de création du compte du porteur',
     colonnes: { tache: 'liste', jour: 'date' },
   },
   temoin_cle: {
@@ -261,6 +275,10 @@ export const CARTE: Record<string, Table> = {
   coupure: {
     usage: 'technique', duree: 'Tant que la base existe : une seule ligne, posée par la migration 0013. L’instant de la coupure en un geste (vide : le jeu est ouvert) et l’empreinte SHA-256 du jeton du lien qui coupe, sans aucune donnée de joueur (src/serveur/coupure.ts)',
     colonnes: { ligne: 'booleen', coupe_depuis: 'instant', empreinte_lien: 'empreinte' },
+  },
+  jour_des_badges: {
+    usage: 'technique', duree: 'Tant que la base existe : une ligne par jour de jeu, la date seule, écrite après 18h par un serveur qui sert la révélation de ce jour-là et calcule les badges rares (Le Pas de Côté, Le Sans-Faute) ; aucune donnée de joueur (src/serveur/badges.ts, en tête)',
+    colonnes: { jour: 'date' },
   },
   migration: {
     usage: 'technique', duree: 'Tant que la base existe',
@@ -272,8 +290,8 @@ export const CARTE: Record<string, Table> = {
 export const VUES = ['mesure_aucune', 'mesure_compteurs', 'mesure_histogramme', 'mesure_totaux'];
 
 /** Les tables sans aucune donnée de joueur. */
-export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'carte_accord', 'compte_aucune', 'compteur',
-  'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'coupure', 'migration'];
+export const TABLES_SANS_JOUEUR = ['texte', 'calendrier', 'texte_version', 'carte_accord', 'compte_aucune', 'compteur',
+  'histogramme_raison', 'total_mesure', 'tache_du_jour', 'temoin_cle', 'coupure', 'jour_des_badges', 'migration'];
 
 /** Les colonnes réelles d'un schéma : { table: [colonnes] }, vues comprises. */
 export async function colonnesReelles(client: pg.Pool | pg.ClientBase, schema: string): Promise<Record<string, string[]>> {

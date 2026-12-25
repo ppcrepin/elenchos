@@ -143,7 +143,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 **Pourquoi**
 - Tes données ne servent qu'à ce qui suit, et à rien d'autre.
 - Faire tourner le jeu. Pour tes réponses, c'est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.
-- Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Compter mes gestes dans les totaux.
+- Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Tes données › Compter mes gestes dans les totaux.
 - Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
 - Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l'instant, personne d'autre que toi ne le voit. Il ne sert qu'au jeu : aucune décision n'est prise à ton sujet à partir de lui. *(Texte A de Juridique, 23 décembre 2026 : le portrait est maintenant montré dans Moi ; il remplace « Dès ton entrée, le jeu esquisse trois curseurs… ».)*
 - Rien d'autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n'a pas de publicité.
@@ -179,7 +179,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - [Tant que le jeu ne s'ouvre pas sur Mac] Sur un Mac, où le jeu ne s'ouvre pas, l'application compte seulement qu'elle a été ouverte, sans rien garder de la personne.
 - Ces totaux ne sont jamais publiés. {prenom} les lit, et peut en montrer certains aux assistants d'IA qui l'aident à construire le jeu : sans nom ni réponse, et jamais un total qui porte sur moins de dix gestes.
 - Les totaux tirés des réponses (voir « Pourquoi ») ne seront calculés qu'au-dessus de 30 joueurs. Ils porteront sur tous les joueurs à la fois, jamais par cercle ni par personne, et ne seront jamais publiés. {prenom} pourra en montrer aux assistants d'IA qui l'aident à régler le jeu : des totaux seulement, sans nom ni réponse.
-- Si tu refuses qu'on compte tes gestes (Moi › Réglages › Compter mes gestes dans les totaux), ceux que tu feras ensuite n'entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.
+- Si tu refuses qu'on compte tes gestes (Moi › Réglages › Tes données › Compter mes gestes dans les totaux), ceux que tu feras ensuite n'entrent dans aucun total. Ce qui avait déjà été compté reste, sans ton nom.
 
 **Combien de temps**
 - Tes données sont gardées tant que ton compte existe. « Tout effacer » les efface tout de suite.
@@ -195,7 +195,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 **Tes droits**
 - Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C'est immédiat dans le jeu, et c'est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l'historique du cercle, sous « un ancien membre », tant que quelqu'un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
 - Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d'Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
-- Pour voir ou emporter tes données : Moi › Réglages › Emporter mes données. Tu reçois un fichier lisible, et personne d'autre n'ouvre la base pour ça.
+- Pour voir ou emporter tes données : Moi › Réglages › Tes données › Emporter mes données. Tu reçois un fichier lisible, et personne d'autre n'ouvre la base pour ça.
 - Pour changer ton pseudo : Moi › Réglages › Pseudo.
 - Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.
 - Pour toute autre demande, par exemple qu'on limite un usage de tes données, ou qu'on en arrête un autre que le compte de tes gestes : écris à {contact}. Réponse sous un mois. Comme le jeu ne garde pas ton adresse, on pourra te demander de montrer que le compte est bien le tien.

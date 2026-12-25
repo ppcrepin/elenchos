@@ -124,7 +124,7 @@ const REVELATION: Revelation = {
     { id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 9\u00a0octobre 2024. Le Sénat devait encore voter.' },
       avis: [{ cercle: FAMILLE, avis: { ligne: 'Ton cercle, lui, l’aurait adopté.', comptes: [0, 1, 0, 3, 1], milieu: [4] } }] },
   ],
-  reprise: null,
+  reprise: null, jour: '2026-12-15',
 };
 const REGLAGES: Reglages = {
   pseudo: 'Hélène', voie: 'google', cercles: [FAMILLE], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
@@ -252,6 +252,8 @@ function verifierLesEntetes(recus: Demande[], fabrication = '0'): void {
     if (d.route === 'POST /api/compteur' || d.route === 'POST /api/recu') continue; // la page d'invitation, le service worker
     assert.equal(d.entetes?.['elenchos-porte'], 'web', d.route);
     assert.equal(d.entetes?.['elenchos-fabrication'], fabrication, d.route);
+    // La génération des écrans de la page (C3) : une page d'avant ne l'envoie pas (routes/entree.ts, routes/revelation.ts).
+    assert.equal(d.entetes?.['elenchos-ecrans'], '1', d.route);
     assert.equal(d.entetes?.['sec-fetch-site'], 'same-origin', d.route);
   }
 }
@@ -271,16 +273,23 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         assert.deepEqual(srv.corpsDe('POST /api/compteur'), [{ sorte: 'android' }]);
         assert.deepEqual(srv.corpsDe('POST /api/lien'), [{ jeton: JETON }]);
         assert.ok(o.demandes.every((x) => !x.includes(JETON)), 'le jeton n’est jamais dans une adresse');
-        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Ton avis ?']);
+        contient(await texte(page), ['Défi de Thomas · Texte 1 sur 3', 'Bancs de l’essai numéro 1', 'Donner mon avis']);
         await capture(page, taille, '1-texte');
 
-        // La carte, puis les trois textes et le bilan.
+        // L'avis (le texte, puis les positions : D-114, points 1 et 6), la carte, puis les trois textes et le bilan.
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await verifie(page, 'entree_avis');
+        contient(await texte(page), ['Ton avis ?']);
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await verifie(page, 'entree_carte');
         await page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
         for (let n = 1; n <= 3; n++) {
-          await verifie(page, 'entree_texte');
-          if (n > 1) await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          if (n > 1) {
+            await verifie(page, 'entree_texte');
+            await page.getByRole('button', { name: 'Donner mon avis' }).click();
+            await verifie(page, 'entree_avis');
+            await page.getByRole('button', { name: 'Neutre', exact: true }).click();
+          } else await verifie(page, 'entree_avis');
           await page.getByRole('button', { name: 'Suivant' }).click();
           await verifie(page, 'entree_raison');
           await page.getByRole('button', { name: `« Argument numéro 2 du texte ${n}. »` }).click();
@@ -321,6 +330,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
 
         // Le texte du jour, puis l'attente de 18h et le bloc du message, avec les mots de la porte web.
         await verifie(page, 'repondre');
+        await page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(page, 'avis');
         await page.getByRole('button', { name: 'Favorable', exact: true }).click();
         await page.getByRole('button', { name: 'Suivant' }).click();
         await attendreEcran(page, 'raison');
@@ -328,7 +339,8 @@ describe('une partie complète dans Chrome, du lien à la révélation', () => {
         await page.getByRole('button', { name: 'Valider' }).click();
         await verifie(page, 'en_attendant');
         tout = await texte(page);
-        contient(tout, ['Le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.', 'Recevoir le message de 18h']);
+        // Le bloc, dans la carte du soir depuis le 24 décembre 2026 (lot A) : le bouton, puis la phrase courte.
+        contient(tout, ['Recevoir le message de 18h', 'Pas de relance. Ton téléphone va te demander ton accord.']);
         assert.ok(!tout.includes(m('Chaque soir à 18h, un message')), 'l’explication sans « Chaque soir à 18h » (UX, message-18h-depuis-l-icone-ux.md, point 2)');
         await capture(page, taille, '3-message');
         await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
@@ -636,12 +648,15 @@ describe('le message de 18h dans Chrome (C7)', () => {
     adresse: 'https://updates.push.services.mozilla.com/wpush/v2/gAAAAABnAbCdEfGhIjKlMnOpQrStUvWxYz',
     cles: { p256dh: Buffer.alloc(65, 4).toString('base64url'), auth: Buffer.alloc(16, 7).toString('base64url') },
   };
-  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`). */
+  /** La phrase d'UX, mot pour mot (`WEB.message.impossible`), dans Aujourd'hui ; dans les Réglages, sa forme courte, en
+   *  petit (`WEB.reglages.messageImpossible` ; UX, reglages-qui-tiennent-ux.md, point 1). */
   const IMPOSSIBLE = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.';
+  const IMPOSSIBLE_REGLAGES = 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome.';
   const versionDe = (page: Page) => page.evaluate(`document.querySelector('meta[name="elenchos-version-web"]').content`) as Promise<string>;
   const marque = (page: Page) => page.evaluate("localStorage.getItem('elenchos.message-impossible')") as Promise<string | null>;
   const compte = (page: Page, quoi: 'abonnements' | 'desabonnements' | 'demandes') => page.evaluate(`globalThis.__porteWeb.${quoi}`) as Promise<number>;
-  const leBloc = (page: Page) => page.locator('.box', { hasText: 'Le message de 18h' });
+  /** Le bloc du message de 18h, dans la carte du soir (lot A, 24 décembre 2026 : sans titre ni cadre). */
+  const leBloc = (page: Page) => page.locator('.soiree .soiree-message');
   const interrupteurDuMessage = (page: Page) => page.getByRole('switch', { name: 'Recevoir le message de 18h' });
   const versLesReglages = async (page: Page) => {
     await page.getByRole('button', { name: 'Moi' }).click();
@@ -652,9 +667,34 @@ describe('le message de 18h dans Chrome (C7)', () => {
   /** Les Réglages, la phrase à la place de l'interrupteur. */
   const reglagesSansMessage = async (page: Page) => {
     await versLesReglages(page);
-    contient(await texte(page), ['Message de 18h', IMPOSSIBLE]);
+    // Sans l'intitulé « Message de 18h » (D-115, point 3) : la phrase courte seule, en petit, sur une ligne au moins.
+    const tout = await texte(page);
+    contient(tout, [IMPOSSIBLE_REGLAGES]);
+    assert.ok(!tout.includes(m('Tu peux jouer quand même')), 'la forme courte, sans la fin d’Aujourd’hui');
+    assert.equal(await page.locator('section.ecran .corps > .rangees > .small', { hasText: 'ne peut pas arriver' }).count(), 1, 'en petit, une rangée');
     assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
   };
+
+  // La phrase d'accord de Chrome, celle de D-116 (point 2 g) : « te » reste. En 360 × 640, deux lignes, et l'attente ne
+  // défile pas ; le repli sans « te » (derniers-defilements-ux.md, partie 2) ne valait que si l'écran débordait.
+  test('360 × 640 : sous le bouton, « Pas de relance. Ton téléphone va te demander ton accord. » ; l’attente ne défile pas', async () => {
+    const srv = serveur({ depart: 'compte' });
+    const o = await ouvrirPage({ porte: 'web', taille: 'android360', api: srv.repondre, web: { jeton: COMPTE, notifications: 'a_demander' } });
+    try {
+      await o.page.setViewportSize({ width: 360, height: 640 });
+      await verifie(o.page, 'en_attendant');
+      await o.page.evaluate('document.fonts.ready.then(() => undefined)');
+      await o.page.waitForTimeout(100);
+      const l = await o.page.evaluate(`(() => { const p = document.getElementById('message-explication'); const r = document.createRange(); r.selectNodeContents(p);
+        const lignes = new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size;
+        const c = document.querySelector('section.ecran > .corps');
+        return { texte: p.textContent, lignes, deborde: c.scrollHeight - c.clientHeight }; })()`) as { texte: string; lignes: number; deborde: number };
+      assert.deepEqual(l, { texte: 'Pas de relance. Ton téléphone va te demander ton accord.', lignes: 2, deborde: 0 });
+      assert.deepEqual(await verifierEcran(o.page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
 
   test('le garde-fou, au toucher : la phrase dans le bloc, tout de suite, sans bouton ; l’abonnement retiré, rien d’envoyé ; aux ouvertures suivantes, plus de bloc', async () => {
     const srv = serveur({ depart: 'compte' });
@@ -665,8 +705,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await verifie(page, 'en_attendant');
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)), 3000);
-      // Le titre de toujours, la phrase à la place de l'explication, sans bouton ni avis.
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      // La phrase à la place de l'explication, sans bouton ni avis.
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.equal(await leBloc(page).getByRole('button').count(), 0, 'sans bouton');
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.deepEqual(await verifierEcran(page), []);
@@ -681,7 +721,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
       const avant = srv.recus.length;
       await page.reload();
       await verifie(page, 'en_attendant');
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       await reglagesSansMessage(page);
       const apres = srv.recus.slice(avant).map((x) => x.route);
       assert.ok(apres.includes('GET /api/etat') && apres.includes('GET /api/reglages'), apres.join(', '));
@@ -709,7 +752,7 @@ describe('le message de 18h dans Chrome (C7)', () => {
       })()`);
       await page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
       await attendre(async () => (await texte(page)).includes(m(IMPOSSIBLE)));
-      assert.equal(m(await leBloc(page).innerText()).trim(), m(`Le message de 18h ${IMPOSSIBLE}`));
+      assert.equal(m(await leBloc(page).innerText()).trim(), m(IMPOSSIBLE));
       assert.ok(!(await texte(page)).includes(m('Ça n’a pas marché')));
       assert.equal(await marque(page), null, 'aucune marque');
       assert.equal(await compte(page, 'desabonnements'), 1);
@@ -731,7 +774,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(async () => (await compte(page, 'desabonnements')) === 1);
       assert.equal(await compte(page, 'abonnements'), 1);
       assert.equal(await marque(page), await versionDe(page));
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       await reglagesSansMessage(page);
 
       /** Une ouverture de plus, dans la même version : rien n'est demandé au service d'envoi, rien n'est envoyé. */
@@ -824,13 +870,18 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await attendre(() => srv.corpsDe('POST /api/deviner/poser').length === 1);
       await page.getByRole('button', { name: 'Valider' }).click();
       await verifie(page, 'repondre');
+      await page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(page, 'avis');
       await page.getByRole('button', { name: 'Favorable', exact: true }).click();
       await page.getByRole('button', { name: 'Suivant' }).click();
       await attendreEcran(page, 'raison');
       await page.getByRole('button', { name: '« La raison numéro 2 du jour. »' }).click();
       await page.getByRole('button', { name: 'Valider' }).click();
       await verifie(page, 'en_attendant');
-      assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
       assert.deepEqual(srv.corpsDe('POST /api/deviner/valider').length, 1);
       assert.deepEqual(srv.corpsDe('POST /api/repondre').length, 1);
 
@@ -879,26 +930,36 @@ describe('le message de 18h dans Chrome (C7)', () => {
   // Le chemin pour changer d'avis, selon la fenêtre (UX, message-18h-depuis-l-icone-ux.md ; Vérificateur,
   // message-18h-depuis-l-icone-verificateur.md). Les phrases, mot pour mot : un changement de mot se décide, il ne passe
   // pas en douce.
+  // `reglagesRefuse` : le refus dans les Réglages, en phrase courte, propre aux Réglages (lot 7 écrans ; UX,
+  // reglages-qui-tiennent-ux.md, point 2, et reglages-derniers-pixels-ux.md, point 1 ; textes-web.js, `reglages`). Avant
+  // l'intégration 3, les Réglages reprenaient la phrase du bloc (`refuse`).
   const ONGLET = {
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
+    reglagesRefuse: 'Pas de message de 18h. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
   };
   const ICONE = {
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+    reglagesRefuse: 'Pas de message de 18h. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
   };
   const EXPLICATION = 'Pas de relance. Ton téléphone va te demander ton accord.';
   /** Les phrases d'un bloc (le bloc du message, ou la partie « Message de 18h » des Réglages), telles qu'elles se lisent
-   *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. */
+   *  à l'écran, les espaces insécables ramenées à de simples espaces, majuscules comprises. Le bloc est dans la carte du
+   *  soir depuis le lot A, sans titre ni cadre (`leBloc`) : ses phrases sont ses `p` et la ligne sous le bouton, `.small`,
+   *  dans l'ordre de la page (intégration 3 ; avant, la boîte titrée « Le message de 18h » et ses seuls `p`). */
   const phrases = (page: Page, ou: 'bloc' | 'reglages') => page.evaluate(`(() => {
     const n = (s) => s.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
     const zone = ${JSON.stringify(ou)} === 'bloc'
-      ? Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))
+      ? document.querySelector('.soiree .soiree-message')
       : document.querySelector('section.ecran');
-    return zone ? Array.from(zone.querySelectorAll('p')).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
+    // Dans les Réglages, les phrases du message sont en petit depuis le lot 7 écrans : la phrase à la place de
+    // l'interrupteur (.rangee-phrase), la deuxième ligne de sa rangée (intégration 3).
+    const lignes = 'p, .small';
+    return zone ? Array.from(zone.querySelectorAll(lignes)).map((p) => n(p.innerText)).filter((x) => x !== '') : [];
   })()`) as Promise<string[]>;
   /** Le texte du bloc du message, tel quel, ses espaces insécables gardées. */
-  const brut = (page: Page) => page.evaluate(`Array.from(document.querySelectorAll('section.ecran .box')).find((b) => b.textContent.includes('Le message de 18h'))?.textContent ?? ''`) as Promise<string>;
+  const brut = (page: Page) => page.evaluate(`document.querySelector('.soiree .soiree-message')?.textContent ?? ''`) as Promise<string>;
   /** ⓘ nommé pour la lecture d'écran, autant de fois que la phrase l'écrit, et rien d'autre sous ce nom. */
   const infosNommees = async (page: Page, combien: number) => {
     assert.equal(await page.getByRole('img', { name: 'Infos sur l’appli', exact: true }).count(), combien, 'ⓘ, « Infos sur l’appli »');
@@ -926,7 +987,8 @@ describe('le message de 18h dans Chrome (C7)', () => {
         const tout = Array.from(document.querySelectorAll('section.ecran *')).reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
         const n = (x) => x.replace(/[\\u00a0\\u202f]/g, ' ').replace(/\\s+/g, ' ').trim();
         const cherchee = ${JSON.stringify(phrase)};
-        const p = cherchee === null ? null : Array.from(document.querySelectorAll('section.ecran p')).find((e) => n(e.innerText) === cherchee);
+        // Un p, ou la ligne sous le bouton du message, .small (la carte du soir, depuis le lot A ; intégration 3).
+        const p = cherchee === null ? null : Array.from(document.querySelectorAll('section.ecran p, section.ecran .small')).find((e) => n(e.innerText) === cherchee);
         let lignes = 0;
         let visible = false;
         if (p) {
@@ -979,12 +1041,12 @@ describe('le message de 18h dans Chrome (C7)', () => {
       await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
       assert.deepEqual(await verifierEcran(page), []);
       if (mesures) { await mesurer(page, 'attente, le refus', attendues.refuse, 'attente'); await capture(page, 'android360', 'icone-refus'); }
-      // Les Réglages : la phrase à la place de l'interrupteur.
+      // Les Réglages : la phrase à la place de l'interrupteur, en phrase courte (lot 7 écrans).
       await versLesReglages(page);
-      assert.ok((await phrases(page, 'reglages')).includes(attendues.refuse), (await phrases(page, 'reglages')).join(' | '));
+      assert.ok((await phrases(page, 'reglages')).includes(attendues.reglagesRefuse), (await phrases(page, 'reglages')).join(' | '));
       assert.equal(await interrupteurDuMessage(page).count(), 0, 'pas d’interrupteur');
-      await infosNommees(page, attendues.refuse.includes('ⓘ') ? 1 : 0);
-      if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.refuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
+      await infosNommees(page, attendues.reglagesRefuse.includes('ⓘ') ? 1 : 0);
+      if (mesures) { await mesurer(page, 'Réglages, le refus', attendues.reglagesRefuse, 'reglages'); await capture(page, 'android360', 'icone-reglages-refus'); }
       if (ensuite) await ensuite(o, srv);
       assert.deepEqual(srv.corpsDe('POST /api/abonnement/web'), []);
       assert.deepEqual(o.refusees, []);
@@ -1080,7 +1142,10 @@ describe('le message de 18h dans Chrome (C7)', () => {
     const o = await ouvrirPage({ porte: 'web', api: srv.repondre, web: { jeton: COMPTE } });
     try {
       await verifie(o.page, 'en_attendant');
-      assert.ok(!(await texte(o.page)).includes(m('Le message de 18h')));
+      // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+      // de 18h », parti avec lui (intégration 3).
+      assert.equal(await o.page.locator('section.soiree').count(), 1, 'la carte du soir');
+      assert.equal(await o.page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc du message');
     } finally {
       await o.fermer();
     }
@@ -1441,11 +1506,16 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
       try {
         const page = d.onglet.page;
         // « Compter mes gestes » : refusé, l'avis neutre ; l'écran reste, et la page n'a plus de jeton. Le jeton rangé,
-        // celui de l'icône, reste (la garde sans geste).
+        // celui de l'icône, reste (la garde sans geste). L'interrupteur est dans « Tes données », et « Me déconnecter »
+        // sur la page principale des Réglages, depuis le lot 7 écrans (intégration 3).
+        await page.getByRole('button', { name: /^Tes données/ }).click();
+        await attendreEcran(page, 'tes_donnees');
         await page.getByRole('switch', { name: 'Compter mes gestes dans les totaux' }).click();
         await attendre(() => d.refus.includes('POST /api/reglages/mesures'));
         await attendre(async () => (await texte(page)).includes(m('Ça n’a pas marché')));
         assert.equal(await range(page), NOUVEAU, 'sans geste, le jeton de l’icône reste');
+        await page.getByRole('button', { name: '← Réglages' }).click();
+        await attendreEcran(page, 'reglages');
         // La marque du garde-fou, posée dans ce navigateur (une autre version, une autre page) : elle part aussi.
         await page.evaluate(`localStorage.setItem('${MARQUE}', 'une-version')`);
         await meDeconnecter(page);
@@ -1894,7 +1964,10 @@ describe('une session disparue sans geste (revue de code de l’intégration du 
         const abonnements = srv.recus.filter((x) => x.route === 'POST /api/abonnement/web');
         assert.deepEqual(abonnements.map((x) => x.jeton), [COMPTE, COMPTE], 'le second part avec la nouvelle session');
         assert.equal(await page.evaluate('globalThis.__porteWeb.demandes'), 0, 'rien n’est demandé au joueur');
-        assert.ok(!(await texte(page)).includes(m('Le message de 18h')), 'pas de bloc au compte à rebours');
+        // Le bloc, dans la carte du soir sans titre depuis le lot A : compté lui-même, et non plus par le titre « Le message
+        // de 18h », parti avec lui (intégration 3).
+        assert.equal(await page.locator('section.soiree').count(), 1, 'la carte du soir');
+        assert.equal(await page.locator('.soiree .soiree-message').count(), 0, 'pas de bloc au compte à rebours');
         assert.deepEqual(o.erreurs, []);
       } finally {
         await o.fermer();

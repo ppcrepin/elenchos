@@ -4,7 +4,8 @@
 //   que Deviner les a jugées (les verdicts des tableaux), l'ordre des étapes (D-011, règle 10), « C'était … » après la
 //   redistribution (R4, J3), le jumeau (D-024, J2), « Sa raison » (R5), les points du jour et de la semaine, l'avis de
 //   chaque cercle (D-025, règle 10, seuil de trois, réponse en retard comprise), la révélation qui commence au vote d'une
-//   manche jamais ouverte (R10, J6), les titres du dimanche (règle 12, J7), figés à partir de 18h10, une fois ;
+//   manche jamais ouverte (R10, J6), les titres du dimanche (règle 12, J7), figés à partir de 18h11, une fois, et la
+//   phrase de la semaine de Marie (règle 18, J7 ; lot 3), dont la lecture se garde dès sa première lecture ;
 // - rien avant 18h (P-26) : 17:59:59 contre 18:00:00, la fiche d'un texte avant et après, les réponses inversées ;
 // - la reprise (E3), « déjà vu » et les compteurs du soir même (D-066, point 4) ;
 // - la ligne rouge : un membre d'un autre cercle ne reçoit rien ; le cas de Hugo (CONTRAT.md, partie 3) ;
@@ -24,7 +25,9 @@ import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { proposePar, taRaison, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
 import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
-import { figerLesTitresEnAttente, tirageDuServeur, titresCeSoir } from '../../src/serveur/routes/revelation.ts';
+import { curseurDepuis } from '../../src/regles/portrait.ts';
+import { curseurAffiche } from '../../src/serveur/routes/entree.ts';
+import { creerRevelation, figerLesTitresEnAttente, tirageDuServeur, titresCeSoir } from '../../src/serveur/routes/revelation.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot, lireTexte, raisonDeRang, type TexteGarde } from '../../src/serveur/textes.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
@@ -122,8 +125,11 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
     assert.equal(r.statut, 409, r.texte);
     assert.equal(r.json.erreur, 'rien_a_reveler');
   };
-  const avisLigne = (x: 'adopte' | 'rejete' | 'partage') => typographier({
+  /** La ligne au-dessus de la barre (règle 10 ; D-130 point 3) : « aussi » quand le cercle penche du côté du vote du
+   *  texte (A, C, E et G adoptés, B, D, F et H rejetés : le lot inventé), « lui » de l'autre côté, « partagé » inchangé. */
+  const avisLigne = (x: 'adopte' | 'rejete' | 'partage' | 'aussi_adopte') => typographier({
     adopte: "Ton cercle, lui, l'aurait adopté.", rejete: "Ton cercle, lui, l'aurait rejeté.", partage: 'Ton cercle, lui, était partagé.',
+    aussi_adopte: "Ton cercle aussi l'aurait adopté.",
   }[x]);
   const raison = (t: Lettre, k: 1 | 2 | 3 | 4) => ({ rang: k, texte: typographier(`Raison ${k} du texte ${t}.`) });
   /** Les étapes « vote » et « auteurs » attendues, pour la réponse de `nom` à ce texte. */
@@ -302,7 +308,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         assert.deepEqual(Object.keys(e).sort(), cles);
         if (e.type === 'attribution') assert.deepEqual(Object.keys(e.carte).sort(), ['auteur', 'pari', 'position', 'raison', 'saRaison', 'verdict']);
       }
-      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'reprise', 'texte']);
+      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'texte']);
       // La fiche de A, après : le vote, l'auteur, les quatre raisons et leurs députés, le lien.
       const apres = await appel('Marie', 'POST', '/api/fiche', { texte: id('A') });
       const A = textes.get('A') as TexteGarde;
@@ -343,6 +349,78 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       assert.equal((await base.admin.query<{ etape: string }>('SELECT etape FROM reprise_revelation WHERE joueur_id = $1', [n('Marie').id])).rows[0]?.etape, 'fin');
       for (const corps of [{}, { etape: 3 }, { etape: 'a b' }, { etape: 'x', autre: 1 }, { etape: 'a'.repeat(65) }]) {
         assert.equal((await appel('Marie', 'POST', '/api/revelation/etape', corps)).json.erreur, 'requete_invalide', JSON.stringify(corps));
+      }
+    });
+
+    test('J1 · le verdict d’une carte, vu (lot 4, lecture 4) : la marque a passé sa carte ; rien avant 18h ; tout au 18h suivant', async () => {
+      // Marie a retourné ses trois cartes et lu jusqu'à la fin (le test d'avant) : sa marque est mise de côté, puis remise.
+      const rev = creerRevelation({ pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
+        config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false });
+      const verdictsVus = async (nom: string, maintenant: Date, cercle = FAMILLE): Promise<number[]> => {
+        const vus: number[] = [];
+        for (const ordre of [1, 2, 3]) {
+          if (await commeJoueur(base, n(nom).id, (c) => rev.aVuLeVerdict(c, n(nom).id, cercle.id, JOUR(0), ordre, maintenant), undefined, maintenant)) vus.push(ordre);
+        }
+        return vus;
+      };
+      const ici = A_PARIS(JOUR(0), 18, 10);
+      s.horloge.regler(ici);
+      const gardee = (await base.admin.query<{ etape: string }>('SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2',
+        [n('Marie').id, JOUR(0)])).rows[0]?.etape;
+      await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(0)]);
+      try {
+        const etape = async (id: string) => assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+        assert.deepEqual(await verdictsVus('Marie', ici), []);
+        // La carte d'Inès s'affiche, fermée : son verdict (faux) n'est pas encore vu.
+        await etape(`a-${FAMILLE.id}-1`);
+        assert.deepEqual(await verdictsVus('Marie', ici), []);
+        // « Suivant » l'a retournée, puis montre la carte de Hugo.
+        await etape(`a-${FAMILLE.id}-2`);
+        assert.deepEqual(await verdictsVus('Marie', ici), [1]);
+        await etape('vote');
+        assert.deepEqual(await verdictsVus('Marie', ici), [1, 2, 3]);
+        // « Revoir » repart de la première carte : rien ne redevient caché.
+        await etape(`a-${FAMILLE.id}-1`);
+        assert.deepEqual(await verdictsVus('Marie', ici), [1, 2, 3]);
+        // Avant le 18h du jour, rien ; une carte qui n'est pas la sienne (« Amis » : pas de manche ce jour-là), au 18h suivant.
+        assert.deepEqual(await verdictsVus('Marie', A_PARIS(JOUR(0), 17, 59, 59)), []);
+        assert.deepEqual(await verdictsVus('Marie', ici, AMIS), []);
+        assert.deepEqual(await verdictsVus('Marie', A_PARIS(JOUR(1), 17, 59, 59), AMIS), []);
+        assert.deepEqual(await verdictsVus('Marie', A_PARIS(JOUR(1), 18), AMIS), [1, 2, 3]);
+      } finally {
+        await base.admin.query(
+          `INSERT INTO reprise_revelation (joueur_id, jour, etape) VALUES ($1, $2, $3) ON CONFLICT (joueur_id, jour) DO UPDATE SET etape = EXCLUDED.etape`,
+          [n('Marie').id, JOUR(0), gardee ?? 'fin']);
+      }
+    });
+
+    test('J1 · rouverte à 17h58, « Suivant » à 18h00:30 : le signal de la révélation d’hier ne déplace pas la reprise de celle du jour', async () => {
+      // Revue du lot 3, constat 2. Marie rouvre la révélation de lundi mardi à 17h58, puis touche « Suivant » à 18h00:30,
+      // et va jusqu'à la fin : la révélation de mardi, tombée à 18h, garde sa reprise au début.
+      const marque = async (jour: string) => (await base.admin.query<{ etape: string }>(
+        'SELECT etape FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, jour])).rows[0]?.etape ?? null;
+      const signal = async (corps: Record<string, unknown>) => (await appel('Marie', 'POST', '/api/revelation/etape', corps)).json;
+      const lundi = await marque(JOUR(0));
+      assert.equal(await marque(JOUR(1)), null);
+      try {
+        s.horloge.regler(A_PARIS(JOUR(1), 17, 58));
+        const hier = await revelation('Marie');
+        assert.equal(hier.jour, JOUR(0));
+        s.horloge.regler(A_PARIS(JOUR(1), 18, 0, 30));
+        for (const etape of ['vote', 'fin']) assert.deepEqual((await signal({ etape, jour: hier.jour })).donnees, { note: true });
+        assert.equal(await marque(JOUR(1)), null, 'la reprise de mardi ne bouge pas');
+        assert.equal(await marque(JOUR(0)), lundi, 'celle de lundi non plus : son 18h est passé');
+        // Le jour du moment, le signal se garde ; sans jour (une application d'avant la revue), aussi, comme avant.
+        await signal({ etape: 'vote', jour: JOUR(1) });
+        assert.equal(await marque(JOUR(1)), 'vote');
+        await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(1)]);
+        await signal({ etape: 'vote' });
+        assert.equal(await marque(JOUR(1)), 'vote');
+        for (const corps of [{ etape: 'vote', jour: 'mardi' }, { etape: 'vote', jour: 3 }, { jour: JOUR(1) }, { etape: 'vote', jour: JOUR(1), autre: 1 }]) {
+          assert.equal((await signal(corps)).erreur, 'requete_invalide', JSON.stringify(corps));
+        }
+      } finally {
+        await base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(1)]);
       }
     });
 
@@ -396,7 +474,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const r = await revelation('Marie');
       const avis = [
         { cercle: FAMILLE, avis: { ligne: avisLigne('partage'), comptes: [1, 1, 1, 2, 0], milieu: [3] } },
-        { cercle: AMIS, avis: { ligne: avisLigne('adopte'), comptes: [0, 1, 0, 2, 0], milieu: [4] } },
+        { cercle: AMIS, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 1, 0, 2, 0], milieu: [4] } },
       ];
       assert.deepEqual(r.etapes, [
         attribution(FAMILLE, 1, 1, 3, carte(FAMILLE.id, 'E', 'Ines', { pari: 'Ines', verdict: 'juste' }), null),
@@ -424,10 +502,10 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         ...voteEtAuteurs('F', 'Marie', avisF),
       ]);
       const h = await revelation('Hugo');
-      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null });
+      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5) });
     });
 
-    test('J7 · dimanche : entre 18h et 18h10, les titres se calculent sans s’écrire ; à 18h10, ils se figent, une fois', async () => {
+    test('J7 · dimanche : entre 18h et 18h11, les titres se calculent sans s’écrire ; à 18h11, ils se figent, une fois', async () => {
       await comptes(FAMILLE.id, 'Thomas', { points: 9, erreurs: 4, passes: 0, raisons: 2, jours: 6, tentatives: 15, erreursSubies: 4, repondus: 6 });
       await comptes(FAMILLE.id, 'Marie', { points: 14, erreurs: 5, passes: 1, raisons: 4, jours: 7, tentatives: 16, erreursSubies: 4, repondus: 7 });
       await comptes(FAMILLE.id, 'Hugo', { points: 11, erreurs: 0, passes: 2, raisons: 2, jours: 6, tentatives: 16, erreursSubies: 4, repondus: 6 });
@@ -445,7 +523,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         attribution(FAMILLE, 1, 1, 3, carte(FAMILLE.id, 'G', 'Paul', { pari: 'Paul', verdict: 'juste' }), null),
         attribution(FAMILLE, 2, 2, 3, carte(FAMILLE.id, 'G', 'Ines', { pari: 'Ines', verdict: 'juste' }), null),
         attribution(FAMILLE, 3, 3, 3, carte(FAMILLE.id, 'G', 'Thomas', { pari: 'Thomas', pourquoi: 3, verdict: 'juste_et_raison', cachee: true }), [3, 14]),
-        ...voteEtAuteurs('G', 'Marie', [{ cercle: FAMILLE, avis: { ligne: avisLigne('adopte'), comptes: [0, 1, 0, 3, 0], milieu: [4] } }]),
+        ...voteEtAuteurs('G', 'Marie', [{ cercle: FAMILLE, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 1, 0, 3, 0], milieu: [4] } }]),
         // Le Devin : Marie (14 points, comme Paul ; 4 raisons cachées contre 3). Le Mystère : Inès (1/3, comme Paul ; 6 erreurs
         // contre 5). Le Fidèle : Marie, Inès, Paul, dans l'ordre d'arrivée. La surprise : D (1/2, comme E ; 5 erreurs contre 4).
         { id: `t-${FAMILLE.id}-devin`, type: 'titre', cercle: FAMILLE, titre: 'devin', titulaires: [visage(FAMILLE.id, 'Marie')] },
@@ -454,24 +532,34 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
           titulaires: [visage(FAMILLE.id, 'Marie'), visage(FAMILLE.id, 'Ines'), visage(FAMILLE.id, 'Paul')] },
         { id: `s-${FAMILLE.id}`, type: 'surprise_semaine', cercle: FAMILLE, texte: { id: id('D'), titre: 'Texte D' } },
         { id: `t-${AMIS.id}-devin`, type: 'titre', cercle: AMIS, titre: 'devin', titulaires: [visage(AMIS.id, 'Marie')] },
+        // La phrase de la semaine de Marie (regles.md, J7), sur les textes B à H : P et L à égalité, l'ordre retient P ;
+        // son curseur P, entrée et textes A à H : B et E, deux arbitrages nets vers l'innovation (W = 2, Σwπ = 2).
+        { id: 'phrase', type: 'phrase_semaine', phrase: typographier("Cette semaine, entre précaution et innovation, tu as le plus souvent choisi l'innovation."),
+          curseur: curseurAffiche('P', curseurDepuis(2, 2)) },
       ];
+      const lectureGardee = async (nom: string) => (await base.admin.query<{ jour: string; nettes: number }>(
+        'SELECT jour::text AS jour, nettes FROM portrait_dimanche WHERE joueur_id = $1', [n(nom).id])).rows;
 
       // Avant 18h, ce qui attend Marie (le compte à rebours, le message de 18h) : des titres ce soir ; pas pour Wanda, ni
       // la veille.
       const ceSoir = (nom: string, instant: Date) => commeJoueur(base, n(nom).id,
-        (c) => titresCeSoir(c, tirageDuServeur(s.config.secretSession), n(nom).id, instant), undefined, instant);
+        (c) => titresCeSoir(c, tirageDuServeur(s.config.secretSession), n(nom).id, instant, null), undefined, instant);
       assert.equal(await ceSoir('Marie', A_PARIS(JOUR(6), 17)), true);
       assert.equal(await ceSoir('Wanda', A_PARIS(JOUR(6), 17)), false);
       assert.equal(await ceSoir('Marie', A_PARIS(JOUR(5), 17)), false);
       assert.equal((await base.admin.query("SELECT 1 FROM titre WHERE jour = '2026-10-25'")).rowCount, 0, 'rien n’est écrit');
 
-      s.horloge.regler(A_PARIS(JOUR(6), 18, 9, 59));
+      // 18:10:59 : le retard permis est fini, la minute de marge non (revue du lot 2).
+      s.horloge.regler(A_PARIS(JOUR(6), 18, 10, 59));
       assert.deepEqual((await revelation('Marie')).etapes, etapesAttendues());
-      assert.deepEqual(await titresEnBase(FAMILLE.id), [], 'avant 18h10, rien n’est écrit');
+      assert.deepEqual(await titresEnBase(FAMILLE.id), [], 'avant 18h11, rien n’est écrit');
+      // La lecture de la phrase, elle, se garde dès la première lecture qui montre la révélation : ce dimanche, aucune
+      // tension nette (règle 18 ; donnees.md ; lot 3, second tour de la revue, constat 1).
+      assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
       assert.equal((await base.admin.query("SELECT 1 FROM journee_cercle WHERE jour = '2026-10-25'")).rowCount, 0);
 
-      // À 18h10, deux lectures en même temps : une seule écrit.
-      s.horloge.regler(A_PARIS(JOUR(6), 18, 10, 0));
+      // À 18h11, deux lectures en même temps : une seule écrit.
+      s.horloge.regler(A_PARIS(JOUR(6), 18, 11, 0));
       const [m, p] = await Promise.all([revelation('Marie'), revelation('Paul')]);
       assert.deepEqual(m.etapes, etapesAttendues());
       const titres = await titresEnBase(FAMILLE.id);
@@ -483,21 +571,53 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       ]);
       assert.deepEqual(titres, attendus);
       assert.deepEqual(await titresEnBase(AMIS.id), [{ sorte: 'devin', membre: membre(AMIS.id, 'Marie'), texte: null }]);
+      // La lecture de la phrase ne change pas.
+      assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
       // Paul : ses cartes à lui (aucune ici), le vote et les auteurs de G, puis les mêmes titres.
       assert.deepEqual(p.etapes.filter((e) => e.type === 'titre' || e.type === 'surprise_semaine'), etapesAttendues().slice(5, 9));
       // Relue, la révélation est la même, et rien ne s'écrit de plus.
       assert.deepEqual((await revelation('Ines')).etapes.filter((e) => e.type === 'titre' || e.type === 'surprise_semaine'), etapesAttendues().slice(5, 9));
       assert.equal((await titresEnBase(FAMILLE.id)).length, 6);
+      assert.deepEqual((await revelation('Marie')).etapes, etapesAttendues());
+      assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
+      // Les tempéraments de chaque cercle se sont figés dans la même prise, sans erreur (règle 13 ; lot 1).
+      assert.ok(!s.journal.some((l) => l.includes('"evenement":"erreur"')), s.journal.join('\n'));
     });
 
-    test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine »', async () => {
-      s.horloge.regler(A_PARIS(JOUR(7), 10));
-      const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
-      assert.equal(r.statut, 200, r.texte);
-      const d = r.json.donnees;
-      const sous = (nom: string) => d.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
-      assert.deepEqual([sous('Marie'), sous('Ines'), sous('Paul'), sous('Thomas')], [['devin', 'fidele'], ['mystere', 'fidele'], ['fidele'], []]);
-      assert.deepEqual(d.surpriseSemaine, { id: id('D'), titre: 'Texte D' });
+    test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine », une fois vus annoncés, ou au 18h suivant (D-115 point 22)', async () => {
+      const leCercle = async (quand: Date) => {
+        s.horloge.regler(quand);
+        const r = await appel('Marie', 'POST', '/api/cercle/voir', { cercle: FAMILLE.id });
+        assert.equal(r.statut, 200, r.texte);
+        const d = r.json.donnees;
+        const sous = (nom: string) => d.membres.find((x: { visage: Visage }) => x.visage.id === membre(FAMILLE.id, nom)).distinctions;
+        return { sous: [sous('Marie'), sous('Ines'), sous('Paul'), sous('Thomas')], surprise: d.surpriseSemaine };
+      };
+      const etape = async (id: string) => assert.deepEqual((await appel('Marie', 'POST', '/api/revelation/etape', { etape: id })).json.donnees, { note: true });
+      const oublierLaMarque = () => base.admin.query('DELETE FROM reprise_revelation WHERE joueur_id = $1 AND jour = $2', [n('Marie').id, JOUR(6)]);
+      const titres = [['devin', 'fidele'], ['mystere', 'fidele'], ['fidele'], []];
+      const surprise = { id: id('D'), titre: 'Texte D' };
+      const rien = { sous: [[], [], [], []], surprise: null };
+      await oublierLaMarque();
+      try {
+        // Le lundi à 10h : Marie a lu sa révélation à 18h11 sans la parcourir (aucune étape signalée) : rien encore.
+        const lundi = A_PARIS(JOUR(7), 10);
+        assert.deepEqual(await leCercle(lundi), rien, 'pas encore vus annoncés');
+        // Le Mystère affiché : Le Devin et Le Mystère ; Le Fidèle, l'étape d'après, pas encore ; la surprise, après lui.
+        await etape(`t-${FAMILLE.id}-mystere`);
+        assert.deepEqual(await leCercle(lundi), { sous: [['devin'], ['mystere'], [], []], surprise: null });
+        await etape(`t-${FAMILLE.id}-fidele`);
+        assert.deepEqual(await leCercle(lundi), { sous: titres, surprise: null });
+        await etape(`s-${FAMILLE.id}`);
+        assert.deepEqual(await leCercle(lundi), { sous: titres, surprise });
+        // Sans la marque : au 18h suivant, le lundi à 18h.
+        await oublierLaMarque();
+        assert.deepEqual(await leCercle(A_PARIS(JOUR(7), 17, 59, 59)), rien);
+        assert.deepEqual(await leCercle(A_PARIS(JOUR(7), 18)), { sous: titres, surprise }, 'au 18h suivant');
+      } finally {
+        await oublierLaMarque();
+        s.horloge.regler(A_PARIS(JOUR(7), 10));
+      }
     });
   });
 
@@ -512,15 +632,16 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const p = creerPlanificateur({
         pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: null, horloge, journal,
         titresEnAttente: (m) => figerLesTitresEnAttente({
-          pools: { jeu: base.module('jeu'), menage: base.module('menage') }, hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: m,
+          garde: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') }, hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: m,
+          cle: CLE_REPONSES_TEST,
         }),
       });
       await p.tic();
       assert.deepEqual(await titresEnBase(AUTRE.id), [{ sorte: 'devin', membre: membre(AUTRE.id, 'Zoe'), texte: null }]);
       // « CasHugo » n'avait pas de titres : le cercle est figé quand même (sans titre), une fois.
       assert.equal((await base.admin.query("SELECT titres_calcules FROM journee_cercle WHERE cercle_id = $1 AND jour = '2026-10-25'", [CAS_HUGO.id])).rows[0]?.titres_calcules, true);
-      assert.equal(await figerLesTitresEnAttente({ pools: { jeu: base.module('jeu'), menage: base.module('menage') },
-        hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: A_PARIS(JOUR(7), 4, 6) }), 0);
+      assert.equal(await figerLesTitresEnAttente({ garde: null, pools: { jeu: base.module('jeu'), menage: base.module('menage') },
+        hasard: tirageDuServeur(s.config.secretSession), journal, maintenant: A_PARIS(JOUR(7), 4, 6), cle: CLE_REPONSES_TEST }), 0);
       assert.ok(!lignes.some((l) => l.includes('"evenement":"erreur"')), lignes.join('\n'));
     });
 
@@ -529,7 +650,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       const z = await revelation('Zoe');
       assert.deepEqual(z.etapes, [
         { id: 'vote', type: 'vote', vote: voteAffiche((textes.get('A') as TexteGarde).vote),
-          avis: [{ cercle: AUTRE, avis: { ligne: avisLigne('adopte'), comptes: [0, 0, 0, 3, 0], milieu: [4] } }] },
+          avis: [{ cercle: AUTRE, avis: { ligne: avisLigne('aussi_adopte'), comptes: [0, 0, 0, 3, 0], milieu: [4] } }] },
         { id: 'auteurs', type: 'auteurs', auteurTexte: proposePar((textes.get('A') as TexteGarde).auteur), taRaison: taRaison(raisonDeRang(textes.get('A') as TexteGarde, 1)) },
       ]);
       const tout = JSON.stringify(z) + (await appel('Zoe', 'POST', '/api/fiche', { texte: id('A') })).texte + (await appel('Zoe', 'GET', '/api/etat')).texte;

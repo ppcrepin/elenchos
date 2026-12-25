@@ -98,7 +98,7 @@ export const MOTIFS = [
   // C30 à C32 (import)
   'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
   'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple',
-  'ordre des raisons changé', 'heure du retrait',
+  'ordre des raisons changé', 'heure du retrait', 'étiquette changée par un repondu',
 ] as const;
 export type Motif = (typeof MOTIFS)[number];
 

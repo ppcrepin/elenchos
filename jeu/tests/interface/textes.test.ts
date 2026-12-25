@@ -32,7 +32,9 @@ register(`data:text/javascript,${encodeURIComponent(`export async function resol
   return r.url === ${JSON.stringify(MODULE_VIDE)} ? { ...r, url: ${JSON.stringify(MOTS_DU_NAVIGATEUR)} } : r;
 }`)}`);
 const { TEXTES } = await interfaceJs<{ TEXTES: Record<string, Mots> }>('textes.js');
-const typo = await interfaceJs<{ typographier(s: string): string; de(n: string): string; remplir(g: string, v?: Record<string, string | number>): string }>('typo.js');
+const typo = await interfaceJs<{
+  typographier(s: string): string; de(n: string): string; elideDevant(mot: string): boolean; remplir(g: string, v?: Record<string, string | number>): string;
+}>('typo.js');
 const composants = await interfaceJs<{ tempsRestantMs(h: Horloge, ecoule: number): number; heuresMinutes(ms: number): { h: number; mm: string } }>('composants.js');
 
 /** Toutes les feuilles des mots, avec leur chemin. */
@@ -97,6 +99,27 @@ test('les gabarits : les nombres prennent la typographie, un pseudo n’est jama
   assert.equal(typo.remplir('Et {pseudo} ?'), 'Et {pseudo}\u202f?');
 });
 
+test('`COMMUN.pages` : une seule copie, la dernière clé, après `appareil` (les lots 5 et 6 l’avaient écrite chacun ; intégration 2)', () => {
+  // Deux copies d'une clé dans un même objet ne se voient pas à l'exécution (la seconde l'emporte) : le source le dit.
+  const source = readFileSync(join(PUBLIC, 'textes', 'commun.js'), 'utf8');
+  assert.equal(source.match(/^  pages: /gm)?.length, 1, 'une seule copie');
+  assert.deepEqual(Object.keys(TEXTES.commun ?? {}).slice(-2), ['appareil', 'pages']);
+});
+
+test('« De » s’élide devant les pôles qui commencent par une voyelle, accentuée ou non, ou un h muet (lecture d’une barre ; intégration 2)', () => {
+  const tensions = TEXTES.commun?.tensions as Record<string, [string, string]>;
+  const lu = (pole: string) => `${typo.elideDevant(pole) ? 'D’' : 'De '}${pole}`;
+  // Les seize vrais pôles, dans l'ordre des tensions : pôle 0, pôle 1.
+  assert.deepEqual(Object.values(tensions).flat().map(lu), [
+    'De Sécurité', 'De Liberté', 'D’Égalité', 'De Mérite', 'De Solidarité collective', 'De Responsabilité individuelle',
+    'De Précaution', 'D’Innovation', 'De Tradition', 'De Changement', 'D’Indépendance', 'D’Ouverture', 'D’État', 'De Privé',
+    'De Décision locale', 'De Décision nationale',
+  ]);
+  // Ce qu'aucun pôle n'a encore : une voyelle sans accent en capitale, un h muet, un h aspiré.
+  assert.deepEqual(['Ordre', 'Humanité', 'Hasard', 'Hiérarchie', 'Unité'].map(lu),
+    ['D’Ordre', 'D’Humanité', 'De Hasard', 'De Hiérarchie', 'D’Unité']);
+});
+
 test('le compte à rebours : l’heure du serveur et le temps écoulé, jamais l’heure du téléphone ; arrondi au-dessus', () => {
   const h: Horloge = { instant: '2026-12-16T08:12:00.000Z', bascule: '2026-12-16T17:00:00.000Z', vitesse: 1 };
   assert.equal(composants.tempsRestantMs(h, 0), (8 * 60 + 48) * 60_000);
@@ -122,19 +145,24 @@ test('l’âge minimum, réglé dans textes/age.js seul : le bouton de la carte 
   assert.equal(ligne.includes('sans tes parents'), AGE_MINIMUM === 15);
 });
 
-test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 68 lignes, 6 contacts, le limiteur et le « déjà vu » à leur place, un chemin qui suit les noms de l’application', () => {
+test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmations.md) : 76 lignes, 6 contacts, le limiteur, le « déjà vu » et la marque de la carte refusée à leur place, un chemin qui suit les noms de l’application', () => {
   type N6 = { enBref: readonly string[]; sections: readonly { titre: string; lignes: readonly string[] }[] };
-  const R = TEXTES.reglages as { n6: N6; titre: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
+  const R = TEXTES.reglages as { n6: N6; titre: string; tesDonnees: string; emporter: { lien: string }; finDuTest: { texte: string }; duree: string };
   const lignes = [...R.n6.enBref, ...R.n6.sections.flatMap((x) => x.lignes)];
-  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »).
-  assert.equal(lignes.length, 68);
+  // Les 69 lignes de sortie/juridique.md, 2.1, plus celle du limiteur, moins les deux à condition (TestFlight, « Quitter »),
+  // plus la 2e ligne de « Tes droits », coupée en deux pour l'écran (D-115, point 2 ; test suivant), plus la marque de la
+  // carte refusée (reglages-aucun-message-ux.md, 3 ; reglages-aucun-message-juridique.md, 2), pas encore dans
+  // sortie/juridique.md : 70. Plus les six lignes nouvelles du jeu entier (mots-jeu-entier.md, 10.1, intégration 3) : la
+  // marque d'un cercle quitté, la note des départs, le curseur d'un proche, « Ses surprises », la ligne de « Quitter »,
+  // celle des tempéraments.
+  assert.equal(lignes.length, 76);
   // Le décompte que vérifie aussi `/confidentialite` (tests/socle/pages-sans-base.test.ts).
   assert.equal(lignes.join('\n').split('{contact}').length - 1, 6);
   // Le limiteur (D-077, point 8), entre les copies de secours et la trace de l'hébergeur.
   const duree = R.n6.sections.find((x) => x.titre === 'Combien de temps')?.lignes ?? [];
   const i = duree.findIndex((l) => l.startsWith('Pour se protéger de qui envoie trop de demandes à la fois'));
   assert.ok(i > 0, 'la ligne du limiteur est dans « Combien de temps »');
-  assert.ok(duree[i - 1]?.startsWith('Après un effacement, les copies de secours'), duree[i - 1]);
+  assert.ok(duree[i - 1]?.startsWith('Après un effacement, ou quand tu quittes un cercle, les copies de secours'), duree[i - 1]);
   assert.ok(duree[i + 1]?.startsWith('L’hébergeur garde aussi, de son côté'), duree[i + 1]);
   // Le « déjà vu » (Juridique, 23 décembre 2026 : rapports/juridique-apres-d098.md, point 2), juste après les réponses,
   // mot pour mot comme dans sortie/juridique.md, 2.1.
@@ -142,13 +170,46 @@ test('N6 et l’écran d’arrêt après Juridique (sortie-juridique-confirmatio
   const j = garde.indexOf('Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.');
   assert.ok(j >= 0, 'la ligne des réponses est dans « Ce qui est gardé »');
   assert.equal(garde[j + 1], 'Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.');
+  // La marque de la carte refusée, mot pour mot, juste après l'accord, dont elle parle.
+  const k = garde.indexOf('Ton accord : sa date et la version de la carte.');
+  assert.ok(k >= 0, 'la ligne de l’accord est dans « Ce qui est gardé »');
+  assert.equal(garde[k + 1], 'Si tu n’as pas accepté une nouvelle carte d’accord, une marque qui le dit, pour ne plus t’envoyer de message. Elle est effacée dès que tu acceptes la carte.');
   // Le code par e-mail n'est pas dans la 1.0 : rien n'en parle au présent.
   assert.ok(!lignes.some((l) => l.includes('si tu choisis le code par e-mail') || l.includes('n’est jamais gardée')));
-  // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne et du réglage.
+  // L'écran d'arrêt : le chemin d'« Emporter mes données » est fait des vrais noms de l'onglet, de la ligne, de la
+  // sous-page et du réglage (D-115, point 3).
   const C = TEXTES.commun as { onglets: { moi: string } };
-  const chemin = `${C.onglets.moi} › ${R.titre} › ${R.emporter.lien}`;
+  const chemin = `${C.onglets.moi} › ${R.titre} › ${R.tesDonnees} › ${R.emporter.lien}`;
   assert.ok(R.finDuTest.texte.endsWith(`Tu n’as rien à faire. Pour garder une copie de tes données, emporte-les avant : ${chemin}.`), R.finDuTest.texte);
   assert.equal(R.duree, 'Elenchos s’arrête le {date}. Ensuite, tout est effacé.');
+});
+
+/** La 2e ligne de « Tes droits », d'un seul tenant, telle qu'elle était avant la coupe (celle de sortie/juridique.md, 2.1,
+ *  aux apostrophes près). */
+const TES_DROITS_2 = 'Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d’Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d’Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l’en retirer toi-même : pour Apple, ouvre les Réglages de l’iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.';
+
+test('« Tes droits » : la 2e ligne coupée en deux avant « Tu peux l’en retirer toi-même », sans changer un mot (D-115, point 2 ; Juridique, qui-duree-droits-pages-juridique.md, 1.2, point 2)', () => {
+  const R = TEXTES.reglages as { n6: { sections: readonly { titre: string; lignes: readonly string[] }[] } };
+  const droits = R.n6.sections.find((x) => x.titre === 'Tes droits')?.lignes ?? [];
+  const [, premier, second] = droits;
+  assert.ok(premier?.endsWith('après 12 mois sans ouverture.'), premier);
+  assert.ok(second?.startsWith('Tu peux l’en retirer toi-même :'), second);
+  // Recollés d'une espace, les deux morceaux redonnent la ligne d'avant, signe pour signe.
+  assert.equal(`${premier} ${second}`, TES_DROITS_2);
+  assert.ok(droits[0]?.startsWith('Tout effacer, quand tu veux'), 'la 1re ligne ne bouge pas');
+  assert.ok(droits[3]?.startsWith('Pour voir ou emporter tes données'), 'la suite ne bouge pas');
+});
+
+test('« Qui, durée, droits » en pages ne s’allume qu’avec ses onze parties ouvertes (Juridique, qui-duree-droits-pages-juridique.md, 1.2 et 1.4)', async () => {
+  const { QDD_EN_PAGES, PARTIES_CONSTRUITES } = await interfaceJs<{ QDD_EN_PAGES: boolean; PARTIES_CONSTRUITES: number }>('ecrans/droits-pages.js');
+  const R = TEXTES.reglages as { n6: { sections: readonly unknown[] } };
+  assert.equal(R.n6.sections.length, 11, 'onze parties dans N6');
+  // Un titre du sommaire qui ne mène nulle part rendrait sa partie inaccessible (RGPD, articles 12.1 et 13) : jamais la
+  // forme en pages avec moins de onze parties qui s'ouvrent, ni moins que N6 n'en a.
+  if (QDD_EN_PAGES) {
+    assert.ok(PARTIES_CONSTRUITES >= 11, `QDD_EN_PAGES allumé avec ${PARTIES_CONSTRUITES} parties sur 11`);
+    assert.ok(PARTIES_CONSTRUITES >= R.n6.sections.length, `QDD_EN_PAGES allumé avec ${PARTIES_CONSTRUITES} parties sur ${R.n6.sections.length}`);
+  }
 });
 
 test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1) : « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {

@@ -16,6 +16,8 @@
 // - VoiceOver : les mêmes mots qu'avant, pour chaque curseur (aucun mot ne change, DA 1.4) ;
 // - le contraste réel de la bande la plus large sur son fond, lu dans la capture : 3:1 au moins, en clair et en sombre.
 // Chaque écran passe aussi les vérifications communes. Joueurs, réponses et tensions inventés (moi-donnees.ts).
+// Moi se montre par pages quand ses curseurs ne tiennent pas dans la hauteur visible (D-112 ; lot 6 du jeu entier) :
+// ils y sont mesurés page après page.
 
 import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
@@ -40,7 +42,7 @@ const REGLAGES: Reglages = {
 };
 /** 3.3e : un dimanche où seule la phrase de la semaine tombe, le curseur le plus large (des Neutre seulement). */
 const PHRASE: Revelation = {
-  texte: null, reprise: null,
+  texte: null, reprise: null, jour: '2026-12-15',
   etapes: [{ id: 'phrase', type: 'phrase_semaine', phrase: 'Entre précaution et innovation, tu ne tranches pas.', curseur: { tension: 'P', net: false, centre: 500, largeur: 950 } }],
 };
 
@@ -180,6 +182,33 @@ function verifierTrait(m: Mesure, theme: Theme, trait: 'plein' | 'pointille', pl
  *  Rend le plus faible. La bande doit être de la même couleur aux trois points, à `ecart` près sur chaque canal : une
  *  bande unie, sans centre foncé (l'ancien halo passait du miel au caramel, des dizaines d'écart). Le soir, la lueur
  *  sous la bande la teinte un peu : un écart de 12 y est permis, et le contraste change d'un point à l'autre. */
+/** Moi se montre par pages quand ses curseurs ne tiennent pas dans la hauteur visible (D-112 ; « Moi en entier »,
+ *  lot 6 du jeu entier) : chaque curseur mesuré sur sa page, dans l'ordre servi, et chaque page passe les vérifications
+ *  communes. On finit sur la dernière page. */
+async function mesurerMoi(p: PageOuverte): Promise<Mesure[]> {
+  const tous: Mesure[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    assert.deepEqual(await verifierEcran(p.page), [], `page ${i + 1}`);
+    tous.push(...await mesurer(p));
+    const suivante = p.page.locator('section[data-ecran="moi"] [data-page="suivante"]');
+    if (await suivante.count() === 0) break;
+    await suivante.click();
+  }
+  return tous;
+}
+
+/** Le contraste rendu d'un curseur de Moi, nommé par ce que VoiceOver en lit, sur la page où il se trouve. */
+async function contrasteSurMoi(p: PageOuverte, lu: string): Promise<{ bande: Couleur; fond: Couleur; ratio: number }> {
+  const precedente = p.page.locator('section[data-ecran="moi"] [data-page="precedente"]');
+  while (await precedente.count() > 0) await precedente.click();
+  for (let i = 0; i < 8; i += 1) {
+    const index = (await mesurer(p)).findIndex((x) => x.lu.replace(/\u00a0/g, ' ') === lu);
+    if (index >= 0) return contrasteRendu(p, index);
+    await p.page.locator('section[data-ecran="moi"] [data-page="suivante"]').click();
+  }
+  return assert.fail(`${lu} : sur aucune page`);
+}
+
 async function contrasteRendu(p: PageOuverte, index: number, ecart = 4): Promise<{ bande: Couleur; fond: Couleur; ratio: number }> {
   const m = (await mesurer(p))[index];
   assert.ok(m?.bande);
@@ -240,8 +269,11 @@ describe('Moi vers huit semaines : un curseur net, des stades divers, un Neutre'
         const p = await ouvrir({ ecran: 'moi', moi: MOI_HUIT_SEMAINES }, { taille, theme });
         try {
           assert.deepEqual(await verifierEcran(p.page), []);
+          // La perle reste sur la barre, seule (la barre est en tête de la première page).
+          assert.equal(await p.page.locator('.portrait .perle').count(), 1);
+          assert.equal(await p.page.locator('.barre-portrait .perle').count(), 1);
           const touches = MOI_HUIT_SEMAINES.curseurs.filter((c) => c.touche);
-          const ms = await mesurer(p);
+          const ms = await mesurerMoi(p);
           assert.equal(ms.length, touches.length);
           assert.deepEqual(ms.map((x) => x.lu.replace(/\u00a0/g, ' ')), [
             'Précaution ou Innovation : net, vers Innovation', 'Sécurité ou Liberté : encore flou, plutôt vers Liberté',
@@ -249,19 +281,17 @@ describe('Moi vers huit semaines : un curseur net, des stades divers, un Neutre'
             'Solidarité collective ou Responsabilité individuelle : encore flou, plutôt vers Responsabilité individuelle',
             'Indépendance ou Ouverture : encore flou, plutôt vers Indépendance', 'Décision locale ou Décision nationale : encore flou, entre les deux']);
           touches.forEach((c, i) => verifierTouche(ms[i] as Mesure, c, theme));
-          // Le net : une bande aux bords francs, jamais un point ; la perle reste sur la barre, seule.
+          // Le net : une bande aux bords francs, jamais un point.
           assert.ok(ms[0]?.bande?.classes.includes('net'));
-          assert.equal(await p.page.locator('.portrait .perle').count(), 1);
-          assert.equal(await p.page.locator('.barre-portrait .perle').count(), 1);
           // Sept curseurs touchés : un texte du jour en a ouvert de nouveaux, la ligne est partie (Game design, partie 3).
           assert.equal(await p.page.getByText('Les prochains textes en ajouteront d’autres.').count(), 0);
           if (taille === 'iphone15') {
             // La bande la plus large (le Neutre de « Décision locale ou nationale »).
-            const r = await contrasteRendu(p, 6);
+            const r = await contrasteSurMoi(p, 'Décision locale ou Décision nationale : encore flou, entre les deux');
             process.stdout.write(`# Moi, ${taille}, ${theme} : ${hex(r.bande)} sur ${hex(r.fond)}, ${r.ratio.toFixed(2)}:1\n`);
             assert.ok(r.ratio >= 3, `${hex(r.bande)} sur ${hex(r.fond)} : ${r.ratio.toFixed(2)}:1`);
             // Le net, à l'autre bout : opaque.
-            const n = await contrasteRendu(p, 0);
+            const n = await contrasteSurMoi(p, 'Précaution ou Innovation : net, vers Innovation');
             process.stdout.write(`# Moi, le net, ${taille}, ${theme} : ${hex(n.bande)} sur ${hex(n.fond)}, ${n.ratio.toFixed(2)}:1\n`);
           }
           assert.deepEqual(p.erreurs, []);
@@ -277,7 +307,7 @@ describe('Moi vers huit semaines : un curseur net, des stades divers, un Neutre'
       const p = await ouvrir({ ecran: 'moi', moi: MOI_HUIT_SEMAINES }, { theme, variante: 'tous' });
       try {
         assert.deepEqual(await verifierEcran(p.page), []);
-        const ms = await mesurer(p);
+        const ms = await mesurerMoi(p);
         assert.equal(ms.length, 8);
         const i = MOI_HUIT_SEMAINES.curseurs.findIndex((c) => !c.touche);
         const vide = ms[i] as Mesure;
@@ -333,7 +363,7 @@ describe('« Augmenter le contraste » (prefers-contrast: more, DA 1.4)', () => 
         assert.deepEqual(await verifierEcran(p.page), []);
         const ms = await mesurer(p);
         assert.equal(ms.length, 1);
-        const c = PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : assert.fail();
+        const c = (PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : null) ?? assert.fail();
         verifierTouche(ms[0] as Mesure, c, 'soir', true);
         assert.equal(ms[0]?.bande?.opacite, 1);
         const r = await contrasteRendu(p, 0, 12);
@@ -348,7 +378,7 @@ describe('« Augmenter le contraste » (prefers-contrast: more, DA 1.4)', () => 
     test(`${theme} : la bande opaque dès le départ, un fondu de 2 px, le pointillé en encre`, async () => {
       const p = await ouvrir({ ecran: 'moi', moi: MOI_HUIT_SEMAINES }, { theme, variante: 'tous', plusDeContraste: true });
       try {
-        const ms = await mesurer(p);
+        const ms = await mesurerMoi(p);
         MOI_HUIT_SEMAINES.curseurs.forEach((c, i) => {
           const m = ms[i] as Mesure;
           if (c.touche) verifierTouche(m, c, theme, true);
@@ -371,7 +401,7 @@ describe('la phrase de la semaine (3.3e) : la palette du soir, sur la lueur', ()
         const ms = await mesurer(p);
         assert.equal(ms.length, 1);
         assert.equal(ms[0]?.lu.replace(/\u00a0/g, ' '), 'Précaution ou Innovation : encore flou, entre les deux');
-        verifierTouche(ms[0] as Mesure, PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : assert.fail(), 'soir');
+        verifierTouche(ms[0] as Mesure, (PHRASE.etapes[0]?.type === 'phrase_semaine' ? PHRASE.etapes[0].curseur : null) ?? assert.fail(), 'soir');
         // Le contraste réel, au plus faible (au milieu de la lueur), écrit au journal du test : la Direction artistique
         // le demande « quand 3.3e sera posé ». 3:1 au moins là aussi.
         const r = await contrasteRendu(p, 0, 12);

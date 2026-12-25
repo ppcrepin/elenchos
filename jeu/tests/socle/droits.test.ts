@@ -56,8 +56,9 @@ test('les droits réels de chaque rôle sont exactement ceux de la liste DROITS'
        JOIN pg_roles g ON g.oid = a.grantee
       WHERE n.nspname = $1 AND g.rolname = ANY ($2)`, [base.schema, ROLES]);
   for (const l of fonctions.rows) {
-    // « compter_reponse(p_texte text, p_aucune boolean) » → « compter_reponse(text,boolean) »
-    const sig = l.signature.replace(/\b[a-z_]+ (?=[a-z]+[,)])/g, '').replace(/\s+/g, '');
+    // « compter_reponse(p_texte text, p_aucune boolean) » → « compter_reponse(text,boolean) » ; le type en plusieurs
+    // mots que la base écrit pour `timestamptz` (lot 7, `cloison_carte_refusee`) reprend d'abord son nom court.
+    const sig = l.signature.replace(/timestamp with time zone/g, 'timestamptz').replace(/\b[a-z_]+ (?=[a-z]+[,)])/g, '').replace(/\s+/g, '');
     reels.add(`${module(l.role)} EXECUTE ${sig}`);
   }
   const usage = await base.admin.query<{ role: string }>(

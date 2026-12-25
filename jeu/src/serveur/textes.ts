@@ -23,6 +23,15 @@
 //    transaction (module du jeu, qui a le droit de lire `texte` et `calendrier`). Les fonctions qui font un type du
 //    contrat posent la typographie d'affichage (phrases.ts, E10) et ne prennent que les champs permis avant 18h :
 //    jamais le vote, l'auteur, la tension, le sens, les députés ni les extraits (P-26, FORMAT.md partie 4).
+// 5. Les versions remplacées (la migration des versions ; Back-end, 24 décembre 2026, second avis, voie (c)). Un texte
+//    ouvert corrigé par un erratum (règle 20) change sur place dans `texte` ; l'import range d'abord la version qu'il
+//    remplace dans `texte_version`, datée du jour de jeu de l'import : une ligne par version, et, pour deux corrections
+//    le même jour de jeu, la première version remplacée. Les fonctions de lecture rendent chaque texte avec ses
+//    versions remplacées (`versions`, de la plus ancienne à la plus récente) ; `texteAu` (badges.ts) y choisit celle
+//    d'un jour. Tout calcul daté (un jour de jeu passé) lit ses textes par `texteAu`, jamais par `texteMoteur`, qui
+//    rend la version d'aujourd'hui : un calcul daté qui lirait le texte d'aujourd'hui casserait « tel qu'il était »
+//    sans que rien ne le signale (Back-end, second avis, piège 3). Moi, « Emporter mes données », Deviner et la phrase
+//    du jour lisent la version d'aujourd'hui, par `texteMoteur`.
 //
 // Ce que la base garde d'un texte (`texte.contenu`) : le texte du lot tel quel, sans les champs qui ont leur colonne
 // (`id`, `role`, `tension`, `sens`, `empreinte`, `erratum`), plus `ordreRaisons`, l'ordre d'affichage calculé à
@@ -146,11 +155,20 @@ export function jourADeviner(maintenant: Date): DateCivile {
 
 export type IdRaison = RaisonDuTexte['id'];
 
-/** Un texte tel que la base le garde : le texte du lot, l'ordre d'affichage de ses raisons, et la date de son retrait
- *  des portraits (règle 20 : un erratum `repondu`). */
+/** Une version d'un texte ouvert qu'une correction a remplacée (`texte_version`, la migration des versions) : le texte
+ *  tel qu'il était jusqu'à la veille du jour de jeu `remplaceeLe`, l'ordre de ses raisons compris. */
+export type VersionRemplacee = {
+  readonly remplaceeLe: DateCivile;
+  readonly texte: TexteDuLot & { readonly ordreRaisons: readonly IdRaison[] };
+};
+
+/** Un texte tel que la base le garde : le texte du lot, l'ordre d'affichage de ses raisons, la date de son retrait des
+ *  portraits (règle 20 : un erratum `repondu`), et ses versions remplacées, de la plus ancienne à la plus récente. Un
+ *  calcul daté ne le lit que par `texteAu` (badges.ts), qui choisit la version de son jour (en tête, point 5). */
 export type TexteGarde = TexteDuLot & {
   readonly ordreRaisons: readonly IdRaison[];
   readonly retireDesPortraitsLe: DateCivile | null;
+  readonly versions: readonly VersionRemplacee[];
 };
 
 type LigneTexte = {
@@ -159,13 +177,40 @@ type LigneTexte = {
 };
 const COLONNES = 'id, role, tension, sens, contenu, empreinte, erratum, retire_des_portraits_le::text AS retire';
 
-function depuisLaLigne(l: LigneTexte): TexteGarde {
+/** Le texte du lot rangé dans une ligne de `texte` ou de `texte_version` : ses colonnes, et son contenu. */
+function texteDeLaLigne(l: Omit<LigneTexte, 'retire'>): TexteDuLot & { readonly ordreRaisons: readonly IdRaison[] } {
   const { ordreRaisons, ...reste } = l.contenu as { ordreRaisons: IdRaison[] } & Record<string, unknown>;
   return {
     ...(reste as Omit<TexteDuLot, 'id' | 'role' | 'tension' | 'sens' | 'empreinte' | 'erratum'>),
     id: l.id, role: l.role, tension: l.tension, sens: l.sens as 0 | 1, erratum: l.erratum, empreinte: l.empreinte,
-    ordreRaisons, retireDesPortraitsLe: l.retire,
+    ordreRaisons,
   };
+}
+
+function depuisLaLigne(l: LigneTexte, versions: readonly VersionRemplacee[]): TexteGarde {
+  return { ...texteDeLaLigne(l), retireDesPortraitsLe: l.retire, versions };
+}
+
+/** Les versions remplacées des textes donnés, par texte, de la plus ancienne à la plus récente (en tête, point 5). */
+async function lireVersions(c: pg.ClientBase, lignes: readonly LigneTexte[]): Promise<Map<string, VersionRemplacee[]>> {
+  const parTexte = new Map<string, VersionRemplacee[]>();
+  if (lignes.length === 0) return parTexte;
+  const role = new Map(lignes.map((l) => [l.id, l.role]));
+  const v = (await c.query<Omit<LigneTexte, 'retire' | 'role'> & { le: string }>(
+    `SELECT texte_id AS id, remplacee_le::text AS le, tension, sens, contenu, empreinte, erratum FROM texte_version
+      WHERE texte_id = ANY ($1::text[]) ORDER BY texte_id, remplacee_le`, [[...role.keys()]])).rows;
+  for (const l of v) {
+    const liste = parTexte.get(l.id) ?? [];
+    liste.push({ remplaceeLe: l.le, texte: texteDeLaLigne({ ...l, role: role.get(l.id) as TexteDuLot['role'] }) });
+    parTexte.set(l.id, liste);
+  }
+  return parTexte;
+}
+
+/** Les lignes lues, chacune avec ses versions remplacées. */
+async function avecVersions(c: pg.ClientBase, lignes: readonly LigneTexte[]): Promise<TexteGarde[]> {
+  const versions = await lireVersions(c, lignes);
+  return lignes.map((l) => depuisLaLigne(l, versions.get(l.id) ?? []));
 }
 
 function versLaBase(t: TexteDuLot): Record<string, unknown> {
@@ -213,8 +258,8 @@ const egal = (a: unknown, b: unknown): boolean => jsonCanonique(a) === jsonCanon
  *  `repondu` : tout, sauf l'identifiant, le rôle et le rang (le texte n'est plus resservi). */
 function horsErratum(t: TexteDuLot, sorte: 'revele' | 'repondu' | 'etiquette'): unknown {
   // Ce que la base ajoute au texte (`TexteGarde`) n'entre pas dans la comparaison.
-  const { empreinte: _e, erratum: _er, ordreRaisons: _o, retireDesPortraitsLe: _r, ...reste } =
-    structuredClone(t) as TexteDuLot & { ordreRaisons?: unknown; retireDesPortraitsLe?: unknown } & Record<string, unknown>;
+  const { empreinte: _e, erratum: _er, ordreRaisons: _o, retireDesPortraitsLe: _r, versions: _v, ...reste } =
+    structuredClone(t) as TexteDuLot & { ordreRaisons?: unknown; retireDesPortraitsLe?: unknown; versions?: unknown } & Record<string, unknown>;
   if (sorte === 'repondu') return { id: t.id, role: t.role, rang: t.rang };
   const copie = reste as unknown as { sens: number; auteur?: unknown; vote?: unknown; raisons: { pole: unknown; depute: { groupe: unknown } }[] };
   if (sorte === 'etiquette') {
@@ -226,6 +271,11 @@ function horsErratum(t: TexteDuLot, sorte: 'revele' | 'repondu' | 'etiquette'): 
     for (const r of copie.raisons) r.depute.groupe = null;
   }
   return copie;
+}
+
+/** L'étiquette d'un texte, ce que le moteur en lit : la tension, le sens, et le pôle de chaque raison, par identifiant. */
+function etiquetteDuTexte(t: TexteDuLot): unknown {
+  return { tension: t.tension, sens: t.sens, poles: [...t.raisons].sort((a, b) => (a.id < b.id ? -1 : 1)).map((r) => [r.id, r.pole]) };
 }
 
 /** Contrôle le lot (C1 à C29, C31, puis C26 et C27), puis l'importe en une transaction (C30, C32). Ne lève que pour une
@@ -244,7 +294,8 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   try {
     return await enTransaction(pool, { instant: e.maintenant }, async (c) => {
       await c.query('SELECT pg_advisory_xact_lock($1::bigint)', [VERROU_IMPORT]);
-      const enBase = new Map((await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte`)).rows.map((l) => [l.id, depuisLaLigne(l)]));
+      // L'import ne compare que la version d'aujourd'hui : il ne lit pas les versions remplacées.
+      const enBase = new Map((await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte`)).rows.map((l) => [l.id, depuisLaLigne(l, [])]));
       const calBase = new Map((await c.query<{ jour: string; texte_id: string }>('SELECT jour::text AS jour, texte_id FROM calendrier'))
         .rows.map((l) => [l.jour, l.texte_id]));
       const jourEnBase = new Map([...calBase].map(([j, id]) => [id, j]));
@@ -278,6 +329,13 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
         if (nouveau === null || (ancien !== null && egal(ancien, nouveau))) throw new Refus('C30', 'texte ouvert changé sans erratum');
         if (ancien?.sorte === 'repondu' && nouveau.sorte !== 'repondu') throw new Refus('C30', 'erratum repondu changé de sorte');
         if (!egal(horsErratum(avant, nouveau.sorte), horsErratum(apres, nouveau.sorte))) throw new Refus('C30', 'champ hors de l’erratum');
+        // Une correction `repondu` garde l'étiquette du texte servi : sa tension, son sens, et le pôle de chaque raison,
+        // repérée par son identifiant (tout ce que le moteur lit d'un texte). On a répondu à ce texte-là, et la version
+        // corrigée n'est jamais resservie (règle 20 ; Contenu, 24 décembre, corrections du lundi ; Back-end, second avis,
+        // partie 3). Le côté d'une raison n'y entre pas.
+        if (nouveau.sorte === 'repondu' && !egal(etiquetteDuTexte(avant), etiquetteDuTexte(apres))) {
+          throw new Refus('C30', 'étiquette changée par un repondu');
+        }
         if (nouveau.sorte !== 'revele') retraitDemande = true;
       }
       // Le retrait des portraits et le recalcul des curseurs : hors de 15h–19h, jamais le dimanche (règle 20).
@@ -316,13 +374,25 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
           textes += 1;
         }
       }
-      const aujourdhui = partiesParis(e.maintenant).dateISO;
+      // Le retrait des portraits et la version remplacée sont datés du jour de jeu de l'import, qui finit à 18h, pas du
+      // jour civil (Back-end, 24 décembre, second avis, piège 1) : une correction faite un lundi à 20h compte à partir
+      // du mardi. Datée du lundi, elle changerait la révélation du lundi des cercles ouverts pour la première fois après
+      // elle, pas celle des cercles lus à 18h05 : deux cercles, deux Pas de Côté différents pour la même réponse.
+      const jourDeLImport = jourDeJeu(e.maintenant);
       for (const t of lot.textes) {
         const avant = enBase.get(t.id);
         const empreinte = verdict.empreintes.get(t.id)!;
         if (avant && avant.empreinte === empreinte) continue;
         const retire = avant?.retireDesPortraitsLe
-          ?? (avant && ouverts.has(t.id) && t.erratum?.sorte === 'repondu' ? aujourdhui : null);
+          ?? (avant && ouverts.has(t.id) && t.erratum?.sorte === 'repondu' ? jourDeLImport : null);
+        // Un texte ouvert corrigé : sa version remplacée se garde, datée elle aussi du jour de jeu (en tête, point 5).
+        // Une ligne par version ; deux corrections le même jour de jeu gardent la première version remplacée.
+        if (avant && ouverts.has(t.id)) {
+          await c.query(
+            `INSERT INTO texte_version (texte_id, remplacee_le, tension, sens, contenu, empreinte, erratum)
+             SELECT id, $2, tension, sens, contenu, empreinte, erratum FROM texte WHERE id = $1
+             ON CONFLICT (texte_id, remplacee_le) DO NOTHING`, [t.id, jourDeLImport]);
+        }
         await c.query(
           `INSERT INTO texte (id, role, tension, sens, contenu, empreinte, erratum, retire_des_portraits_le)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -395,13 +465,13 @@ export async function texteSOuvreLe(c: pg.ClientBase, jour: DateCivile): Promise
 /** Un texte par son identifiant, ou null. */
 export async function lireTexte(c: pg.ClientBase, id: IdTexte): Promise<TexteGarde | null> {
   const l = (await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte WHERE id = $1`, [id])).rows[0];
-  return l ? depuisLaLigne(l) : null;
+  return l ? (await avecVersions(c, [l]))[0] as TexteGarde : null;
 }
 
 /** Plusieurs textes par leurs identifiants (ceux qui manquent ne sont pas dans la table rendue). */
 export async function lireTextes(c: pg.ClientBase, ids: readonly IdTexte[]): Promise<Map<IdTexte, TexteGarde>> {
   const lignes = (await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte WHERE id = ANY($1::text[])`, [ids])).rows;
-  return new Map(lignes.map((l) => [l.id, depuisLaLigne(l)]));
+  return new Map((await avecVersions(c, lignes)).map((t) => [t.id, t]));
 }
 
 /** Le texte du jour de jeu d (calendrier), ou null s'il n'y en a pas. Il peut ne pas être encore ouvert : c'est à
@@ -410,7 +480,7 @@ export async function texteDuJour(c: pg.ClientBase, jour: DateCivile): Promise<T
   const l = (await c.query<LigneTexte>(
     `SELECT ${COLONNES.split(', ').map((x) => `t.${x}`).join(', ')} FROM calendrier k JOIN texte t ON t.id = k.texte_id WHERE k.jour = $1`,
     [jour])).rows[0];
-  return l ? depuisLaLigne(l) : null;
+  return l ? (await avecVersions(c, [l]))[0] as TexteGarde : null;
 }
 
 /** Le jour de jeu d'un texte du jour, ou null (texte d'entrée, de réserve, ou inconnu). */
@@ -421,7 +491,7 @@ export async function jourDuTexte(c: pg.ClientBase, id: IdTexte): Promise<DateCi
 /** Les textes d'entrée, dans l'ordre du défi (rang 1 à 3). Pendant le test, un seul trio sert à tous les cercles
  *  (D-065, point 2). */
 export async function textesDEntree(c: pg.ClientBase): Promise<TexteGarde[]> {
-  const lignes = (await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte WHERE role = 'entree'`)).rows.map(depuisLaLigne);
+  const lignes = await avecVersions(c, (await c.query<LigneTexte>(`SELECT ${COLONNES} FROM texte WHERE role = 'entree'`)).rows);
   return lignes.sort((a, b) => a.rang - b.rang);
 }
 

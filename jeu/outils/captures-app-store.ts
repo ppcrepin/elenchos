@@ -115,7 +115,7 @@ const ETAPES: EtapeRevelation[] = [
     carte: { position: 2, raison: RAISONS_HIER[1], pari: { visage: PAUL, pourquoi: null }, auteur: HUGO, verdict: 'faux', saRaison: null },
   },
 ];
-const REVELATION: Revelation = { texte: { id: HIER.id, titre: HIER.titre }, etapes: ETAPES, reprise: null };
+const REVELATION: Revelation = { texte: { id: HIER.id, titre: HIER.titre }, etapes: ETAPES, reprise: null, jour: '2026-12-15' };
 const APRES_REVELATION = aujourdhuiBase(
   { type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] },
   { deviner: 'fait', repondre: 'fait', cercles: [] },
@@ -148,7 +148,7 @@ const TITRES_DU_DIMANCHE: Revelation = {
     { id: 't-mystere', type: 'titre', cercle: FAMILLE, titre: 'mystere', titulaires: [HUGO] },
     { id: 't-fidele', type: 'titre', cercle: FAMILLE, titre: 'fidele', titulaires: [MOI, INES] },
   ],
-  reprise: null,
+  reprise: null, jour: '2026-12-15',
 };
 
 type Scene = { etat?: Etat; aujourdhui: Aujourdhui; revelation?: Revelation };
@@ -190,7 +190,10 @@ async function capture(nom: string, scene: Scene, geste: (page: import('playwrig
 
 try {
   await capture('1-question-du-jour', { aujourdhui: REPONDRE }, async (page) => {
+    // Répondre en trois écrans depuis le 24 décembre 2026 (D-114, point 1) : la capture montre l'écran de l'avis.
     await attendreEcran(page, 'repondre');
+    await page.getByRole('button', { name: 'Donner mon avis' }).click();
+    await attendreEcran(page, 'avis');
     await page.getByRole('button', { name: 'Favorable', exact: true }).click();
   });
   await capture('2-deviner', { aujourdhui: DEVINER }, async (page) => {

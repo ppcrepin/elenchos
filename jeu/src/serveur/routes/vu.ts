@@ -4,6 +4,7 @@
 //   revelation                        revelation.ts (2-7)  et les compteurs « révélation ouverte » (D-066, point 4)
 //   arrivee, cercle_lance, annonces   cercles.ts (2-4)
 //   barre_pleine                      moi.ts (« Moi, réduit », 23 décembre 2026)
+//   fin_du_test, carte                reglages.ts (2-9 ; `carte` : lot 7, troisième tour)
 // Un objet que son module ne sait pas encore noter répond `introuvable`, comme une route pas encore construite ; tant
 // qu'aucun module ne sait en noter un seul, la route n'est pas montée du tout.
 

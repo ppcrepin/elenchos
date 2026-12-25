@@ -101,6 +101,19 @@ export function ecran(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // Les boutons
 
+/** La garde d'un geste qui paraît sous le doigt : pendant ce temps après son arrivée, il est grisé et ne répond pas,
+ *  par exemple au second de deux touchers rapides. Une seule valeur pour la carte d'accord du défi (defi-carte-accord-ux.md,
+ *  point 1, condition 6) et pour « Valider » de Deviner, à l'arrivée sur la dernière réponse (revue de code du lot A,
+ *  constat 1 ; lotA-revue-reponses-ux.md, 1). « Passer » n'en a plus : il reste sur sa réponse, rien ne paraît sous le
+ *  doigt (passer-reste-sur-la-carte-ux.md, point 7). Les deux la reprennent quand une feuille qui les couvrait se ferme :
+ *  « Valider » après « Relire » ou « Pourquoi », les boutons de la carte après « Qui, durée, droits »
+ *  (lotA-garde-arrivee-serveur-muet-ux.md, partie 1). */
+export const GARDE_CARTE_MS = 600;
+/** La garde de l'écran entier après la fermeture d'une feuille qui monte du bas (app.js) : le second toucher d'un double
+ *  toucher arrive en moins de 0,3 s, le seuil d'Android ; un geste voulu vient après (lotA-garde-arrivee-serveur-muet-ux.md,
+ *  partie 1). Aucun signe. */
+export const GARDE_FEUILLE_MS = 300;
+
 /**
  * Le bouton principal (noir). `principal` : c'est le geste principal de l'écran (le harnais vérifie qu'il se voit).
  * @param {string} texte @param {() => void} geste @param {{ inactif?: boolean, principal?: boolean }} [o]
@@ -145,8 +158,30 @@ export const rule = () => h('hr', { classe: 'rule' });
 export const boite = (contenu) => bloc('box', contenu);
 /** Les trois lignes d'un texte. @param {readonly string[]} l */
 export const lignes = (l) => h('div', { classe: 'lines' }, l.map((x) => h('span', null, x)));
-/** Une ligne d'avis, lue par VoiceOver dès qu'elle change. @param {Enfant} s */
-export const avis = (s) => h('p', { classe: 'avis-ligne', role: 'status' }, s ?? '');
+/** Les phrases d'un état du système (N18). Le critère : une phrase en est une si elle n'apparaîtrait jamais quand le
+ *  réseau, le serveur et l'envoi marchent (lotA-bande-details-da.md, partie 1). Ce sont « Pas de connexion… », le
+ *  serveur muet, « Pas encore envoyé… » (et sa reprise), « Trop de demandes… » et « Ça n'a pas marché ». Posées dans une
+ *  ligne qui existe, aux places que la Direction artistique a dessinées (la ligne de l'en-tête d'Aujourd'hui, la ligne
+ *  d'avis d'Aujourd'hui, du défi et des écrans de passage), elles prennent le dessin du bandeau, `.reseau-sur-place`
+ *  (lotA-captures-da.md, partie 2) ; ailleurs, la même phrase garde le dessin ordinaire de sa ligne. Jamais une phrase
+ *  du jeu (« Tu as rejoint… », « Rien à deviner… », la phrase de retour du défi), jamais une ligne vide. */
+const PHRASES_DU_SYSTEME = new Set([COMMUN.reseau.bandeau, COMMUN.reseau.injoignable, COMMUN.reseau.pasEnvoye,
+  COMMUN.reseau.pasEnvoyeReessaie, COMMUN.erreurs.tropDeDemandes, COMMUN.erreurs.neutre].flatMap((s) => [s, typographier(s)]));
+/** Une phrase d'un état du système (`PHRASES_DU_SYSTEME`). @param {string | null} s */
+export const etatDuSysteme = (s) => s !== null && PHRASES_DU_SYSTEME.has(s);
+/**
+ * Une ligne d'avis, lue par VoiceOver dès qu'elle change. `bande` : la ligne est à une place que la Direction artistique
+ * a dessinée (Aujourd'hui, le défi, un écran de passage) ; un état du système y prend le dessin du bandeau. Ailleurs (la
+ * carte du soir, une feuille, l'entrée, le compte, les Réglages, les cercles, Moi), la ligne reste nue : la bande
+ * pleine largeur déborderait d'une carte arrondie, ou serait rognée par la zone qui défile d'une feuille (revue de code
+ * du quatrième tour du lot A, constat 1). `s` peut aussi être un nœud (la phrase du message de 18h avec ⓘ nommé,
+ * `infosNommees`, ecrans/repondre.js) : seule une phrase peut être un état du système (intégration 3).
+ * @param {Enfant} s @param {{ bande?: boolean }} [o]
+ */
+export const avis = (s, o = {}) => h('p', {
+  classe: o.bande === true && typeof s === 'string' && etatDuSysteme(s) ? 'avis-ligne reseau-sur-place' : 'avis-ligne',
+  role: 'status',
+}, s ?? '');
 
 // ---------------------------------------------------------------------------------------------------------------
 // La liste des cinq positions, les raisons
@@ -217,13 +252,33 @@ export const visages = (liste) => h('div', { classe: 'faces' }, liste);
 // ---------------------------------------------------------------------------------------------------------------
 // La feuille qui monte du bas (2.2, « Relire »)
 
-/** @param {Enfant} contenu @param {{ fermer: () => void, nomFermer: string, nom?: string }} o */
+/**
+ * Une feuille, avec son voile. La marque « modale » et le nom sont sur le fond qui porte les deux : le voile, nommé
+ * « Fermer » ou « Retour », est dans la zone modale, et VoiceOver l'atteint, sur iPhone, même dans une feuille sans
+ * bouton pour la fermer (revue de code du quatrième tour du lot A, constat 3). Le reste de l'écran devient inerte :
+ * `isolerLaFeuille`.
+ * @param {Enfant} contenu @param {{ fermer: () => void, nomFermer: string, nom?: string }} o
+ */
 export function feuille(contenu, o) {
-  return h('div', { classe: 'feuille-fond' },
+  return h('div', { classe: 'feuille-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.nom ? t(o.nom) : null },
     h('button', { type: 'button', classe: 'voile', 'aria-label': t(o.nomFermer), geste: o.fermer }),
-    h('div', { classe: 'feuille', role: 'dialog', 'aria-modal': 'true', 'aria-label': o.nom ? t(o.nom) : null },
+    h('div', { classe: 'feuille' },
       h('div', { classe: 'grab', 'aria-hidden': 'true' }),
       h('div', { classe: 'feuille-defile' }, contenu)));
+}
+
+/**
+ * Sous une feuille ouverte, le reste de l'écran est inerte (`inert`) : ni le doigt, ni le clavier, ni TalkBack, ni
+ * VoiceOver n'y atteignent « Valider » ou les onglets ; seuls la feuille et son voile restent. Chrome ne tient pas
+ * compte de `aria-modal` seul (même constat 3). Rien à retirer à la fermeture : chaque dessin refait l'écran entier, et
+ * un écran sans feuille n'a rien d'inerte, quelle que soit la façon dont la feuille est partie. Appelé par `dessiner`
+ * (ecrans.js), après le message du réseau, qui peut ajouter un bandeau en haut.
+ * @param {HTMLElement} e l'écran
+ */
+export function isolerLaFeuille(e) {
+  const fond = e.querySelector(':scope > .feuille-fond');
+  if (fond === null) return;
+  for (const x of e.children) if (x !== fond) x.setAttribute('inert', '');
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -231,8 +286,60 @@ export function feuille(contenu, o) {
 
 /** Le bandeau du réseau (N18) : en haut, lu par VoiceOver dès qu'il apparaît. @param {'hors_ligne' | 'injoignable'} sorte */
 export function bandeauReseau(sorte) {
-  return h('div', { classe: 'bandeau-reseau', role: 'status', 'aria-live': 'polite' },
-    t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable));
+  return h('div', { classe: 'bandeau-reseau', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte));
+}
+
+/** @param {'hors_ligne' | 'injoignable'} sorte */
+const phraseDuReseau = (sorte) => t(sorte === 'hors_ligne' ? COMMUN.reseau.bandeau : COMMUN.reseau.injoignable);
+
+/*
+ * L'ORDRE DES DEUX LIGNES PARTAGÉES, une seule règle (revue de Cohérence du quatrième tour du lot A, partie 2) : quand
+ * deux phrases veulent la même ligne, la première de la liste la prend, les autres attendent.
+ * - La ligne d'avis de Deviner : le message d'un geste (« Pas encore envoyé… », « Trop de demandes… »), puis la phrase
+ *   de retour du défi, puis « Rien à deviner dans {nom} aujourd'hui. » (ecrans/deviner.js, `ligneDAvis`).
+ * - La ligne d'avis des écrans de passage : le message d'un geste, puis le message du réseau (`placerLeReseau`).
+ * - La ligne de l'en-tête des trois étapes : le message du réseau ou du serveur muet (`placerLeReseau`), puis « Tu as
+ *   rejoint {nom}. » ou « Ton cercle {nom} est créé. », sur l'attente (ecrans/cercles.js, `ligneArrivee`), puis
+ *   « Aujourd'hui · {jour} ».
+ * Sur Deviner sans réseau, rien ne se dispute : le message du réseau est dans l'en-tête, « Rien à deviner… » dans la
+ * ligne d'avis. Les états du système portent le dessin du bandeau (`.reseau-sur-place`), jamais les phrases du jeu.
+ */
+
+/** Les trois étapes d'Aujourd'hui : le message du réseau y prend la ligne de l'en-tête. */
+const RESEAU_DANS_L_EN_TETE = Object.freeze(['deviner', 'repondre', 'en_attendant']);
+/** Les écrans de passage sans en-tête : la raison de Répondre et celle du défi, le pari, la révélation du défi, et la
+ *  réponse reprise du défi. Le message y prend la ligne d'avis. */
+const RESEAU_DANS_L_AVIS = Object.freeze(['raison', 'entree_raison', 'entree_pari', 'entree_revele', 'entree_reprise']);
+
+/**
+ * Le message du réseau (N18), à une place qui existe déjà, sans en ajouter (derniers-defilements-ux.md, partie 3) :
+ * - sur les trois étapes d'Aujourd'hui, il prend la ligne de l'en-tête, à sa hauteur : il remplace « Aujourd'hui ·
+ *   {jour} », qui reste dans la page pour VoiceOver, caché à l'œil, et « Revoir / Finir la révélation › », qui ne
+ *   s'ouvrirait pas sans réseau ; tout revient avec le réseau ;
+ * - sur les écrans de passage sans en-tête, il s'écrit dans la ligne d'avis réservée au-dessus du bouton ; si un geste
+ *   a échoué, « Pas encore envoyé… » garde la place ;
+ * - ailleurs, le bandeau en haut, comme avant.
+ * Le serveur muet (`injoignable`) prend la même place. Le bouton principal n'est jamais caché.
+ * @param {HTMLElement} e l'écran dessiné @param {'hors_ligne' | 'injoignable'} sorte
+ */
+export function placerLeReseau(e, sorte) {
+  const nom = e.dataset.ecran ?? '';
+  const hd = e.querySelector(':scope > .corps > .hd');
+  if (RESEAU_DANS_L_EN_TETE.includes(nom) && hd !== null) {
+    hd.querySelector(':scope > .hd-titre')?.classList.add('cache-a-l-oeil');
+    for (const l of hd.querySelectorAll(':scope > .rouvrir')) l.remove();
+    hd.append(h('p', { classe: 'reseau-entete reseau-sur-place', role: 'status', 'aria-live': 'polite' }, phraseDuReseau(sorte)));
+    return;
+  }
+  const ligne = RESEAU_DANS_L_AVIS.includes(nom) ? e.querySelector('.avis-ligne') : null;
+  if (ligne !== null) {
+    if ((ligne.textContent ?? '') === '') {
+      ligne.textContent = phraseDuReseau(sorte);
+      ligne.classList.add('reseau-sur-place');
+    }
+    return;
+  }
+  e.insertBefore(bandeauReseau(sorte), e.firstChild);
 }
 
 /** La ligne « Finir la révélation › » ou « Revoir la révélation › » (E3). @param {string} texte @param {() => void} geste */
@@ -333,8 +440,10 @@ export function curseur(c, o = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // Le repère de la journée : la frise du jour (D-038 redessiné, 23 décembre 2026)
 // Dessin : docs/etape-6/rapports/premier-jour-direction-artistique.md, partie 1 ; mots et lecture de VoiceOver :
-// premier-jour-ux.md, partie 2. Trois stations, Deviner, Répondre, 18h. Elle ne se touche jamais : l'étape suivante ne
-// s'ouvre qu'après « Valider » (produit.md, le repère). Sa hauteur est la même sur tous les écrans d'Aujourd'hui.
+// premier-jour-ux.md, partie 2. Trois stations, Deviner, Répondre, Révélation (ou Nouveau texte), avec « 18h » dans le
+// troisième rond (docs/etape-6/rapports/aujourdhui-revu-ux-da.md, parties 1.2 et 1.3). Elle ne se touche jamais :
+// l'étape suivante ne s'ouvre qu'après « Valider » (produit.md, le repère). Sa hauteur est la même sur tous les écrans
+// d'Aujourd'hui.
 
 /** La ligne d'objet sous chaque verbe (« les réponses d'hier », « le texte du jour », « la révélation »). Arbitrage du
  *  23 décembre 2026 : le verbe seul, `false`. La variante reste dans le code pour être montrée : `true` la pose
@@ -342,11 +451,11 @@ export function curseur(c, o = {}) {
 export const FRISE_LIGNE_OBJET = false;
 
 /**
- * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner et celui de
- * 18h déjà choisis par l'écran (`objetRien`, `objetSoir`).
- * @typedef {{ deviner: string, repondre: string, soir: string,
+ * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner, le mot de la
+ * troisième station et son objet déjà choisis par l'écran (`objetRien`, `soir`, `objetSoir`).
+ * @typedef {{ deviner: string, repondre: string, soir: string, heure: string,
  *   objet: { deviner: string, repondre: string, fait: string },
- *   lu: { debut: string, etape: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
+ *   lu: { debut: string, etape: string, soir: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
  */
 
 /**
@@ -354,13 +463,15 @@ export const FRISE_LIGNE_OBJET = false;
  * station porte l'état du contrat (`Repere.deviner`, `Repere.repondre`) ; la troisième, `soir`, plus `prochaine` une fois
  * Répondre fait et Deviner hors cours : c'est 18h qui s'allume, jamais en même temps que Deviner (le lendemain du dernier
  * jour, sans texte, Répondre vaut « fait » quand il reste à deviner : revue de code du 23 décembre 2026, constat 4).
- * Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style), « – » sans rien à deviner (jamais barré).
+ * Un seul rond allumé à la fois : celui de maintenant ; jusque-là, le troisième reste creux, comme une étape à venir.
+ * Dans le rond : « 1 », « 2 », la coche une fois fait (dessinée par le style), « – » sans rien à deviner (jamais barré),
+ * « 18h » pour la troisième station ; sous lui, « Révélation » ou « Nouveau texte » (`objets.soir`).
  * VoiceOver lit une phrase à la place des stations, comme une image (`role="img"`, que VoiceOver ne saute pas, à la
  * différence d'un groupe sans rien de lisible dedans : constat 7) : « Ta journée. Deviner : fait. Répondre : en cours.
- * 18h : à venir. » La ligne des cercles reste hors de l'image, lue comme du texte.
+ * Révélation à 18h. » La ligne des cercles reste hors de l'image, lue comme du texte.
  * @param {Repere} r
  * @param {MotsFrise} mots
- * @param {{ objetRien: string, objetSoir: string }} objets
+ * @param {{ objetRien: string, soir: string, objetSoir: string }} objets
  */
 export function repere(r, mots, objets) {
   /** @param {string} etat */
@@ -371,7 +482,8 @@ export function repere(r, mots, objets) {
     t(mots.lu.debut),
     r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
     phrase(mots.repondre, etatLu(r.repondre)),
-    phrase(mots.soir, mots.lu.aVenir),
+    // « Révélation à 18h. » (ou « Nouveau texte à 18h. ») : le mot de la station est choisi par l'écran.
+    remplir(mots.lu.soir, { quoi: objets.soir, heure: mots.heure }),
   ].join(' ');
   // Fait : le rond reste vide, la coche est dessinée par le style (style.css, `.station.fait .rond-etape::before`).
   /** @param {string} etat @param {string} chiffre */
@@ -388,7 +500,8 @@ export function repere(r, mots, objets) {
     h('div', { classe: 'frise-dessin', role: 'img', 'aria-label': lu }, h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
       station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
-      station(soirAllume ? 'soir prochaine' : 'soir', null, mots.soir, objets.objetSoir))),
+      // La troisième station porte l'heure dans son rond, et ce qui arrive sous le rond (« Révélation »).
+      station(soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }
@@ -414,10 +527,10 @@ export function heuresMinutes(ms) {
 }
 
 /**
- * Le compte à rebours : « Révélation dans 9 h 48 ». Il se met à jour chaque seconde, tant qu'il est dans la page, et
- * appelle `aZero` une fois, à zéro : l'application redemande alors l'état (CONTRAT.md, partie 3). `recuA` : le
+ * Le compte à rebours : « Révélation à 18h, dans 9 h 48 ». Il se met à jour chaque seconde, tant qu'il est dans la
+ * page, et appelle `aZero` une fois, à zéro : l'application redemande alors l'état (CONTRAT.md, partie 3). `recuA` : le
  * `performance.now()` de la réception de la réponse qui porte `horloge`.
- * @param {string} gabarit « Révélation dans {h} h {mm} » @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
+ * @param {string} gabarit « Révélation à 18h, dans {h} h {mm} » @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
  */
 export function compteARebours(gabarit, horloge, recuA, aZero) {
   const e = h('div', { classe: 'rebours', role: 'timer' });
