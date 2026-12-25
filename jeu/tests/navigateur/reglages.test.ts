@@ -1138,7 +1138,7 @@ describe('les gestes des Réglages', () => {
   });
 });
 
-describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégration 3, partie 3, constats 2 et 3)', () => {
+describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégration 3, partie 3, constats 2 et 3 ; partie 4, constat 1)', () => {
   const PANNE = 'Elenchos ne répond pas. Réessaie dans un moment.';
   const PAS_PRETE = 'Cette page n’est pas encore prête. Réessaie dans un moment.';
   type Reponse = { statut: number; corps: unknown } | null;
@@ -1158,7 +1158,20 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
     await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   }
 
-  test('constat 2 : la panne ne s’écrit que là où on l’attend ; revenu aux Réglages, ou la feuille « Signaler » fermée, rien ; témoins : sur N6, et la feuille ouverte', async () => {
+  /** Le texte de l'écran hors de la feuille ouverte : ce qui est sous les rangées, derrière elle. */
+  const sousLesRangees = async (page: import('playwright-core').Page) => m((await page.evaluate(`(() => {
+    const s = document.querySelector('section.ecran');
+    const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+    const morceaux = [];
+    for (let n = w.nextNode(); n !== null; n = w.nextNode()) if (n.parentElement.closest('.feuille-fond') === null) morceaux.push(n.textContent);
+    return morceaux.join(' ');
+  })()`) as string).replace(/\s+/g, ' '));
+  const rienDessous = async (page: import('playwright-core').Page, quand: string) => {
+    const x = await sousLesRangees(page);
+    assert.ok(!x.includes(m(PANNE)), `${quand} : rien sous les rangées : « ${x} »`);
+  };
+
+  test('constat 2 : la panne ne s’écrit que là où on l’attend ; revenu aux Réglages, ou la feuille « Signaler » fermée, rien ; témoins : sur N6, et la feuille ouverte, rien sous les rangées', async () => {
     const { srv, lachers } = droitsRetenus();
     const p = await versTesDonnees({ srv });
     try {
@@ -1186,8 +1199,10 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
       await feuille.waitFor();
       await lacher(p.page, lachers, 2, null);
       await feuille.getByText(PANNE).waitFor();
+      await rienDessous(p.page, 'la feuille ouverte');
       await p.page.locator('.voile').click();
       await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await rienDessous(p.page, 'la feuille fermée');
       // Témoin : N6 encore à l'écran quand le serveur se tait ; la panne s'y lit.
       await apresLaFeuille(p.page);
       await p.page.getByRole('button', { name: /^Tes données/ }).click();
@@ -1198,6 +1213,132 @@ describe('`GET /api/droits` muet ou refusé (revue des écrans de l’intégrati
       await p.page.locator('section.ecran[data-ecran="droits"]').getByText(PANNE).waitFor();
       assert.equal(await p.page.locator('section.ecran[data-ecran="droits"] [aria-busy="false"]').count(), 1, 'l’attente s’arrête');
       assert.equal(srv.corpsDe('GET /api/droits').length, 4);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Revue des écrans de l'intégration 3, partie 4, constat 1 : la feuille et l'écran dessinaient le même avis. La panne
+  // lue dans la feuille restait sous « Tout effacer », la feuille rouverte la montrait sans attendre, et elle restait
+  // même après l'adresse venue.
+  test('partie 4, constat 1 : la panne lue dans « Signaler » reste dans la feuille ; fermée, rien sous les rangées ; rouverte, elle attend sa demande ; l’adresse venue, rien sous les rangées', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versLesReglages({ srv });
+    const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+    try {
+      // 1. Ouverte, le serveur muet : la panne dans la feuille, rien derrière elle.
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      await lacher(p.page, lachers, 0, null);
+      await feuille.getByText(PANNE).waitFor();
+      assert.equal(await feuille.locator('[aria-busy="false"]').count(), 1, 'l’attente s’arrête');
+      await rienDessous(p.page, '1, la feuille ouverte');
+      // 2. Fermée : rien sous les rangées.
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await rienDessous(p.page, '2, la feuille fermée');
+      // 3. Rouverte, sa demande en route : l'attente, pas l'ancienne panne.
+      await apresLaFeuille(p.page);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      await attendre(async () => lachers.length > 1);
+      assert.equal(await feuille.locator('[aria-busy="true"]').count(), 1, 'la feuille attend');
+      assert.ok(!m(await feuille.innerText()).includes(m(PANNE)), 'pas l’ancienne panne');
+      await rienDessous(p.page, '3, rouverte');
+      // 4. Le serveur répond : l'adresse ; fermée, rien sous les rangées.
+      await lacher(p.page, lachers, 1, BLANCS);
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      await rienDessous(p.page, '4, l’adresse venue');
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await rienDessous(p.page, '4, la feuille fermée');
+      assert.deepEqual(await verifierEcran(p.page), []);
+      assert.equal(srv.corpsDe('GET /api/droits').length, 2);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Relecture des corrections de la partie 4, constat B : la panne de la demande la plus récente restait sous l'adresse
+  // quand une demande plus ancienne répondait ensuite.
+  test('relecture des corrections, constat B : la demande récente échoue, puis l’ancienne répond ; l’adresse, sans la panne dessous', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versLesReglages({ srv });
+    const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+    try {
+      // Ouverte, le serveur lent ; fermée, rouverte : une seconde demande part.
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      await attendre(async () => lachers.length > 0);
+      await p.page.locator('.voile').click();
+      await p.page.waitForSelector('.feuille', { state: 'detached' });
+      await apresLaFeuille(p.page);
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      // La seconde échoue tout de suite : la panne, dans la feuille.
+      await lacher(p.page, lachers, 1, null);
+      await feuille.getByText(PANNE).waitFor();
+      // La première répond enfin : l'adresse, sans la panne dessous.
+      await lacher(p.page, lachers, 0, BLANCS);
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      assert.ok(!m(await feuille.innerText()).includes(m(PANNE)), `pas la panne sous l’adresse : « ${await feuille.innerText()} »`);
+      await rienDessous(p.page, 'l’adresse venue');
+      assert.equal(srv.corpsDe('GET /api/droits').length, 2);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('partie 4, constat 1, la variante : la demande de N6 encore en route quand « Signaler » s’ouvre ; sa panne ne s’écrit pas dans la feuille, qui attend la sienne', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versTesDonnees({ srv });
+    const feuille = p.page.getByRole('dialog', { name: 'Signaler un problème' });
+    try {
+      // N6 ouvert, puis quitté jusqu'aux Réglages, sa demande en route.
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await p.page.getByRole('button', { name: '← Tes données' }).click();
+      await attendreEcranCharge(p.page, 'tes_donnees');
+      await p.page.getByRole('button', { name: '← Réglages' }).click();
+      await attendreEcranCharge(p.page, 'reglages');
+      // « Signaler » ouverte : sa propre demande part.
+      await p.page.getByRole('button', { name: /^Signaler un problème/ }).click();
+      await feuille.waitFor();
+      await attendre(async () => lachers.length > 1);
+      // La demande de N6 échoue : la feuille attend toujours la sienne, et rien ne s'écrit nulle part.
+      await lacher(p.page, lachers, 0, null);
+      assert.equal(await feuille.locator('[aria-busy="true"]').count(), 1, 'la feuille attend la sienne');
+      assert.ok(!m(await feuille.innerText()).includes(m(PANNE)), 'pas la panne de N6 dans la feuille');
+      await rienDessous(p.page, 'la panne de N6');
+      // La sienne répond : l'adresse.
+      await lacher(p.page, lachers, 1, BLANCS);
+      await feuille.getByText('contact-k4@exemple.invalid', { exact: false }).waitFor();
+      await rienDessous(p.page, 'l’adresse venue');
+      assert.equal(srv.corpsDe('GET /api/droits').length, 2);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  test('N6 rouvert pendant que la demande de l’ouverture d’avant est en route : sa panne ne s’écrit pas sur la nouvelle, qui attend la sienne', async () => {
+    const { srv, lachers } = droitsRetenus();
+    const p = await versTesDonnees({ srv });
+    const n6 = p.page.locator('section.ecran[data-ecran="droits"]');
+    try {
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await p.page.getByRole('button', { name: '← Tes données' }).click();
+      await attendreEcranCharge(p.page, 'tes_donnees');
+      await p.page.getByRole('button', { name: /^Qui, durée, droits/ }).click();
+      await attendreEcran(p.page, 'droits');
+      await attendre(async () => lachers.length > 1);
+      await lacher(p.page, lachers, 0, null);
+      assert.equal(await n6.locator('[aria-busy="true"]').count(), 1, 'N6 attend la sienne');
+      assert.ok(!(await texte(p.page)).includes(m(PANNE)), 'pas la panne de l’ouverture d’avant');
+      // Témoin : la sienne muette, la panne s'y lit.
+      await lacher(p.page, lachers, 1, null);
+      await n6.getByText(PANNE).waitFor();
+      assert.equal(srv.corpsDe('GET /api/droits').length, 2);
     } finally {
       await p.fermer();
     }

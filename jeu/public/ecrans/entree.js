@@ -37,8 +37,10 @@ import {
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
-import { ecranCompte, ecranRejoindre, finDuLienDite, lienDejaRejoint, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien } from './compte.js';
-import { dessinerDefiArrete, refusEnCours } from './defi-arrete.js';
+import {
+  ecranCompte, ecranRejoindre, effacementPeutEtreFait, finDuLienDite, lienDejaRejoint, lienDuDefiConclu, meConnecter, suivreLeDefiDuLien,
+} from './compte.js';
+import { defiArreteSurLeLien, dessinerDefiArrete } from './defi-arrete.js';
 import { QDD_EN_PAGES, apresLeDessin, feuilleEnPages, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import {
   dessinerReglagesHorsOnglets, dessinerToutEffacer, ligneReglages, lireDroits, ouvrirToutEffacerDepuisLaCarte, reglagesHorsOnglets, texteDeN6,
@@ -134,7 +136,8 @@ const memoire = {
   /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
    *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublierLeDefi`). */
   rienEfface: false,
-  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  /** Le refus est venu après un envoi resté sans réponse, ou revenu en erreur du serveur : l'écran de fin dit qu'on ne
+   *  sait pas. */
   incertain: false,
   /** Le texte suivant, ou le bilan, refusé sans relecture de l'état : une erreur du serveur, trop de demandes, ou un
    *  refus « l'étape a changé » revenu pendant une relecture. L'écran dit l'avis, avec « Réessayer »
@@ -173,8 +176,9 @@ const memoire = {
 /** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (constat 3). */
 let nouvellesSessions = 0;
 
-/** Un envoi d'« Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
- *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). La marque est celle de
+/** Un envoi d'« Effacer mes réponses » est resté sans réponse, ou revenu en erreur du serveur (compte.js,
+ *  `effacementPeutEtreFait`) : l'effacement a pu se faire, et un refus faute de session qui suit ne prouve plus rien
+ *  (revue de code de « Rien n'a été effacé », constat 1). La marque est celle de
  *  la session, pas du défi : un lien touché pendant l'envoi ne l'oublie pas. Elle s'oublie avec une nouvelle session
  *  (`oublierLaFinDEffacement`), ou sur l'écran de fin, qui l'a lue (revue du sixième tour de l'intégration 1,
  *  constat 2). */
@@ -935,6 +939,7 @@ function effacerMesReponses(g) {
         finir(true);
         return;
       }
+      if (effacementPeutEtreFait(r.reponse.erreur)) envoiSansReponse = true;
       if (ici) memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
@@ -1177,8 +1182,9 @@ function dessinerIssue(vue, g, i) {
     case 'inconnu':
       // Le lien d'un défi arrêté, touché de nouveau (D-115, point 18) : l'écran du défi arrêté, pas « Ce lien ne marche
       // pas », qui renverrait vers l'invitant parti. Son « Effacer » refusé faute de session reste jusqu'à « Fermer »,
-      // même quand l'état relu ne dit plus `defi_arrete` (intégration 3, partie 4).
-      if (vue.etat?.parcours.etape === 'defi_arrete' || refusEnCours()) return dessinerDefiArrete(vue, g);
+      // même quand l'état relu ne dit plus `defi_arrete`, sur ce lien seulement, que l'état ait été relu ou non
+      // (intégration 3, partie 4, sa revue, remarque b, et la relecture des corrections, constat A ; `defiArreteSurLeLien`).
+      if (defiArreteSurLeLien(vue)) return dessinerDefiArrete(vue, g);
       return page('lien_illisible', t(E.lienIllisible.titre), [p(t(E.lienIllisible.texte))], true);
     case 'complet':
       return page('lien_complet', t(E.complet.titre), [p(t(E.complet.texte)), p(remplir(E.complet.dire, { pseudo: i.invitant }))], false);

@@ -711,8 +711,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
 }
 /* Quand la feuille défile (l'ouverture en 320 × 568, ou le texte agrandi, à toute taille), la rangée de « Fermer » reste
    en haut : refuser ne devient jamais plus long que lire (condition 6 de Juridique ; Direction artistique,
-   qdd-360x640-resserrement-da.md, 3 ; intégration 3, partie 4). Les parties, coupées pour tenir, ne défilent pas. */
+   qdd-360x640-resserrement-da.md, 3 ; intégration 3, partie 4). Les parties, coupées pour tenir, ne défilent pas.
+   Ce que la main amène au clavier, ou avec VoiceOver, s'arrête sous elle, jamais dessous : `scroll-padding-top`, à sa
+   hauteur mesurée sur l'ouverture, 44 px avec le texte de 16 à 32 px, en 320 × 568, 360 × 640 et 375 × 667 (la cible
+   de « Fermer », dont le texte ne dépasse pas). Sur une partie, la rangée prend deux lignes en 320 px de large et 32 px
+   de texte (83,5 px), mais une partie ne défile pas (revue des écrans de l'intégration 3, partie 4, remarque a). */
 [data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }
+[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }
 
 /* Les droits sans cercle (droits-sans-cercle-ux.md) : « Réglages › » en bas du corps de 5.1, au-dessus du bouton ; sur
    le refus d'une nouvelle carte, sous « Tout effacer ». Ce que VoiceOver lit seul de la rangée des cercles (« Tes

@@ -29,6 +29,7 @@
 
 import { avis, btn1, btn2, ecran, h, lien, p, t } from '../composants.js';
 import { TEXTES } from '../textes.js';
+import { effacementPeutEtreFait } from './compte.js';
 import { lienAffiche, oublierLeDefi } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
@@ -51,12 +52,18 @@ const memoire = {
   /** « Effacer » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou qu'on ne
    *  sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
-  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit « C'est effacé, ou ça le sera. ». */
+  /** Le refus est venu après un envoi resté sans réponse, ou revenu en erreur du serveur : l'écran de fin dit
+   *  « C'est effacé, ou ça le sera. ». */
   incertain: false,
-  /** Un envoi d'« Effacer » est resté sans réponse : l'effacement a pu se faire, et un refus faute de session qui suit
-   *  ne prouve plus rien. La marque est celle de la session : elle s'oublie avec une nouvelle session
-   *  (`oublierLaFinDEffacement`), ou sur l'écran de fin, qui l'a lue (comme entree.js, `envoiSansReponse`). */
+  /** Un envoi d'« Effacer » est resté sans réponse, ou revenu en erreur du serveur (compte.js,
+   *  `effacementPeutEtreFait`) : l'effacement a pu se faire, et un refus faute de session qui suit ne prouve plus rien.
+   *  La marque est celle de la session : elle s'oublie avec une nouvelle session (`oublierLaFinDEffacement`), ou sur
+   *  l'écran de fin, qui l'a lue (comme entree.js, `envoiSansReponse`). */
   sansReponse: false,
+  /** Le lien que l'écran montrait quand « Effacer » a été refusé faute de session (`lienAffiche`), ou null : ce lien,
+   *  touché de nouveau, garde le refus ; un autre lien mort dit « Ce lien ne marche pas » (entree.js, l'issue
+   *  `inconnu` ; revue des écrans de l'intégration 3, partie 4, remarque b). @type {string | null} */
+  lienDuRefus: null,
 };
 
 /** Le nombre de sessions rangées : un effacement revenu après une nouvelle session ne montre rien (comme compte.js et
@@ -84,6 +91,7 @@ function oublier() {
   aller('ecran');
   memoire.rienEfface = false;
   memoire.incertain = false;
+  memoire.lienDuRefus = null;
 }
 
 /** L'état relu ne connaît plus de session (ecrans.js, `oublierLesFinsDEffacement`) : « C'est effacé. », laissé sans
@@ -101,9 +109,22 @@ export function oublierLaFinDEffacement(o = {}) {
 }
 
 /** Un refus d'effacer est gardé jusqu'à « Fermer » : l'état relu ne dit plus `defi_arrete`, mais l'écran reste, sur
- *  l'accueil (`refusGarde`) comme sur le lien touché de nouveau (entree.js, l'issue `inconnu`). */
-export function refusEnCours() {
+ *  l'accueil (`refusGarde`). */
+function refusEnCours() {
   return memoire.ou === 'efface' && memoire.rienEfface;
+}
+
+/** L'issue `inconnu` d'un lien touché (entree.js) : l'écran du défi arrêté, plutôt que « Ce lien ne marche pas » ? Le
+ *  lien d'un défi arrêté, oui, d'après l'état. Mais un refus qui attend son « Fermer » ne croit plus cet état : le jeton
+ *  est parti, et l'état n'est pas toujours relu avant le lien suivant. Seul le lien que l'écran montrait au refus le
+ *  garde ; un autre lien mort dit « Ce lien ne marche pas », et le refus revient à l'accueil (revue des écrans de
+ *  l'intégration 3, partie 4, remarque b ; relecture de ses corrections, constat A). @param {Vue} vue */
+export function defiArreteSurLeLien(vue) {
+  if (refusEnCours()) {
+    const jeton = lienAffiche(vue);
+    return jeton !== null && memoire.lienDuRefus === jeton;
+  }
+  return vue.etat?.parcours.etape === 'defi_arrete';
 }
 
 /** Un refus d'effacer gardé jusqu'à « Fermer », quand l'état relu mène à l'accueil (ecrans.js, `accueilOuRefus`) : son
@@ -114,8 +135,10 @@ export function refusGarde(vue, g) {
 
 /** « Effacer » : `POST /api/tout-effacer` (CONTRAT.md, 2.12), puis le jeton part du trousseau et de la mémoire, et
  *  l'écran de fin le dit : « C'est effacé. », ou, refusé faute de session, « Rien n'a été effacé. » (ou, après un envoi
- *  resté sans réponse, « C'est effacé, ou ça le sera. »). Son « Fermer » mène à N1 (`fermer`). @param {Gestes} g */
-async function effacer(g) {
+ *  resté sans réponse, « C'est effacé, ou ça le sera. »). Son « Fermer » mène à N1 (`fermer`). `lienDuGeste` : le lien
+ *  que l'écran montrait au toucher (`lienAffiche`), gardé avec le refus.
+ *  @param {Gestes} g @param {string | null} lienDuGeste */
+async function effacer(g, lienDuGeste) {
   if (memoire.occupe) return;
   memoire.occupe = true;
   memoire.avis = null;
@@ -134,11 +157,13 @@ async function effacer(g) {
         await g.oublierJeton();
         aller('efface');
         memoire.rienEfface = true;
+        memoire.lienDuRefus = lienDuGeste;
         memoire.incertain = incertain;
         memoire.sansReponse = false;
         focaliserTitre();
         return;
       }
+      if (effacementPeutEtreFait(r.reponse.erreur)) memoire.sansReponse = true;
       memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
@@ -195,7 +220,7 @@ export function dessinerDefiArrete(vue, g) {
       nom: 'defi_arrete_effacer', seul: true,
       corps: [h('h1', { classe: 'ttl', tabindex: -1 }, t(K.effacer.titre)), p(t(E.carte.effacerCreateur)), avis(memoire.avis)],
       bas: [
-        btn1(K.effacer.effacer, () => void effacer(g), { inactif }),
+        btn1(K.effacer.effacer, () => void effacer(g, lienMontre), { inactif }),
         btn2(K.effacer.annuler, () => { aller('ecran'); g.rendre(); }, { inactif }),
       ],
     });
