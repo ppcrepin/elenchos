@@ -29,6 +29,7 @@
 
 import { avis, btn1, btn2, ecran, h, lien, p, t } from '../composants.js';
 import { TEXTES } from '../textes.js';
+import { effacementPeutEtreFait } from './compte.js';
 import { lienAffiche, oublierLeDefi } from './entree.js';
 
 /** @typedef {import('./type.js').Vue} Vue */
@@ -51,11 +52,13 @@ const memoire = {
   /** « Effacer » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou qu'on ne
    *  sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
-  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit « C'est effacé, ou ça le sera. ». */
+  /** Le refus est venu après un envoi resté sans réponse, ou revenu en erreur du serveur : l'écran de fin dit
+   *  « C'est effacé, ou ça le sera. ». */
   incertain: false,
-  /** Un envoi d'« Effacer » est resté sans réponse : l'effacement a pu se faire, et un refus faute de session qui suit
-   *  ne prouve plus rien. La marque est celle de la session : elle s'oublie avec une nouvelle session
-   *  (`oublierLaFinDEffacement`), ou sur l'écran de fin, qui l'a lue (comme entree.js, `envoiSansReponse`). */
+  /** Un envoi d'« Effacer » est resté sans réponse, ou revenu en erreur du serveur (compte.js,
+   *  `effacementPeutEtreFait`) : l'effacement a pu se faire, et un refus faute de session qui suit ne prouve plus rien.
+   *  La marque est celle de la session : elle s'oublie avec une nouvelle session (`oublierLaFinDEffacement`), ou sur
+   *  l'écran de fin, qui l'a lue (comme entree.js, `envoiSansReponse`). */
   sansReponse: false,
 };
 
@@ -139,6 +142,7 @@ async function effacer(g) {
         focaliserTitre();
         return;
       }
+      if (effacementPeutEtreFait(r.reponse.erreur)) memoire.sansReponse = true;
       memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }

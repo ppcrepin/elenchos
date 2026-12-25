@@ -53,6 +53,7 @@
 import { avis, btn1, btn2, ecran, feuille, h, lien, p, retour, small, t, titre } from '../composants.js';
 import * as natif from '../natif.js';
 import { ouvrirCreerUnCercle, ouvrirTesCercles } from './cercles.js';
+import { effacementPeutEtreFait } from './compte.js';
 import { QDD_EN_PAGES, apresLeDessin, nouvelleLecture, ouverture, partie, revenirAuSommaire } from './droits-pages.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -129,11 +130,13 @@ const memoire = {
   /** `POST /api/tout-effacer` refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
    *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
-  /** Un envoi de `POST /api/tout-effacer` est resté sans réponse (le réseau, ou une réponse perdue) : l'effacement a pu se
-   *  faire, et un refus faute de session qui suit ne prouve plus que rien n'est effacé (revue de code de « Rien n'a été
+  /** Un envoi de `POST /api/tout-effacer` est resté sans réponse (le réseau, ou une réponse perdue), ou revenu en erreur
+   *  du serveur (compte.js, `effacementPeutEtreFait`) : l'effacement a pu se faire, et un refus faute de session qui
+   *  suit ne prouve plus que rien n'est effacé (revue de code de « Rien n'a été
    *  effacé », constat 1). Il vaut pour la session qui a envoyé, et s'oublie avec elle (`oublierLeCompte`). */
   sansReponse: false,
-  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  /** Le refus est venu après un envoi resté sans réponse, ou revenu en erreur du serveur : l'écran de fin dit qu'on ne
+   *  sait pas. */
   incertain: false,
   /** « Quitter un cercle ». @type {Quitter} */
   quitter: SANS_QUITTER,
@@ -486,6 +489,7 @@ function toutEffacer(g) {
         focaliserTitre();
         return;
       }
+      if (effacementPeutEtreFait(x.reponse.erreur)) memoire.sansReponse = true;
       memoire.avis = g.messageErreur(x.reponse.erreur);
       return;
     }

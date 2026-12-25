@@ -139,11 +139,12 @@ const memoire = {
   /** « Effacer mes réponses » refusé faute de session (`non_connecte`) : l'écran de fin dit « Rien n'a été effacé. », ou
    *  qu'on ne sait pas (`incertain`). Il vit et s'oublie avec cet écran (`oublier`). */
   rienEfface: false,
-  /** Un envoi de « Effacer mes réponses » est resté sans réponse : l'effacement a pu se faire, et un refus faute de
-   *  session qui suit ne prouve plus rien (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le
-   *  parcours (`oublier`). */
+  /** Un envoi de « Effacer mes réponses » est resté sans réponse, ou revenu en erreur du serveur
+   *  (`effacementPeutEtreFait`) : l'effacement a pu se faire, et un refus faute de session qui suit ne prouve plus rien
+   *  (revue de code de « Rien n'a été effacé », constat 1). Il s'oublie avec le parcours (`oublier`). */
   sansReponse: false,
-  /** Le refus est venu après un envoi resté sans réponse : l'écran de fin dit qu'on ne sait pas. */
+  /** Le refus est venu après un envoi resté sans réponse, ou revenu en erreur du serveur : l'écran de fin dit qu'on ne
+   *  sait pas. */
   incertain: false,
 };
 
@@ -479,6 +480,21 @@ async function validerLeCode(vue, g) {
   });
 }
 
+/** Une erreur revenue de `POST /api/tout-effacer` après laquelle l'effacement a pu se faire, comme après un envoi resté
+ *  sans réponse : `erreur_serveur`, un défaut survenu pendant le travail du serveur (src/serveur/serveur.ts). Par
+ *  exemple, la base perdue au moment de valider : l'effacement est fait, mais le serveur ne le sait pas ; son second
+ *  passage (routes/reglages.ts) échoue sur la même panne, et il répond 500. Le refus faute de session qui suit ne
+ *  prouve alors plus rien : l'effacement emporte la session. `indisponible` n'est pas dans le contrat de cette route
+ *  (CONTRAT.md, 2.12) : compté par prudence. Les autres refus (trop de demandes, requête invalide, origine refusée,
+ *  mise à jour requise) viennent avant le travail de la route. La phrase de l'écran de fin reste vraie si rien n'était
+ *  effacé : un joueur provisoire s'efface de lui-même 7 jours après sa création (src/base/menage.ts), et un compte
+ *  retrouve son compte avec « J'ai déjà un compte ». Les quatre chemins de l'effacement s'en servent (compte.js,
+ *  entree.js, defi-arrete.js, reglages.js ; revue des écrans de l'intégration 3, partie 4, constat 2).
+ *  @param {string} erreur */
+export function effacementPeutEtreFait(erreur) {
+  return erreur === 'erreur_serveur' || erreur === 'indisponible';
+}
+
 /** « Effacer » (mots-etape2.md, partie 18) : `POST /api/tout-effacer`, accepté en session provisoire (CONTRAT.md, 2.12 ;
  *  route du travail 2-9). Le jeton part ensuite, du trousseau et de la mémoire (`oublierJeton`, 2-9). Sert à l'écran du
  *  compte (1.8) et à « Ce cercle est complet » (N15). @param {Gestes} g */
@@ -503,6 +519,7 @@ async function effacerMesReponses(g) {
         aller('efface');
         return;
       }
+      if (effacementPeutEtreFait(r.reponse.erreur)) memoire.sansReponse = true;
       memoire.avis = g.messageErreur(r.reponse.erreur);
       return;
     }
