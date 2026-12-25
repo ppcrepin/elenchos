@@ -62,7 +62,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
    - Changez sa valeur, par le bouton qui modifie sa ligne (un crayon ▲) : `25`. Deux chiffres, rien d'autre : ni espace, ni « 1.0 », ni parenthèses. Validez, puis enregistrez si Scalingo vous le demande.
    - S'il n'est pas dans la liste, ajoutez-le comme au geste 2 : nom `FABRICATION_MINIMALE`, valeur `25`.
    - Ce n'est pas un secret. Ne touchez à aucun autre réglage.
-   - Ne redémarrez pas encore : le geste 5 redémarre le serveur pour les deux réglages.
+   - Ne redémarrez pas encore : le geste 5 redémarre le serveur pour les deux réglages. Si vous savez que votre père joue dans Chrome en ce moment, attendez qu'il ait fini avant le geste 5.
 
 5. Cliquez sur le bouton **Restart** de l'application ▲. Le serveur ne lit ses réglages qu'en démarrant : enregistrer ne suffit pas. Si Scalingo redémarre de lui-même, laissez-le faire.
 6. Attendez deux minutes, puis ouvrez l'onglet **Logs** ▲. Chaque ligne commence par son heure ▲.
@@ -70,8 +70,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
    - Cherchez ensuite `ALERTE_PORTEUR`. Le serveur écrit ses lignes de démarrage à la suite, et `"pret"` vient à la fin. Regardez donc juste au-dessus de cette ligne `"pret"`, à la même minute : aucune ne doit contenir `ALERTE_PORTEUR`.
    - Une ligne plus ancienne le contient peut-être, avec « reglages incomplets ». Elle date d'avant votre réglage : c'est normal.
    - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas votre réglage. Corrigez son nom ou sa valeur dans **Environment** ▲, puis refaites les gestes 4 à 6.
-   - Le matin où vous posez la version minimale seule (« Si la version 25 n'est pas sur votre iPhone », à la fin) : si vous nous avez déjà écrit « Clés Apple nommées », sautez les deux tirets qui suivent.
-   - Cherchez enfin `APPLE_ID_CLE_CONNEXION`, puis `APPLE_CLE_CONNEXION`. Ce sont deux noms de réglage d'Apple, pas des secrets. Regardez les mêmes lignes : juste au-dessus de la ligne `"pret"`, à la même minute.
+   - Si vous ne nous avez pas encore écrit « Clés Apple nommées », cherchez enfin `APPLE_ID_CLE_CONNEXION`, puis `APPLE_CLE_CONNEXION`. Ce sont deux noms de réglage d'Apple, pas des secrets. Regardez les mêmes lignes : juste au-dessus de la ligne `"pret"`, à la même minute.
    - Écrivez-nous seulement « Clés Apple nommées : oui » si l'une de ces lignes contient l'un des deux noms, ou « Clés Apple nommées : non » sinon. Rien d'autre de la ligne. Ne touchez pas à ces deux réglages.
    - Si vous avez posé ou trouvé `25` au geste 4 bis, cherchez aussi `FABRICATION_MINIMALE`, dans les mêmes lignes. Aucune ne doit le contenir.
    - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas la valeur. Il laisse alors jouer toutes les versions, comme avant : rien n'est cassé. Corrigez la valeur dans **Environment** ▲, `25` exactement, puis refaites les gestes 5 et 6. Si la ligne revient après cette seconde fois, arrêtez-vous : écrivez-nous seulement « Version minimale nommée : oui », puis faites « Revenir en arrière », plus bas.
@@ -207,7 +206,7 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 - Pendant la minute du redémarrage, recharger peut ne pas suffire : il suffit de réessayer une minute plus tard.
 - Rien à faire de votre côté. Si votre père vous en parle, ce toucher suffit.
 
-**Revenir en arrière.** Seulement si votre iPhone montre « Une nouvelle version t’attend » alors que la page du geste 6 bis lit `25`, ou si nous vous le demandons. Jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple.
+**Revenir en arrière.** Dans trois cas seulement : votre iPhone montre « Une nouvelle version t’attend » alors que la page du geste 6 bis lit `25` ; le geste 6 vous y envoie ; ou nous vous le demandons. Jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple.
 1. Chez Scalingo, onglet **Environment** ▲ : la valeur de `FABRICATION_MINIMALE` redevient `0`. Ne touchez pas à `ALERTE_PORTEUR`.
 2. Cliquez sur **Restart** ▲. Deux minutes plus tard, dans **Logs** ▲, la ligne `"pret"` la plus basse date d'après ce redémarrage.
 3. La page du geste 6 bis lit `0`.

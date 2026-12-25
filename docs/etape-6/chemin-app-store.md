@@ -146,7 +146,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 - **Le serveur est mis à jour avant l'application, à partir de la même version du code.** Deux numéros sont écrits dans le code du serveur. Ils disent à partir de quelle version de l'application celle-ci reçoit deux écrans nouveaux : le défi arrêté (« Ce lien ne marche plus ») et la phrase de la semaine sans curseur. Ils s'écrivent dans la version même que l'on fabrique, jamais avant : à 25, le prochain numéro de l'outil de fabrication.
 - **Une précaution.** L'outil de fabrication ne tourne pas d'ici là, sauf pour la nouvelle version. Lancé par erreur avec l'ancien code, il donnerait le numéro 25 à une application qui ne sait pas dessiner ces écrans. Si cela arrive, les deux numéros s'écrivent au numéro suivant. Un numéro trop grand ne fait que retarder ces deux écrans d'une version.
 - **Le numéro peut être plus grand que 25** si une fabrication échoue avant de réussir. Ce n'est pas grave : les numéros écrits à 25 restent justes. Vous lisez le vrai numéro dans TestFlight.
-- **La version minimale passe à 25**, dès que la version 25 est installée sur votre iPhone : c'est une condition de Juridique. C'est un réglage chez Scalingo, donc avant l'envoi. Chrome n'en est pas touché : sa page prend d'elle-même le numéro minimal (lu dans le code). Une page de Chrome restée ouverte pendant le redémarrage garde l'ancien numéro. D'après le code, elle montre alors un seul écran, « Une nouvelle version t'attend », avec un bouton « Recharger la page » ; un choix pas encore envoyé est à refaire. D'où la consigne du guide : poser ce réglage quand personne ne joue dans Chrome, à votre connaissance.
+- **La version minimale passe à 25**, dès que la version 25 est installée sur votre iPhone : c'est une condition de Juridique. C'est un réglage chez Scalingo, donc avant l'envoi. Chrome n'a rien à installer : sa page prend d'elle-même le numéro minimal quand on la recharge (lu dans le code). Une page de Chrome restée ouverte pendant le redémarrage garde l'ancien numéro. D'après le code, elle montre alors un seul écran, « Une nouvelle version t'attend », avec un bouton « Recharger la page » ; un choix pas encore envoyé est à refaire. D'où la consigne du guide : poser ce réglage quand personne ne joue dans Chrome, à votre connaissance.
 
 ### 3.2 La règle d'Apple sur la suppression du compte : réglée dans le code, essayée avant l'envoi
 
@@ -208,12 +208,12 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 - **Le Fidèle** suit le jeu : « qui a répondu à chaque texte ».
 - **Les notes internes** de la fiche sont corrigées : le portrait, les tempéraments et les badges rares sont dans la version 1.0.
 - **Les captures** se refont sur la version 25, avec l'outil adapté au jeu complet. La première montre l'écran du texte du jour, avec la petite ligne « Tu donnes ton avis. ». Ni le portrait ni Le Cercle ne sont en vitrine : pendant la campagne, le portrait ressemblerait à un test politique. C'est le choix de la Direction artistique ; Juridique ne s'y oppose pas. Les images étant publiées à votre nom, ce choix vous est dit en une ligne.
-- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il servirait aux trois premières images. Juridique le vérifie.
+- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images, du jour où l'on y répond à sa révélation. Juridique l'a vérifié, et la Direction artistique l'accepte.
 - **« Nouveautés »** : rien pour une première version.
 
 ### 3.7 Le guide pas-à-pas
 
-Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y attend désormais votre réponse sur l'e-mail. La description et l'effacement des relecteurs portent un avertissement. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
+Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y attend désormais votre réponse sur l'e-mail. L'effacement des relecteurs porte un avertissement ; la description de 4.5 c est celle de la fiche, mot pour mot. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
 
 ---
 
