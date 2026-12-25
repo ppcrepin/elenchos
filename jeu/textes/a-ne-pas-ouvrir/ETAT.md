@@ -1561,3 +1561,26 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Vague 16** (`verifications/vague-16/`) : annotation (paquets A et B, clé à part), relevé, recoupement, fidélité (`a-verifier.md`, huit points, et la fiche lisible). Point bloquant pour l'entrée : le sort de l'article premier dans le texte final (point 7).
 - **Pistes lues et écartées pour la suite** : 7880 (le débat se lit « indépendance ou ouverture », dans le sens déjà majoritaire) ; 9202 (tension incertaine entre plusieurs lectures) ; dans la loi de programmation militaire, les amendements lus servent l'indépendance ou la sécurité contre la liberté, pas les sens qui manquent. Pistes non lues : le projet de loi sur les fraudes sociales et fiscales (février et mars 2026) pour « solidarité ou responsabilité » ; le projet de loi sur la protection des enfants (juillet 2026) pour « sécurité ou liberté » ; un second texte du dossier de T44 (5228).
 - Jour 30 et suivants : rien d'écrit, faute de temps.
+
+## 25 décembre 2026 — vingt-cinquième agent Contenu : T43 entrée au jour 28 ; le blocage C21 de la table entière levé par la planification
+
+*Brief de l'orchestrateur : écrire les jours 30 et suivants (D-102 point 1 : D-074 point 5 et D-097 valent décision par délégation ; clés de C24 permises), T43 au jour 28 et T44 au jour 29 pour l'enchaînement ; puis, en cours de route, entrer T43 après sa relecture à l'aveugle de reprise (0 écart) et régler le blocage C21 signalé sur la table entière. Scripts : `contenu-25-scripts/` (`etat.py`, `essai.py`, `chaine.sh`, `entrer43.py`) ; sorties : `contenu-25/` (scratchpad).*
+
+### 1. L'entrée de T43
+
+- **Relecture à l'aveugle de reprise** (`verifications/vague-15/annotation-reprise/`) : 3 éléments, 0 écart. Le premier annotateur B avait lu la partie « comparaison » des briefs : ses réponses sont mises à part (`reponses-b-non-aveugle.json`, `doutes-b-non-aveugle.md`) et un annotateur neuf a refait le travail (`reponses-b.json`). Doutes jugés (A.7 point 10) : A retient la tension de la clé, deux autres lectures envisagées et écartées par lui ; B hésite une seconde sur la règle visée par r1, réponse maintenue, conforme. Rien à remplacer.
+- **Répétée d'abord sur une copie** (`contenu-25/e43/`, `essai.py`) : T43 au rang 28, case « remplacement N » retirée (la table la plaçait au jour 28, comme l'essai du vingt-quatrième agent).
+- **Sur le dépôt** (`entrer43.py`) : T43 ajoutée à `source/lot-source.json` au rang 28 ; notes « Attente » remplacée par « Entrée », « Place » ajoutée ; la case « remplacement N » sort de `source/cases-prevues.json` (27 cases) ; la fiche sort de `source/en-attente/` (restent 7260, T15, T44).
+- **`planifier.py`** : ordre trouvé à l'essai 3, 59 cases ; **`table_md.py`** ; **`construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22`** : 31 textes, **0 bloquant**. Lot et table identiques, octet pour octet, à ceux de la répétition.
+- **Rien d'autre ne bouge** : les 30 textes déjà au lot sont identiques, empreinte comprise ; T43 s'ajoute (`124a350f`) ; groupes et commissions inchangés.
+- **Clés** : aucune neuve (24 en tout).
+- **Serveur** (`node outils/controle-textes.ts textes/a-ne-pas-ouvrir/lot-test.json --lancement --comptes --premier-jour P --confirmations … --organes …`), P = 22 puis 21 décembre : **OK**, 31 textes.
+- **Vrai démarrage** (`contenu-23-d097-scripts/demarrer.sh`, base PostgreSQL jetable démarrée puis arrêtée dans le même geste) : « textes importes », « pret » ; 31 textes et 28 jours au calendrier, du 23 décembre au 19 janvier (P = 22), du 22 décembre au 18 janvier (P = 21) (`contenu-25/demarrage-43-*.log`).
+- **`npm run -s controle`** dans `jeu/` : **code 0** (`contenu-25/npm-controle-43.txt`).
+
+### 2. Le blocage C21 sur la table entière, avec T44 au jour 29
+
+- **Cause** : l'essai du vingt-quatrième agent (`contenu-24/essai3/`) mettait T44 dans une table faite avant elle, sans relancer `planifier.py`. Les cases prévues gardaient leur ordre ancien, d'où les fenêtres à trop de suppressions rejetées.
+- **Essai** (`contenu-25/e4344/`) : T43 au jour 28, T44 au jour 29, cases « remplacement N » et « remplacement W » retirées (celles que la table plaçait aux jours 28 et 29), **`planifier.py` relancé** : ordre trouvé à l'essai 1, 59 cases ; `construire.py` : 32 textes, **0 bloquant**, sur le lot écrit comme sur la table entière.
+- **Donc** : aucune case à changer. À l'entrée de T44, retirer la case « remplacement W » et relancer `planifier.py` avant `construire.py`.
+- **Ce qui pèse sur la suite (C21)** : dans les fenêtres qui suivent, les suppressions rejetées sont déjà nombreuses (fenêtre 2-29 : 16 titres « Supprimer », 6 adoptés ; 14 lignes fixes de suppression, 5 adoptées, à la borne). Un texte neuf ne doit pas être une suppression rejetée tant que des suppressions adoptées du début ne sortent pas des fenêtres ; une suppression adoptée aide.

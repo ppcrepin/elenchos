@@ -1,0 +1,1 @@
+- A52827 : « la règle actuelle » se lit comme le droit en vigueur (la continuité telle qu'elle existe), donc une raison favorable à la suppression ; un lecteur pressé, avec « la nouvelle règle » dans le titre, peut hésiter une seconde sur la règle visée. Hésitation légère, réponse maintenue.

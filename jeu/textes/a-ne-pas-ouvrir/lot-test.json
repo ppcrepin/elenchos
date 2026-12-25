@@ -3287,6 +3287,112 @@
       ],
       "erratum": null,
       "empreinte": "b1d8d94c5a3d90564f4c25c88e0ffaa73cac351f17bc85dca7d736906568a1f9"
+    },
+    {
+      "id": "T43",
+      "role": "jour",
+      "rang": 28,
+      "titre": "Supprimer la nouvelle règle pour bâtir en montagne",
+      "lignes": [
+        "En montagne, on doit en principe bâtir en continuité des villages et des hameaux.",
+        "Une route ou une autre coupure physique ne suffirait plus à rompre cette continuité.",
+        "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+      ],
+      "tension": "P",
+      "sens": 0,
+      "commission": "commission du développement durable et de l'aménagement du territoire",
+      "auteur": {
+        "type": "depute",
+        "nom": "Jean-François Coulomme",
+        "feminin": false,
+        "groupe": "La France insoumise - Nouveau Front Populaire",
+        "depot": "2026-05-07"
+      },
+      "vote": {
+        "objet": "amendement",
+        "issue": "rejete",
+        "etape": "aucune",
+        "date": "2026-05-13",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 6605
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6605",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "La règle actuelle évite que des constructions isolées grignotent peu à peu terres agricoles et paysages.",
+          "depute": {
+            "nom": "Jean-François Coulomme",
+            "feminin": false,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Ce principe est une règle importante des lois de protection des zones de montagne et du littoral car il permet d'éviter que les constructions partent dans tous les sens, de façon anarchique, tout en protégeant les terres agricoles, les espaces et les paysages naturels. Ce principe est déjà encadré par la jurisprudence, il est clair et il permet de limiter les constructions isolées qui grignotent petit à petit les espaces naturels."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": 0,
+          "texte": "Cet article autoriserait de nouvelles constructions qui fractureraient durablement les paysages de montagne.",
+          "depute": {
+            "nom": "Marie Pochon",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "En assouplissant l'interprétation de la règle de la continuité de l'urbanisation dans les zones de montagne et en autorisant de nouvelles constructions, cet article fracturera durablement les paysages montagnards. En montagne, les cours d'eau et les obstacles naturels comme les falaises, ou artificiels comme les voies ferrées et leurs ouvrages, sont tout sauf de faible portée."
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Cet article permettrait enfin aux communes de montagne d'accueillir un nouveau foyer, une famille, des jeunes.",
+          "depute": {
+            "nom": "Vincent Descoeur",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "L'objet de l'article est de permettre enfin aux communes de montagne d'accueillir un nouveau foyer, une nouvelle famille, des jeunes."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": 1,
+          "texte": "Un ru à sec depuis cent ans peut aujourd'hui suffire à interdire une maison de plus dans un hameau.",
+          "depute": {
+            "nom": "Marie-Noëlle Battistel",
+            "feminin": true,
+            "groupe": "Socialistes et apparentés",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N233",
+            "date": "2026-05-13",
+            "extrait": "Comme l'a rappelé ma collègue Bonnivard, il y a des situations où, pendant des années, nous peinons à faire en sorte que le bon sens s'applique. Par exemple, si des maisons bordent un ru de 30 centimètres de large apparu en 1830 mais qui n'a pas vu une goutte d'eau depuis cent ans, celui-ci est considéré comme une rupture de continuité. Et, alors qu'il y a cinq maisons d'un côté du ru et seulement trois de l'autre, on ne peut pas construire de quatrième maison."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "124a350fda9f69175e2ed551acea298c2897d60227d8366cf4ea0ca85e872469"
     }
   ]
 }

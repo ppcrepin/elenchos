@@ -195,18 +195,6 @@
   },
   {
    "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "à déterminer (remplacement N)",
-   "sujet": "À remplacer (8813 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a)",
-   "supprimer": false,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement"
-  },
-  {
-   "scrutin": null,
    "tension": "EP",
    "sens": 0,
    "issue": "rejete",
