@@ -1690,3 +1690,39 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Clé** : le serveur, sans clé neuve, ne bloquait que sur `C24:lot:-:tension:S:6` (P = 22 et 21) ; elle est posée (27 clés). La clé `C24:lot:-:tension:EP:6` reste « sans objet » (une note).
 - **Serveur** (`--lancement --comptes --confirmations --organes`), P = 22 puis 21 : **OK**, 33 textes. **Vrai démarrage** (base jetable démarrée puis arrêtée dans le même geste) : « textes importes », « pret » ; 33 textes, 30 jours au calendrier, du 23 décembre au 21 janvier (P = 22), du 22 décembre au 20 janvier (P = 21) (`contenu-27/demarrage-45-*.log`). **`npm run -s controle`** dans `jeu/` : **code 0** (`contenu-27/npm-controle-45.txt`).
 - **Le jour 31 de la table** est désormais la case « solidarité ou responsabilité », sens 1, suppression adoptée.
+
+## 26 décembre 2026 (suite) — vingt-septième agent Contenu : pistes du jour 31 ; aucune ne passe, aucune fiche écrite
+
+*Mêmes règles que la passe précédente : C21, D-073 point 6, D-097 point 1 et D-074 point 5 (applicable par D-102 point 1), puis la recommandation de voisinage de la fidélité de la vague 17. Comptes des jours 1 à 30 avec T45 au lot : S 3-3, EM 1-1, SR 3-2, P 2-1, SO 4-2, EP 3-4, L 0-1. Orateurs interdits au jour 31 : ceux de T45 (jour 30) et ceux qui ont déjà trois raisons. Script : `contenu-27-scripts/crible27.py` (copie de `crible26.py`, avec T45 au lot ; `SUPPR=1` ne garde que les titres d'amendements de suppression) ; sorties : `contenu-27/` (scratchpad).*
+
+- **5312 (« indépendance ou ouverture », sens 1) : écartée.**
+  - L'amendement ajoute à la résolution un considérant sur la saisine de la Cour de justice de l'Union au sujet d'un autre accord : c'est une raison de droit (D-073 point 4).
+  - Un seul député parle : le rapporteur, côté « pour ». Le gouvernement parle contre. Quatre groupes avec des orateurs de fond sont impossibles (C14).
+  - Le considérant renforce le rejet de l'accord : sens 0, pas le sens qui manque.
+  - C'était la dernière piste de cette famille (passe précédente) : « indépendance ou ouverture », sens 1, n'a plus de piste.
+- **10118 à 10168 (pharmacies des communes rurales, un seul dossier) : écartées.**
+  - Formes permises au jour 31 (ni amendement rejeté, ni résolution adoptée) : les amendements adoptés 10123, 10126, 10128, 10129, 10134, 10138, 10152, 10159 et 10160 ; les articles 10139, 10158 et 10161 ; le texte entier, 10168.
+  - Votes presque unanimes, ou avec un seul groupe d'un côté (C14) : 10126, 10128, 10129, 10134, 10138, 10139, 10158, 10159, 10160, 10161 et 10168.
+  - 10152 : sous-amendement adopté à un amendement rejeté juste après (10157). « Texte adopté. » tromperait le joueur (D-073 point 7).
+  - 10123 (passage lu) : un seul orateur de fond côté « pour », la rapporteure ; côté « contre », un orateur de fond et une interjection (C14). Tension indécise, entre « État ou privé » et « précaution ou innovation ».
+- **Le repli « solidarité ou responsabilité », sens 1, suppression adoptée : aucun candidat.**
+  - Crible des amendements de suppression adoptés depuis juillet 2024, deux groupes de fond par côté (`contenu-27/crible-SR-suppr.txt`) : 22 votes.
+  - Sans mesure à lire (articles liminaires ou articles de chiffres d'une loi de finances ou de financement) : 3399, 3400, 3401, 9808, 440, 3877, 179 et 180.
+  - 4641 (passage lu) : supprimer l'article sert la solidarité. C'est le sens 0, qui créerait un déséquilibre (D-097 point 1).
+  - Hors de la tension (passages lus) : 4517, une taxe qui vise un seul territoire ; 1673, un article sur l'école.
+  - Déjà écartés par les passes précédentes, sans fait nouveau : 4488 et 4518 (techniques), 2983, 4857, 532 et 219.
+  - 218 : un texte d'immigration, écarté par prudence (D-053 point 2), titre seul lu.
+  - Non lus, tension douteuse, votes de plus de 24 mois : 99, 100, 134 (budget 2025), 178 (sécurité sociale 2025).
+  - Crible large de la tension sur toutes les formes permises (`contenu-27/crible-SR.txt`, 354 votes). Lus à la marge :
+    - 3570 : se lirait « local ou national », sens 0. Côté « contre », un seul groupe a un orateur de fond sur la mesure votée, une fois écarté l'orateur de T45. L'orateur « contre » d'un autre groupe et l'un des orateurs « pour » parlent d'un autre amendement de la même discussion commune (règle 8 d'A.7). Quatre groupes sont impossibles (C14), au jour 31 comme au jour 32.
+    - 7039 (avec 7028) : tension indécise ; le débat porte sur la sécurité au travail et la rémunération.
+    - 4642 (passage lu) : suspend la réforme que T28 propose d'abroger ; le lot poserait deux fois la même question.
+    - 4696 et 4758 : textes entiers d'une loi de financement, à mesures multiples.
+- **Jour 31 : rien d'écrit, pas de vague 18.**
+  - Après cette passe, aucune des priorités de D-097 point 1 n'a de texte propre dans ce qui a été lu : « indépendance ou ouverture », sens 1 ; « local ou national », sens 0 ; « égalité ou mérite », sens 1 ; « solidarité ou responsabilité », sens 1.
+  - La case de la table reste « solidarité ou responsabilité », sens 1, une suppression adoptée. La clé `C24:lot:-:tension:SR:6` n'est pas posée.
+- **Jour 32 : non traité**, faute de temps. Seul 3570 a été vu ; il ne passe pas.
+- **Ce qui reste à lire**, dans les mêmes dossiers non pleins :
+  - les amendements adoptés sans « suppression » dans le titre, mais qui suppriment un alinéa ;
+  - les articles rejetés.
+  - Le crible ne les sépare pas : il faut lire les dispositifs (`amendement.py`).
