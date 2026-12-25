@@ -1,6 +1,6 @@
 # La version iPhone, partie 1 : les finitions des écrans
 
-*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026 (branche iphone-1, tête ada4e7cc, non encore fusionnée).*
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026 (branche iphone-1, tête ada4e7cc puis de2e04b6 après la revue et la Direction artistique, non encore fusionnée).*
 
 Six des huit finitions demandées sont faites, en cinq commits courts, et toute la série de tests passe. Deux ne sont pas faites :
 - le voile plus foncé en mode sombre, faute de valeur dans les rapports ;
@@ -158,3 +158,90 @@ Dans `(scratchpad de la session)/iphone1-captures/`, à double densité.
 - `dimanche-sans-faute-dix-375x667.png` : les pseudos longs en 375 × 667, avec les dix petits visages.
 
 Je les ai prises avant les changements. Ces écrans montrent la croix, mais à la taille de texte par défaut sa boîte reste à 44 × 44 : ils ne changent pas.
+
+## Corrections après la revue et la Direction artistique
+
+Les trois valeurs de la Direction artistique sont posées telles quelles, et les sept constats de la revue sont traités, chacun avec son test et sa contre-épreuve. Les contrôles demandés passent tous.
+
+**Nouvelle tête : `de2e04b6`**, sur `iphone-1`, un seul commit au-dessus d'`ada4e7cc`. Rien n'est poussé.
+
+**Migration : non.** `jeu/src/` ne change pas.
+
+**Pas touchés :** les numéros `PREMIERE_FABRICATION_…`.
+
+Quatre fichiers changent : `public/style.css`, `public/ecrans/droits-pages.js`, et les tests `droits-pages` et `avis-du-cercle`. En tout, 253 lignes ajoutées et 24 retirées.
+
+Il y a un seul commit, et non un par point : les deux séries de changements touchent les mêmes règles. La règle du fondu, par exemple, porte à la fois la hauteur de la Direction artistique et le reste à défiler de la revue.
+
+### A. Les valeurs de la Direction artistique, telles quelles
+
+1. **Le voile.** En sombre et sous la palette du soir, c'est du noir à 60 %, `rgba(0, 0, 0, 0.6)`. Le montage et le commentaire sont ceux de la Direction artistique. Le changement vaut pour toutes les feuilles qui utilisent `.voile`. En clair, rien ne change : `rgba(28, 22, 18, 0.45)`. Un nouveau test vérifie la couleur du voile dans les trois palettes.
+2. **Le fondu.** Il fait `1.5rem` : 24 px au texte par défaut, 48 px quand le texte est doublé.
+3. **La croix.** J'ai pris la forme carrée de la Direction artistique : `width: max(44px, 1.4rem); height: max(44px, 1.4rem);`, à la place de mes `min-width` et `min-height`. Le test vérifie 44 × 44 au texte par défaut, et 44,8 × 44,8 avec un texte de 32 px. Contre-épreuve : avec une boîte fixée à 44 px, le dessin dépasse.
+
+### B. Les constats de la revue
+
+1. **Le bas de la zone (constat 1).** La zone qui défile reçoit `scroll-padding-bottom: 1.5rem`.
+   - Le test parcourt au clavier les onze titres du sommaire, en 320 × 568. Aucun ne s'arrête sous le fondu ni sous la rangée.
+   - Contre-épreuve : sans cette marge, « Qui voit quoi » et « Ce qu'on compte » s'arrêtent sous le fondu, comme la revue l'avait vu.
+2. **Le filet se voit (constat 2).** Le test lit un pixel de la capture au bas de la rangée, au milieu de la feuille, avec `pixels.ts`.
+   - En clair : #CEC9C3 sur #F2EEE8. En sombre : #423D37 sur #1C1612.
+   - Contre-épreuve : avec la mutation de la revue (le filet et le fondu ramenés sous la rangée), le pixel a la couleur de la rangée.
+3. **Le suivi des tailles (constat 3).**
+   - Le texte agrandi en 375 × 667, la feuille ouverte : le fondu paraît, à 48 px, sans nouveau dessin de la feuille.
+     - Contre-épreuve : sans aucun suivi des tailles, il ne paraît pas.
+     - Limite : je n'ai pas pu isoler la ligne qui suit le contenu de la zone, celle que nomme la revue. Dans tous les cas essayés, la zone elle-même change de hauteur quand le texte grandit, y compris en 320 × 568 et feuille défilée au bout. Retirer cette seule ligne ne change donc aucun résultat. Je la garde : elle couvre une zone déjà à sa plus grande hauteur, par exemple quand les polices arrivent en retard.
+   - La fenêtre qui change, feuille défilée : quatre tailles sont essayées.
+     - À chaque changement, la feuille est redessinée et revient en haut. C'est la façon de faire qui existait déjà.
+     - Le test la fait défiler de nouveau. Le filet et le fondu sont alors chacun à leur place, et seulement quand il le faut.
+4. **Le fondu suit ce qui reste à défiler (constat 4).** Sa hauteur est `min(1.5rem, var(--reste))`. La variable `--reste` est posée par le code qui suit les bords, et `style.css` le dit.
+   - Le test vérifie 24, 10 et 4 px quand il reste 100, 10 et 4 px à défiler.
+   - **La Direction artistique doit confirmer ce choix.**
+5. **Le départ du dégradé (constat 5).** Il part de la couleur de la feuille à 0 %, par une variable par palette (`--feuille-transparente`) :
+   - en clair, `rgba(242, 238, 232, 0)` ;
+   - en sombre et le soir, `rgba(28, 22, 18, 0)`.
+
+   Le test vérifie le départ du dégradé en clair et en sombre. Je n'ai pas touché les lignes 59 et 60 de `style.css` : voir les limites.
+6. **Constats 6 et 7.**
+   - Quand la zone quitte la page, son observateur s'arrête. Le test compte les observateurs encore actifs après trois ouvertures et trois fermetures : il n'en reste aucun. Contre-épreuve : sans cet arrêt, il en reste.
+   - Au défilement, seuls changent les deux marques et le reste à défiler. Ils se lisent sur la zone, sans mesurer de boîte. Les hauteurs ne se mesurent que quand une taille change : la rangée collée ne bouge pas quand on défile. Aucun test n'a cassé.
+
+### C. Les contrôles, sur `de2e04b6`
+
+Les tests passent tous, fichier par fichier, sur une base jetable au port 55078 :
+
+| Fichier | Résultat | Durée |
+|---|---|---|
+| droits-pages | 30/30 | 82 s |
+| avis-du-cercle | 16 passés, 1 sauté (les captures) | 52 s |
+| cercles | 20/20 | 11 s |
+| compte | 20/20 | 13 s |
+| deviner | 65/65 | 85 s |
+| droits-sans-cercle | 24/24 | 29 s |
+| quitter | 23/23 | 17 s |
+| reglages-tiennent | 70/70 | 82 s |
+| reglages | 59/59 | 40 s |
+| rien-efface | 73/73 | 86 s |
+| session-suivante | 14/14 | 15 s |
+| ta-journee | 18/18 | 13 s |
+| entree | 110/110 | 202 s |
+
+- Ces fichiers couvrent toutes les feuilles qui utilisent `.voile`, dans les palettes qu'ils jouent déjà. Le voile lui-même est vérifié dans les trois palettes par le nouveau test.
+- `npx tsc -p tsconfig.json --noEmit` : 0. `npx tsc -p tsconfig.interface.json --noEmit` : 0.
+- `npm run -s controle` : 0, lu en entier, sans `tail`. Les textes sont OK, puis « Contrôle : OK (types, secrets dans les fichiers et l'historique, …) ».
+- `npm run -s build` : 0, 217 tests.
+- La base est arrêtée et effacée. Mes fichiers de travail sont effacés.
+
+**Les captures « après »**, en sombre et feuille ouverte, sous le préfixe `apres2-` :
+- `apres2-qdd-320x568-sombre-haut.png` et `apres2-qdd-320x568-sombre-defilee-70px.png` ;
+- `apres2-qdd-375x667-sombre-haut.png`. Avec le nouveau voile, le haut arrondi de la feuille se détache de la carte, et le titre « Avant ta première réponse » coupé dessous s'assombrit.
+
+### Limites
+
+- **Les lignes 59 et 60 de `style.css`**, dans le fond du corps de la révélation, partent encore de `transparent`. Elles posent la même question que le constat 5 sur un WebKit d'avant iOS 15.4. Je n'y ai pas touché, comme demandé. Elles sont à voir sur le simulateur.
+- **Un changement de fenêtre ramène la feuille en haut**, parce qu'elle est redessinée. Ce n'est pas nouveau, mais c'est perdu pour qui lisait plus bas.
+- **Le contraste du filet** est de 1,42:1 en clair et de 1,66:1 en sombre, selon la revue. C'est celui du filet de la barre des onglets. La Direction artistique peut vouloir le renforcer : je n'ai rien changé.
+- **Tout est vérifié dans Chromium seulement.** Restent à voir sur le simulateur, ou sur un iPhone SE de 2016 sous iOS 15 :
+  - la rangée collée, le filet et le fondu ;
+  - le voile en sombre sur un écran LCD ;
+  - VoiceOver.
