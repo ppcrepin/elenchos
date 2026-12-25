@@ -3685,7 +3685,7 @@ Sources : l'avis d'UX (`docs/etape-6/rapports/essai-suppression-iphone-ux.md`) ;
 
 ### D-144 — La mise en ligne du dimanche 27 et la version 25 de l'application : la fenêtre du dimanche, le retour en arrière, les mots du contrôle · Décidé par délégation (D-102 point 1), 26 décembre 2026, renversable
 
-Sources : la note `docs/etape-6/sortie/note-mise-en-ligne.md`, mise à jour par Back-end pour l'intégration 4 (`docs/etape-6/rapports/note-mise-en-ligne-integration4-backend.md`, partie 3) ; le rapport de Cohérence sur l'annonce et la note (`rapports/annonce-integration4-coherence.md`, compatible avec réserves, écart 3) ; l'avis d'UX sur l'annonce (`rapports/annonce-integration4-ux.md`) ; la revue de code des numéros de fabrication (`rapports/numeros-fabrication-25-revue-de-code.md`). L'option recommandée vaut décision.
+Sources : la note `docs/etape-6/sortie/note-mise-en-ligne.md`, mise à jour par Back-end pour l'intégration 4 (`docs/etape-6/rapports/note-mise-en-ligne-integration4-backend.md`, partie 3) ; le rapport de Cohérence sur l'annonce et la note (`rapports/annonce-integration4-coherence.md`, compatible avec réserves, écart 3) ; l'avis d'UX sur l'annonce (`rapports/annonce-integration4-ux.md`) ; la revue de code des numéros de fabrication (`rapports/numeros-fabrication-25-revue-de-code.md`). Relu par le Vérificateur (`rapports/annonce-integration4-verificateur.md`, OK avec corrections, appliquées). L'option recommandée vaut décision.
 
 a) **La version d'avant devient `5144f10`.** La lettre de D-119 point 2 a, déjà modifiée par D-140 point 1, nomme maintenant la version en ligne au 25 décembre (D-141 point 4). Le reste de la règle 1 de la note ne change pas.
 
@@ -3697,11 +3697,13 @@ d) **La puce du badge non annoncé sort de la règle 1 de la note**, tant que la
 
 e) **« Les quatre mots y sont. » s'ajoute à ce que le porteur nous écrit après le contrôle** (liste de D-140 point 1). La phrase ne porte ni nombre de la vraie base ni capture. Le nombre de migrations jouées, qui est dans les quatre mots, est admis par D-120 point 2.
 
-f) **Si la version 25 n'est pas prête dans TestFlight le dimanche à 17h30, le porteur l'installe le lundi 28 après 18h**, hors de la fenêtre. Son soir de jeu passe alors au mardi 29, et l'envoi à Apple au mercredi 30. Le seuil de 17h30 laisse le temps de répondre avant 18h avec la nouvelle application. La version minimale passe à 25 seulement une fois la 25 installée sur l'iPhone du porteur (D-141 point 1 ; chemin, 3.1).
+f) **Si la version 25 n'est pas prête dans TestFlight le dimanche à 17h30, le porteur l'installe le lundi 28 après 18h**, hors de la fenêtre. Son soir de jeu passe alors au mardi 29, et l'envoi à Apple au mercredi 30. Le seuil de 17h30 laisse le temps de répondre avant 18h avec la nouvelle application. La version minimale passe à 25 seulement une fois la 25 installée sur l'iPhone du porteur (D-141 point 1 ; chemin, 3.1). L'annonce le dit comme la même règle que la fenêtre du dimanche, que le porteur peut lever.
 
 **Appliqué dans** : la note « Mise en ligne » (renvois, « Après un retour en arrière », la version minimale, les badges rares) ; le chemin, `docs/etape-6/chemin-app-store.md` (parties 0, 1, 2 et 6) ; l'annonce de la version du dimanche, avant son envoi au porteur.
 
 **Dit au porteur après coup**, dans l'annonce même : la fenêtre du dimanche, dite comme une règle de l'équipe qu'il peut lever (b) ; le cas où l'application arrive après 17h30 (f) ; la phrase « Les quatre mots y sont. », dans le message d'envoi (e). Les points a, c et d ne changent rien à ce qu'il fait.
+
+**Une limite dite au porteur dans l'annonce.** Un compte créé par le lien de relecture avant cette version, et déjà sorti de son cercle de démonstration, n'est pas retrouvé par la réparation (`jeu/src/base/migrations/0022-relecteurs.sql`, en-tête, point 4). L'annonce lui demande de le dire, sans nom ni détail ; la suite se décide avec lui (D-048, D-102 point 3).
 
 ### Points ouverts du §11 — toujours ouverts
 
