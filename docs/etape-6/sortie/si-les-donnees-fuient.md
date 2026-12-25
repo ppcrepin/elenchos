@@ -14,7 +14,7 @@
 - **Un signe chez Scalingo** : installation sans votre « allez-y » (**Deploy**), collaborateur inconnu, sauvegarde manuelle, réglage changé (**Environment**), « reglages refuses » ou « cles changees » dans **Logs**, facture qui grimpe.
 - **Vous-même** : une clé montrée par erreur.
 
-**Ce qui n'est pas une fuite** : le message « Le nettoyage du jeu n’est pas passé cette nuit… ». C'est l'alerte du nettoyage : suivez son guide, « L'alerte du nettoyage ». Une ligne au registre et un mot à l'équipe suffisent. Si un joueur dit avoir vu ce qui aurait dû partir, ce n'est plus seulement un retard : suivez cette page.
+**Ce qui n'est pas une fuite, d'après Juridique** : le message « Le nettoyage du jeu n’est pas passé cette nuit… ». C'est l'alerte du nettoyage : suivez son guide, « L'alerte du nettoyage ». Une ligne au registre et un mot à l'équipe suffisent. Si un joueur dit avoir vu ce qui aurait dû partir, ce n'est plus seulement un retard : suivez cette page.
 
 **Notez l'heure** : les 72 heures partent du moment où vous l'apprenez (art. 33.1).
 
@@ -26,9 +26,9 @@
 2. **Vérifiez sans cliquer** : `dashboard.scalingo.com`, `github.com`, `developer.apple.com`, tapés à la main. Si c'est confirmé, ou si le doute reste : continuez.
 3. **Coupez le jeu par le lien.** Ouvrez votre e-mail « Couper Elenchos » ; s'il y en a plusieurs, le plus récent. Touchez le lien. La page dit d'abord « Un instant… ». Touchez ensuite « Couper le jeu maintenant ». Sur l'iPhone comme sur le PC. La page dit alors « Le jeu est coupé depuis » et l'heure. Si elle dit « Ce lien n'a pas marché. », touchez de nouveau le lien ; si elle le redit, passez au second geste, plus bas.
    - Ce lien, vous l'avez fabriqué avec le guide « Le lien pour couper le jeu ». Si vous ne l'avez pas, le second geste ci-dessous est le seul.
-   - Les joueurs lisent « Elenchos ne répond pas. Réessaie dans un moment. » Votre application d'essai, sur l'iPhone, est plus ancienne : elle peut encore dire « Elenchos ne répond pas pour l'instant. Réessaie dans quelques minutes. » Ni message de 18h, ni ménage, ni « Tout effacer ». Rien n'est effacé, rien ne se paie en plus. Les pages d'information restent en ligne.
-   - Ce qui avait déjà commencé à l'instant du geste va au bout, en quelques secondes d'ordinaire : quelques messages de 18h en train de partir, une demande d'un joueur, un ménage. Rien de neuf ne commence après.
-   - Le jeu reste coupé, même si Scalingo redémarre le serveur.
+   - Les joueurs lisent « Elenchos ne répond pas. Réessaie dans un moment. » Votre application d'essai, sur l'iPhone, est plus ancienne : elle peut encore dire « Elenchos ne répond pas pour l'instant. Réessaie dans quelques minutes. » Ni message de 18h, ni nettoyage, ni « Tout effacer ». Rien n'est effacé, rien ne se paie en plus. Les pages d'information restent en ligne.
+   - Ce qui avait déjà commencé à l'instant du geste va au bout, en quelques secondes d'ordinaire : quelques messages de 18h en train de partir, une demande d'un joueur, un nettoyage. Rien de neuf ne commence après.
+   - Le jeu reste coupé, même si Scalingo redémarre le serveur. Seule une sauvegarde restaurée le rouvrirait : n'en restaurez pas (partie 6).
    - **Le second geste, avec l'équipe en direct** : si Scalingo ou le serveur lui-même sont en cause (votre compte Scalingo, l'adresse de la base, une installation que vous n'avez pas faite), si la page dit encore « Ce lien n'a pas marché. » après un second toucher du lien, ou si vous n'avez pas encore de lien. Scalingo › `elenchos` › **Resources** › **Containers** ▲ : `web` à **0** ▲ (exception au guide, qui dit de ne pas toucher aux conteneurs). Le lien coupe le jeu, pas la base : si l'adresse de la base ou votre compte Scalingo ont pu fuir, faites d'abord le geste 5 pour Scalingo, puis la première ligne du tableau.
    - On rouvre avec l'équipe, une fois la cause de la fuite réparée : « Rouvrir le jeu », puis « Oui, rouvrir le jeu », sur la même page ; ou 1 conteneur, même taille, si l'on est passé par Scalingo. Rouvert avant 18h30, le message de 18h du jour part encore.
    - **Il n'y a que ces deux coupures : le lien, puis 0 conteneur.** `MODE_ROLES` ne sert qu'à la base. Le mode préparation n'est pas une coupure : il demanderait de retirer les trois clés du serveur, au risque de les perdre. Ne le faites pas.
@@ -42,7 +42,7 @@
 | Ce qui a pu fuir | Comment | Ce qui casse |
 |---|---|---|
 | Le mot de passe de la base (dans `SCALINGO_POSTGRESQL_URL`) | Par le support de Scalingo : l'utilisateur créé avec la base ne se change pas au tableau de bord ▲. Si la base est ouverte à Internet (**Settings** › **Internet Access** ▲), fermez cet accès. | Un redémarrage. Si le journal dit « pas de base », ou « erreur » suivi d'un code, écrivez-nous ces mots ou ce code. |
-| `APPLE_CLE_MESSAGES`, `APPLE_ID_CLE_MESSAGES` | `developer.apple.com/account` › **Certificates, Identifiers & Profiles** › **Keys** › **Revoke**, puis une clé neuve (guide 1.4) | Pas de message de 18h, ni d'alerte du nettoyage, sur l'iPhone avant la clé neuve. |
+| `APPLE_CLE_MESSAGES`, `APPLE_ID_CLE_MESSAGES` | `developer.apple.com/account` › **Certificates, Identifiers & Profiles** › **Keys** › **Revoke**, puis une clé neuve (guide 1.4) | Pas de message de 18h, ni d'alerte du nettoyage, sur l'iPhone avant la clé neuve. Dans Chrome, c'est la ligne des clés `VAPID_…` qui compte. |
 | `APPLE_CLE_CONNEXION`, `APPLE_ID_CLE_CONNEXION` | Même chemin (guide 1.5) | « Tout effacer » ne retire plus Elenchos du compte Apple. La connexion avec Apple marche. |
 | `ASC_CLE_P8`, `ASC_CLE_ID` (chez GitHub) | App Store Connect › **Users and Access** › **Integrations** › **App Store Connect API**, onglet **Team Keys** › **Revoke** ▲, une clé neuve (guide 1.11), puis **Update** | Plus de fabrication avant le remplacement. |
 | Plan B : `SIGNATURE_P12`, `SIGNATURE_P12_MOT_DE_PASSE`, `ENVOI_MOT_DE_PASSE` | Le mot de passe pour app : révoqué sur `account.apple.com`. Le certificat : avec l'équipe, jamais seul | Plus de fabrication. L'application installée continue ▲. |
@@ -58,7 +58,7 @@
 - **C'est vous qui notifiez**, comme responsable, par le seul service en ligne de la CNIL, gratuit. On y entre par la page « Notifier une violation de données personnelles » de `cnil.fr` ▲ : vue dans une recherche, site bloqué ici. Le formulaire est, de mémoire, sur `notifications.cnil.fr` ▲.
 - **Quand** : dès qu'une donnée de joueur a pu être vue, copiée, changée ou perdue sans droit, bug compris. Dans le doute, notifiez. Le registre seul suffit pour une clé montrée, révoquée dans l'heure, sans aucun signe d'usage.
 - **Le contenu** (art. 33.3) :
-  1. ce qui s'est passé, et depuis quand ; combien de joueurs, à peu près (testeurs, ou téléchargements d'App Store Connect), et combien de lignes de la base, à peu près ; quelles données. Ce sont les réponses chiffrées (dites si `CLE_REPONSES` est partie aussi), les pseudos, les cercles et leurs membres, les devinettes, les titres, les tempéraments, les Pas de Côté, les départs des cercles (qui a quitté quel cercle, et quel jour, gardés 35 jours), les empreintes d'identifiants, les identifiants d'iPhone et les abonnements de Chrome qui servent au message de 18h. Peut-être des 15 à 17 ans. Ni nom, ni e-mail, ni téléphone ;
+  1. ce qui s'est passé, et depuis quand ; combien de joueurs, à peu près (testeurs, ou téléchargements d'App Store Connect), et combien de lignes de la base, à peu près ; quelles données. Ce sont les réponses chiffrées (dites si `CLE_REPONSES` est partie aussi), les pseudos, les cercles et leurs membres, les devinettes, les titres, les tempéraments, les Pas de Côté, les départs des cercles (qui a quitté quel cercle, et quel jour, gardés 35 jours), le journal des effacements (pour chaque compte effacé, un numéro tiré au hasard et la date ; ni pseudo, ni réponse), les empreintes d'identifiants, les identifiants d'iPhone et les abonnements de Chrome qui servent au message de 18h. Peut-être des 15 à 17 ans. Ni nom, ni e-mail, ni téléphone ;
   2. un contact : vous, à l'adresse de `RESPONSABLE_CONTACT` ;
   3. les conséquences probables : des opinions politiques, sous des pseudos, connues hors du cercle, en pleine campagne ;
   4. vos mesures, prises ou prévues : celles de votre note.
@@ -96,7 +96,7 @@
 
 ## 6. Ce que vous ne faites jamais
 
-- **Effacer une trace** : ni journaux, ni e-mails reçus, ni l'application ou la base chez Scalingo, ni « Tout effacer » sur votre compte, ni une sauvegarde restaurée sans l'équipe.
+- **Effacer une trace** : ni journaux, ni e-mails reçus, ni l'application ou la base chez Scalingo, ni « Tout effacer » sur votre compte, ni une sauvegarde restaurée. Aujourd'hui, on ne restaure pas : l'outil pour le faire sans risque n'existe pas encore. Si la base est abîmée, laissez le jeu coupé et écrivez-nous d'abord.
 - **Payer une rançon**, ni répondre au maître chanteur : gardez son message pour la plainte.
 - **Parler en public avant d'avoir notifié la CNIL** : ni publication, ni déclaration. À la presse : « je vous répondrai dès que possible ».
 - **Rassurer à tort** : jamais « tes données sont en sécurité », jamais « rien de grave » avant de savoir.
