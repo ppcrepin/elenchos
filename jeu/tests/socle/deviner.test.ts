@@ -40,7 +40,7 @@ import { lotInvente } from '../../outils/lot-invente.ts';
 import type { ModeRoles } from '../../src/serveur/config.ts';
 import { baseDeTest, CLE_REPONSES_TEST, contenuPublic, empreinteDe, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
-import { envDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { avecSaRevelation, envDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 // ------------------------------------------------------------------------------------------------------------------
 // Le décor de regles.md, section 6
@@ -133,7 +133,7 @@ async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard, o:
   const d: DependancesRoutes = { pools, config, verificateur: null, journal, gardeDesBadges: null, estCoupe: () => false };
   let lire: LireAujourdhui = () => Promise.reject(new Error('pas encore branché'));
   const deviner = creerDeviner(d, { hasard, aujourdhui: (c, ctx) => lire(c, ctx) });
-  const cercles = creerCercles(d);
+  const cercles = avecSaRevelation(creerCercles, d);
   const aujourdhui = creerAujourdhui(d, {
     deviner: deviner.partie,
     repondre: async () => null,

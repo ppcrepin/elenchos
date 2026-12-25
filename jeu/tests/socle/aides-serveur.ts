@@ -15,6 +15,9 @@ import type { EnvoyeurWeb } from '../../src/serveur/message-web.ts';
 import { creerPages } from '../../src/serveur/pages.ts';
 import { creerPorteWeb } from '../../src/serveur/porte-web.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
+import type { LireLeVu } from '../../src/serveur/routes/cercles.ts';
+import type { DependancesRoutes } from '../../src/serveur/routes/commun.ts';
+import { creerRevelation } from '../../src/serveur/routes/revelation.ts';
 import { creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 import { AUDIENCE, cleDeTest, fauxServiceDeCles } from './aides-apple.ts';
 import type { BaseDeTest } from './aides.ts';
@@ -115,4 +118,11 @@ export async function portLibre(): Promise<number> {
 export function verificateurEtDefi(): { verificateur: string; defi: string } {
   const verificateur = b64url(randomBytes(32));
   return { verificateur, defi: b64url(createHash('sha256').update(verificateur, 'ascii').digest()) };
+}
+
+/** Un module qui lit la marque de la révélation (Le Cercle, l'écran d'un proche, Moi), créé seul : avec une révélation à
+ *  lui, qui lit les mêmes tables de la même façon. Dans le serveur, routes.ts leur donne la même (revue de « vu
+ *  annoncé », remarque d). */
+export function avecSaRevelation<T>(creer: (d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu: LireLeVu }) => T, d: DependancesRoutes): T {
+  return creer(d, { ceQueLeJoueurAVu: creerRevelation(d).ceQueLeJoueurAVu });
 }

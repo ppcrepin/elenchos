@@ -92,7 +92,7 @@ import { lireTexte, raisonsAffichees, textesDEntree, texteNomme } from '../texte
 import { aLHeure, avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { compterLaReponseDejaDonnee } from './repondre.ts';
-import { creerRevelation, vuALaDemande, type Annonce, type CeQueLeJoueurAVu, type VuALaDemande } from './revelation.ts';
+import { vuALaDemande, type Annonce, type CeQueLeJoueurAVu, type VuALaDemande } from './revelation.ts';
 import type { TableDuModule } from './index.ts';
 import type { GestesVu } from './vu.ts';
 
@@ -305,7 +305,7 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
   // Aucun membre (le joueur déclaré n'en est pas, `membresDuCercle`) : rien du cercle.
   if (membres.length === 0) return { distinctions: new Map(), surprise: null };
   const f = fenetreDesTitres(maintenant);
-  const lues = (await c.query<{ sorte: Annonce; jour: string; membre: string | null; texte: string | null }>(
+  const lues = (await c.query<{ sorte: Exclude<Annonce, 'titres'>; jour: string; membre: string | null; texte: string | null }>(
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre, t.texte_id AS texte FROM titre t
       WHERE t.cercle_id = $1 AND t.jour >= $2::date AND t.jour < $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [cercle, f.depuis, f.avant])).rows;
@@ -382,9 +382,10 @@ export function messageApnsArrivee(texte: string, envoi: string): MessageApns {
 
 // --- Le module -----------------------------------------------------------------------------------------------------
 
-/** `ceQueLeJoueurAVu` : celui de la révélation de l'assemblage (routes.ts) ; par défaut, celui d'une révélation créée
- *  ici, qui lit les mêmes tables de la même façon (les tests qui créent ce module seul). */
-export function creerCercles(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu?: LireLeVu } = {}): {
+/** `ceQueLeJoueurAVu` : celui de la révélation de l'assemblage (routes.ts). Obligatoire (revue de « vu annoncé »,
+ *  remarque d) : un oubli dans routes.ts se voit au typage, au lieu d'une seconde révélation créée ici en silence. Les
+ *  tests qui créent ce module seul lui en donnent une (tests/socle/aides-serveur.ts, `avecSaRevelation`). */
+export function creerCercles(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu: LireLeVu }): {
   table: TableDuModule<'cercles'>;
   annonces(c: pg.PoolClient, ctx: ContexteAvecSession): Promise<readonly AnnonceArrivee[]>;
   journee: PartieJournee;
@@ -402,7 +403,7 @@ export function creerCercles(d: DependancesRoutes, o: { readonly ceQueLeJoueurAV
     return d.config.cleReponses;
   };
 
-  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu ?? creerRevelation(d).ceQueLeJoueurAVu;
+  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu;
 
   /** Le Cercle (4.2, 1.15, 5.9, 5.13). */
   async function cercleVu(c: pg.PoolClient, ctx: ContexteAvecSession, place: Place): Promise<Cercle> {

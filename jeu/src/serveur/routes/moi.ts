@@ -76,7 +76,7 @@ import type { LireLeVu } from './cercles.ts';
 import type { DependancesRoutes } from './commun.ts';
 import { curseurAffiche } from './entree.ts';
 import type { TableDuModule } from './index.ts';
-import { creerRevelation, vuALaDemande, type VuALaDemande } from './revelation.ts';
+import { vuALaDemande, type VuALaDemande } from './revelation.ts';
 import type { GestesVu } from './vu.ts';
 
 /** L'ordre des distinctions dans une semaine de Mes titres : les titres de la semaine (règle 12), puis les badges
@@ -151,12 +151,12 @@ async function sonHistorique(c: pg.ClientBase, cle: Buffer, joueur: string, main
   return lignes.sort((a, b) => b.cleDeTri - a.cleDeTri).map((x) => x.ligne);
 }
 
-/** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`). */
-export function creerMoi(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu?: LireLeVu } = {}): {
+/** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`), obligatoire. */
+export function creerMoi(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu: LireLeVu }): {
   table: TableDuModule<'moi'>;
   vu: GestesVu<'barre_pleine'>;
 } {
-  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu ?? creerRevelation(d).ceQueLeJoueurAVu;
+  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu;
   const cleReponses = (): Buffer => {
     if (d.config.cleReponses === null) throw new Error('clé des réponses absente');
     return d.config.cleReponses;

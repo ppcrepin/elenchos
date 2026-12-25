@@ -39,7 +39,7 @@ import {
   type BaseDeTest, type Cercle, type Joueur,
 } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
-import { envDeTest } from './aides-serveur.ts';
+import { avecSaRevelation, envDeTest } from './aides-serveur.ts';
 
 // Le calendrier du lot inventé : le texte de rang k s'ouvre à 18h le jour P + k − 1 et est celui du jour de jeu P + k.
 const P = '2027-02-15';
@@ -174,7 +174,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     const d: DependancesRoutes = { pools, config, verificateur: null, journal: j, gardeDesBadges: null, estCoupe: () => false };
     let lire: LireAujourdhui = () => Promise.reject(new Error('pas encore'));
     const rep = creerRepondre(d, { aujourdhui: (c, ctx) => lire(c, ctx) });
-    const cercles = creerCercles(d);
+    const cercles = avecSaRevelation(creerCercles, d);
     const auj = creerAujourdhui(d, {
       deviner: async (_c, ctx) => deviner(ctx.session.joueur), repondre: rep.partie, enAttendant: rep.enAttendant,
       journee: cercles.journee, revoir: async () => null,

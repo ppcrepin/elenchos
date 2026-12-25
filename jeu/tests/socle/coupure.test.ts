@@ -47,7 +47,7 @@ import {
   PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest, type Joueur,
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
-import { envDeTest, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { avecSaRevelation, envDeTest, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const JEU = join(import.meta.dirname, '..', '..');
 const APP = 'capacitor://localhost';
@@ -724,7 +724,7 @@ describe('le message d’arrivée : la coupure revue avant chaque appareil, et j
       async envoyer(a): Promise<ResultatWeb> { partis.web.push(a.jetonWeb); await remis(); return { statut: 201, raison: null, retirer: false }; },
     };
     const config = lireConfig(envDeTest({ VOIE_WEB: 'oui', VAPID_CLE_PUBLIQUE: vapid.publique, VAPID_CLE_PRIVEE: vapid.privee }));
-    const cercles = creerCercles({
+    const cercles = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: pool }, config, verificateur: null, journal: creerJournal(() => {}),
       envoyeur: files.includes('apple') ? apple : null, ...(files.includes('web') ? { envoyeurWeb: web } : {}), gardeDesBadges: null, estCoupe: () => coupure.estCoupe(),
     });

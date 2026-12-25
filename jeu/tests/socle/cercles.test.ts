@@ -35,7 +35,7 @@ import {
   baseDeTest, CLE_REPONSES_TEST, commeJoueur, contenuPublic, creerCercle, inviter, nouveauJoueur, repondre, type BaseDeTest, type Cercle, type Joueur,
 } from './aides.ts';
 import { lecturesSansEffet } from './aides-lectures.ts';
-import { ADRESSE_PUBLIQUE, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, avecSaRevelation, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const MARDI_15H = new Date('2026-10-20T13:00:00Z'); // mardi 20 octobre 2026, 15h à Paris : jour de jeu du mardi
 const PLUS_TARD = (minutes: number) => new Date(MARDI_15H.getTime() + minutes * 60_000);
@@ -130,7 +130,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
     }
     s = await serveurDeTest(base, MARDI_15H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
     faux = fauxEnvoyeur();
-    cercles = creerCercles({
+    cercles = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: s.config, verificateur: null, journal: creerJournal((t) => lignesJournal.push(t)), envoyeur: faux.envoyeur,
       gardeDesBadges: null, estCoupe: () => false,
@@ -392,7 +392,7 @@ describe('les cercles, l’invitation, l’annonce d’arrivée et le miroir (2-
   });
 
   test('sans envoyeur, aucun message ne part ; l’entrée n’en est pas défaite', async () => {
-    const sans = creerCercles({
+    const sans = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: s.config, verificateur: null, journal: creerJournal(() => {}), gardeDesBadges: null, estCoupe: () => false,
     });
@@ -615,7 +615,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       marie = await nouveauJoueur(base, 'Marie-S7J', 'M');
       cercle = await creerCercle(base, thomas, 'Famille S7J');
       const lien = await inviter(base, cercle, thomas);
-      const cercles = creerCercles({
+      const cercles = avecSaRevelation(creerCercles, {
         pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
         config: s.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: fauxEnvoyeur().envoyeur,
         gardeDesBadges: null, estCoupe: () => false,

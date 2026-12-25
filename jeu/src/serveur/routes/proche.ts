@@ -16,7 +16,7 @@
 //   manche), ni jumeau (« juste » pour la règle 11). Pour chacune : le texte, sa réponse avec sa raison, toujours écrite
 //   (E10), et le visage que j'avais posé, ou null si cette personne a quitté le cercle depuis (« un ancien membre »,
 //   D-045 point 2 : la base vide le visage et garde le verdict, D-067).
-//   Une surprise du soir n'y paraît qu'une fois son verdict vu dans ma révélation, ou au plus tard au 18h suivant
+//   Une surprise du soir n'y paraît qu'une fois passée l'étape de sa carte dans ma révélation, ou au plus tard au 18h suivant
 //   (D-115 point 22 ; `ceQueLeJoueurAVu`, routes/revelation.ts) : refermée avant d'avoir retourné la carte de Hugo, je
 //   ne lis pas encore, sur l'écran de Hugo, sa réponse à côté de mon pari faux. Ses distinctions suivent la même règle
 //   (`sousLesVisages`).
@@ -40,7 +40,7 @@ import { champsExacts } from '../routeur.ts';
 import { lireTextes, raisonsAffichees, texteNomme, type TexteGarde } from '../textes.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { maPlace, membresDuCercle, sousLesVisages, visageDe, type LireLeVu, type MembreLu, type Place } from './cercles.ts';
-import { creerRevelation, vuALaDemande, type VuALaDemande } from './revelation.ts';
+import { vuALaDemande, type VuALaDemande } from './revelation.ts';
 import type { DependancesRoutes } from './commun.ts';
 import type { TableDuModule } from './index.ts';
 
@@ -60,7 +60,7 @@ function reponseAffichee(t: TexteGarde, r: ReponseClaire): ReponseAffichee {
 
 /** Ses surprises, vues par moi dans ce cercle (voir l'en-tête), de la plus récente à la plus ancienne. Une manche se
  *  révèle à la fin de son jour de jeu (18h) : avant, elle n'est pas lue. Une carte de la manche du soir ne compte
- *  qu'une fois son verdict vu (`vu.verdict`), ou au 18h suivant. */
+ *  qu'une fois passée l'étape de sa carte (`vu.verdict`), ou au 18h suivant. */
 async function sesSurprisesPourMoi(c: pg.ClientBase, cle: Buffer, place: Place, membres: readonly MembreLu[], lui: MembreLu,
   vu: VuALaDemande): Promise<SurpriseProche[]> {
   const manches = (await c.query<{ id: string; texte: string; jour: string }>(
@@ -114,9 +114,9 @@ async function sesSurprisesPourMoi(c: pg.ClientBase, cle: Buffer, place: Place, 
   return candidates.filter((x) => lu.verdict(place.cercle.id, x.jour, x.ordre)).map((x) => x.surprise);
 }
 
-/** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`). */
-export function creerProche(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu?: LireLeVu } = {}): { table: TableDuModule<'proche'> } {
-  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu ?? creerRevelation(d).ceQueLeJoueurAVu;
+/** `ceQueLeJoueurAVu` : comme pour Le Cercle (`creerCercles`), obligatoire. */
+export function creerProche(d: DependancesRoutes, o: { readonly ceQueLeJoueurAVu: LireLeVu }): { table: TableDuModule<'proche'> } {
+  const lireLeVu: LireLeVu = o.ceQueLeJoueurAVu;
   const cleReponses = (): Buffer => {
     if (d.config.cleReponses === null) throw new Error('proche : clé des réponses absente');
     return d.config.cleReponses;

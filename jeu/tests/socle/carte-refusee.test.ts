@@ -40,7 +40,7 @@ import {
   type BaseDeTest, type Cercle, type Invitation, type Joueur,
 } from './aides.ts';
 import { fauxNavigateur } from './aides-porte-web.ts';
-import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { avecSaRevelation, serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 const RESPONSABLE = 'Prénom Testeur-K3';
 const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE };
@@ -323,7 +323,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const navigateurs: EnvoyeurWeb = {
         async envoyer(ab) { web.push(chemins.get(ab.jetonWeb) as NomK4); return { statut: 201, raison: null, retirer: false }; },
       };
-      cercles = creerCercles({
+      cercles = avecSaRevelation(creerCercles, {
         pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
         config: { ...s.config, voieWeb: true }, verificateur: null, journal: creerJournal((t) => journal.push(t)),
         envoyeur, envoyeurWeb: navigateurs, gardeDesBadges: null, estCoupe: () => false,

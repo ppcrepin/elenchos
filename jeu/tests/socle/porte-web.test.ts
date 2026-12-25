@@ -37,7 +37,7 @@ import { lireSession, ouvrirSession } from '../../src/serveur/sessions.ts';
 import { importerLot } from '../../src/serveur/textes.ts';
 import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
 import { dossierWebDeTest, fauxNavigateur, type FauxNavigateur } from './aides-porte-web.ts';
-import { ADRESSE_PUBLIQUE, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
+import { ADRESSE_PUBLIQUE, avecSaRevelation, serveurDeTest, verificateurEtDefi, type ServeurDeTest } from './aides-serveur.ts';
 
 const P = '2027-02-08';
 const MERCREDI_11H = instantParis('2027-02-10', 11, 0);
@@ -622,7 +622,7 @@ describe('la porte web, côté serveur (D-094)', () => {
       return { statut, raison: statut === 201 ? null : 'refus', retirer: statut === 410 };
     });
     const journal: string[] = [];
-    const cercles = creerCercles({
+    const cercles = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: w.config, verificateur: null, journal: creerJournal((t) => journal.push(t)), envoyeur: apple.envoyeur, envoyeurWeb: webFaux.envoyeur,
       gardeDesBadges: null, estCoupe: () => false,
@@ -648,7 +648,7 @@ describe('la porte web, côté serveur (D-094)', () => {
     assert.equal(lignes(journal).filter((l) => l.detail === 'abonnement web retire').length, 1);
     // Sans envoyeur web : rien ne part par le web.
     assert.equal((await abonner(helene, fauxNavigateur())).statut, 200);
-    const cerclesSansWeb = creerCercles({
+    const cerclesSansWeb = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: w.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, gardeDesBadges: null, estCoupe: () => false,
     });
@@ -656,7 +656,7 @@ describe('la porte web, côté serveur (D-094)', () => {
     // Réglage éteint, même avec un envoyeur web (une retouche du câblage) : rien ne part par le web (revue de la fusion,
     // constat 3).
     const eteintAvecEnvoyeur = fauxWeb();
-    const cerclesEteints = creerCercles({
+    const cerclesEteints = avecSaRevelation(creerCercles, {
       pools: { jeu: base.module('jeu'), comptes: base.module('comptes'), envoi: base.module('envoi') },
       config: absent.config, verificateur: null, journal: creerJournal(() => {}), envoyeur: apple.envoyeur, envoyeurWeb: eteintAvecEnvoyeur.envoyeur,
       gardeDesBadges: null, estCoupe: () => false,
