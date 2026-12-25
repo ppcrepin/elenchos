@@ -1,6 +1,6 @@
 # L'alerte du nettoyage : la poser, l'essayer
 
-*Mis à jour le 25 décembre 2026 pour la version en ligne. Relu par Cohérence avant cette mise à jour ; pas encore par le Vérificateur. Il ne part pas avant cette relecture.*
+*À jour pour la version en ligne depuis le 25 décembre 2026.*
 
 Chaque nuit, le jeu fait son nettoyage : il efface ce qui a fait son temps. Un jour où ce nettoyage n'est pas passé, le serveur vous envoie un message, à vous seul. Pour reconnaître votre compte, il lit un réglage que vous posez chez Scalingo : l'instant exact où votre compte a été créé.
 
@@ -11,7 +11,7 @@ Ce réglage n'est pas un secret. Il ne va pourtant qu'à Scalingo : ni à nous, 
 - Un redémarrage peut retarder d'une minute ou deux le message de 18h de vos proches.
 - Donc jamais entre 17h30 et 18h30. Ni pendant la relecture d'Apple : entre l'envoi à Apple et sa réponse, on ne change aucun réglage.
 
-**Ce que ça coûte.** Le réglage : 0 €. Chaque essai est une commande ponctuelle chez Scalingo, comme celle du lien de coupure.
+**Ce que ça coûte.** Le réglage : 0 €. Chaque lancement de l'essai est une commande ponctuelle chez Scalingo, comme celle du lien de coupure. Un lancement refusé compte aussi.
 - Pendant la période gratuite de Scalingo, jusque vers le 20 janvier 2027 : 0 €.
 - Ensuite, Scalingo la facture à la minute : environ 0,0004 € la minute, TVA comprise. Un essai de quelques minutes coûte moins d'un centime.
 - Au pire, si la commande reste bloquée, Scalingo l'arrête d'office au bout d'une heure : environ 2 centimes.
@@ -55,7 +55,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
 5. Cliquez sur le bouton **Restart** de l'application ▲. Le serveur ne lit ses réglages qu'en démarrant : enregistrer ne suffit pas. Si Scalingo redémarre de lui-même, laissez-le faire.
 6. Attendez deux minutes, puis ouvrez l'onglet **Logs** ▲. Chaque ligne commence par son heure ▲.
    - Cherchez d'abord dans la page (Ctrl+F) `"pret"`, guillemets compris. La ligne trouvée la plus basse doit dater d'après votre redémarrage. Sinon, attendez une minute et cherchez de nouveau. Toujours rien après cinq minutes : écrivez-nous « Pas de pret après le redémarrage. »
-   - Cherchez ensuite `ALERTE_PORTEUR`. Aucune ligne écrite après votre redémarrage ne doit contenir ce mot.
+   - Cherchez ensuite `ALERTE_PORTEUR`. Le serveur écrit ses lignes de démarrage à la suite, et `"pret"` vient à la fin. Regardez donc juste au-dessus de cette ligne `"pret"`, à la même minute : aucune ne doit contenir `ALERTE_PORTEUR`.
    - Une ligne plus ancienne le contient peut-être, avec « reglages incomplets ». Elle date d'avant votre réglage : c'est normal.
    - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas votre réglage. Corrigez son nom ou sa valeur dans **Environment** ▲, puis refaites les gestes 4 à 6.
 7. Sur l'iPhone, effacez le fichier. Dans Fichiers, appuyez longuement dessus, puis touchez « Supprimer » ▲. Effacez-le ensuite dans « Supprimés récemment » ▲.
@@ -70,7 +70,7 @@ L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que pa
    .\scalingo.exe --region osc-fr1 --app elenchos run "node outils/alerte-porteur.ts --essai"
    ```
    Quelques lignes de Scalingo défilent ▲. La dernière doit être « Essai envoyé à 1 appareil. »
-   - Le nombre compte vos appareils qui reçoivent les messages du jeu.
+   - Le nombre compte ceux de vos appareils pour lesquels l'envoi a été accepté.
    - Il dépasse 1 si vous les recevez aussi ailleurs, par exemple dans Chrome. Chacun doit alors recevoir le message.
 3. Sur votre iPhone, le message arrive. Son titre est « Elenchos », son texte :
    > Le nettoyage du jeu n’est pas passé cette nuit, sauf si c’est ton essai. Écris à l’équipe dans la journée.
@@ -92,14 +92,19 @@ L'essai vous envoie le vrai message, comme un jour de panne. C'est de lui que pa
 - Pour ces deux phrases : refaites les parties 1 et 2 un autre matin, en corrigeant le réglage déjà posé au lieu d'en ajouter un. Puis refaites l'essai le soir.
 - **« Essai impossible : l’outil n’a pas reconnu Scalingo. Le réglage ALERTE_PORTEUR est bon. Rien n’a été envoyé. Écrivez à l’équipe : « Scalingo pas reconnu. » »** Le défaut est de notre côté : ne refaites pas votre réglage. Écrivez-nous « Scalingo pas reconnu. », comme le dit la phrase. Ne relancez pas l'essai avant notre réponse.
 - **Une phrase qui commence par « Essai impossible : ce compte n’a aucun appareil », ou par « Essai manqué ».** Votre réglage est bon : ne le refaites pas. Écrivez-nous « Aucun appareil. » ou « Essai manqué. » Ne relancez pas l'essai avant notre réponse.
-- **« Essai envoyé », mais rien sur l'iPhone au bout de dix minutes.** Écrivez-nous : « Essai envoyé, rien reçu. »
-- **Toute autre phrase.** Recopiez-la-nous, à la main. Si elle contient une adresse, un mot de passe ou votre valeur, ne la recopiez pas : écrivez-nous seulement « une autre phrase ».
+- **« Essai envoyé », mais rien sur l'iPhone au bout de dix minutes.** Écrivez-nous : « Essai envoyé, rien reçu. » Ne relancez pas l'essai avant notre réponse.
+- **Toute autre phrase.** Recopiez-la-nous, à la main. Si elle contient une adresse, un mot de passe ou votre valeur, ne la recopiez pas : écrivez-nous seulement « une autre phrase ». Ne relancez pas l'essai avant notre réponse.
 
 Ce que vous nous écrivez ne contient jamais la valeur, ni le fichier, ni une capture de l'un, de l'onglet **Environment** ▲ ou de l'onglet **Logs** ▲, ni mot de passe, ni code de connexion.
 
 ## Le jour d'un vrai message
 
-Il part entre 9h et 17h30, une fois dans la journée. Il vous arrive même si vous avez coupé le message de 18h. Le toucher ouvre le jeu, qui n'en dit pas plus. Un message reçu avant 18h30 est toujours une vraie panne : l'essai ne part qu'après. Le soir, c'est une vraie panne si vous n'avez lancé aucun essai ce soir-là : votre iPhone, éteint dans la journée, l'a reçu tard.
+Il part entre 9h et 17h30, une fois dans la journée. Il vous arrive même si vous avez coupé le message de 18h. Le toucher ouvre le jeu, qui n'en dit pas plus.
+
+Est-ce un vrai message, ou votre essai ?
+- Reçu entre 9h et 18h30 : c'est un vrai message. L'essai ne part qu'après 18h30.
+- Reçu le soir ou la nuit, sans essai lancé ce soir-là : c'est un vrai message. Votre iPhone, éteint dans la journée, l'a reçu tard.
+- Reçu tôt le matin, avant 9h, après un essai lancé la veille au soir : c'est cet essai, arrivé tard.
 
 Le jeu réessaie seul jusqu'à 17h30. Si nous réparons avant, le nettoyage du jour passe : d'où « dans la journée ».
 
@@ -140,8 +145,10 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 - **Le message et son principe** : D-125 point 2 ; D-126 point 8 (a, le texte ; b, les conditions de Juridique ; c, la ligne du registre ; d, l'essai après 18h30 ; « Ce que l'alerte ne voit pas »). Avis : `docs/etape-6/rapports/alerte-porteur-menage-texte-ux.md` (partie 1, le texte ; partie 3, les gestes du porteur), `alerte-porteur-menage-juridique.md` (parties 2 et 4), `alerte-porteur-menage-backend.md` (partie 2, le réglage et l'essai ; « Limites et doutes », les cinq cas) ; `alerte-puis-nettoyage-juridique.md` (la ligne gardée telle quelle) ; `vote-petit-iphone-et-phrase-alerte-ux.md`, partie 2 (la phrase « Scalingo pas reconnu »).
 - **Le code**, lu à la version en ligne depuis le 25 décembre à 18h33 (`main` à `5144f10`, dont `jeu/` est identique à `3529ab1` ; D-141 points 3 à 5), sur la branche de travail, dont `jeu/` est identique : `jeu/outils/alerte-porteur.ts` (`PHRASES_ESSAI`, l. 34-45 ; `MARQUES_DE_SCALINGO`, `chezScalingo`, l. 52-57 ; `heureDeLEssai`, l. 60-63 ; la phrase « pas reconnu Scalingo » après le réglage et le compte, l. 100-108 ; aucun regard sur la coupure) ; `jeu/src/serveur/alerte.ts` (`essai`, l. 217-224 : réglage, compte, envoyeur, appareils, refus ; l'essai envoie sans la garde `encore`) ; `jeu/src/serveur/config.ts` (`instantDuCompte`, l. 168-173 : un guillemet de chaque côté toléré, une virgule non ; l. 291-296) ; `jeu/src/serveur/principal.ts` (l. 119-121, « reglages incomplets » ; l. 275, `"pret"`) ; `jeu/src/serveur/planificateur.ts` (l. 513, la ligne `{"evenement":"menage","erreur":…}` ; l. 529, la ligne `{"evenement":"alerte","erreur":…}` ; l. 520, 9h ; `creneauDuMenage`, 17h30) ; `jeu/src/base/menage.ts` (l. 133, la ligne `menage` avec `erreur` et « cercles vides non effaces », d'un nettoyage passé en partie) ; `jeu/src/serveur/journal.ts` (`assainir`, l. 132-144 : l'ordre des clés, `evenement` puis `erreur` puis `detail`) ; `jeu/src/serveur/emporter.ts` (l. 337-345, `"compte"` après `lire_ce_fichier`, `pseudo` puis `cree_le` ; l. 378, le nom du fichier) ; `jeu/public/textes/reglages.js` (l. 125, 131-136, 223 et 362 : Moi › Réglages › Tes données › Emporter mes données ; l'application d'essai de l'iPhone, plus ancienne, peut ne pas avoir la sous-page) ; `jeu/src/contrat.ts` (`MESSAGES_ALERTE`, l. 1095-1097) ; `jeu/src/serveur/connexion.ts` (l. 217-221 : `COMPTE_PORTEUR` sans effet dès qu'un compte existe) ; `jeu/CONTRAT.md`, 2.13.
 - **Le moment** : D-126 point 8 (le matin, jamais de 17h30 à 18h30) ; D-102 point 2 (ni pendant la relecture d'Apple) ; `note-mise-en-ligne.md`, règle 1 (un démarrage retarde le message de 18h). Le redémarrage nécessaire et la ligne `pret` : `porte-web-allumer.md`, étape 1, gestes 4 et 5.
-- **Le prix** : `etape3-relecture-apple.md`, partie 4 (pages de Scalingo lues le 23 décembre : conteneur ponctuel de taille M, 14,40 € hors taxes pour 30 jours, facturé à la minute, soit environ 0,0004 € TTC la minute ; 0 € pendant l'essai gratuit ; arrêt d'office après une heure sans sortie, 0,024 € TTC) ; `echeances.md`, l. 8 (fin de l'essai gratuit vers le 20 janvier 2027, date exacte au tableau de bord). « Période gratuite » plutôt qu'« essai gratuit », pour ne pas confondre avec l'essai de l'alerte (Cohérence, correction 2).
+- **Le prix** : `etape3-relecture-apple.md`, partie 4 (pages de Scalingo lues le 23 décembre : conteneur ponctuel de taille M, 14,40 € hors taxes pour 30 jours, facturé à la minute, soit environ 0,0004 € TTC la minute ; 0 € pendant l'essai gratuit ; arrêt d'office après une heure sans sortie, 0,024 € TTC) ; `sortie/echeances.md`, l. 8 (fin de l'essai gratuit vers le 20 janvier 2027, date exacte au tableau de bord). « Période gratuite » plutôt qu'« essai gratuit », pour ne pas confondre avec l'essai de l'alerte (Cohérence, correction 2).
 - **`COMPTE_PORTEUR`** : D-068 (« retiré du serveur après usage ») ; `pas-a-pas-etape1.md`, l. 250 (ne pas le poser) ; `fiche-app-store-technique.md`, l. 120 ; `fuite-page-backend.md`, « Limites » (il rouvrirait un compte sur une base vidée).
 - **Le geste sur son compte** : D-102 point 3, D-048 (l'équipe ne voit ni la base ni la valeur) ; D-120 point 2 (seul un code passe à l'équipe) ; D-120 point 3 (le registre).
 - **Avant d'envoyer** : l'essai est une commande `scalingo run`, donc une dépense ; prix dit d'abord et accord écrit du porteur, comme pour `lien-coupure.md` (D-063 ; D-102 point 3). La version qui porte l'alerte est en ligne (D-141 point 5). Les « À vérifier » sont dans le rapport de rédaction (`alerte-guide-construit.md`, partie 3) ; son point 4 (`CONTAINER`) est réduit : l'outil reconnaît Scalingo à `CONTAINER`, `APP` ou `STACK`, et, s'il n'en trouve aucune, le dit au porteur par sa phrase propre, sans lui faire refaire le réglage.
 - **Forme** : D-082 ; `lien-coupure.md` et `porte-web-allumer.md` pour les gestes chez Scalingo.
+
+*Relu par Cohérence (`rapports/alerte-guide-coherence.md`, puis `rapports/alerte-et-fuite-version-en-ligne-coherence.md`) et par le Vérificateur (`rapports/alerte-et-fuite-version-en-ligne-verificateur.md`, OK avec corrections mineures, faites), le 25 décembre 2026.*
