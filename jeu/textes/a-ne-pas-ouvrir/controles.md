@@ -1,6 +1,6 @@
 # Contrôles automatiques (FORMAT.md, partie 7)
 
-Lot écrit : 32 textes. Table : 59 cases.
+Lot écrit : 32 textes. Table : 58 cases.
 
 ## Bloquants
 

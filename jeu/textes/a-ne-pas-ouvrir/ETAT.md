@@ -1621,3 +1621,28 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Doute à éprouver** : r2 peut se lire « aucun » (une observation médicale) ; le côté « pour » garderait une attendue, mais compterait une inattendue que l'autre côté n'a pas (C13) : réécrire alors, ou remplacer dans le même débat (A.7 point 10).
 - **Pistes relues cette nuit, écartées** : la nouvelle lecture du même texte, d'autres amendements (un côté sans second orateur, ou des orateurs à leur plafond) ; un texte de la protection de l'enfance (suppression rejetée de fait, sens contraire au manque) ; la formation des élus locaux (amendements quasi identiques, vote de plus de 18 mois) ; la loi contre les fraudes (suppressions rejetées, discussions communes) ; la sécurité sociale 2026 (dossier déjà deux fois au lot) ; la programmation militaire (retouches du rapport annexé). Le marqueur « VU » de `candidats.py` ne voit pas les plages écrites « 6136 à 6151 » : relire ETAT avant toute piste.
 - **Jour 31 et suivants** : rien d'écrit.
+
+## 26 décembre 2026 — vingt-sixième agent Contenu : la vague 17 traitée ; T45 corrigée, relecture de reprise prête
+
+- **Résultats de la vague 17** (T45, jour 30), rangés sous `verifications/vague-17/` :
+  - annotation : 5 éléments, 0 écart. Doutes : A retient la tension de la clé, hésite avec « précaution ou innovation » puis « tradition ou changement » ; B lit r4 au pôle 1 avec une hésitation légère vers « aucun », r2 au pôle 0 en notant qu'elle frôle la liberté. Aucune lecture concurrente retenue (A.7 point 10) ;
+  - relevé : 1 élément, 0 écart ;
+  - recoupement : résultat n° 16 (`verifications/recoupement/resultat-16-2026-12-25.md`), libre par les trois voies, deux points à trancher (ci-dessous) ;
+  - fidélité : « à corriger », 4 écarts mineurs, point 7 établi (`vague-17/fidelite/verif-fidelite-vague-17.md`).
+- **Recoupement, point 1 (la réserve 7894 contient la mesure du jour 30) : la réserve est retirée de la table.**
+  - Elle était déjà tombée : D-081 point 1 dit que la réserve 1, du même dossier que T08, « tombe avec lui ». Sa tension est aussi celle que le lot de lancement n'a plus (D-081 point 1).
+  - Elle contient la mesure de T45 : servies toutes deux, le lot poserait deux fois la même question. Une réserve qui ne peut pas servir à côté d'un jour n'est pas une réserve (précédent : la réserve 2 et T38, 22 décembre, dix-huitième agent).
+  - Fait : `source/cases-prevues.json` sans réserve ; `planifier.py` (ordre trouvé à l'essai 1, 58 cases), `table_md.py`, `construire.py` : 32 textes, 0 bloquant. `lot-test.json` et `fiches.md` identiques, octet pour octet ; aucun jour ne bouge. La table n'a plus de réserve ; le lot de lancement n'en avait pas (C4 le permet : « reserve:0 »).
+- **Recoupement, point 2 (trois lignes dans un dossier) : le lot a la même règle, et elle est tenue.**
+  - Règle du lot : D-073 point 6, deux textes au plus par dossier dans tout le lot (entrée, jour, réserve), quatre pour une loi de budget (D-074 point 5). C'est le plafond du second essai.
+  - Compte : T08 (7438, l'ancien jour 5) est sortie le 22 décembre (`source/retirees/`) ; une fiche retirée n'est pas au lot. Le dossier n'a donc que T45, une ligne. Avec la réserve, il en aurait eu deux.
+  - Le recoupement n'avait pas accès au lot : il a compté l'ancien jour 5. Aucune règle neuve n'est nécessaire.
+- **Les quatre écarts de la fidélité, appliqués** à `source/en-attente/T45-7536.json` (par `corriger.py` sur une copie, `contenu-26/t45/`) :
+  - écart 1 : r4 réécrite selon la formule du vérificateur (107 signes, même orateur, même extrait) : le droit de refuser un traitement existe déjà dans la loi ; r4 ne redit plus r3 ;
+  - écart 2 : ligne 2 complétée, « selon qui les refuse » (90 signes, la borne) ;
+  - écart 3 : note « Raisons », départ de l'orateur de r4 (30 novembre 2026) et sa règle (groupe du jour de la séance) ;
+  - écart 4 : note « Lignes », d'où vient le sens retenu (dispositif, exposé, débat ; l'amendement n'a pas été défendu à l'oral).
+  - Non retenus : le titre plus sec (point 1 : gain faible) ; la ligne 1 avec la phase avancée (point 2 : une omission contre une autre). Notes neuves : « Fidélité (vague 17) », « Annotation (vague 17) », « Relevé (vague 17) », « Recoupement » ; « Suite » et « Attente » complétées.
+- **Voisinage (point 8 de la fidélité)** : trois « Texte rejeté. » d'amendements aux jours 28 à 30. Recommandation suivie : le jour 31 sera une adoption ou un autre objet. C21 l'impose déjà (formes permises au jour 31 : ni amendement rejeté, ni résolution adoptée).
+- **Essai sur copie** (`contenu-26/e45/`, fiche corrigée, T45 au rang 30, case « remplacement AD » retirée) : 33 textes, 0 bloquant. Serveur, P = 22 puis 21 : seule la clé `C24:lot:-:tension:S:6` est à poser, à l'entrée. Aucune clé C17 ni C27.
+- **Relecture à l'aveugle de reprise** : paquets dans `vague-17/annotation-reprise/` (texte seul ; les quatre raisons, la ligne 2 pesant sur leur lecture ; clé à part), faits par `sous_lot.py` et `paquets.py` sur la fiche corrigée. Briefs dans le scratchpad, chacun seul dans son fichier (`contenu-brief-vague-17-reprise-A.md`, `-B.md`) ; comparaison et lecture à part (`contenu-vague-17-reprise-comparaison.md`). **T45 n'entre pas avant ce résultat.**

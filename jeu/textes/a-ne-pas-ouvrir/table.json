@@ -1051,23 +1051,6 @@
    ],
    "role": "jour",
    "rang": 55
-  },
-  {
-   "scrutin": 7894,
-   "tension": "T",
-   "sens": 1,
-   "issue": "adopte",
-   "commission": "commission des affaires sociales",
-   "sujet": "Fin de vie (ensemble) : seulement si le texte du jour 5 tombe (même dossier)",
-   "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
-   "objet": "texte",
-   "role": "reserve",
-   "rang": 1,
-   "formes": [
-    "objet:texte"
-   ]
   }
  ]
 }
