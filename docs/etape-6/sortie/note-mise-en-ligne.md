@@ -63,10 +63,9 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
 - **Pendant le chevauchement** (25 secondes environ, la dernière fois), l'ancienne version répond encore aux joueurs. Elle lit et écrit sur la base déjà changée. D'après le code, rien de ce qu'elle écrit n'est refusé ni faussé. Elle respecte la coupure, comme la nouvelle.
 - **Une ligne tapée chez Scalingo** (`scalingo run`, comme pour le lien de la personne d'Apple) ignore la coupure : elle marche même jeu coupé.
 - **Les pages déjà ouvertes dans Chrome** gardent les écrans d'aujourd'hui jusqu'à ce qu'on les recharge. Elles continuent de jouer : le serveur leur envoie seulement ce qu'elles savent dessiner. Les nouveaux écrans viennent quand on recharge la page.
-- **L'application iPhone d'aujourd'hui** marche avec le nouveau serveur. Aucune nouvelle version n'est obligatoire tant que vous êtes seul à l'avoir : l'annonce dit pourquoi. Le serveur lui envoie seulement ce qu'elle sait dessiner. Deux écrans attendent sa prochaine version :
+- **L'application iPhone d'aujourd'hui** marche avec le nouveau serveur. Aucune nouvelle version n'est obligatoire tant que vous êtes seul à l'avoir et qu'aucune de ses versions n'est chez Apple : l'annonce dit pourquoi. Le serveur lui envoie seulement ce qu'elle sait dessiner. Deux écrans attendent sa prochaine version :
   - la phrase de la semaine quand le portrait est encore flou : d'ici là, elle est sautée ;
   - l'écran de l'invité dont le défi s'est arrêté : d'ici là, il voit l'écran d'avant.
-- **Un redémarrage entre 17h45 et 18h** fait perdre les badges rares de ce soir-là. C'est voulu : un badge en moins vaut mieux qu'un badge sans annonce. Les heures interdites, de 17h30 à 18h30, l'évitent déjà pour une mise en ligne.
 - **Les lignes du journal des premiers jours.**
   - *L'alerte du nettoyage, muette.* Tant que vous n'avez pas posé le réglage `ALERTE_PORTEUR`, le journal dit à chaque démarrage :
     `{"evenement":"reglages","detail":"reglages incomplets","manquants":["ALERTE_PORTEUR"]}`
@@ -80,11 +79,12 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
   - Si vous lisez `cercles vides non effaces`, le nettoyage a gardé ces cercles, et il réessaiera le lendemain. L'alerte ne le voit pas. Écrivez-nous le seul mot qui suit `"erreur":`.
   - *Les textes.* Une ligne dit `textes inchanges` ou `textes importes` : c'est normal. Si elle dit `textes refuses`, le jeu garde les textes d'avant. Écrivez-nous le mot qui suit `"erreur":`, par exemple `C30`.
 
-## Quatre règles
+## Cinq règles
 
 1. **Après un retour en arrière, il reste toujours un geste à faire. Et jamais de retour en arrière entre 17h30 et 18h30.** Revenir en arrière, c'est remettre en ligne la version d'avant (`077b7c0`). Pendant le chevauchement, elle démarre alors après la nouvelle.
    - Si la nouvelle tourne encore après (le retour a échoué, ou a été annulé) : sur votre serveur, en « repli », elle n'a rien perdu. Faites le contrôle. Si votre journal disait `roles prets`, elle aurait perdu ses droits sur ses nouvelles tables : redémarrez-la tout de suite, puis faites le contrôle.
-   - Si le retour est allé au bout, seule l'ancienne tourne. Elle connaît la coupure. Mais elle n'a ni « Quitter », ni l'alerte du nettoyage, ni la phrase de la semaine. Les soirs qu'elle sert n'auront jamais de badge rare : c'est voulu, et cela ne demande rien. Remettez la nouvelle avec nous dès que possible, mais jamais entre 17h30 et 18h30, puis faites le contrôle.
+   - Si le retour est allé au bout, seule l'ancienne tourne. Elle connaît la coupure. Mais elle n'a ni « Quitter », ni l'alerte du nettoyage, ni la phrase de la semaine. Les soirs qu'elle sert n'auront jamais de badge rare : c'est voulu, et cela ne demande rien. Remettez la nouvelle avec nous dès que possible, mais jamais entre 17h30 et 18h30, ni du dimanche 18h au lundi 18h (règle 4), puis faites le contrôle.
+   - Un retour fait un soir après 18h a un effet rare : quand la nouvelle revient, un joueur peut voir un badge rare que sa révélation ne lui a pas annoncé. C'est sans gravité, et cela ne demande rien.
    - Sachez qu'après ce retour, la coupure tient : un jeu coupé reste coupé, et le lien coupe encore, s'il existe.
    - Entre 17h30 et 18h30, ne revenez jamais en arrière : chaque démarrage peut retarder d'une minute ou deux le message de 18h.
    - En cas de fuite de données, coupez le jeu : c'est permis à toute heure. Par le lien, s'il existe et s'il coupe encore. Sinon, par la mise à zéro du serveur, avec nous.
@@ -100,6 +100,7 @@ La version en ligne aujourd'hui (`077b7c0`) connaît la coupure, comme la nouvel
    - Pourquoi : le dimanche à partir de 18h, chacun peut lire sa phrase de la semaine, tirée de son portrait. Il peut la relire jusqu'au lundi 18h. Si le calcul changeait entre-temps, la phrase relue pourrait dire autre chose que la première.
    - Nous l'appliquons aussi à la première version qui montre la phrase de la semaine : celle de cette mise en ligne.
    - Vous pouvez lever cette règle, pour une mise en ligne ou pour toutes : il suffit de nous l'écrire.
+5. **Un redémarrage entre 17h45 et un peu après 18h fait perdre les badges rares de ce soir-là.** C'est voulu : un badge en moins vaut mieux qu'un badge sans annonce. Cela vaut pour tout redémarrage, pas seulement pour cette mise en ligne. Les heures interdites, de 17h30 à 18h30, l'évitent déjà pour une mise en ligne.
 
 ## Renvois
 
