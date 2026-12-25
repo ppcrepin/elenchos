@@ -1,0 +1,27 @@
+{
+ "textes": {
+  "CCCDA7": {
+   "id": "T43",
+   "tension": "P",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "A52827": {
+   "id": "T43",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "P",
+   "sens": 0
+  },
+  "EBE374": {
+   "id": "T43",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "P",
+   "sens": 0
+  }
+ }
+}

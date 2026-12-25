@@ -1,0 +1,22 @@
+{
+  "6605": {
+    "objet": "amendement",
+    "issue": "rejete",
+    "etape": "aucune",
+    "date": "2026-05-13",
+    "suite": null,
+    "auteur": {
+      "type": "depute",
+      "nom": "Jean-François Coulomme",
+      "groupe": "La France insoumise - Nouveau Front Populaire",
+      "depot": "2026-05-07"
+    },
+    "commission": "commission du développement durable et de l'aménagement du territoire",
+    "orateurs": {
+      "Jean-François Coulomme": {"vote": "pour", "groupe": "La France insoumise - Nouveau Front Populaire"},
+      "Marie Pochon": {"vote": "pour", "groupe": "Écologiste et Social"},
+      "Marie-Noëlle Battistel": {"vote": "contre", "groupe": "Socialistes et apparentés"},
+      "Vincent Descoeur": {"vote": "contre", "groupe": "Droite Républicaine"}
+    }
+  }
+}
