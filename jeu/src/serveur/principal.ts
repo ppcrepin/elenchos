@@ -41,7 +41,7 @@ import { ClesChangees, verifierTemoinDesCles } from '../base/temoin.ts';
 import { creerAlerte } from './alerte.ts';
 import { creerEnvoyeurApns } from './apns.ts';
 import { creerCeQuiAttend } from './attente.ts';
-import { creerNoteDuJourDesBadges, type GardeDesBadges } from './badges.ts';
+import { creerNoteDuJourDesBadges, fermerLaGarde, type GardeDesBadges } from './badges.ts';
 import { composerLaCarte, enregistrerLaCarte, responsableDeLaCarte } from './accord.ts';
 import { creerVerificateurApple } from './apple.ts';
 import { creerCoupure } from './coupure.ts';
@@ -273,6 +273,10 @@ async function demarrerLeJeu(config: Config): Promise<void> {
 
   // Scalingo envoie SIGTERM, puis attend 30 secondes.
   process.on('SIGTERM', () => {
+    // La garde des badges rares d'abord (badges.ts, `fermerLaGarde` ; revue de la table des jours des badges, constat 2) :
+    // une autre version reçoit déjà les joueurs ; ce serveur n'écrit plus la ligne du jour, ni un badge qu'elle ne
+    // permet pas, même pour une demande déjà ouverte.
+    fermerLaGarde(gardeDesBadges);
     journal.ecrire({ evenement: 'arret', detail: 'signal' });
     coupure.arreter();
     planificateur.arreter();

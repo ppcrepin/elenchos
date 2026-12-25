@@ -23,11 +23,13 @@
 // Textes, joueurs et réponses sont inventés (lot inventé, jamais le vrai lot).
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { EtapeRevelation, FichierTextes, Revelation } from '../../src/contrat.ts';
 import { creerCeQuiAttend } from '../../src/serveur/attente.ts';
-import { badgesDuJour, creerNoteDuJourDesBadges, serveurDu18h } from '../../src/serveur/badges.ts';
+import { badgesDuJour, creerNoteDuJourDesBadges, fermerLaGarde, serveurDu18h, type GardeDesBadges } from '../../src/serveur/badges.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis, partiesParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
@@ -124,12 +126,12 @@ async function monde(demarrage: Date, o: { jouee?: Date } = {}) {
   }
   if (o.jouee) await base.admin.query('UPDATE migration SET jouee_le = $1', [o.jouee]);
 
-  // La garde du serveur de test : l'heure de son « démarrage ». Un redémarrage la change, et refait la note du
-  // planificateur, dont la mémoire part avec le processus.
-  const garde = { demarrage };
+  // La garde du serveur de test : l'heure de son « démarrage ». Un redémarrage la change (un nouveau processus, sa garde
+  // ouverte), et refait la note du planificateur, dont la mémoire part avec le processus.
+  const garde: NonNullable<GardeDesBadges> = { demarrage };
   let noter = creerNoteDuJourDesBadges({ pool: base.module('menage'), garde });
   const s: ServeurDeTest = await serveurDeTest(base, demarrage, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) }, { gardeDesBadges: garde });
-  const redemarrer = (quand: Date) => { garde.demarrage = quand; noter = creerNoteDuJourDesBadges({ pool: base.module('menage'), garde }); };
+  const redemarrer = (quand: Date) => { garde.demarrage = quand; garde.fermee = false; noter = creerNoteDuJourDesBadges({ pool: base.module('menage'), garde }); };
   /** Un tour du planificateur, à `quand` : la note du jour des badges, puis, le matin, les titres et Le Pas de Côté
    *  (principal.ts, `jourDesBadges` et `titresEnAttente`). */
   const tour = async (quand: Date) => {
@@ -371,6 +373,34 @@ describe('les jours des badges : un retour en arrière fait après 18h (une limi
   });
 });
 
+describe('les jours des badges : un retour en arrière lancé à 17h59, l’ordre d’arrêt reçu avant 18h', () => {
+  // Revue de la table des jours des badges, constat 2. Mardi à 17h59:50, l'ancienne version reçoit les joueurs ; le
+  // serveur sortant a reçu l'ordre d'arrêt, et vit encore à 18h00 : un tour de son planificateur, une demande déjà
+  // ouverte. Sa garde est fermée (`fermerLaGarde`, comme principal.ts en tête du SIGTERM).
+  let m: Monde;
+  before(async () => { m = await monde(A_PARIS(LUNDI_28, 10)); });
+  after(async () => { await m?.fin(); });
+
+  test('à 18h00, ni la ligne de mardi, ni Le Pas de Côté de Paul ; mercredi, la nouvelle version revenue n’écrit rien pour mardi', async () => {
+    await m.tour(A_PARIS(LUNDI_28, 18, 0));
+    assert.deepEqual(await m.joursNotes(), [LUNDI_28]);
+    fermerLaGarde(m.garde);
+    await m.tour(A_PARIS(MARDI_29, 18, 0));
+    assert.deepEqual(await m.joursNotes(), [LUNDI_28], 'le serveur sortant n’écrit pas la ligne de mardi');
+    const r = await m.revelation('Paul', A_PARIS(MARDI_29, 18, 0, 5));
+    assert.equal(r.jour, MARDI_29);
+    assert.deepEqual(m.badges(r), [], 'une demande déjà ouverte : aucun Pas de Côté');
+    assert.deepEqual(await m.badgesEnBase(), []);
+    // L'ancienne version sert la révélation de mardi : Paul touche « Finir ». Mercredi 10h, la nouvelle revient.
+    await m.marquer('Paul', MARDI_29, 'fin');
+    m.redemarrer(A_PARIS(MERCREDI_30, 10));
+    await m.tour(A_PARIS(MERCREDI_30, 10, 5));
+    // Le rattrapage écrit Le Pas de Côté de Léa (lundi a sa ligne), jamais celui de Paul (mardi n'en a pas).
+    assert.deepEqual(await m.badgesEnBase(), [`${LUNDI_28} pas_de_cote Lea`]);
+    assert.deepEqual(await m.badgesVus('Paul', A_PARIS(MERCREDI_30, 12)), ['l’écran de Lea : pas_de_cote', 'sous Lea : pas_de_cote']);
+  });
+});
+
 describe('les jours des badges : un redémarrage autour de 18h', () => {
   let m: Monde;
   before(async () => { m = await monde(A_PARIS(LUNDI_28, 10)); });
@@ -443,6 +473,19 @@ describe('les jours des badges : la règle, et la base qui la tient', () => {
     });
   });
 
+  test('principal.ts : l’ordre d’arrêt ferme la garde avant tout le reste (revue de la table, constat 2)', () => {
+    // Le vrai processus ne peut pas le montrer : en ligne, son horloge est celle du système (ni accélérée ni sautée,
+    // principal.ts), et un test ne peut pas le placer à 18h ; après l'ordre d'arrêt, il n'accepte plus de connexion.
+    // L'effet de la garde fermée est tenu plus haut et plus bas ; son appel, ici, dans le code du démarrage.
+    const source = readFileSync(join(import.meta.dirname, '..', '..', 'src', 'serveur', 'principal.ts'), 'utf8');
+    const debut = source.lastIndexOf("process.on('SIGTERM', () => {");
+    assert.ok(debut > 0);
+    const corps = source.slice(debut).split('\n').slice(1).map((l) => l.trim()).filter((l) => l !== '' && !l.startsWith('//'));
+    assert.equal(corps[0], 'fermerLaGarde(gardeDesBadges);');
+    assert.ok(corps.slice(0, 8).includes('planificateur.arreter();'), 'le gestionnaire du serveur du jeu, pas celui du mode préparation');
+    assert.equal(source.match(/gardeDesBadges: GardeDesBadges = /g)?.length, 1, 'une seule garde, celle des routes et du planificateur');
+  });
+
   test('la note : après 18h seulement, une fois par jour, sous le ménage ; la base refuse une ligne écrite d’avance, ou par le jeu', async () => {
     const noter = creerNoteDuJourDesBadges({ pool: base.module('menage'), garde: { demarrage: A_PARIS(MARDI_29, 10) } });
     assert.equal(await noter(A_PARIS(MARDI_29, 17, 59, 59)), false, 'avant 18h : le jour de lundi, que ce serveur n’a pas servi');
@@ -456,6 +499,20 @@ describe('les jours des badges : la règle, et la base qui la tient', () => {
       c.query('INSERT INTO jour_des_badges (jour) VALUES ($1)', [MERCREDI_30])), /permission denied|row-level security/);
     await enTransaction(base.module('jeu'), {}, async (c) => {
       assert.equal(await badgesDuJour(c, MARDI_29, { demarrage: A_PARIS(MERCREDI_30, 10) }), true, 'la ligne fait foi pour un serveur redémarré');
+    });
+  });
+
+  test('la garde fermée (l’ordre d’arrêt) : plus de serveur du 18h ; seule la ligne écrite avant fait foi ; la note n’écrit plus rien', async () => {
+    const garde: NonNullable<GardeDesBadges> = { demarrage: A_PARIS(LUNDI_28, 10) };
+    assert.equal(serveurDu18h(MERCREDI_30, garde), true);
+    fermerLaGarde(garde);
+    fermerLaGarde(null);
+    assert.equal(serveurDu18h(MERCREDI_30, garde), false);
+    assert.equal(await creerNoteDuJourDesBadges({ pool: base.module('menage'), garde })(A_PARIS(MERCREDI_30, 18, 0)), false);
+    assert.deepEqual((await base.admin.query<{ j: string }>('SELECT jour::text AS j FROM jour_des_badges ORDER BY 1')).rows, [{ j: MARDI_29 }]);
+    await enTransaction(base.module('jeu'), {}, async (c) => {
+      assert.equal(await badgesDuJour(c, MARDI_29, garde), true, 'mardi : sa ligne, écrite avant');
+      assert.equal(await badgesDuJour(c, MERCREDI_30, garde), false, 'mercredi : ni la garde, ni la ligne');
     });
   });
 });

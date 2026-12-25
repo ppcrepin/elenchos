@@ -195,18 +195,28 @@ export async function verrouillerLeCercle(c: pg.ClientBase, cercle: string): Pro
 /** Un membre, tel que la révélation le lit. */
 export type MembreDuBadge = { readonly membre: string; readonly joueur: string; readonly arrive: Date };
 
-/** La garde des badges rares (en tête) : l'instant où ce serveur a démarré, à son horloge. null : aucune garde (les
- *  tests, sauf ceux des jours des badges, et le serveur local, principal.ts). */
-export type GardeDesBadges = { readonly demarrage: Date } | null;
+/** La garde des badges rares (en tête) : l'instant où ce serveur a démarré, à son horloge ; `fermee`, vraie dès l'ordre
+ *  d'arrêt (`fermerLaGarde`). null : aucune garde (les tests, sauf ceux des jours des badges, et le serveur local,
+ *  principal.ts). */
+export type GardeDesBadges = { demarrage: Date; fermee?: boolean } | null;
+
+/** L'ordre d'arrêt (SIGTERM, principal.ts, avant tout le reste) : la garde se ferme. Le serveur qui s'en va ne sert plus
+ *  aucun 18h à coup sûr, une autre version reçoit déjà les joueurs (revue de la table des jours des badges, constat 2) :
+ *  il n'écrit plus la ligne du jour, et ses badges ne viennent plus que de cette ligne, écrite avant. */
+export function fermerLaGarde(garde: GardeDesBadges): void {
+  if (garde !== null) garde.fermee = true;
+}
 
 /** 17h45 : un serveur qui tourne depuis cette heure-là au plus tard sert la révélation de 18h ; démarré après, l'ancienne
  *  version a pu la servir (une installation fait tourner deux conteneurs un moment). */
 const DEMARRE_AVANT = { heure: 17, minute: 45 } as const;
 
 /** Ce serveur sert-il, à coup sûr, la révélation de 18h du jour `jour` ? Il a démarré avant 17h45 ce jour-là, ou un jour
- *  d'avant. Après 18h, c'est un fait : il tourne encore, il tournait donc à 18h. Avant, c'est ce qu'il fera. */
+ *  d'avant. Après 18h, c'est un fait : il tourne encore, il tournait donc à 18h. Avant, c'est ce qu'il fera. Sa garde
+ *  fermée (l'ordre d'arrêt reçu), jamais : il ne fera plus rien. */
 export function serveurDu18h(jour: string, garde: NonNullable<GardeDesBadges>): boolean {
-  return garde.demarrage.getTime() < instantParis(jour, DEMARRE_AVANT.heure, DEMARRE_AVANT.minute).getTime();
+  return garde.fermee !== true
+    && garde.demarrage.getTime() < instantParis(jour, DEMARRE_AVANT.heure, DEMARRE_AVANT.minute).getTime();
 }
 
 /** Les badges rares du jour `jour` (le jour d'une révélation, ou le dimanche d'une semaine) peuvent-ils se calculer
