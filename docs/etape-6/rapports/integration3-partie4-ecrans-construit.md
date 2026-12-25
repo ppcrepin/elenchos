@@ -1,6 +1,6 @@
 # Intégration 3, partie 4, les écrans : ce qui est construit
 
-*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026, corrections après la revue comprises.*
+*Recopié par l'orchestrateur, d'après le rapport de l'auteur du 25 décembre 2026, corrections après la revue et seconde correction comprises.*
 
 Copie de travail `(seconde copie de l’intégration 3)`, branche `integration-3-ecrans`, partie de `914e71e`. Cinq commits, un par thème. Rien n'est poussé ni fusionné. `jeu/src/` n'est pas touché : aucun point ne l'a exigé.
 
@@ -357,3 +357,74 @@ Base jetable sur le port 55071, `IGNORER_HORAIRES=oui`, fichier par fichier, cha
 - **Le scénario de la revue pour le constat 2 n'est pas exact.** Le second passage réussit sur un joueur déjà parti. Le trou vient d'ailleurs : la validation faite puis perdue, avec une base toujours en panne au second passage. Je l'ai établi à la lecture, sans le reproduire sur une vraie base.
 - **La marge de défilement** n'est vérifiée que dans Chromium, pour une ligne amenée par `scrollIntoView`. Le défilement de VoiceOver sur WebKit reste à voir à la main.
 - **L'historique git de la copie** reste abîmé : le contrôle complet est à refaire dans une copie saine avant de pousser.
+
+## Seconde correction
+
+Relecture : `docs/etape-6/rapports/integration3-partie4-relecture-corrections-ecrans.md`, verdict « OK avec corrections ». J'ai fait trois commits, un par point, avec le nettoyage automatique de git désactivé. Rien n'est poussé ni fusionné.
+
+**Migration : non.** `jeu/src/` n'est pas touché.
+
+**La nouvelle tête :** `1d5aa42`.
+
+| Commit | Point |
+|---|---|
+| `c267e4d` | 1. Un refus en attente ne croit plus l'état d'avant (constat A) |
+| `bc458aa` | 2. Quand l'adresse arrive, la panne de « Signaler » s'efface (constat B) |
+| `1d5aa42` | 3. Un cas Chrome pour le test du constat 2 (la remarque) |
+
+En tout, 6 fichiers changés, 83 lignes ajoutées et 27 retirées.
+
+### 1. Constat A : un autre lien mort, sans relecture de l'état
+
+**Ce qui change.**
+- Une seule fonction de `defi-arrete.js`, `defiArreteSurLeLien`, décide maintenant pour un lien mort (`entree.js`).
+- C'est la forme proposée par la relecture. Quand un refus attend son « Fermer », seul le lien montré au refus garde l'écran du défi arrêté. Sinon, l'état décide, comme avant.
+- `refusSurLeLien` n'est plus exporté : la fonction le remplace.
+
+**Le test** (`defi-arrete.test.ts`).
+- Le même cas tourne deux fois : avec relecture de l'état entre le refus et l'autre lien, puis sans.
+- Dans la version sans relecture, le test vérifie aussi que l'état n'a pas été relu. C'est bien le cas du constat.
+
+**Contre-épreuve.** Sur le code d'avant, la version sans relecture échoue : le refus reste à l'écran. La version avec relecture passe.
+
+### 2. Constat B : la panne sous l'adresse, dans « Signaler »
+
+**Ce qui change** (`reglages.js`, `chargerDroits`). Quand l'adresse arrive, si l'avis de la feuille est la panne, il revient à vide.
+- Le message d'une copie (« Adresse copiée », ou son échec) reste.
+- Rien à faire sur l'écran « Tes données » : il ne montre son avis que pendant l'attente.
+
+**Le test** (`reglages.test.ts`). La feuille est ouverte, fermée, puis rouverte. La seconde demande échoue, puis la première répond. L'adresse paraît sans la panne dessous, et rien n'apparaît sous les rangées.
+
+**Contre-épreuve.** Sur le code d'avant, le test échoue : la panne reste sous l'adresse. Le constat est donc reproduit, alors que la relecture l'avait seulement établi en lisant le code.
+
+### 3. La remarque : un cas Chrome
+
+**Ce qui change** (`rien-efface.test.ts`). Les Réglages sont joués aussi dans Chrome.
+- Le premier envoi efface tout et répond 500. Le second est refusé faute de session, et l'écran dit qu'on ne sait pas.
+- Le test vérifie aussi ce que Chrome ajoute : la marque du garde-fou et l'abonnement du navigateur partent avec le jeton.
+
+**Contre-épreuve.** Sans la ligne qui pose la marque dans `reglages.js`, le cas Chrome échoue.
+
+### Vérifications
+
+Base jetable sur le port 55074, `IGNORER_HORAIRES=oui`, fichier par fichier :
+
+| Fichier | Résultat | Durée |
+|---|---|---|
+| defi-arrete | 15/15 | 12 s |
+| reglages | 59/59 | 46 s |
+| rien-efface | 73/73 | 88 s |
+| compte | 20/20 | 12 s |
+| defi-arrete-lien | 51/51 | 92 s |
+| entree | 110/110 | 202 s |
+
+**Le reste :**
+- `npx tsc -p tsconfig.interface.json` : 0.
+- `npm run -s controle` : 0, lu en entier : les textes sont OK, puis « Historique git non lu (git absent) », puis « Contrôle : OK ». Comme le contrôle ne lit pas l'historique, j'ai passé ses quatre motifs de secrets sur les trois nouveaux commits : rien trouvé.
+- `npm run -s build` : 0, 217 tests.
+- La base est arrêtée et effacée. Mes fichiers de travail sont effacés.
+
+### Limites
+
+- **Chrome n'est joué que pour les Réglages**, pas pour les trois chemins provisoires. Le code est le même, comme le dit la relecture.
+- **L'historique git de la copie reste abîmé.** Le contrôle complet de l'historique est à refaire dans une copie saine avant de pousser.
