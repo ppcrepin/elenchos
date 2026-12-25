@@ -393,4 +393,29 @@ describe('« Effacer » quand la session est perdue, depuis le lien touché de n
       await o.fermer();
     }
   });
+  // Revue des dernières corrections de l'intégration 3, partie 4, remarque 2 : un refus né sur l'écran choisi par l'état,
+  // sans lien, ne garde aucun lien. Le lien du défi arrêté, touché ensuite sans relecture, dit « Ce lien ne marche
+  // pas » : sans session, rien ne le distingue plus d'un autre (le même comportement qu'avec la relecture).
+  test('un refus né sans lien, puis le lien du défi touché, sans relecture de l’état : « Ce lien ne marche pas »', async () => {
+    const srv = serveur({ arrete: true });
+    const o = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, pont: { jeton: PROVISOIRE, accord: 'granted' }, api: srv.repondre });
+    try {
+      const page = o.page;
+      await verifierLEcran(page);
+      await page.getByRole('button', { name: 'Effacer mes réponses' }).click();
+      await attendreEcranCharge(page, 'defi_arrete_effacer');
+      srv.perdreLaSession();
+      await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+      await attendreEcranCharge(page, 'defi_arrete_rien_efface');
+      assert.equal(srv.corpsDe('POST /api/lien').length, 0, 'aucun lien à l’écran du refus');
+      const lus = srv.corpsDe('GET /api/etat').length;
+      await page.evaluate(`globalThis.__fauxPont.emettre('App', 'appUrlOpen', { url: '${ADRESSE}/invitation#lien=${JETON}' })`);
+      await attendreEcranCharge(page, 'lien_illisible');
+      assert.deepEqual(srv.corpsDe('POST /api/lien').map((x) => x.corps), [{ jeton: JETON }]);
+      assert.equal(srv.corpsDe('GET /api/etat').length, lus, 'l’état n’est pas relu');
+      assert.deepEqual(await verifierEcran(page), []);
+    } finally {
+      await o.fermer();
+    }
+  });
 });

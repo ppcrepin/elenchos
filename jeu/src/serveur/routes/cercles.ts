@@ -51,8 +51,9 @@
 // l'a vu annoncé, ou au plus tard au 18h suivant. Dans les titres passés, chaque ligne suit sa propre borne (D-140
 // point 7) : celle d'un jour d'avant le jour révélé y entre à 18h, quand elle quitte les visages ; celle du jour révélé
 // (le dimanche), une fois vue annoncée, et sa semaine aussi, ou au 18h suivant. La marque est l'étape vue la plus
-// avancée de sa révélation (D-116 point 4 a ; `ceQueLeJoueurAVu`, routes/revelation.ts), lue une fois par demande au plus, et seulement s'il reste une ligne du jour révélé à juger
-// (`vuALaDemande`). Les tempéraments, qui ne sont pas annoncés, ne passent pas par elle.
+// avancée de sa révélation (D-116 point 4 a ; `ceQueLeJoueurAVu`, routes/revelation.ts), lue une fois par demande au
+// plus, et seulement s'il reste une ligne du jour révélé à juger (`vuALaDemande`). Les tempéraments, qui ne sont pas
+// annoncés, ne passent pas par elle.
 // La pause et le sommeil (règle 5 ; lot 2, `membresActifs`, eveil.ts) : le bandeau « Il faut trois joueurs pour
 // deviner. », dans Le Cercle comme dans Aujourd'hui, compte les membres hors pause ; tout le reste compte les membres.
 // Un membre en pause garde sa place sur les barres et sous son visage, sans marque : rien n'est annoncé au cercle.
@@ -343,6 +344,9 @@ export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, mem
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre FROM titre t
       WHERE t.cercle_id = $1 AND t.sorte = ANY ($2::text[]) AND t.jour <= $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [cercle, ORDRE_DISTINCTIONS, fenetreDesTitres(maintenant).depuis])).rows;
+  // La liste donne `l.jour` ; `semaine` n'est demandée que pour une ligne du jour révélé, qui est son propre dimanche
+  // (une ligne d'avant sort par `l.jour < vue.jour`). Qui retirerait ce court-circuit devrait donner aussi
+  // `dimancheDeLaSemaine(l.jour)` (revue des dernières corrections de l'intégration 3, partie 4, remarque 1).
   const vue = await vu(lues.map((l) => l.jour));
   const lignes = lues.filter((l) => l.jour < vue.jour || (vue.semaine(cercle, dimancheDeLaSemaine(l.jour)) && vue.annonce(cercle, l.jour, l.sorte)));
   // Une place vidée (null) n'est celle d'aucun membre actuel : le moteur la rend « un ancien membre ».

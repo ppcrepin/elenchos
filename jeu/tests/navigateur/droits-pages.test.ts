@@ -29,6 +29,7 @@ import type { Etat } from '../../src/contrat.ts';
 import { TEXTES as TEXTES_PAGE } from '../../public/textes.js';
 // @ts-expect-error -- les mots de la porte web, un module de l'interface, sans déclaration pour les tests.
 import { WEB as WEB_PAGE } from '../../web/textes-web.js';
+import { contraste, hex, lirePng, pixel } from './pixels.ts';
 import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Theme } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -126,6 +127,14 @@ async function versLaFeuille(p: PageOuverte) {
   await p.page.getByRole('button', { name: 'Donner mon avis' }).click();
   await attendreEcran(p.page, 'entree_avis');
   await p.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+  await attendreEcran(p.page, 'entree_carte');
+  await p.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
+  await p.page.locator('.feuille .sommaire-n6').waitFor();
+}
+
+/** La feuille de la carte : la première fois, par le chemin du défi ; ensuite, de nouveau depuis la carte. */
+async function versLaFeuilleOuRouvrir(p: PageOuverte, fois: number) {
+  if (fois === 0) { await versLaFeuille(p); return; }
   await attendreEcran(p.page, 'entree_carte');
   await p.page.getByRole('button', { name: 'Qui, durée, droits' }).click();
   await p.page.locator('.feuille .sommaire-n6').waitFor();
@@ -442,8 +451,20 @@ const SANS_RANGEE_COLLEE = {
   de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile > .hd-n6 { position: sticky; top: 0; z-index: 1; background: var(--screen); }',
   par: '',
 };
+/** Le suivi des bords de la feuille (ecrans/droits-pages.js) : retiré pour la contre-épreuve. */
+const SANS_SUIVI_DES_BORDS = { fichier: 'ecrans/droits-pages.js', de: '    suivreLesBords(cadre);\n', par: '' };
 /** La marge du défilement sous la rangée collée (public/style.css) : retirée pour la contre-épreuve. */
-const SANS_MARGE_DU_DEFILEMENT = { fichier: 'style.css', de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; }', par: '' };
+const SANS_MARGE_DU_DEFILEMENT = { fichier: 'style.css', de: '[data-ecran="entree_carte"] .feuille-n6 .feuille-defile { scroll-padding-top: 44px; scroll-padding-bottom: 1.5rem; }', par: '' };
+/** La marge du bas, au-dessus du fondu : retirée pour la contre-épreuve. */
+const SANS_MARGE_DU_BAS = { fichier: 'style.css', de: ' scroll-padding-bottom: 1.5rem; }', par: ' }' };
+/** Les bords sous la rangée collée (revue de code de la version iPhone, partie 1, constat 2) : peints, mais cachés. */
+const BORDS_DESSOUS = { fichier: 'style.css', de: 'position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none;', par: 'position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none;' };
+/** Sans aucun suivi des tailles, ni de la zone, ni de ce qu'elle contient (même revue, constat 3). */
+const SANS_SUIVI_DES_TAILLES = { fichier: 'ecrans/droits-pages.js', de: '  bordsSuivis.observe(zone);\n  for (const x of zone.children) bordsSuivis.observe(x);\n', par: '' };
+/** Sans l'arrêt de l'observateur, la zone partie (même revue, constat 6). */
+const SANS_ARRET = { fichier: 'ecrans/droits-pages.js', de: '      if (suivi !== undefined) suivi.disconnect();\n', par: '' };
+/** Le texte deux fois plus grand, par une feuille construite (la règle de la page refuse le style écrit). */
+const TEXTE_DOUBLE = `(() => { const s = new CSSStyleSheet(); s.replaceSync('html { font-size: 200% !important; }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; })()`;
 
 /** La feuille de la carte, son ouverture et « Fermer » : leurs places, ce qui défile, et ce que le doigt touche au milieu
  *  de « Fermer ». */
@@ -528,6 +549,252 @@ describe('« Qui, durée, droits » dans la feuille de la carte, sur les petits 
       }
     }
   });
+  // D-140 point 6 (UX, fermer-colle-ux.md, 1 et 3 a) : le filet sous la rangée collée, dès que du contenu est passé
+  // dessous ; le fondu en bas, tant qu'il en reste à venir ; ni l'un ni l'autre au repos, ni là où rien ne défile.
+  test('le filet sous « Fermer » dès le premier pixel défilé, le fondu en bas tant qu’il reste à lire ; rien au repos en 375 × 667 ; contre-épreuve : sans le suivi des bords, aucun', async (t) => {
+    const lire = (p: PageOuverte) => p.page.evaluate(`(() => {
+      const f = document.querySelector('.feuille.feuille-n6');
+      const z = f.querySelector('.feuille-defile');
+      const c = f.getBoundingClientRect();
+      const r = f.querySelector('.hd-n6').getBoundingClientRect();
+      const avant = getComputedStyle(f, '::before');
+      const apres = getComputedStyle(f, '::after');
+      const bas = z.getBoundingClientRect().bottom;
+      // Le doigt passe à travers le fondu : ce qu'on touche 12 px au-dessus du bas de la zone est ce qui est dessous.
+      const touche = document.elementFromPoint(c.left + 40, bas - 12);
+      return { filet: avant.visibility === 'visible', fondu: apres.visibility === 'visible', descendu: z.scrollTop,
+        filetHaut: c.top + parseFloat(avant.top), filetLarge: parseFloat(avant.width), filetCouleur: avant.backgroundColor,
+        rangeeBas: r.bottom, largeur: c.width, fonduBas: c.bottom - parseFloat(apres.bottom), fonduHaut: parseFloat(apres.height), zoneBas: bas,
+        sousLeFondu: touche === null ? null : touche.closest('.feuille-defile') !== null, depart: apres.backgroundImage, gauche: c.left };
+    })()`) as Promise<{ filet: boolean; fondu: boolean; descendu: number; filetHaut: number; filetLarge: number; filetCouleur: string; rangeeBas: number; largeur: number;
+      fonduBas: number; fonduHaut: number; zoneBas: number; sousLeFondu: boolean | null; depart: string; gauche: number }>;
+    /** Ce qui est peint au bas de la rangée (la ligne du filet), et 4 px au-dessus (le fond de la rangée), au milieu de
+     *  la feuille, sous la rangée, où rien d'autre n'est dessiné : lu sur la capture (constat 2). */
+    const peint = async (p: PageOuverte, x: { filetHaut: number; gauche: number; largeur: number }) => {
+      const im = lirePng(await p.page.screenshot());
+      const k = im.largeur / (p.page.viewportSize()?.width ?? im.largeur);
+      const lu = (y: number) => pixel(im, Math.round((x.gauche + x.largeur / 2) * k), Math.floor(y * k));
+      return { filet: lu(x.filetHaut + 0.5), rangee: lu(x.filetHaut - 4) };
+    };
+    const defiler = async (p: PageOuverte, quoi: string) => {
+      await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = ${quoi}; })()`);
+      await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+    };
+    for (const [suivi, theme] of [[true, 'clair'], [true, 'sombre'], [false, 'clair']] as const) {
+      const p = await ouvrirSE({ carte: true, theme, ecran: { width: 320, height: 568 }, remplacer: suivi ? [] : [SANS_SUIVI_DES_BORDS] });
+      const q = suivi ? await ouvrirSE({ carte: true, theme, ecran: { width: 320, height: 568 }, remplacer: [BORDS_DESSOUS] }) : null;
+      try {
+        await versLaFeuille(p);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        const repos = await lire(p);
+        await defiler(p, '1');
+        const un = await lire(p);
+        await defiler(p, 'z.scrollHeight');
+        const bout = await lire(p);
+        await defiler(p, '0');
+        const retour = await lire(p);
+        t.diagnostic(`${suivi ? theme : 'sans le suivi'} : au repos ${JSON.stringify([repos.filet, repos.fondu])}, à 1 px ${JSON.stringify([un.filet, un.fondu])}, au bout (${bout.descendu} px) ${JSON.stringify([bout.filet, bout.fondu])}, revenue ${JSON.stringify([retour.filet, retour.fondu])}`);
+        if (!suivi) {
+          assert.deepEqual([repos.fondu, un.filet, bout.filet], [false, false, false], 'la contre-épreuve : ni filet ni fondu');
+          continue;
+        }
+        assert.deepEqual([repos.filet, repos.fondu], [false, true], 'au repos : pas de filet, le fondu (la suite est en bas)');
+        assert.deepEqual([un.filet, un.fondu], [true, true], 'au premier pixel : le filet');
+        assert.deepEqual([bout.filet, bout.fondu], [true, false], 'au bout : le filet, plus de fondu');
+        assert.deepEqual([retour.filet, retour.fondu], [false, true], 'revenue en haut : plus de filet');
+        assert.ok(Math.abs(un.filetHaut + 1 - un.rangeeBas) < 0.5, `le filet au bas de la rangée : ${JSON.stringify(un)}`);
+        assert.ok(Math.abs(un.filetLarge - un.largeur) < 0.5, `le filet sur toute la largeur de la feuille : ${JSON.stringify(un)}`);
+        assert.equal(un.filetCouleur, theme === 'clair' ? 'rgba(42, 33, 28, 0.18)' : 'rgba(242, 236, 227, 0.18)', 'le filet en --line');
+        assert.ok(Math.abs(repos.fonduBas - repos.zoneBas) < 0.5 && repos.fonduHaut === 24, `le fondu, 24 px, au bas de la zone : ${JSON.stringify(repos)}`);
+        assert.equal(repos.sousLeFondu, true, 'le doigt passe à travers le fondu');
+        // Le fondu part de la couleur de la feuille à 0 %, pas de `transparent` (constat 5).
+        assert.ok(repos.depart.includes(theme === 'clair' ? 'rgba(242, 238, 232, 0)' : 'rgba(28, 22, 18, 0)'), `le départ du fondu : ${repos.depart}`);
+        // Le filet se voit : la ligne au bas de la rangée n'a pas la couleur de la rangée. Contre-épreuve : les bords sous la
+        // rangée (z-index 0), la ligne a sa couleur (constat 2).
+        await defiler(p, '1');
+        const vu = await peint(p, un);
+        assert.ok(contraste(vu.filet, vu.rangee) > 1.1, `le filet peint : ${hex(vu.filet)} sur ${hex(vu.rangee)}`);
+        assert.deepEqual(await verifierEcran(p.page), []);
+        if (q !== null) {
+          await versLaFeuille(q);
+          await defiler(q, '1');
+          const cache = await peint(q, await lire(q));
+          assert.deepEqual([...cache.filet], [...cache.rangee], `contre-épreuve : sous la rangée, le filet ne se voit pas (${hex(cache.filet)}, ${hex(cache.rangee)})`);
+          t.diagnostic(`${theme} : le filet peint ${hex(vu.filet)} sur ${hex(vu.rangee)} ; sous la rangée, ${hex(cache.filet)}`);
+        }
+      } finally {
+        await p.fermer();
+        if (q !== null) await q.fermer();
+      }
+    }
+    // En 375 × 667, l'ouverture tient : ni filet ni fondu, la feuille des maquettes.
+    const p = await ouvrirSE({ carte: true });
+    try {
+      await versLaFeuille(p);
+      await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+      const x = await lire(p);
+      assert.deepEqual([x.descendu, x.filet, x.fondu], [0, false, false], `375 × 667 : ${JSON.stringify(x)}`);
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Revue de code de la version iPhone, partie 1, constat 1 : la main amenée au clavier sur un titre du sommaire
+  // s'arrêtait sous le fondu, le bas du lien au bas exact de la zone.
+  test('320 × 568 : la main au clavier sur chaque titre du sommaire, jamais sous le fondu ni sous la rangée ; contre-épreuve : sans la marge du bas, sous le fondu', async (t) => {
+    for (const marge of [true, false]) {
+      const p = await ouvrirSE({ carte: true, ecran: { width: 320, height: 568 }, remplacer: marge ? [] : [SANS_MARGE_DU_BAS] });
+      try {
+        await versLaFeuille(p);
+        await p.page.locator('.feuille .fermer-n6').focus();
+        const vus: { nom: string; bas: number; limite: number; haut: number; rangee: number; fondu: boolean }[] = [];
+        for (let i = 0; i < 20; i++) {
+          await p.page.keyboard.press('Tab');
+          await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+          const x = await p.page.evaluate(`(() => {
+            const a = document.activeElement;
+            if (!a || !a.closest('.sommaire-n6')) return null;
+            const f = document.querySelector('.feuille.feuille-n6');
+            const r = a.getBoundingClientRect();
+            const z = f.querySelector('.feuille-defile').getBoundingClientRect();
+            const apres = getComputedStyle(f, '::after');
+            return { nom: a.textContent, bas: r.bottom, haut: r.top, limite: z.bottom - parseFloat(apres.height), rangee: f.querySelector('.hd-n6').getBoundingClientRect().bottom,
+              fondu: apres.visibility === 'visible' };
+          })()`) as (typeof vus)[number] | null;
+          if (x === null) break;
+          vus.push(x);
+        }
+        const sous = vus.filter((x) => x.fondu && x.bas > x.limite + 0.5);
+        t.diagnostic(`${marge ? 'avec' : 'sans'} la marge du bas : ${vus.length} titres, sous le fondu : ${sous.map((x) => plat(x.nom)).join(', ') || 'aucun'}`);
+        assert.ok(vus.length >= 10, `les titres du sommaire, au clavier : ${vus.length}`);
+        if (marge) {
+          assert.deepEqual(sous, [], 'rien sous le fondu');
+          for (const x of vus) assert.ok(x.haut >= x.rangee - 0.5, `${plat(x.nom)} sous la rangée : ${JSON.stringify(x)}`);
+        } else {
+          assert.ok(sous.length > 0, 'la contre-épreuve : sans la marge du bas, un titre s’arrête sous le fondu');
+        }
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+
+  // Même revue, constat 3 : le fondu suit ce que contient la zone, sans nouveau dessin ; et la fenêtre qui change.
+  test('375 × 667, la feuille ouverte, le texte agrandi : le fondu paraît sans nouveau dessin ; contre-épreuve : sans le suivi des tailles, non', async () => {
+    for (const suivi of [true, false]) {
+      const p = await ouvrirSE({ carte: true, remplacer: suivi ? [] : [SANS_SUIVI_DES_TAILLES] });
+      try {
+        await versLaFeuille(p);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        await p.page.evaluate(`document.querySelector('.feuille-defile').sonde = true`);
+        assert.equal(await p.page.evaluate(`getComputedStyle(document.querySelector('.feuille-n6'), '::after').visibility`), 'hidden', 'au texte par défaut, pas de fondu');
+        await p.page.evaluate(TEXTE_DOUBLE);
+        await p.page.evaluate('new Promise((r) => setTimeout(r, 300))');
+        const x = await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); const f = document.querySelector('.feuille-n6');
+          return { meme: z.sonde === true, reste: z.scrollHeight - z.clientHeight, fondu: getComputedStyle(f, '::after').visibility, haut: getComputedStyle(f, '::after').height }; })()`) as
+          { meme: boolean; reste: number; fondu: string; haut: string };
+        assert.ok(x.meme, 'pas de nouveau dessin');
+        assert.ok(x.reste > 48, `le texte agrandi déborde : ${JSON.stringify(x)}`);
+        if (suivi) assert.deepEqual([x.fondu, x.haut], ['visible', '48px'], `le fondu paraît, 1,5 rem : ${JSON.stringify(x)}`);
+        else assert.equal(x.fondu, 'hidden', `la contre-épreuve : le fondu ne paraît pas (${JSON.stringify(x)})`);
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+
+  test('la fenêtre qui change, la feuille défilée : redessinée en haut, puis défilée de nouveau, le filet au bas de la rangée et le fondu au bas de la zone, chacun là où il faut', async (t) => {
+    const p = await ouvrirSE({ carte: true, ecran: { width: 320, height: 568 } });
+    try {
+      await versLaFeuille(p);
+      await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = 60; })()`);
+      for (const [ecran, apres] of [{ width: 320, height: 480 }, { width: 568, height: 320 }, { width: 375, height: 667 }, { width: 320, height: 568 }]
+        .flatMap((e) => [[e, 'changée'], [e, 'défilée de nouveau']] as const)) {
+        if (apres === 'changée') await p.page.setViewportSize(ecran);
+        // La fenêtre changée, la feuille est redessinée, en haut (droits-pages.js, `suivreLaFenetre`) : défilée de nouveau.
+        else await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = 60; })()`);
+        await p.page.evaluate('new Promise((r) => setTimeout(r, 300))');
+        const x = await p.page.evaluate(`(() => {
+          const f = document.querySelector('.feuille.feuille-n6');
+          const z = f.querySelector('.feuille-defile');
+          const c = f.getBoundingClientRect();
+          const avant = getComputedStyle(f, '::before');
+          const apres = getComputedStyle(f, '::after');
+          const reste = z.scrollHeight - z.clientHeight - z.scrollTop;
+          return { descendu: z.scrollTop, reste, filet: avant.visibility === 'visible', fondu: apres.visibility === 'visible',
+            filetHaut: c.top + parseFloat(avant.top), rangeeBas: f.querySelector('.hd-n6').getBoundingClientRect().bottom,
+            fonduBas: c.bottom - parseFloat(apres.bottom), zoneBas: z.getBoundingClientRect().bottom, fonduHaut: parseFloat(apres.height) };
+        })()`) as { descendu: number; reste: number; filet: boolean; fondu: boolean; filetHaut: number; rangeeBas: number; fonduBas: number; zoneBas: number; fonduHaut: number };
+        t.diagnostic(`${ecran.width} × ${ecran.height}, ${apres} : descendue de ${x.descendu}, reste ${x.reste}, filet ${x.filet}, fondu ${x.fondu} (${x.fonduHaut} px)`);
+        assert.equal(x.filet, x.descendu > 0, `${ecran.width} × ${ecran.height} : le filet ssi défilée`);
+        assert.equal(x.fondu, x.reste > 1, `${ecran.width} × ${ecran.height} : le fondu ssi une suite`);
+        assert.ok(Math.abs(x.filetHaut + 1 - x.rangeeBas) < 0.5, `${ecran.width} × ${ecran.height} : le filet au bas de la rangée : ${JSON.stringify(x)}`);
+        assert.ok(Math.abs(x.fonduBas - x.zoneBas) < 0.5, `${ecran.width} × ${ecran.height} : le fondu au bas de la zone : ${JSON.stringify(x)}`);
+        if (x.fondu) assert.ok(Math.abs(x.fonduHaut - Math.min(24, x.reste)) < 0.5, `${ecran.width} × ${ecran.height} : le fondu, pas plus haut que le reste : ${JSON.stringify(x)}`);
+      }
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Même revue, constat 4 : quand il reste peu à défiler, le fondu n'est pas plus haut que ce reste.
+  test('320 × 568, presque au bout : le fondu suit ce qui reste à défiler, min(1,5 rem, reste)', async () => {
+    const p = await ouvrirSE({ carte: true, ecran: { width: 320, height: 568 } });
+    try {
+      await versLaFeuille(p);
+      for (const avant of [100, 10, 4]) {
+        await p.page.evaluate(`(() => { const z = document.querySelector('.feuille-defile'); z.scrollTop = z.scrollHeight - z.clientHeight - ${avant}; })()`);
+        await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        const haut = await p.page.evaluate(`getComputedStyle(document.querySelector('.feuille-n6'), '::after').height`);
+        assert.equal(haut, `${Math.min(24, avant)}px`, `à ${avant} px du bout`);
+      }
+    } finally {
+      await p.fermer();
+    }
+  });
+
+  // Même revue, constat 6 : la feuille fermée, son observateur s'arrête.
+  test('la feuille fermée, l’observateur de ses bords s’arrête ; contre-épreuve : sans l’arrêt, il reste en vie', async () => {
+    for (const arret of [true, false]) {
+      const p = await ouvrirSE({ carte: true, ecran: { width: 320, height: 568 }, remplacer: arret ? [] : [SANS_ARRET] });
+      try {
+        // Les observateurs vivants, comptés : créés moins arrêtés.
+        await p.page.evaluate(`(() => {
+          const O = globalThis.ResizeObserver; globalThis.vivants = 0;
+          globalThis.ResizeObserver = class extends O {
+            constructor(f) { super(f); globalThis.vivants += 1; this.vivant = true; }
+            disconnect() { if (this.vivant) { this.vivant = false; globalThis.vivants -= 1; } super.disconnect(); }
+          };
+        })()`);
+        for (let i = 0; i < 3; i++) {
+          await versLaFeuilleOuRouvrir(p, i);
+          await p.page.locator('.feuille .fermer-n6').click();
+          await p.page.waitForSelector('.feuille', { state: 'detached' });
+          await p.page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
+        }
+        const vivants = await p.page.evaluate('globalThis.vivants') as number;
+        if (arret) assert.equal(vivants, 0, 'la feuille fermée, plus aucun observateur');
+        else assert.ok(vivants > 0, `la contre-épreuve : des observateurs restent en vie (${vivants})`);
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+
+  // Direction artistique, iphone1-trois-valeurs-da.md, 1 : le voile, du noir à 60 % en sombre et le soir ; le clair ne
+  // change pas.
+  test('le voile de la feuille : rgba(28, 22, 18, 0.45) en clair, du noir à 60 % en sombre et le soir', async () => {
+    for (const [theme, attendu] of [['clair', 'rgba(28, 22, 18, 0.45)'], ['sombre', 'rgba(0, 0, 0, 0.6)'], ['soir', 'rgba(0, 0, 0, 0.6)']] as const) {
+      const p = await ouvrirSE({ carte: true, theme });
+      try {
+        await versLaFeuille(p);
+        assert.equal(await p.page.evaluate(`getComputedStyle(document.querySelector('.voile')).backgroundColor`), attendu, theme);
+      } finally {
+        await p.fermer();
+      }
+    }
+  });
+
   // Revue des écrans de l'intégration 3, partie 4, remarque a : sans marge de défilement, rien ne garantit que ce que le
   // lecteur d'écran fait venir s'arrête sous la rangée collée. Au clavier, seuls « Fermer » et les titres du sommaire
   // prennent la main, et les titres, au bas de l'ouverture, n'y passent jamais. Une ligne de l'« En bref » amenée au plus

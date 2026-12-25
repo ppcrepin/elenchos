@@ -605,6 +605,38 @@ describe('l’avis du cercle : la barre en cinq nuances, sa légende, le dessin 
     assert.deepEqual([avant.base.rayon, avant.grand.rayon], [8, 8], `contre-épreuve : en pixels fixes, la pastille ne suit pas la croix (${JSON.stringify(avant)})`);
   });
 
+  test('la boîte de la croix, carrée : 44 × 44 à 16 px de base ; à 32 px, 44,8 × 44,8, elle contient son dessin ; contre-épreuve : fixée à 44 px, le dessin déborde', async () => {
+    // Revue des écrans de l'intégration 3, partie 4, remarque d ; Direction artistique, iphone1-trois-valeurs-da.md, 3.
+    const FIXEE = { fichier: 'style.css', de: 'width: max(44px, 1.4rem); height: max(44px, 1.4rem);', par: 'width: 44px; height: 44px;' };
+    const LIRE = `(() => {
+      const e = document.querySelector('section.ecran > .croix');
+      const c = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      return { large: r.width, haut: r.height, dessin: parseFloat(c.fontSize) * 1 };
+    })()`;
+    const mesurer = async (remplacer: NonNullable<OptionsPage['remplacer']>) => {
+      const p = await ouvrirPage({ taille: 'iphoneSE', theme: 'soir', ecran: { width: 320, height: 568 }, pont: { jeton: 'j'.repeat(43) }, remplacer,
+        api: (d: Demande) => d.route === 'GET /api/etat' ? enveloppe(ETAT) : d.route === 'GET /api/revelation' ? enveloppe(revelationDe(SC.pire))
+          : d.route === 'POST /api/vu' || d.route === 'POST /api/revelation/etape' ? enveloppe({ note: true }) : erreur('introuvable', 404) });
+      try {
+        await attendreEcran(p.page, 'revelation_vote');
+        const base = await p.page.evaluate(LIRE) as { large: number; haut: number; dessin: number };
+        await p.page.evaluate(`document.documentElement.style.fontSize = '32px'`);
+        const grand = await p.page.evaluate(LIRE) as { large: number; haut: number; dessin: number };
+        assert.deepEqual(p.erreurs, []);
+        return { base, grand };
+      } finally {
+        await p.fermer();
+      }
+    };
+    const tel = await mesurer([]);
+    assert.deepEqual([tel.base.large, tel.base.haut], [44, 44], `à 16 px de base, 44 × 44 : ${JSON.stringify(tel.base)}`);
+    assert.equal(tel.grand.dessin, 44.8);
+    assert.ok(Math.abs(tel.grand.haut - 44.8) < 0.01 && Math.abs(tel.grand.large - 44.8) < 0.01, `à 32 px, la boîte carrée contient son dessin : ${JSON.stringify(tel.grand)}`);
+    const avant = await mesurer([FIXEE]);
+    assert.ok(avant.grand.haut < avant.grand.dessin, `contre-épreuve : fixée, la boîte (${avant.grand.haut}) est plus petite que son dessin (${avant.grand.dessin})`);
+  });
+
   test('ce que lit VoiceOver, à la lettre d’UX : une seule réponse ; toutes à parts égales ; sinon, l’ordre des parts', async () => {
     // Les espaces insécables de la typographie (avant « : ») se lisent comme des espaces.
     const lu = async (niveaux: Position[]) => (await ecransDuVote({ texte: VELO, cercles: [{ nom: 'Famille', niveaux }] })).mesures[0]!.lu?.replace(/\s+/g, ' ');
