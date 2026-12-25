@@ -10,7 +10,8 @@
 // 3. `node outils/lien-relecture.ts --effacer` : après la relecture, efface les comptes des relecteurs (et les joueurs
 //    provisoires qui n'avaient pas fini leur défi), comme « Tout effacer » ; leurs cercles de démonstration et leurs
 //    membres inventés partent avec eux (migration 0009). Sans ce geste, chaque compte part au plus 30 jours après la
-//    naissance de son cercle (le module du matin).
+//    naissance de son cercle (le module du matin). Un relecteur qui a quitté son cercle est effacé lui aussi, par l'un
+//    comme par l'autre : la marque posée à la naissance le retrouve (migration 0022).
 //
 // Ce que fait l'outil, et rien d'autre : il range le seul hachage du jeton (P-29), avec la sorte « relecture » et son
 // échéance, au nom du propriétaire de la base, à qui la règle ne laisse que ces gestes sur les liens de relecture
