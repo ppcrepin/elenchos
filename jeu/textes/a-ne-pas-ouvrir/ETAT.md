@@ -1646,3 +1646,33 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Voisinage (point 8 de la fidélité)** : trois « Texte rejeté. » d'amendements aux jours 28 à 30. Recommandation suivie : le jour 31 sera une adoption ou un autre objet. C21 l'impose déjà (formes permises au jour 31 : ni amendement rejeté, ni résolution adoptée).
 - **Essai sur copie** (`contenu-26/e45/`, fiche corrigée, T45 au rang 30, case « remplacement AD » retirée) : 33 textes, 0 bloquant. Serveur, P = 22 puis 21 : seule la clé `C24:lot:-:tension:S:6` est à poser, à l'entrée. Aucune clé C17 ni C27.
 - **Relecture à l'aveugle de reprise** : paquets dans `vague-17/annotation-reprise/` (texte seul ; les quatre raisons, la ligne 2 pesant sur leur lecture ; clé à part), faits par `sous_lot.py` et `paquets.py` sur la fiche corrigée. Briefs dans le scratchpad, chacun seul dans son fichier (`contenu-brief-vague-17-reprise-A.md`, `-B.md`) ; comparaison et lecture à part (`contenu-vague-17-reprise-comparaison.md`). **T45 n'entre pas avant ce résultat.**
+
+## 26 décembre 2026 — vingt-sixième agent Contenu, suite : pistes du jour 31 ; aucune fiche écrite
+
+- **Ce que le jour 31 demande** (D-097 point 1, D-074 point 5 par D-102 point 1 ; comptes des jours 1 à 30 avec T45) :
+  - d'abord le sens qui manque à une tension déséquilibrée de plus d'un texte : « indépendance ou ouverture », sens 1 (4 sens 0 pour 2 sens 1) ;
+  - sinon la tension la plus en retard sur sa cible : L (un seul texte, de sens 1) ; il lui faut le sens 0, un sens 1 créerait un déséquilibre ; puis « égalité ou mérite », sens 1 ;
+  - pas « sécurité ou liberté » (jour 30) ;
+  - forme : ni amendement rejeté, ni résolution adoptée (C21, et recommandation de voisinage de la fidélité de la vague 17) ;
+  - orateurs : aucun de T45, aucun à trois raisons.
+- **Méthode neuve** : crible sur l'index entier et les débats, pas sur le stock filtré (`contenu-26-scripts/crible26.py` du scratchpad). Il ne garde que les formes permises au jour 31. Pour un article ou un texte entier, il compte aussi les orateurs des scrutins précédents de la même séance sur le même texte. Il demande deux groupes par côté avec des orateurs de fond. Sorties : `contenu-26/crible-SO.txt`, `crible-L.txt`, `crible-EM.txt`. Puis lecture des votes, des groupes et des orateurs.
+- **« Indépendance ou ouverture », sens 1 : rien ne passe.**
+  - 10384 (ratification, texte adopté, décembre 2026) : un seul groupe vote contre, un autre s'abstient ; quatre groupes impossibles (C14).
+  - 841, 2634, 4801, 6284, 3057 (approbations d'accords) : votes presque unanimes (C14).
+  - 823, 825, 827 (adaptation au droit de l'Union, articles) : un seul groupe d'orateurs contre (C14).
+  - 961 à 988 (résolution européenne, mars 2025) : plus de 18 mois au service ; le débat se lit en sécurité ou en solidarité, pas en ouverture ; amendements non lus.
+  - 5308 à 5313 (résolution européenne sur un accord commercial, février 2026) et 686 à 691 (résolution sur un autre accord commercial) : la résolution s'oppose à l'accord, donc sens 0. L'amendement adopté 5312 n'a pas été lu : seule piste restante de cette famille.
+  - 5301 à 5307 (résolution sur un pays) et 8696 (convention d'extradition avec un pays, article adopté, octobre 2026) : visent un pays (prudence, D-053 point 2). 8696 se lit aussi en « sécurité ou liberté », la tension du jour 30.
+  - 4242 et 6288 : déjà écartés (22 décembre, onzième agent).
+- **L, sens 0 : rien ne passe** (le constat du 23 décembre, vingt-deuxième agent, tient).
+  - Dossier DLR5L17N54608 (206 scrutins, la loi la plus « locale » de la session) : déjà deux textes au lot (jours 6 et 24), plein (D-073 point 6).
+  - 4706 (statut d'une collectivité d'outre-mer, texte entier) : même dossier et même défaut que 4700, une décision locale contre une autre.
+  - 3182 (report d'élections locales outre-mer, texte entier, octobre 2025) : « pour » sert la décision nationale ; ce serait L de sens 1, le sens qui ne manque pas. 6753 (corps électoral d'une collectivité, par la naissance) : prudence, D-053 point 2.
+  - 5840 à 5844 (collectivités et inondations, mars 2026) : un seul groupe pour les amendements ; un seul groupe contre le texte (C14).
+  - 10364, 10366 : déjà écartés (23 décembre). 3018 : dossier des essais (même relevé).
+- **« Égalité ou mérite », sens 1 : rien de neuf.** Le crible depuis juillet 2025 ne donne, hors votes déjà cités ici, que les budgets et la sécurité sociale, dossiers pleins.
+- **Pistes non lues, à prendre en premier** :
+  - 5312 (amendement adopté, février 2026) : lire le dispositif et le débat, voir si « pour » sert l'ouverture ;
+  - 10118 à 10168 (pharmacies des communes rurales, novembre 2026) : plutôt « État ou privé » ou « solidarité ou responsabilité » ; à lire si le jour 31 prend une autre tension.
+  - La case de la table au jour 31 reste « solidarité ou responsabilité », sens 1, une suppression adoptée. Elle rétablirait l'égalité des sens de cette tension (3 contre 3), mais demanderait la clé `C24:lot:-:tension:SR:6` (D-074 point 5).
+- **Rien d'écrit pour le jour 31** ; pas de vague 18.
