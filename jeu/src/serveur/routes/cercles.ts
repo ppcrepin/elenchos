@@ -48,9 +48,10 @@
 //   Côté d'un partant est déjà effacé (D-066).
 // Vu annoncé (D-115 point 22) : ce que la révélation annonce (les titres de la semaine, la surprise de la semaine, Le
 // Sans-Faute, Le Pas de Côté) ne se montre sous les visages, ici et sur l'écran d'un proche, qu'une fois que ce joueur
-// l'a vu annoncé, ou au plus tard au 18h suivant ; la semaine tout juste close entre dans les titres passés au même
-// moment, avec la même marque. La marque est la dernière étape vue de sa révélation (`ceQueLeJoueurAVu`,
-// routes/revelation.ts), lue une fois par demande. Les tempéraments, qui ne sont pas annoncés, ne passent pas par elle.
+// l'a vu annoncé, ou au plus tard au 18h suivant. Dans les titres passés, chaque ligne suit sa propre borne (D-140
+// point 7) : celle d'un jour d'avant le jour révélé y entre à 18h, quand elle quitte les visages ; celle du jour révélé
+// (le dimanche), une fois vue annoncée, et sa semaine aussi, ou au 18h suivant. La marque est l'étape vue la plus
+// avancée de sa révélation (D-116 point 4 a ; `ceQueLeJoueurAVu`, routes/revelation.ts), lue une fois par demande. Les tempéraments, qui ne sont pas annoncés, ne passent pas par elle.
 // La pause et le sommeil (règle 5 ; lot 2, `membresActifs`, eveil.ts) : le bandeau « Il faut trois joueurs pour
 // deviner. », dans Le Cercle comme dans Aujourd'hui, compte les membres hors pause ; tout le reste compte les membres.
 // Un membre en pause garde sa place sur les barres et sous son visage, sans marque : rien n'est annoncé au cercle.
@@ -319,9 +320,13 @@ export async function sousLesVisages(c: pg.ClientBase, cercle: string, membres: 
 /** Les titres passés d'un cercle (5.5 ; CONTRAT.md, 2.6), semaine par semaine, de la plus récente à la plus ancienne :
  *  - ceux des semaines closes seulement, jusqu'au dernier dimanche dont le 18h est passé (« Titres des semaines
  *    passées »). La semaine en cours n'en est pas une, même si un Pas de Côté y est déjà annoncé : il est sous le
- *    visage, et entre ici avec sa semaine. Un badge est rangé dans la semaine du jour où il s'annonce. La semaine tout
- *    juste close n'y entre qu'une fois vue annoncée, au même moment que sous les visages (`vu.semaine`, D-115 point
- *    22), ou au plus tard au 18h suivant ;
+ *    visage, et entre ici avec sa semaine. Un badge est rangé dans la semaine du jour où il s'annonce. Chaque ligne suit
+ *    sa propre borne (D-140 point 7, qui modifie la lettre de D-115 point 22) : une ligne d'un jour d'avant le jour
+ *    révélé entre à 18h, quand elle quitte les visages, et un badge déjà vu ne quitte donc jamais Le Cercle ; une ligne
+ *    du jour révélé (le dimanche : ses titres, ses badges) entre une fois vue annoncée (`vu.annonce`), et sa semaine
+ *    aussi (`vu.semaine`), ou au plus tard au 18h suivant. Ce dernier point est un petit écart, voulu : Le Pas de Côté
+ *    gagné ce dimanche peut paraître sous le visage quelques minutes avant d'entrer ici, le temps du dernier titre du
+ *    cercle ;
  *  - dans chaque semaine, les titres puis les badges, dans l'ordre de E10 ; pour chacun, ses titulaires présents dans
  *    l'ordre d'arrivée, et s'il revenait aussi à « aucun », « un » ou « plusieurs » anciens membres, jamais leur nombre,
  *    qui aiderait à deviner qui (le moteur, `titresPasses` : la base vide la place d'un membre parti, son titre va à
@@ -335,7 +340,7 @@ export async function titresPassesDuCercle(c: pg.ClientBase, cercle: string, mem
     `SELECT t.sorte, t.jour::text AS jour, t.membre_id AS membre FROM titre t
       WHERE t.cercle_id = $1 AND t.sorte = ANY ($2::text[]) AND t.jour <= $3::date AND fin_du_jour_de_jeu(t.jour) <= instant_du_jeu()`,
     [cercle, ORDRE_DISTINCTIONS, fenetreDesTitres(maintenant).depuis])).rows
-    .filter((l) => vu.semaine(cercle, dimancheDeLaSemaine(l.jour)));
+    .filter((l) => l.jour < vu.jour || (vu.semaine(cercle, dimancheDeLaSemaine(l.jour)) && vu.annonce(cercle, l.jour, l.sorte)));
   // Une place vidée (null) n'est celle d'aucun membre actuel : le moteur la rend « un ancien membre ».
   const passes = titresPasses(
     lignes.map((l): TitrePasse => ({ dimanche: jourDeDateISO(dimancheDeLaSemaine(l.jour)), titre: l.sorte, titulaire: l.membre ?? '' })),

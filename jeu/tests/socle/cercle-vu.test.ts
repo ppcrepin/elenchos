@@ -520,14 +520,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       ]);
       assert.ok(!JSON.stringify(t).includes(T(20)), 'la surprise de la semaine n’est pas un titre');
       assert.equal((await cercleDe('Marie')).titresPasses, true);
-      // Le Pas de Côté d'Inès (le 17) entre avec sa semaine, close le dimanche 22 à 18h, une fois vue annoncée (D-115 point
-      // 22). Marie n'ouvre pas sa révélation de ce dimanche : la semaine entre au 18h suivant, le lundi 23.
+      // Le Pas de Côté d'Inès (le 17) entre avec sa semaine, close le dimanche 22 à 18h. D'un jour d'avant le jour révélé, il
+      // y entre à 18h, quand il quitte son visage, sans attendre la révélation de Marie, qu'elle n'ouvre pas (D-140
+      // point 7) ; avant, il attendait le lundi 23 à 18h. Il ne quitte jamais Le Cercle.
       assert.deepEqual((await a(A_PARIS('2026-11-22', 17, 59, 59), () => titresDe('Marie'))).semaines, t.semaines);
-      assert.deepEqual((await a(A_PARIS('2026-11-22', 18), () => titresDe('Marie'))).semaines, t.semaines, 'rien d’annoncé ce dimanche');
-      assert.deepEqual((await a(A_PARIS('2026-11-23', 17, 59, 59), () => titresDe('Marie'))).semaines, t.semaines);
-      assert.deepEqual((await a(A_PARIS('2026-11-23', 18), () => titresDe('Marie'))).semaines[0], {
-        semaine: typographier('Semaine du 16 novembre'), lignes: [{ distinction: 'pas_de_cote', titulaires: [visage('Ines')], anciensMembres: 'aucun' }],
-      });
+      const avecInes = [{ semaine: typographier('Semaine du 16 novembre'), lignes: [
+        { distinction: 'pas_de_cote', titulaires: [visage('Ines')], anciensMembres: 'aucun' }] }, ...t.semaines];
+      for (const [jour, h, m, s] of [['2026-11-22', 18, 0, 0], ['2026-11-23', 17, 59, 59], ['2026-11-23', 18, 0, 0]] as const) {
+        assert.deepEqual((await a(A_PARIS(jour, h, m, s), () => titresDe('Marie'))).semaines, avecInes, `${jour} ${h}h${m}`);
+      }
       // Le dimanche 1er novembre à 17:59:59 : aucune semaine close n'a de titre ; à 18h, la première a ses titres, mais
       // Marie n'a pas ouvert sa révélation de ce dimanche : elle entre le lundi 2 à 18h, au plus tard.
       const tot = await a(A_PARIS('2026-11-01', 17, 59, 59), async () => [await titresDe('Marie'), await cercleDe('Marie')]);
