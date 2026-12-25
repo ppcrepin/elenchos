@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "7868C8": {
+   "id": "T44",
+   "tension": "EP",
+   "sens": 0
+  }
+ },
+ "raisons": {
+  "09FC94": {
+   "id": "T44",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 0
+  },
+  "0DC53E": {
+   "id": "T44",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "EP",
+   "sens": 0
+  },
+  "2CF616": {
+   "id": "T44",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "tension": "EP",
+   "sens": 0
+  },
+  "2B0A44": {
+   "id": "T44",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "tension": "EP",
+   "sens": 0
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "5227": {
+  "id": "T44",
+  "vote": {
+   "objet": "amendement",
+   "issue": "rejete",
+   "etape": "aucune",
+   "date": "2026-01-28",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "depute",
+   "nom": "Emmanuel Maurel",
+   "feminin": false,
+   "groupe": "Gauche Démocrate et Républicaine",
+   "depot": "2026-01-22"
+  },
+  "commission": "commission des finances",
+  "orateurs": {
+   "Emmanuel Maurel": {
+    "groupe": "Gauche Démocrate et Républicaine",
+    "cote": "pour",
+    "date": "2026-01-28"
+   },
+   "Julie Ozenne": {
+    "groupe": "Écologiste et Social",
+    "cote": "pour",
+    "date": "2026-01-28"
+   },
+   "François Jolivet": {
+    "groupe": "Horizons & Indépendants",
+    "cote": "contre",
+    "date": "2026-01-28"
+   },
+   "Thomas Cazenave": {
+    "groupe": "Ensemble pour la République",
+    "cote": "contre",
+    "date": "2026-01-28"
+   }
+  }
+ }
+}
