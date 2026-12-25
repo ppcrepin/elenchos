@@ -2,9 +2,11 @@
 
 *21 décembre 2026. UX. Application de D-075 (publication sur l'App Store dans la semaine). Relu le 21 décembre 2026 par Cohérence (`docs/etape-6/rapports/sortie-coherence-finale.md`) et par le Vérificateur (`sortie-verification-finale.md`) ; corrections appliquées le même soir, sans seconde relecture. La partie 2, et la ligne des captures de la fiche technique, ont été modifiées ensuite par Front-end (`docs/etape-6/rapports/captures-legendes.md`), puis relues le 22 décembre 2026 par Cohérence (`google-captures-coherence.md`, compatible avec réserves) et par le Vérificateur (`google-captures-verification.md` : captures 1 à 3 à reprendre ; capture 4, légendes et mise en page OK). Le pari de la capture 3 est corrigé ; les captures 1 à 3 restent à refaire avant l'envoi (partie 2). Cohérence : les passes du 21 décembre après-midi au 22 décembre au matin sont nulles (D-071, `rapports/ecart-modeles-22-decembre.md`) ; relecture officielle du 22 décembre 2026 (`rapports/guides-coherence-d071.md`), compatible avec réserves, corrections appliquées.*
 
+*Mis à jour le 26 décembre 2026 par Juridique, pour le jeu complet (D-110 point 1 ; `chemin-app-store.md`, 3.6 et partie 5, ligne 6) : la description gagne une ligne sur le portrait, Le Fidèle y prend les mots du jeu, la note d'en-tête et celle de la capture 4 ne disent plus que le portrait, les tempéraments et les badges rares viendront par des mises à jour, et la partie 2 donne les règles des textes des captures (2.1) et l'avis de Juridique sur le portrait en vitrine (2.2). Choix faits par délégation (D-102 point 1), à inscrire au journal et à dire au porteur en une ligne. À relire par Cohérence et par le Vérificateur : rien ici n'est encore relu.*
+
 **Ce qu'il y a ici** : chaque champ de la fiche, prêt à coller dans App Store Connect, avec sa longueur. Les longueurs sont comptées par un script, en caractères ; entre parenthèses, en octets, au cas où App Store Connect compterait ainsi les lettres accentuées.
 
-**Ce qui n'y est pas, exprès** : ni le portrait, ni les tempéraments, ni les badges rares. Ils arrivent avec des mises à jour (D-075) : la fiche ne promet que ce que la version 1.0 contient. Aucun mot qui penche d'un côté, aucun nom de député ni de parti, jamais « sondage », « intention de vote » ni « présidentielle » (`sortie/juridique.md`, partie 6). La fiche dit que le jeu n'est pas lié à l'Assemblée nationale (même document, 4.5).
+**Ce qui y est, et ce qui n'y est pas.** Le portrait, les tempéraments et les badges rares sont dans la version 1.0 : le jeu entier sort en une fois (D-110 point 1, qui remplace sur ce point D-075 point 1). La description nomme le portrait, parce que le cercle le voit et qu'il est tiré des opinions ; elle ne nomme ni les tempéraments ni les badges rares, et les taire n'est pas inexact. La fiche ne promet que ce que la version 1.0 contient. Elle ne nomme donc ni la connexion par e-mail, éteinte à ce jour, ni la raison écrite par le joueur, dont le moment reste à la réponse du porteur (D-142 point 4), ni les questions de campagne, absentes de la version envoyée à Apple (D-142 point 3). Aucun mot qui penche d'un côté, aucun nom de député ni de parti, jamais « sondage », « intention de vote » ni « présidentielle » (`sortie/juridique.md`, partie 6). La fiche dit que le jeu n'est pas lié à l'Assemblée nationale (même document, 4.5).
 
 ---
 
@@ -15,7 +17,7 @@
 | Nom | 8 | 30 |
 | Sous-titre | 28 (30 octets) | 30 |
 | Texte promotionnel | 155 (163 octets) | 170 |
-| Description | 1 309 (1 381 octets), 250 mots | 4 000 |
+| Description | 1 499 (1 580 octets), 285 mots | 4 000 |
 | Mots-clés | 93 (96 octets) | 100 |
 | Nouveautés de la version 1.0 | 119 (126 octets) | 4 000 |
 
@@ -59,7 +61,8 @@ Chaque jour, un vrai texte examiné à l’Assemblée nationale, résumé en tro
 • Tu donnes ton avis, de « Très défavorable » à « Très favorable », et la raison qui a le plus pesé pour toi.
 • Le lendemain, tu devines qui, dans ton cercle, a donné chaque réponse.
 • À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vote de l’Assemblée et l’auteur du texte.
-• Le dimanche, le cercle reçoit ses titres : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu chaque jour.
+• Le dimanche, le cercle reçoit ses titres : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu à chaque texte de la semaine.
+• Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté. Ton cercle le voit, sans aucun chiffre.
 
 ENTRE PROCHES
 Un cercle, c’est ta famille ou tes amis, de 3 à 10 personnes. Pour le créer, tu réponds à 3 textes, puis tu invites tes proches par un lien. Chacun commence par un défi : deviner tes 3 réponses. Tu peux jouer dans trois cercles au plus.
@@ -74,13 +77,16 @@ Les résumés et les raisons sont rédigés avec une IA, d’après le texte et 
 Chaque phrase est tenue par la version 1.0 :
 - les cinq positions et la raison : `docs/produit.md`, règles 6 et 7 ;
 - deviner le lendemain, puis la révélation de 18h avec le vote et l'auteur : règles 8 à 10, D-010 ;
-- les trois titres du dimanche : règle 12 ;
+- les trois titres du dimanche : règle 12 ; pour Le Fidèle, les mots du jeu, « a répondu à chaque texte cette semaine » (`jeu/public/textes/revelation.js`, `titres.fidele`), puisqu'une semaine peut avoir un jour sans texte ;
+- le portrait, dessiné peu à peu (« Ton portrait se dessine », « Chaque réponse le précise » : `jeu/public/textes/moi.js`), sur huit tensions, avec « la sécurité, la liberté » pour libellés (règle 16, E2), vu par le cercle (« Qui, durée, droits », « Qui voit quoi » : « Ton cercle voit aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté »), sans chiffre (`moi.js`, `portrait.barreLue` : la barre « ne porte aucun chiffre à l'écran » ; les curseurs disent « net » ou « encore flou », jamais un nombre : `commun.js`, `curseurEtats`). « Peu à peu » plutôt que « avec les semaines » (proposition de `mots-jeu-entier.md`, 11.1) : les premiers curseurs nets demandent environ trois mois (`moi.js`, `lignes.pasEncoreForme`) ;
 - le cercle de 3 à 10, les trois textes du créateur, le défi de l'invité : `docs/onboarding.md` ; règle 1 ;
 - trois cercles au plus : règle 3 ;
 - le cercle et les proches invités, seuls à voir les réponses (les invités voient les trois premières), jamais vendues, jamais à une IA, tout effacer : la carte d'accord et « Qui, durée, droits » (`sortie/juridique.md`, 1.1 et 2.1) ;
 - l'IA des résumés : la mention N4, à l'écran sous chaque texte.
 
 L'âge n'y est pas : l'App Store affiche lui-même 16+ (D-076, point 1).
+
+**Pourquoi une ligne sur le portrait** (Juridique, 26 décembre 2026). Le taire n'était pas inexact. Mais c'est la donnée la plus sensible du jeu : un profil tiré des opinions politiques, que les proches voient. Qui installe doit l'apprendre avant, pas en jouant. Les notes au relecteur le disent déjà (`sortie/juridique.md`, partie 5 : « What Elenchos is », étape 4, « Privacy and data »), avec le même exemple et la même réserve : « on tensions such as security and freedom, without any number ». La ligne n'apprend donc rien de nouveau à Apple : elle met la page publique d'accord avec les notes et avec « Qui, durée, droits », dont elle reprend les mots. Elle ne dit pas « politique » (`sortie/juridique.md`, partie 6, point 6) et ne promet aucun délai.
 
 ### Mots-clés
 
@@ -115,11 +121,35 @@ Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-en
 | `3-revelation-18h` (la révélation) | À 18h, le cercle découvre qui avait dit quoi. | aucune, tant que l'écran ne montre ni le vote ni l'auteur |
 | `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
 
-**Ne pas envoyer à Apple en l'état : les captures 1 à 3 sont à refaire avant l'envoi.** Elles montrent encore des textes inventés sous « Un vrai texte de l'Assemblée nationale », et la légende 1 dit « Chaque jour, un vrai texte de l'Assemblée. ». Elles sont refaites avec les vrais textes des deux premiers jours du jeu, déjà joués, après la deuxième révélation : le texte du premier jour, avec ses vraies raisons, pour les captures 2 et 3 (« Hier : … ») ; celui du deuxième jour pour la capture 1. Contenu en donne les titres, les lignes et les raisons mot pour mot ; Contenu et Juridique vérifient qu'ils conviennent à la vitrine (aucun mot qui penche, `sortie/juridique.md`, partie 6). Si l'un ne convient pas, on prend un autre texte déjà révélé, jamais un texte du lot avant sa révélation (D-070, point 2 ; D-037). Front-end relance ensuite l'outil. Les légendes ne changent pas, et l'étiquette « Un vrai texte de l'Assemblée nationale » reste à l'écran. D'ici là, ces captures ne partent pas.
+**Ne pas envoyer à Apple en l'état : les quatre captures se refont sur la version 25, avant l'envoi** (`chemin-app-store.md`, 3.6, et partie 1, lundi 28). Répondre se fait maintenant en trois écrans, et l'outil doit connaître les nouveaux écrans. Les captures 1 à 3 montrent encore des textes inventés sous « Un vrai texte de l'Assemblée nationale », et la légende 1 dit « Chaque jour, un vrai texte de l'Assemblée. ». Elles sont refaites avec de vrais textes déjà révélés. Par défaut, ceux des deux premiers jours du jeu : le texte du premier jour, avec ses vraies raisons, pour les captures 2 et 3 (« Hier : … ») ; celui du deuxième jour pour la capture 1. Contenu en donne les titres, les lignes et les raisons mot pour mot ; Juridique vérifie qu'ils suivent les règles de 2.1. Si l'un ne les suit pas, Contenu propose un autre texte déjà révélé, jamais un texte du lot avant sa révélation (D-070, point 2 ; D-037). Front-end relance ensuite l'outil. Les légendes 1 à 3 ne changent pas, et l'étiquette « Un vrai texte de l'Assemblée nationale » reste à l'écran. D'ici là, ces captures ne partent pas.
 
 Les trois premières captures sont celles qu'on voit dans les résultats de recherche : elles portent la promesse et le rendez-vous de 18h.
 
-**Capture 4, corrigée** (Front-end, `docs/etape-6/rapports/sortie-integration-application.md`, partie 5). Elle ne montre plus Le Cercle avec le badge Le Pas de Côté et les barres « Où chacun se place » (le portrait), absents de la version 1.0. Elle montre l'écran qu'on voit le dimanche à 18h : « Le Devin : Camille », « a le mieux deviné les autres cette semaine ». Le Cercle de la 1.0, sans les barres, laissait les trois quarts de l'écran vides. La légende ne change pas : elle parlait déjà des titres du dimanche.
+**Capture 4, corrigée le 21 décembre** (Front-end, `docs/etape-6/rapports/sortie-integration-application.md`, partie 5). Elle ne montrait plus Le Cercle avec le badge Le Pas de Côté et les barres « Où chacun se place » (le portrait), parce qu'ils étaient alors absents de la version 1.0. **Ce n'est plus vrai** : depuis le choix du jeu entier (D-110 point 1), le portrait, les tempéraments et les badges rares sont dans la version qui part chez Apple. Elle montre l'écran qu'on voit le dimanche à 18h : « Le Devin : Camille », « a le mieux deviné les autres cette semaine ». Le Cercle d'alors, sans les barres, laissait les trois quarts de l'écran vides. La légende ne change pas : elle parlait déjà des titres du dimanche. Montrer de nouveau le portrait ou Le Cercle se décide avec la Direction artistique, sur l'avis de 2.2.
+
+### 2.1 Les vrais textes des captures : les règles (Juridique, 26 décembre 2026)
+
+Juridique ne choisit pas les textes. Contenu les propose ; Juridique vérifie ces règles sur les mots donnés, avant que Front-end lance l'outil. Un texte sert s'il les suit toutes. Si aucun texte déjà révélé ne les suit, on le dit : aucune règle ne s'assouplit sans que Juridique le sache.
+
+1. **Révélé pour tout le monde.** Sa révélation de 18h a eu lieu avant qu'on fasse la capture. Jamais le texte du jour, ni un texte du lot pas encore ouvert (D-070, point 2 ; D-037). Jamais un des trois textes d'entrée : chaque nouveau venu les joue, et la vitrine les lui montrerait d'avance.
+2. **Aucun nom.** Ni député, ni candidat, ni parti, ni couleur de parti, ni logo de l'Assemblée (`sortie/juridique.md`, 4.5, et partie 6, point 3 : le garde-fou 2 s'étend à la page de l'App Store et aux captures). Ni aucune autre personne réelle, dans le titre, les trois lignes ou les raisons visibles : pas de loi qui porte le nom de quelqu'un. La capture de la révélation s'arrête avant l'auteur du texte.
+3. **Aucun mot qui penche** (`sortie/juridique.md`, partie 6). Sur Répondre, les quatre raisons du jeu, telles quelles, qui se répondent. Sur une carte qui n'en montre qu'une, une raison posée, pas un slogan.
+4. **Loin de la campagne.** L'image reste en ligne pendant toute la campagne présidentielle, au moins jusqu'au second tour, le 2 mai 2027. Le sujet reste donc loin des thèmes de campagne (le garde-fou 3, appliqué à la vitrine), et ne coupe pas une famille en deux camps (§1 : le jeu « ne range personne dans un camp »). Par exemple : ni l'immigration, ni la sécurité, ni les retraites, ni les impôts, ni la religion, ni la fin de vie.
+5. **Rien de ce que le questionnaire d'âge déclare peu fréquent** (`sortie/juridique.md`, 4.2) : ni alcool, tabac ou drogues, ni santé ou soins. La vitrine ne met pas en avant ce que nous avons déclaré rare.
+6. **Un texte qui restera juste.** Aucun erratum, et aucune suite attendue qui changerait ses lignes (une promulgation, une saisine du Conseil constitutionnel) : de mémoire, une image ne se change qu'avec une nouvelle version. Les lignes sont celles du jeu, mot pour mot, sans retouche pour la vitrine, avec l'étiquette « Un vrai texte de l'Assemblée nationale » et, si l'écran la montre, la mention de l'IA sous le texte.
+7. **Des proches inventés, toujours.** Les pseudos, les réponses, les points, les portraits et l'avis du cercle viennent des données de l'outil. Jamais de la vraie base, ni des réponses du porteur ou de son père, ni d'un nombre de la vraie base (D-120).
+
+### 2.2 Le portrait ou Le Cercle en vitrine : l'avis de Juridique, sans trancher
+
+Le choix revient à la Direction artistique, avec cet avis. Il est dit au porteur en une ligne, puisque les images partent à son nom (`chemin-app-store.md`, 3.6).
+
+- **Rien ne l'interdit.** Les données de l'image sont inventées, et le portrait est dans la version 1.0 : le montrer est exact. Ne pas le montrer l'est aussi, puisque la description et les notes au relecteur le disent.
+- **Du plus sûr au moins sûr :**
+  1. Le Cercle tel qu'il s'ouvre, avec ses visages et ses titres, sans barres (D-112 point 2) : aucune opinion n'y est placée.
+  2. Le portrait de « Toi », dans Moi : il ne parle que de soi.
+  3. À éviter en vitrine : « Où chacun se place », qui pose chaque proche sur une barre, et l'écran d'un proche, où ses curseurs se posent sur les tiens. Sur une page publique, en pleine campagne, une famille placée sur des axes de valeurs se lit comme une carte politique des proches. C'est ce que le jeu refuse (§1 ; §9, aucune mise en scène du désaccord), et c'est ce que le relecteur d'Apple regarde de près, au titre des données sensibles.
+- **Si le portrait est montré** : ses curseurs nets sont sur les tensions les moins chargées, par exemple la précaution et l'innovation, ou la décision locale et la décision nationale. Aucun n'est poussé à un bout, aucun nombre n'apparaît. La légende parle de « ton portrait », pas de ce que le cercle sait de toi : la description le dit déjà.
+- **L'outil doit suivre** : son en-tête dit encore qu'il ne montre pas le portrait (`jeu/outils/captures-app-store.ts`). C'est faux depuis le jeu entier, et à corriger par Front-end quel que soit le choix.
 
 ---
 
@@ -127,3 +157,5 @@ Les trois premières captures sont celles qu'on voit dans les résultats de rech
 
 - **La catégorie** : Games, sous-catégories Trivia et Board (choix de l'équipe ; fiche technique, partie 1). Ce choix ne demande aucun texte.
 - **Les adresses de la fiche** (assistance, confidentialité) : `https://{adresse publique}/confidentialite` pour la confidentialité (`sortie/juridique.md`, 4.1). L'adresse d'assistance peut être la même page, qui donne le contact.
+- **Le jour où les questions de campagne arrivent** (D-142 point 3), « Chaque jour, un vrai texte examiné à l’Assemblée nationale » devient faux un jour par semaine. La description, le texte promotionnel et la légende de la capture 1 changent alors en même temps, et la fonction est décrite à Apple avant le premier texte de candidat (D-142 point 3). Rien à faire pour la version envoyée fin décembre.
+- **Le guide** (`pas-a-pas-app-store.md`, 4.5 c) donne encore l'ancienne description, sous l'avertissement « Ce texte peut changer » : le message « tout est prêt pour l'envoi » (guide, 1.9) donne celle de cette fiche.

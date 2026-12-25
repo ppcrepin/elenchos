@@ -29,7 +29,7 @@
 
 Deux habitudes en plus, proposées par l'équipe (aucune décision ne les prévoyait) :
 - corriger au plus vite une erreur signalée dans un texte, en visant 24 heures ;
-- une fois par an, effacer de la boîte de contact les messages de plus d'un an.
+- chaque trimestre (début janvier, avril, juillet et octobre), effacer de la boîte de contact les échanges sur Elenchos dont le dernier message a plus de 8 mois, puis vider la corbeille. Aucun message n'y reste alors plus d'un an après la réponse, comme la page le promet, même avec quelques semaines de retard. Pour que ce soit rapide : ranger sous une même étiquette, par exemple « Elenchos », chaque message reçu au sujet du jeu, quand vous y répondez, et poser un rappel dans votre agenda. Premier rappel : début avril 2027.
 
 ### Les quatre choix : tranchés
 
@@ -595,6 +595,8 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - les totaux de gestes gardés sans limite (D-045 ne donnait que des durées proposées) ;
 - la boîte de contact vidée après un an ;
 - la correction en visant 24 heures (habitude proposée, pas écrite dans le texte public : D-079, point 2).
+
+*La boîte de contact : l'habitude de « Pour vous » est changée le 26 décembre 2026 par Juridique, par délégation (D-102 point 1). Elle remplace « une fois par an, effacer de la boîte de contact les messages de plus d'un an », qui pouvait garder un message près de deux ans, contre la promesse de « Qui, durée, droits » (2.1, « Ce qui est gardé », dernière ligne ; D-079 point 2, ratifié par D-083 point 1). La promesse ne change pas, ni le code. Le calcul : 8 mois, plus 3 mois au plus entre deux ménages, font 11 mois. Il reste un mois de marge, pour un ménage en retard ou une corbeille oubliée (beaucoup de messageries la vident seules après 30 jours, de mémoire). Ce qu'on écarte : reformuler la promesse, qui aurait changé une décision du porteur et un texte de la version 25, à deux jours de sa fabrication.*
 
 ---
 
