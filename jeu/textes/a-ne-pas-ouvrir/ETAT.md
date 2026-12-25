@@ -1726,3 +1726,50 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - les amendements adoptés sans « suppression » dans le titre, mais qui suppriment un alinéa ;
   - les articles rejetés.
   - Le crible ne les sépare pas : il faut lire les dispositifs (`amendement.py`).
+
+## 26 décembre 2026 (suite 2) — vingt-huitième agent Contenu : les cases permises au jour 31 au-delà des priorités ; gisements relus ; aucune fiche écrite
+
+*Brief de l'orchestrateur : dire ce que D-097 point 1 permet au jour 31 hors des quatre cases prioritaires (SO sens 1, L sens 0, EM sens 1, SR sens 1), et à quel prix ; puis lire, dans l'ordre, les articles rejetés, les amendements adoptés qui suppriment un alinéa sans « suppression » au titre, les votes 10118 à 10168, puis 99, 100, 134 et 178 ; garder le premier texte propre dans une case permise sans décision nouvelle. Scripts : `contenu-28-scripts/` (`crible28.py`, `entre.py`, `point.py`, `alineas.py`) ; sorties : `contenu-28/` (scratchpad).*
+
+### 1. Les cases du jour 31
+
+- **Comptes** (textes du jour 1 à 30, sens 0-sens 1) : S 3-3, EM 1-1, SR 3-2, P 2-1, SO 4-2, EP 3-4, L 0-1, T 0. Entrée : EM0, P1, SO0. C24 à n = 31 : bornes 2 et 5 (⌊31/8⌋ − 1, ⌈31/8⌉ + 1).
+- **Exclues par D-097 point 1** : S (jour 30) ; SO0, SR0, P0, EP1, L1 (écart de 2, mesure de C23).
+- **Permises, hors des quatre priorités** :
+  - **P sens 1** : P passe à 2-2 (2-3 avec l'entrée). Aucune clé C24 (4 textes). Rang : après L et EM (P tient sa cible basse de 3). Prix : un jour de moins pour les grandes tensions.
+  - **EP sens 0** : EP passe à 4-4. Clé `C24:lot:-:tension:EP:8` (D-074 point 5, par D-102 point 1). Prix : EP devient la tension la plus servie (8 sur 31 ; cible d'environ 10 sur 56 jours) ; EP aux jours 29 et 31 (permis : pas deux jours de suite). Condition 1 de Game design (D-097 point 3) tenue : c'est le sens minoritaire.
+- **Permise à la lettre, avec une question** : **EM sens 0**. C23 (textes du jour seuls) passe à 2-1 ; avec l'entrée, le joueur voit 3-1. Le vingt-deuxième agent tenait le sens 1 pour celui qui manque (E9, entrée comprise). Non prise.
+- **Demande une décision** : **T** (question ci-dessous). Non prise.
+- **Questions de règle** (pour l'orchestrateur, Game design, Cohérence) :
+  - Q1 : « créer un déséquilibre de sens » (D-097 point 1) se mesure-t-il sur les textes du jour seuls (C23) ou avec l'entrée ? Décide si EM sens 0 est permise.
+  - Q2 : un texte T après le jour 28 : D-081 point 4 l'ouvre (lecture à l'aveugle du paquet des textes d'abord) ; D-081 point 1 ferme le « lot de lancement », que FORMAT partie 2 garde comme tel jusqu'à 56 textes du jour ; D-081 point 5 et D-097 point 4 laissent au porteur sept ou huit tensions (D-102 point 3). Faut-il une décision avant un T au jour 31 ?
+
+### 2. Les gisements
+
+- **Correction du crible** : `crible27.py` tronquait la clé de dossier à 60 signes ; les lois de financement de la sécurité sociale de 2025, 2026 et 2027 sans identifiant de dossier se confondaient. `crible28.py` garde la clé entière. Constat : le dossier de la sécurité sociale 2026 n'a qu'un texte au lot (T10).
+- **Le crible surcompte les orateurs d'un article** : il ajoute ceux de tous les scrutins précédents de la séance sur le même texte, donc, pour une loi de financement, presque toute la séance. Un article qui passe le crible n'a pas pour autant quatre groupes sur sa mesure.
+- **Articles rejetés** (16 au crible, toutes tensions, formes permises) :
+  - 4525, 4627, 4639, 4664 (nouvelle lecture) et 3615 : la mesure de l'article n'a qu'un ou deux orateurs de fond (C14) ; 4664 porte des dotations d'opérateurs, sans tension lisible.
+  - 102, 123, 346 : première partie de la loi de finances rejetée ensuite (scrutin 438), loi promulguée sur un autre texte : sort final illisible dans l'open data (D-073 point 7) ; plus de 24 mois.
+  - 3927, 3932, 9890, 9892 : articles de crédits (états), aucune mesure à lire.
+  - 673, 827, 5873, 8399 : déjà écartés, sans fait nouveau.
+  - Textes rejetés : 2653 (déjà écarté), 3936 et 9895 (textes entiers à mesures multiples). Résolutions rejetées : 8609 et 8612 (déjà écartées).
+- **Amendements adoptés qui suppriment du texte sans « suppression » au titre** (`alineas.py` sur 73 votes ; il retrouve parfois un homonyme d'un autre dossier, chaque cas relu à la main) : 14 trouvés.
+  - 1621 et 5441 (même mesure, première et deuxième lecture) : tension S ou T, proche du jour 30 ; 5441 déjà écartée (C14).
+  - 5572, 2024, 1985 : dossier de T45 et tension S (jour 30) ; 5572 vise l'article de T45.
+  - 6125 : tension S (jour 30). Piste pour un jour qui n'est pas voisin d'un S : à lire.
+  - 199 : loi de financement 2025, première lecture sans vote sur l'ensemble à l'Assemblée : sort final de l'article non vérifiable dans l'open data (D-073 point 7) ; plus de 24 mois.
+  - 2425 : texte entier rejeté huit jours après (2653), D-073 point 7.
+  - 1719, 8294, 8428, 3005, 3033, 998 : déjà écartés, sans fait nouveau.
+- **10118 à 10168** : aucun vote d'une forme permise ne passe le crible (quatre groupes) ; les 38 autres sont des amendements rejetés, forme exclue au jour 31 (C21).
+- **99, 100, 134** : amendements adoptés dans la première partie de la loi de finances 2025, rejetée ensuite (scrutin 438) : D-073 point 5. **178** : article liminaire (aucune mesure), loi de financement 2025 : écarté.
+- **5476** (hors des gisements, case EP sens 0, devenue permise) : la meilleure piste connue. Seul obstacle : D-073 point 7. L'open data donne la deuxième lecture du Sénat « modifiée » (notice 108, `adoptionConforme` faux), puis la promulgation de la loi n° 2026-404, sans commission mixte paritaire ni autre lecture au dossier ; le texte des articles n'y est pas. Le sort de la mesure reste à lire dans le texte promulgué, que ni l'open data ni les sites permis ne donnent.
+
+### 3. Où en est le jour 31
+
+- **Aucune fiche, aucune vague 18.**
+- Pistes, dans l'ordre :
+  - 5476 en EP sens 0, si quelqu'un lit l'article final de la loi n° 2026-404 ;
+  - P sens 1 et EP sens 0, cases permises jamais criblées pour elles-mêmes au jour 31 ;
+  - les réponses à Q1 et Q2.
+- Votes nouveaux : pas avant le 5 janvier.
