@@ -1,6 +1,8 @@
 # L'alerte du nettoyage : la poser, l'essayer
 
-*À jour pour la version en ligne depuis le 25 décembre 2026.*
+*À jour pour la version en ligne depuis le 25 décembre 2026, et pour celle du dimanche 27 : les écrans et les lignes du journal de ce guide n'y changent pas.*
+
+**Le lundi 28 décembre au matin, vous posez aussi avec ce guide un second réglage : la version minimale.** Il se pose dans la même liste, au geste 4 bis de la partie 2. Le redémarrage du geste 5 vaut pour les deux : un seul suffit. Les mêmes heures valent pour lui. Ce qu'il change, et comment revenir en arrière : partie « La version minimale », à la fin.
 
 Chaque nuit, le jeu fait son nettoyage : il efface ce qui a fait son temps. Un jour où ce nettoyage n'est pas passé, le serveur vous envoie un message, à vous seul. Pour reconnaître votre compte, il lit un réglage que vous posez chez Scalingo : l'instant exact où votre compte a été créé.
 
@@ -52,6 +54,16 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
 3. Nom : `ALERTE_PORTEUR`. Valeur : recopiez les 24 signes lus sur l'iPhone, sans les guillemets ni la virgule. Avec la virgule, le serveur ne lit pas la valeur : le geste 6 et l'essai vous le diraient. Validez, puis enregistrez si Scalingo vous le demande.
    - Dans la même liste, cherchez un réglage nommé `COMPTE_PORTEUR`. S'il y est, supprimez-le : il ne sert plus. Ne nous écrivez jamais sa valeur.
 4. Relisez la valeur signe par signe, face à l'iPhone. Un seul signe faux, et l'alerte ne trouve pas votre compte.
+
+4 bis. **Le lundi 28 seulement : la version minimale.**
+   - D'abord, sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** ▲. La version s'affiche sous la forme `1.0 (N)` ▲. N doit valoir 25 ou plus, et le bouton dire « Ouvrir » ▲ : la version 25 est alors installée.
+   - Sinon, sautez ce geste et le geste 6 bis. Écrivez-nous « TestFlight : », suivi du numéro et du mot du bouton. Lisez ensuite « Si la version 25 n'est pas sur votre iPhone », à la fin.
+   - Dans la liste de **Environment** ▲, trouvez `FABRICATION_MINIMALE`. Sa valeur est sans doute `0`. Si elle vaut déjà `25`, n'y touchez pas, et sautez ce geste et le geste 6 bis.
+   - Changez sa valeur, par le bouton qui modifie sa ligne (un crayon ▲) : `25`. Deux chiffres, rien d'autre : ni espace, ni « 1.0 », ni parenthèses. Validez, puis enregistrez si Scalingo vous le demande.
+   - S'il n'est pas dans la liste, ajoutez-le comme au geste 2 : nom `FABRICATION_MINIMALE`, valeur `25`.
+   - Ce n'est pas un secret. Ne touchez à aucun autre réglage.
+   - Ne redémarrez pas encore : le geste 5 redémarre le serveur pour les deux réglages.
+
 5. Cliquez sur le bouton **Restart** de l'application ▲. Le serveur ne lit ses réglages qu'en démarrant : enregistrer ne suffit pas. Si Scalingo redémarre de lui-même, laissez-le faire.
 6. Attendez deux minutes, puis ouvrez l'onglet **Logs** ▲. Chaque ligne commence par son heure ▲.
    - Cherchez d'abord dans la page (Ctrl+F) `"pret"`, guillemets compris. La ligne trouvée la plus basse doit dater d'après votre redémarrage. Sinon, attendez une minute et cherchez de nouveau. Toujours rien après cinq minutes : écrivez-nous « Pas de pret après le redémarrage. »
@@ -60,7 +72,23 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
    - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas votre réglage. Corrigez son nom ou sa valeur dans **Environment** ▲, puis refaites les gestes 4 à 6.
    - Cherchez enfin `APPLE_ID_CLE_CONNEXION`, puis `APPLE_CLE_CONNEXION`. Ce sont deux noms de réglage d'Apple, pas des secrets. Regardez les mêmes lignes : juste au-dessus de la ligne `"pret"`, à la même minute.
    - Écrivez-nous seulement « Clés Apple nommées : oui » si l'une de ces lignes contient l'un des deux noms, ou « Clés Apple nommées : non » sinon. Rien d'autre de la ligne. Ne touchez pas à ces deux réglages.
+   - Le lundi 28, si vous avez fait le geste 4 bis, cherchez aussi `FABRICATION_MINIMALE`, dans les mêmes lignes. Aucune ne doit le contenir.
+   - Une ligne écrite après le redémarrage le contient : le serveur ne lit pas la valeur. Il laisse alors jouer toutes les versions, comme avant : rien n'est cassé. Corrigez la valeur dans **Environment** ▲, `25` exactement, puis refaites les gestes 5 et 6.
+   - Une fois ces lignes justes, écrivez-nous seulement « Version minimale nommée : non ».
+
+6 bis. **Si vous avez fait le geste 4 bis : deux contrôles** (2 minutes).
+   - **Sur votre PC.** Dans un nouvel onglet, tapez `https://elenchos.osc-fr1.scalingo.io/api/etat`. Si votre application Scalingo porte un autre nom, remplacez « elenchos » par ce nom. La page montre une ligne de texte ▲, qui commence par `{"ok":false,"fabricationMinimale":`. Le nombre qui suit doit être `25`. Si votre navigateur range ce texte en tableau ▲, cherchez la ligne `fabricationMinimale`.
+     - Les mots `false` et `origine_refusee` sont normaux : le serveur ne répond pas à une adresse tapée à la main, mais il donne quand même sa version minimale. Rien d'autre sur cette page ne vous concerne.
+     - Vous lisez `0` : l'ancien serveur répond peut-être encore. Attendez une minute, puis rechargez la page (F5). Toujours `0` au bout de cinq minutes : regardez dans **Environment** ▲ si la valeur est bien `25`. Si elle ne l'est pas, corrigez-la, puis refaites les gestes 5, 6 et 6 bis. Si elle l'est, écrivez-nous « Version minimale à 0 après le redémarrage. »
+     - Vous lisez un autre nombre : corrigez la valeur dans **Environment** ▲, `25` exactement, puis refaites les gestes 5, 6 et 6 bis.
+     - La page montre autre chose : écrivez-nous ses premiers mots.
+   - **Sur votre iPhone.** Quittez Elenchos vers l'écran d'accueil, puis rouvrez-le. Le jeu doit s'afficher comme d'habitude.
+     - S'il affiche « Une nouvelle version t’attend », revenez tout de suite en arrière (partie « La version minimale », à la fin). Puis écrivez-nous « iPhone bloqué ».
+   - Si les deux vont bien, écrivez-nous seulement : « Version minimale lue : 25. iPhone : normal. »
+
 7. Sur l'iPhone, effacez le fichier. Dans Fichiers, appuyez longuement dessus, puis touchez « Supprimer » ▲. Effacez-le ensuite dans « Supprimés récemment » ▲.
+
+**Le lundi 28, votre message tient en une ligne**, avec vos vraies réponses. Par exemple : « Clés Apple nommées : non. Version minimale nommée : non. Version minimale lue : 25. iPhone : normal. » Ni capture, ni valeur d'`ALERTE_PORTEUR`.
 
 ## 3. Le soir, après 18h30 : l'essai
 
@@ -138,6 +166,50 @@ Dans cinq cas, le nettoyage n'est pas passé, ou pas en entier, et aucun message
 
 L'absence de message ne prouve donc pas que le nettoyage est passé.
 
+## La version minimale (le lundi 28)
+
+**Ce que c'est.** Un nombre que le serveur lit en démarrant : la plus ancienne version de l'application qu'il laisse jouer. Son nom chez Scalingo : `FABRICATION_MINIMALE`. Aujourd'hui, sans doute `0` : toutes. Le lundi 28, `25` : la 25 et les suivantes. Une version plus ancienne doit d'abord se mettre à jour. La 25, celle que relira Apple, joue comme avant. Chrome n'a rien à installer : sa page prend d'elle-même le nouveau nombre quand on la recharge.
+
+**Pourquoi.** Dans la version 24, la page « Qui, durée, droits » dit encore que personne d'autre que vous ne voit votre portrait. C'est faux depuis le 25 décembre : votre cercle le voit. La 25 corrige ce texte. Dès qu'elle est sur votre iPhone, le serveur ne doit plus laisser jouer la 24.
+
+**La condition.** La version 25, ou une plus grande, installée sur votre iPhone. Jamais avant : votre iPhone ne pourrait plus jouer.
+
+**L'heure.** Le matin, avec le redémarrage de l'alerte. Jamais entre 17h30 et 18h30. Ni pendant la relecture d'Apple : entre l'envoi et la réponse, on ne change aucun réglage.
+
+**Si la version 25 n'est pas sur votre iPhone ce matin-là.** Posez l'alerte seule. La version minimale se pose le premier matin où la 25 est installée, toujours avant l'envoi à Apple. Ce matin-là, faites les gestes 1, 4 bis, 5, 6 et 6 bis de la partie 2 : ils ont leur propre redémarrage.
+
+**Ce que voit ensuite une application restée à la 24**, sur un iPhone ou un iPad. À sa prochaine ouverture, un seul écran, sans bouton :
+> **Une nouvelle version t’attend**
+>
+> Pour continuer, mets à jour Elenchos depuis l’App Store. Tu ne perds rien de ce que tu as joué.
+
+- Pour vous, la mise à jour vient de TestFlight, pas de l'App Store.
+- Ce qui a été joué reste sur le serveur.
+- Le message de 18h arrive toujours. Le toucher ouvre ce même écran.
+- Sur un iPad, installez la 25 depuis TestFlight avant de vous en servir.
+
+**Ce que voit une page de Chrome restée ouverte**, celle de votre père par exemple. La prochaine fois qu'elle parle au serveur, en général quand on revient sur l'onglet, elle montre un seul écran :
+> **Une nouvelle version t’attend**
+>
+> Pour continuer, recharge la page. Tu ne perds rien de ce que tu as joué.
+>
+> [Recharger la page]
+
+- Un toucher sur « Recharger la page », et le jeu revient.
+- Seule une page ouverte avant le redémarrage le montre, et une seule fois.
+- Une réponse déjà envoyée est gardée. Un choix pas encore envoyé est à refaire.
+- Pendant la minute du redémarrage, recharger peut ne pas suffire : il suffit de réessayer une minute plus tard.
+- Rien à faire de votre côté. Si votre père vous en parle, ce toucher suffit.
+
+**Revenir en arrière.** Seulement si votre iPhone montre « Une nouvelle version t’attend » alors que la page du geste 6 bis lit `25`, ou si nous vous le demandons. Jamais entre 17h30 et 18h30, ni pendant la relecture d'Apple.
+1. Chez Scalingo, onglet **Environment** ▲ : la valeur de `FABRICATION_MINIMALE` redevient `0`. Ne touchez pas à `ALERTE_PORTEUR`.
+2. Cliquez sur **Restart** ▲. Deux minutes plus tard, dans **Logs** ▲, la ligne `"pret"` la plus basse date d'après ce redémarrage.
+3. La page du geste 6 bis lit `0`.
+4. Sur votre iPhone, quittez Elenchos, puis rouvrez-le : le jeu revient. Rien n'est perdu.
+5. Écrivez-nous seulement « Version minimale remise à 0. » La 24 joue alors de nouveau : nous vous disons la suite avant l'envoi à Apple.
+
+Chrome ne voit rien de ce retour : ses pages continuent de jouer, sans rien recharger.
+
 ---
 
 ## Renvois
@@ -153,7 +225,21 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 - **Avant d'envoyer** : l'essai est une commande `scalingo run`, donc une dépense ; prix dit d'abord et accord écrit du porteur, comme pour `lien-coupure.md` (D-063 ; D-102 point 3). La version qui porte l'alerte est en ligne (D-141 point 5). Les « À vérifier » sont dans le rapport de rédaction (`alerte-guide-construit.md`, partie 3) ; son point 4 (`CONTAINER`) est réduit : l'outil reconnaît Scalingo à `CONTAINER`, `APP` ou `STACK`, et, s'il n'en trouve aucune, le dit au porteur par sa phrase propre, sans lui faire refaire le réglage.
 - **Forme** : D-082 ; `lien-coupure.md` et `porte-web-allumer.md` pour les gestes chez Scalingo.
 - **Les deux noms de réglage d'Apple** (partie 2, geste 6) : D-143, point 2, J4. Ils vérifient que le serveur lit la clé de connexion d'Apple, qui sert au retrait d'Elenchos chez Apple au moment de « Tout effacer » (`jeu/src/serveur/config.ts`, `cleApple` : un réglage manquant est signalé par son nom, jamais par sa valeur). Le porteur répond par oui ou par non : ce qu'il écrit reste borné (D-048 ; D-140 point 1).
+- **La version minimale** (l'encadré d'en-tête ; partie 2, gestes 4 bis, 6 et 6 bis ; partie « La version minimale ») :
+  - **un seul guide, pour un seul redémarrage** : `chemin-app-store.md`, partie 1 (lundi), partie 6 (geste 7) et 3.1. Les gestes existants ne sont pas renumérotés : D-143 et des rapports citent « partie 2, geste 6 » ;
+  - **la condition** : D-141 point 1 ; D-144 f ; `chemin-app-store.md` 3.1 ; `rapports/iphone-actuel-portrait-vu-juridique.md`, partie 3, condition 3. **L'heure** : D-126 point 8, pour le redémarrage commun ; `jeu/CONTRAT.md` 1.7 (« comme une mise en ligne », règle des heures suspendue par D-075 point 2) ; D-102 point 2 (rien pendant la relecture d'Apple). La fenêtre du dimanche ne vise pas ce réglage, qui ne change aucun code (`chemin-app-store.md`, partie 4 ; D-126 point 5 e). Le cas de la 25 pas encore installée : D-144 f ;
+  - **la valeur d'aujourd'hui** : `FABRICATION_MINIMALE=0`, posée à l'étape 1 (`pas-a-pas-etape1.md`, 3.7) ; le 25 décembre, le journal ne le nommait pas parmi les manquants (D-141 point 5) : présent et lisible. Le retour se fait donc à `0` ;
+  - **le code**, lu sur la branche de travail ; ces fichiers sont identiques dans `5144f10` (en ligne) et `079f955` (la version du dimanche), vérifié par `git diff` :
+    - le réglage : `jeu/src/serveur/config.ts`, l. 275 à 279 (un entier de 1 à 9 chiffres ; absent ou illisible, il est nommé dans `manquants` et vaut 0, tout est accepté) ; la ligne « reglages incomplets » et sa liste `manquants`, `jeu/src/serveur/principal.ts`, l. 109, puis `pret`, l. 275. Aucune ligne n'écrit la valeur ;
+    - le refus : `jeu/src/serveur/serveur.ts`, l. 297 à 306 (`mise_a_jour_requise`, 426, à tout numéro plus petit, jamais sur `GET /api/etat`). Chaque enveloppe porte `fabricationMinimale`, réussie (l. 391) ou refusée (l. 241), `origine_refusee` comprise : une adresse tapée à la main n'a ni `Origin` ni `Sec-Fetch-Site: same-origin` (l. 288 ; `jeu/CONTRAT.md`, C4 ; le refus sans origine est essayé dans `jeu/tests/socle/serveur-http.test.ts`, l. 86 à 99). La page du geste 6 bis ne lit donc rien de la base, et ne montre que ce nombre et l'heure du serveur (`horlogeDe`, l. 220 à 222) ;
+    - l'application : `jeu/public/client.js`, l. 123 (l'en-tête) et 155 (la plus récente `fabricationMinimale` retenue) ; `jeu/public/app.js`, `affichage` (l. 190) et `actualiser` (l. 355), relu au retour au premier plan ; `jeu/public/ecran.js`, l. 100 (la règle 2, avant le réseau et l'état) ; `jeu/public/ecrans/socle.js`, l. 35 à 42 ; `jeu/public/textes/commun.js`, l. 119 à 122. Le numéro vient de `CFBundleVersion` (`jeu/ios/App/App/ElenchosNatif.swift`, l. 67), le numéro d'exécution d'`app-testflight.yml` ;
+    - la 24 est la fabrication de `38fffe7` (`rapports/numeros-fabrication-25-revue-de-code.md`, point 3) : même règle, même écran, mêmes mots, sans bouton (dans `38fffe7` : `jeu/public/ecran.js`, l. 97 ; `jeu/public/ecrans/socle.js`, l. 41 ; `jeu/public/textes/commun.js`, l. 108 à 111). Le message de 18h ne dépend d'aucun numéro (`jeu/src/serveur/planificateur.ts`) ; l'extension n'envoie pas l'en-tête (`jeu/CONTRAT.md`, 2.13) ;
+    - Chrome : `jeu/web/natif-web.js`, l. 90 à 94 (le numéro de la page, lu dans la marque `elenchos-fabrication-web`, écrite au démarrage du serveur : `jeu/src/serveur/porte-web.ts`, l. 135) et l. 547 à 549 (`location.reload()`) ; `jeu/web/textes-web.js`, l. 45 à 48. L'empreinte de la page est faite de son corps (`porte-web.ts`, l. 100 et 189 ; 304 seulement à empreinte égale, l. 224) : le nouveau nombre la change, et le rechargement sert la nouvelle page. Le service worker n'intercepte aucune demande (`jeu/web/sw.js`, l. 11). La version de la porte (`versionDeLaPorte`) ne lit pas ce nombre : le garde-fou du message de 18h ne réessaie pas. L'écran et son bouton sont essayés dans `jeu/tests/navigateur/porte-web.test.ts` (« une nouvelle version (C3) »), contre un faux serveur. Un choix pas encore envoyé n'est que dans la mémoire du script (`jeu/CONTRAT.md`, 1.7, P-11) : le rechargement l'oublie ;
+    - le retour à `0` : tout numéro envoyé vaut au moins 0 (`serveur.ts`, l. 302) ; rien ne se voit dans Chrome ;
+  - **ce que le porteur écrit** : des noms de réglage par oui ou par non, le nombre réglé, un mot sur l'iPhone ; ni capture, ni nombre de la vraie base (D-048 ; D-120 point 2 ; D-140 point 1 ; D-141 point 5, complément). Forme : D-082. Non vérifiés, donc marqués ▲ : le crayon de Scalingo, la page en tableau de certains navigateurs, les mots de TestFlight.
 
 *Relu par Cohérence (`rapports/alerte-guide-coherence.md`, puis `rapports/alerte-et-fuite-version-en-ligne-coherence.md`) et par le Vérificateur (`rapports/alerte-et-fuite-version-en-ligne-verificateur.md`, OK avec corrections mineures, faites), le 25 décembre 2026.*
 
 *Complété le 25 décembre 2026, tard le soir, par délégation (D-143, J4 ; `rapports/essai-suppression-et-notes-coherence.md`, écart 13) : la partie 2, geste 6, demande aussi si les lignes du démarrage nomment les deux réglages de la clé de connexion d'Apple, par oui ou par non. À relire par le Vérificateur.*
+
+*Complété le 26 décembre 2026 par Back-end (rapport remis à l'orchestrateur ; `chemin-app-store.md`, partie 5, lignes 8 et 9) : la version minimale du lundi 28, posée avec le même redémarrage que l'alerte. Ajouts : l'encadré d'en-tête, le geste 4 bis, trois tirets au geste 6, le geste 6 bis, la ligne du message du lundi, la partie « La version minimale » et ses renvois ; la ligne de date de l'en-tête dit aussi la version du dimanche 27. Aucun geste existant n'est renuméroté. À relire par Cohérence et par le Vérificateur.*
