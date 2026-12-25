@@ -2,7 +2,7 @@
 
 *Mis à jour le 25 décembre pour la nouvelle version.*
 
-**En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 40 minutes pour les réglages cités en 1.9, chacun avec son guide. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
+**En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 45 minutes pour les réglages cités en 1.9, avec leurs guides. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
 **Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 ne vous coûte rien : votre compte et votre cercle restent.
 
@@ -48,7 +48,7 @@ Neuf conditions. S'il manque une des huit premières, on ne commence pas (pour 1
 Les deux premières révélations de 18h ont eu lieu, et vous avez envoyé vos lignes du soir (premier pas-à-pas, `docs/etape-6/pas-a-pas-etape1.md`, 5.4). Ce sont celles du jeudi 24 et du vendredi 25 à 18h. Chaque révélation porte sur le texte de la veille : celle du jeudi 24 demandait votre réponse du mercredi 23, celle du vendredi 25 votre réponse du jeudi 24, chaque fois avant 18h. Si l'une de ces réponses a manqué, ou si l'iPhone était éteint un de ces soirs, dites-le-nous : on compte un soir de plus. La révélation filmée le jour de l'envoi (3.4), elle, se passe dans le cercle de démonstration, sans votre réponse.
 
 ### 1.2 Les nouvelles captures (5 min, 0 €)
-L'équipe refait les images 1 à 3 de la fiche sur un vrai texte du jour, déjà révélé, sans nom de député ni de parti. L'image 4, les titres du dimanche, ne montre aucun texte. Les proches et leurs réponses, sur les images, restent inventés.
+L'équipe refait les quatre images de la fiche sur la nouvelle version du jeu. Les images 1 à 3 montrent un même vrai texte, déjà révélé à tout le monde, jamais le texte du jour : celui du deuxième jour du jeu, du jour où l'on y répond à sa révélation. Aucun nom de député, de parti ni d'autre vraie personne n'y figure. L'image 4, les titres du dimanche, ne montre aucun texte. Les proches et leurs réponses, sur les images, restent inventés.
 
 **Les légendes sont posées sur les images par l'équipe.** App Store Connect n'a pas de champ pour elles : vous ne tapez rien.
 
@@ -87,9 +87,9 @@ Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien 
 Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique, partie 5), notamment :
 - que le serveur répond, et qu'il sert le fichier qui fait ouvrir l'application par un lien (vous le voyez vous-même en 3.3) ;
 - **qu'il reste au moins 21 jours de textes devant le jeu** : sinon, le relecteur pourrait tomber sur un soir sans texte ;
-- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure si vous l'avez choisi. Chacun a son guide.
+- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure si vous l'avez choisi. L'alerte et la version minimale se posent avec le même guide, celui de l'alerte du nettoyage ; le lien de coupure a le sien.
 
-Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i).
+Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i). Si la description de 4.5 c a changé depuis ce guide, il vous donne la nouvelle ; sinon, collez celle de 4.5 c.
 
 Ensuite seulement, vous écrivez dans la conversation :
 > Allez-y pour l'envoi à Apple.
@@ -359,8 +359,7 @@ Dans la colonne de gauche, **« 1.0 Préparer la soumission »** (1.0 Prepare fo
 Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça. Chaque jour, un vrai texte de l’Assemblée nationale. Révélation à 18h.
 ```
 
-**c. « Description »** (Description), tout le bloc, lignes vides comprises :
-> **Ce texte peut changer** avec le jeu complet : collez celui du message de 1.9.
+**c. « Description »** (Description), tout le bloc, lignes vides comprises. C'est celle du jeu complet, copiée de la fiche : collez-la telle quelle.
 
 ```text
 Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça.
@@ -370,7 +369,8 @@ Chaque jour, un vrai texte examiné à l’Assemblée nationale, résumé en tro
 • Tu donnes ton avis, de « Très défavorable » à « Très favorable », et la raison qui a le plus pesé pour toi.
 • Le lendemain, tu devines qui, dans ton cercle, a donné chaque réponse.
 • À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vote de l’Assemblée et l’auteur du texte.
-• Le dimanche, le cercle reçoit ses titres : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu chaque jour.
+• Le dimanche, le cercle reçoit les titres de la semaine : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu à chaque texte.
+• Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur de grandes tensions, par exemple entre sécurité et liberté. Seul ton cercle le voit, sans aucun chiffre.
 
 ENTRE PROCHES
 Un cercle, c’est ta famille ou tes amis, de 3 à 10 personnes. Pour le créer, tu réponds à 3 textes, puis tu invites tes proches par un lien. Chacun commence par un défi : deviner tes 3 réponses. Tu peux jouer dans trois cercles au plus.
@@ -585,6 +585,8 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 *Mis à jour le 25 décembre 2026 au soir pour la nouvelle version de l'application, celle du jeu complet, relu par Cohérence et par le Vérificateur. Passages retouchés, sans décision nouvelle : le déroulé ; « Le jour de l'envoi » ; 1.1, 1.3, 1.4, 1.7 et 1.9 ; l'encadré du danger et celui de votre père (partie 3) ; 3.2 geste 2 ; 3.3 gestes 3 et 9 ; 3.5 geste 1 ; 3.6 geste 4 ; 3.7 geste 3 ; un avertissement en tête des notes (4.5 i) ; l'estimation de 5.2 ; 6.3 geste 3. Ne sont pas encore changés, car ils attendent une décision ou une relecture : la page « Confidentialité de l'app » (4.4, selon la connexion par e-mail), la description (4.5 c), les notes elles-mêmes (4.5 i) et la liste de 4.6. Source : `chemin-app-store.md`, version du 25 décembre. Corrigé le même soir d'après Cohérence (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : l'onglet Logs ajouté aux captures interdites (règle 1, liste « jamais ») ; 4.4 placée après votre réponse sur l'e-mail (déroulé, règle 2, avertissement en tête de 4.4) ; avertissements en tête de 4.5 c et de 6.3 ; 4.6 ; le temps des réglages ajouté au total ; les codes de décision du corps déplacés dans « Renvois », à la fin. Corrigé de nouveau le même soir d'après le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : la consigne du dimanche (1.3), la tête de la partie 4, 4.4 point 3, le délai de 5.2, et cet historique déplacé ici.*
 
 *Mis à jour le 25 décembre 2026, tard le soir, pour l'essai de la suppression du compte et les notes du jeu complet, d'après les avis d'UX et de Juridique et le rapport de Cohérence, qui prime (`rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md`), et D-143. Passages changés : le déroulé ; 1.3 ; 3.2 gestes 1 et 2 ; l'encadré du danger ; 3.4 ; 3.5, récrit (« Quitter », puis « Tout effacer » sans cercle, filmés) ; 3.6 gestes 3 et 4 ; 3.8 ; 4.5 i (les notes A, la pièce jointe et son repli) ; 4.6. À relire par le Vérificateur.*
+
+*26 décembre 2026, Juridique, d'après Cohérence (`rapports/fiche-et-boite-contact-coherence.md`, écart 6 a, b, c) : 1.2 dit que les quatre images se refont, sur de vrais textes déjà révélés ; 4.5 c porte la description du jeu complet, mot pour mot celle de la fiche (le portrait, « les titres de la semaine », Le Fidèle « qui a répondu à chaque texte »), et l'avertissement « Ce texte peut changer » part ; 1.9 dit que le message ne donne une description que si elle a changé depuis. Aucun geste ne change. À relire par le Vérificateur.*
 
 ---
 

@@ -116,9 +116,13 @@ Une seule exception, qui ne touche pas au jeu : `GET /api/etat` prolonge l'éch�
 - **La version minimale.** Chaque enveloppe porte `fabricationMinimale`. Si le numéro de l'application est plus petit :
   - le serveur répond `mise_a_jour_requise` (426) à toute demande dont l'en-tête porte un numéro trop petit, sauf `GET /api/etat`, par laquelle l'application apprend le numéro minimal. Les demandes sans cet en-tête (nos pages web, l'extension) ne sont pas concernées : la version minimale est une question de compatibilité, pas de sécurité. Un en-tête qui n'est pas un entier de 1 à 9 chiffres donne `requete_invalide`, sauf sur `GET /api/etat`, qui l'ignore ;
   - le numéro minimal est le réglage `FABRICATION_MINIMALE` ; absent, il vaut 0 : tout est accepté ;
-  - l'application montre l'écran « Mise à jour requise » (mots d'UX, dans `public/textes.js`), sans rien perdre : un choix pas encore validé reste dans sa mémoire.
+  - l'application montre l'écran « Mise à jour requise » (mots d'UX, dans `public/textes.js`), sans rien perdre de ce qui a été envoyé. Un choix pas encore validé reste dans sa mémoire tant que l'écran est montré ; la mise à jour de l'application, ou le rechargement de la page dans Chrome, l'oublie (P-11). Un choix validé puis refusé par `mise_a_jour_requise` est oublié aussitôt (`public/ecrans/repondre.js`, l. 327-328).
 
-  Le numéro minimal ne monte que quand le contrat change d'une façon que l'ancienne fabrication ne comprend pas. Il se monte comme une mise en ligne : jamais de 15h à 19h ni le dimanche (D-043, D-054), règle suspendue jusqu'à la sortie (D-075, point 2).
+  Le numéro minimal ne monte que pour l'un de ces deux motifs :
+  - le contrat change d'une façon que l'ancienne fabrication ne comprend pas ;
+  - un texte embarqué dans une fabrication plus ancienne est devenu faux, en particulier sur les données (qui voit quoi). Le serveur ne peut pas corriger ce texte : seule la mise à jour le fait. Premier cas : la fabrication 24, dont la page « Qui, durée, droits » dit que personne d'autre que le joueur ne voit son portrait, ce qui est faux depuis le 25 décembre 2026 ; le numéro passe à 25 une fois la 25 installée sur l'iPhone du porteur (Juridique, `docs/etape-6/rapports/iphone-actuel-portrait-vu-juridique.md`, partie 3, condition 3 ; D-144 f ; gestes : `docs/etape-6/sortie/alerte-du-nettoyage.md`).
+
+  Il se monte comme une mise en ligne : jamais de 15h à 19h ni le dimanche (D-043, D-054), règle suspendue jusqu'à la sortie (D-075, point 2).
 - **Rien d'autre dans le téléphone** (P-11) : le trousseau garde le seul jeton de session. Ni `localStorage`, ni base locale, ni cache de réponses. Les fichiers de l'interface sont dans l'application elle-même. Seules exceptions, dans la mémoire du script et le temps d'un écran :
   - une position choisie mais pas encore envoyée ;
   - l'adresse tapée pour le code e-mail (2.5) ;

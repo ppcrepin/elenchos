@@ -14,7 +14,7 @@
 4. Le plus probable : l'envoi le mardi 29 ou le mercredi 30, si un pas doit être repris.
 5. Avec un envoi le 28 et un accord d'Apple du premier coup, la sortie tombe au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier. Avec un envoi le 29 ou le 30, comptez un ou deux jours de plus. Si Apple demande une correction, deux à quatre jours de plus. Ce n'est pas un engagement.
 6. Les textes des jours 28, 29 et 30 ont passé toutes leurs vérifications et sont entrés au lot. Ils partent avec la version du dimanche. Une fois en ligne, ils permettent un envoi jusqu'au mercredi 30.
-7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage.
+7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage. Si la version 25 n'est pas encore sur votre iPhone, l'alerte se pose seule ce matin-là, et la version minimale le premier matin où la 25 y est, avec son propre redémarrage.
 8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
 9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
 10. Un défaut trouvé dans le code est réparé, relu, et part dans la version du dimanche 27 : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
@@ -34,7 +34,7 @@ Les durées de l'équipe sont des estimations, pas des mesures. « Porteur » d�
 | La réparation du relecteur qui quitte le cercle de démonstration (partie 3.3), pour la version du dimanche. Si elle n'est pas prête, les notes changent | Back-end, puis Juridique | rien | 2 à 4 h, tests compris |
 | L'outil des captures, adapté au jeu complet, puis essayé à blanc | Front-end | les finitions | 2 h |
 | Les notes pour Apple et les textes de la fiche, corrigés (parties 3.4 et 3.6), puis relus | Juridique, UX, Cohérence, Vérificateur | rien | 2 h |
-| Le guide de l'alerte du nettoyage, relu par le Vérificateur ; le guide de la version minimale, écrit et relu | Back-end, UX, relectures | rien | 1 h 30 |
+| Le guide de l'alerte du nettoyage, relu par le Vérificateur ; la version minimale, écrite dans ce même guide, puis relue | Back-end, UX, relectures | rien | 1 h 30 |
 | La relecture de reprise du texte du jour 28, puis son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | rien | sans garantie |
 | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (partie 3.2) | UX, Juridique, relectures | rien | 1 à 2 h |
 | Trois questions au porteur, en un seul envoi (partie 8) : la connexion par e-mail, le lien de coupure, l'essai de l'alerte | Orchestrateur, puis porteur | les prix | 5 min pour vous |
@@ -56,13 +56,13 @@ Rien d'autre n'est demandé au porteur ce jour-là. Il joue comme d'habitude.
 | Jouer : ce jour-là, attendre notre message de 17h avant de répondre ; puis répondre au texte du jour avant 18h, puis la révélation de 18h. Ce soir, c'est celle du dimanche, avec les titres et la phrase de la semaine. Regarder aussi Le Cercle, en touchant le visage d'un proche, et Moi › Réglages | Porteur | la version 25 installée | 15 min |
 | Vos lignes du soir, sans aucune capture d'une réponse | Porteur | 18h | 2 min |
 
-Si la version n'est pas prête dans TestFlight à 17h30, vous l'installez le lundi 28 après 18h, hors de la fenêtre du dimanche : votre soir de jeu passe alors au mardi 29, et l'envoi au mercredi 30.
+Si la version n'est pas prête dans TestFlight à 17h30, vous l'installez le lundi 28 après 18h, hors de la fenêtre du dimanche : votre soir de jeu passe alors au mardi 29, et l'envoi au mercredi 30. Le lundi matin, l'alerte du nettoyage se pose alors seule ; la version minimale attend le premier matin où la 25 est sur votre iPhone.
 
 ### Lundi 28 décembre : les réglages, la vidéo, puis l'envoi (la cible)
 
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
-| Le matin : lire sur votre iPhone l'instant de création de votre compte, puis poser chez Scalingo les deux réglages, l'alerte du nettoyage et la version minimale à 25, puis un seul redémarrage, puis le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs. Les mots demandés comprennent deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne écrite après le redémarrage en nomme-t-elle un ? Vous répondez par oui ou par non. Lire l'instant de création passe par « Emporter mes données » : ce geste prouve aussi que le fichier arrive sur l'iPhone | Porteur, guidé | la version 25 installée sur votre iPhone ; les deux guides relus | 25 min ; jamais de 17h30 à 18h30 |
+| Le matin : lire sur votre iPhone l'instant de création de votre compte, puis poser chez Scalingo les deux réglages, l'alerte du nettoyage et la version minimale à 25, puis un seul redémarrage, puis le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs. Les mots demandés comprennent deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne écrite après le redémarrage en nomme-t-elle un ? Vous répondez par oui ou par non. Lire l'instant de création passe par « Emporter mes données » : ce geste prouve aussi que le fichier arrive sur l'iPhone. Puis deux contrôles de la version minimale : une page à ouvrir sur votre PC, qui montre le nombre lu par le serveur, et votre iPhone, qui doit jouer normalement. Vous nous écrivez « Version minimale nommée : non », puis « Version minimale lue : 25. iPhone : normal. » | Porteur, guidé | pour l'alerte, rien ; pour la version minimale, la version 25 installée sur votre iPhone ; le guide de l'alerte, relu | 30 min ; jamais de 17h30 à 18h30 |
 | Le lien de coupure, si vous l'avez choisi | Porteur, guidé | votre réponse à sa question | 10 min |
 | Le lien du relecteur, s'il n'est pas déjà fait | Porteur | rien | 15 min |
 | Les quatre captures, refaites sur la version 25 avec de vrais textes déjà révélés, puis rangées dans le dépôt ; vous les récupérez sur votre PC | Équipe, puis porteur | la version 25 ; les mots donnés par Contenu, vus par Juridique | 1 h pour l'équipe, 10 min pour vous |
@@ -113,6 +113,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 | avant le 9 janvier | Relire le sort des lois des jours 21 et 23 (le 11 et le 13 janvier) | une loi peut avoir changé de sort depuis son vote |
 | 13 janvier | La question de l'hébergement : environ 26 € par mois, à partir du 20 janvier environ | la fin de l'essai gratuit de Scalingo |
 | après l'accord d'Apple | Toute nouvelle fabrication porte le numéro de version 1.0.1 | de mémoire, Apple refuse une version déjà acceptée |
+| début avril 2027, puis chaque trimestre, si vous acceptez l'habitude | Le ménage de la boîte de contact : effacer les échanges dont le dernier message a plus de 8 mois, puis vider la corbeille | la page de confidentialité promet un an au plus (3.5) |
 
 ---
 
@@ -145,7 +146,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 - **Le serveur est mis à jour avant l'application, à partir de la même version du code.** Deux numéros sont écrits dans le code du serveur. Ils disent à partir de quelle version de l'application celle-ci reçoit deux écrans nouveaux : le défi arrêté (« Ce lien ne marche plus ») et la phrase de la semaine sans curseur. Ils s'écrivent dans la version même que l'on fabrique, jamais avant : à 25, le prochain numéro de l'outil de fabrication.
 - **Une précaution.** L'outil de fabrication ne tourne pas d'ici là, sauf pour la nouvelle version. Lancé par erreur avec l'ancien code, il donnerait le numéro 25 à une application qui ne sait pas dessiner ces écrans. Si cela arrive, les deux numéros s'écrivent au numéro suivant. Un numéro trop grand ne fait que retarder ces deux écrans d'une version.
 - **Le numéro peut être plus grand que 25** si une fabrication échoue avant de réussir. Ce n'est pas grave : les numéros écrits à 25 restent justes. Vous lisez le vrai numéro dans TestFlight.
-- **La version minimale passe à 25**, dès que la version 25 est installée sur votre iPhone : c'est une condition de Juridique. C'est un réglage chez Scalingo, donc avant l'envoi. Chrome n'en est pas touché : sa page prend d'elle-même le numéro minimal (lu dans le code). Une page de Chrome restée ouverte pendant le redémarrage garde l'ancien numéro : Back-end vérifie ce qu'elle affiche.
+- **La version minimale passe à 25**, dès que la version 25 est installée sur votre iPhone : c'est une condition de Juridique. C'est un réglage chez Scalingo, donc avant l'envoi. Chrome n'a rien à installer : sa page prend d'elle-même le numéro minimal quand on la recharge (lu dans le code). Une page de Chrome restée ouverte pendant le redémarrage garde l'ancien numéro. D'après le code, elle montre alors un seul écran, « Une nouvelle version t'attend », avec un bouton « Recharger la page » ; un choix pas encore envoyé est à refaire. D'où la consigne du guide : poser ce réglage quand personne ne joue dans Chrome, à votre connaissance.
 
 ### 3.2 La règle d'Apple sur la suppression du compte : réglée dans le code, essayée avant l'envoi
 
@@ -196,20 +197,23 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 
 - **La page publique est déjà juste.** Le serveur la fabrique à partir des mots du jeu : depuis le 25 décembre, elle dit que ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté.
 - **La copie embarquée dans l'application 24 dit le contraire** sur le portrait. La version 25 la corrige. Après elle, l'application et la page disent la même chose.
-- **La boîte de contact** : la page promet « un an au plus ». Le geste annuel peut garder un message près de deux ans. Juridique tranche avant l'envoi : un geste plus fréquent, ou une promesse reformulée. Comme c'est une phrase publiée à votre nom, le choix vous est dit en une ligne.
+- **La boîte de contact** : la page promet « un an au plus ». Un ménage annuel peut garder un message près de deux ans. La promesse ne change pas. L'équipe vous propose une habitude : le ménage de cette boîte chaque trimestre, à partir d'avril 2027. Elle vous est dite en une ligne. Si ce rythme ne vous va pas, c'est la phrase publiée qu'il faudrait changer.
 - **La fiche « Confidentialité de l'app »** ne change pas sans l'e-mail : cinq types de données. Avec l'e-mail, elle en gagne un sixième, l'adresse e-mail, liée à l'identité, pour le seul fonctionnement de l'app.
 
 ### 3.6 La fiche
 
-- **La description** ne parle pas du portrait. Taire une fonction n'est pas inexact. Mais le portrait est vu par le cercle, et Apple relit de près les données sensibles. Une ligne est proposée à Juridique, dans le rapport.
-- **Le Fidèle.** La description dit « qui a répondu chaque jour ». Le jeu dit « a répondu à chaque texte cette semaine ». L'écart est mince, mais une semaine peut avoir un jour sans texte. Une correction est proposée dans le rapport.
-- **Les notes internes** de la fiche disent que le portrait, les tempéraments et les badges rares arrivent par des mises à jour. C'est faux depuis le choix du jeu entier.
-- **Les captures** se refont sur la version 25 : Répondre se fait maintenant en trois écrans, et l'outil doit connaître les nouveaux écrans. Montrer le portrait ou Le Cercle en vitrine est un choix de la Direction artistique et de Juridique, pas fait ici. Les images de la fiche étant publiées à votre nom, ce choix vous est dit en une ligne.
+*Fait le 26 décembre ; relu par UX et par Cohérence, à relire par le Vérificateur.*
+
+- **La description parle maintenant du portrait**, en une ligne : « Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur de grandes tensions, par exemple entre sécurité et liberté. Seul ton cercle le voit, sans aucun chiffre. » Elle ne dit pas combien de tensions : ce choix vous reste.
+- **Le Fidèle** suit le jeu : « qui a répondu à chaque texte ».
+- **Les notes internes** de la fiche sont corrigées : le portrait, les tempéraments et les badges rares sont dans la version 1.0.
+- **Les captures** se refont sur la version 25, avec l'outil adapté au jeu complet. La première montre l'écran du texte du jour, avec la petite ligne « Tu donnes ton avis. ». Ni le portrait ni Le Cercle ne sont en vitrine : pendant la campagne, le portrait ressemblerait à un test politique. C'est le choix de la Direction artistique ; Juridique ne s'y oppose pas. Les images étant publiées à votre nom, ce choix vous est dit en une ligne.
+- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images, du jour où l'on y répond à sa révélation. Juridique l'a vérifié, et la Direction artistique l'accepte.
 - **« Nouveautés »** : rien pour une première version.
 
 ### 3.7 Le guide pas-à-pas
 
-Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y attend désormais votre réponse sur l'e-mail. La description et l'effacement des relecteurs portent un avertissement. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
+Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y attend désormais votre réponse sur l'e-mail. L'effacement des relecteurs porte un avertissement ; la description de 4.5 c est celle de la fiche, mot pour mot. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
 
 ---
 
@@ -233,15 +237,15 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 3 | Les deux numéros de fabrication, écrits à 25 dans la version finale ; l'outil de fabrication ne tourne pas avant (3.1) | Front-end, Back-end | dimanche 27, le matin |
 | 4 | L'annonce de la version 25 au porteur, en mots courants. Elle porte la phrase d'UX sur le plus petit iPhone, après son circuit ; ce que la réparation du relecteur change. Les mots attendus dans les Logs, sans aucun nombre de la vraie base, viennent avec le message d'envoi | Orchestrateur, UX, relectures | dimanche 27, le matin |
 | 5 | Les notes pour Apple, resserrées sous 4 000 octets, avec les deux phrases de Juridique (3.4) | Juridique, UX, Cohérence, Vérificateur | samedi 26 |
-| 6 | La description et les notes internes de la fiche (3.6) | Juridique, UX | samedi 26 |
-| 7 | La boîte de contact : la décision, dite au porteur en une ligne (3.5) | Juridique | avant l'envoi |
-| 8 | Le guide de l'alerte, relu par le Vérificateur ; le guide de la version minimale, écrit | Back-end, UX, Vérificateur | samedi 26 |
-| 9 | La page de Chrome restée ouverte quand la version minimale monte : ce qu'elle affiche (3.1) | Back-end | samedi 26 |
+| 6 | La description et les notes internes de la fiche (3.6) | Juridique, UX | samedi 26 : fait, à relire par le Vérificateur |
+| 7 | La boîte de contact : l'habitude proposée au porteur, en une ligne (3.5) | Juridique | samedi 26 : fait, à relire par le Vérificateur |
+| 8 | Le guide de l'alerte, relu par le Vérificateur ; la version minimale, écrite dans ce guide | Back-end, UX, Vérificateur | samedi 26 : écrit, relu par Cohérence, à relire par le Vérificateur |
+| 9 | La page de Chrome restée ouverte quand la version minimale monte : ce qu'elle affiche (3.1) | Back-end | samedi 26 : fait, lu dans le code |
 | 10 | Les trois questions au porteur, en un seul envoi, avec leurs prix (partie 8) | Orchestrateur | samedi 26 |
 | 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) | Back-end, orchestrateur | samedi 26 |
 | 12 | La relecture de reprise du texte du jour 28 et son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
 | 12 b | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (3.2). L'équipe lit aussi dans le code si le portrait d'un membre inventé s'affiche (guide 3.3, geste 9) | UX, Juridique, relectures | samedi 26 |
-| 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 |
+| 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 : l'outil adapté et relu, corrections en cours ; le texte, en vérification |
 | 14 | Les captures refaites sur la version 25, et leur chemin jusqu'au PC du porteur | Front-end, UX | lundi 28, le matin |
 | 15 | La vérification du jour de l'envoi, et le message « tout est prêt pour l'envoi » | Équipe | le jour de l'envoi |
 | 16 | La version 1.0.1 prête à fabriquer ; un geste écrit d'avance pour retirer un ancien certificat | Front-end | avant l'accord d'Apple |
@@ -261,7 +265,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 4 | Dimanche 27, après la mise à jour du serveur | Le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | 5 min |
 | 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, sans doute `1.0 (25)` | 3 min |
 | 6 | Dimanche 27, avant 18h, puis à 18h | Jouer avec la nouvelle version : répondre au texte du jour, puis la révélation. Regarder Le Cercle et Moi › Réglages. Puis vos lignes du soir | 15 min |
-| 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture. Parmi eux, deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne du démarrage en nomme-t-elle un ? Répondez par oui ou par non | 25 min |
+| 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture. Parmi eux, deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne du démarrage en nomme-t-elle un ? Répondez par oui ou par non. Puis les deux contrôles de la version minimale, sur votre PC et sur votre iPhone. Si la version 25 n'est pas encore sur votre iPhone, posez l'alerte seule : la version minimale se pose le premier matin où la 25 y est | 30 min |
 | 8 | Lundi 28, le matin, si vous l'avez choisi | Fabriquer le lien de coupure (guidé) | 10 min |
 | 9 | Lundi 28, le matin | Récupérer les quatre images de la fiche et les regarder, noter le numéro de la version, ouvrir la page de confidentialité (guide, 1.2 à 1.4) | 10 min |
 | 10 | Lundi 28, avant 17h | Répondre dans votre compte, vous déconnecter, puis filmer le parcours avec un compte de passage, créé avec Google | 30 min |
@@ -270,7 +274,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 13 | Lundi 28, le soir | Remplir la page de la version, nous écrire « allez-y », puis envoyer à Apple | 35 min |
 | 14 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis inviter chaque proche sur iPhone | 20 min, puis 2 min par proche |
 
-En tout, environ quatre heures, sur quatre jours. Si un pas recule, les gestes 7 à 13 reculent avec lui.
+En tout, environ quatre heures, sur quatre jours. Si un pas recule, les gestes 7 à 13 reculent avec lui, sauf l'alerte du nettoyage, qui ne dépend pas de la version 25.
 
 ---
 
@@ -323,7 +327,7 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 4. **Le défaut du relecteur qui quitte est une lecture du code.** Back-end le vérifie.
 5. **Les délais d'Apple viennent de mémoire.** Apple n'annonce aucun délai pour les fêtes.
 6. **Les durées de l'équipe sont des estimations.** Je ne connais pas l'état des finitions de l'autre équipe.
-7. **La page de Chrome restée ouverte** quand la version minimale monte n'est pas vérifiée.
+7. **La page de Chrome restée ouverte** quand la version minimale monte : lue dans le code par Back-end, pas jouée.
 8. **Les notes, versions A et B**, viennent de la version resserrée, relue par Juridique et par Cohérence le 25 décembre au soir, puis corrigée. Le texte final n'est pas encore relu par le Vérificateur, ni par personne dont l'anglais est la langue.
 9. **Votre disponibilité** les 27 et 28 décembre est une hypothèse.
 
@@ -337,7 +341,7 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 - **Les Logs** : D-140 point 1 et D-120 (ce que le porteur écrit est borné ; jamais une capture du journal, jamais un nombre de la vraie base).
 - **La version qui part** : guide 1.3 ; `jeu/DECISIONS-TECHNIQUES.md` 1.10 (les deux numéros, `PREMIERE_FABRICATION_DEFI_ARRETE` dans `jeu/src/serveur/routes/entree.ts`, `PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR` dans `jeu/src/serveur/routes/revelation.ts`, condition de Juridique) ; `rapports/iphone-actuel-portrait-vu-juridique.md` (condition 3 : la version minimale ; condition 4 : la règle recommandée après la sortie, que le journal ne porte pas en propre) ; `jeu/src/serveur/config.ts` et `jeu/src/serveur/porte-web.ts` (`FABRICATION_MINIMALE` ; la page de Chrome).
 - **Les accords** : D-102 points 1, 2 et 3 (la délégation ; l'accord par défaut pour les mises en ligne et les fabrications ; l'envoi, la publication, les dépenses et les secrets restent au porteur) ; D-110 point 3 (le moment de l'envoi au porteur) ; D-075 point 2 et sa suspension jusqu'à la sortie (CLAUDE.md) ; D-063 (le prix avant toute dépense) ; D-098 point 2 (le coût des commandes du lien du relecteur, qui ne couvre aucune autre dépense).
-- **L'alerte du nettoyage** : D-126 point 8 (le réglage posé le matin, jamais de 17h30 à 18h30 ; l'essai après 18h30) ; `sortie/alerte-du-nettoyage.md` (relu par Cohérence, pas encore par le Vérificateur ; son coût).
+- **L'alerte du nettoyage** : D-126 point 8 (le réglage posé le matin, jamais de 17h30 à 18h30 ; l'essai après 18h30) ; `sortie/alerte-du-nettoyage.md` (l'alerte, relue par le Vérificateur le 25 décembre ; la version minimale, ajoutée le 26 décembre, relue par Cohérence, `rapports/version-minimale-guide-coherence.md`, à relire par le Vérificateur ; son coût).
 - **La fenêtre du dimanche** : D-126 point 5 e ; D-140 point 2. La conduite de la partie 4 est une prudence de l'équipe, que le porteur peut lever.
 - **Les textes** : `sortie/echeances.md` (21 jours, puis 14 ; le compte au jour d'ouverture) ; D-097 points 2 et 3 (le jour 28, la question de la case à pourvoir, à ne poser que s'il tombe) ; l'état des jours 27 et 28, donné par l'orchestrateur le 25 décembre au soir ; jamais la tension d'un jour (D-097, en-tête).
 - **La suppression du compte** : D-117 point 4 d (les deux phrases de Juridique ; bloquant avant l'envoi ; l'essai du parcours du relecteur) ; D-143 (l'essai sur le vrai iPhone, avec Google, qui modifie la lettre de D-117 point 4 ; J1 à J5 ; les notes A et B et leurs conditions ; la version B remplace la consigne de la partie 3.3) ; `rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md` ; `jeu/public/ecrans/cercles.js` (`dessinerNommer`, `ligneReglages`) ; `jeu/public/ecrans/entree.js` (écran du refus).

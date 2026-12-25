@@ -745,7 +745,9 @@ Sans l'e-mail, rien ne change dans la fiche ni dans les manifestes. Seule la des
 - « Social Media » reste « No » : l'écran d'un proche ne se voit que dans le cercle privé, et il n'y a pas de profil public.
 - « User-Generated Content » reste « Yes », et rien ne s'y ajoute tant que la raison écrite n'est pas retenue (`rapports/raison-ecrite-badges.md`, option A).
 
-**La description de l'App Store** (`pas-a-pas-app-store.md`, 4.5, c) n'est pas fausse avec le jeu entier, mais elle ne dit rien du portrait. Une ligne à ajouter si l'on veut, après celle des titres (nouveau, à relire) : « • Avec les semaines, tes réponses dessinent ton portrait : où tu te situes entre sécurité et liberté, égalité et mérite… Ton cercle le voit, sans aucun chiffre. »
+**La description de l'App Store** (`pas-a-pas-app-store.md`, 4.5, c) parle du portrait depuis le 26 décembre 2026, par une ligne posée après celle des titres : « • Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur de grandes tensions, par exemple entre sécurité et liberté. Seul ton cercle le voit, sans aucun chiffre. » La référence est `sortie/fiche-app-store-textes.md` (description, sources et « Pourquoi une ligne sur le portrait »).
+
+*Remplacé le 26 décembre 2026 par Juridique (Cohérence, `rapports/fiche-et-boite-contact-coherence.md`, écart 7). La proposition d'ici disait « Avec les semaines », qui se lirait comme un délai alors que les curseurs nets demandent environ trois mois ; elle nommait deux tensions, suivies de points de suspension, là où un exemple suffit et laisse ouvert le nombre ; et elle disait « Ton cercle le voit », sans « Seul ». Le mot « huit » n'y est pas : le nombre de tensions n'est pas tranché.*
 
 ### 11.2 Les notes au relecteur
 

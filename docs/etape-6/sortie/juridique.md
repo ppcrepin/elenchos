@@ -29,7 +29,7 @@
 
 Deux habitudes en plus, proposées par l'équipe (aucune décision ne les prévoyait) :
 - corriger au plus vite une erreur signalée dans un texte, en visant 24 heures ;
-- une fois par an, effacer de la boîte de contact les messages de plus d'un an.
+- proposée le 26 décembre 2026 : chaque trimestre (début janvier, avril, juillet et octobre), effacer de la boîte de contact les échanges sur Elenchos dont le dernier message a plus de 8 mois, puis vider la corbeille. Aucun message n'y reste alors plus d'un an après la réponse, comme la page le promet, même avec quelques semaines de retard. Pour que ce soit rapide : ranger sous une même étiquette, par exemple « Elenchos », chaque message reçu au sujet du jeu, quand vous y répondez, et poser un rappel dans votre agenda. Premier rappel : début avril 2027.
 
 ### Les quatre choix : tranchés
 
@@ -61,7 +61,7 @@ Le détail est dans la partie 4. Les noms des menus sont donnés de mémoire et 
 Légifrance, la CNIL et les sites d'avocats sont hors du réseau de cette session : aucun texte de loi n'a pu être lu à la source.
 
 **En bref, pour l'équipe.**
-- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Ce qui n'est pas encore dans la première version y est au futur : ce que le cercle verra du portrait, les tempéraments, le Pas de Côté et les totaux tirés des réponses. Le portrait du joueur est au présent : il est calculé dès l'entrée, et seul le joueur le voit, dans Moi (D-077, point 9 ; « Moi, réduit », 23 décembre 2026). La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
+- La carte et « Qui, durée, droits » sont écrites pour le jeu entier, mises à jour des deux premières semaines comprises. Depuis le jeu entier (D-110 point 1), ce que le cercle voit du portrait, les tempéraments et le Pas de Côté sont dans la première version, et « Qui, durée, droits » le dit au présent (2.1, réaligné le 26 décembre 2026). Restent au futur les totaux tirés des réponses, que le jeu ne calcule pas encore, et le code par e-mail, tant que sa voie est éteinte. La carte n'aura donc pas à changer une seconde fois, ce qui ferait redonner leur accord à tous les joueurs.
 - Trois promesses demandent du code pour rester vraies (partie 2.3) : l'effacement après 12 mois sans ouverture, le ménage du journal des effacements, et l'écran qui annonce un arrêt un mois avant. Il faut aussi un petit lien « Signaler un problème ».
 - Côté Apple, la règle 5.1.1 (ix) reste le premier risque de refus, mais ce n'est pas le seul : le classement est dans « Limites ». La règle d'âge d'Apple conduit, par prudence, à afficher 16+, puisque le jeu garde « 15 ans et plus » (D-076, point 1). Sur l'iPad, le jeu s'ouvre maintenant en mode iPhone (D-077, point 2, à ratifier). Il reste à l'essayer sur un vrai iPad avant l'envoi.
 
@@ -125,12 +125,14 @@ Mis à jour le 21 décembre 2026 d'après sortie-juridique-confirmations.md, pui
 
 Il garde la forme que lit le serveur : un titre, trois lignes « En bref », puis des sections faites d'un titre et de lignes (`REGLAGES.n6`, `jeu/public/textes/reglages.js`). Le même texte est publié à `/confidentialite` (travail 2-10). Les blancs restent les trois réglages déjà prévus : `{responsable}` (prénom et nom), `{prenom}` et `{contact}`. Une ligne entre crochets ne se pose que si sa condition est remplie.
 
-Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX comprises. Seules diffèrent les apostrophes (droites ici, typographiques dans l'application) et les lignes entre crochets, posées seulement quand leur condition est remplie. Une exception, depuis le 24 décembre : la première ligne de « Tes droits » porte déjà « , tant que quelqu'un y est encore » (D-139 point 2). Le code la reçoit dans la version qui apporte « Quitter » (D-139 point 4) ; d'ici là, l'application dit l'ancienne forme.
+Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX comprises. Seules diffèrent les apostrophes (droites ici, typographiques dans l'application), les espaces insécables (simples ici) et la ligne entre crochets, posée seulement quand sa condition est remplie.
+
+*Réaligné le 26 décembre 2026 par Juridique, par copie du code (`jeu/public/textes/reglages.js`, `REGLAGES.n6`, lu sur la branche de travail) : depuis le jeu entier (D-110 point 1), ce texte était en retard sur l'application. Il disait encore au futur ce que le cercle voit du portrait (« Avec une prochaine mise à jour, ton cercle verra »), « Pour l'instant, personne d'autre que toi ne le voit », et il n'avait pas les lignes du jeu entier, écrites dans `mots-jeu-entier.md` (partie 10.1, relue par Cohérence et par le Vérificateur) puis posées dans le code, ni celle de la carte refusée (D-118 point 4). La page publique, fabriquée par le serveur à partir du code, était déjà juste. Le crochet de « Quitter » et l'exception de la ligne « tant que quelqu'un y est encore » (D-139 points 2 et 4) tombent : le code porte les deux. Aucun mot du jeu n'est changé ici.*
 
 **Titre** : Qui, durée, droits
 
 **En bref**
-1. Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit.
+1. Tes réponses révèlent tes opinions politiques. Seul ton cercle les voit, ainsi que le portrait qu'elles dessinent, selon les règles du jeu. Personne ne les vend, et aucune IA ne les reçoit.
 2. Elles sont gardées tant que ton compte existe. Tu peux tout effacer quand tu veux : Moi › Réglages › Tout effacer.
 3. Elenchos est publié à titre personnel par {responsable}. Une question : {contact}.
 
@@ -145,31 +147,36 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 - Faire tourner le jeu. Pour tes réponses, c'est avec ton accord, donné sur la carte avant ta première réponse : sans cet accord, tu ne peux pas jouer. Ton compte, lui, est nécessaire pour te fournir le jeu.
 - Protéger le jeu, et compter des gestes pour savoir s'il marche. Ces deux usages reposent sur notre intérêt légitime, c'est-à-dire un besoin raisonnable du jeu qui ne passe pas avant tes droits. Tu peux refuser qu'on compte tes gestes : Moi › Réglages › Tes données › Compter mes gestes dans les totaux.
 - Plus tard, quand les joueurs seront assez nombreux, deux sortes de totaux sans nom seront tirées des réponses, couvertes par ton accord. D'abord la part de « aucune de ces raisons » sur chaque texte, pour repérer un texte mal écrit. Ensuite, sur tous les joueurs à la fois, combien ont une position nette sur au moins une des huit tensions du portrait, un tempérament ou un Pas de Côté, pour régler les seuils du jeu. Ces totaux ne sont pas encore calculés.
-- Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Pour l'instant, personne d'autre que toi ne le voit. Il ne sert qu'au jeu : aucune décision n'est prise à ton sujet à partir de lui. *(Texte A de Juridique, 23 décembre 2026 : le portrait est maintenant montré dans Moi ; il remplace « Dès ton entrée, le jeu esquisse trois curseurs… ».)*
+- Ton portrait est calculé par le jeu à partir de tes réponses : dès ton entrée, puis à chaque nouvelle réponse. Tes tempéraments et ton Pas de Côté, s'il y en a un, sont tirés eux aussi de tes réponses. Ton cercle voit ton portrait, tes tempéraments et ton Pas de Côté (voir « Qui voit quoi »). Ils ne servent qu'au jeu : aucune décision n'est prise à ton sujet à partir d'eux.
 - Rien d'autre : tes données ne sont ni vendues, ni louées, ni utilisées pour de la publicité ou pour une autre activité. Elenchos n'a pas de publicité.
 
 **Ce qui est gardé**
 - Ton pseudo, et le nom de tes cercles.
 - Une empreinte de l'identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l'identifiant. L'adresse e-mail elle-même ne sera jamais gardée.
 - Ton accord : sa date et la version de la carte.
+- Si tu n'as pas accepté une nouvelle carte d'accord, une marque qui le dit, pour ne plus t'envoyer de message. Elle est effacée dès que tu acceptes la carte.
 - Tes réponses (chiffrées), tes devinettes, tes points et tes titres du dimanche.
 - Ce que tu as déjà vu, par exemple une révélation ou une annonce, pour ne pas te le montrer deux fois.
-- Avec les mises à jour qui les apportent : Le Sans-Faute si tu l'obtiens, tes tempéraments, ton Pas de Côté s'il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).
+- Si tu as quitté un cercle : une marque qui le dit, sans dire lequel ni quand. Elle sert à te montrer les bons mots si tu n'es plus dans aucun cercle. Elle part dès que tu es de nouveau dans un cercle.
+- Quand tu quittes un cercle, le jeu note aussi, à part, lequel et quel jour. Il garde cette note 35 jours : si une copie de secours sert après une panne, ton départ est refait.
+- Le Sans-Faute si tu l'obtiens, tes tempéraments, ton Pas de Côté s'il y en a un, et les tensions sur lesquelles tes réponses sont nettes (sans leur sens).
 - Si tu l'acceptes, l'adresse technique où ton iPhone reçoit le message de 18h.
 - Ce que tu fais dans le jeu (quand tu joues, si le message est arrivé) sert aussi à des totaux, jamais ce que tu réponds.
 - Jamais ton nom, ta photo, ta date de naissance, ta localisation ni ton numéro de téléphone.
-- Si tu t'arrêtes avant de créer ton compte, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant.
+- Si ton entrée s'arrête avant que ton compte soit créé, tes réponses sont effacées au bout de 7 jours, et tu peux les effacer toi-même avant.
 - Si tu écris à {contact}, ton message et ton adresse restent dans cette boîte le temps de traiter ta demande, puis un an au plus, pour garder la trace de la réponse. Ils n'entrent jamais dans la base du jeu.
 
 **Qui voit quoi**
 - Le lendemain de ta réponse, des proches de ton cercle la voient sur une carte, sans ton nom, et essaient de deviner qu'elle est de toi. À 18h, ils découvrent si c'était toi.
 - Si un proche te désigne sur une carte qui n'est pas la tienne, mais qui porte exactement ta réponse, la révélation lui dit que tu avais répondu la même chose.
 - À 18h, ton cercle voit aussi la répartition des réponses du cercle sur le texte, c'est-à-dire combien ont choisi chaque position, sans les noms. Dans un petit cercle, elle peut laisser deviner qui a dit quoi, ou qui n'a pas répondu.
-- Ton cercle voit si tu as déjà joué dans la journée, et les titres du dimanche.
-- Avec une prochaine mise à jour, ton cercle verra aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d'après tes réponses déjà révélées. Il verra aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il verra l'annonce d'un « Pas de Côté » sur ce texte.
+- Ton cercle voit si tu as déjà joué dans la journée, les titres du dimanche et Le Sans-Faute.
+- Ton cercle voit aussi ton portrait : où tu te situes sur huit grandes tensions, par exemple entre sécurité et liberté, d'après les réponses de ton entrée et celles déjà révélées. Il voit aussi tes tempéraments, par exemple « souvent neutre » ou « souvent à contre-courant du cercle ». Et si une de tes réponses va nettement contre ton penchant habituel, il voit l'annonce d'un « Pas de Côté » sur ce texte.
+- Dans Moi, ton portrait bouge dès ta réponse du jour. Pour ton cercle, il ne bouge qu'à la révélation de 18h, un ou deux jours plus tard. En le comparant d'un soir à l'autre, un proche attentif peut deviner de quel côté penchait une de tes réponses, et si ta raison allait dans le même sens, même si cette réponse ne lui a jamais été montrée.
+- Dans Le Cercle, en touchant ton visage, un proche retrouve à tout moment celles de tes réponses déjà révélées qu'il avait attribuées à quelqu'un d'autre.
 - Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t'invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu'un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d'entrer dans le cercle.
-- Si tu es dans plusieurs cercles (trois au plus), chacun voit la même chose de toi, séparément. Rien n'est jamais additionné ni partagé entre deux cercles.
-- [Quand « Quitter un cercle » est dans l'application, avec l'effacement des cercles vides allumé (D-139 point 4)] Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n'y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu'un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d'autre n'y était, le cercle est effacé, avec ses titres.
+- Si tu es dans plusieurs cercles (trois au plus), chacun voit de toi ce que disent ces règles, séparément. Un cercle que tu rejoins voit aussi ce que tes réponses d'avant ton arrivée ont déjà dessiné. Rien n'est jamais additionné ni partagé entre deux cercles.
+- Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n'y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu'un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d'autre n'y était, le cercle est effacé, avec ses titres.
 - Personne d'autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n'est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.
 - Ce que ton cercle a vu, il l'a vu : effacer ne l'enlève ni des mémoires ni des captures d'écran.
 - Une capture de la révélation montre les réponses de tes proches : garde-la dans ton cercle.
@@ -183,10 +190,11 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 
 **Combien de temps**
 - Tes données sont gardées tant que ton compte existe. « Tout effacer » les efface tout de suite.
+- Quand tu quittes un cercle, les tempéraments calculés dans ce cercle sont effacés ; quand tu n'es plus dans aucun cercle, tous tes tempéraments le sont. Si tu entres de nouveau dans un cercle, ils peuvent revenir : le jeu les recalcule le dimanche, d'après tes réponses.
 - Si tu n'ouvres pas le jeu pendant 12 mois, ton compte est effacé, comme avec « Tout effacer ». Chaque ouverture remet le compteur à zéro.
-- Si tu t'arrêtes avant de créer ton compte : 7 jours. Une invitation vaut 7 jours.
+- Si ton entrée s'arrête avant que ton compte soit créé : 7 jours. Une invitation vaut 7 jours.
 - La trace de chaque message de 18h envoyé est gardée 7 jours. Il n'en reste ensuite qu'un total du jour, sans nom.
-- Après un effacement, les copies de secours de l'hébergeur disparaissent en quatre semaines environ. Si l'une d'elles sert après une panne, ton effacement est refait.
+- Après un effacement, ou quand tu quittes un cercle, les copies de secours de l'hébergeur gardent l'état d'avant pendant quatre semaines environ. Si l'une d'elles sert après une panne, ton effacement ou ton départ est refait.
 - Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l'écrire, ni dans la base ni ailleurs. Il l'oublie au plus tard un quart d'heure après le dernier échange entre ton iPhone et le jeu.
 - L'hébergeur garde aussi, de son côté, une trace technique des connexions pendant un an (voir « Où, et chez qui »).
 - Les totaux de gestes, qui ne portent aucun nom, sont gardés sans limite. La durée des totaux tirés des réponses sera écrite ici avant leur premier calcul.
@@ -194,7 +202,8 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 
 **Tes droits**
 - Tout effacer, quand tu veux : Moi › Réglages › Tout effacer. C'est immédiat dans le jeu, et c'est aussi la façon de retirer ton accord. Tes titres du dimanche et Le Sans-Faute restent dans l'historique du cercle, sous « un ancien membre », tant que quelqu'un y est encore. Le Pas de Côté, lui, est effacé. Les copies de secours suivent (voir « Combien de temps »).
-- Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d'Apple, ou si ton compte est effacé après 12 mois sans ouverture. Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
+- Si ton compte passe par Apple, « Tout effacer » retire aussi Elenchos de ton compte Apple, quand tu confirmes dans la fenêtre d'Apple. Elenchos reste en revanche dans la liste des connexions de ton compte Apple ou Google, sans aucune donnée du jeu, si ton compte passe par Google, si tu fermes la fenêtre d'Apple, ou si ton compte est effacé après 12 mois sans ouverture.
+- Tu peux l'en retirer toi-même : pour Apple, ouvre les Réglages de l'iPhone et cherche « Se connecter avec Apple » ; pour Google, myaccount.google.com, rubrique « Sécurité », puis les connexions aux applications tierces.
 - Pour voir ou emporter tes données : Moi › Réglages › Tes données › Emporter mes données. Tu reçois un fichier lisible, et personne d'autre n'ouvre la base pour ça.
 - Pour changer ton pseudo : Moi › Réglages › Pseudo.
 - Pour signaler un pseudo, un nom de cercle ou une erreur dans un texte : Moi › Réglages › Signaler un problème.
@@ -247,7 +256,7 @@ Ce qui suit est, mot pour mot, le texte de `REGLAGES.n6`, retouches d'UX compris
 | Changement du texte | — | accord redemandé si l'usage des réponses change | Tenu par le code : une nouvelle carte crée une nouvelle version et redemande l'accord (P-34). Aucun mécanisme n'annonce dans le jeu les autres changements : on ne le promet donc pas. |
 | Engagement « ni vente, ni exploitation, ni publicité » | « Ni vente, ni publicité. » | liste fermée des usages, et « rien d'autre » | D-042, point 2 : liste fermée dans la politique de confidentialité. C'est ce qui rend l'engagement opposable. |
 | Totaux tirés des réponses | absents (non calculés pendant le test) | annoncés au futur, « pas encore calculés » ; peuvent être montrés aux assistants d'IA, en totaux | D-052 (points 2 et 3) : à dire dès le premier joueur pour qui ils seront calculés. D-075 les garde éteints tant que les joueurs sont peu nombreux. |
-| Portrait, tempéraments, Pas de Côté | au présent | le portrait du joueur au présent (calculé dès l'entrée, vu par lui seul, dans Moi) ; ce que le cercle en verra, les tempéraments et le Pas de Côté au futur | Le portrait est dans Moi depuis « Moi, réduit » (23 décembre 2026 ; D-077, point 9) ; le reste arrive par mises à jour (D-075). Un joueur de la première semaine ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
+| Portrait, tempéraments, Pas de Côté | au présent | au présent : le portrait, calculé dès l'entrée, vu dans Moi et par le cercle ; les tempéraments et le Pas de Côté, vus par le cercle | Depuis le jeu entier (D-110 point 1), tout est dans la première version (2.1, réaligné le 26 décembre 2026). Avant, le portrait du joueur était au présent et le reste au futur (D-075) : un joueur ne doit pas lire une promesse qu'il ne voit pas à l'écran. |
 | Profilage | absent | une ligne : aucune décision prise à partir du portrait | RGPD, art. 13 et 22 : le portrait est un profilage, sans effet juridique. Le dire coûte une ligne. |
 | TestFlight | canal unique, compteurs par testeur | l'App Store, chiffres d'ensemble ; TestFlight hors de l'application, par sa description de test | D-075 : TestFlight n'est plus l'unique canal. |
 | iPad | refusé | joue en mode iPhone ; seul le Mac est compté | Changement du code du 21 décembre (`jeu/public/ecran.js`, `app.js`). |
@@ -596,6 +605,8 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 - la boîte de contact vidée après un an ;
 - la correction en visant 24 heures (habitude proposée, pas écrite dans le texte public : D-079, point 2).
 
+*La boîte de contact : le 26 décembre 2026, l'équipe garde la promesse et propose au porteur une autre habitude (Juridique). C'est une proposition, pas un choix fait à sa place : la boîte est son adresse personnelle (D-076 point 4), et un geste sur ses comptes reste le sien (D-102 point 3). L'habitude proposée remplacerait « une fois par an, effacer de la boîte de contact les messages de plus d'un an », qui pouvait garder un message près de deux ans, contre la promesse de « Qui, durée, droits » (2.1, « Ce qui est gardé », dernière ligne ; D-079 point 2, ratifié par D-083 point 1). La promesse ne change pas, ni le code. Le calcul : 8 mois, plus 3 mois au plus entre deux ménages, font 11 mois. Il reste un mois de marge, pour un ménage en retard ou une corbeille oubliée (beaucoup de messageries la vident seules après 30 jours, de mémoire). Ce qu'on écarte : reformuler la promesse, qui aurait changé une décision du porteur et un texte de la version 25, à deux jours de sa fabrication. Si le porteur refuse ce rythme, c'est la phrase publiée qu'il faut changer, dans le code et dans 2.1, avec une nouvelle version de l'application.*
+
 ---
 
 ## Limites et doutes
@@ -603,7 +614,7 @@ Hors classement, parce qu'ils ne sont pas juridiques au sens strict :
 **Les risques de refus par Apple, classés** (d'après le Vérificateur, repris et complétés).
 1. **Règle 5.1.1 (ix), données sensibles publiées par un particulier : probabilité élevée.** Parade : les notes ne citent pas la règle et gardent les faits. Si Apple refuse, la question de la structure vous revient (D-075).
 2. **Règle 2.1, le relecteur n'arrive pas à entrer : moyenne à élevée.** Parades :
-   - la vidéo du parcours du relecteur, jointe aux notes (fiche technique, partie 5, point 4 ; pas-à-pas App Store, partie 3). Après vos deux révélations, vous vous déconnectez, sans rien effacer : le lien de relecture ne s'ouvre pas sur un téléphone où un compte est connecté. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez la carte et les trois textes. L'enregistrement s'arrête à l'écran du compte. Vous créez le compte de la vidéo avec Google, car sur cet iPhone Apple vous ramènerait dans votre vrai compte. Deviner et Répondre sont filmés ensuite, puis la révélation à partir de 18h30, puis « Quitter » et « Tout effacer » avec le compte de passage : quatre vidéos en tout. **Avant « Tout effacer » sur ce compte, vous lisez « Connexion : Google » et « Cercles : Cercle de démonstration ».** Puis vous revenez dans votre compte avec Apple. Votre cercle, vos réponses et votre père ne sont pas touchés. En contrepartie, « Tout effacer » n'est plus vérifié contre le vrai Apple avant l'envoi (règle 5.1.1 (v), risque 8) : le relecteur sera le premier à le faire. Avec un iPad sous la main, le même parcours s'y refait une fois, avec la même lecture avant « Tout effacer » ;
+   - la vidéo du parcours du relecteur, jointe aux notes (fiche technique, partie 5, point 4 ; pas-à-pas App Store, partie 3). Le jour de la vidéo, avant 17h, vous répondez dans votre compte, puis vous vous déconnectez, sans rien effacer : le lien de relecture ne s'ouvre pas sur un téléphone où un compte est connecté. Lancez l'enregistrement de l'écran, touchez le lien de relecture depuis Notes, et jouez la carte et les trois textes. L'enregistrement s'arrête à l'écran du compte. Vous créez le compte de la vidéo avec Google, car sur cet iPhone Apple vous ramènerait dans votre vrai compte. Deviner et Répondre sont filmés ensuite, puis la révélation à partir de 18h30, puis « Quitter », et « Tout effacer » depuis « Nomme ton cercle », avec le compte de passage : quatre vidéos en tout. **Avant de filmer ces deux gestes, vous lisez trois lignes dans Réglages : « Pseudo » montre le pseudo de la vidéo, « Connexion » dit Google, et la ligne des cercles dit Cercle de démonstration, rien d'autre** (guide, 3.5). Puis la preuve, sans filmer : « J'ai déjà un compte » avec Google doit répondre qu'aucun compte Elenchos n'est lié. Puis vous revenez dans votre compte avec Apple. Votre cercle, vos réponses et votre père ne sont pas touchés. En contrepartie, « Tout effacer » n'est plus vérifié contre le vrai Apple avant l'envoi (règle 5.1.1 (v), risque 8) : le relecteur sera le premier à le faire. Avec un iPad sous la main, le même parcours s'y refait une fois, sans « Quitter », avec la même lecture des trois lignes avant « Tout effacer » (guide, 3.6) ;
    - la révélation immédiate des trois textes d'entrée, dite dans les notes ;
    - dire que le compte se crée avec Apple ;
    - si le lien s'ouvre dans Safari, le geste « Open in Elenchos », et sans le lien, « Créer mon cercle » (notes, étape 1).
