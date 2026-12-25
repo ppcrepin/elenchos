@@ -32,10 +32,10 @@
 // etape2-2-10-pages-demonstration.md) : la route du défi d'un joueur inscrit, la base, la limite de 30 jours.
 //
 // LES BORNES (P-19 a) : la marque ne se pose que par ce lien ; aucune invitation ne part d'un cercle marqué
-// (routes/cercles.ts) ; rien n'entre dans un total (la base : `totaux_refuses`, migration 0009) ; le compte du relecteur
-// part à la fin de la relecture (l'outil) et au plus 30 jours après la naissance de son cercle (`matinDeLaDemonstration`),
-// même s'il l'a quitté depuis : une marque posée à cette naissance le garde (migration 0022) ; quand il part, son cercle
-// et ses membres inventés partent avec lui (la base : `demonstration_ranger`).
+// (routes/cercles.ts) ; rien n'entre dans un total (la base : `totaux_refuses`, migrations 0009 et 0022) ; le compte
+// du relecteur part à la fin de la relecture (l'outil) et au plus 30 jours après la naissance de son cercle
+// (`matinDeLaDemonstration`), même s'il l'a quitté depuis : une marque posée à cette naissance le garde (migration
+// 0022) ; quand il part, son cercle et ses membres inventés partent avec lui (la base : `demonstration_ranger`).
 
 import { randomBytes, randomUUID } from 'node:crypto';
 import type pg from 'pg';

@@ -7,12 +7,18 @@
 // - il quitte : l'outil (tous) et le module du matin (daté, 30 jours) l'effacent quand même ;
 // - il quitte, puis crée son propre cercle ; il rejoint un vrai cercle avant de quitter : effacé, et le vrai cercle ne
 //   perd que lui ;
+// - il quitte, crée son cercle et répond : ses gestes restent hors des totaux (P-19 a ; revue de code, constat 1) ;
 // - « Tout effacer » (le cas témoin) : sa marque part avec lui ;
 // - le compte du porteur qui essaie le lien (connecté, puis déconnecté et fondu dans son compte) n'est jamais marqué ni
-//   effacé ; les vrais joueurs qui n'ont jamais touché un cercle de démonstration non plus.
+//   effacé ; les vrais joueurs qui n'ont jamais touché un cercle de démonstration non plus ;
+// - les gardes du déclencheur (sans joueur déclaré, avec un compte déclaré : aucune marque), le bloc de mise à niveau
+//   rejoué deux fois, et le geste manuel qui retire une marque (src/base/LISEZMOI.md).
+// Chaque cas part d'une base sans relecteur : l'outil efface ceux qui restent après chaque cas (`afterEach`). Ainsi un
+// cas ne réussit ni n'échoue par ce qu'un autre laisse derrière lui (revue de code, constat 4).
 
 import assert from 'node:assert/strict';
-import { after, before, describe, test } from 'node:test';
+import { randomUUID } from 'node:crypto';
+import { after, afterEach, before, describe, test } from 'node:test';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { effacerTousLesRelecteurs, fabriquerLienDeRelecture } from '../../outils/lien-relecture.ts';
 import { creerPoolModule, enTransaction } from '../../src/base/connexion.ts';
@@ -24,7 +30,7 @@ import { b64url, empreinteIdentite } from '../../src/serveur/crypto.ts';
 import { DUREE_DU_RELECTEUR_MS, effacerLesRelecteurs, matinDeLaDemonstration } from '../../src/serveur/demonstration.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
-import { importerLot, textesDEntree } from '../../src/serveur/textes.ts';
+import { importerLot, texteDuJour, textesDEntree } from '../../src/serveur/textes.ts';
 import {
   baseDeTest, CLE_REPONSES_TEST, creerCercle, entrer, inviter, nouveauJoueur, type BaseDeTest, type Cercle, type Joueur,
 } from './aides.ts';
@@ -97,14 +103,17 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
     'SELECT count(*)::int AS n FROM reponse WHERE joueur_id = $1', [id])).rows[0]?.n);
   const marques = async () => (await base.admin.query<{ joueur: string; nait: Date }>(
     'SELECT joueur_id AS joueur, nait_le AS nait FROM demonstration_relecteur ORDER BY nait_le, joueur_id')).rows;
+  const marqueDe = async (id: string) => (await marques()).find((m) => m.joueur === id)?.nait ?? null;
   const cerclesDeDemonstration = async () => (await base.admin.query('SELECT 1 FROM demonstration_cercle')).rowCount;
   /** `effacerLesRelecteurs`, comme le module du matin (daté) ou l'outil du porteur (null). */
   const effacer = (neesAvant: Date | null, maintenant: Date) =>
     enTransaction(base.module('menage'), { instant: maintenant }, (c) => effacerLesRelecteurs(c, { neesAvant, maintenant }));
-  /** Les vrais joueurs, jamais touchés : présents, avec leurs places. */
+  /** Les vrais joueurs, jamais touchés : présents, avec leurs places (sans compter les autres membres : un cas ne
+   *  dépend pas de ce qu'un autre laisse). */
   const lesVraisRestent = async () => {
     for (const j of [thomas, paul, porteur]) assert.ok(await existe(j.id), j.pseudo);
-    assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [famille.id])).rowCount, 2);
+    assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1 AND joueur_id = ANY ($2::uuid[])',
+      [famille.id, [thomas.id, paul.id]])).rowCount, 2);
   };
 
   before(async () => {
@@ -132,6 +141,10 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
   after(async () => {
     await s?.fin();
     await base?.fin();
+  });
+  // Chaque cas part d'une base sans relecteur.
+  afterEach(async () => {
+    await effacerTousLesRelecteurs(base.module('menage'), s.horloge.maintenant());
   });
 
   test('la migration marque les relecteurs déjà en place : le membre du cercle, et le joueur provisoire lié à son lien', async () => {
@@ -176,7 +189,7 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
 
   test('il quitte : son cercle part, son compte reste avec ses réponses ; le module du matin l’efface à 30 jours, pas avant', async () => {
     const r1 = await relecteur(2, 'Relecteur-R2');
-    const nait = (await marques()).find((m) => m.joueur === r1.id)?.nait as Date;
+    const nait = await marqueDe(r1.id) as Date;
     assert.ok(nait, 'marqué dès la naissance de son cercle');
     await quitter(r1.session, r1.cercle);
     assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [r1.cercle])).rowCount, 0);
@@ -209,6 +222,40 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
     await lesVraisRestent();
   });
 
+  test('il quitte, crée son cercle et répond au texte du jour : ses gestes restent hors des totaux ; ceux d’un vrai joueur y entrent', async () => {
+    const r = await relecteur(5.2, 'Relecteur-R5');
+    await quitter(r.session, r.cercle);
+    assert.equal((await demande(r.session, 'POST', '/api/cercle', { nom: 'Mon cercle R5' })).statut, 200);
+    const texte = (await enTransaction(base.module('jeu'), {}, (c) => texteDuJour(c, J)))?.id as string;
+    assert.ok(texte);
+    const aucune = async () => Number((await base.admin.query<{ n: number }>(
+      'SELECT coalesce(sum(reponses), 0)::int AS n FROM compte_aucune WHERE texte_id = $1', [texte])).rows[0]?.n);
+    const ipad = async () => Number((await base.admin.query<{ n: number }>(
+      "SELECT coalesce(sum(nombre), 0)::int AS n FROM compteur WHERE sorte = 'ipad'")).rows[0]?.n);
+    const [avantAucune, avantIpad] = [await aucune(), await ipad()];
+    s.horloge.regler(a(5.5));
+    const rep = await demande(r.session, 'POST', '/api/repondre', { texte, position: 4, raison: 1 });
+    assert.equal(rep.statut, 200, rep.texte);
+    assert.equal((await demande(r.session, 'POST', '/api/compteur', { sorte: 'ipad' })).statut, 200);
+    assert.equal(await aucune(), avantAucune, 'sa réponse n’entre pas dans la part de « aucune »');
+    assert.equal(await ipad(), avantIpad, 'son geste n’entre pas dans les compteurs');
+    // Sous le joueur déclaré, les mesures et l'histogramme : rien non plus.
+    const totaux = async () => (await base.admin.query('SELECT 1 FROM total_mesure UNION ALL SELECT 1 FROM histogramme_raison')).rowCount;
+    const avantTotaux = await totaux();
+    await enTransaction(base.module('jeu'), { joueur: r.id, instant: a(5.5) }, async (c) => {
+      await c.query("SELECT ajouter_mesure('2027-02-14', 'justesse_cartes', 1, 3)");
+      await c.query("SELECT ajouter_histogramme('2027-02-14', 3::smallint)");
+    });
+    assert.equal(await totaux(), avantTotaux);
+    // Le témoin : un vrai joueur, lui, est compté.
+    const sessionThomas = await enTransaction(base.module('comptes'), {}, (c) =>
+      ouvrirSession(c, s.config.secretSession as Buffer, thomas.id, new Date(a(5.5).getTime() + 90 * 24 * HEURE_MS)));
+    assert.equal((await demande(sessionThomas, 'POST', '/api/compteur', { sorte: 'ipad' })).statut, 200);
+    assert.equal(await ipad(), avantIpad + 1);
+    assert.equal(await effacer(null, a(5.8)), 1);
+    await lesVraisRestent();
+  });
+
   test('il rejoint un vrai cercle avant de quitter : effacé ; le vrai cercle ne perd que lui', async () => {
     const r = await relecteur(6, 'Relecteur-R6');
     await entrer(base, famille, await inviter(base, famille, thomas), { id: r.id, rond: 'R' } as Joueur);
@@ -216,18 +263,19 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
     await quitter(r.session, r.cercle);
     assert.equal(await effacer(null, a(7)), 1);
     assert.ok(!(await existe(r.id)));
+    assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE cercle_id = $1', [famille.id])).rowCount, 2);
     assert.deepEqual(await restesDuJoueur(base.module('menage'), r.id), []);
     await lesVraisRestent();
   });
 
   test('« Tout effacer » (le cas témoin) : sa marque part avec lui, et l’outil ne trouve plus personne', async () => {
     const r = await relecteur(8, 'Relecteur-R8');
-    assert.equal((await marques()).length, 1);
+    assert.ok(await marqueDe(r.id));
     assert.equal((await toutEffacer(base.module('menage'), r.id, a(8.5))).joueurEfface, true);
     assert.deepEqual(await restesDuJoueur(base.module('menage'), r.id), []);
-    assert.deepEqual(await marques(), []);
-    assert.equal(await cerclesDeDemonstration(), 0);
-    assert.equal(await effacerTousLesRelecteurs(base.module('menage'), a(9)), 0);
+    assert.equal(await marqueDe(r.id), null);
+    assert.equal((await base.admin.query('SELECT 1 FROM cercle WHERE id = $1', [r.cercle])).rowCount, 0);
+    assert.equal(await effacerTousLesRelecteurs(base.module('menage'), a(8.8)), 0);
     await lesVraisRestent();
   });
 
@@ -235,19 +283,94 @@ for (const mode of ['roles', 'repli'] as const) describe(`le relecteur qui quitt
     s.horloge.regler(a(10));
     const session = await enTransaction(base.module('comptes'), {}, (c) =>
       ouvrirSession(c, s.config.secretSession as Buffer, porteur.id, new Date(a(10).getTime() + 90 * 24 * HEURE_MS)));
+    const avant = (await marques()).length;
     assert.deepEqual((await demande(session, 'POST', '/api/lien', { jeton: jetonDuLien(lien) })).json.donnees, { etat: 'inconnu' });
-    assert.deepEqual(await marques(), []);
+    assert.equal((await marques()).length, avant);
     // Déconnecté (un autre téléphone) : un joueur provisoire, marqué à la naissance de son cercle…
+    const cerclesAvant = await cerclesDeDemonstration();
     const provisoire = await entrerParLeLien();
-    assert.equal((await marques()).length, 1);
+    assert.equal((await marques()).length, avant + 1);
+    assert.equal(await cerclesDeDemonstration(), (cerclesAvant ?? 0) + 1);
     // … qui retrouve le compte du porteur avec Apple : il s'y fond, et part ; sa marque et son cercle partent avec lui.
     await compteAvecApple(provisoire, 'Autre-R10', 'sub.porteur.r1');
-    assert.deepEqual(await marques(), []);
-    assert.equal(await cerclesDeDemonstration(), 0);
+    assert.equal((await marques()).length, avant);
+    assert.equal(await marqueDe(porteur.id), null);
+    assert.equal(await cerclesDeDemonstration(), cerclesAvant);
     assert.equal(await effacer(null, a(11)), 0);
     assert.equal(await effacerTousLesRelecteurs(base.module('menage'), a(11)), 0);
     await lesVraisRestent();
     assert.equal((await base.admin.query('SELECT 1 FROM membre WHERE joueur_id = $1', [porteur.id])).rowCount, 1, 'son cercle, rien d’autre');
+  });
+
+  test('les gardes du déclencheur : sans joueur déclaré, ou avec un compte déclaré, aucune marque ; un joueur provisoire, une', async () => {
+    const c = await base.admin.connect();
+    try {
+      await c.query('BEGIN');
+      const naissance = async () => {
+        const cercle = randomUUID();
+        await c.query('INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, $3, $4, $5)', [cercle, 'Sonde-R12', ...trio]);
+        await c.query('INSERT INTO demonstration_cercle (cercle_id, nait_le) VALUES ($1, now())', [cercle]);
+      };
+      const n = async () => Number((await c.query<{ n: number }>('SELECT count(*)::int AS n FROM demonstration_relecteur')).rows[0]?.n);
+      const avant = await n();
+      // Sans joueur déclaré (une restauration des données seules, par exemple) : aucune marque.
+      await naissance();
+      assert.equal(await n(), avant);
+      // Un compte déclaré (le porteur ; ou, un jour, l'arbitrage B) : aucune marque.
+      await c.query("SELECT set_config('elenchos.joueur', $1, true)", [porteur.id]);
+      await naissance();
+      assert.equal(await n(), avant);
+      assert.equal((await c.query('SELECT 1 FROM demonstration_relecteur WHERE joueur_id = $1', [porteur.id])).rowCount, 0);
+      // Le témoin : un joueur provisoire déclaré, une marque.
+      const provisoire = randomUUID();
+      await c.query("INSERT INTO joueur (id, etat, cree_le) VALUES ($1, 'provisoire', now())", [provisoire]);
+      await c.query("SELECT set_config('elenchos.joueur', $1, true)", [provisoire]);
+      await naissance();
+      assert.equal(await n(), avant + 1);
+    } finally {
+      await c.query('ROLLBACK');
+      c.release();
+    }
+  });
+
+  test('le bloc de mise à niveau, rejoué deux fois, donne le même résultat ; le geste manuel retire une marque', async () => {
+    assert.ok(MIGRATION);
+    const r = await relecteur(12, 'Relecteur-R12');
+    const attendu = await marques();
+    assert.ok(attendu.some((m) => m.joueur === r.id));
+    const debut = MIGRATION.sql.indexOf('\nDO $$') + 1;
+    const bloc = MIGRATION.sql.slice(debut, MIGRATION.sql.indexOf('\nEND $$;', debut) + '\nEND $$;'.length);
+    assert.match(bloc, /^DO \$\$[\s\S]*INSERT INTO demonstration_relecteur[\s\S]*END \$\$;$/);
+    const proprietaire = creerPoolModule(base.urlProprietaire, 'proprietaire', mode, { schema: base.schema, max: 1 });
+    try {
+      // Sa marque retirée, le bloc la remet, avec la même date ; rejoué, il ne change rien.
+      await base.admin.query('DELETE FROM demonstration_relecteur WHERE joueur_id = $1', [r.id]);
+      await proprietaire.query(bloc);
+      assert.deepEqual(await marques(), attendu);
+      await proprietaire.query(bloc);
+      assert.deepEqual(await marques(), attendu);
+      // Le geste manuel (src/base/LISEZMOI.md, « Retirer la marque d'un relecteur »), au nom du propriétaire.
+      const c = await proprietaire.connect();
+      try {
+        await c.query('BEGIN');
+        await c.query("SELECT set_config('elenchos.module', 'demonstration', true)");
+        const lues = (await c.query<{ joueur_id: string; pseudo: string }>(
+          'SELECT r.joueur_id, j.pseudo, r.nait_le FROM demonstration_relecteur r JOIN joueur j ON j.id = r.joueur_id ORDER BY r.nait_le')).rows;
+        assert.ok(lues.some((l) => l.joueur_id === r.id && l.pseudo === 'Relecteur-R12'));
+        assert.equal((await c.query('DELETE FROM demonstration_relecteur WHERE joueur_id = $1', [r.id])).rowCount, 1);
+        await c.query('COMMIT');
+      } finally {
+        c.release();
+      }
+    } finally {
+      await proprietaire.end();
+    }
+    // Sans marque, et parti de son cercle : il n'est plus un relecteur ; l'outil le laisse.
+    await quitter(r.session, r.cercle);
+    assert.equal(await effacer(null, a(12.5)), 0);
+    assert.ok(await existe(r.id));
+    // Le nettoyage : il n'a plus de cercle, et ce n'est plus un relecteur ; on l'efface comme « Tout effacer ».
+    assert.equal((await toutEffacer(base.module('menage'), r.id, a(12.6))).joueurEfface, true);
   });
 
   test('la marque : posée par la naissance seule, jamais par le jeu ; lue par le ménage seul', async () => {

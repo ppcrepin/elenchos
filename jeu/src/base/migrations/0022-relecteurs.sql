@@ -18,18 +18,29 @@
 --    et ne passe jamais le lien d'un cercle de démonstration, migration 0009, point 7). Un compte n'est jamais marqué :
 --    le déclencheur ne marque qu'un joueur provisoire.
 -- 2. SA VIE : tant que le compte existe ; elle part avec lui (clé étrangère), par l'outil du porteur, le module du matin à
---    30 jours, « Tout effacer », ou le joueur provisoire effacé à 7 jours. Rien d'autre ne l'écrit, ne la change ni ne
---    l'efface. Après une restauration, le rejeu des effacements efface le joueur, et sa marque avec lui (P-32).
--- 3. QUI LA LIT : le ménage seul (`effacerLesRelecteurs`) ; aucun autre module n'en voit rien. Un droit nouveau en mode
---    « roles » (roles.ts : SELECT pour le ménage) ; en mode « repli », la règle de lecture ci-dessous.
+--    30 jours, « Tout effacer », ou le joueur provisoire effacé à 7 jours. Un compte créé par le lien de relecture part
+--    donc à 30 jours quoi qu'il fasse ensuite (« Quitter », son propre cercle, un autre cercle rejoint). Rien d'autre ne
+--    l'écrit, ne la change ni ne l'efface, sauf le geste manuel du propriétaire écrit dans src/base/LISEZMOI.md (« Retirer
+--    la marque d'un relecteur »). Après une restauration, le rejeu des effacements efface le joueur, et sa marque avec
+--    lui (P-32).
+-- 3. QUI LA LIT : le ménage (`effacerLesRelecteurs`), et la base elle-même (`demonstration_joueur_courant`, point 5) ;
+--    aucun autre module n'en voit rien. Un droit nouveau en mode « roles » (roles.ts : SELECT pour le ménage) ; en mode
+--    « repli », la règle de lecture ci-dessous.
 -- 4. LES RELECTEURS DÉJÀ EN PLACE : marqués ici, avec la naissance de leur premier cercle de démonstration, qu'ils en
 --    soient membres ou joueur provisoire lié à son lien (les deux chemins de `effacerLesRelecteurs`). Un relecteur qui a
 --    déjà quitté son cercle avant cette migration ne peut plus être retrouvé : rien ne le distingue d'un autre joueur.
+-- 5. RIEN DU RELECTEUR N'ENTRE DANS UN TOTAL, MÊME APRÈS « QUITTER » (P-19 a ; revue de code de cette migration, constat
+--    1). `totaux_refuses` (migrations 0003 et 0009) traite comme un refus qui est dans un cercle de démonstration ou en
+--    train d'y entrer (`demonstration_joueur_courant`, migration 0009). Après « Quitter », il n'y était plus : ses gestes
+--    étaient comptés. La fonction est redéfinie ici, avec le même corps et une condition de plus : le joueur déclaré
+--    porte la marque. Seule `totaux_refuses` l'appelle, sous les fonctions des totaux ; rien d'autre ne change.
 --
 -- Une table nouvelle : un ancien serveur qui redémarre pendant que le nouveau tourne retire, en mode « roles », au ménage
 -- son droit sur elle ; le module du matin du nouveau et l'outil échouent alors (42501), sans rien effacer à moitié (une
 -- transaction), jusqu'à son propre redémarrage (DECISIONS-TECHNIQUES.md, 6.4). En mode « repli » (en ligne), rien ne
--- casse. Un ancien serveur ne lit pas la marque, et ne l'écrit pas : le déclencheur, si.
+-- casse. Un ancien serveur ne lit pas la marque, et ne l'écrit pas : la base, si. Le déclencheur la pose toujours, et
+-- `demonstration_joueur_courant`, redéfinie dans la base, la lit toujours : seul l'effacement d'un relecteur parti de
+-- son cercle attend le retour du nouveau code, qui rattrape alors tous les marqués.
 
 CREATE TABLE demonstration_relecteur (
   joueur_id uuid PRIMARY KEY REFERENCES joueur (id) ON DELETE CASCADE,
@@ -78,3 +89,24 @@ BEGIN
     ON CONFLICT (joueur_id) DO NOTHING;
   PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
 END $$;
+
+-- 5. Rien du relecteur n'entre dans un total, même après « Quitter ». Le corps est celui de la migration 0009, avec une
+-- condition de plus, la dernière.
+CREATE OR REPLACE FUNCTION demonstration_joueur_courant() RETURNS boolean
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path FROM CURRENT AS $$
+DECLARE ancien text := current_setting('elenchos.module', true); r boolean;
+BEGIN
+  IF joueur_courant() IS NULL THEN RETURN false; END IF;
+  PERFORM set_config('elenchos.module', 'demonstration', true);
+  SELECT EXISTS (SELECT 1 FROM demonstration_joueur d WHERE d.joueur_id = joueur_courant())
+      OR EXISTS (SELECT 1 FROM membre m JOIN demonstration_cercle d ON d.cercle_id = m.cercle_id WHERE m.joueur_id = joueur_courant())
+      OR EXISTS (SELECT 1 FROM invitation i JOIN demonstration_cercle d ON d.cercle_id = i.cercle_id
+                  WHERE i.invite_joueur_id = joueur_courant())
+      OR EXISTS (SELECT 1 FROM defi_en_cours e JOIN invitation i ON i.empreinte_jeton = e.empreinte_jeton
+                  WHERE e.joueur_id = joueur_courant() AND i.sorte = 'relecture')
+      OR EXISTS (SELECT 1 FROM demonstration_relecteur x WHERE x.joueur_id = joueur_courant())
+    INTO r;
+  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
+  RETURN r;
+END $$;
+REVOKE ALL ON FUNCTION demonstration_joueur_courant() FROM PUBLIC;
