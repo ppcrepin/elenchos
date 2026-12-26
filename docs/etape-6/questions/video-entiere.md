@@ -1,6 +1,6 @@
 # La vidéo refaite : la vidéo entière, sur la guitare
 
-*26 décembre 2026. Après D-151 et D-152. Sources : `rapports/video-refaite-entiere-*.md`. Le corps, jusqu'au filet, part au porteur avec la vidéo. Brouillon : les notes des experts et le verdict restent à compléter après les relectures.*
+*26 décembre 2026. Après D-151 et D-152. Sources : `rapports/video-refaite-entiere-*.md`. Le corps, jusqu'au filet, part au porteur avec la vidéo (version 2).*
 
 ---
 
@@ -9,21 +9,29 @@
 Voici la vidéo entière : 42 secondes, sur votre guitare, dans le style de l'extrait.
 
 **Ce qu'elle raconte :**
-- tu donnes ton avis sur l'encadrement des loyers ;
-- tes proches répondent aussi ;
-- tu paries sur ce qu'ils ont dit ;
+- on donne son avis sur l'encadrement des loyers ;
+- ses proches répondent aussi ;
+- on parie sur ce qu'ils ont dit ;
 - à 18h, la surprise : c'était Marie ;
-- tout ton cercle apparaît, puis ton portrait se précise, soir après soir ;
+- l'avis de tout le cercle apparaît, puis le portrait se précise, soir après soir ;
 - enfin, le nom du jeu et son sens.
 
 La guitare joue d'un seul tenant. Elle repart au moment où la carte de Marie se retourne.
 
-[Notes des experts et verdict, à compléter.]
+Trois experts ont relu la première version : 7 sur 10 pour le mouvement, 7 pour le design, 6,5 pour la clarté. Ils jugeaient bonnes les 24 premières secondes. Leurs corrections sont faites, mais ils n'ont pas renoté cette version-ci :
+- la musique accompagne maintenant la fin jusqu'à la dernière image ;
+- l'avis du cercle et le portrait sont plus grands, et portent un titre ;
+- la fin bat avec la guitare.
+
+[Verdict de la dernière vérification, à compléter.]
+
+Je ne peux pas écouter. Vous seul pouvez dire si la musique et l'image vont ensemble.
 
 **Ce que j'ai choisi pour vous, sans vous le demander :**
-- Pas de badge : il ne tenait pas dans les 42 secondes sans couper la fin.
+- Pas de badge : il ne tenait pas dans les 42 secondes sans couper la fin. Si vous en voulez un, dites-le : il prendra la place d'une partie de l'avis du cercle.
 - Rien sur l'Assemblée ni sur l'IA à l'écran : vous l'aviez demandé, et le juridique l'accepte.
-- Le portrait va de « la précaution » à « l'innovation ». Avec les loyers, l'axe d'avant aurait laissé deviner l'avis de Marie.
+- Le vote ne montre pas la raison du choix, faute de place.
+- Le portrait va de « la précaution » à « l'innovation », et non plus de « l'État » au « privé » : sur les loyers, on aurait rattaché Marie à un camp.
 - Quatre proches sans nom rejoignent la table avant que tout le cercle apparaisse : un vrai cercle compte plus de trois personnes.
 
 **Avant de l'envoyer à des amis :**
@@ -40,9 +48,9 @@ Regardez-la avec le son, sur votre téléphone.
 
 ### Les fichiers envoyés (hors dépôt, qui est public)
 
-- `elenchos-video.mp4` : 1080 × 1920, 30 images/s, 41,67 s, musique « upbeat acoustic guitar » (Pixabay), prise d'un seul tenant de 86,91 s à 128,59 s du morceau, fondu final à partir de 38,41 s, −16,0 LUFS, crête −6,4 dB.
+- `elenchos-video.mp4` (version 2) : 1080 × 1920, 30 images/s, 41,67 s, musique « upbeat acoustic guitar » (Pixabay), prise d'un seul tenant de 86,91 s à 128,58 s du morceau, fondu final de 38,41 s au silence à 41,6 s (cible de Mouvement, `rapports/video-refaite-entiere-mesures-son.md`), −15,9 LUFS, crête −6,6 dB.
 - `elenchos-video-messagerie.mp4` : la même en 720 × 1280.
-- Empreintes SHA-256 : `elenchos-video.mp4` [à compléter après corrections] ; morceau reçu `681987e21f7a70ebf564e371c64eb7ba4ba15d52318a82fe1ffb89476484d0e2`.
+- Empreintes SHA-256 : `elenchos-video.mp4` [à compléter à l'envoi] ; morceau reçu `681987e21f7a70ebf564e371c64eb7ba4ba15d52318a82fe1ffb89476484d0e2`.
 
 ### Le calage
 
