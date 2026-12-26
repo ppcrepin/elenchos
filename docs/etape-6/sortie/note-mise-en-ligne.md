@@ -114,7 +114,7 @@ La version en ligne aujourd'hui (`5144f10`) connaît la coupure, comme la nouvel
   - le texte du jour 31 : elle le retire, et son journal dit `textes importes`. Il n'ouvre que le 21 janvier : aucun joueur ne le voit. La version du lundi, revenue, le remet ;
   - aucune donnée des joueurs : il n'y a aucune migration à défaire.
   - Tout le reste est le même : la coupure, « Quitter », l'alerte du nettoyage, la phrase de la semaine, les badges rares, la marque des comptes de relecture, les deux écrans de l'iPhone 25, la version minimale. Aucun résultat du portrait ne change. Chrome et la nouvelle application continuent de jouer : elle accepte leurs demandes.
-  - Dites-nous tout retour fait avant l'envoi à Apple : l'envoi attend que la version du lundi soit remise. Elle peut revenir le jour même, sauf de 17h30 à 18h30, puisque la règle 4 ne la vise pas. Puis faites le contrôle.
+  - Dites-nous tout retour fait avant l'envoi à Apple : l'envoi attend que la version du lundi soit remise. Elle peut revenir le jour même, sauf de 17h30 à 18h30, et quand personne ne joue dans Chrome, à votre connaissance, puisque la règle 4 ne la vise pas. Puis faites le contrôle.
   - Le message à vos joueurs, dans l'annonce du lundi, ne part pas si la version est retirée.
 
 ## Cinq règles
@@ -134,6 +134,7 @@ La version en ligne aujourd'hui (`5144f10`) connaît la coupure, comme la nouvel
 4. **Une version qui change le calcul du portrait ne part pas du dimanche 18h au lundi 18h.** C'est une règle que l'équipe se donne : elle ne vous demande aucun geste. Dans ces heures-là, nous ne vous proposerons pas une telle version.
    - Exemple d'une telle version : elle change un seuil, c'est-à-dire un nombre fixe dont le calcul se sert.
    - Une correction de texte n'en est pas une : elle garde ses propres heures et peut passer le lundi matin.
+   - Une version qui touche ce calcul sans en changer ni seuil, ni constante, ni résultat n'en est pas une non plus : c'est le cas de la seconde mise en ligne, le lundi 28. C'est une lecture de l'équipe : vous pouvez demander d'attendre le lundi 18h30.
    - Pourquoi : le dimanche à partir de 18h, chacun peut lire sa phrase de la semaine, tirée de son portrait. Il peut la relire jusqu'au lundi 18h. Si le calcul changeait entre-temps, la phrase relue pourrait dire autre chose que la première.
    - Nous l'appliquons aussi à une version qui fait paraître la phrase de la semaine là où elle ne paraissait pas : la première, dans Chrome, et celle de cette mise en ligne, pour l'iPhone 25.
    - Vous pouvez lever cette règle, pour une mise en ligne ou pour toutes : il suffit de nous l'écrire.

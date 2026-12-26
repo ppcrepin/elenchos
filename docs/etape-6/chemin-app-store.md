@@ -91,7 +91,7 @@ Cette journée vous demande environ trois heures et demie (D-163, précisé le 2
 
 **La règle du jour de l'envoi** (D-163, précisé le 27 décembre). L'envoi part le soir même où vous jouez la nouvelle application, votre réponse avant 18h puis la révélation, si deux conditions tiennent :
 - elle était sur votre iPhone avant midi ce jour-là, pour que les gestes du jour se fassent avec elle : la vidéo d'avant 17h, puis celle d'après 18h30 ;
-- vous aviez déjà joué un soir sur votre iPhone avant ce jour-là : avec la 25, le dimanche 27.
+- vous aviez déjà joué un soir sur votre iPhone avec la 25 ou une version plus récente, avant ce jour-là : la 25, le dimanche 27.
 
 Sinon, l'envoi part le lendemain de ce soir de jeu. Chaque cas a donc une seule date :
 
@@ -137,7 +137,7 @@ Au plus tôt le mercredi 30 décembre. Le vendredi 1er janvier est férié, mais
 | Quand | Quoi | Pourquoi |
 |---|---|---|
 | le 7 janvier, avec les textes jusqu'au jour 31, une fois la seconde mise en ligne faite ; le 6 janvier sans elle (D-163, précisé le 27 décembre) | La date jusqu'à laquelle tient la marge de 14 jours. Le lot allongé doit être en ligne avant, avec votre feu vert la veille. Si la relecture d'Apple dure encore, rien n'entre en ligne | Après la sortie, il faut 14 jours de textes devant le jeu |
-| sans objet depuis le 27 décembre, tant que le texte du jour 31 reste au lot : il y est entré (D-163, précisé le 27 décembre) | La question de la case à pourvoir, qui ne vous était posée que si aucun texte du jour 31 n'entrait au lot | les règles du lot |
+| sans objet depuis le 27 décembre, tant que les textes des jours 28 à 31 restent au lot : ils y sont entrés (D-163, précisé le 27 décembre, qui le dit par délégation) | La question de la case à pourvoir, qui ne vous était posée que si aucun texte du jour 31 n'entrait au lot | les règles du lot |
 | avant le 9 janvier | Relire le sort des lois des jours 21 et 23 (le 11 et le 13 janvier) | une loi peut avoir changé de sort depuis son vote |
 | 13 janvier | La question de l'hébergement : environ 26 € par mois, à partir du 20 janvier environ | la fin de l'essai gratuit de Scalingo |
 | après l'accord d'Apple | Toute nouvelle fabrication porte le numéro de version 1.0.1 | de mémoire, Apple refuse une version déjà acceptée |
