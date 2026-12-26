@@ -111,7 +111,8 @@ describe('le serveur HTTP de l’étape 1', () => {
     assert.equal(r.entetes['set-cookie'], undefined);
     const e = await s.demande('GET', '/api/aujourdhui');
     assert.deepEqual(Object.keys(e.json).sort(), ['erreur', 'fabricationMinimale', 'horloge', 'ok']);
-    assert.equal(e.entetes['cache-control'], 'no-store');
+    // Une route de taille fixe (serveur.ts, `TAILLES_FIXES`) : `no-store` aussi, avec `no-transform` (taille-fixe.test.ts).
+    assert.equal(e.entetes['cache-control'], 'no-store, no-transform');
   });
 
   test('sans session : l’état « dehors », dans la liste fermée de `Etat`', async () => {

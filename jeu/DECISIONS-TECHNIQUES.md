@@ -40,6 +40,7 @@
 - **Les trois réponses d'entrée de l'invité** : l'option B (un joueur provisoire en base) tient, avec un jeton au lieu d'un cookie (partie 3).
 - **Le cloisonnement des cercles reste tenu par la base elle-même**, avec des rôles séparés, et le même repli si l'hébergeur ne permet pas de créer des rôles (1.6).
 - **L'identifiant de l'application est `io.github.ppcrepin.elenchos`** : il ne pourra plus changer après le premier envoi à Apple (1.7).
+- **La taille fixe des réponses** (1.18, 26 décembre 2026) : treize routes dont la longueur trahissait une part de la réponse (Aujourd'hui, Répondre, Deviner, la révélation, la fiche, Moi, l'écran d'un proche, Le Cercle, Mes titres) rendent toujours le même nombre d'octets. Reste à vérifier en ligne que le routeur de Scalingo ne les compresse pas.
 - **La porte web** (D-094, 22 décembre 2026 ; partie 6) : la même interface, servie par le serveur à `/jouer/`, pour un proche qui joue dans Chrome ; son message de 18h passe par le service de Chrome, chiffré pour son seul navigateur. Elle n'existe que si `VOIE_WEB=oui` : éteinte, rien ne change pour l'iPhone.
 
 ## 1. Les choix arrêtés
@@ -352,6 +353,61 @@ jeu/
 - `app-simulateur.yml` n'a besoin d'aucun secret.
 
 **Dans le dépôt, pas un secret** : `jeu/ios/adresse-serveur.txt`, l'adresse que vise l'application fabriquée pour TestFlight. Une seule ligne `https://hôte`, en pratique la même que `ADRESSE_PUBLIQUE`. Vide tant que l'adresse gratuite de Scalingo n'est pas connue : la fabrication pour TestFlight refuse alors de partir. Le workflow la passe à Xcode (réglage de fabrication `ELENCHOS_SERVEUR`) ; `ios/App/fixer-adresse.sh` la recopie dans la page embarquée, l'extension la lit dans son `Info.plist`, et le workflow vérifie dans l'IPA qu'elle est la même aux deux endroits. Passer au domaine : changer cette ligne, puis refaire une fabrication.
+
+### 1.18 La taille fixe des réponses
+
+*Back-end, 26 décembre 2026, après son audit du même jour (`docs/etape-6/rapports/taille-des-reponses-audit-backend.md`, partie 3, option recommandée). Code : `src/serveur/serveur.ts` (`TAILLES_FIXES`, `bourrer`, `envoyer`). Preuves : `tests/socle/taille-fixe-sans-base.test.ts` (le calcul) et `tests/socle/taille-fixe.test.ts` (la taille rendue, avec base). Ni migration, ni changement du contrat, ni nouvelle fabrication ; le calcul du portrait n'est pas touché (D-126 point 5 e).*
+
+**Pourquoi.** Le journal de Scalingo note la taille de chaque réponse (`bytes`, « the size of the response in bytes », doc.scalingo.com/platform/app/logs, lu le 26 décembre 2026). Tout réseau la voit aussi, malgré le chiffrement. Sans bourrage, elle trahit une part de la réponse du joueur. Exemple : « Aujourd'hui, tu as penché vers la sécurité. » et « Aujourd'hui, tu n'as penché ni vers la sécurité ni vers la liberté. » n'ont pas la même longueur.
+
+**La règle.**
+- Une liste fermée de treize routes reçoit une taille fixe : `GET /api/aujourdhui`, `POST /api/repondre`, les cinq gestes de Deviner (`POST /api/deviner/ouvrir`, `/poser`, `/pourquoi`, `/passer`, `/valider`), `GET /api/revelation`, `POST /api/fiche`, `GET /api/moi`, `POST /api/proche`, `POST /api/cercle/voir`, `GET /api/moi/titres`. Les deux dernières, auditées ici : les tempéraments s'écrivent avec des longueurs différentes (`mesure`, `tranche`), et le centre d'un curseur avec 1 à 4 chiffres.
+- Toute enveloppe de ces routes est complétée par des espaces après le JSON, jusqu'à la taille de la route. Au-delà, jusqu'au multiple suivant. Les espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte (`public/client.js`).
+- Les refus aussi : un 409 (`deja_repondu`, `deja_validee`, `texte_ferme`…) a la taille d'un succès. Comme tout refus de la route, levé avant (session absente, limiteur, version minimale) ou après (panne). Le statut, lui, reste lisible, comme avant : il ne dit jamais une opinion (audit, 1.1).
+- Ces réponses portent `Content-Length` (jamais un envoi par morceaux) et `Cache-Control: no-store, no-transform`. `no-transform` interdit à un intermédiaire de transformer la réponse (RFC 9111, 5.2.2.6). Les autres routes gardent `no-store` seul, et leur JSON nu.
+- Rien ne contourne la taille. `HEAD` n'est servi sur aucune route `/api/` (404). Aucune route `/api/` ne pose d'`ETag` ni ne répond 304 ou 206 : une demande conditionnelle reçoit la réponse entière. Le test avec base le vérifie.
+
+**Les tailles, et leur calcul.** Chaque taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur. Le test sans base la construit champ par champ, typée contre `contrat.ts`, la mesure, et vérifie l'arrondi.
+
+| Route | La plus grande (octets) | Taille |
+|---|---|---|
+| `GET /api/aujourdhui` et les cinq gestes de Deviner | 7 956 | 8 Kio |
+| `POST /api/repondre` | 8 109 | 8 Kio |
+| `GET /api/revelation` | 55 637 | 55 Kio |
+| `POST /api/fiche` | 9 323 | 10 Kio |
+| `GET /api/moi` | 2 532 | 3 Kio |
+| `POST /api/proche` (dix surprises) | 11 246 | 11 Kio |
+| `POST /api/cercle/voir` | 9 502 | 10 Kio |
+| `GET /api/moi/titres` (quatre semaines) | 14 099 | 14 Kio |
+
+Les bornes :
+- **4 octets par signe, partout.** Un pseudo (24 signes au plus, `config.ts`) et un nom de cercle (40, `routes/cercles.ts`) excluent les caractères de contrôle, seuls à s'écrire en 6 octets en JSON. Les textes du lot n'en ont pas non plus (`controles-textes.ts`). Le pire signe est donc un signe hors du plan de base, un émoji par exemple : 4 octets.
+- **Les textes, en signes** (`controles-textes.ts`, C5) : titre 60, ligne 90, raison 110, nom d'un député 60, groupe 70, commission autrice 320. L'erratum n'a pas de borne : on suppose 400 signes. Un contrôle C5 devrait la poser (Contenu).
+- **Le jeu** (`regles/constantes.ts`) : 3 cercles, 10 membres, 3 cartes par manche, 8 tensions. Les identifiants : un UUID de 36 signes.
+- **Les phrases** sont faites par les vraies fonctions du serveur, avec les textes les plus longs : la phrase du jour (chaque tension, chaque position, chaque raison), « Proposé par… », « Ta raison… », le vote, l'avis du cercle, les dates écrites. La phrase du dimanche, d'après ses trois gabarits, recopiés dans le test.
+- **Les nombres**, avec plus de chiffres qu'ils n'en auront jamais.
+- **Les listes sans fin** : les semaines de Mes titres, comptées pour quatre (quinze titres chacune), et les surprises d'un proche, pour dix. Au-delà, la réponse va au multiple suivant. Cette taille ne dit que la longueur de la liste, et seulement quand elle franchit un multiple.
+- **La révélation domine** : 9 cartes, 15 étapes de titres et de badges à 10 titulaires chacune, pour 3 cercles.
+
+Une réponse qui dépasserait sa taille irait au multiple suivant. La longueur redeviendrait alors lisible, pour elle seule. Les bornes étant des maximums, cela n'arrive que si une borne change. Le test sans base échoue alors, et dit la route à agrandir.
+
+**Le coût**, en ordre de grandeur. Un joueur reçoit environ 300 Kio par jour (une vingtaine d'Aujourd'hui et de gestes, deux révélations, quelques fiches). Pour 10 000 joueurs, environ 3 Go par jour. Au pic de 18h, 10 000 révélations en deux minutes font environ 5 Mo/s. Les vraies réponses sont trois à quatre fois plus petites que ces maximums : c'est le prix des bornes strictes. La facturation du trafic sortant chez Scalingo n'est pas vérifiée.
+
+**La compression chez Scalingo.**
+- **Le routeur compresse le JSON.** « Our routers apply gzip compression to incoming requests that include the Accept-Encoding: gzip HTTP header, but only for a limited set of resource types identified by the following mimetypes: […] application/json […] » (doc.scalingo.com/platform/networking/public/routing, partie « Requests Compression », mise à jour du 22 octobre 2026, lue le 26 décembre 2026). L'application (WKWebView) et Chrome envoient `Accept-Encoding: gzip`.
+- **La page ne parle pas de `no-transform`.** Elle ne dit pas non plus si `bytes` est mesuré avant ou après la compression. Le module de compression de nginx, base courante de ce genre de routeur, ne lit pas `no-transform` : c'est une hypothèse sur le routeur de Scalingo, pas un fait vérifié.
+- **Conséquence.** Si le routeur compresse malgré `no-transform`, les espaces se compressent presque à rien. La taille compressée dépend de nouveau du contenu : la fuite revient, brouillée, sur le réseau, et dans `bytes` s'il est mesuré après. Le test avec base ne le voit pas : il n'a pas de routeur.
+- **Ce qui le dira.** Une demande observée en ligne, avec l'accord du porteur : un `GET` d'une route de la liste, avec une session et `Accept-Encoding: gzip`. Si la réponse porte `Content-Encoding: gzip`, le routeur compresse.
+- **Les replis, décrits, non construits.**
+  1. *(Recommandé, en premier)* Un type de contenu hors de la liste de Scalingo pour ces seules routes, par exemple `application/vnd.elenchos+json; charset=utf-8`. D'après la page, le routeur ne le compresse pas. Une ligne dans `envoyer`. L'application lit la réponse par `reponse.json()`, qui ignore ce type : aucune nouvelle fabrication. Faiblesse : il dépend d'une liste que Scalingo peut élargir.
+  2. Le serveur compresse lui-même, puis complète le flux compressé par un bloc « stocké » (non compressé) d'espaces, jusqu'à une taille exacte (`Content-Encoding: gzip`, `Vary: Accept-Encoding`). Un routeur ne recompresse pas une réponse déjà codée. Indépendant de l'hébergeur ; une cinquantaine de lignes et leurs tests.
+  3. Le champ de bourrage tiré au hasard, proposé par l'audit. Il touche `CONTRAT.md` (partie 1.7, l'enveloppe) et `estEnveloppe`. Surtout, il ne rend pas la taille constante : la partie JSON reste compressée par le routeur, d'une longueur qui dépend du contenu. Déconseillé.
+
+**Ce qui reste hors de cette correction.**
+- **La durée** (audit, 1.5) : faire, quel que soit le verdict, le même nombre d'allers-retours vers la base dans `ajouterLaDifference` (`routes/deviner.ts`), sans jamais écrire une ligne de la semaine à zéro ; pas construit.
+- **La taille des demandes.** Le corps de `POST /api/repondre` dit « aucune » (`"raison":"aucune"`, 8 signes) ou une raison (un chiffre) : 7 octets de différence, visibles d'un réseau, pas du journal de Scalingo, qui ne note pas la taille des demandes. La position et le rang tiennent en un chiffre. Les devinettes ne portent pas le verdict : `POST /api/deviner/poser` dit seulement si un visage est posé (un UUID) ou retiré (`null`). La correction se fait dans l'application (un corps complété par des espaces jusqu'à une taille fixe), donc par une nouvelle fabrication iPhone ; le serveur accepte déjà ces espaces (`JSON.parse`).
+- **Les routes du défi et du miroir**, hors de la liste : `POST /api/entree/repondre` rend « Ta raison… » (`RevelationEntree.taRaison`) et le verdict du pari ; `GET /api/entree`, `POST /api/lien` (`reprise`), `GET /api/entree/bilan` (les curseurs), `POST /api/miroir/parier` (la réponse de l'invité, en toutes lettres, et le verdict) ont les mêmes fuites. Une ligne chacune dans `TAILLES_FIXES`, et leur calcul, si la liste s'élargit.
+- **La raison écrite** (D-154), quand elle sera servie : jusqu'à 320 octets de texte libre. Toute route qui la montre devra entrer dans la liste, ses tailles recalculées.
 
 ## 2. Ce qui est repris
 
