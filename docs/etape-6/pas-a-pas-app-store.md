@@ -1,6 +1,6 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*Mis à jour le 25 décembre pour la nouvelle version.*
+*Mis à jour le 26 décembre pour la nouvelle version.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 45 minutes pour les réglages cités en 1.9, avec leurs guides. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
@@ -54,7 +54,7 @@ L'équipe a refait les quatre images de la fiche sur la nouvelle version du jeu.
 
 Les images sont prêtes. L'équipe vous écrit comment les récupérer sur votre PC ▲.
 1. Rangez-les dans un dossier de votre PC, par exemple `Elenchos captures`. Ce sont quatre fichiers, numérotés : `1-question-du-jour`, `2-deviner`, `3-revelation-18h`, `4-titres-du-dimanche`.
-2. Ouvrez chacune et regardez : **aucun nom ni visage de député, de candidat ou de parti** (`juridique.md`, « Pour vous »). Si vous en voyez un, écrivez-le-nous, et n'allez pas plus loin.
+2. Ouvrez chacune et regardez. Vous devez voir un seul texte, « Parkings gratuits dans les hôpitaux publics », quatre proches inventés, Camille, Hugo, Inès et Paul, et un cercle nommé « Famille ». Trois contrôles : **aucun nom ni visage de député, de candidat ou de parti** (`juridique.md`, « Pour vous ») ; **aucun de ces prénoms n'est celui d'un de vos proches qui joue, et « Famille » n'est pas le nom de votre cercle** ; **aucune réponse n'est la vôtre**. Si l'un des trois ne tient pas, écrivez-nous seulement lequel, sans autre détail, et n'allez pas plus loin : l'équipe refait les images.
 
 ### 1.3 Le numéro de la version que vous avez jouée (2 min, 0 €)
 Sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** : la version s'affiche sous la forme `1.0 (N)`, où N est un nombre ▲. Notez-le. C'est cette version-là, et aucune autre, que vous choisirez en 4.5 (fiche technique, partie 5). Si TestFlight en montre plusieurs, prenez celle qui est installée, et écrivez-nous son numéro.
@@ -586,7 +586,9 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *Mis à jour le 25 décembre 2026, tard le soir, pour l'essai de la suppression du compte et les notes du jeu complet, d'après les avis d'UX et de Juridique et le rapport de Cohérence, qui prime (`rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md`), et D-143. Passages changés : le déroulé ; 1.3 ; 3.2 gestes 1 et 2 ; l'encadré du danger ; 3.4 ; 3.5, récrit (« Quitter », puis « Tout effacer » sans cercle, filmés) ; 3.6 gestes 3 et 4 ; 3.8 ; 4.5 i (les notes A, la pièce jointe et son repli) ; 4.6. À relire par le Vérificateur.*
 
-*26 décembre 2026, Juridique, d'après Cohérence (`rapports/fiche-et-boite-contact-coherence.md`, écart 6 a, b, c) : 1.2 dit que les quatre images se refont, sur de vrais textes déjà révélés ; 4.5 c porte la description du jeu complet, mot pour mot celle de la fiche (le portrait, « les titres de la semaine », Le Fidèle « qui a répondu à chaque texte »), et l'avertissement « Ce texte peut changer » part ; 1.9 dit que le message ne donne une description que si elle a changé depuis. Aucun geste ne change. À relire par le Vérificateur.*
+*26 décembre 2026, Juridique, d'après Cohérence (`rapports/fiche-et-boite-contact-coherence.md`, écart 6 a, b, c) : 1.2 dit que les quatre images se refont, sur de vrais textes déjà révélés ; 4.5 c porte la description du jeu complet, mot pour mot celle de la fiche (le portrait, « les titres de la semaine », Le Fidèle « qui a répondu à chaque texte »), et l'avertissement « Ce texte peut changer » part ; 1.9 dit que le message ne donne une description que si elle a changé depuis. Aucun geste ne change. Relu par le Vérificateur (`rapports/fiche-boite-guide-lundi-verificateur.md`).*
+
+*26 décembre 2026, d'après Cohérence (`rapports/captures-finales-coherence.md`, écart 6) et le Vérificateur (`rapports/captures-finales-verificateur.md`, correction 1) : 1.2 dit que les images sont prêtes, et le geste 2 demande trois contrôles au porteur.*
 
 ---
 
