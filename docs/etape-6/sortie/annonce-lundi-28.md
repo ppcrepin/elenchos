@@ -27,7 +27,7 @@ Les quatre images de la fiche de l'App Store ne changent pas : aucune ne montre 
 - Un petit morceau de la raison écrite est aussi dans la nouvelle application, donc dans celle envoyée à Apple. Aucun écran ne s'en sert. Il ne fait que compter des signes : il n'envoie rien et ne garde rien. Pour l'allumer, il faudra une nouvelle application, qui repassera chez Apple. Nous ne le signalons donc pas à Apple ; vous pouvez nous demander de le faire.
 - La base ne reçoit aucun changement. Aucun réglage chez Scalingo ne change avec cette version.
 - Pour l'équipe seulement : de nouveaux tests et de nouveaux outils, sans effet sur le jeu.
-- **[À écrire par Contenu avant l'envoi, sans sujet ni jour ni issue : ce que cette version change au lot des textes. Le lot diffère de celui de dimanche. Retirer ce crochet.]**
+- Le lot des textes gagne un texte, placé après tous les autres. Il ne s'ouvrira pas avant trois semaines. Les textes déjà en ligne ne changent pas, et gardent leur ordre.
 
 **Le moment**
 
