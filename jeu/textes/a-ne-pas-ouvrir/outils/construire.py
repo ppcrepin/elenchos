@@ -394,7 +394,7 @@ def juger_phrase(phrases, d, longueur):
             # « plus haute avec lui » : x1 / n1 > x0 / n0, comparé en entiers (n0 ≥ 2 dès que n1 ≥ 3)
             x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
             verdict = 'hors des bornes, le côté qui manque monte' if x1 * n0 > x0 * n1 else 'REFUS'
-        ligne = f'fenêtre {deb}-{fin} : sans lui {a0} adoptés sur {n0}, avec lui {a1} sur {n1} ({verdict})'
+        ligne = f"fenêtre {deb}-{fin} : sans lui {a0} adopté{'s' if a0 > 1 else ''} sur {n0}, avec lui {a1} sur {n1} ({verdict})"
         lignes.append(ligne)
         if verdict == 'REFUS':
             refus.append(ligne)
@@ -488,7 +488,7 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
         if n >= 3 and (plus_faible is None or a * plus_faible[3] < plus_faible[2] * n):
             plus_faible = (deb, fin, a, n)
         if n >= 4 and 3 * min(a, n - a) <= max(a, n - a):
-            alertes.append(f'{deb}-{fin} : {a} adoptés sur {n}')
+            alertes.append(f"{deb}-{fin} : {a} adopté{'s' if a > 1 else ''} sur {n}")
     if plus_faible:
         conf.append(f'Phrase fixe (D-155 point 4), vieillissement des fenêtres qui finissent aux jours {longueur + 1} à '
                     f'{longueur + FENETRE - 1}, sans nouveau texte à phrase : plus faible part d’adoptés, dès trois textes à phrase, {plus_faible[2]} '
