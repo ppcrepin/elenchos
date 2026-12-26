@@ -21,13 +21,18 @@
 // - les nombres : chaque champ avec plus de chiffres qu'il n'en aura jamais (un point du jour en 2, de la semaine en 3).
 // Les listes sans fin, les semaines de Mes titres et les surprises d'un proche, sont comptées pour quatre semaines et
 // dix surprises : au-delà, la réponse va au multiple suivant, qui ne dit que la longueur de la liste.
+//
+// Les demandes (public/client.js, `TAILLES_DES_DEMANDES`) : le plus grand corps que le serveur accepte, d'après ses
+// lectures (`lire`) : un texte « T » et 2 à 4 chiffres (`ID_TEXTE`) ; un cercle, une carte, un membre, 1 à 64 signes
+// ASCII (`NUMERO`) ; le jeton d'un lien, 16 à 128 (`JETON_LIEN`, routes/entree.ts) ; une position, un rang, un pari, un
+// chiffre ; « aucune » ou `null` partout où le contrat les permet.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type {
   Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
   EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
-  Reponse, Revelation, RevelationEntree, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
+  Reponse, Revelation, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
 import { REGLES } from '../../src/regles/constantes.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
@@ -40,6 +45,7 @@ import {
 } from '../../src/serveur/phrases.ts';
 import { ligneErratum } from '../../src/serveur/routes/revelation.ts';
 import { bourrer, TAILLES_FIXES } from '../../src/serveur/serveur.ts';
+import { interfaceJs } from '../interface/aides.ts';
 
 const octets = (v: unknown): number => Buffer.byteLength(JSON.stringify(v), 'utf8');
 const plusLongue = (xs: readonly string[]): string => xs.reduce((a, b) => (Buffer.byteLength(b) > Buffer.byteLength(a) ? b : a), '');
@@ -348,5 +354,72 @@ describe('la taille fixe des réponses : le calcul', () => {
     assert.equal(bourrer(JSON.stringify(enveloppe(mesTitresMax(3 * SEMAINES_COMPTEES))), titres).length % titres, 0);
     assert.equal(bourrer(JSON.stringify(enveloppe(procheMax(SURPRISES_COMPTEES))), proche).length, proche);
     assert.equal(bourrer(JSON.stringify(enveloppe(procheMax(3 * SURPRISES_COMPTEES))), proche).length % proche, 0);
+  });
+});
+
+// --- Les demandes ------------------------------------------------------------------------------------------------------
+
+/** Ce que l'application envoie : public/client.js, tel que WebKit le lit. */
+const client = await interfaceJs<{
+  TAILLES_DES_DEMANDES: Readonly<Partial<Record<Route, number>>>;
+  corpsDeLaDemande(route: Route, envoi: unknown): string;
+}>('client.js');
+
+const ID_LONG = 'x'.repeat(64); // `NUMERO`
+const TEXTE_LONG = 'T9999'; // `ID_TEXTE`
+const LIEN_LONG = 'x'.repeat(128); // `JETON_LIEN`
+const POSITIONS = [1, 2, 3, 4, 5] as const;
+const RANGS = [1, 2, 3, 4] as const;
+const CHOIX = [...RANGS, 'aucune'] as const;
+type Envoi<R extends Route & keyof Routes> = Routes[R]['envoi'];
+
+/** Tous les corps qu'une route peut porter, aux bornes : chacune de ses réponses, raisons et paris. */
+const DEMANDES: { [R in Route & keyof Routes]?: Envoi<R>[] } = {
+  'POST /api/repondre': POSITIONS.flatMap((position) => CHOIX.map((raison) => ({ texte: TEXTE_LONG, position, raison }))),
+  'POST /api/entree/repondre': [null, ...POSITIONS.flatMap((position) => CHOIX.map((raison) => ({ position, raison })))].flatMap((reponse) =>
+    [null, ...POSITIONS].flatMap((pari) => [null, LIEN_LONG].map((jeton) => ({ texte: TEXTE_LONG, reponse, pari, jeton })))),
+  'POST /api/miroir/parier': POSITIONS.map((pari) => ({ cercle: ID_LONG, texte: TEXTE_LONG, pari })),
+  'POST /api/deviner/poser': [null, ID_LONG].map((visage) => ({ carte: ID_LONG, visage })),
+  'POST /api/deviner/pourquoi': RANGS.map((raison) => ({ carte: ID_LONG, raison })),
+};
+const corpsNus = (route: Route) => (DEMANDES[route as keyof typeof DEMANDES] as unknown[]).map((e) => Buffer.byteLength(JSON.stringify(e)));
+
+describe('la taille fixe des demandes : le calcul (public/client.js)', () => {
+  test('la liste fermée : la réponse du jour, celle du défi, le pari du miroir, le visage posé, la raison devinée', () => {
+    assert.deepEqual(Object.keys(client.TAILLES_DES_DEMANDES).sort(), Object.keys(DEMANDES).sort());
+  });
+
+  test('chaque taille contient le plus grand corps que le serveur accepte, arrondi au Kio supérieur', () => {
+    for (const route of Object.keys(DEMANDES) as Route[]) {
+      const plusGrand = Math.max(...corpsNus(route));
+      const taille = client.TAILLES_DES_DEMANDES[route] as number;
+      assert.ok(plusGrand <= taille, `${route} : ${plusGrand} octets au plus, taille ${taille}`);
+      assert.equal(taille, Math.ceil(plusGrand / 1024) * 1024, `${route} : ${plusGrand} octets, arrondis au Kio supérieur`);
+    }
+  });
+
+  test('deux demandes différentes ont la même taille ; le serveur relit chacune telle qu’envoyée', () => {
+    for (const route of Object.keys(DEMANDES) as Route[]) {
+      const taille = client.TAILLES_DES_DEMANDES[route] as number;
+      for (const envoi of DEMANDES[route as keyof typeof DEMANDES] as unknown[]) {
+        const corps = client.corpsDeLaDemande(route, envoi);
+        assert.equal(Buffer.byteLength(corps), taille, `${route} : ${JSON.stringify(envoi)}`);
+        assert.deepEqual(JSON.parse(corps), envoi, `${route} : le JSON se relit tel quel`);
+      }
+    }
+    // Nus, ils auraient trahi le choix : « aucune » ou une raison, un pari ou pas, un visage posé ou retiré.
+    for (const route of ['POST /api/repondre', 'POST /api/entree/repondre', 'POST /api/deviner/poser'] as Route[]) {
+      assert.ok(new Set(corpsNus(route)).size >= 2, `${route} : sans taille fixe, la longueur change`);
+    }
+    // L'exemple de client.js.
+    const a = client.corpsDeLaDemande('POST /api/repondre', { texte: 'T06', position: 3, raison: 'aucune' });
+    const b = client.corpsDeLaDemande('POST /api/repondre', { texte: 'T06', position: 5, raison: 2 });
+    assert.deepEqual([Buffer.byteLength(a), Buffer.byteLength(b)], [1024, 1024]);
+  });
+
+  test('hors de la liste, le corps reste nu ; au-delà de sa taille, il va au multiple suivant', () => {
+    assert.equal(client.corpsDeLaDemande('POST /api/fiche', { texte: 'T06' }), '{"texte":"T06"}');
+    assert.equal(client.corpsDeLaDemande('POST /api/deconnexion', null), '{}');
+    assert.equal(Buffer.byteLength(client.corpsDeLaDemande('POST /api/repondre', { texte: '\u{1D504}'.repeat(300) })), 2048);
   });
 });

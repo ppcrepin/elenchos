@@ -8,7 +8,9 @@
 // le nombre d'octets de sa taille (`Content-Length` compris), refus 409 compris, sous le type `TYPE_TAILLE_FIXE`, alors
 // que le JSON seul, lui, change de longueur : la phrase du jour, « Ta raison… », le verdict, la réponse de l'invitant, la
 // forme des bilans. Et rien ne contourne la taille : ni HEAD, ni une demande conditionnelle (aucun ETag, aucun 304), ni un
-// envoi par morceaux.
+// envoi par morceaux. Les demandes, enfin : les variantes 1 et 4 envoient leurs corps comme l'application d'aujourd'hui,
+// complétés jusqu'à leur taille (public/client.js, `corpsDeLaDemande`) ; les variantes 2 et 3, nus, comme une fabrication
+// d'avant. Le serveur accepte les deux.
 
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -24,6 +26,14 @@ import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, contenuPublic, nouveauJoueur, type BaseDeTest } from './aides.ts';
 import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
+import { interfaceJs } from '../interface/aides.ts';
+
+/** L'application : ses corps de taille fixe (public/client.js). */
+const client = await interfaceJs<{
+  TAILLES_DES_DEMANDES: Readonly<Partial<Record<Route, number>>>;
+  corpsDeLaDemande(route: Route, envoi: unknown): string;
+}>('client.js');
+const BOURREES = new Set(['1', '4']); // les variantes dont les demandes partent complétées
 
 type Choix = { position: 1 | 2 | 3 | 4 | 5; raison: 0 | 1 | 2 | 3 | 4 }; // 0 : « aucune »
 type Devinette = 'juste' | 'faux' | 'passer';
@@ -79,7 +89,11 @@ const VARIANTES: Variante[] = [
 ];
 
 /** Ce qu'une route a rendu : le statut, le nombre d'octets reçus, la longueur annoncée, et le JSON sans les espaces. */
-type Mesure = { route: Route; statut: number; octets: number; longueur: string | undefined; json: string; entetes: Record<string, unknown> };
+type Mesure = {
+  route: Route; statut: number; octets: number; longueur: string | undefined; json: string; entetes: Record<string, unknown>;
+  /** Les octets du corps de la demande ; null pour un GET. */
+  demande: number | null;
+};
 
 describe('la taille fixe des réponses : une route rend toujours le même nombre d’octets', () => {
   let base: BaseDeTest;
@@ -137,10 +151,14 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     }
 
     const mesurer = async (v: Variante, jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown): Promise<any> => {
-      const r = await s.demande(methode, chemin, { ...(jeton === null ? {} : { jeton }), ...(corps === undefined ? {} : { corps }) });
       const route = `${methode} ${chemin}` as Route;
+      const brut = corps === undefined ? undefined : BOURREES.has(v.nom) ? client.corpsDeLaDemande(route, corps) : JSON.stringify(corps);
+      const r = await s.demande(methode, chemin, { ...(jeton === null ? {} : { jeton }), ...(brut === undefined ? {} : { brut }) });
       const liste = mesures.get(v.nom) ?? [];
-      liste.push({ route, statut: r.statut, octets: Buffer.byteLength(r.texte), longueur: r.entetes['content-length'], json: r.texte.trimEnd(), entetes: r.entetes });
+      liste.push({
+        route, statut: r.statut, octets: Buffer.byteLength(r.texte), longueur: r.entetes['content-length'], json: r.texte.trimEnd(), entetes: r.entetes,
+        demande: brut === undefined ? null : Buffer.byteLength(brut),
+      });
       mesures.set(v.nom, liste);
       return r.json;
     };
@@ -306,6 +324,29 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     const refus = [...mesures.values()].flat().filter((m) => m.statut === 409);
     assert.equal(refus.length, 5 * VARIANTES.length,
       'cinq refus 409 par variante : déjà validée, déjà répondu, texte fermé ; au défi, déjà répondu ; au miroir, déjà parié');
+  });
+
+  test('les demandes : complétées (variantes 1 et 4) ou nues (2 et 3, une fabrication d’avant), le serveur les lit pareil', () => {
+    const vues = new Map<Route, { bourrees: Set<number>; nues: Set<number> }>();
+    for (const v of VARIANTES) {
+      for (const m of mesures.get(v.nom) as Mesure[]) {
+        assert.notEqual(m.statut, 400, `${v.nom} : ${m.route}, jamais requete_invalide`);
+        const taille = client.TAILLES_DES_DEMANDES[m.route];
+        if (taille === undefined || m.demande === null) continue;
+        const l = vues.get(m.route) ?? { bourrees: new Set(), nues: new Set() };
+        (BOURREES.has(v.nom) ? l.bourrees : l.nues).add(m.demande);
+        vues.set(m.route, l);
+      }
+    }
+    // Chaque route de la liste a été jouée des deux façons ; complétée, sa demande a toujours sa taille.
+    assert.deepEqual([...vues.keys()].sort(), Object.keys(client.TAILLES_DES_DEMANDES).sort());
+    for (const [route, l] of vues) {
+      assert.deepEqual([...l.bourrees], [client.TAILLES_DES_DEMANDES[route]], `${route} : complétée, toujours sa taille`);
+      assert.ok(l.nues.size >= 1 && [...l.nues].every((n) => n < (client.TAILLES_DES_DEMANDES[route] as number)), `${route} : jouée nue`);
+    }
+    // Nues, la réponse du jour et celle du défi changent de longueur d'une variante à l'autre (« aucune » ou une raison).
+    assert.ok((vues.get('POST /api/repondre')?.nues.size ?? 0) >= 2, 'Répondre, nue : la longueur change');
+    assert.ok((vues.get('POST /api/entree/repondre')?.nues.size ?? 0) >= 2, 'le défi, nue : la longueur change');
   });
 
   test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière', async () => {
