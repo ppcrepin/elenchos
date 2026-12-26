@@ -1835,6 +1835,6 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
     - ne pas prendre un orateur de T45 ni un orateur à trois raisons.
 - **Autres votes vus et écartés** :
   - 645 (articles d'une loi sur les fraudes aux aides publiques, janvier 2025) : hors de la tension, le débat porte sur la sous-traitance et un label.
-  - 9334 et 9335 : la protection qu'ils votent sert le sens qui ne manque pas.
+  - 9334 et 9335 : titres et votes seuls lus. La protection qu'ils votent semble servir le sens qui ne manque pas ; non jugés.
   - 2270 : titre seul lu, non jugé.
 - **Jour 31 : toujours rien d'écrit**, pas de vague 18.
