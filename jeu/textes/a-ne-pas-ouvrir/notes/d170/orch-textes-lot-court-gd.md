@@ -1,0 +1,9 @@
+<!-- Avis de Game design, recopié mot pour mot par l'orchestrateur (26 décembre 2026). -->
+
+# Textes : le lot de moins de 28 jours, l'avis de Game design
+
+1. **Je recommande de ne rien ajouter.** Tant que moins de 28 jours sont placés, aucune fenêtre n'est complète. Aucun texte n'est alors jugé à l'entrée pour les formes, et c'est la suite logique de D-170 point 2. Restent D-028 et la mesure de l'écart. Celle-ci voit la fenêtre du jour 1 au jour 28 dès que trois semaines en sont écrites (D-170 point 3), et elle la renvoie à Game design dès un écart de deux.
+2. **J'écarte la fenêtre qui va du jour 1 au rang du texte.** Elle ne se contredit pas, puisqu'elle est seule. Mais elle jugerait sur quelques jours avec les bornes de quatre semaines, ce que D-170 point 1 vient d'abandonner. Elle le ferait en plus pendant les premières semaines du jeu, les premières que vivent les joueurs.
+3. **Second choix : juger cette fenêtre seulement à partir de 21 jours écrits.** Elle rejoint alors l'ensemble que lit déjà la mesure, et elle ne peut pas se contredire. Le prix : un cas particulier de plus dans le code et dans la règle.
+4. **En pratique, le cas ne se pose pas aujourd'hui.** Le lot dépasse 28 jours, et le socle couvre les premiers rangs, qui ne sont jamais rejugés (D-164 point 2). Une base neuve reproduit le même lot (D-166 point 3), donc ses fenêtres complètes existent. Il se pose dans les cas communs, qui doivent fixer ce comportement par un test. Il se poserait aussi pour un lot refait de zéro : rien de tel n'est prévu dans les sources que j'ai lues, c'est une hypothèse.
+5. **Si un lot devait un jour repartir de zéro,** Game design relirait une fois ses 28 premiers jours avant leur mise en ligne. Cela précise D-170 point 2 et ne touche aucune autre décision. Cet avis n'a été relu ni par Cohérence ni par le Vérificateur. Je n'ai rien écrit dans le dépôt.

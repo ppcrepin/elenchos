@@ -8,9 +8,9 @@ avec la première (C25) ; règle des formes (C21), jugées à l'entrée (D-162, 
 serveur avec son registre des entrées) : les formes sont le premier mot du titre (« Supprimer » pour une case
 « supprimer »), l'objet du vote (« objet:texte », « objet:amendement »… ; D-073 point 9) et la phrase fixe de
 suppression. Une case ne porte que les formes que la table connaît. Les cases prévues entrent à la fin du lot, une par
-une, dans l'ordre des jours ; une case est jugée pour chaque forme qu'elle porte, sur chaque fenêtre de 28 jours qui
-contient son jour, y compris celles qui finissent après elle, comptées sur les seuls jours déjà placés (D-159 point 2 ;
-D-164 point 1) ; dans chacune, avec elle moins de trois textes à la forme, rien n'est exigé ; avec elle un tiers
+une, dans l'ordre des jours ; une case est jugée pour chaque forme qu'elle porte, sur la fenêtre de 28 jours complète
+qui finit à son jour (D-170 point 2 : pour un texte qui entre à la fin du lot, c'est la seule fenêtre complète qui
+contient son jour ; D-164 point 1) ; avec elle moins de trois textes à la forme, rien n'est exigé ; avec elle un tiers
 d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la part du côté qui manque est plus haute avec elle
 que sans elle. Une case sans une forme n'est jamais bloquée par elle. Le calcul est celui d'outils/entrees.py
 (`fenetres_refusees`, `entree_passe`), le même que construire.py. Une case prévue porte son objet (« objet », par défaut
@@ -57,7 +57,8 @@ def formes_de(c):
 
 def formes_entrent(jours):
     """D-162 : la case ajoutée à la fin (jours[-1]) entre-t-elle, pour chaque forme qu'elle porte ? Les jours déjà
-    placés comptent tous ; aucun jour d'après n'est placé (D-164 point 1)."""
+    placés comptent tous ; aucun jour d'après n'est placé (D-164 point 1) : seule la fenêtre complète qui finit à son
+    jour est jugée (D-170 point 2)."""
     c = jours[-1]
     formes = formes_de(c)
     if not formes:

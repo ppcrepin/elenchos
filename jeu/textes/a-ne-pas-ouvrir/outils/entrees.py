@@ -8,10 +8,24 @@ Calqué sur le serveur (jeu/src/serveur/controles-textes.ts) : `lire_entrees` es
 motif) ; les cas communs du serveur (jeu/tests/socle/c21-cas-communs.json) les vérifient : cas_communs.py.
 
 Le registre (`entrees.json`, à côté du lot ; FORMAT.md, partie 7) : {"format": "elenchos-entrees/1", "phraseFixe":
-<chaîne non vide, ou null>, "entrees": [{"id": "T12", "rang": 9, "cle": "<8 hexa>"(, "saute": true)}]}. Il est écrit par
+<chaîne non vide, ou null>, "entrees": [{"id": "T12", "rang": 9, "rangEntree": 9, "cle": "<8 hexa>"(, "saute": true)}]} ;
+`rangEntree` est le rang au socle, ou celui du dernier jugement à l'entrée (D-166 point 1 ; format revu le 26 décembre,
+commit cafc472a de la branche du serveur). Il est écrit par
 l'outil du serveur (`--inscrire-entrees`), jamais par Contenu. Un texte du jour est, au moment du contrôle : sauté (sa
 ligne porte `saute` à son rang), servi (son jour est ouvert), entré (même rang, même clé), ou il entre et il est jugé
 pour chaque forme qu'il porte (aucune pour un rejet de procédure).
+
+Les fenêtres (D-170, qui précise D-155 point 1 et modifie D-159 point 2, D-164 point 5 et D-166 point 2) :
+- à l'entrée, les fenêtres de 28 jours complètes qui contiennent le jour du texte (`fenetres_refusees`) : ses 28 rangs
+  sont placés, à partir du jour 1, et elle finit au plus tard au dernier jour écrit ; pour des textes qui entrent
+  ensemble, au plus tard au rang du texte jugé (lecture de Contenu, quand un texte du milieu du lot entre avec d'autres :
+  la fenêtre ne doit contenir aucun texte qui entre avec lui à un rang plus grand ; pour des textes qui entrent à la fin
+  du lot, c'est la seule fenêtre qui finit à son rang). Un jour sauté compte comme placé, et son texte n'entre dans
+  aucun compte ;
+- pour la mesure de l'écart (D-164 point 5), la condition du décalage (D-166 point 1) et la note du serveur (D-166
+  point 2) : les fenêtres complètes, et celles qui finissent dans les 7 jours après le dernier jour écrit
+  (`mesure_du_vieillissement`) ;
+- pour l'échange où rien ne bouge (D-159 point 3) : toutes les fenêtres, finies ou non (`memes_comptes_des_formes`).
 
 Les minuscules du premier mot : le serveur prend `toLowerCase` (JavaScript), ces outils `lower()` (Python). Les deux
 diffèrent sur quelques lettres récentes d'Unicode (vérifié le 26 décembre 2026 : Node 22, Unicode 17, contre Python
@@ -31,6 +45,8 @@ NOM_ENTREES = 'entrees.json'
 FENETRE = 28
 # D-164 point 5 : on revient vers Game design dès un écart de deux textes, sur une fenêtre, pour une forme.
 ECART_GAME_DESIGN = 2
+# D-170 point 3 : la mesure lit aussi les fenêtres qui finissent dans les 7 jours après le dernier jour écrit.
+JOURS_APRES = 7
 LECTURES_PAR_DEFAUT = {'entreeChangee': 'rejugee', 'servisExemptes': True}
 ABSENT = 'absent'
 
@@ -52,7 +68,8 @@ def _refus_constante(x):
 
 def lire_entrees(octets):
     """Le registre lu dans `octets`, comme `lireEntrees` : {'phraseFixe': str | None, 'entrees': {id: ligne}}, les lignes
-    ({'id', 'rang', 'cle', 'saute'}) dans l'ordre du fichier ; None s'il est illisible (pas du JSON en UTF-8, un autre
+    ({'id', 'rang', 'rangEntree', 'cle', 'saute'}) dans l'ordre du fichier ; None s'il est illisible (pas du JSON en
+    UTF-8, un autre
     format, une clé manquante ou en trop, une phrase vide, un identifiant mal formé, un rang qui n'est pas un entier
     positif, une clé qui n'a pas huit chiffres hexadécimaux, `saute` autre que true, un identifiant ou un rang en double)."""
     try:
@@ -70,21 +87,26 @@ def lire_entrees(octets):
         return None
     entrees, rangs = {}, set()
     for e in v['entrees']:
-        if not isinstance(e, dict) or sorted(e) not in (['cle', 'id', 'rang'], ['cle', 'id', 'rang', 'saute']):
+        if not isinstance(e, dict) or sorted(e) not in (['cle', 'id', 'rang', 'rangEntree'],
+                                                         ['cle', 'id', 'rang', 'rangEntree', 'saute']):
             return None
-        i, rang, cle = e['id'], e['rang'], e['cle']
-        # Un rang est un entier sûr de JavaScript : 9, 9.0 ou 9e0 (JSON.parse rend le même nombre), jamais true.
-        if isinstance(rang, float) and rang.is_integer():
-            rang = int(rang)
-        if not isinstance(i, str) or not _ID.fullmatch(i) or isinstance(rang, bool) or not isinstance(rang, int) \
-                or not 1 <= rang <= _ENTIER_SUR or not isinstance(cle, str) or not _CLE.fullmatch(cle) \
-                or ('saute' in e and e['saute'] is not True):
+        i, rang, rang_entree, cle = e['id'], _rang(e['rang']), _rang(e['rangEntree']), e['cle']
+        if not isinstance(i, str) or not _ID.fullmatch(i) or rang is None or rang_entree is None \
+                or not isinstance(cle, str) or not _CLE.fullmatch(cle) or ('saute' in e and e['saute'] is not True):
             return None
         if i in entrees or rang in rangs:
             return None
-        entrees[i] = {'id': i, 'rang': rang, 'cle': cle, 'saute': e.get('saute') is True}
+        entrees[i] = {'id': i, 'rang': rang, 'rangEntree': rang_entree, 'cle': cle, 'saute': e.get('saute') is True}
         rangs.add(rang)
     return {'phraseFixe': None if phrase is None else nfc(phrase), 'entrees': entrees}
+
+
+def _rang(x):
+    """Un rang valide (entier sûr de JavaScript, au moins 1 : 9, 9.0 ou 9e0, que JSON.parse rend pareil ; jamais true),
+    ou None."""
+    if isinstance(x, float) and x.is_integer():
+        x = int(x)
+    return x if isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= _ENTIER_SUR else None
 
 
 def lire_registre(chemin):
@@ -188,14 +210,17 @@ def entree_passe(a0, r0, adopte):
     return n0 > 0 and m * n0 > m0 * n
 
 
-def fenetres_refusees(suite, p, formes, compte, adopte):
-    """Les formes `formes` de l'élément de position p de `suite` (ordonnée par rang), qui entre : pour chacune, le
-    premier début (position) de fenêtre de 28 rangs contenant p qui ne passe pas, ou rien. Chaque fenêtre compte les
-    éléments q ≠ p pour lesquels compte(q) est vrai, d'après leur forme (`suite[q]['formes']`) et leur issue
-    (`suite[q]['adopte']`). Rend [(forme, début), …], une fois par forme, dans l'ordre des formes."""
+def fenetres_refusees(suite, p, formes, compte, adopte, limite=None):
+    """Les formes `formes` de l'élément de position p de `suite` (ordonnée par rang, la position 0 étant le jour 1), qui
+    entre : pour chacune, le premier début (position) de fenêtre complète contenant p qui ne passe pas, ou rien (D-170
+    point 2). Une fenêtre est complète si elle commence au jour 1 ou après et finit au plus tard à la position
+    `limite` (par défaut, la dernière de `suite`). Chaque fenêtre compte les éléments q ≠ p pour lesquels compte(q) est
+    vrai, d'après leur forme (`suite[q]['formes']`) et leur issue (`suite[q]['adopte']`). Rend [(forme, début), …],
+    une fois par forme, dans l'ordre des formes."""
+    limite = len(suite) - 1 if limite is None else limite
     refus = []
     for forme in formes:
-        for debut in range(max(0, p - FENETRE + 1), p + 1):
+        for debut in range(max(0, p - FENETRE + 1), min(p, limite - FENETRE + 1) + 1):
             a0 = r0 = 0
             for q in range(debut, min(len(suite), debut + FENETRE)):
                 if q == p or not compte(q) or forme not in suite[q]['formes']:
@@ -311,9 +336,13 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
         entrants.append(t)
     suite = [{'formes': formes[t['id']], 'adopte': issue_comptee(t) == 'adopte'} for t in jour]
     position = {t['id']: i for i, t in enumerate(jour)}
-    for x in entrants:
+    # D-170 point 2 : une fenêtre complète pour un texte qui entre ne contient aucun texte qui entre avec lui à un rang
+    # plus grand (les entrants sont rangés par rang) ; sinon, elle finit au plus tard au dernier jour écrit.
+    rangs_entrants = [position[t['id']] for t in entrants]
+    for k, x in enumerate(entrants):
+        limite = rangs_entrants[k + 1] - 1 if k + 1 < len(entrants) else len(jour) - 1
         for forme, debut in fenetres_refusees(suite, position[x['id']], formes[x['id']],
-                                              lambda q: jour[q]['id'] in comptes, issue_comptee(x) == 'adopte'):
+                                              lambda q: jour[q]['id'] in comptes, issue_comptee(x) == 'adopte', limite):
             c.append(('bloquant', x['id'], f'{sorte_de_forme(forme)}:fenetre:{debut + 1}', 'forme qui annonce le vote'))
         comptes.add(x['id'])
     entrent = {t['id'] for t in entrants}
@@ -343,6 +372,28 @@ def c21(jour, registre, premier_jour=None, jour_de_jeu_import=None, lectures=Non
     return c
 
 
+def memes_comptes_des_formes(jour, phrase, exclus, x, y):
+    """L'échange où rien ne bouge (D-159 point 3 ; D-170 point 3 : toutes les fenêtres, finies ou non), comme
+    `memesComptesDesFormes` du serveur : vrai si, pour chaque forme, chaque fenêtre de 28 rangs (qui commence à un rang
+    du lot) compte les mêmes adoptés et les mêmes rejetés avec x et y à leurs rangs et avec leurs rangs échangés. Les
+    textes de `exclus` (les sautés) n'y comptent pas. Pour vérifier un échange avant de le déclarer au serveur."""
+    def signature(rang_de):
+        ordre = sorted(jour, key=rang_de)
+        parties = []
+        for debut in range(len(ordre)):
+            m = {}
+            for t in ordre[debut:debut + FENETRE]:
+                if t['id'] in exclus:
+                    continue
+                for f in formes_du_texte(t, phrase):
+                    n = m.setdefault(f, [0, 0])
+                    n[0 if issue_comptee(t) == 'adopte' else 1] += 1
+            parties.append(';'.join(sorted(f'{f}={a}/{r}' for f, (a, r) in m.items())))
+        return '|'.join(parties)
+    return signature(lambda t: t['rang']) == signature(
+        lambda t: y['rang'] if t['id'] == x['id'] else x['rang'] if t['id'] == y['id'] else t['rang'])
+
+
 def ecrit(x):
     """Un constat écrit comme dans les cas communs : « sorte|texte|endroit|motif »."""
     return f'{x[0]}|{x[1] or ""}|{x[2] or ""}|{x[3]}'
@@ -354,14 +405,17 @@ def registre_du_lot(jour, phrase, precedent=None):
     entrees = {}
     for t in sorted(jour, key=lambda t: t['rang']):
         avant = (precedent or {}).get('entrees', {}).get(t['id'])
-        entrees[t['id']] = {'id': t['id'], 'rang': t['rang'], 'cle': cle_de_formes(t, phrase),
-                            'saute': bool(avant and avant['saute'] and avant['rang'] == t['rang'])}
+        cle = cle_de_formes(t, phrase)
+        garde = avant is not None and avant['rang'] == t['rang'] and avant['cle'] == cle
+        entrees[t['id']] = {'id': t['id'], 'rang': t['rang'], 'rangEntree': avant['rangEntree'] if garde else t['rang'],
+                            'cle': cle, 'saute': bool(avant and avant['saute'] and avant['rang'] == t['rang'])}
     return {'phraseFixe': phrase, 'entrees': entrees}
 
 
 def ecrire_entrees(r):
     """Le fichier du registre, comme `ecrireEntrees` (deux espaces, une fin de ligne)."""
-    lignes = [dict({'id': e['id'], 'rang': e['rang'], 'cle': e['cle']}, **({'saute': True} if e['saute'] else {}))
+    lignes = [dict({'id': e['id'], 'rang': e['rang'], 'rangEntree': e['rangEntree'], 'cle': e['cle']},
+                   **({'saute': True} if e['saute'] else {}))
               for e in sorted(r['entrees'].values(), key=lambda e: e['rang'])]
     return json.dumps({'format': FORMAT_ENTREES, 'phraseFixe': r['phraseFixe'], 'entrees': lignes},
                       ensure_ascii=False, indent=2) + '\n'
@@ -376,12 +430,13 @@ def ecart(a, n):
 
 
 def mesure_du_vieillissement(jour, formes_de):
-    """D-164 point 5 : les fenêtres de 28 jours qui finissent dans les 27 jours après le dernier jour écrit, comptées
-    sur les seuls jours écrits, sans texte nouveau. Rend (dernier jour, {sorte: (écart maximal, première fenêtre)},
+    """D-164 point 5, avec les fenêtres de D-170 point 3 : les fenêtres de 28 jours complètes (du jour 1 au dernier
+    jour écrit), et celles qui finissent dans les 7 jours après le dernier jour écrit, comptées sur les seuls jours
+    écrits, sans texte nouveau. Rend (dernier jour, {sorte: (écart maximal, première fenêtre)},
     [(forme, premier jour, dernier jour, écart)] pour chaque écart d'au moins ECART_GAME_DESIGN)."""
     dernier = max((t['rang'] for t in jour), default=0)
     pire, alertes = {}, []
-    for fin in range(dernier + 1, dernier + FENETRE):
+    for fin in range(FENETRE, dernier + JOURS_APRES + 1):
         deb = fin - FENETRE + 1
         comptes = {}
         for t in jour:

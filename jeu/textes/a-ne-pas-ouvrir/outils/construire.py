@@ -25,8 +25,9 @@ serveur et seulement lu ici, par outils/entrees.py, qui reprend le calcul du ser
   n'est jamais jugé (D-164 point 2 : ces outils ne bloquent jamais un texte dont le jour est passé, ils le signalent) ;
   un texte entré (même rang, même clé de formes) n'est jamais rejugé ; un texte qui entre, ou qui a changé (rang,
   premier mot, objet, issue, phrase), est jugé pour chaque forme qu'il porte, dans l'ordre des rangs : pour chaque
-  fenêtre de 28 jours qui contient son jour, y compris celles qui finissent après le dernier jour écrit, comptées sur
-  les seuls jours écrits (D-159 point 2), avec lui moins de trois textes à la forme, rien n'est exigé ; avec lui au moins
+  fenêtre de 28 jours complète qui contient son jour (D-170 point 2 : ses 28 rangs placés, du jour 1 au plus tard au
+  dernier jour écrit, ou au rang du texte jugé pour des textes qui entrent ensemble ; pour un texte qui entre à la fin du
+  lot, la seule fenêtre qui finit à son rang), avec lui moins de trois textes à la forme, rien n'est exigé ; avec lui au moins
   un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ; sinon elle ne passe que si la part du côté qui manque est
   plus haute avec lui que sans lui (en entiers). Un texte rejugé est signalé en une ligne (D-164 point 2) ; une ligne
   sans texte du jour bloque : un retrait se déclare à l'outil du serveur (--retraits) et revient à Game design (D-164
@@ -37,10 +38,11 @@ serveur et seulement lu ici, par outils/entrees.py, qui reprend le calcul du ser
   qui n'y est pas est jugé, et `--entree Tnn` l'inscrit s'il passe ; un inscrit retiré, privé de la phrase, d'une autre
   issue ou déplacé bloque. Un registre illisible bloque, et la même règle s'applique.
 Sur la table entière, chaque case prévue qui porte une forme est jugée comme si elle entrait à son jour, les cases
-prévues étant écrites dans l'ordre des jours, avec la règle de D-162 (les cases prévues entrent après la version du
-serveur, D-162 point 2). Une case prévue ne porte que les formes que la table connaît : son objet, et « Supprimer » avec
-la phrase pour une suppression. Le vieillissement (D-164 point 5) est mesuré pour les trois formes : l'écart des fenêtres
-qui finissent dans les 27 jours après le dernier jour écrit, sans texte nouveau ; dès deux textes, retour à Game design.
+prévues étant écrites dans l'ordre des jours, avec la règle de D-162 et les fenêtres de D-170 (les cases prévues entrent
+après la version du serveur, D-162 point 2) : seule la fenêtre complète qui finit à son jour. Une case prévue ne porte
+que les formes que la table connaît : son objet, et « Supprimer » avec la phrase pour une suppression. Le vieillissement
+(D-164 point 5, fenêtres de D-170 point 3) est mesuré pour les trois formes : l'écart des fenêtres complètes et de celles
+qui finissent dans les 7 jours après le dernier jour écrit, sans texte nouveau ; dès deux textes, retour à Game design.
 """
 import calendar
 import datetime
@@ -380,10 +382,10 @@ def controles_lot(cases, pb, quoi, c21_fenetres=True):
     return a_confirmer
 
 
-def fenetres_du_jour(d):
-    """Les fenêtres de 28 jours (premier jour, dernier jour) qui contiennent le jour d, y compris celles qui finissent
-    après le dernier jour écrit : on les compte sur les seuls jours écrits (D-155 point 1, lecture de D-159 point 2)."""
-    return [(k, k + FENETRE - 1) for k in range(max(1, d - FENETRE + 1), d + 1)]
+def fenetres_du_jour(d, longueur):
+    """Les fenêtres de 28 jours complètes (premier jour, dernier jour) qui contiennent le jour d : du jour 1 ou après,
+    jusqu'au jour `longueur` au plus (D-155 point 1, précisé par D-170 point 2)."""
+    return [(k, k + FENETRE - 1) for k in range(max(1, d - FENETRE + 1), min(d, longueur - FENETRE + 1) + 1)]
 
 
 def compter_phrase(phrases, deb, fin, sauf=None):
@@ -397,12 +399,12 @@ def compter_phrase(phrases, deb, fin, sauf=None):
 
 
 def juger_phrase(phrases, d, longueur, jours_de='jours écrits'):
-    """D-155 point 1 : le texte à phrase du jour d (dans `phrases`) entre ; `longueur` est le dernier jour compté (le
-    dernier jour écrit, ou la case jugée sur la table). Chaque fenêtre qui contient d est jugée, y compris celles qui
-    finissent après `longueur`, comptées sur les jours jusqu'à `longueur` (D-159 point 2).
+    """D-155 point 1 : le texte à phrase du jour d (dans `phrases`) entre ; `longueur` est le dernier jour d'une fenêtre
+    complète (le dernier jour écrit, ou, pour des textes qui entrent ensemble, le jour avant le suivant d'entre eux).
+    Chaque fenêtre complète qui contient d est jugée (D-170 point 2).
     Rend (une ligne par fenêtre jugée, les lignes des fenêtres qui ne passent pas)."""
     lignes, refus = [], []
-    for deb, fin in fenetres_du_jour(d):
+    for deb, fin in fenetres_du_jour(d, longueur):
         a1, n1 = compter_phrase(phrases, deb, fin)
         a0, n0 = compter_phrase(phrases, deb, fin, sauf=d)
         if n1 < 3:
@@ -507,9 +509,11 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
     entrants = sorted((t for t in jours if porte_phrase(t) and t['id'] not in inscrits), key=lambda t: t['rang'])
     phrases = dict(apres)
     a_inscrire = []
-    for t in entrants:
+    for k, t in enumerate(entrants):
         phrases[t['rang']] = t['vote']['issue']
-        lignes, refus = juger_phrase(phrases, t['rang'], longueur)
+        # D-170 point 2 : une fenêtre complète ne contient aucun texte qui entre avec lui à un rang plus grand.
+        limite = entrants[k + 1]['rang'] - 1 if k + 1 < len(entrants) else longueur
+        lignes, refus = juger_phrase(phrases, t['rang'], limite)
         if refus:
             pb.append(f"Phrase fixe (D-155) {t['id']} (jour {t['rang']}, {t['vote']['issue']}) : n'entre pas ; " + ' ; '.join(refus))
         elif t['id'] in entrees:
@@ -577,13 +581,14 @@ def controles_entrees(lot, registre, chemin, premiers_jours, jour_de_jeu, pb, co
 
 
 def controles_vieillissement(textes, phrase, sautes, conf):
-    """D-164 point 5 : l'écart des fenêtres qui finissent dans les 27 jours après le dernier jour écrit, sans texte
-    nouveau, pour les trois formes ; un écart de deux textes ou plus renvoie vers Game design. Rend ces alertes."""
+    """D-164 point 5, fenêtres de D-170 point 3 : l'écart des fenêtres complètes et de celles qui finissent dans les 7
+    jours après le dernier jour écrit, sans texte nouveau, pour les trois formes ; un écart de deux textes ou plus
+    renvoie vers Game design. Rend ces alertes."""
     jour = [t for t in textes if t['role'] == 'jour']
     dernier, pire, alertes = E.mesure_du_vieillissement(
         jour, lambda t: [] if t['id'] in sautes else E.formes_du_texte(t, phrase))
-    conf.append(f'Vieillissement (D-164 point 5), fenêtres qui finissent aux jours {dernier + 1} à '
-                f'{dernier + E.FENETRE - 1}, comptées sur les seuls jours écrits, sans texte nouveau : écart maximal '
+    conf.append(f'Vieillissement (D-164 point 5 ; D-170 point 3), fenêtres complètes et fenêtres qui finissent aux jours '
+                f'{dernier + 1} à {dernier + E.JOURS_APRES}, comptées sur les seuls jours écrits, sans texte nouveau : écart maximal '
                 + (', '.join(f'{s} {e} (fenêtre {d}-{f})' for s, (e, (d, f)) in sorted(pire.items())) or 'aucune forme')
                 + ' ; écart de deux textes ou plus (retour à Game design avant toute mise en ligne) : '
                 + (', '.join(f"{E.sorte_de_forme(fo)} « {fo.split(':', 1)[-1]} » fenêtre {d}-{f} : écart {e}"
@@ -594,7 +599,8 @@ def controles_vieillissement(textes, phrase, sautes, conf):
 def controles_formes_table(cases, sautes, pb, conf):
     """D-162 sur la table entière : chaque case prévue qui porte une forme est jugée comme si elle entrait à son jour,
     les cases prévues étant écrites dans l'ordre des jours ; elle compte les textes écrits (sauf les sautés) et les
-    cases prévues des jours d'avant, jamais celles d'après (D-164 point 1)."""
+    cases prévues des jours d'avant, jamais celles d'après (D-164 point 1) ; seule la fenêtre complète qui finit à son
+    jour est jugée (D-170 point 2)."""
     jours = sorted([c for c in cases if c['role'] == 'jour'], key=lambda c: c['rang'])
     suite = [{'formes': c['formes_serveur'] if 'formes_serveur' in c else
               ([] if c.get('procedure') else [E.forme_de_case(f, FORME_PHRASE) for f in c.get('formes', [])]),
@@ -606,7 +612,7 @@ def controles_formes_table(cases, sautes, pb, conf):
         jugees += 1
         compte = (lambda q, p=p: (jours[q].get('ecrit') and jours[q].get('id') not in sautes)
                   or (not jours[q].get('ecrit') and q < p))
-        for forme, debut in E.fenetres_refusees(suite, p, suite[p]['formes'], compte, c['issue'] == 'adopte'):
+        for forme, debut in E.fenetres_refusees(suite, p, suite[p]['formes'], compte, c['issue'] == 'adopte', limite=p):
             pb.append(f"C21 (table entière, à l'entrée) : la case prévue du jour {c['rang']} ({c['issue']}) n'entrerait "
                       f"pas : {E.sorte_de_forme(forme)} « {forme.split(':', 1)[-1]} », fenêtre "
                       f"{jours[debut]['rang']}-{jours[debut]['rang'] + E.FENETRE - 1}")
