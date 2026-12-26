@@ -3965,6 +3965,14 @@ Le porteur a lu le message (`etape-6/questions/textes-formes-a-l-entree.md`, rel
 3. **Avant toute mise en ligne** : la mesure du vieillissement du titre et de l'objet (Contenu ; si elle dépassait celle acceptée pour la phrase, D-159 point 1, elle revient vers Game design) ; les trois lectures de D-155 point 1 soumises à Game design ; l'essai du jour sauté sur une copie.
 4. Le calendrier visé : prêt vers le 8 ou le 9 janvier (Back-end : 3 à 4 jours ouvrés).
 
+### D-163 — La page des données dit que la base s'ouvre aussi si la loi l'exige ; le bulletin de Scalingo · Décidé (26 décembre 2026)
+
+Le porteur a lu le message (`etape-6/questions/raison-ecrite-base-si-la-loi.md`, relu par Cohérence et le Vérificateur) et répondu au QCM.
+
+1. **« Oui, l'ajouter (Recommandé) ».** La phrase de « Qui, durée, droits » sur l'ouverture de la base gagne, en substance : « ou si la loi nous y oblige. On ne donne alors que ce qui est demandé. » (formule du point 0.1 de Juridique, plus large que T9). **Modifie D-079 point 2** (ratifié par D-083 point 1 ; D-153 point 4) et remplace la formule « pour cette seule ligne » du message de D-158 point 8 (D-161 point 3). Ce n'est pas un changement d'usage des réponses : l'accord n'est pas redemandé pour cette seule phrase (lecture de l'équipe, à faire confirmer par Juridique). Les mots exacts sont écrits par Juridique, relus par le circuit, et montrés aux avocats du porteur avec les autres textes (D-158 points 2 et 9).
+2. **Quand** : cette phrase et la ligne de Scalingo (le journal des connexions, décrit par Scalingo ; audit de Back-end, `etape-6/rapports/adresses-et-journaux-audit-backend.md`), vraies sans la raison écrite, partent **avant** l'envoi unique de D-158 point 6, dans une version annoncée, avec l'« allez-y » du porteur (D-075) ; précise D-158 point 6. Juridique dit si elles doivent être dans la version envoyée à Apple.
+3. **Le bulletin de Scalingo du 14 décembre** : le porteur ne sait plus s'il a eu un autre compte ou une autre application avant le 21 décembre ; Scalingo ne lui a pas écrit. La vérification proposée : la fin de l'essai gratuit, sur le tableau de bord (un essai dure 30 jours dès la création du compte et ne permet qu'une application, d'après la documentation de Scalingo, page « Free Trial », mise à jour le 1er octobre 2026). Une fin vers le 20 janvier date le compte du 21 décembre, après la découverte de l'intrusion (le 11 décembre).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
