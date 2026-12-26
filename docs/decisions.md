@@ -3889,6 +3889,14 @@ Après avoir reçu la vidéo entière (`questions/video-entiere.md`, D-152), le 
 3. **Le travail lancé** : le circuit complet, comme pour tout livrable rejeté. Game design, Mouvement et la Direction artistique proposent chacun deux fils très différents ; l'orchestrateur en retient trois ou quatre ; UX relit leur clarté, puis Cohérence et le Vérificateur. Les fils partent au porteur seuls ; le QCM suit quand il les a lus. Aucune image n'est fabriquée avant son choix.
 4. **Rien d'autre ne change.** D-152 tient pour ce qu'il dit des lignes rouges et de la diffusion (point 9) ; ses choix de fabrication seront revus avec le fil choisi. Aucune dépense (D-063).
 
+### D-157 — La raison écrite : l'avis des avocats du porteur · Décidé (26 décembre 2026)
+
+Après avoir reçu la demande d'avis à l'avocat (`questions/avocat-raison-ecrite.md`, `questions/avocat-consultation.txt`, D-153), le porteur : « C'est bon, d'un point de vue juridique, te fais pas de soucis, j'ai des avocats dans ma famille, ils relisent tout et tout est ok, donc on peut avancer de ce point de vue-là, pas de problème, merci beaucoup. »
+
+1. **L'avis attendu par D-142 point 2 et D-153 est rendu** par des avocats de la famille du porteur : tout est en ordre. Aucune consultation payante ; le QCM « Avocat » n'est pas posé. D-063 n'est pas touché : rien n'est dépensé.
+2. **Ce qui attendait l'avis est débloqué.** Pour les sous-questions que « tout est ok » ne tranche pas à la lettre, Juridique propose une lecture, à décider par délégation (D-102 point 1) dans une entrée suivante, relue par Cohérence et par le Vérificateur. Règle de lecture : le plan décrit dans la demande est approuvé ; là où elle laissait un choix ouvert, l'option la plus sûre pour le joueur et pour le porteur.
+3. **Le reste ne change pas** : rien n'est mis en service sans l'« allez-y » du porteur (D-102 point 2), ni envoyé à Apple sans lui (D-102 point 3). Juridique continue ses relectures internes (la vidéo, les textes publics).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
