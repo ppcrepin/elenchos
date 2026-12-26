@@ -41,8 +41,9 @@ const DELAI_MS = 15000;
 const GENERATION_DES_ECRANS_WEB = 1;
 
 /** Les demandes de taille fixe (DECISIONS-TECHNIQUES.md, 1.18, « Les demandes ») : celles dont le corps porte une
- *  réponse, une raison ou un pari. Sans elle, sa longueur dirait « aucune » ou une raison, et si un visage est posé ou
- *  retiré, à quiconque voit passer la demande. Le corps part complété par des espaces jusqu'à la taille de sa route, ou
+ *  réponse, une raison ou un pari, et l'étape de la révélation où l'on est. Sans elle, sa longueur dirait « aucune » ou
+ *  une raison, si un visage est posé ou retiré, et la sorte de l'étape (une attribution, le vote, quel badge ou quel
+ *  titre), à quiconque voit passer la demande. Le corps part complété par des espaces jusqu'à la taille de sa route, ou
  *  jusqu'à son multiple suivant. Les espaces après le JSON sont du JSON valide : le serveur lit un corps complété comme
  *  un corps nu (celui d'une fabrication d'avant). Chaque taille est le plus grand corps que le serveur accepte, arrondi
  *  au Kio supérieur ; tests/socle/taille-fixe-sans-base.test.ts le vérifie. Liste fermée.
@@ -51,6 +52,7 @@ export const TAILLES_DES_DEMANDES = Object.freeze({
   'POST /api/repondre': 1024,
   'POST /api/entree/repondre': 1024,
   'POST /api/miroir/parier': 1024,
+  'POST /api/revelation/etape': 1024,
   'POST /api/deviner/poser': 1024,
   'POST /api/deviner/pourquoi': 1024,
 });

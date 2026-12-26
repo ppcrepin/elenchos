@@ -450,11 +450,13 @@ const DEMANDES: { [R in Route & keyof Routes]?: Envoi<R>[] } = {
   'POST /api/miroir/parier': POSITIONS.map((pari) => ({ cercle: ID_LONG, texte: TEXTE_LONG, pari })),
   'POST /api/deviner/poser': [null, ID_LONG].map((visage) => ({ carte: ID_LONG, visage })),
   'POST /api/deviner/pourquoi': RANGS.map((raison) => ({ carte: ID_LONG, raison })),
+  // L'étape : « fin », ou un identifiant de 1 à 64 signes (`ETAPE`, routes/revelation.ts), avec ou sans son jour.
+  'POST /api/revelation/etape': ['fin', 'x', ID_LONG].flatMap((etape) => [{ etape }, { etape, jour: '2026-12-31' }]),
 };
 const corpsNus = (route: Route) => (DEMANDES[route as keyof typeof DEMANDES] as unknown[]).map((e) => Buffer.byteLength(JSON.stringify(e)));
 
 describe('la taille fixe des demandes : le calcul (public/client.js)', () => {
-  test('la liste fermée : la réponse du jour, celle du défi, le pari du miroir, le visage posé, la raison devinée', () => {
+  test('la liste fermée : la réponse du jour, celle du défi, le pari du miroir, le visage posé, la raison devinée, l’étape de la révélation', () => {
     assert.deepEqual(Object.keys(client.TAILLES_DES_DEMANDES).sort(), Object.keys(DEMANDES).sort());
   });
 
@@ -477,7 +479,7 @@ describe('la taille fixe des demandes : le calcul (public/client.js)', () => {
       }
     }
     // Nus, ils auraient trahi le choix : « aucune » ou une raison, un pari ou pas, un visage posé ou retiré.
-    for (const route of ['POST /api/repondre', 'POST /api/entree/repondre', 'POST /api/deviner/poser'] as Route[]) {
+    for (const route of ['POST /api/repondre', 'POST /api/entree/repondre', 'POST /api/deviner/poser', 'POST /api/revelation/etape'] as Route[]) {
       assert.ok(new Set(corpsNus(route)).size >= 2, `${route} : sans taille fixe, la longueur change`);
     }
     // L'exemple de client.js.
@@ -560,7 +562,6 @@ export const HORS_DEMANDES: Readonly<Record<string, string>> = {
   'POST /api/deviner/passer': 'la carte passée : aucun choix dans le corps.',
   'POST /api/deviner/valider': 'un identifiant de cercle, de longueur fixe.',
   'POST /api/repondre/ouvrir': 'le texte ouvert, avant toute réponse.',
-  'POST /api/revelation/etape': 'l’étape de la révélation : son identifiant en dit le type (revue de code, défaut 9 ; le commit du client).',
   'POST /api/fiche': 'le texte de la fiche, public.',
   'POST /api/vu': 'ce qui a été vu, et son cercle.',
   'POST /api/message': 'un interrupteur.',

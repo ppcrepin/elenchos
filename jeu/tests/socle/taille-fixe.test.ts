@@ -99,6 +99,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
   let base: BaseDeTest;
   let s: ServeurDeTest;
   const mesures = new Map<string, Mesure[]>(); // variante → mesures, dans l'ordre de la journée
+  const signaux = new Map<string, number[]>(); // variante → la taille de chaque signal d'étape de la révélation
   const phrases = new Map<string, string | null>();
   const tesRaisons = new Map<string, string | null>();
   const verdicts = new Map<string, string[]>();
@@ -150,6 +151,15 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       uneSession = jeton;
     }
 
+    /** Une demande dont seule la taille compte (sa réponse est hors de `TAILLES_FIXES`) : l'étape de la révélation. */
+    const signaler = async (v: Variante, jeton: string, corps: { etape: string; jour: string }) => {
+      const route: Route = 'POST /api/revelation/etape';
+      const brut = BOURREES.has(v.nom) ? client.corpsDeLaDemande(route, corps) : JSON.stringify(corps);
+      const r = await s.demande('POST', '/api/revelation/etape', { jeton, brut });
+      assert.equal(r.statut, 200, `${v.nom} : ${route} ${JSON.stringify(corps)}, ${r.texte}`);
+      assert.deepEqual(r.json.donnees, { note: true });
+      signaux.set(v.nom, [...(signaux.get(v.nom) ?? []), Buffer.byteLength(brut)]);
+    };
     const mesurer = async (v: Variante, jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown): Promise<any> => {
       const route = `${methode} ${chemin}` as Route;
       const brut = corps === undefined ? undefined : BOURREES.has(v.nom) ? client.corpsDeLaDemande(route, corps) : JSON.stringify(corps);
@@ -202,6 +212,9 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       const etapes = rev.donnees.etapes as EtapeRevelation[];
       tesRaisons.set(v.nom, (etapes.find((x) => x.type === 'auteurs') as Extract<EtapeRevelation, { type: 'auteurs' }>).taRaison);
       verdicts.set(v.nom, etapes.filter((x) => x.type === 'attribution').map((x) => (x as Extract<EtapeRevelation, { type: 'attribution' }>).carte.verdict));
+      // « Suivant », étape par étape, puis la fin : chaque signal dit l'étape où l'on est (son identifiant en dit le type).
+      // Sa réponse, « noté », est hors de la liste : seule la demande compte ici.
+      for (const etape of [...etapes.map((x) => x.id), 'fin']) await signaler(v, jeton, { etape, jour: rev.donnees.jour });
       await mesurer(v, jeton, 'POST', '/api/fiche', { texte: 'T05' });
       await mesurer(v, jeton, 'GET', '/api/moi');
       await mesurer(v, jeton, 'GET', '/api/moi/titres');
@@ -354,6 +367,11 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
         vues.set(m.route, l);
       }
     }
+    for (const v of VARIANTES) {
+      const l = vues.get('POST /api/revelation/etape') ?? { bourrees: new Set(), nues: new Set() };
+      for (const n of signaux.get(v.nom) ?? []) (BOURREES.has(v.nom) ? l.bourrees : l.nues).add(n);
+      vues.set('POST /api/revelation/etape', l);
+    }
     // Chaque route de la liste a été jouée des deux façons ; complétée, sa demande a toujours sa taille.
     assert.deepEqual([...vues.keys()].sort(), Object.keys(client.TAILLES_DES_DEMANDES).sort());
     for (const [route, l] of vues) {
@@ -363,6 +381,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     // Nues, la réponse du jour et celle du défi changent de longueur d'une variante à l'autre (« aucune » ou une raison).
     assert.ok((vues.get('POST /api/repondre')?.nues.size ?? 0) >= 2, 'Répondre, nue : la longueur change');
     assert.ok((vues.get('POST /api/entree/repondre')?.nues.size ?? 0) >= 2, 'le défi, nue : la longueur change');
+    assert.ok((vues.get('POST /api/revelation/etape')?.nues.size ?? 0) >= 2, 'l’étape de la révélation, nue : la longueur change');
   });
 
   test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière ; seuls les refus d’avant le limiteur partent nus', async () => {
