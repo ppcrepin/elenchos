@@ -1,0 +1,36 @@
+From 4603d696b75a5fd3d24bea8711f23285bb4c90fb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:42:57 +0000
+Subject: [PATCH 2/2] Tests du navigateur : les lignes du navigateur suivent le
+ nouvel appel de partiesDeN6
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Le harnais de droits-pages.test.ts réécrit deux lignes de ecrans/droits-pages.js pour montrer les lignes du navigateur ;
+elles passent l'état de la voie e-mail depuis le commit précédent.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/navigateur/droits-pages.test.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/jeu/tests/navigateur/droits-pages.test.ts b/jeu/tests/navigateur/droits-pages.test.ts
+index 903179e4..cb164e15 100644
+--- a/jeu/tests/navigateur/droits-pages.test.ts
++++ b/jeu/tests/navigateur/droits-pages.test.ts
+@@ -97,8 +97,8 @@ const W6 = (WEB_PAGE as MotsWeb).n6;
+ const LIGNES_DU_NAVIGATEUR = [
+   { fichier: 'textes/web.js', de: 'export const WEB = /** @type {MotsDuNavigateur} */ (/** @type {unknown} */ (Object.freeze({})));',
+     par: readFileSync(join(import.meta.dirname, '..', '..', 'web', 'textes-web.js'), 'utf8').replace(/^\/\/ @ts-check/, '') },
+-  { fichier: 'ecrans/droits-pages.js', de: 'const sections = partiesDeN6(web);', par: 'const sections = partiesDeN6(true);' },
+-  { fichier: 'ecrans/droits-pages.js', de: 'const s = partiesDeN6(web)[i];', par: 'const s = partiesDeN6(true)[i];' },
++  { fichier: 'ecrans/droits-pages.js', de: 'const sections = partiesDeN6(web, voieEmailDe(d));', par: 'const sections = partiesDeN6(true, voieEmailDe(d));' },
++  { fichier: 'ecrans/droits-pages.js', de: 'const s = partiesDeN6(web, voieEmailDe(d))[i];', par: 'const s = partiesDeN6(true, voieEmailDe(d))[i];' },
+ ];
+ /** Ce que le navigateur montre d'une partie (ecrans/reglages.js, `partiesDeN6`) : « ton téléphone », et ses deux lignes. */
+ const versLeNavigateur = (sections: readonly Partie[]): Partie[] => sections.map((x) => ({
+-- 
+2.43.0
+

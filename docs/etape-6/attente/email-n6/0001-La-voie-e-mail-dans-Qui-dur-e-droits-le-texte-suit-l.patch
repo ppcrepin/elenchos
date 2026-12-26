@@ -1,0 +1,838 @@
+From 02d2581d4ea65f44aeb6ba0f71b2848c36005307 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:31:50 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?La=20voie=20e-mail=20dans=20=C2=AB=20Qui,?=
+ =?UTF-8?q?=20dur=C3=A9e,=20droits=20=C2=BB=20:=20le=20texte=20suit=20l'?=
+ =?UTF-8?q?=C3=A9tat=20de=20la=20voie,=20sans=20nouvelle=20fabrication?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- REGLAGES.n6Email : deux lignes au présent (l'empreinte, la fenêtre d'Apple ou de Google) et la ligne de Scaleway,
+  appliquées par partiesDeN6 dans l'application et dans un navigateur, et à /confidentialite, seulement quand le
+  serveur offre la voie. Voie éteinte, N6 est exactement le texte d'aujourd'hui.
+- GET /api/droits sert `email` : null voie éteinte ; { dureeTrace } voie offerte, le blanc {dureeTraceScaleway}.
+- SCALEWAY_DUREE_TRACE, nouveau réglage de la voie : sans lui, ou illisible, la voie reste éteinte et le réglage est
+  nommé. voieEmailOfferte (config.ts) donne Voies.email, Droits.email et la page.
+- La ligne « Une demande de code est gardée 24 heures » n'est pas posée : le ménage ne passe qu'une fois par jour.
+- PrivacyInfo.xcprivacy : l'adresse e-mail, liée à l'identité, sans pistage, pour le fonctionnement de l'app.
+- Tests : les deux états, mot pour mot, dans l'application et à /confidentialite ; la voie sans sa durée.
+Aucune migration.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/CONTRAT.md                          |  4 +-
+ jeu/ios/App/App/PrivacyInfo.xcprivacy   | 19 ++++++-
+ jeu/public/ecrans/droits-pages.js       | 16 +++---
+ jeu/public/ecrans/reglages.js           | 47 ++++++++++++++---
+ jeu/public/textes/reglages.js           | 52 ++++++++++++++++--
+ jeu/src/contrat.ts                      |  5 ++
+ jeu/src/serveur/config.ts               | 27 ++++++++--
+ jeu/src/serveur/connexion.ts            |  4 +-
+ jeu/src/serveur/pages.ts                | 66 +++++++++++++++++++----
+ jeu/src/serveur/routes/reglages.ts      | 12 +++--
+ jeu/tests/interface/textes.test.ts      | 70 ++++++++++++++++++++++++-
+ jeu/tests/navigateur/entree.test.ts     |  2 +-
+ jeu/tests/navigateur/harnais.ts         |  5 +-
+ jeu/tests/socle/compte.test.ts          |  2 +-
+ jeu/tests/socle/pages-sans-base.test.ts | 66 +++++++++++++++++++++--
+ jeu/tests/socle/reglages.test.ts        | 21 ++++++--
+ 16 files changed, 362 insertions(+), 56 deletions(-)
+
+diff --git a/jeu/CONTRAT.md b/jeu/CONTRAT.md
+index dd238993..79e3807e 100644
+--- a/jeu/CONTRAT.md
++++ b/jeu/CONTRAT.md
+@@ -258,7 +258,7 @@ L'appareil n'est pas une règle du jeu : l'application lit seulement si elle tou
+ 
+ Le vérificateur lie la fin de la connexion à l'application qui l'a commencée : un code de retour intercepté ne vaut rien sans lui. Rien de Google ni d'Apple n'est chargé dans l'application avant le toucher (P-10).
+ 
+-**L'e-mail** (allumé à l'étape 4, avec le domaine : le réglage `VOIE_EMAIL=allumee` et ceux de Scaleway ; construit et testé à l'étape 2, travail 2-3, contre un faux service) :
++**L'e-mail** (allumé avec le domaine, avant l'envoi à Apple, D-146 point 1 : le réglage `VOIE_EMAIL=allumee` et ceux de Scaleway, dont `SCALEWAY_DUREE_TRACE`, la durée de la trace d'un envoi chez Scaleway, écrite en mots, « 30 jours » ou « un mois » ; sans elle, ou illisible, la voie reste éteinte et le réglage est nommé ; construit et testé à l'étape 2, travail 2-3, contre un faux service) :
+ - `POST /api/compte/email` : **envoyé** `{ adresse }` ; **reçu** `{ minutes: 15 }` (P-41). L'écran du code affiche « Code envoyé à {adresse} », l'adresse étant gardée dans la mémoire du script seulement (P-11). Si iOS a fermé l'application pendant le passage par Mail, l'adresse est perdue avec cette mémoire : le joueur la retape et demande un nouveau code (lecture de 2-3). Trois codes par adresse et par quart d'heure ; l'envoi part après la réponse, pour que sa durée ne dise rien. **Erreurs** : `adresse_invalide`, `trop_de_codes`, `indisponible` (pas de domaine : le bouton n'apparaît pas, `voies.email` faux), `etape_incorrecte`.
+ - `POST /api/compte/code` : **envoyé** `{ code, adresse }` (`adresse` ajouté par 2-3 : sans session, rien d'autre ne lie le code à qui l'a demandé) ; **reçu** `ResultatConnexion`. Chacun des codes encore valables de l'adresse est accepté ; un essai faux compte pour tous (5 essais en tout) ; un code juste les consomme tous. **Erreurs** : `code_faux`, `code_expire`, `trop_essais`, `etape_incorrecte`.
+ - **Personne ne peut savoir si une adresse a un compte.** En mode `connexion`, une adresse inconnue reçoit la même réponse ; aucun e-mail ne part, et tout code est faux. Savoir qu'une adresse joue à un jeu politique serait déjà une donnée sensible.
+@@ -467,7 +467,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
+   - le message de 18h, de notre côté ; `mesures.compter`, faux si tu as refusé qu'on compte tes gestes ; `finDuTest`, le dernier jour du jeu, écrit par le serveur (« Elenchos s'arrête le 31 mars. Ensuite, tout est effacé. », `REGLAGES.duree`), ou `null` sans `FIN_DU_TEST` : c'est le cas de la version publique (D-075) ;
+   - `carteRefusee`, vrai si tu as vu la nouvelle carte d'accord sans l'accepter (la marque, 2.3) et que ton accord n'est pas à jour : la règle même qui retient tes messages, de 18h et d'arrivée (2.3, 2.7), à l'instant de la lecture. L'écran, à construire par Front-end, ne montre la ligne de la bascule du message que s'il est vrai ; il renvoie la marque chaque fois qu'il montre la carte, et la route le supporte (une seule marque, `{ note: true }` à chaque fois tant que l'accord n'est pas à jour ; ensuite, `introuvable`) ; il relit les Réglages après l'accord, sinon la ligne reste affichée. Absent, il se lit faux : un serveur plus ancien ne l'envoie pas, et ne retient aucun message (`DECISIONS-TECHNIQUES.md`, 6.4).
+ - `POST /api/message { actif }` : couper ou rallumer le message de 18h pour tous ses appareils (D-029). L'interrupteur des Réglages n'est allumé que si le message part vraiment (accord d'iOS donné, et rien de coupé) ; éteint, un toucher le rallume de notre côté, puis demande l'accord d'iOS s'il n'a jamais été demandé (le joueur a vu la révélation de son défi : D-005, condition 1). Si iOS a refusé, la phrase de N10 renvoie aux Réglages de l'iPhone.
+-- `GET /api/droits` → `Droits` : les blancs de « Qui, durée, droits » (N6), `responsable`, `prenom` et `contact`, réglés par le porteur chez l'hébergeur (`RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`), jamais écrits dans le dépôt. Sans session. **Erreur** : `indisponible` en ligne tant qu'ils ne sont pas tous réglés (en local, les crochets de l'annexe). Le texte de N6 est un mot fixe de l'application (`public/textes/reglages.js`) : la version publique de `docs/etape-6/sortie/juridique.md` (2.1), posée par UX (D-075) ; sa mise en forme d'UX est faite et relue (Cohérence, puis le Vérificateur) : la marque `A_ECRIRE` de `miseEnFormeUX` est levée le 21 décembre 2026 (la clé reste : le serveur exige un texte).
++- `GET /api/droits` → `Droits` : les blancs de « Qui, durée, droits » (N6), `responsable`, `prenom` et `contact`, réglés par le porteur chez l'hébergeur (`RESPONSABLE`, `RESPONSABLE_PRENOM`, `RESPONSABLE_CONTACT`), jamais écrits dans le dépôt ; et `email`, la voie e-mail, exactement quand `Voies.email` est vrai (`voieEmailOfferte`, `src/serveur/config.ts`) : `{ dureeTrace }`, le blanc `{dureeTraceScaleway}` (réglage `SCALEWAY_DUREE_TRACE`) ; `null` sinon. Avec elle, N6 prend les lignes de `REGLAGES.n6Email` (deux lignes au présent, la ligne de Scaleway) ; `/confidentialite` aussi, par la même règle. L'application embarque ces lignes : la voie s'allume sans nouvelle fabrication. Une application d'avant ce champ l'ignore. Sans session. **Erreur** : `indisponible` en ligne tant qu'ils ne sont pas tous réglés (en local, les crochets de l'annexe). Le texte de N6 est un mot fixe de l'application (`public/textes/reglages.js`) : la version publique de `docs/etape-6/sortie/juridique.md` (2.1), posée par UX (D-075) ; sa mise en forme d'UX est faite et relue (Cohérence, puis le Vérificateur) : la marque `A_ECRIRE` de `miseEnFormeUX` est levée le 21 décembre 2026 (la clé reste : le serveur exige un texte).
+ - `POST /api/tout-effacer` : **envoyé** `EnvoiToutEffacer` ; **reçu** `ToutEfface` (`efface`, `voie`, `revoque`).
+   - **La feuille d'Apple, pour un compte Apple.** Au toucher sur « Tout effacer » (N14), l'application ouvre la feuille d'Apple (Face ID). Elle envoie le code d'autorisation qu'elle rend, ou `apple: null` si le joueur l'a fermée. Les autres comptes n'ouvrent pas la feuille.
+   - **L'effacement d'abord** (P-33, P-38), immédiat et réel dans la base ; aucun message au cercle (D-045). Deux transactions, dans cet ordre : sous le module du jeu, au nom du joueur, l'accroche des départs de Deviner (`deviner.avantDepart`, 2-5 : la règle 4 sur les comptes de la semaine) puis le départ de toutes ses places ; sous le module du ménage, le joueur et tout ce qui porte son identifiant, et les cercles restés sans membre (`src/base/effacement.ts`). Le ménage n'a pas le droit d'écrire les comptes de la semaine : d'où les deux temps. Rejouées une fois si la seconde échoue (sans effet la seconde fois). Partent aussi ses abonnements au message et toutes ses sessions.
+diff --git a/jeu/ios/App/App/PrivacyInfo.xcprivacy b/jeu/ios/App/App/PrivacyInfo.xcprivacy
+index 4f0d6df0..0d79ac1e 100644
+--- a/jeu/ios/App/App/PrivacyInfo.xcprivacy
++++ b/jeu/ios/App/App/PrivacyInfo.xcprivacy
+@@ -17,8 +17,11 @@
+   - Analytics s'ajoute aux réponses (« Sensitive Info ») le jour où la part de « aucune » ou les comptes de réglage
+     s'allument (COMPTES_DE_REGLAGE, src/base/totaux.ts), et aux paris (« Gameplay Content ») le jour où les mesures de
+     justesse sont écrites (ajouterMesure, appelée nulle part aujourd'hui).
+-  - Pas d'adresse e-mail dans cette version (la connexion par e-mail viendra avec le domaine, D-075) : à ajouter ici
+-    ce jour-là. Pas de diagnostics : aucun outil de plantage, aucune route d'erreur vers le serveur.
++  - L'adresse e-mail (« Email Address »), liée au compte, pour le jeu lui-même : la connexion par e-mail s'allume avant
++    l'envoi à Apple (D-146, point 1). L'adresse part vers notre serveur, qui n'en garde qu'une empreinte liée au compte,
++    et passe par Scaleway, qui envoie le code et garde une trace de l'envoi, avec l'adresse (REGLAGES.n6Email). Déclarée
++    même voie éteinte : le manifeste est embarqué, et la voie s'allume sans nouvelle fabrication.
++    Pas de diagnostics : aucun outil de plantage, aucune route d'erreur vers le serveur.
+   Ces lignes doivent dire la même chose que la « confidentialité de l'app » remplie dans App Store Connect
+   (docs/etape-6/sortie/fiche-app-store-technique.md) ; qui change l'une change l'autre.
+ -->
+@@ -44,6 +47,18 @@
+ 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+ 			</array>
+ 		</dict>
++		<dict>
++			<key>NSPrivacyCollectedDataType</key>
++			<string>NSPrivacyCollectedDataTypeEmailAddress</string>
++			<key>NSPrivacyCollectedDataTypeLinked</key>
++			<true/>
++			<key>NSPrivacyCollectedDataTypeTracking</key>
++			<false/>
++			<key>NSPrivacyCollectedDataTypePurposes</key>
++			<array>
++				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
++			</array>
++		</dict>
+ 		<dict>
+ 			<key>NSPrivacyCollectedDataType</key>
+ 			<string>NSPrivacyCollectedDataTypeSensitiveInfo</string>
+diff --git a/jeu/public/ecrans/droits-pages.js b/jeu/public/ecrans/droits-pages.js
+index cad9f375..04af583f 100644
+--- a/jeu/public/ecrans/droits-pages.js
++++ b/jeu/public/ecrans/droits-pages.js
+@@ -1,8 +1,8 @@
+ // @ts-check
+ // « Qui, durée, droits » en pages (D-115, point 2 ; mots-jeu-entier.md, partie 10.5) : une ouverture, puis chaque partie
+ // sur des écrans qu'on tourne. Le même dessin dans les Réglages (ecrans/reglages.js) et dans la feuille de la carte
+-// d'accord (ecrans/entree.js), avec ses blancs (`GET /api/droits`) et, dans un navigateur, les lignes de la porte web
+-// (`partiesDeN6`).
++// d'accord (ecrans/entree.js), avec ses blancs (`GET /api/droits`), les lignes de la voie e-mail quand le serveur l'offre,
++// et, dans un navigateur, les lignes de la porte web (`partiesDeN6`).
+ //
+ // - L'ouverture : le cadre « En bref », mot pour mot, puis les onze titres, à la suite, soulignés, séparés par « · ».
+ //   VoiceOver lit la rangée comme une liste nommée « Sommaire » ; les « · » ne sont pas lus. « Qui » et « Âge », plus
+@@ -30,7 +30,7 @@
+ import { feuille, h, p, small, t } from '../composants.js';
+ import { TEXTES } from '../textes.js';
+ import { remplir } from '../typo.js';
+-import { partiesDeN6 } from './reglages.js';
++import { blancsDeN6, partiesDeN6, voieEmailDe } from './reglages.js';
+ 
+ /** @typedef {import('../../src/contrat.ts').Droits} Droits */
+ /** @typedef {import('../composants.js').EnfantSimple} EnfantSimple */
+@@ -66,8 +66,6 @@ export function revenirAuSommaire(l) {
+   l.main = 'sommaire';
+ }
+ 
+-/** Les blancs de N6. @param {Droits} d */
+-const blancsDe = (d) => ({ responsable: d.responsable, prenom: d.prenom, contact: d.contact });
+ 
+ /** Ouvrir une partie depuis le sommaire : sa coupe se refait (le texte a pu changer de taille depuis).
+  *  @param {Lecture} l @param {number} i @param {() => void} rendre */
+@@ -87,8 +85,8 @@ function ouvrir(l, i, rendre) {
+  */
+ export function ouverture(l, d, web, rendre) {
+   const N = R.n6;
+-  const blancs = blancsDe(d);
+-  const sections = partiesDeN6(web);
++  const blancs = blancsDeN6(d);
++  const sections = partiesDeN6(web, voieEmailDe(d));
+   const point = () => h('span', { classe: 'point', 'aria-hidden': 'true' }, '·');
+   return [
+     h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
+@@ -112,9 +110,9 @@ export function ouverture(l, d, web, rendre) {
+  */
+ export function partie(l, d, web, niveau, rendre) {
+   const i = l.partie ?? 0;
+-  const s = partiesDeN6(web)[i];
++  const s = partiesDeN6(web, voieEmailDe(d))[i];
+   if (s === undefined) return { haut: [], gestes: null };
+-  const blancs = blancsDe(d);
++  const blancs = blancsDeN6(d);
+   const coupe = l.coupes[i];
+   const total = s.lignes.length;
+   // Pas encore mesurée : la partie entière, d'abord seule (tient-elle sur un écran ?), puis, sinon, avec la ligne
+diff --git a/jeu/public/ecrans/reglages.js b/jeu/public/ecrans/reglages.js
+index 2e5d875c..3e0f1d32 100644
+--- a/jeu/public/ecrans/reglages.js
++++ b/jeu/public/ecrans/reglages.js
+@@ -1050,22 +1050,53 @@ function dessinerPseudo(vue, g, r, onglets) {
+  *  (`partiesDeN6`). @param {Droits} d @param {2 | 3} niveau @param {boolean} [web] */
+ export function texteDeN6(d, niveau = 2, web = false) {
+   const N = R.n6;
+-  const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
++  const blancs = blancsDeN6(d);
+   const partie = (/** @type {string} */ x) => (niveau === 2 ? titre(x, 2) : h('h3', { classe: 'ttl' }, t(x)));
+   return [
+     h('div', { classe: 'box' }, N.enBref.map((x) => p(remplir(x, blancs)))),
+-    ...partiesDeN6(web).flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
++    ...partiesDeN6(web, voieEmailDe(d)).flatMap((s) => [partie(s.titre), ...s.lignes.map((x) => p(remplir(x, blancs)))]),
+   ];
+ }
+ 
+-/** Les parties de N6. Dans l'application : `REGLAGES.n6.sections`, telles quelles. Dans un navigateur (porte web) : les
+- *  mêmes, avec les changements de `WEB.n6` (textes/web.js) : « ton iPhone » remplacé, deux lignes ajoutées.
+- *  @param {boolean} web @returns {readonly { titre: string, lignes: readonly string[] }[]} */
+-export function partiesDeN6(web) {
++/** La voie e-mail que dit `GET /api/droits` : `d.email`, ou null s'il est absent (un serveur d'avant ce champ, qui
++ *  n'offre pas la voie dans ce cas). @param {Droits} d @returns {boolean} */
++export function voieEmailDe(d) {
++  return (d.email ?? null) !== null;
++}
++
++/** Les blancs de N6, ceux de `GET /api/droits` : les trois de l'hébergeur et, la voie e-mail offerte, la durée de la
++ *  trace chez Scaleway ({dureeTraceScaleway}, dans la ligne de `REGLAGES.n6Email`).
++ *  @param {Droits} d @returns {Record<string, string>} */
++export function blancsDeN6(d) {
++  const blancs = { responsable: d.responsable, prenom: d.prenom, contact: d.contact };
++  const email = d.email ?? null;
++  return email === null ? blancs : { ...blancs, dureeTraceScaleway: email.dureeTrace };
++}
++
++/** Les parties de N6. Dans l'application, voie e-mail éteinte : `REGLAGES.n6.sections`, telles quelles. La voie e-mail
++ *  offerte (`email`, d'après `GET /api/droits`) : les changements de `REGLAGES.n6Email` d'abord, deux lignes au présent
++ *  et la ligne de Scaleway (le même texte qu'à /confidentialite, src/serveur/pages.ts). Dans un navigateur (porte web),
++ *  ensuite, ceux de `WEB.n6` (textes/web.js) : « ton iPhone » remplacé, deux lignes ajoutées.
++ *  @param {boolean} web @param {boolean} [email]
++ *  @returns {readonly { titre: string, lignes: readonly string[] }[]} */
++export function partiesDeN6(web, email = false) {
+   const N = R.n6;
+-  if (!web) return N.sections;
++  /** @type {readonly { titre: string, lignes: readonly string[] }[]} */
++  let parties = N.sections;
++  if (email) {
++    const { remplacer, ajouts } = R.n6Email;
++    parties = parties.map((s) => ({
++      titre: s.titre,
++      lignes: s.lignes.flatMap((x) => {
++        const ligne = remplacer.find((r) => r.partie === s.titre && r.de === x)?.par ?? x;
++        const ajout = ajouts.find((a) => a.partie === s.titre && x.startsWith(a.apres));
++        return ajout ? [ligne, ajout.ligne] : [ligne];
++      }),
++    }));
++  }
++  if (!web) return parties;
+   const { remplacer, ajouts } = W.n6;
+-  return N.sections.map((s) => ({
++  return parties.map((s) => ({
+     titre: s.titre,
+     lignes: s.lignes.flatMap((x) => {
+       const ligne = x.split(remplacer.de).join(remplacer.par);
+diff --git a/jeu/public/textes/reglages.js b/jeu/public/textes/reglages.js
+index ba0867dc..fec508df 100644
+--- a/jeu/public/textes/reglages.js
++++ b/jeu/public/textes/reglages.js
+@@ -241,8 +241,8 @@ export const REGLAGES = Object.freeze({
+    * compte »), que le jeu ne calcule pas encore, et le code par e-mail (« Ce qui est gardé »), tant que sa voie est
+    * éteinte (partie 10.2). Le portrait du joueur, dans Moi depuis « Moi, réduit » (23 décembre 2026), est au présent
+    * (D-077, point 9 ; premier-jour-juridique.md).
+-   * Les deux phrases de la voie e-mail (Scaleway, la demande de code gardée 24 heures) ne sont pas ici : rien ne passe
+-   * par Scaleway tant que la voie est éteinte. Elles s'ajoutent quand elle s'allume.
++   * Les lignes de la voie e-mail (la ligne de Scaleway, et deux lignes au présent) ne sont pas ici : rien ne passe par
++   * Scaleway tant que la voie est éteinte. Elles sont dans `n6Email`, plus bas, et s'appliquent quand elle s'allume.
+    */
+   n6: Object.freeze({
+     titre: 'Qui, durée, droits',
+@@ -282,8 +282,8 @@ export const REGLAGES = Object.freeze({
+         titre: 'Ce qui est gardé',
+         lignes: Object.freeze([
+           'Ton pseudo, et le nom de tes cercles.',
+-          // Au futur, comme le code par e-mail, absent de la 1.0 (D-075 ; sortie-juridique-confirmations.md, partie 2).
+-          // Le jour où la voie s'allume, cette ligne repasse au présent, avec les deux lignes de la voie e-mail (2.1).
++          // Au futur, tant que la voie e-mail est éteinte (sortie-juridique-confirmations.md, partie 2). Allumée, cette
++          // ligne passe au présent, avec la ligne de Scaleway : `n6Email`, plus bas.
+           'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.',
+           'Ton accord : sa date et la version de la carte.',
+           // La marque de la carte refusée, qui coupe tout message du jeu (UX, reglages-aucun-message-ux.md, 3 ; confirmée
+@@ -407,4 +407,48 @@ export const REGLAGES = Object.freeze({
+      *  Vérificateur ; seconde revue de code, F1). La clé reste : le serveur exige un texte (src/serveur/pages.ts). */
+     miseEnFormeUX: 'Faite le 21 décembre 2026, relue par Cohérence et le Vérificateur.',
+   }),
++
++  /**
++   * N6 quand la connexion par e-mail est offerte (D-146 point 1 ; mots-jeu-entier.md, partie 10.2). Le serveur le dit
++   * dans `GET /api/droits` (`email` non nul : VOIE_EMAIL=allumee avec tous ses réglages, src/serveur/config.ts,
++   * `voieEmailOfferte`). Voie éteinte, rien ne s'applique : N6 est `n6`, mot pour mot. Construit comme `WEB.n6`
++   * (jeu/web/textes-web.js), appliqué par `partiesDeN6` (ecrans/reglages.js), dans l'application comme dans un
++   * navigateur, et par src/serveur/pages.ts à `/confidentialite` : l'application embarque ces mots, et le texte devient
++   * juste le jour où la voie s'allume, sans nouvelle fabrication. Si elle s'éteint, il redevient juste tout seul.
++   * - `remplacer` : dans sa partie, la ligne `de`, mot pour mot, devient `par` ;
++   * - `ajouts` : une ligne, juste après la ligne de sa partie qui commence par `apres`.
++   * Les mots, à relire par Juridique :
++   * - l'empreinte : la forme de 10.2 (« Sans la clé, gardée à part » ; « Le jeu ne garde jamais ton adresse
++   *   elle-même », au présent), avec « si tu choisis le code par e-mail », les mots de la ligne de Scaleway ;
++   * - « Si tu te connectes avec Apple ou Google » : la ligne de la fenêtre ne vaut plus que pour deux voies sur trois
++   *   (10.2) ;
++   * - Scaleway : les mots de Juridique (rapports/qui-duree-droits-forme-juridique.md, 1.2), qui corrigent ceux de
++   *   sortie/juridique.md, 2.1 (« le temps d'envoyer le code » était faux). Son blanc, {dureeTraceScaleway}, n'est pas
++   *   ici : le serveur le sert avec `GET /api/droits` (`email.dureeTrace`), d'après le réglage SCALEWAY_DUREE_TRACE
++   *   saisi chez l'hébergeur. Sans lui, la voie reste éteinte (config.ts).
++   * La ligne « Une demande de code est gardée 24 heures, pour limiter les essais » n'est pas posée : le ménage ne passe
++   * qu'une fois par jour, à 4 h (src/base/menage.ts), et une demande peut rester près de 48 heures. Ses mots sont à
++   * reprendre par Juridique.
++   */
++  n6Email: Object.freeze({
++    remplacer: Object.freeze([
++      Object.freeze({
++        partie: 'Ce qui est gardé',
++        de: 'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.',
++        par: 'Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu choisis le code par e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître. Sans la clé, gardée à part, on ne peut pas en retrouver l’identifiant. Le jeu ne garde jamais ton adresse elle-même.',
++      }),
++      Object.freeze({
++        partie: 'Où, et chez qui',
++        de: 'Pour te connecter, une fenêtre d’Apple ou de Google s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu’un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t’y connectes, jamais ce que tu réponds.',
++        par: 'Si tu te connectes avec Apple ou Google, une fenêtre de leur part s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu’un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t’y connectes, jamais ce que tu réponds.',
++      }),
++    ]),
++    ajouts: Object.freeze([
++      Object.freeze({
++        partie: 'Où, et chez qui',
++        apres: 'Ces deux sociétés sont américaines.',
++        ligne: 'Si tu choisis le code par e-mail, ton adresse passe par Scaleway, un service français d’envoi d’e-mails, pour t’envoyer le code. Il ne la traite que pour cet envoi, selon un contrat qui l’y oblige (RGPD, article 28). Le code vaut 15 minutes. Scaleway garde une trace de l’envoi, avec ton adresse, pendant {dureeTraceScaleway}.',
++      }),
++    ]),
++  }),
+ });
+diff --git a/jeu/src/contrat.ts b/jeu/src/contrat.ts
+index 7dc0033e..0b0105e3 100644
+--- a/jeu/src/contrat.ts
++++ b/jeu/src/contrat.ts
+@@ -998,6 +998,11 @@ export type Droits = {
+   readonly prenom: string;
+   /** « [adresse e-mail] » de contact. */
+   readonly contact: string;
++  /** La connexion par e-mail, quand le serveur l'offre (exactement quand `Voies.email` est vrai : `voieEmailOfferte`,
++   *  src/serveur/config.ts) : N6 prend alors les lignes de `REGLAGES.n6Email`, et `dureeTrace` remplit leur blanc
++   *  {dureeTraceScaleway} (réglage SCALEWAY_DUREE_TRACE, par exemple « 30 jours »). null : la voie est éteinte, N6
++   *  garde son texte sans elle. Absent : un serveur d'avant ce champ ; l'interface le lit comme null. */
++  readonly email: { readonly dureeTrace: string } | null;
+ };
+ 
+ /** `POST /api/tout-effacer`. `apple` : pour un compte Apple, ce que rend la feuille d'Apple montrée à la confirmation
+diff --git a/jeu/src/serveur/config.ts b/jeu/src/serveur/config.ts
+index 2fd6c1ab..c0a6b4eb 100644
+--- a/jeu/src/serveur/config.ts
++++ b/jeu/src/serveur/config.ts
+@@ -102,8 +102,11 @@ export type Config = {
+   google: { idClient: string; secretClient: string } | null;
+   /** La voie e-mail (étape 2, travail 2-3 ; email.ts) : l'envoi du code par le service d'e-mails de Scaleway. ÉTEINTE
+    *  tant que VOIE_EMAIL ne vaut pas « allumee » : elle ne s'allume qu'avec le domaine (D-060, point 2 ; étape 4), qui
+-   *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés. */
+-  email: { cle: string; projet: string; expediteur: string; region: string } | null;
++   *  donne l'adresse d'expédition. Allumée sans tous ses réglages, elle reste éteinte et leurs noms sont signalés.
++   *  `dureeTrace` (SCALEWAY_DUREE_TRACE) : combien de temps Scaleway garde la trace d'un envoi, le blanc de la ligne de
++   *  Scaleway dans N6 (`REGLAGES.n6Email`, servi par `GET /api/droits` et à /confidentialite). Sans lui, la voie reste
++   *  éteinte : le texte de confidentialité ne dit jamais la voie à moitié (mots-jeu-entier.md, 10.4). */
++  email: { cle: string; projet: string; expediteur: string; region: string; dureeTrace: string } | null;
+   /** La porte web (CONTRAT.md, partie 12) : vraie seulement si VOIE_WEB vaut « oui » (espaces autour retirés). */
+   voieWeb: boolean;
+   /** Les deux clés du message dans un navigateur (VAPID) : lues seulement porte web allumée ; null sinon, ou sans elles. */
+@@ -124,6 +127,17 @@ export type Config = {
+ /** Les trois clés du serveur, que la page `/preparer` tire au hasard (pages/preparer.js). */
+ export const CLES_DU_SERVEUR = ['SECRET_SESSION', 'CLE_REPONSES', 'CLE_IDENTITES'] as const;
+ 
++/** SCALEWAY_DUREE_TRACE : une durée en mots, comme N6 l'écrit après « pendant » (« 30 jours », « un mois »). */
++export const DUREE_TRACE = /^(?:un|une|[1-9][0-9]{0,2}) (?:jours?|semaines?|mois|ans?)$/;
++
++/** La voie e-mail offerte : allumée avec tous ses réglages (`email`, la durée de la trace comprise), et les deux clés du
++ *  serveur sans lesquelles elle ne marche pas. La même règle donne `Voies.email` (connexion.ts, `voiesOffertes`),
++ *  `Droits.email` (`GET /api/droits`) et les lignes de la voie à /confidentialite (pages.ts) : N6 dit la voie
++ *  exactement quand le bouton « e-mail » est offert. */
++export function voieEmailOfferte(c: Pick<Config, 'email' | 'secretSession' | 'cleIdentites'>): boolean {
++  return c.email !== null && c.secretSession !== null && c.cleIdentites !== null;
++}
++
+ /** Les réglages qui n'ont le droit d'exister qu'en local (CONTRAT.md, partie 5 ; garde-horaires.ts). */
+ export const REGLAGES_DANGEREUX = ['IGNORER_HORAIRES', 'HORLOGE_VITESSE', 'HORLOGE_DEPART', 'CODES_ESSAI_LOCAUX'] as const;
+ 
+@@ -339,11 +353,18 @@ export function lireConfig(env: NodeJS.ProcessEnv): Config {
+     const projetOk = projet !== null && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projet);
+     const expediteurOk = expediteur !== null && expediteur.length <= 254 && /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(expediteur);
+     const regionOk = /^[a-z]{2}-[a-z]{3}$/.test(region);
++    // La durée, telle que N6 l'écrit après « pendant » : « 30 jours », « un mois », « 13 mois ». Rien d'autre n'entre
++    // dans le texte de confidentialité (ni balise, ni phrase).
++    const dureeTrace = val('SCALEWAY_DUREE_TRACE');
++    const dureeOk = dureeTrace !== null && DUREE_TRACE.test(dureeTrace);
+     if (!cleOk) signaler('SCALEWAY_CLE_SECRETE');
+     if (!projetOk) signaler('SCALEWAY_ID_PROJET');
+     if (!expediteurOk) signaler('EMAIL_EXPEDITEUR');
+     if (!regionOk) signaler('SCALEWAY_REGION');
+-    if (cleOk && projetOk && expediteurOk && regionOk) email = { cle: cleEmail, projet: projet.toLowerCase(), expediteur, region };
++    if (!dureeOk) signaler('SCALEWAY_DUREE_TRACE');
++    if (cleOk && projetOk && expediteurOk && regionOk && dureeOk) {
++      email = { cle: cleEmail, projet: projet.toLowerCase(), expediteur, region, dureeTrace };
++    }
+   }
+ 
+   // La porte web : éteinte sans VOIE_WEB=oui, sans rien signaler ni lire de plus (règle 0 du cahier).
+diff --git a/jeu/src/serveur/connexion.ts b/jeu/src/serveur/connexion.ts
+index 0c5eedcc..ce52dbe7 100644
+--- a/jeu/src/serveur/connexion.ts
++++ b/jeu/src/serveur/connexion.ts
+@@ -80,7 +80,7 @@ import { enTransaction } from '../base/connexion.ts';
+ import { pseudoComparaison } from '../regles/cercle.ts';
+ import type { VerificateurApple, JetonApple } from './apple.ts';
+ import { JetonAppleRefuse } from './apple.ts';
+-import type { Config } from './config.ts';
++import { voieEmailOfferte, type Config } from './config.ts';
+ import { b64url, empreinte, empreinteIdentite, jetonAuHasard } from './crypto.ts';
+ import {
+   CODES_PAR_QUART_D_HEURE, creerEnvoyeurEmail, DUREE_CODE_MS, ESSAIS_PAR_CODE, normaliserAdresse, QUART_D_HEURE_MS,
+@@ -140,7 +140,7 @@ export function voiesOffertes(d: Pick<DependancesConnexion, 'config' | 'verifica
+     // Sur la porte web, jamais Apple : sa connexion passe par l'application (CONTRAT.md, partie 12, C5).
+     apple: porte !== 'web' && d.config.apple !== null && d.verificateur !== null,
+     google: d.config.google !== null && secrets,
+-    email: d.config.email !== null && secrets,
++    email: voieEmailOfferte(d.config),
+   };
+ }
+ 
+diff --git a/jeu/src/serveur/pages.ts b/jeu/src/serveur/pages.ts
+index f33e561c..bf75ad83 100644
+--- a/jeu/src/serveur/pages.ts
++++ b/jeu/src/serveur/pages.ts
+@@ -2,7 +2,9 @@
+ // avec un seul petit script pour la page d'invitation »). Étape 2, travail 2-10.
+ // - `GET /` : la page publique, N1 dans sa variante web ;
+ // - `GET /confidentialite` : « Qui, durée, droits » (N6), la politique de confidentialité que lit Apple, avec les mêmes
+-//   blancs que `GET /api/droits` (RESPONSABLE, RESPONSABLE_PRENOM, RESPONSABLE_CONTACT) ;
++//   blancs que `GET /api/droits` (RESPONSABLE, RESPONSABLE_PRENOM, RESPONSABLE_CONTACT) ; la voie e-mail offerte
++//   (`voieEmailOfferte`, config.ts), avec les lignes de `REGLAGES.n6Email` et la durée de SCALEWAY_DUREE_TRACE, comme
++//   l'application ;
+ // - `GET /invitation` : la page d'invitation quand l'application n'est pas là (2.2). Sur un iPhone, les trois gestes
+ //   (installer Elenchos depuis l'App Store, revenir à la conversation, toucher de nouveau le lien) ; ailleurs, N2. Ses balises d'aperçu sont fixes, sans pseudo (1.1). Son script (pages/invitation.js) ne
+ //   lit jamais le jeton (ce qui suit « # ») et n'envoie que `POST /api/compteur { sorte }`. Quand l'application est là,
+@@ -37,7 +39,7 @@
+ import { readFileSync } from 'node:fs';
+ import { join } from 'node:path';
+ import { pathToFileURL } from 'node:url';
+-import type { Config } from './config.ts';
++import { voieEmailOfferte, type Config } from './config.ts';
+ import type { Route } from './journal.ts';
+ import { typographier } from './phrases.ts';
+ import { DOSSIER_PAGES } from './preparation.ts';
+@@ -106,6 +108,13 @@ export type MotsDesPages = {
+   readonly confidentialite: {
+     readonly titre: string; readonly enBref: readonly string[]; readonly sections: readonly Section[]; readonly miseEnFormeUX: string;
+   };
++  /** Les lignes de la voie e-mail : `REGLAGES.n6Email`, appliquées seulement la voie offerte (`partiesDeLaConfidentialite`). */
++  readonly confidentialiteEmail: N6Email;
++};
++/** `REGLAGES.n6Email` (public/textes/reglages.js) : des lignes remplacées, mot pour mot, et des lignes ajoutées. */
++export type N6Email = {
++  readonly remplacer: readonly { readonly partie: string; readonly de: string; readonly par: string }[];
++  readonly ajouts: readonly { readonly partie: string; readonly apres: string; readonly ligne: string }[];
+ };
+ /** Les mots des pages sur la porte web (`WEB.pages`, web/textes-web.js), réglage VOIE_WEB allumé seulement :
+  *  `description` remplace celle de l'aperçu de la page d'invitation, `ordinateur` remplace N2 sur un ordinateur. */
+@@ -119,7 +128,9 @@ export type MotsDuNavigateur = {
+ export async function lireLesMots(): Promise<MotsDesPages> {
+   const charger = async (fichier: string) => (await import(pathToFileURL(join(DOSSIER_PUBLIC, 'textes', fichier)).href)) as Record<string, unknown>;
+   const p = (await charger('pages.js')).PAGES as Omit<MotsDesPages, 'confidentialite'> | undefined;
+-  const n6 = ((await charger('reglages.js')).REGLAGES as { n6?: MotsDesPages['confidentialite'] } | undefined)?.n6;
++  const reglages = (await charger('reglages.js')).REGLAGES as { n6?: MotsDesPages['confidentialite']; n6Email?: N6Email } | undefined;
++  const n6 = reglages?.n6;
++  const n6Email = reglages?.n6Email;
+   const textes = (o: unknown, cles: readonly string[]): boolean =>
+     typeof o === 'object' && o !== null && cles.every((k) => typeof (o as Record<string, unknown>)[k] === 'string');
+   const liste = (l: unknown): boolean => Array.isArray(l) && l.length > 0 && l.every((x) => typeof x === 'string');
+@@ -132,7 +143,33 @@ export async function lireLesMots(): Promise<MotsDesPages> {
+     || !Array.isArray(n6.sections) || n6.sections.length === 0 || !n6.sections.every((s) => textes(s, ['titre']) && liste(s.lignes))) {
+     throw new Error('pages : les mots de public/textes/pages.js ou de REGLAGES.n6 sont incomplets');
+   }
+-  return { ...p, confidentialite: n6 };
++  // Les lignes de la voie e-mail : chacune s'accroche à une seule ligne de N6, dans sa partie. Une ligne de N6 changée
++  // sans elles arrête le démarrage, au lieu d'un texte de la voie à moitié appliqué.
++  const lignesDe = (partie: string) => n6.sections.find((x) => x.titre === partie)?.lignes ?? [];
++  const objets = (l: unknown, cles: readonly string[]): boolean => Array.isArray(l) && l.every((x) => textes(x, cles));
++  if (!n6Email || !objets(n6Email.remplacer, ['partie', 'de', 'par']) || !objets(n6Email.ajouts, ['partie', 'apres', 'ligne'])
++    || !n6Email.remplacer.every((r) => lignesDe(r.partie).filter((x) => x === r.de).length === 1)
++    || !n6Email.ajouts.every((a) => lignesDe(a.partie).filter((x) => x.startsWith(a.apres)).length === 1)) {
++    throw new Error('pages : les lignes de la voie e-mail (REGLAGES.n6Email) ne s’accrochent pas à REGLAGES.n6');
++  }
++  return { ...p, confidentialite: n6, confidentialiteEmail: n6Email };
++}
++
++/** Les parties de N6 à /confidentialite : `REGLAGES.n6`, telles quelles ; la voie e-mail offerte, avec les changements de
++ *  `REGLAGES.n6Email`, faits comme `partiesDeN6` dans l'application (ecrans/reglages.js ; le même texte, vérifié par
++ *  tests/socle/pages-sans-base.test.ts). */
++export function partiesDeLaConfidentialite(m: MotsDesPages, email: boolean): readonly Section[] {
++  const n6 = m.confidentialite;
++  if (!email) return n6.sections;
++  const { remplacer, ajouts } = m.confidentialiteEmail;
++  return n6.sections.map((s) => ({
++    titre: s.titre,
++    lignes: s.lignes.flatMap((x) => {
++      const ligne = remplacer.find((r) => r.partie === s.titre && r.de === x)?.par ?? x;
++      const ajout = ajouts.find((a) => a.partie === s.titre && x.startsWith(a.apres));
++      return ajout ? [ligne, ajout.ligne] : [ligne];
++    }),
++  }));
+ }
+ 
+ /** Les mots du navigateur (D-094, point 2 : hors de ce que l'application embarque ; web/textes-web.js). */
+@@ -212,12 +249,15 @@ export function pagePublique(m: MotsDesPages, o: { contact?: string | null; appS
+   });
+ }
+ 
+-/** « Qui, durée, droits » (N6), avec ses blancs. */
+-export function pageConfidentialite(m: MotsDesPages, blancs: { responsable: string; prenom: string; contact: string }): Buffer {
++/** « Qui, durée, droits » (N6), avec ses blancs. `email` : la voie e-mail offerte, avec la durée de la trace chez
++ *  Scaleway (le blanc {dureeTraceScaleway}) ; null, la voie éteinte, et N6 sans ses lignes. */
++export function pageConfidentialite(m: MotsDesPages, blancs: { responsable: string; prenom: string; contact: string },
++  email: { dureeTrace: string } | null = null): Buffer {
+   const n6 = m.confidentialite;
+-  const enBref = n6.enBref.map((x) => `<p>${remplir(x, blancs)}</p>`).join('\n');
+-  const sections = n6.sections.map((s) =>
+-    `<section class="partie">\n<h2>${mot(s.titre)}</h2>\n${s.lignes.map((x) => `<p>${remplir(x, blancs)}</p>`).join('\n')}\n</section>`).join('\n');
++  const tous = email === null ? blancs : { ...blancs, dureeTraceScaleway: email.dureeTrace };
++  const enBref = n6.enBref.map((x) => `<p>${remplir(x, tous)}</p>`).join('\n');
++  const sections = partiesDeLaConfidentialite(m, email !== null).map((s) =>
++    `<section class="partie">\n<h2>${mot(s.titre)}</h2>\n${s.lignes.map((x) => `<p>${remplir(x, tous)}</p>`).join('\n')}\n</section>`).join('\n');
+   return document({
+     titre: n6.titre,
+     corps: `<p><a class="lien" href="/">${mot(m.publique.titre)}</a></p>
+@@ -295,7 +335,8 @@ export function blancsDeN6Manquants(c: Pick<Config, 'enLigne' | 'responsable' |
+  *  `porteWeb` : vrai seulement réglage VOIE_WEB allumé (C10 : la page d'invitation avec son script et ses mots, et
+  *  `/pages/porte-web.js`). */
+ export async function creerPages(o: {
+-  readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienAppStore: LienAppStore | null;
++  readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact' | 'email' | 'secretSession' | 'cleIdentites'>;
++  readonly lienAppStore: LienAppStore | null;
+   readonly mots?: MotsDesPages; readonly porteWeb?: boolean;
+ }): Promise<Pages> {
+   const m = o.mots ?? (await lireLesMots());
+@@ -304,12 +345,15 @@ export async function creerPages(o: {
+   const blancs = blancsDeN6Manquants(c).length > 0 ? null : {
+     responsable: c.responsable ?? BLANCS_LOCAUX.responsable, prenom: c.prenom ?? BLANCS_LOCAUX.prenom, contact: c.contact ?? BLANCS_LOCAUX.contact,
+   };
++  // La voie e-mail, par la même règle que `Voies.email` et `GET /api/droits` : la page est faite au démarrage, comme
++  // la voie est lue (un changement de VOIE_EMAIL redémarre le serveur).
++  const email = voieEmailOfferte(c) && c.email !== null ? { dureeTrace: c.email.dureeTrace } : null;
+   const html = 'text/html; charset=utf-8';
+   const pages = new Map<string, PageServie>([
+     ['/', { route: 'GET /', statut: 200, type: html, csp: CSP_PAGE, corps: pagePublique(m, { contact: c.contact ?? (c.enLigne ? null : BLANCS_LOCAUX.contact), appStore: o.lienAppStore }) }],
+     ['/confidentialite', blancs === null
+       ? { route: 'GET /confidentialite', statut: 503, type: 'text/plain; charset=utf-8', csp: CSP_FICHIER, corps: Buffer.from(CORPS_INDISPONIBLE) }
+-      : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs) }],
++      : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs, email) }],
+     ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore, web) }],
+   ]);
+   // Lus une fois : un fichier manquant arrête le démarrage, au lieu d'une page sans style.
+diff --git a/jeu/src/serveur/routes/reglages.ts b/jeu/src/serveur/routes/reglages.ts
+index 9b6e9d3c..f8987b9b 100644
+--- a/jeu/src/serveur/routes/reglages.ts
++++ b/jeu/src/serveur/routes/reglages.ts
+@@ -4,7 +4,8 @@
+ // Routes servies :
+ // - `GET /api/reglages` (5.7) : le pseudo, la voie, les cercles, le message de 18h, le refus des mesures, la date de fin ;
+ // - `POST /api/message` (étape 1) : couper ou rallumer le message de 18h pour tous ses appareils (D-029) ;
+-// - `GET /api/droits` : les trois blancs de « Qui, durée, droits » (N6), réglés chez l'hébergeur ;
++// - `GET /api/droits` : les trois blancs de « Qui, durée, droits » (N6), réglés chez l'hébergeur, et la voie e-mail
++//   quand elle est offerte (`email`, avec la durée de la trace chez Scaleway) ;
+ // - `POST /api/tout-effacer` (N14 ; « Effacer mes réponses » en session provisoire) : l'effacement d'abord, puis la
+ //   révocation chez Apple ;
+ // - `POST /api/deconnexion` (étape 1) : la session de cet appareil et son abonnement partent (P-41) ;
+@@ -37,6 +38,7 @@ import { cerclesDe, toutEffacer, verrouillerLesCercles } from '../../base/efface
+ import { fichierDuJoueur } from '../emporter.ts';
+ import { accordAJour } from './etat.ts';
+ import { ajouterJours, partiesParis } from '../horloge.ts';
++import { voieEmailOfferte } from '../config.ts';
+ import { typeErreur } from '../journal.ts';
+ import { dateCourte, dateLongue, jourEnMots, typographier } from '../phrases.ts';
+ import { CODE_AUTORISATION, revoquerChezApple } from '../revocation.ts';
+@@ -60,7 +62,7 @@ export type AvantDepart = (c: pg.ClientBase, joueur: string, maintenant: Date, c
+ export const JOURS_AVANT_LA_FIN = 31;
+ 
+ /** Les blancs de N6 en local, comme la carte de consentement (accord.ts) : les crochets de l'annexe. En ligne, jamais. */
+-export const DROITS_LOCAUX: Droits = { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]' };
++export const DROITS_LOCAUX: Omit<Droits, 'email'> = { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]' };
+ 
+ /** La voie du compte : la première de ses identités (il n'en a qu'une pendant le test). */
+ const ORDRE_DES_VOIES: readonly Voie[] = ['apple', 'google', 'email'];
+@@ -172,10 +174,12 @@ export function creerReglages(d: DependancesRoutes, parties: { avantDepart: Avan
+       lire: rien,
+       async traiter() {
+         const { responsable, prenom, contact, protege } = d.config;
+-        if (responsable !== null && prenom !== null && contact !== null) return { donnees: { responsable, prenom, contact } };
++        // La voie e-mail, exactement quand elle est offerte (`Voies.email`) : N6 prend alors ses lignes (REGLAGES.n6Email).
++        const email = voieEmailOfferte(d.config) && d.config.email !== null ? { dureeTrace: d.config.email.dureeTrace } : null;
++        if (responsable !== null && prenom !== null && contact !== null) return { donnees: { responsable, prenom, contact, email } };
+         // En ligne, sans les trois réglages, N6 n'a pas ses blancs : jamais un texte à moitié rempli.
+         if (protege) return { erreur: 'indisponible' };
+-        return { donnees: { responsable: responsable ?? DROITS_LOCAUX.responsable, prenom: prenom ?? DROITS_LOCAUX.prenom, contact: contact ?? DROITS_LOCAUX.contact } };
++        return { donnees: { responsable: responsable ?? DROITS_LOCAUX.responsable, prenom: prenom ?? DROITS_LOCAUX.prenom, contact: contact ?? DROITS_LOCAUX.contact, email } };
+       },
+     },
+ 
+diff --git a/jeu/tests/interface/textes.test.ts b/jeu/tests/interface/textes.test.ts
+index cd320c21..1fcd26f1 100644
+--- a/jeu/tests/interface/textes.test.ts
++++ b/jeu/tests/interface/textes.test.ts
+@@ -8,7 +8,9 @@
+ // - les gabarits se remplissent sans retoucher un pseudo ; le compte à rebours ne lit jamais l'heure du téléphone ;
+ // - l'âge minimum ne se règle qu'à un endroit (textes/age.js) : le bouton de la carte et la ligne « Âge » de N6 le suivent ;
+ // - N6 après Juridique : 68 lignes, 6 contacts, le limiteur et le « déjà vu » (23 décembre 2026) à leur place ; l'écran
+-//   d'arrêt nomme le vrai chemin d'« Emporter mes données ».
++//   d'arrêt nomme le vrai chemin d'« Emporter mes données » ;
++// - N6 suit la voie e-mail : éteinte, le texte d'aujourd'hui ; offerte, ses lignes (REGLAGES.n6Email), les mêmes
++//   qu'à /confidentialite.
+ 
+ import assert from 'node:assert/strict';
+ import { readdirSync, readFileSync, statSync } from 'node:fs';
+@@ -244,6 +246,72 @@ test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque
+   assert.ok(jeton.includes(`« ${R.deconnexion.lien} »`) && jeton.includes(`« ${R.toutEffacer} »`), jeton);
+ });
+ 
++test('N6 suit la voie e-mail (D-146 point 1 ; mots-jeu-entier.md, 10.2) : éteinte, le texte d’aujourd’hui, mot pour mot ; offerte, deux lignes au présent et la ligne de Scaleway, avec sa durée ; le même texte qu’à /confidentialite', async () => {
++  type Partie = { titre: string; lignes: readonly string[] };
++  type Droits = { responsable: string; prenom: string; contact: string; email?: { dureeTrace: string } | null };
++  const { partiesDeN6, blancsDeN6, voieEmailDe } = await interfaceJs<{
++    partiesDeN6(web: boolean, email?: boolean): readonly Partie[]; blancsDeN6(d: Droits): Record<string, string>; voieEmailDe(d: Droits): boolean;
++  }>('ecrans/reglages.js');
++  const R = TEXTES.reglages as { n6: { sections: readonly Partie[] } };
++  const lignesDe = (p: readonly Partie[], titre: string) => p.find((x) => x.titre === titre)?.lignes ?? [];
++  const FUTUR = 'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.';
++  const FENETRE = 'Pour te connecter, une fenêtre d’Apple ou de Google s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu’un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t’y connectes, jamais ce que tu réponds.';
++  const PRESENT = 'Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu choisis le code par e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître. Sans la clé, gardée à part, on ne peut pas en retrouver l’identifiant. Le jeu ne garde jamais ton adresse elle-même.';
++  const DEUX_VOIES = 'Si tu te connectes avec Apple ou Google, une fenêtre de leur part s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos. Elle ne nous donne qu’un identifiant, jamais ton adresse e-mail ni ton nom. Apple ou Google savent alors que tu as un compte Elenchos et quand tu t’y connectes, jamais ce que tu réponds.';
++  const SCALEWAY = 'Si tu choisis le code par e-mail, ton adresse passe par Scaleway, un service français d’envoi d’e-mails, pour t’envoyer le code. Il ne la traite que pour cet envoi, selon un contrat qui l’y oblige (RGPD, article 28). Le code vaut 15 minutes. Scaleway garde une trace de l’envoi, avec ton adresse, pendant {dureeTraceScaleway}.';
++  const AMERICAINES = 'Ces deux sociétés sont américaines. Ce passage hors d’Europe repose sur la décision de la Commission européenne du 10 juillet 2023, qui reconnaît le cadre de protection des données entre l’Union européenne et les États-Unis.';
++
++  // Éteinte : le même objet que REGLAGES.n6 (rien n'est recopié), donc le texte d'aujourd'hui, mot pour mot.
++  assert.equal(partiesDeN6(false, false), R.n6.sections);
++  assert.equal(partiesDeN6(false), R.n6.sections);
++  const eteinte = R.n6.sections.flatMap((x) => x.lignes);
++  assert.equal(lignesDe(R.n6.sections, 'Ce qui est gardé')[1], FUTUR);
++  assert.equal(lignesDe(R.n6.sections, 'Où, et chez qui').filter((l) => l === FENETRE).length, 1);
++  assert.ok(!eteinte.some((l) => l.includes('Scaleway') || l === PRESENT || l === DEUX_VOIES));
++  // Un serveur d'avant `email`, ou la voie éteinte : rien ne change.
++  const droits: Droits = { responsable: 'Camille Exemple-E6', prenom: 'Camille-E6', contact: 'contact-e6@exemple.invalid' };
++  assert.equal(voieEmailDe(droits), false);
++  assert.equal(voieEmailDe({ ...droits, email: null }), false);
++  assert.deepEqual(blancsDeN6({ ...droits, email: null }), { responsable: 'Camille Exemple-E6', prenom: 'Camille-E6', contact: 'contact-e6@exemple.invalid' });
++
++  // Offerte : la ligne de l'empreinte et celle de la fenêtre au présent, à leur place ; la ligne de Scaleway juste après
++  // « Ces deux sociétés… » ; rien d'autre ne bouge.
++  const allumee = partiesDeN6(false, true);
++  assert.deepEqual(allumee.map((x) => x.titre), R.n6.sections.map((x) => x.titre));
++  const garde = lignesDe(allumee, 'Ce qui est gardé');
++  assert.equal(garde[1], PRESENT);
++  assert.deepEqual(garde.filter((_, i) => i !== 1), lignesDe(R.n6.sections, 'Ce qui est gardé').filter((_, i) => i !== 1));
++  const ou = lignesDe(allumee, 'Où, et chez qui');
++  const i = ou.indexOf(AMERICAINES);
++  assert.ok(i > 0);
++  assert.equal(ou[i - 1], DEUX_VOIES);
++  assert.equal(ou[i + 1], SCALEWAY);
++  const apres = allumee.flatMap((x) => x.lignes);
++  assert.equal(apres.length, eteinte.length + 1);
++  assert.deepEqual(eteinte.filter((l) => !apres.includes(l)), [FUTUR, FENETRE]);
++  assert.deepEqual(apres.filter((l) => !eteinte.includes(l)), [PRESENT, DEUX_VOIES, SCALEWAY]);
++  assert.ok(!apres.some((l) => l.includes('arrivera') || l.includes('ne sera jamais gardée')));
++  // La durée vient de `GET /api/droits` : un blanc, jamais un mot à écrire dans l'application (la fabrication refuse
++  // A_ECRIRE) ; elle remplit la ligne de Scaleway.
++  const offerte: Droits = { ...droits, email: { dureeTrace: '30 jours' } };
++  assert.equal(voieEmailDe(offerte), true);
++  assert.equal(blancsDeN6(offerte).dureeTraceScaleway, '30 jours');
++  assert.ok(typo.remplir(SCALEWAY, blancsDeN6(offerte)).endsWith('pendant 30 jours.'));
++  assert.ok(apres.every((l) => !/\{(?!responsable\}|prenom\}|contact\}|dureeTraceScaleway\})[a-zA-Z]+\}/.test(l)), 'aucun autre blanc');
++
++  // Dans un navigateur, la voie offerte : les changements de la voie, puis ceux de la porte web.
++  const web = partiesDeN6(true, true).flatMap((x) => x.lignes);
++  assert.equal(web.length, partiesDeN6(true, false).flatMap((x) => x.lignes).length + 1);
++  for (const l of [PRESENT, DEUX_VOIES, SCALEWAY]) assert.ok(web.includes(l), l);
++  assert.ok(!web.some((l) => l.includes('ton iPhone')));
++
++  // Le même texte qu'à /confidentialite (src/serveur/pages.ts, construit à part).
++  const { lireLesMots, partiesDeLaConfidentialite } = await import('../../src/serveur/pages.ts');
++  const m = await lireLesMots();
++  assert.deepEqual(partiesDeLaConfidentialite(m, true), allumee);
++  assert.deepEqual(partiesDeLaConfidentialite(m, false), R.n6.sections);
++});
++
+ test('la porte web : aucun mot affiché ne nomme Android', () => {
+   for (const [chemin, v] of feuilles(TEXTES, 'TEXTES')) assert.ok(typeof v !== 'string' || !/android/i.test(v), chemin);
+ });
+diff --git a/jeu/tests/navigateur/entree.test.ts b/jeu/tests/navigateur/entree.test.ts
+index 95670c72..8dcbc2fd 100644
+--- a/jeu/tests/navigateur/entree.test.ts
++++ b/jeu/tests/navigateur/entree.test.ts
+@@ -56,7 +56,7 @@ const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree =>
+   taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
+ });
+ const CURSEURS = (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 }));
+-const DROITS: Droits = { responsable: 'Camille Exemple-K9', prenom: 'Camille-K9', contact: 'contact-k9@exemple.invalid' };
++const DROITS: Droits = { responsable: 'Camille Exemple-K9', prenom: 'Camille-K9', contact: 'contact-k9@exemple.invalid', email: null };
+ const COMPTE = 'C'.repeat(43);
+ const REGLAGES: Reglages = {
+   pseudo: 'Marie', voie: 'apple', cercles: [{ id: 'c-famille', nom: 'Famille' }], message: { actif: true }, mesures: { compter: true }, finDuTest: null,
+diff --git a/jeu/tests/navigateur/harnais.ts b/jeu/tests/navigateur/harnais.ts
+index 4268370d..6f7148da 100644
+--- a/jeu/tests/navigateur/harnais.ts
++++ b/jeu/tests/navigateur/harnais.ts
+@@ -393,7 +393,10 @@ function lireCorps(req: IncomingMessage): Promise<string> {
+ async function serveurWeb(o: { repondeur: Repondeur; fabrication: number; demandes: string[] }): Promise<{ serveur: Server; adresse: string }> {
+   let adresse = '';
+   let porte: ReturnType<typeof creerPorteWeb> | null = null;
+-  const pages = await creerPages({ config: { enLigne: false, responsable: null, prenom: null, contact: null }, lienAppStore: null, porteWeb: true });
++  const pages = await creerPages({
++    config: { enLigne: false, responsable: null, prenom: null, contact: null, email: null, secretSession: null, cleIdentites: null },
++    lienAppStore: null, porteWeb: true,
++  });
+   /** Les en-têtes de serveur.ts (`entetesCommuns`), puis la règle de chargement de la réponse. */
+   const ecrire = (res: ServerResponse, methode: string, r: { statut: number; type: string | null; csp: string; corps: Buffer; entetes?: Record<string, string> }) => {
+     res.setHeader('Cache-Control', 'no-store');
+diff --git a/jeu/tests/socle/compte.test.ts b/jeu/tests/socle/compte.test.ts
+index 44002139..d6445657 100644
+--- a/jeu/tests/socle/compte.test.ts
++++ b/jeu/tests/socle/compte.test.ts
+@@ -172,7 +172,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       s = await serveurDeTest(base, MERCREDI_11H, {
+         CLE_REPONSES: b64url(CLE_REPONSES_TEST), RESPONSABLE, GOOGLE_ID_CLIENT: ID_GOOGLE, GOOGLE_SECRET_CLIENT: 'secret-google-de-test',
+         VOIE_EMAIL: 'allumee', SCALEWAY_CLE_SECRETE: 'cle-scaleway-de-test-0000', SCALEWAY_ID_PROJET: '11111111-2222-3333-4444-555555555555',
+-        EMAIL_EXPEDITEUR: 'code@exemple.invalid',
++        EMAIL_EXPEDITEUR: 'code@exemple.invalid', SCALEWAY_DUREE_TRACE: '30 jours',
+       }, { fetch: faux.fetch });
+       horloge = () => s.horloge.maintenant();
+       for (const [nom, pseudo, rond] of [['thomas', 'Thomas-C3', 'T'], ['paul', 'Paul-Trace3', 'P'], ['lea', 'Lea-C3', 'L'],
+diff --git a/jeu/tests/socle/pages-sans-base.test.ts b/jeu/tests/socle/pages-sans-base.test.ts
+index 249ab477..9b2ed7a9 100644
+--- a/jeu/tests/socle/pages-sans-base.test.ts
++++ b/jeu/tests/socle/pages-sans-base.test.ts
+@@ -1,7 +1,8 @@
+ // Les pages web du serveur (travail 2-10 ; src/serveur/pages.ts ; public/textes/pages.js ; pages/ ; CONTRAT.md,
+ // 2.14), sans base : une page ne lit ni session ni table. Ce qui est vérifié :
+ // - la page publique (N1), « Qui, durée, droits » (N6) et la page d'invitation, avec leurs mots, typographiés comme ceux
+-//   de l'application ; les trois blancs de N6 ; en ligne sans eux, 503, comme `GET /api/droits` ;
++//   de l'application ; les trois blancs de N6 ; en ligne sans eux, 503, comme `GET /api/droits` ; les lignes de la voie
++//   e-mail, seulement la voie offerte, avec la durée de la trace chez Scaleway ;
+ // - aucun cookie, `Referrer-Policy: no-referrer`, la règle de chargement stricte : rien d'ailleurs (P-09), le script et
+ //   l'échange avec le serveur pour la page d'invitation seulement ; rien lu après « ? » (P-08) ;
+ // - les balises d'aperçu fixes, sans pseudo ; la page d'invitation ne lit pas le jeton : son script ne touche jamais
+@@ -17,12 +18,13 @@ import type { AddressInfo } from 'node:net';
+ import { join } from 'node:path';
+ import { test } from 'node:test';
+ import type pg from 'pg';
+-import { lireConfig } from '../../src/serveur/config.ts';
++import { lireConfig, voieEmailOfferte } from '../../src/serveur/config.ts';
+ import { b64url } from '../../src/serveur/crypto.ts';
+ import { horlogeReglable } from '../../src/serveur/horloge.ts';
+ import { creerJournal } from '../../src/serveur/journal.ts';
+ import {
+-  blancsDeN6Manquants, creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, remplir, type LienAppStore, type MotsDesPages,
++  blancsDeN6Manquants, creerPages, CSP_INVITATION, CSP_PAGE, echapper, lireLesMots, lireReglagesPages, partiesDeLaConfidentialite, remplir,
++  type LienAppStore, type MotsDesPages,
+ } from '../../src/serveur/pages.ts';
+ import { typographier } from '../../src/serveur/phrases.ts';
+ import { DOSSIER_PAGES } from '../../src/serveur/preparation.ts';
+@@ -215,6 +217,64 @@ test('« Qui, durée, droits » (N6) : le texte de l’application, en entier, s
+   for (const blanc of ['[Prénom Nom]', '[Prénom]', '[adresse e-mail]']) assert.ok(texte.includes(blanc), blanc);
+ });
+ 
++/** Les réglages de la voie e-mail, tous lisibles (config.ts), avec une durée de trace inventée. */
++const VOIE_EMAIL = {
++  VOIE_EMAIL: 'allumee', SCALEWAY_CLE_SECRETE: 'cle-scaleway-de-test-0000', SCALEWAY_ID_PROJET: '11111111-2222-3333-4444-555555555555',
++  EMAIL_EXPEDITEUR: 'code@exemple.invalid', SCALEWAY_DUREE_TRACE: '30 jours',
++};
++/** La ligne de l'empreinte, au futur, telle qu'elle est aujourd'hui, voie éteinte. */
++const EMPREINTE_FUTUR = 'Une empreinte de l’identifiant que donne Apple ou Google, ou, quand le code par e-mail arrivera, de ton adresse e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître, mais on ne peut pas en retrouver l’identifiant. L’adresse e-mail elle-même ne sera jamais gardée.';
++
++test('« Qui, durée, droits » (N6) à /confidentialite suit la voie e-mail : éteinte, le texte d’aujourd’hui ; offerte, ses lignes au présent et celle de Scaleway, avec la durée ; sans la durée, la voie reste éteinte', async () => {
++  const m = await lireLesMots();
++  const blancs = { responsable: DROITS.RESPONSABLE, prenom: DROITS.RESPONSABLE_PRENOM, contact: DROITS.RESPONSABLE_CONTACT };
++  const page = async (e: NodeJS.ProcessEnv) => (await creerPages({ config: lireConfig(e), lienAppStore: null })).servir('GET', '/confidentialite')?.corps.toString('utf8') ?? '';
++  /** Chaque ligne, remplie, dans son ordre, dans la page. */
++  const dansLOrdre = (r: string, lignes: readonly string[], valeurs: Record<string, string>) => {
++    let depuis = 0;
++    for (const ligne of lignes) {
++      const i = r.indexOf(remplir(ligne, valeurs), depuis);
++      assert.ok(i > depuis, ligne);
++      depuis = i;
++    }
++  };
++  // Éteinte (le réglage absent) : N6 tel qu'aujourd'hui, l'empreinte au futur, rien de Scaleway.
++  const eteinte = await page(env());
++  assert.deepEqual(partiesDeLaConfidentialite(m, false), m.confidentialite.sections);
++  dansLOrdre(eteinte, m.confidentialite.sections.flatMap((x) => x.lignes), blancs);
++  assert.ok(eteinte.includes(remplir(EMPREINTE_FUTUR, blancs)));
++  assert.ok(!eteinte.includes('Scaleway') && !eteinte.includes('si tu choisis le code par e-mail'));
++  // Offerte : les deux lignes au présent à la place des anciennes, la ligne de Scaleway après « Ces deux sociétés »,
++  // la durée du réglage à sa place ; rien d'autre ne bouge.
++  const config = lireConfig(env(VOIE_EMAIL));
++  assert.ok(voieEmailOfferte(config));
++  assert.equal(config.email?.dureeTrace, '30 jours');
++  const allumee = await page(env(VOIE_EMAIL));
++  const avec = partiesDeLaConfidentialite(m, true);
++  const valeurs = { ...blancs, dureeTraceScaleway: '30 jours' };
++  dansLOrdre(allumee, avec.flatMap((x) => x.lignes), valeurs);
++  assert.equal(avec.flatMap((x) => x.lignes).length, m.confidentialite.sections.flatMap((x) => x.lignes).length + 1);
++  assert.ok(!allumee.includes(remplir(EMPREINTE_FUTUR, blancs)), 'plus de futur');
++  assert.ok(allumee.includes(remplir('Une empreinte de l’identifiant que donne Apple ou Google, ou de ton adresse e-mail si tu choisis le code par e-mail. Une empreinte est un code calculé à partir de cet identifiant : elle sert à te reconnaître. Sans la clé, gardée à part, on ne peut pas en retrouver l’identifiant. Le jeu ne garde jamais ton adresse elle-même.', blancs)));
++  assert.ok(allumee.includes(remplir('Si tu te connectes avec Apple ou Google, une fenêtre de leur part s’ouvre : c’est elle qui te demande ton mot de passe, jamais Elenchos.', blancs)));
++  assert.ok(allumee.includes(remplir('Si tu choisis le code par e-mail, ton adresse passe par Scaleway, un service français d’envoi d’e-mails, pour t’envoyer le code. Il ne la traite que pour cet envoi, selon un contrat qui l’y oblige (RGPD, article 28). Le code vaut 15 minutes. Scaleway garde une trace de l’envoi, avec ton adresse, pendant {dureeTraceScaleway}.', valeurs)));
++  assert.ok(allumee.includes('pendant 30 jours.'), 'la durée du réglage, telle quelle');
++  assert.ok(!/\{[a-zA-Z]+\}/.test(allumee), 'aucun blanc resté');
++  // Sans la durée, ou une durée qui n'est pas une durée : la voie reste éteinte, le réglage est nommé, la page est celle
++  // d'aujourd'hui (jamais la ligne de Scaleway sans sa durée).
++  for (const duree of [undefined, '', 'trente jours', '0 jours', '30 jours <b>', 'tant que le domaine existe']) {
++    const c = lireConfig(env({ ...VOIE_EMAIL, SCALEWAY_DUREE_TRACE: duree }));
++    assert.equal(c.email, null, String(duree));
++    assert.ok(!voieEmailOfferte(c));
++    assert.ok(c.manquants.includes('SCALEWAY_DUREE_TRACE'), String(duree));
++    assert.equal(await page(env({ ...VOIE_EMAIL, SCALEWAY_DUREE_TRACE: duree })), eteinte, String(duree));
++  }
++  // Les durées que N6 sait écrire après « pendant ».
++  for (const duree of ['un mois', '13 mois', '7 jours', 'une semaine', '2 ans']) assert.equal(lireConfig(env({ ...VOIE_EMAIL, SCALEWAY_DUREE_TRACE: duree })).email?.dureeTrace, duree);
++  // Sans les clés du serveur, la voie n'est pas offerte (comme `Voies.email`) : la page ne la dit pas.
++  assert.ok(!voieEmailOfferte({ ...config, cleIdentites: null }));
++});
++
+ test('la page d’invitation : les trois gestes et N2, ses balises d’aperçu fixes, sans pseudo ; elle ne lit pas le jeton', async () => {
+   const m = await lireLesMots();
+   const s = await serveur(env());
+diff --git a/jeu/tests/socle/reglages.test.ts b/jeu/tests/socle/reglages.test.ts
+index 487f2b30..25d5b28c 100644
+--- a/jeu/tests/socle/reglages.test.ts
++++ b/jeu/tests/socle/reglages.test.ts
+@@ -137,9 +137,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       assert.equal((await ecrire(paul, '/api/message', { actif: 'oui' })).json.erreur, 'requete_invalide');
+     });
+ 
+-    test('`GET /api/droits` : les trois blancs ; en local, les crochets ; en ligne sans eux, `indisponible`', async () => {
+-      // Local, sans réglage : les crochets de l'annexe, comme la carte de consentement.
+-      assert.deepEqual((await s.demande('GET', '/api/droits')).json.donnees, { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]' });
++    test('`GET /api/droits` : les trois blancs ; en local, les crochets ; en ligne sans eux, `indisponible` ; la voie e-mail seulement offerte, avec sa durée', async () => {
++      // Local, sans réglage : les crochets de l'annexe, comme la carte de consentement ; la voie e-mail éteinte.
++      assert.deepEqual((await s.demande('GET', '/api/droits')).json.donnees, { responsable: '[Prénom Nom]', prenom: '[Prénom]', contact: '[adresse e-mail]', email: null });
+       // Les réglages, et en ligne sans eux (la route directement, avec une configuration protégée).
+       const route = (env: Record<string, string>) => {
+         const config = lireConfig(envDeTest(env));
+@@ -150,8 +150,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         return t.traiter({ maintenant: new Date(MARDI_MIDI), session: null, lecture: true }, null);
+       };
+       assert.deepEqual(await route({ RESPONSABLE: 'Camille Exemple', RESPONSABLE_PRENOM: 'Camille', RESPONSABLE_CONTACT: 'camille@exemple.invalid' }),
+-        { donnees: { responsable: 'Camille Exemple', prenom: 'Camille', contact: 'camille@exemple.invalid' } });
++        { donnees: { responsable: 'Camille Exemple', prenom: 'Camille', contact: 'camille@exemple.invalid', email: null } });
+       assert.deepEqual(await route({ GITHUB_ACTIONS: 'true', RESPONSABLE: 'Camille Exemple' }), { erreur: 'indisponible' });
++      // La voie e-mail (VOIE_EMAIL=allumee, ses réglages et la durée de la trace) : `email`, exactement quand `Voies.email`.
++      const voie = {
++        VOIE_EMAIL: 'allumee', SCALEWAY_CLE_SECRETE: 'cle-scaleway-de-test-0000', SCALEWAY_ID_PROJET: '11111111-2222-3333-4444-555555555555',
++        EMAIL_EXPEDITEUR: 'code@exemple.invalid', SCALEWAY_DUREE_TRACE: '30 jours',
++      };
++      const emailDe = async (env: Record<string, string>) => {
++        const r = await route(env);
++        assert.ok('donnees' in r);
++        return r.donnees.email;
++      };
++      assert.deepEqual(await emailDe(voie), { dureeTrace: '30 jours' });
++      const { SCALEWAY_DUREE_TRACE: _, ...sansDuree } = voie;
++      assert.equal(await emailDe(sansDuree), null);
+       assert.ok(lireConfig(envDeTest({ RESPONSABLE_CONTACT: 'pas une adresse' })).manquants.includes('RESPONSABLE_CONTACT'));
+       assert.ok(lireConfig(envDeTest({ RESPONSABLE_PRENOM: 'a/b' })).manquants.includes('RESPONSABLE_PRENOM'));
+     });
+-- 
+2.43.0
+
