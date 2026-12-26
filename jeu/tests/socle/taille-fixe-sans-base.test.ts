@@ -32,7 +32,7 @@ import { describe, test } from 'node:test';
 import type {
   Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
   Etat, EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
-  Parcours, Reponse, Revelation, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
+  Parcours, Reponse, Revelation, TitresPasses, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
 import { REGLES } from '../../src/regles/constantes.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
@@ -238,6 +238,13 @@ function mesTitresMax(semaines: number): MesTitres {
   return { temperaments: temperaments(), semaines: fois(semaines, () => ({ semaine: SEMAINE, titres })) };
 }
 
+/** Les titres passés d'un cercle (5.5), semaine par semaine : chaque titre et badge, tous les membres titulaires, et
+ *  des anciens membres. */
+function titresDuCercleMax(semaines: number): TitresPasses {
+  const lignes = fois(5, () => ({ distinction: 'pas_de_cote' as const, titulaires: fois(MEMBRES, () => visage), anciensMembres: 'plusieurs' as const }));
+  return { cercle: cercleCourt, semaines: fois(semaines, () => ({ semaine: SEMAINE, lignes })) };
+}
+
 function procheMax(surprises: number): Proche {
   return {
     cercle: cercleCourt, visage, distinctions: distinctions(),
@@ -333,6 +340,7 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
   'POST /api/proche': octets(enveloppe(procheMax(SURPRISES_COMPTEES))),
   'POST /api/cercle/voir': octets(enveloppe(cercleMax())),
   'GET /api/moi/titres': octets(enveloppe(mesTitresMax(SEMAINES_COMPTEES))),
+  'POST /api/cercle/titres': octets(enveloppe(titresDuCercleMax(SEMAINES_COMPTEES))),
   'POST /api/lien': octets(enveloppe(lienMax())),
   'GET /api/entree': octets(enveloppe(entreeMax())),
   'POST /api/entree/repondre': octets(enveloppe(revelationEntreeMax())),
@@ -341,9 +349,15 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
   'POST /api/miroir/parier': octets(enveloppe(miroirReveleMax())),
 };
 
+/** Les routes sans réponse la plus grande : leur taille n'est qu'un pas, et la réponse va au multiple qui la contient.
+ *  Le fichier des données (`emporter.ts`) porte toutes les réponses du joueur, positions en toutes lettres, raisons
+ *  entières : sans fin, et souvent plus long qu'un pas pour un ancien joueur. */
+export const PAS_SEULS: Readonly<Record<string, number>> = { 'GET /api/reglages/donnees': 64 * 1024 };
+
 describe('la taille fixe des réponses : le calcul', () => {
-  test('la liste fermée : exactement ces vingt routes', () => {
-    assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), Object.keys(PLUS_GRANDES).sort());
+  test('la liste fermée : exactement ces vingt-deux routes', () => {
+    assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), [...Object.keys(PLUS_GRANDES), ...Object.keys(PAS_SEULS)].sort());
+    for (const [route, pas] of Object.entries(PAS_SEULS)) assert.equal(TAILLES_FIXES[route as Route], pas, route);
   });
 
   test('chaque taille contient la réponse la plus grande de sa route, arrondie au Kio supérieur', () => {
@@ -372,6 +386,9 @@ describe('la taille fixe des réponses : le calcul', () => {
   test('les listes sans fin vont au multiple suivant : une semaine ou une surprise de plus ne change la taille qu’à un multiple', () => {
     const titres = TAILLES_FIXES['GET /api/moi/titres'] as number;
     const proche = TAILLES_FIXES['POST /api/proche'] as number;
+    const duCercle = TAILLES_FIXES['POST /api/cercle/titres'] as number;
+    assert.equal(bourrer(JSON.stringify(enveloppe(titresDuCercleMax(SEMAINES_COMPTEES))), duCercle).length, duCercle);
+    assert.equal(bourrer(JSON.stringify(enveloppe(titresDuCercleMax(3 * SEMAINES_COMPTEES))), duCercle).length % duCercle, 0);
     assert.equal(bourrer(JSON.stringify(enveloppe(mesTitresMax(SEMAINES_COMPTEES))), titres).length, titres);
     assert.equal(bourrer(JSON.stringify(enveloppe(mesTitresMax(3 * SEMAINES_COMPTEES))), titres).length % titres, 0);
     assert.equal(bourrer(JSON.stringify(enveloppe(procheMax(SURPRISES_COMPTEES))), proche).length, proche);

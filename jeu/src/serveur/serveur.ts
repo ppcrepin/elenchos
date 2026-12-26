@@ -105,9 +105,10 @@ export const LIMITES = {
  * ou, au-delà, jusqu'à son multiple suivant. Les
  * espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte, le contrat ne change pas. Chaque
  * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
- * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres` et l'écran d'un proche ont une liste
- * sans fin (les semaines, les surprises) : leur taille couvre quatre semaines, dix surprises, et la suite va au
- * multiple suivant. Les routes du défi et du miroir y sont aussi : elles trahissent la réponse de l'entrant, sa raison,
+ * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres`, `cercle/titres` et l'écran d'un
+ * proche ont une liste sans fin (les semaines, les surprises) : leur taille couvre quatre semaines, dix surprises, et la
+ * suite va au multiple suivant. Le fichier des données (`reglages/donnees`) n'a pas de plus grande réponse : un pas de
+ * 64 Kio, et le multiple qui le contient. Les routes du défi et du miroir y sont aussi : elles trahissent la réponse de l'entrant, sa raison,
  * le verdict d'un pari. Toute réponse de ces routes porte le type `TYPE_TAILLE_FIXE`. Liste fermée : une route ajoutée
  * ici l'est par une décision écrite.
  */
@@ -127,6 +128,9 @@ export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.fr
   'POST /api/proche': 11 * 1024, // 11 246, avec dix surprises
   'POST /api/cercle/voir': 10 * 1024, // 9 502
   'GET /api/moi/titres': 14 * 1024, // 14 099, avec quatre semaines
+  'POST /api/cercle/titres': 35 * 1024, // 35 274, avec quatre semaines
+  // Le fichier des données : sans fin, toutes les réponses en toutes lettres ; un pas de 64 Kio, sans plus grande réponse.
+  'GET /api/reglages/donnees': 64 * 1024,
   // Le défi et le miroir (ajoutés le 26 décembre 2026).
   'POST /api/lien': 5 * 1024, // 4 123
   'GET /api/entree': 5 * 1024, // 4 104

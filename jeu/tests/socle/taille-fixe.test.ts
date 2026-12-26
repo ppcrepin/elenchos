@@ -207,6 +207,9 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       await mesurer(v, jeton, 'GET', '/api/moi/titres');
       await mesurer(v, jeton, 'POST', '/api/cercle/voir', { cercle });
       await mesurer(v, jeton, 'POST', '/api/proche', { cercle, membre: membre.Paul });
+      await mesurer(v, jeton, 'POST', '/api/cercle/titres', { cercle });
+      // Le fichier des données : ses réponses en toutes lettres (« Très favorable », « Neutre »…), ses raisons entières.
+      await mesurer(v, jeton, 'GET', '/api/reglages/donnees');
       await mesurer(v, jeton, 'POST', '/api/repondre', { texte: 'T06', position: 3, raison: 'aucune' }); // 409 : texte fermé
     }
     // Mercredi soir : une personne relève le défi de Marie par son lien (18h ne change rien au défi) ; puis Marie devine
@@ -331,7 +334,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     // forme du bilan).
     for (const cle of ['POST /api/repondre #1', 'GET /api/aujourdhui #3', 'GET /api/revelation #1', 'POST /api/fiche #1', 'POST /api/fiche #2',
       'POST /api/entree/repondre #1', 'POST /api/entree/repondre #3', 'GET /api/entree/bilan #1', 'POST /api/miroir/parier #1',
-      'GET /api/miroir #2', 'GET /api/etat #2']) {
+      'GET /api/miroir #2', 'GET /api/etat #2', 'GET /api/reglages/donnees #1']) {
       assert.ok((jsonParGeste.get(cle)?.size ?? 0) >= 2, `${cle} : le JSON seul change de longueur (${[...(jsonParGeste.get(cle) ?? [])].join(', ')})`);
     }
     const refus = [...mesures.values()].flat().filter((m) => m.statut === 409);
