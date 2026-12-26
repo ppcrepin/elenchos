@@ -39,13 +39,23 @@ const SEGMENTEUR = typeof Segmenter === 'function' ? new Segmenter('fr', { granu
 const ENCODEUR = new TextEncoder();
 
 /**
- * Les signes d'une phrase : ce que l'œil compte comme un caractère (les graphèmes d'Unicode). Repli, sur un navigateur
- * sans `Intl.Segmenter` : les points de code, qui comptent plus, jamais moins (le serveur, Node 22, l'a toujours).
+ * Le repli, sur un navigateur sans `Intl.Segmenter` : les points de code. Un graphème en a toujours au moins un, donc
+ * ce repli compte autant ou plus, jamais moins (vérifié sur le corpus des tests). Le serveur, lui, refuse de démarrer
+ * sans `Intl.Segmenter` (src/serveur/raison-ecrite.ts) : il ne s'en sert jamais.
+ * @param {string} phrase
+ * @returns {string[]}
+ */
+export function signesParPointsDeCode(phrase) {
+  return Array.from(phrase);
+}
+
+/**
+ * Les signes d'une phrase : ce que l'œil compte comme un caractère (les graphèmes d'Unicode).
  * @param {string} phrase
  * @returns {string[]}
  */
 export function signes(phrase) {
-  return SEGMENTEUR === null ? Array.from(phrase) : Array.from(SEGMENTEUR.segment(phrase), (s) => s.segment);
+  return SEGMENTEUR === null ? signesParPointsDeCode(phrase) : Array.from(SEGMENTEUR.segment(phrase), (s) => s.segment);
 }
 
 /** @param {string} phrase @returns {number} */

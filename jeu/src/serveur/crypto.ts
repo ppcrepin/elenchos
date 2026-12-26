@@ -6,12 +6,17 @@
 // - ajoutés : l'empreinte avec clé (P-01, DECISIONS-TECHNIQUES 1.7) et le chiffrement des réponses (P-02) ;
 // - ajoutés le 16 octobre 2026 (relecture de l'étape 1, corrections 2 et 9) : le « pourquoi » des cartes, chiffré comme
 //   les réponses ; les empreintes d'identité, tirées d'une clé à elles (CLE_IDENTITES) et non plus du secret de session ;
-// - ajouté le même jour : le témoin des deux clés qui ne changent jamais (temoinDeCle ; src/base/temoin.ts).
+// - ajouté le même jour : le témoin des deux clés qui ne changent jamais (temoinDeCle ; src/base/temoin.ts) ;
+// - ajouté le 26 décembre 2026 (la raison écrite, lot 2 ; revue du lot, défaut mineur) : la phrase d'une raison écrite,
+//   chiffrée comme les réponses, en 351 octets (chiffrerEcrite, dechiffrerEcrite). Elle est ici, à côté des réponses et
+//   du « pourquoi », pour que la liste des lieux chiffrés avec CLE_REPONSES reste fermée dans ce seul fichier.
 // Toutes les briques viennent de node:crypto (aucune bibliothèque).
 
 import {
   createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes, sign, timingSafeEqual, type KeyObject,
 } from 'node:crypto';
+import { OCTETS_MAX } from '../../public/phrase-ecrite.js';
+import type { PhraseEcrite } from './raison-ecrite.ts';
 
 export function b64url(b: Buffer | Uint8Array): string {
   return Buffer.from(b).toString('base64url');
@@ -121,6 +126,11 @@ export function jwtES256(entete: Record<string, unknown>, contenu: Record<string
 // la même façon, avec la même clé : avec le verdict « juste et raison », il dirait en clair la raison choisie par
 // l'auteur. Forme : 1 octet de version, 12 d'IV, 16 d'étiquette, 1 octet chiffré (30 octets) ; données associées :
 // l'identifiant de la carte.
+//
+// La phrase d'une raison écrite (D-142 point 2 ; plan de la raison écrite, 1.3) est chiffrée de la même façon, avec la
+// même clé : en UTF-8, bourrée à 322 octets (2 octets de longueur, la phrase, puis des zéros), donc 351 octets chiffrés
+// toujours : la longueur stockée ne dit rien de la phrase. Données associées : « elenchos-jeu:ecrite:{joueur}:{texte} ».
+// Seule une phrase sortie de l'examen (src/serveur/raison-ecrite.ts, `PhraseEcrite`) se chiffre.
 
 export type Position = 1 | 2 | 3 | 4 | 5;
 /** 0 = « aucune » ; 1 à 4 = le rang de la raison choisie. */
@@ -132,10 +142,11 @@ export type Pourquoi = 1 | 2 | 3 | 4;
 export const VERSION_CLE_REPONSES = 1;
 export const LONGUEUR_REPONSE_CHIFFREE = 1 + 12 + 16 + 2;
 export const LONGUEUR_POURQUOI_CHIFFRE = 1 + 12 + 16 + 1;
+/** 2 octets de longueur, puis la place de la plus longue phrase (320 octets). */
+export const LONGUEUR_ECRITE_CLAIRE = 2 + OCTETS_MAX;
+export const LONGUEUR_ECRITE_CHIFFREE = 1 + 12 + 16 + LONGUEUR_ECRITE_CLAIRE;
 
-/** La forme commune : version, IV, étiquette, octets chiffrés, liés à leur lieu. Exportée pour la raison écrite
- *  (src/serveur/raison-ecrite.ts), qui la reprend telle quelle avec 322 octets clairs. */
-export function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer {
+function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer {
   if (cle.length !== 32) throw new Error('clé des réponses illisible');
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', cle, iv);
@@ -145,7 +156,7 @@ export function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer
 }
 
 /** Les octets clairs, ou null si le chiffré a été altéré, déplacé sur une autre ligne, ou chiffré sous une autre clé. */
-export function dechiffrerOctets(cle: Buffer, lieu: string, chiffre: Buffer, longueur: number): Buffer | null {
+function dechiffrerOctets(cle: Buffer, lieu: string, chiffre: Buffer, longueur: number): Buffer | null {
   if (chiffre.length !== longueur || chiffre[0] !== VERSION_CLE_REPONSES) return null;
   try {
     const d = createDecipheriv('aes-256-gcm', cle, chiffre.subarray(1, 13));
@@ -159,6 +170,8 @@ export function dechiffrerOctets(cle: Buffer, lieu: string, chiffre: Buffer, lon
 
 const lieuReponse = (joueur: string, texte: string) => `elenchos-jeu:reponse:${joueur}:${texte}`;
 const lieuPourquoi = (carte: string) => `elenchos-jeu:pourquoi:${carte}`;
+const lieuEcrite = (joueur: string, texte: string) => `elenchos-jeu:ecrite:${joueur}:${texte}`;
+const DECODEUR_STRICT = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 export function chiffrerReponse(cle: Buffer, joueur: string, texte: string, r: ReponseClaire): Buffer {
   if (!Number.isInteger(r.position) || r.position < 1 || r.position > 5) throw new RangeError('position');
@@ -184,4 +197,28 @@ export function chiffrerPourquoi(cle: Buffer, carte: string, pourquoi: Pourquoi)
 export function dechiffrerPourquoi(cle: Buffer, carte: string, chiffre: Buffer): Pourquoi | null {
   const rang = dechiffrerOctets(cle, lieuPourquoi(carte), chiffre, LONGUEUR_POURQUOI_CHIFFRE)?.[0];
   return rang === undefined || rang < 1 || rang > 4 ? null : (rang as Pourquoi);
+}
+
+/** Chiffre la phrase d'une raison écrite, pour la ligne (joueur, texte) : 351 octets. */
+export function chiffrerEcrite(cle: Buffer, joueur: string, texte: string, phrase: PhraseEcrite): Buffer {
+  const octets = Buffer.from(phrase, 'utf8');
+  if (octets.length < 1 || octets.length > OCTETS_MAX) throw new RangeError('phrase');
+  const clair = Buffer.alloc(LONGUEUR_ECRITE_CLAIRE);
+  clair.writeUInt16BE(octets.length, 0);
+  octets.copy(clair, 2);
+  return chiffrerOctets(cle, lieuEcrite(joueur, texte), clair);
+}
+
+/** Ouvre la phrase d'une raison écrite ; null si elle a été altérée, déplacée sur une autre ligne, chiffrée sous une
+ *  autre clé, ou si son bourrage n'est pas exactement celui de `chiffrerEcrite`. */
+export function dechiffrerEcrite(cle: Buffer, joueur: string, texte: string, chiffre: Buffer): PhraseEcrite | null {
+  const clair = dechiffrerOctets(cle, lieuEcrite(joueur, texte), chiffre, LONGUEUR_ECRITE_CHIFFREE);
+  if (clair === null || clair.length !== LONGUEUR_ECRITE_CLAIRE) return null;
+  const n = clair.readUInt16BE(0);
+  if (n < 1 || n > OCTETS_MAX || clair.subarray(2 + n).some((o) => o !== 0)) return null;
+  try {
+    return DECODEUR_STRICT.decode(clair.subarray(2, 2 + n)) as PhraseEcrite;
+  } catch {
+    return null;
+  }
 }

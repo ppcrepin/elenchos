@@ -5,6 +5,7 @@
 export const SIGNES_MAX: 80;
 export const OCTETS_MAX: 320;
 export function normaliserPhrase(brut: string): string;
+export function signesParPointsDeCode(phrase: string): string[];
 export function signes(phrase: string): string[];
 export function compterSignes(phrase: string): number;
 export function compterOctets(phrase: string): number;
