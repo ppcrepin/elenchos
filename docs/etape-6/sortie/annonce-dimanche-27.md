@@ -2,7 +2,7 @@
 
 Elle part en deux temps : d'abord le serveur, avant 15h, pour que l'application arrive à temps ; puis la nouvelle application iPhone, la version 25. Elle devrait arriver dans TestFlight vers 17h. D'ici là, ne lancez aucune fabrication dans GitHub : le numéro 25 est réservé à la nouvelle application.
 
-Votre « allez-y » vaudra pour les deux. L'envoi à Apple reste votre geste. Il peut partir le lundi 28 au soir, si tout passe du premier coup ; plus probablement le mardi 29 ou le mercredi 30.
+Votre « allez-y » vaudra pour les deux. L'envoi à Apple reste votre geste : au plus tôt le lundi 28 au soir, plus probablement le mardi 29 ou le mercredi 30.
 
 La version 25 ne partira pas chez Apple : elle sert aux essais et à votre premier soir de jeu. C'est notre choix ; vous pouvez le renverser.
 - La version envoyée doit montrer, dans « Qui, durée, droits », la phrase que vous avez acceptée hier : la base peut aussi s'ouvrir si la loi nous y oblige. Elle doit aussi dire ce que garde l'hébergeur.
@@ -45,7 +45,7 @@ Rien n'a été vu sur un vrai iPhone : votre soirée du 27 sera le premier essai
 
 **Les textes**
 
-Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre. Un texte de plus est déjà entré au lot : il partira avec la seconde mise en ligne, lundi, et l'envoi pourra aller jusqu'au jeudi 31. Au-delà, il faut un texte de plus par jour de retard.
+Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre. Un texte de plus est prêt : il partira avec la seconde mise en ligne, lundi, et l'envoi pourra aller jusqu'au jeudi 31. Au-delà, il faut un texte de plus par jour de retard.
 
 **Le moment**
 

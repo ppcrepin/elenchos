@@ -55,7 +55,7 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
    - Dans la même liste, cherchez un réglage nommé `COMPTE_PORTEUR`. S'il y est, supprimez-le : il ne sert plus. Ne nous écrivez jamais sa valeur.
 4. Relisez la valeur signe par signe, face à l'iPhone. Un seul signe faux, et l'alerte ne trouve pas votre compte.
 
-4 bis. **Le lundi 28, ou le premier matin où la version 25 est sur votre iPhone : la version minimale.** Les autres matins, sautez ce geste.
+4 bis. **Le lundi 28, ou le premier matin où la version 25, ou une version plus récente, est sur votre iPhone : la version minimale.** Les autres matins, sautez ce geste.
    - D'abord, sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** ▲. La version s'affiche sous la forme `1.0 (N)` ▲. N doit valoir 25 ou plus, et le bouton dire « Ouvrir » ▲ : la version 25 est alors installée.
    - Sinon, sautez ce geste et le geste 6 bis. Écrivez-nous « TestFlight : », suivi du numéro et du mot du bouton. Lisez ensuite « Si la version 25 n'est pas sur votre iPhone », à la fin.
    - Dans la liste de **Environment** ▲, trouvez `FABRICATION_MINIMALE`. Sa valeur est sans doute `0`. Si elle vaut déjà `25`, n'y touchez pas : passez au geste 5.
@@ -88,8 +88,8 @@ Gardez votre PC à côté : vous y recopierez la valeur, à la partie 2.
 
 7. Sur l'iPhone, effacez le fichier. Dans Fichiers, appuyez longuement dessus, puis touchez « Supprimer » ▲. Effacez-le ensuite dans « Supprimés récemment » ▲.
 
-**Le lundi 28, ou le premier matin où la version 25 est sur votre iPhone, votre message tient en une ligne**, avec vos vraies réponses. Par exemple : « Clés Apple nommées : non. Version minimale nommée : non. Version minimale lue : 25. iPhone : normal. » Ni capture, ni valeur d'`ALERTE_PORTEUR`.
-- Le lundi, si la version 25 n'est pas sur votre iPhone : à la place des mots de la version minimale, « TestFlight : », suivi du numéro et du mot du bouton (geste 4 bis).
+**Le lundi 28, ou le premier matin où la version 25, ou une version plus récente, est sur votre iPhone, votre message tient en une ligne**, avec vos vraies réponses. Par exemple : « Clés Apple nommées : non. Version minimale nommée : non. Version minimale lue : 25. iPhone : normal. » Ni capture, ni valeur d'`ALERTE_PORTEUR`.
+- Le lundi, si ni la version 25 ni une plus récente n'est sur votre iPhone : à la place des mots de la version minimale, « TestFlight : », suivi du numéro et du mot du bouton (geste 4 bis).
 - Le matin où vous posez la version minimale seule : sans la réponse sur les clés Apple, si vous nous l'avez déjà écrite.
 
 ## 3. Le soir, après 18h30 : l'essai
@@ -168,7 +168,7 @@ Dans cinq cas, le nettoyage n'est pas passé, ou pas en entier, et aucun message
 
 L'absence de message ne prouve donc pas que le nettoyage est passé.
 
-## La version minimale (le lundi 28, ou le premier matin où la version 25 est sur votre iPhone)
+## La version minimale (le lundi 28, ou le premier matin où la version 25, ou une plus récente, est sur votre iPhone)
 
 **Ce que c'est.** Un nombre que le serveur lit en démarrant : la plus ancienne version de l'application qu'il laisse jouer. Son nom chez Scalingo : `FABRICATION_MINIMALE`. Aujourd'hui, sans doute `0` : toutes. Une fois le réglage posé, `25` : la 25 et les suivantes. Une version plus ancienne doit d'abord se mettre à jour. La 25 joue comme avant, et la suivante aussi : c'est elle que relira Apple. Chrome n'a rien à installer : sa page prend d'elle-même le nouveau nombre quand on la recharge.
 
@@ -179,7 +179,7 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 **L'heure.** Le matin, avec le redémarrage de l'alerte, ou avec le sien si la 25 arrive plus tard (voir plus bas). Jamais entre 17h30 et 18h30. Ni pendant la relecture d'Apple : entre l'envoi et la réponse, on ne change aucun réglage.
 - Et quand personne ne joue dans Chrome, à votre connaissance. Si vous savez que votre père est en train de jouer, attendez qu'il ait fini avant le redémarrage : sinon, un choix qu'il n'a pas encore envoyé serait à refaire.
 
-**Si la version 25 n'est pas sur votre iPhone le lundi 28.** Le lundi, posez l'alerte seule. La version minimale se pose le premier matin où la 25 est installée, toujours avant l'envoi à Apple, avec son propre redémarrage. Ce matin-là, faites seulement les gestes 1, 4 bis, 5, 6 et 6 bis de la partie 2.
+**Si ni la version 25 ni une plus récente n'est sur votre iPhone le lundi 28.** Le lundi, posez l'alerte seule. La version minimale se pose le premier matin où la 25 est installée, toujours avant l'envoi à Apple, avec son propre redémarrage. Ce matin-là, faites seulement les gestes 1, 4 bis, 5, 6 et 6 bis de la partie 2.
 - Au geste 6, sautez les deux tirets des clés Apple si vous nous avez déjà écrit leur réponse.
 - Votre message dit alors seulement : « Version minimale nommée : non. Version minimale lue : 25. iPhone : normal. »
 

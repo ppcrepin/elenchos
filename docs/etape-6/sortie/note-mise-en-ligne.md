@@ -56,7 +56,7 @@ La version en ligne aujourd'hui (`5144f10`) connaît la coupure, comme la nouvel
   - Pour l'iPhone, les deux écrans qui attendaient la version 25 de l'application.
 - **Le moment.** Le dimanche 27, avant 15h. Juste après, nous préparons la version 25 de l'application, depuis le même code. Vous l'installez vers 17h, et vous répondez avant 18h avec elle.
   - Jamais entre 17h30 et 18h30, ni quand quelqu'un joue dans Chrome, ni pendant qu'Apple relit une version.
-  - Entre 15h et 17h30, la mise en ligne reste possible. Mais l'application arriverait trop tard pour votre réponse d'avant 18h : votre soir de jeu passerait au lundi.
+  - Entre 15h et 17h30, la mise en ligne reste possible. Mais l'application risque de ne pas être prête à 17h30 : vous l'installeriez alors le lundi après 18h, et votre soir de jeu passerait au mardi 29.
   - Du dimanche 18h au lundi 18h, nous ne vous proposerons pas cette version. Après 17h30 le dimanche, elle attend donc le lundi 18h30.
   - Pourquoi : avec elle, l'iPhone 25 montre pour la première fois la phrase de la semaine d'un portrait encore flou. Mise en ligne un dimanche soir, cette phrase pourrait paraître à une relecture, chez qui a lu sa révélation à 18h sans elle. C'est la raison de la quatrième règle, plus bas.
   - Pendant le chevauchement, une page Chrome qui s'ouvre peut prendre un morceau de chaque version, et ne pas s'afficher. Recharger la page répare.

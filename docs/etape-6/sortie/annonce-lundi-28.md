@@ -2,21 +2,21 @@
 
 C'est la seconde mise en ligne, annoncée dimanche. Elle met à jour le serveur, le lundi 28 en début de matinée. Juste après, nous fabriquons la nouvelle application iPhone, sans doute la version 26. C'est elle qui partira chez Apple.
 
-Votre « allez-y » vaudra pour les deux. L'envoi à Apple reste votre geste. Il peut partir le lundi 28 au soir, si vous avez joué dimanche soir avec la version 25, et si la nouvelle application est sur votre iPhone avant midi. Sinon, ce sera le mardi 29, ou le mercredi 30.
+Votre « allez-y », donné dans la question qui suit, vaudra pour les deux. Lundi matin, « Je suis prêt. » nous dira seulement que vous êtes devant votre PC. L'envoi à Apple reste votre geste. Il peut partir le lundi 28 au soir, si vous avez joué dimanche soir avec la version 25, et si la nouvelle application est sur votre iPhone avant midi. Sinon, ce sera le mardi 29, ou le mercredi 30.
 
 **Votre lundi, dans l'ordre**
 
 1. Le matin, installez-vous devant votre PC, votre iPhone à portée de main, et écrivez-nous « Je suis prêt. » Nous lançons alors la mise en ligne. Ne répondez pas encore au texte du jour.
 2. Nous vous écrivons quand la version est partie. Cinq minutes après, faites le contrôle chez Scalingo, décrit plus bas. Écrivez-nous « Les quatre mots y sont. »
 3. Tout de suite après, jetez un coup d'œil à l'iPhone et à Chrome, comme décrit plus bas. Écrivez-nous « iPhone : normal. Chrome : la phrase y est. »
-4. Ensuite seulement, faites vos deux réglages chez Scalingo, avec leur guide. Le serveur redémarre alors une seconde fois : c'est attendu, et le guide a son propre contrôle.
+4. Ensuite seulement, faites vos deux réglages chez Scalingo, l'alerte du nettoyage et la version minimale, avec leur guide. Le serveur redémarre alors une seconde fois : c'est attendu, et le guide a son propre contrôle.
 5. Nous vous écrivons quand la nouvelle application est dans TestFlight. Elle devrait arriver moins d'une heure après la mise en ligne : c'est une estimation, sans garantie. Installez-la, puis écrivez-nous son numéro, sans doute `1.0 (26)`.
-6. Avant 18h, répondez au texte du jour avec elle.
-7. Le soir, l'envoi à Apple, si elle était sur votre iPhone avant midi.
+6. Répondez au texte du jour avec elle : avant 18h, et avant 17h si vous envoyez le soir même, pour la vidéo.
+7. Le soir, l'envoi à Apple, si les deux conditions dites plus haut sont réunies.
 
-Si elle arrive après midi, l'envoi part le mardi 29. Si elle est là avant 17h30, répondez avec elle. Sinon, répondez avec la version 25 : vous jouerez la nouvelle le mardi.
+Si elle arrive après midi, l'envoi part le mardi 29 au plus tôt. Si elle est là avant 17h30, répondez avec elle. Sinon, répondez avec la version 25 : vous jouerez la nouvelle le mardi.
 
-D'ici au point 5, ne lancez aucune fabrication dans GitHub : le numéro suivant est réservé à la nouvelle application. Rien ne redémarre de 17h30 à 18h30, ni quand quelqu'un joue dans Chrome, à votre connaissance.
+D'ici au point 5, ne lancez aucune fabrication dans GitHub : le numéro suivant est réservé à la nouvelle application. De 17h30 à 18h30, nous ne lançons rien et vous ne redémarrez rien. De même quand quelqu'un joue dans Chrome, à votre connaissance.
 
 **Ce que vous verrez**
 
@@ -55,7 +55,7 @@ Puis, tout de suite :
 - sur votre iPhone, ouvrez Elenchos, sans répondre au texte du jour : l'écran doit s'afficher comme d'habitude ;
 - dans Chrome, rechargez la page du jeu, puis ouvrez Moi › Réglages › « Qui, durée, droits » › « Qui voit quoi ». Cherchez les mots « si la loi nous y oblige ».
 
-Écrivez-nous alors « iPhone : normal. Chrome : la phrase y est. » Si l'un ne va pas, écrivez-nous seulement « iPhone » ou « Chrome ». Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé.
+Écrivez-nous alors « iPhone : normal. Chrome : la phrase y est. » Si l'un ne va pas, écrivez-nous seulement « iPhone » ou « Chrome ». Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé. Nous vous recommandons alors de n'envoyer à Apple qu'une fois la version du lundi remise ; d'ici là, les textes tiennent jusqu'au mercredi 30.
 
 Chez votre père, rien à faire pour cette mise en ligne : sa page continue de marcher. Pour vos deux réglages, le guide dit ce qu'elle peut montrer après leur redémarrage.
 
@@ -85,7 +85,7 @@ Le corps est récrit par l'orchestrateur, d'après :
 - **Juridique** (`rapports/annonce-lundi-28-juridique.md` ; `annonce-lundi-28-ligne-joueurs-juridique.md`) : la puce du code dormant (le choix de ne pas le signaler à Apple, que le porteur peut renverser, D-102 point 3) ; le message aux joueurs, version complète corrigée (« par exemple », « aussi »), envoyé après le « Chrome : la phrase y est. » et jamais si la version est retirée ; « (recharge la page du jeu) ». Le moment et les mots changent D-163 (tiret « Le décalage de quelques jours ») : corrigé au journal.
 - **Contenu** (`rapports/annonce-lundi-28-textes-contenu.md`) : la puce du lot, sans « pas avant trois semaines » (faux d'un jour si le premier jour était le 21 décembre ; Contenu, « Limites ») ; « jusqu'au jeudi 31 décembre » : le texte ajouté est le jour 31, qui ouvre le 21 janvier avec le premier jour au 22 décembre ; règle des 21 jours, chemin, partie 2. Vrai seulement si la version du dimanche est en ligne (sinon quatre textes, et la puce est à récrire). Pas de registre `entrees.json` à créer avec cette version.
 - **La revue de code des deux commits** (`rapports/annonce-lundi-28-revue-de-code.md`) : aucun constat bloquant. À corriger après : la panne de la lecture de session part à la taille fixe sans qu'aucun seau la compte (`serveur.ts:414`) ; deux remarques (plafond du 401, le test du 429 sur un seul chemin) ; `FORMAT.md` partie 7 déjà alignée par Contenu (`22624ce0`).
-- **À faire relire** : Cohérence (en cours sur la version d'avant), puis le Vérificateur, sur ce corps.
+- **Relu ensuite** par le Vérificateur (`rapports/annonce-lundi-28-verificateur.md`, OK avec corrections) : appliqué 4 (le retour et l'envoi qui attend), 5 (« au plus tôt »), 8 (le tiret du dimanche non joué), 9 (« Je suis prêt. » distinct de l'« allez-y », les deux réglages nommés, « avant 17h » pour la vidéo, le point 7, la phrase des heures) ; dans les autres fichiers : 1 (note), 2 (pas-à-pas), 3, 6, 10 (chemin), 7 et 7 bis (journal), 11 (annonce du dimanche), 12 (guide de l'alerte). Cohérence repasse sur l'alignement en parallèle.
 
 ### D'où vient chaque paragraphe
 
@@ -110,6 +110,6 @@ Le corps est récrit par l'orchestrateur, d'après :
 ### Si dimanche ne s'est pas passé comme prévu
 
 - **La 25 n'est pas sur l'iPhone dimanche soir** : la mise en ligne peut partir le lundi matin, mais la nouvelle application ne s'installe qu'après le lundi 18h (D-144 f, pour elle). Le porteur l'installe alors à la place de la 25, la joue le mardi, et l'envoi part le mercredi 30 : c'est son premier soir sur un vrai iPhone (D-163, la règle du jour de l'envoi). L'introduction et « Votre lundi, dans l'ordre » changent.
-- **La 25 est sur l'iPhone, mais le dimanche n'a pas été joué avec elle** (réponse déjà donnée, ou application arrivée après 17h30) : l'envoi part le mardi 29, comme l'annonce du dimanche l'a dit (D-163, la règle du jour de l'envoi). L'introduction et le point 7 le disent.
+- **La 25 est sur l'iPhone, mais le dimanche n'a pas été joué avec elle** (réponse déjà donnée avant l'installation ; une application pas prête à 17h30 est le premier tiret) : l'envoi part le mardi 29, comme l'annonce du dimanche l'a dit (D-163, la règle du jour de l'envoi). L'introduction le dit ; le point 7 y renvoie.
 - **Le porteur demande d'attendre le lundi 18h30** : ses deux réglages se posent le matin, avec leur seul redémarrage (D-126 point 8 ; le guide de l'alerte le dit) ; la mise en ligne et son contrôle viennent après 18h30 ; la nouvelle application arrive le soir, se joue le mardi, et l'envoi part le mardi 29 au soir au plus tôt. Les points 1 à 6 sont à redire dans le message qui suit sa réponse.
 - **La version du dimanche n'est pas en ligne avant le dimanche 18h** : elle attend le lundi 18h30 (D-144 b), et celle-ci avec elle ; l'annonce est à refaire, et le contrôle avec `"nombre":1`.
