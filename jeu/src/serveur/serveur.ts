@@ -101,7 +101,8 @@ export const LIMITES = {
  * docs/etape-6/rapports/taille-des-reponses-audit-backend.md, partie 3). Le journal de l'hébergeur note la taille de
  * chaque réponse, et tout réseau la voit malgré le chiffrement : sans bourrage, la phrase du jour, « Ta raison… », la
  * fiche, le portrait trahissent une part de la réponse. Pour ces routes, et pour elles seules, toute enveloppe (succès
- * ou refus) est complétée par des espaces jusqu'à la taille de la route, ou, au-delà, jusqu'à son multiple suivant. Les
+ * ou refus, sauf les refus d'avant le limiteur : `api`) est complétée par des espaces jusqu'à la taille de la route,
+ * ou, au-delà, jusqu'à son multiple suivant. Les
  * espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte, le contrat ne change pas. Chaque
  * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
  * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres` et l'écran d'un proche ont une liste
@@ -175,7 +176,9 @@ export type DependancesServeur = {
 };
 
 /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
-type Suivi = { route: Route; detail?: Detail };
+/** `tailleFixe` : vrai dès que la demande a passé les refus d'avant le limiteur (origine, « ? », porte, fabrication,
+ *  adresse inconnue). Un refus levé ensuite garde la taille fixe de sa route ; un refus d'avant part nu (voir `api`). */
+type Suivi = { route: Route; detail?: Detail; tailleFixe?: boolean };
 
 class ErreurDemande extends Error {
   override name = 'Error';
@@ -381,6 +384,12 @@ export function creerServeur(d: DependancesServeur): Server {
       if (route !== '(autre)') suivi.detail = 'pas encore construit';
       throw new ErreurDemande('introuvable');
     }
+
+    // Les refus d'avant ce point (origine, « ? », porte, fabrication, adresse inconnue) partent nus : leur taille ne dépend
+    // d'aucune donnée de joueur, et aucun limiteur ne les plafonne encore. Bourrés, ils feraient payer jusqu'à 55 Kio de
+    // sortie pour une demande d'une centaine d'octets (revue de code de la taille fixe, défaut 6). À partir d'ici, tout
+    // refus (401, 429, corps illisible, panne) garde la taille de sa route.
+    suivi.tailleFixe = true;
 
     // La session, puis le limiteur (un par session ; sans session, par client et en tout). Un jeton bien formé coûte
     // une lecture de la base : celui d'un client qui en a déjà trop envoyé d'inconnus n'est pas cherché (I2).
@@ -616,8 +625,9 @@ export function creerServeur(d: DependancesServeur): Server {
         const code: CodeErreur = e instanceof ErreurDemande ? e.code : e instanceof PasEncoreConstruit ? 'introuvable' : 'erreur_serveur';
         if (!res.headersSent) {
           if (!res.hasHeader('Cache-Control')) entetesCommuns(res, req.headers.origin === ORIGINE_APPLICATION);
-          // Un refus levé après l'aiguillage (session, limiteur, corps, panne) garde la taille fixe de sa route.
-          erreur(res, code, horloge.maintenant(), suivi.route);
+          // Un refus levé après les refus d'avant le limiteur (session, limiteur, corps, panne) garde la taille fixe de sa
+          // route ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue) part nu (`api`).
+          erreur(res, code, horloge.maintenant(), suivi.tailleFixe === true ? suivi.route : undefined);
         } else res.end();
         journal.ecrire({
           evenement: code === 'erreur_serveur' ? 'erreur' : 'requete', route: suivi.route, statut: STATUTS[code], requete,

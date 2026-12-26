@@ -21,7 +21,7 @@ import { composerLaCarte } from '../../src/serveur/accord.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import type { Route } from '../../src/serveur/journal.ts';
-import { TAILLES_FIXES, TYPE_TAILLE_FIXE } from '../../src/serveur/serveur.ts';
+import { LIMITES, TAILLES_FIXES, TYPE_TAILLE_FIXE } from '../../src/serveur/serveur.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, contenuPublic, nouveauJoueur, type BaseDeTest } from './aides.ts';
@@ -349,7 +349,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.ok((vues.get('POST /api/entree/repondre')?.nues.size ?? 0) >= 2, 'le défi, nue : la longueur change');
   });
 
-  test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière', async () => {
+  test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière ; seuls les refus d’avant le limiteur partent nus', async () => {
     const tete = await s.demande('HEAD', '/api/aujourdhui', { jeton: uneSession });
     assert.equal(tete.statut, 404, 'HEAD : une adresse inconnue');
     assert.equal(tete.texte, '');
@@ -361,10 +361,31 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       assert.equal(cond.entetes['content-type'], TYPE_TAILLE_FIXE);
       assert.equal(cond.entetes.etag, undefined);
     }
+    // Les refus d'avant le limiteur partent nus : leur taille ne dépend d'aucune donnée de joueur (serveur.ts, `api`).
+    const nu = (r: { texte: string; entetes: Record<string, unknown> }, statut: number, quoi: string, statutRecu: number) => {
+      assert.equal(statutRecu, statut, quoi);
+      assert.equal(r.texte, r.texte.trimEnd(), `${quoi} : sans espaces`);
+      assert.equal(r.entetes['content-type'], 'application/json; charset=utf-8', `${quoi} : application/json`);
+      assert.equal(r.entetes['cache-control'], 'no-store', `${quoi} : no-store seul`);
+    };
+    const question = await s.demande('GET', '/api/revelation?x', { jeton: uneSession });
+    nu(question, 400, 'rien après « ? »', question.statut);
+    const ailleurs = await s.demande('GET', '/api/revelation', { jeton: uneSession, origine: 'https://ailleurs.invalid' });
+    nu(ailleurs, 403, 'une autre origine', ailleurs.statut);
+    const fabrication = await s.demande('GET', '/api/revelation', { jeton: uneSession, fabrication: 'x' });
+    nu(fabrication, 400, 'un numéro de fabrication mal formé', fabrication.statut);
     // Hors de la liste, rien ne change : l'état garde son JSON nu, son type et son en-tête.
     const etat = await s.demande('GET', '/api/etat');
     assert.equal(etat.texte, etat.texte.trimEnd());
     assert.equal(etat.entetes['content-type'], 'application/json; charset=utf-8');
     assert.equal(etat.entetes['cache-control'], 'no-store');
+    // Le 429, lui, garde la taille de sa route : le limiteur le plafonne. Trente jetons inconnus d'un même client, puis le
+    // trente et unième est refusé sans être cherché (LIMITES.jetonsInconnus). En dernier : ce client ne fait plus
+    // chercher de session.
+    let refus = await s.demande('GET', '/api/revelation', { jeton: 'A'.repeat(43) });
+    for (let i = 0; i < LIMITES.jetonsInconnus && refus.statut !== 429; i++) refus = await s.demande('GET', '/api/revelation', { jeton: 'A'.repeat(43) });
+    assert.equal(refus.statut, 429);
+    assert.equal(Buffer.byteLength(refus.texte), TAILLES_FIXES['GET /api/revelation']);
+    assert.equal(refus.entetes['content-type'], TYPE_TAILLE_FIXE);
   });
 });
