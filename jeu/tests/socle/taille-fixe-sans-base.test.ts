@@ -25,9 +25,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type {
-  Aujourdhui, AvisCercle, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, EtapeRevelation, Fiche,
-  Lignes, MesTitres, Moi, Proche, RaisonAffichee, ReponseFaite, Reponse, Revelation, TemperamentAffiche, TexteARepondre, TexteCourt,
-  TexteNomme, Visage,
+  Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
+  EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
+  Reponse, Revelation, RevelationEntree, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
 import { REGLES } from '../../src/regles/constantes.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
@@ -250,6 +250,34 @@ function cercleMax(): Cercle {
   };
 }
 
+// Le défi et le miroir (second tour) : un texte d'entrée et une réponse reprise ; la révélation immédiate d'un texte
+// d'entrée ; le bilan, avec un curseur par tension (il n'en montre que trois, celles des textes d'entrée) ; le pari du
+// miroir. Les autres formes de chaque type sont plus courtes (« expire », « finie », le bilan du créateur).
+const reponseAffichee: ReponseAffichee = { position: 5, raison: raison(4) };
+
+function lienMax(): LienOuvert {
+  return { etat: 'ouvert', mode: 'createur', invitant: visage, dejaInscrit: false, premierTexte: texteARepondre, reprise: reponseAffichee };
+}
+
+function entreeMax(): Entree {
+  return { etat: 'texte', mode: 'createur', invitant: visage, rang: 3, texte: texteARepondre, reprise: reponseAffichee };
+}
+
+function revelationEntreeMax(): RevelationEntree {
+  return { rang: 3, pari: { position: 5, verdict: 'juste' }, reponseInvitant: reponseAffichee, vote: VOTE, auteurTexte: AUTEUR_TEXTE, taRaison: TA_RAISON };
+}
+
+function bilanEntreeMax(): BilanEntree {
+  return {
+    mode: 'invite', curseurs: fois(TENSIONS, () => curseur), barre: { crans: 999, total: 999 },
+    autre: visage, forme: 'surprises', trouves: 3, surprises: 3,
+  };
+}
+
+function miroirReveleMax(): MiroirRevele {
+  return { rang: 3, pari: { position: 5, verdict: 'juste' }, reponseInvite: reponseAffichee };
+}
+
 const aujourdhui = aujourdhuiMax();
 const reponseFaite: ReponseFaite = { aujourdhui, enRetard: { phraseDuJour: PHRASE_DU_JOUR } };
 
@@ -268,10 +296,15 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
   'POST /api/proche': octets(enveloppe(procheMax(SURPRISES_COMPTEES))),
   'POST /api/cercle/voir': octets(enveloppe(cercleMax())),
   'GET /api/moi/titres': octets(enveloppe(mesTitresMax(SEMAINES_COMPTEES))),
+  'POST /api/lien': octets(enveloppe(lienMax())),
+  'GET /api/entree': octets(enveloppe(entreeMax())),
+  'POST /api/entree/repondre': octets(enveloppe(revelationEntreeMax())),
+  'GET /api/entree/bilan': octets(enveloppe(bilanEntreeMax())),
+  'POST /api/miroir/parier': octets(enveloppe(miroirReveleMax())),
 };
 
 describe('la taille fixe des réponses : le calcul', () => {
-  test('la liste fermée : exactement ces treize routes', () => {
+  test('la liste fermée : exactement ces dix-huit routes', () => {
     assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), Object.keys(PLUS_GRANDES).sort());
   });
 

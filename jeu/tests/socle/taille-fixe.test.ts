@@ -3,19 +3,23 @@
 // de trois proches inventés, chacun avec une Marie qui répond et devine autrement, jouent la même journée sur le même
 // serveur, le mercredi 21 octobre 2026. Marie répond au texte du jour par l'API (deux positions de classes différentes,
 // la raison la plus courte, la plus longue, « aucune ») ; sa réponse de la veille, révélée à 18h, change de même ; elle
-// devine juste, faux, ou passe. Chaque route de la liste rend, à chaque fois, exactement le nombre d'octets de sa taille
-// (`Content-Length` compris), refus 409 compris, alors que le JSON seul, lui, change de longueur : la phrase du jour,
-// « Ta raison… », le verdict. Et rien ne contourne la taille : ni HEAD, ni une demande conditionnelle (aucun ETag, aucun
-// 304), ni un envoi par morceaux.
+// devine juste, faux, ou passe. Le soir, une personne relève son défi par un lien (ses trois réponses, ses paris, son
+// bilan), et Marie devine en miroir une invitée de son cercle. Chaque route de la liste rend, à chaque fois, exactement
+// le nombre d'octets de sa taille (`Content-Length` compris), refus 409 compris, sous le type `TYPE_TAILLE_FIXE`, alors
+// que le JSON seul, lui, change de longueur : la phrase du jour, « Ta raison… », le verdict, la réponse de l'invitant, la
+// forme du bilan. Et rien ne contourne la taille : ni HEAD, ni une demande conditionnelle (aucun ETag, aucun 304), ni un
+// envoi par morceaux.
 
 import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
-import type { Aujourdhui, EtapeDeviner, EtapeRevelation } from '../../src/contrat.ts';
+import type { Aujourdhui, BilanEntree, EtapeDeviner, EtapeRevelation, RevelationEntree } from '../../src/contrat.ts';
+import { composerLaCarte } from '../../src/serveur/accord.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import type { Route } from '../../src/serveur/journal.ts';
-import { TAILLES_FIXES } from '../../src/serveur/serveur.ts';
+import { TAILLES_FIXES, TYPE_TAILLE_FIXE } from '../../src/serveur/serveur.ts';
 import { ouvrirSession } from '../../src/serveur/sessions.ts';
 import { lotInvente } from '../../outils/lot-invente.ts';
 import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, contenuPublic, nouveauJoueur, type BaseDeTest } from './aides.ts';
@@ -23,7 +27,16 @@ import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
 
 type Choix = { position: 1 | 2 | 3 | 4 | 5; raison: 0 | 1 | 2 | 3 | 4 }; // 0 : « aucune »
 type Devinette = 'juste' | 'faux' | 'passer';
-type Variante = { nom: string; hier: Choix; aujourdhui: Choix; devine: Devinette };
+type Trois<T> = [T, T, T];
+/** `entree` : les réponses d'entrée de Marie (que devine l'entrant du défi) et de Léa (que Marie devine en miroir) ;
+ *  `entrant` : celles de l'entrant ; `paris` : les paris de l'entrant sur Marie, puis de Marie sur Léa. */
+type Variante = {
+  nom: string; hier: Choix; aujourdhui: Choix; devine: Devinette;
+  entree: Trois<Choix>; entrant: Trois<Choix>; paris: Trois<1 | 2 | 3 | 4 | 5>;
+};
+const RESPONSABLE = 'Prénom Testeur-T7F';
+const ENTREE = ['T01', 'T02', 'T03'] as const;
+const raisonEnvoyee = (c: Choix) => (c.raison === 0 ? 'aucune' : c.raison);
 
 // Les raisons de T05 et T06 du lot inventé (aides.ts, `contenuPublic` : l'ordre d'affichage est r1 à r4), rangées de la
 // plus courte à la plus longue : le rang (1 à 4) de chacune.
@@ -38,12 +51,31 @@ function rangsParLongueur(id: string): [court: 1 | 2 | 3 | 4, long: 1 | 2 | 3 | 
 }
 const [HIER_COURT, HIER_LONG] = rangsParLongueur('T05');
 const [JOUR_COURT, JOUR_LONG] = rangsParLongueur('T06');
+const [E1, E2, E3] = ENTREE.map(rangsParLongueur) as Trois<[1 | 2 | 3 | 4, 1 | 2 | 3 | 4]>;
 
+// Le défi et le miroir : trois justes (« 3 sur 3 »), aucun (les surprises), deux, un ; les raisons les plus longues, les
+// plus courtes, « aucune ».
 const VARIANTES: Variante[] = [
-  { nom: '1', hier: { position: 5, raison: HIER_LONG }, aujourdhui: { position: 5, raison: JOUR_LONG }, devine: 'juste' },
-  { nom: '2', hier: { position: 3, raison: 0 }, aujourdhui: { position: 3, raison: 0 }, devine: 'faux' },
-  { nom: '3', hier: { position: 1, raison: HIER_COURT }, aujourdhui: { position: 1, raison: JOUR_COURT }, devine: 'passer' },
-  { nom: '4', hier: { position: 2, raison: 0 }, aujourdhui: { position: 4, raison: 0 }, devine: 'faux' },
+  {
+    nom: '1', hier: { position: 5, raison: HIER_LONG }, aujourdhui: { position: 5, raison: JOUR_LONG }, devine: 'juste',
+    entree: [{ position: 5, raison: E1[1] }, { position: 5, raison: E2[1] }, { position: 5, raison: E3[1] }],
+    entrant: [{ position: 5, raison: E1[1] }, { position: 5, raison: E2[1] }, { position: 5, raison: E3[1] }], paris: [5, 5, 5],
+  },
+  {
+    nom: '2', hier: { position: 3, raison: 0 }, aujourdhui: { position: 3, raison: 0 }, devine: 'faux',
+    entree: [{ position: 3, raison: 0 }, { position: 3, raison: 0 }, { position: 3, raison: 0 }],
+    entrant: [{ position: 3, raison: 0 }, { position: 3, raison: 0 }, { position: 3, raison: 0 }], paris: [5, 5, 5],
+  },
+  {
+    nom: '3', hier: { position: 1, raison: HIER_COURT }, aujourdhui: { position: 1, raison: JOUR_COURT }, devine: 'passer',
+    entree: [{ position: 1, raison: E1[0] }, { position: 1, raison: E2[0] }, { position: 1, raison: E3[0] }],
+    entrant: [{ position: 1, raison: E1[0] }, { position: 1, raison: E2[0] }, { position: 1, raison: E3[0] }], paris: [1, 5, 1],
+  },
+  {
+    nom: '4', hier: { position: 2, raison: 0 }, aujourdhui: { position: 4, raison: 0 }, devine: 'faux',
+    entree: [{ position: 2, raison: 0 }, { position: 4, raison: E2[0] }, { position: 1, raison: E3[1] }],
+    entrant: [{ position: 2, raison: 0 }, { position: 4, raison: 0 }, { position: 1, raison: E3[1] }], paris: [5, 5, 5],
+  },
 ];
 
 /** Ce qu'une route a rendu : le statut, le nombre d'octets reçus, la longueur annoncée, et le JSON sans les espaces. */
@@ -56,12 +88,18 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
   const phrases = new Map<string, string | null>();
   const tesRaisons = new Map<string, string | null>();
   const verdicts = new Map<string, string[]>();
+  const defis = new Map<string, { tesRaisons: (string | null)[]; verdicts: string[]; bilan: BilanEntree; miroir: string[] }>();
   let uneSession = '';
 
   before(async () => {
     base = await baseDeTest('roles');
     await contenuPublic(base);
-    s = await serveurDeTest(base, instantParis('2026-10-21', 10, 0), { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) });
+    // La carte de la version 1 (celle des accords de `nouveauJoueur`) devient celle que sert le serveur : l'entrant du
+    // défi l'accepte par l'API.
+    await base.admin.query('UPDATE carte_accord SET empreinte = $1 WHERE version = 1', [composerLaCarte(RESPONSABLE).empreinte]);
+    s = await serveurDeTest(base, instantParis('2026-10-21', 10, 0), {
+      CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE,
+    });
     const cercles: { v: Variante; cercle: string; jeton: string; membre: Record<string, string>; auteur: (carte: string) => Promise<string> }[] = [];
     for (const v of VARIANTES) {
       // Des pseudos et des noms de même longueur dans chaque variante : seules les réponses diffèrent.
@@ -79,13 +117,15 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       }
       // Mardi (T05, révélé mercredi à 18h) : trois réponses différentes, chaque carte n'a qu'un auteur. Mercredi (T06) :
       // Paul et Hugo ont répondu ; Marie répondra par l'API.
-      const reponses: [keyof typeof J, string, Choix][] = [
-        ['Marie', 'T05', v.hier], ['Paul', 'T05', { position: 4, raison: 1 }], ['Hugo', 'T05', { position: 1, raison: 3 }],
-        ['Paul', 'T06', { position: 5, raison: 1 }], ['Hugo', 'T06', { position: 2, raison: 3 }],
+      // Marie a répondu aux trois textes d'entrée, comme tout joueur.
+      const reponses: [keyof typeof J, string, Choix, 'jour' | 'entree'][] = [
+        ['Marie', 'T05', v.hier, 'jour'], ['Paul', 'T05', { position: 4, raison: 1 }, 'jour'], ['Hugo', 'T05', { position: 1, raison: 3 }, 'jour'],
+        ['Paul', 'T06', { position: 5, raison: 1 }, 'jour'], ['Hugo', 'T06', { position: 2, raison: 3 }, 'jour'],
+        ...ENTREE.map((t, i) => ['Marie', t, v.entree[i] as Choix, 'entree'] as [keyof typeof J, string, Choix, 'entree']),
       ];
-      for (const [nom, texte, r] of reponses) {
-        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
-          [J[nom].id, texte, chiffrerReponse(CLE_REPONSES_TEST, J[nom].id, texte, r), J[nom].consentement]);
+      for (const [nom, texte, r, moment] of reponses) {
+        await base.admin.query('INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, $3, $4, $5)',
+          [J[nom].id, texte, moment, chiffrerReponse(CLE_REPONSES_TEST, J[nom].id, texte, r), J[nom].consentement]);
       }
       const jeton = await enTransaction(base.module('comptes'), {}, (c) => ouvrirSession(c, s.config.secretSession as Buffer, J.Marie.id, new Date('2027-03-01T00:00:00Z')));
       const auteur = async (carte: string) => {
@@ -96,8 +136,8 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       uneSession = jeton;
     }
 
-    const mesurer = async (v: Variante, jeton: string, methode: 'GET' | 'POST', chemin: string, corps?: unknown): Promise<any> => {
-      const r = await s.demande(methode, chemin, { jeton, ...(corps === undefined ? {} : { corps }) });
+    const mesurer = async (v: Variante, jeton: string | null, methode: 'GET' | 'POST', chemin: string, corps?: unknown): Promise<any> => {
+      const r = await s.demande(methode, chemin, { ...(jeton === null ? {} : { jeton }), ...(corps === undefined ? {} : { corps }) });
       const route = `${methode} ${chemin}` as Route;
       const liste = mesures.get(v.nom) ?? [];
       liste.push({ route, statut: r.statut, octets: Buffer.byteLength(r.texte), longueur: r.entetes['content-length'], json: r.texte.trimEnd(), entetes: r.entetes });
@@ -150,6 +190,59 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       await mesurer(v, jeton, 'POST', '/api/proche', { cercle, membre: membre.Paul });
       await mesurer(v, jeton, 'POST', '/api/repondre', { texte: 'T06', position: 3, raison: 'aucune' }); // 409 : texte fermé
     }
+    // Mercredi soir : une personne relève le défi de Marie par son lien (18h ne change rien au défi) ; puis Marie devine
+    // en miroir Léa, entrée dans son cercle à 18h.
+    for (const { v, cercle, jeton, membre } of cercles) {
+      const invitation = await s.demande('POST', '/api/inviter', { jeton, corps: { cercle, accordVersion: '1' } });
+      assert.equal(invitation.statut, 200, JSON.stringify(invitation.json));
+      const lien = (invitation.json.donnees.lien as string).split('#lien=')[1] as string;
+      assert.equal((await mesurer(v, null, 'POST', '/api/lien', { jeton: lien })).donnees.etat, 'ouvert');
+      const carte = (await s.demande('GET', '/api/accord')).json.donnees;
+      const accord = await s.demande('POST', '/api/accord', { corps: { version: carte.version, empreinte: carte.empreinte, quinzeAnsEtPlus: true, jeton: lien } });
+      assert.equal(accord.statut, 200, JSON.stringify(accord.json));
+      const entrant = accord.json.donnees.jeton as string;
+      assert.equal((await mesurer(v, entrant, 'GET', '/api/entree')).donnees.etat, 'texte');
+      const defi = { tesRaisons: [] as (string | null)[], verdicts: [] as string[], bilan: null as unknown as BilanEntree, miroir: [] as string[] };
+      for (const [i, texte] of ENTREE.entries()) {
+        const c = v.entrant[i] as Choix;
+        const r = await mesurer(v, entrant, 'POST', '/api/entree/repondre', {
+          texte, reponse: { position: c.position, raison: raisonEnvoyee(c) }, pari: v.paris[i], jeton: null,
+        });
+        const rev = r.donnees as RevelationEntree;
+        assert.ok(rev?.pari, `${v.nom} : ${texte}, ${JSON.stringify(r)}`);
+        defi.tesRaisons.push(rev.taRaison);
+        defi.verdicts.push(rev.pari.verdict);
+      }
+      const encore = v.entrant[2] as Choix;
+      await mesurer(v, entrant, 'POST', '/api/entree/repondre', { // 409 : déjà répondu
+        texte: 'T03', reponse: { position: encore.position, raison: raisonEnvoyee(encore) }, pari: 3, jeton: null,
+      });
+      assert.equal((await mesurer(v, entrant, 'GET', '/api/entree')).donnees.etat, 'finie');
+      defi.bilan = (await mesurer(v, entrant, 'GET', '/api/entree/bilan')).donnees as BilanEntree;
+      // Léa : un compte, ses réponses d'entrée, son lien lié et son défi fait (score gardé), sa place ; le miroir de
+      // Marie, comme le pose l'annonce d'arrivée (src/serveur/routes/cercles.ts, `arrivee.noter`).
+      const Lea = await nouveauJoueur(base, `Lea-${v.nom}`, 'L');
+      const arrivee = new Date('2026-10-21T16:00:00Z');
+      for (const [i, texte] of ENTREE.entries()) {
+        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'entree', $3, $4)",
+          [Lea.id, texte, chiffrerReponse(CLE_REPONSES_TEST, Lea.id, texte, v.entree[i] as Choix), Lea.consentement]);
+      }
+      const inv = (await base.admin.query<{ id: string }>(
+        `INSERT INTO invitation (id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version, accord_invitant_le,
+           expire_le, invite_joueur_id, lie_le, score_entree)
+         VALUES (gen_random_uuid(), 'invite', $1, $2, $3, 1, $4, $4::timestamptz + interval '7 days', $5, $4, 2) RETURNING id`,
+        [randomBytes(32).toString('hex'), cercle, membre.Marie, arrivee, Lea.id])).rows[0] as { id: string };
+      await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
+        VALUES (gen_random_uuid(), $1, $2, 'L', false, $3)`, [cercle, Lea.id, arrivee]);
+      await base.admin.query('INSERT INTO miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)', [inv.id, cercle, membre.Marie]);
+      const premier = await s.demande('GET', '/api/miroir', { jeton });
+      assert.deepEqual([premier.statut, premier.json.donnees?.etat, premier.json.donnees?.texte?.id], [200, 'texte', 'T01'], JSON.stringify(premier.json));
+      for (const [i, texte] of ENTREE.entries()) {
+        defi.miroir.push((await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte, pari: v.paris[i] })).donnees.pari.verdict);
+      }
+      await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte: 'T03', pari: 3 }); // 409 : déjà parié
+      defis.set(v.nom, defi);
+    }
   });
   after(async () => {
     await s?.fin();
@@ -163,6 +256,15 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.ok([...tesRaisons.values()].includes(null), '« aucune » : pas de « Ta raison… »');
     const tous = [...verdicts.values()].flat();
     assert.ok(tous.some((x) => x.startsWith('juste')) && tous.includes('faux') && tous.includes('passe'), `les verdicts : ${tous.join(', ')}`);
+    // Le défi et le miroir : « Ta raison… » de l'entrant (« aucune » comprise), ses verdicts, la forme de son bilan, les
+    // verdicts de Marie.
+    const d = [...defis.values()];
+    assert.ok(new Set(d.flatMap((x) => x.tesRaisons).map((x) => (x === null ? -1 : Buffer.byteLength(x)))).size >= 3, 'le défi : « Ta raison… »');
+    assert.ok(d.flatMap((x) => x.tesRaisons).includes(null), 'le défi : « aucune »');
+    assert.deepEqual(d.map((x) => x.verdicts.filter((y) => y === 'juste').length), [3, 0, 2, 1], 'le défi : 3, 0, 2 et 1 justes');
+    assert.deepEqual(d.map((x) => x.miroir.filter((y) => y === 'juste').length), [3, 0, 2, 1], 'le miroir : 3, 0, 2 et 1 justes');
+    assert.deepEqual(d.map((x) => (x.bilan.mode === 'invite' ? x.bilan.forme : x.bilan.mode)), ['score', 'surprises', 'score', 'surprises'],
+      'le bilan : le score, ou les surprises');
   });
 
   test('chaque route de la liste rend sa taille, à l’octet, refus compris, quelle que soit la réponse ; le JSON seul, lui, change', () => {
@@ -178,6 +280,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
         assert.equal(m.longueur, String(taille), `${v.nom} : ${m.route}, Content-Length`);
         assert.equal(m.entetes['transfer-encoding'], undefined, `${v.nom} : ${m.route}, jamais par morceaux`);
         assert.equal(m.entetes['cache-control'], 'no-store, no-transform', `${v.nom} : ${m.route}, Cache-Control`);
+        assert.equal(m.entetes['content-type'], TYPE_TAILLE_FIXE, `${v.nom} : ${m.route}, Content-Type`);
         assert.equal(m.entetes.etag, undefined, `${v.nom} : ${m.route}, aucun ETag`);
         assert.equal(m.entetes['content-encoding'], undefined, `${v.nom} : ${m.route}, aucune compression`);
         assert.doesNotThrow(() => JSON.parse(m.json), `${v.nom} : ${m.route}, du JSON`);
@@ -190,12 +293,15 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     }
     assert.deepEqual([...routesVues].sort(), Object.keys(TAILLES_FIXES).sort(), 'toutes les routes de la liste sont jouées');
     // Sans la taille fixe, la longueur aurait trahi la réponse : sur ces gestes, le JSON seul change d'une variante à
-    // l'autre (« En attendant » et sa phrase du jour, « Ta raison… » et les verdicts, la réponse sur la fiche).
-    for (const cle of ['POST /api/repondre #1', 'GET /api/aujourdhui #3', 'GET /api/revelation #1', 'POST /api/fiche #1', 'POST /api/fiche #2']) {
+    // l'autre (« En attendant » et sa phrase du jour, « Ta raison… » et les verdicts, la réponse sur la fiche ; au défi,
+    // la réponse de l'invitant, « Ta raison… », le verdict, la forme du bilan ; au miroir, la réponse de l'invitée).
+    for (const cle of ['POST /api/repondre #1', 'GET /api/aujourdhui #3', 'GET /api/revelation #1', 'POST /api/fiche #1', 'POST /api/fiche #2',
+      'POST /api/entree/repondre #1', 'POST /api/entree/repondre #3', 'GET /api/entree/bilan #1', 'POST /api/miroir/parier #1']) {
       assert.ok((jsonParGeste.get(cle)?.size ?? 0) >= 2, `${cle} : le JSON seul change de longueur (${[...(jsonParGeste.get(cle) ?? [])].join(', ')})`);
     }
     const refus = [...mesures.values()].flat().filter((m) => m.statut === 409);
-    assert.equal(refus.length, 3 * VARIANTES.length, 'trois refus 409 par variante : déjà validée, déjà répondu, texte fermé');
+    assert.equal(refus.length, 5 * VARIANTES.length,
+      'cinq refus 409 par variante : déjà validée, déjà répondu, texte fermé ; au défi, déjà répondu ; au miroir, déjà parié');
   });
 
   test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière', async () => {
@@ -207,11 +313,13 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       const cond = await s.demande('GET', '/api/aujourdhui', { entetes: conditions, ...(jeton === undefined ? {} : { jeton }) });
       assert.equal(cond.statut, jeton === undefined ? 401 : 200, 'la réponse ordinaire, jamais 304 ni 206');
       assert.equal(Buffer.byteLength(cond.texte), TAILLES_FIXES['GET /api/aujourdhui']);
+      assert.equal(cond.entetes['content-type'], TYPE_TAILLE_FIXE);
       assert.equal(cond.entetes.etag, undefined);
     }
-    // Hors de la liste, rien ne change : l'état garde son JSON nu et son en-tête.
+    // Hors de la liste, rien ne change : l'état garde son JSON nu, son type et son en-tête.
     const etat = await s.demande('GET', '/api/etat');
     assert.equal(etat.texte, etat.texte.trimEnd());
+    assert.equal(etat.entetes['content-type'], 'application/json; charset=utf-8');
     assert.equal(etat.entetes['cache-control'], 'no-store');
   });
 });

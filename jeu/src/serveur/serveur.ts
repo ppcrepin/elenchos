@@ -106,7 +106,9 @@ export const LIMITES = {
  * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
  * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres` et l'écran d'un proche ont une liste
  * sans fin (les semaines, les surprises) : leur taille couvre quatre semaines, dix surprises, et la suite va au
- * multiple suivant. Liste fermée : une route ajoutée ici l'est par une décision écrite.
+ * multiple suivant. Les routes du défi et du miroir y sont aussi : elles trahissent la réponse de l'entrant, sa raison,
+ * le verdict d'un pari. Toute réponse de ces routes porte le type `TYPE_TAILLE_FIXE`. Liste fermée : une route ajoutée
+ * ici l'est par une décision écrite.
  */
 export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.freeze({
   // Route : sa taille, puis, en commentaire, la réponse la plus grande calculée (octets).
@@ -123,7 +125,20 @@ export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.fr
   'POST /api/proche': 11 * 1024, // 11 246, avec dix surprises
   'POST /api/cercle/voir': 10 * 1024, // 9 502
   'GET /api/moi/titres': 14 * 1024, // 14 099, avec quatre semaines
+  // Le défi et le miroir (ajoutés le 26 décembre 2026).
+  'POST /api/lien': 5 * 1024, // 4 123
+  'GET /api/entree': 5 * 1024, // 4 104
+  'POST /api/entree/repondre': 4 * 1024, // 3 310
+  'GET /api/entree/bilan': 1024, // 904
+  'POST /api/miroir/parier': 1024, // 708
 });
+
+/** Le type des réponses de taille fixe : du JSON, sous un nom que le routeur de Scalingo ne compresse pas. Il compresse
+ *  `application/json` pour tout client qui accepte gzip, et la page ne dit pas qu'il respecte `no-transform` ; or une
+ *  compression réduirait les espaces à presque rien, et la longueur dépendrait de nouveau du contenu (DECISIONS-TECHNIQUES.md,
+ *  1.18, « La compression chez Scalingo », avec la page lue et sa date). L'application lit la réponse par
+ *  `reponse.json()`, qui ignore le type : aucune nouvelle fabrication. */
+export const TYPE_TAILLE_FIXE = 'application/vnd.elenchos+json; charset=utf-8';
 
 /** Le corps d'une réponse de taille fixe : le JSON, puis des espaces jusqu'à `taille`, ou jusqu'au plus petit multiple
  *  de `taille` qui le contient. */
@@ -272,8 +287,8 @@ export function creerServeur(d: DependancesServeur): Server {
 
   /** `route` : celle de la demande, si elle est connue. Une route de `TAILLES_FIXES` reçoit sa taille fixe, sa longueur
    *  (`Content-Length`, jamais un envoi par morceaux) et `no-transform`, qui interdit à un intermédiaire de transformer
-   *  la réponse (RFC 9111, 5.2.2.6), donc de la compresser. Que le routeur de Scalingo, qui compresse le JSON, le
-   *  respecte n'est pas vérifié (DECISIONS-TECHNIQUES.md, 1.18, « La compression chez Scalingo »). */
+   *  la réponse (RFC 9111, 5.2.2.6), donc de la compresser ; et son type, `TYPE_TAILLE_FIXE`, hors de la liste de ce que
+   *  le routeur de Scalingo compresse. */
   function envoyer(res: ServerResponse, statut: number, corps: Reponse<unknown>, route?: Route): void {
     const taille = route === undefined ? undefined : TAILLES_FIXES[route];
     if (taille === undefined) {
@@ -283,7 +298,7 @@ export function creerServeur(d: DependancesServeur): Server {
     }
     const octets = bourrer(JSON.stringify(corps), taille);
     res.setHeader('Cache-Control', 'no-store, no-transform');
-    res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': String(octets.length) });
+    res.writeHead(statut, { 'Content-Type': TYPE_TAILLE_FIXE, 'Content-Length': String(octets.length) });
     res.end(octets);
   }
 
