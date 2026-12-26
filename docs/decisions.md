@@ -3645,6 +3645,11 @@ Avis : Game design (`docs/etape-6/rapports/candidats-et-raison-ecrite-game-desig
    - D-061, D-075, D-079 point 2 : la carte d'accord et « Qui, durée, droits » à réécrire ; D-079 point 2 tenu grâce au retrait automatique ;
    - D-110 point 3 : la raison écrite reçoit sa réponse ; D-063 : deux dépenses d'avocat à venir, prix d'abord.
    La formule de D-002 ne change pas.
+6. **Les réponses du porteur au QCM** (26 décembre 2026, trois questions, l'option recommandée choisie à chacune) :
+   - **« Raison » : « Après la sortie »** : la raison écrite arrive par une mise à jour après la sortie, visée fin janvier. Rien n'en entre dans la version envoyée à Apple fin décembre. Le calendrier de l'envoi (`docs/etape-6/chemin-app-store.md`) n'en dépend pas ;
+   - **« Signalement » : « Retrait automatique »** : une phrase signalée est effacée aussitôt, sans être lue ; après trois retraits, son auteur n'écrit plus pendant 30 jours. Ce que le point 2 décidait par délégation est donc confirmé par le porteur, effacement définitif compris (D-102 point 3) ;
+   - **« Candidats » : « Liste officielle, mi-mars »** : les questions de campagne commencent quand la liste officielle des candidats paraît, vers la mi-mars 2027, avec tous les candidats officiels, cités une ou deux fois chacun ; une question par semaine, soit quatre ou cinq avant le premier tour. Les conditions du point 3 tiennent, dont l'avocat, prix d'abord (D-063).
+   La liste « Points ouverts du §11 » est à mettre à jour (point 5) : le §11 point 7 a sa date.
 
 ### D-143 — L'essai de la suppression du compte sur le vrai iPhone, avant l'envoi, et les notes pour Apple du jeu complet, en deux versions · Décidé par délégation (D-102 point 1), 25 décembre 2026, renversable
 
