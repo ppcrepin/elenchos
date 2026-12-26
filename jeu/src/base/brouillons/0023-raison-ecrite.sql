@@ -34,11 +34,13 @@
 --    au moment d'écrire, l'auteur est membre d'au moins un vrai cercle (pas de démonstration), relecteur compris ; une
 --    réponse vaut pour tous les cercles de son auteur, la phrase aussi, et un seul vrai cercle suffit. Pas de ligne pour
 --    une réponse en retard, ni pour une phrase écrite sans aucun vrai cercle (le relecteur seul dans son cercle de
---    démonstration), ni pour un joueur inventé (`demonstration_ecrire`). Une phrase écrite sans ligne le dit
---    (`raison_ecrite_texte.sans_trace`) et n'est jamais montrée à un proche, même si son auteur quitte ensuite son
---    cercle de démonstration et entre, pendant sa fenêtre de lecture, dans un vrai cercle (D-167 point 3) : la règle de
---    lecture le tient, et la ligne ne s'écrit jamais après coup. Cette exception repose sur la garde du cercle de
---    démonstration (aucune invitation n'en part, aucun compte existant n'y entre) : si elle est levée, D-167 se relit.
+--    démonstration, ou sans aucun cercle), ni pour un joueur inventé (`demonstration_ecrire`). Une phrase d'une vraie
+--    personne écrite sans ligne le dit (`raison_ecrite_texte.jamais_montree`) et n'est jamais montrée à un proche, même
+--    si son auteur quitte ensuite son cercle de démonstration et entre, pendant sa fenêtre de lecture, dans un vrai
+--    cercle (D-167 point 3) : la règle de lecture le tient, et la ligne ne s'écrit jamais après coup. La règle tient sans
+--    la garde du cercle de démonstration (aucune invitation n'en part, aucun compte existant n'y entre) : un vrai joueur
+--    qui y entrerait ne lirait pas la phrase du relecteur. Seule la lecture produit en dépend : si la garde est levée
+--    (le porteur entré dans le cercle d'un relecteur, par exemple), il n'y lit pas ses phrases, et D-167 se relit.
 -- 5. LE BLOCAGE : « Ne plus voir les raisons écrites de… » (`ecrite_masquee`) et l'interrupteur « Afficher les raisons
 --    écrites », éteint (`ecrites_cachees`) (D-154 points 4 et 5). La base ne montre jamais une phrase masquée ou cachée.
 --    Rejoués après une restauration (`cloison_rejouer_masque`, `cloison_rejouer_cache`).
@@ -73,6 +75,14 @@
 -- identifiant. Ils passent avant les clés et les contraintes, dont le détail recopierait les identifiants ; là où une
 -- clé étrangère peut encore manquer (un joueur effacé pendant un retrait, une ligne du journal sans son joueur ou son
 -- texte au rejeu), son erreur est attrapée et devient un refus fixe, ou un « introuvable ».
+--
+-- Pour les routes du lot 4, trois obligations :
+-- - toute lecture de la phrase pour un autre que son auteur passe par la règle de lignes, sous le module du jeu, au nom
+--   du lecteur ; une fonction qui la lirait sous le module interne revérifie `jamais_montree` (et le masque, l'affichage
+--   coupé, la fenêtre, le retard) ;
+-- - la colonne `jamais_montree` ne part jamais telle quelle vers l'écran : ce qu'on en dit à l'auteur, et avec quels
+--   mots, se décide avec UX (rien pour le relecteur dans son cercle de démonstration) ;
+-- - « Emporter mes données » : si la colonne y figure, et sous quels mots, se décide au lot 4.
 --
 -- Pour la procédure de restauration (src/base/LISEZMOI.md, à la fusion) :
 -- - la liste des choix de blocage (`lireLesChoixEcrits`) dit « qui masque qui » : son fichier se détruit dès la
@@ -131,13 +141,14 @@ CREATE TABLE raison_ecrite_retiree (
 );
 
 -- La phrase, chiffrée par le programme : 351 octets, toujours (src/serveur/crypto.ts, `chiffrerEcrite`). Jamais modifiée.
--- `sans_trace` : écrite par une vraie personne sans ligne de trace (en retard, ou sans aucun vrai cercle ; D-167) ;
--- elle n'est alors jamais montrée à un proche. Faux pour un joueur inventé, dont la phrase se montre au relecteur.
+-- `jamais_montree` : vraie pour la phrase d'une vraie personne écrite sans ligne de trace (en retard, ou sans aucun
+-- vrai cercle ; D-167), qu'aucun proche ne lit alors jamais. Fausse pour une phrase qui a sa ligne, et pour celle d'un
+-- joueur inventé, qui se montre au relecteur. Sans valeur par défaut : chaque écriture la donne en toutes lettres.
 CREATE TABLE raison_ecrite_texte (
   joueur_id uuid NOT NULL,
   texte_id text NOT NULL,
   chiffre bytea NOT NULL CHECK (octet_length(chiffre) = 351),
-  sans_trace boolean NOT NULL DEFAULT false,
+  jamais_montree boolean NOT NULL,
   PRIMARY KEY (joueur_id, texte_id),
   FOREIGN KEY (joueur_id, texte_id) REFERENCES raison_ecrite (joueur_id, texte_id) ON DELETE CASCADE
 );
@@ -352,7 +363,7 @@ CREATE TRIGGER retrait_ecrite_sens_unique BEFORE UPDATE ON retrait_ecrite
 -- 3. L'écriture : la marque, la phrase et la trace, sous le module du jeu, au nom du joueur déclaré, dans la
 -- transaction de sa réponse (les déclencheurs le vérifient). Toute phrase écrite ici est celle d'une vraie personne,
 -- relecteur compris. La ligne de trace s'écrit si l'auteur est, à cet instant, membre d'au moins un cercle qui n'est
--- pas de démonstration, et si la réponse n'est pas en retard ; sinon la phrase est écrite `sans_trace`, et aucun proche
+-- pas de démonstration, et si la réponse n'est pas en retard ; sinon la phrase est écrite `jamais_montree`, et aucun proche
 -- ne la lira (D-158 point 2 ; D-161 point 1 ; D-167). Un cercle rejoint dans une transaction concurrente ne change rien :
 -- la phrase reste sans trace, donc cachée. Le serveur tire et chiffre toujours `p_numero` et `p_trace` ; la base les
 -- ignore quand la ligne n'est pas due. Rend vrai.
@@ -371,7 +382,7 @@ BEGIN
   SELECT NOT r.en_retard AND EXISTS (SELECT 1 FROM membre m WHERE m.joueur_id = v_moi
            AND NOT EXISTS (SELECT 1 FROM demonstration_cercle d WHERE d.cercle_id = m.cercle_id))
     INTO v_tracee FROM reponse r WHERE r.joueur_id = v_moi AND r.texte_id = p_texte;
-  INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, sans_trace) VALUES (v_moi, p_texte, p_chiffre, NOT v_tracee);
+  INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, jamais_montree) VALUES (v_moi, p_texte, p_chiffre, NOT v_tracee);
   IF v_tracee THEN
     IF p_numero IS NULL OR p_trace IS NULL THEN
       RAISE EXCEPTION USING ERRCODE = 'EL069', MESSAGE = 'raison ecrite : la trace manque';
@@ -670,7 +681,7 @@ BEGIN
     INSERT INTO regles_ecrite_acceptee (joueur_id, version, acceptee_le)
       VALUES (p_joueur, v_version, (instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date) ON CONFLICT DO NOTHING;
     INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES (p_joueur, p_texte, v_version);
-    INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES (p_joueur, p_texte, p_chiffre);
+    INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, jamais_montree) VALUES (p_joueur, p_texte, p_chiffre, false);
     n := true;
   END IF;
   PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
@@ -744,13 +755,13 @@ CREATE POLICY raison_ecrite_retiree_cloison ON raison_ecrite_retiree FOR ALL
 CREATE POLICY raison_ecrite_retiree_menage ON raison_ecrite_retiree FOR SELECT USING (module_courant() = 'menage');
 
 -- La phrase : l'auteur toujours ; un proche de 18h le jour du texte à 18h deux jours plus tard (le jour dans
--- `calendrier`, l'heure du jeu), pas pour une réponse en retard (D-154 point 6), jamais pour une phrase sans trace
+-- `calendrier`, l'heure du jeu), pas pour une réponse en retard (D-154 point 6), jamais pour une phrase `jamais_montree`
 -- (D-167), jamais si ce proche a masqué l'auteur ou coupé l'affichage (D-154 point 4). Le module interne et le ménage voient les lignes (compter, effacer). En mode
 -- « roles », le ménage n'a de droit que sur les deux clés, jamais sur le chiffré, et n'efface pas (garde courte
 -- éteinte) ; en mode « repli », la règle seule tient, et elle lui laisse lire et effacer la ligne.
 CREATE POLICY raison_ecrite_texte_jeu_lecture ON raison_ecrite_texte FOR SELECT USING (module_courant() = 'jeu' AND (
   joueur_id = joueur_courant()
-  OR (ARRAY[joueur_id] <@ (SELECT cloison_mes_proches()) AND NOT sans_trace
+  OR (ARRAY[joueur_id] <@ (SELECT cloison_mes_proches()) AND NOT jamais_montree
     AND EXISTS (SELECT 1 FROM calendrier c WHERE c.texte_id = raison_ecrite_texte.texte_id
                  AND fin_du_jour_de_jeu(c.jour) <= instant_du_jeu() AND instant_du_jeu() < fin_du_jour_de_jeu(c.jour + 2))
     AND EXISTS (SELECT 1 FROM reponse r WHERE r.joueur_id = raison_ecrite_texte.joueur_id

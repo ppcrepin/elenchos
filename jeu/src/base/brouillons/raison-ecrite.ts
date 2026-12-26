@@ -166,7 +166,7 @@ export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
   },
   raison_ecrite_texte: {
     usage: 1, duree: GARDE_DES_PHRASES,
-    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', chiffre: 'chiffre', sans_trace: 'booleen' },
+    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', chiffre: 'chiffre', jamais_montree: 'booleen' },
   },
   trace_ecrite: {
     usage: 4, duree: 'Un an (ménage) ; une ligne par phrase d’une vraie personne montrée à une autre vraie personne (l’auteur membre d’au moins un vrai cercle, pas de démonstration ; D-167) ; reste après « Tout effacer », le retrait et « Effacer ma phrase » (D-161 ; RGPD, art. 17.3.b) ; aucun module du jeu ne la lit ; ouverte seulement sur demande de la justice ou d’une autorité que la loi désigne. Chiffrée : l’empreinte d’identifiant déjà gardée et l’heure à la seconde ; en clair, un numéro tiré au hasard et le jour',
@@ -326,8 +326,12 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
       } catch (e) {
         // Le rang de la ligne, jamais ses identifiants : la copie et le journal ne viennent pas de la même base, ou l'un
         // des deux a été retouché (procédure : en tête du brouillon SQL).
-        if ((e as { code?: string }).code === 'EL072') {
+        const code = (e as { code?: string }).code;
+        if (code === 'EL072') {
           throw new Error(`le journal des retraits et la base divergent à la ligne ${i + 1} sur ${j.lignes.length} : rien n’est rejoué ; vérifier les deux fichiers, sans forcer`);
+        }
+        if (code === 'EL067') {
+          throw new Error(`la base refuse la ligne ${i + 1} sur ${j.lignes.length} du journal des retraits (illisible, sans son joueur ou son texte, ou durée de suspension hors bornes) : rien n’est rejoué`);
         }
         throw e;
       }

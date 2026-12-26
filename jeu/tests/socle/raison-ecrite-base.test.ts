@@ -1,8 +1,9 @@
 // La raison écrite, lot 3 : le brouillon de la base (src/base/brouillons/0023-raison-ecrite.sql et raison-ecrite.ts),
 // joué explicitement après les migrations en service, dans les deux modes (plan, 5.1 ; D-153, D-154, D-157).
 // - écrire : une raison écrite naît avec sa réponse du jour, les règles acceptées et à jour, sans point de sauvegarde ;
-//   la trace d'un an s'écrit dans la même transaction pour toute vraie personne, sauf une réponse en retard ; un refus
-//   est fixe ;
+//   la trace d'un an s'écrit dans la même transaction pour une vraie personne membre d'au moins un vrai cercle ; sans
+//   ligne (en retard, seulement des cercles de démonstration, aucun cercle), la phrase n'est jamais montrée à un proche,
+//   même rejoint ensuite, même entré de force dans le cercle de démonstration (D-167) ; un refus est fixe ;
 // - lire : l'auteur toujours, un proche de 18h le jour du texte à 18h deux jours plus tard, jamais en retard, jamais
 //   masqué ni caché ; la trace, aucun module du jeu ;
 // - Signaler et « Effacer ma phrase » : la phrase effacée sans lecture, le retrait lu par l'auteur seul, une ligne au
@@ -16,6 +17,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,6 +47,9 @@ const J = {
 /** Le traceur : la phrase de chaque test, à chercher partout où elle ne doit pas être. */
 const PHRASE = 'Je pense au traceur Quillon-Ecrite-7 des dimanches';
 const UN_JOUR: ReglagesDesRetraits = { seuil: 1, fenetreJours: 1, suspensionJours: 2 };
+/** Un mot tiré au hasard à chaque passe : une requête en échec le porte, et le test du journal l'exige (ce journal-ci,
+ *  pas celui d'une passe précédente). */
+const MOT_DU_JOURNAL = `temoin_${randomBytes(8).toString('hex')}`;
 
 type Ctx = { base: BaseDeTest; noms: Map<string, string> };
 
@@ -126,6 +131,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     before(async () => {
       x.base = await baseAvecLeBrouillon(mode);
+      await assert.rejects(x.base.admin.query(`SELECT 1 FROM ${MOT_DU_JOURNAL}`), 'le témoin de cette passe, dans le journal');
       await contenuPublic(x.base);
       await nouveauxTextes(x.base);
       [marie, paul, hugo, lea, ines, noe] = [
@@ -521,11 +527,11 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
           [zoe.id, chiffrerLaPhrase(zoe.id, 'T05', PHRASE)])), [zoe.id]), mode === 'roles' && m === 'menage' ? '42501' : 'EL068', m);
       }
       // Remi, le relecteur, seul dans son cercle de démonstration : sa phrase n'a pas de ligne (l'exception vise le
-      // cercle, D-167) ; elle est marquée sans trace.
+      // cercle, D-167) ; elle est marquée jamais montrée.
       await accepter(x.base, remi, 1, mardi);
       await ecrire(x, remi, 'T05', A_PARIS(J.mardi, 11));
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces, 'Remi, dans son cercle de démonstration : pas de ligne');
-      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T05' AND sans_trace", [remi.id]), 1);
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T05' AND jamais_montree", [remi.id]), 1);
       assert.deepEqual(await phrasesLues(x, remi, A_PARIS(J.mercredi, 19)), ['Remi:T05', 'Zoe:T05']);
       const m = await uneManche(x.base, d, remi, J.mercredi, 'T05', [zoe]);
       assert.equal(await signaler(x, remi, m.get(zoe.id), A_PARIS(J.mercredi, 19), UN_JOUR), 'retiree');
@@ -539,7 +545,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await entrer(x.base, v, await inviter(x.base, v, remi), tom);
       await ecrire(x, remi, 'T06', A_PARIS(J.mercredi, 11));
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces + 1, 'Remi, dans un vrai cercle : une ligne');
-      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T06' AND NOT sans_trace", [remi.id]), 1);
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T06' AND NOT jamais_montree", [remi.id]), 1);
       assert.deepEqual((await phrasesLues(x, tom, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Remi')), ['Remi:T06']);
       assert.deepEqual((await phrasesLues(x, remi, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Remi')), ['Remi:T05', 'Remi:T06'],
         'l’auteur lit toujours les siennes');
@@ -569,6 +575,37 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await signaler(x, ugo, m.get(lou.id), A_PARIS(J.jeudi, 10)), 'introuvable');
       assert.deepEqual(await phrasesLues(x, lou, soir), ['Lou:T06'], 'lui la lit toujours');
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces);
+    });
+
+    test('aucun cercle : la phrase est écrite sans ligne, jamais montrée, et reste cachée au proche d’un cercle rejoint ensuite (D-167)', async () => {
+      const [kim, ali] = [await nouveauJoueur(x.base, 'Kim-E3', 'K'), await nouveauJoueur(x.base, 'Ali-E3', 'A')];
+      x.noms.set(kim.id, 'Kim'); x.noms.set(ali.id, 'Ali');
+      await accepter(x.base, kim, 1, A_PARIS(J.mercredi, 9));
+      const traces = await compter(x, 'SELECT 1 FROM trace_ecrite');
+      await ecrire(x, kim, 'T06', A_PARIS(J.mercredi, 10));
+      assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces, 'aucun cercle : pas de ligne');
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T06' AND jamais_montree", [kim.id]), 1);
+      const v = await creerCercle(x.base, ali, 'Amis-A3');
+      await entrer(x.base, v, await inviter(x.base, v, ali), kim);
+      assert.deepEqual((await phrasesLues(x, ali, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Kim')), []);
+      assert.deepEqual(await phrasesLues(x, kim, A_PARIS(J.mercredi, 19)), ['Kim:T06'], 'lui la lit toujours');
+    });
+
+    test('un vrai joueur entré de force dans un cercle de démonstration ne lit pas la phrase du relecteur : la règle ne dépend pas de la garde (D-167)', async () => {
+      const [rel, pia] = [await nouveauJoueur(x.base, 'Rel-E3', 'R'), await nouveauJoueur(x.base, 'Pia-E3', 'P')];
+      x.noms.set(rel.id, 'Rel'); x.noms.set(pia.id, 'Pia');
+      const d = await creerCercle(x.base, rel, 'Essai-R3');
+      await x.base.admin.query('INSERT INTO demonstration_cercle (cercle_id, nait_le) VALUES ($1, now())', [d.id]);
+      await accepter(x.base, rel, 1, A_PARIS(J.mercredi, 9));
+      await ecrire(x, rel, 'T06', A_PARIS(J.mercredi, 10));
+      // Pia entre sans passer par la route (qui refuse toute invitation d'un cercle de démonstration) : une ligne posée à
+      // la main dans le cercle.
+      await x.base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
+        VALUES (gen_random_uuid(), $1, $2, 'P', false, now())`, [d.id, pia.id]);
+      const soir = A_PARIS(J.mercredi, 19);
+      assert.equal(await issue(commeJoueur(x.base, pia.id, (c) => c.query("SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T06'",
+        [rel.id]), undefined, soir)), 1, 'elle voit la marque, comme la réponse');
+      assert.deepEqual((await phrasesLues(x, pia, soir)).filter((k) => k.startsWith('Rel')), [], 'jamais la phrase');
     });
 
     test('la marque se lit partout où la réponse du jour se lit : masque, affichage coupé et retraits compris (revue du lot 1, verrou 3)', async () => {
@@ -849,6 +886,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         return true;
       });
       assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
+      // Un refus EL067 donne aussi le rang : ici, la durée de suspension hors bornes, refusée dès la première ligne.
+      await assert.rejects(rejouerLesRetraits(x.base.module('menage'), lus, A_PARIS('2026-10-24', 12), { seuil: 3, fenetreJours: 90, suspensionJours: 999 }),
+        /la base refuse la ligne 1 sur 6 du journal des retraits/);
+      assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
       await x.base.admin.query("UPDATE raison_ecrite_retiree SET retiree_par = 'auteur_apres_revelation' WHERE joueur_id = $1 AND texte_id = 'T05'", [paul.id]);
       await x.base.admin.query('ALTER TABLE raison_ecrite_retiree ENABLE TRIGGER raison_ecrite_retiree_sens_unique');
       assert.deepEqual(await etat(), avant);
@@ -892,7 +933,9 @@ test('le journal de PostgreSQL ne garde ni la phrase, ni aucun chiffré de phras
   skip: process.env.JOURNAL_DE_POSTGRES === undefined ? 'SAUTÉ : JOURNAL_DE_POSTGRES absent, le journal n’est pas vérifié' : false,
 }, () => {
   const journal = readFileSync(process.env.JOURNAL_DE_POSTGRES ?? '', 'utf8');
-  // D'abord, c'est bien le journal du serveur de ces tests : il garde les refus qu'ils ont provoqués.
+  // D'abord, c'est bien le journal du serveur de ces tests, et de cette passe : le mot tiré au hasard au début de la
+  // suite y est, et les refus qu'elle a provoqués aussi.
+  assert.ok(journal.includes(MOT_DU_JOURNAL), 'le journal donné n’a pas le témoin de cette passe : est-ce celui du serveur de ces tests ?');
   for (const refus of ['raison ecrite : sens unique', 'raison ecrite : sans point de sauvegarde (SAVEPOINT)',
     'raison ecrite : le journal des retraits et la marque divergent']) {
     assert.ok(journal.includes(refus), `le journal donné n’a pas le refus « ${refus} » : est-ce celui du serveur de ces tests ?`);
