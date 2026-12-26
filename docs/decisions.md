@@ -3818,6 +3818,22 @@ Après D-151, Game design, Mouvement et Juridique ont préparé la vidéo entiè
 - Le reflet sur le logo (le constructeur) : retiré, à la demande de la Direction artistique.
 - Le battement de l'anneau : +10 % chez Mouvement, +8 % construit, pour ne pas toucher les guillemets.
 
+### D-153 — La raison écrite : la demande d'avis à l'avocat, et ce qui se construit avant · Décidé par délégation (D-102 point 1), 26 décembre 2026, renversable
+
+Après D-142, Juridique a préparé la demande d'avis (`etape-6/rapports/raison-ecrite-avocat-juridique.md`), et Back-end le plan de construction (`etape-6/rapports/raison-ecrite-plan-backend.md`). Cohérence a relu la demande : compatible avec réserves, 18 écarts (`etape-6/rapports/raison-ecrite-avocat-coherence.md`). L'orchestrateur les a appliqués ; le Vérificateur relit avant le porteur.
+
+1. **On construit avant l'avis ce qu'il ne peut pas changer, sur une branche à part. Rien n'est branché ni mis en service avant sa réponse.** **Modifie la lettre de D-142 point 2** (« trois points pour un avocat avant de construire ») : on lit « avant de mettre en service ». La migration reste hors de `main` jusqu'à l'avis, puisqu'une migration en ligne ne se réécrit plus.
+   - Se construit tout de suite : la feuille d'écriture (D-112), le filtre avant l'envoi, la lecture de la phrase sur la carte à deviner, le blocage (« Ne plus voir les raisons écrites de… », « Ne pas afficher les raisons écrites »), le chiffrement, l'effacement et l'export, et la règle qu'aucun écran ne regroupe les phrases d'une personne.
+   - Se construit en laissant la place à l'avis : « Signaler » et le retrait automatique, qui restent le choix du porteur (D-142 point 6), en gardant possible une lecture avant l'effacement si l'avocat la demande ; le compteur des retraits, avec le seuil et la durée en réglages ; l'emplacement du message à l'auteur d'une phrase retirée.
+   - Attend l'avis : toute trace qui identifie l'auteur, et son exception à « Tout effacer » ; une voie complète de signalement ; « Retirer ma phrase » pour son auteur ; une case à cocher ou un nouvel accord de tous ; tous les mots publics.
+   - L'affichage à 18h attend la réponse de Game design sur les jumeaux, et le compteur son avis sur la suspension dans un cercle familial (D-142 point 2).
+   - Une phrase écrite n'est jamais échangée avec une autre carte à la révélation : sinon le jeu afficherait le nom d'un proche sous la phrase d'un autre (Back-end, risque 1).
+2. **La demande d'avis est prête** (`etape-6/questions/avocat-consultation.txt`), avec ses deux pièces en un seul PDF, tirées des textes que le jeu sert (empreinte dans `etape-6/questions/avocat-raison-ecrite.md`). Elle ne contient aucune donnée de joueur, aucun secret, aucun sujet de texte. Elle pose un point commun (le jeu gratuit est-il un « service de la société de l'information » ?) et trois questions : la trace de l'auteur, la modération au regard du règlement européen, l'accord donné en écrivant.
+3. **Restent au porteur** (D-063, D-102 point 3) : le choix de l'avocat, l'envoi, et l'accord sur le prix, dit d'abord. L'estimation de Juridique pour un avis écrit au forfait est de 900 à 2 400 € TTC ; ce n'est pas un prix relevé.
+4. **Si l'avis touche D-076 point 1, D-077 points 8 et 10, ou D-079 point 2, le changement revient au porteur** : ce sont ses décisions (D-077 et D-079 ratifiés par D-083 point 1).
+5. **L'étape « première fois »** (des règles d'écriture acceptées une fois, avec leur date et leur version), proposée par Juridique, n'est pas tranchée ici : elle attend l'avis d'UX, puis celui de l'avocat.
+6. **Dit au porteur après coup**, en une ligne, dans le message de la demande.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

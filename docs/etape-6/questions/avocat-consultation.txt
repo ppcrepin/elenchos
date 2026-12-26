@@ -1,0 +1,85 @@
+Objet : demande d'avis écrit, au forfait. Une phrase libre écrite par les joueurs d'une application gratuite, lue dans des cercles fermés (LCEN, DSA, RGPD)
+
+Maître,
+
+Je publie à titre personnel une application de jeu gratuite. Avant de mettre en service une fonction nouvelle, j'ai besoin de votre avis écrit sur trois questions. Pourriez-vous d'abord m'indiquer votre prix forfaitaire et votre délai ? Rien ne sera mis en service avant votre réponse : la conception peut encore changer selon elle. J'aurais besoin de votre avis au plus tard le [date limite].
+
+
+LE CONTEXTE
+
+Qui publie. Une personne physique, hors de toute activité professionnelle. Le jeu est gratuit, sans publicité ni achat, et ne rapporte rien. Une contribution libre des joueurs, sans aucun avantage dans le jeu, est prévue plus tard. Je suis déclaré « non-commerçant » auprès d'Apple. Le jeu est hébergé en France par Scalingo SAS, qui agit comme sous-traitant.
+
+Le jeu. C'est une application iPhone, publiée en France seulement, ouverte dès 15 ans (âge déclaré). Un proche sur Android peut aussi jouer dans le navigateur Chrome, seulement s'il est invité. Chaque jour, le jeu propose un texte examiné à l'Assemblée nationale. Le joueur donne sa position. Il choisit aussi la raison qui a le plus pesé, parmi quatre arguments prononcés par des députés, ou « Aucune de ces raisons ». Le lendemain, des membres de son cercle voient sa réponse sans son nom et devinent qui l'a donnée. À 18h, le jeu révèle qui a répondu quoi. Un cercle compte de 3 à 10 personnes, sous pseudo. On y entre par un lien d'invitation qu'envoie un membre, et un joueur peut être dans trois cercles au plus. Hors des cercles, rien n'est visible, à une exception près : les trois premières réponses d'un joueur sont aussi devinées par les proches qu'il invite. Hors des cercles, les réponses ne servent qu'à des totaux sans nom. Les réponses révèlent des opinions politiques : un accord explicite est demandé avant la première réponse (pièce 1).
+
+Ce que le joueur écrira. S'il choisit « Aucune de ces raisons », il pourra écrire la sienne. C'est facultatif : 80 signes au plus, sur une ligne. Les trois premières réponses n'auront pas ce champ. Avant l'envoi, un filtre automatique, sans IA, refuse des mots injurieux, les liens, les « @ », les suites de chiffres et le pseudo d'un membre de ses cercles. Une phrase placée sous le champ dit qui lira le texte, et quand. Le cercle lit la phrase pendant 48 heures : le lendemain, sans le nom de son auteur, en devinant ; puis à 18h, avec son nom, jusqu'au 18h suivant. Aujourd'hui, les joueurs n'écrivent qu'un pseudo et un nom de cercle.
+
+Ce qui est gardé, et combien de temps. Le jeu garde un pseudo, une empreinte de l'identifiant fourni par Apple ou Google, la date de création du compte et, si le joueur accepte les notifications, le jeton de son appareil. Il ne garde ni nom, ni e-mail, ni téléphone, ni adresse IP. Une connexion par un code reçu par e-mail est prévue dans la même mise à jour : le jeu ne garderait qu'une empreinte de l'adresse, jamais l'adresse. Contre les abus, une empreinte de l'adresse IP reste en mémoire un quart d'heure au plus, sans jamais être écrite. La phrase est chiffrée. Elle reste dans l'historique de son auteur tant que son compte existe. Un cercle ne la lit plus quand son auteur le quitte. Elle est effacée par « Tout effacer », à la suppression du compte (y compris après 12 mois sans ouverture), et après un signalement. Les copies de secours de l'hébergeur gardent l'état d'avant un effacement pendant quatre semaines environ. De son côté, l'hébergeur garde un an une trace des connexions, probablement l'adresse IP et l'heure.
+
+Le signalement. Chaque lecteur peut signaler une phrase d'un seul geste. Elle est alors effacée aussitôt et définitivement, sans que je la lise. Le jeu ne garde, sans le texte, que la date du retrait, pour compter les retraits. Après trois retraits, l'auteur ne peut plus écrire pendant 30 jours. Il en est prévenu dans l'application. Chaque joueur peut aussi masquer les phrases d'un autre joueur, ou toutes les phrases.
+
+
+UN POINT COMMUN AUX TROIS QUESTIONS
+
+Ce jeu est-il un « service de la société de l'information », c'est-à-dire un service « normalement fourni contre rémunération » (directive (UE) 2015/1535, art. 1.1.b) ? À ma lecture, trois choses en dépendent :
+- l'application du DSA ;
+- peut-être la définition de l'hébergeur dans la LCEN, si elle renvoie depuis la loi SREN à celle du DSA ;
+- l'âge de 15 ans pour consentir seul (RGPD, art. 8 ; loi Informatique et libertés, art. 45), sur lequel le jeu s'appuie aujourd'hui.
+
+La contribution libre prévue changerait-elle la réponse ?
+
+
+QUESTION 1. DOIS-JE GARDER DE QUOI IDENTIFIER L'AUTEUR D'UNE PHRASE ?
+(LCEN, art. 6, ancien II, renuméroté par la loi du 21 mai 2024 ; décret n° 2021-1362 du 20 octobre 2021)
+
+a) Suis-je « fournisseur de services d'hébergement » pour ces phrases, que lisent au plus les neuf autres membres de chacun des cercles de l'auteur (trois cercles au plus, soit 27 personnes au plus) ? Ou s'agit-il d'une correspondance privée ? La réponse vaut-elle aussi pour les pseudos et les noms de cercle ?
+
+b) Si je suis hébergeur : quelles données dois-je garder, et combien de temps ? Dois-je collecter ce que je ne collecte pas aujourd'hui, en particulier l'adresse IP et l'heure de chaque envoi ?
+
+c) La trace d'un an tenue par l'hébergeur technique peut-elle suffire ?
+
+d) Voici la solution envisagée, si une trace est due. Pour chaque phrase, le jeu garderait un an, à part et chiffrés, l'empreinte du compte, l'heure et un numéro de phrase, sans le texte. Cette trace resterait après « Tout effacer » (RGPD, art. 17.3.b). Elle ne serait ouverte que sur réquisition. Est-ce suffisant et admissible ? Que faut-il en dire aux joueurs ?
+
+
+QUESTION 2. LE RÈGLEMENT SUR LES SERVICES NUMÉRIQUES (UE) 2022/2065 (DSA) S'APPLIQUE-T-IL, ET MA MODÉRATION EST-ELLE CONFORME ?
+
+a) S'il s'applique, s'agit-il d'un simple service d'hébergement, et non d'une plateforme en ligne ? Rien n'est en effet diffusé à un nombre potentiellement illimité de personnes (art. 3, points i et k ; considérant 14, qui traite des groupes où l'on n'entre qu'admis par quelqu'un). Quelles obligations restent alors, parmi les articles 11, 12, 14, 15, 16, 17 et 18 ?
+
+b) Le retrait automatique dès le premier signalement, sans examen humain et avec effacement définitif, est-il conforme ? Même question pour la suspension de 30 jours après trois retraits. La modération doit être diligente, objective et proportionnée (art. 14.4 et 16.6).
+
+c) Un bouton « Signaler » d'un seul geste suffit-il ? Ou faut-il aussi une voie de notification complète (art. 16.2), par exemple vers l'adresse de contact publiée ?
+
+d) Que doit dire le message à l'auteur d'une phrase retirée (art. 17.3) ? Le jeu ne connaît ni son e-mail ni son téléphone : il lui montre un message dans l'application, à sa prochaine ouverture. L'obligation dépend-elle alors de l'art. 17.2 (coordonnées électroniques connues) ? Quels recours lui indiquer, puisque le texte n'existe plus ?
+
+e) Retirer sans lire m'empêche de voir une menace contre la vie d'une personne (art. 18). Est-ce admissible ?
+
+
+QUESTION 3. L'ACCORD DONNÉ AU MOMENT D'ÉCRIRE SUFFIT-IL ?
+(RGPD, art. 7 et 9.2.a ; lignes directrices 05/2020 du Comité européen de la protection des données sur le consentement)
+
+a) Une phrase claire sous le champ, puis le geste d'envoyer : est-ce un accord explicite pour cette diffusion nouvelle ? Ou faut-il un geste à part, par exemple une case cochée la première fois, dont on garde la preuve (date, version du texte) ?
+
+b) L'accord donné à l'entrée (pièce 1) couvre-t-il déjà cette phrase ? J'ai écrit publiquement : « Si un changement touche à l'usage de tes réponses, on te redemandera ton accord avant. » Aujourd'hui, toute modification de la carte d'accord redemande l'accord de chaque joueur avant sa réponse suivante. Dois-je redemander l'accord de tous les joueurs lors de la mise à jour ?
+
+c) Pour retirer son accord, « Tout effacer » et le départ du cercle suffisent-ils ? Ou l'auteur doit-il pouvoir effacer une seule phrase ?
+
+d) Malgré la consigne et le filtre, un joueur peut écrire le nom ou l'avis d'un proche, ou une donnée de santé. Ces mesures, avec le retrait au signalement, suffisent-elles ? Qui en répond ?
+
+e) Un joueur de 15 à 17 ans peut-il donner seul son accord pour cette phrase ? (Voir le point commun.)
+
+
+CE QUE J'ATTENDS
+
+Une note de 3 à 5 pages. Pour chaque question : la réponse (oui, non ou incertain), ce que je dois faire, et les textes applicables. Si le forfait doit rester bas, traitez d'abord le point commun et les points a). Sont hors du champ : l'analyse d'impact, les conditions d'utilisation complètes et la période électorale. Ils feront l'objet d'autres demandes.
+
+
+PIÈCES JOINTES (un seul fichier PDF)
+
+1. La carte d'accord affichée avant la première réponse.
+2. La politique de confidentialité du jeu (page « Qui, durée, droits »), avec les mentions légales, telle que le jeu la sert.
+Dans ces pièces, [Prénom Nom], [Prénom] et [adresse e-mail] tiennent la place de mon nom et de mon adresse, que le jeu affiche.
+3. Les règles de relecture d'Apple, règle 1.2 sur les contenus écrits par les utilisateurs : https://developer.apple.com/app-store/review/guidelines/#user-generated-content
+
+Je vous remercie par avance.
+
+[Prénom Nom]
+[adresse e-mail]
