@@ -7,6 +7,8 @@
 // - Trois en-têtes : `Authorization: Bearer {jeton}` s'il y a une session, `Elenchos-Fabrication`, `Content-Type` sur
 //   un POST. Jamais de cookie, jamais rien dans l'adresse (P-08).
 // - Toute réponse est une enveloppe `Reponse<T>` ; le client retient la plus récente `fabricationMinimale`.
+// - Les demandes qui portent une réponse, une raison ou un pari partent avec un corps de taille fixe (`TAILLES_DES_DEMANDES`,
+//   DECISIONS-TECHNIQUES.md, 1.18), comme les réponses du serveur.
 // - Un jeton refusé (`non_connecte`) est effacé du trousseau (CONTRAT.md, partie 6). Sur la porte web, le stockage est
 //   commun aux onglets et à l'icône installée : le jeton rangé n'est effacé que s'il est encore celui que la demande a
 //   envoyé (C6). « Me déconnecter » l'efface, quel qu'il soit (`oublierJeton`, `toutLeNavigateur` ; D-109).
@@ -37,6 +39,39 @@ const DELAI_MS = 15000;
  *  montrer un état ou une forme nouvelle que le serveur garde pour eux ; jamais elle ne descend. L'application ne
  *  l'envoie pas : son numéro de fabrication en tient lieu. */
 const GENERATION_DES_ECRANS_WEB = 1;
+
+/** Les demandes de taille fixe (DECISIONS-TECHNIQUES.md, 1.18, « Les demandes ») : celles dont le corps porte une
+ *  réponse, une raison ou un pari, et l'étape de la révélation où l'on est. Sans elle, sa longueur dirait « aucune » ou
+ *  une raison, si un visage est posé ou retiré, et la sorte de l'étape (une attribution, le vote, quel badge ou quel
+ *  titre), à quiconque voit passer la demande. Le corps part complété par des espaces jusqu'à la taille de sa route, ou
+ *  jusqu'à son multiple suivant. Les espaces après le JSON sont du JSON valide : le serveur lit un corps complété comme
+ *  un corps nu (celui d'une fabrication d'avant). Chaque taille est le plus grand corps que le serveur accepte, arrondi
+ *  au Kio supérieur ; tests/socle/taille-fixe-sans-base.test.ts le vérifie. Liste fermée.
+ *  @type {Readonly<Partial<Record<keyof Routes, number>>>} */
+export const TAILLES_DES_DEMANDES = Object.freeze({
+  'POST /api/repondre': 1024,
+  'POST /api/entree/repondre': 1024,
+  'POST /api/miroir/parier': 1024,
+  'POST /api/revelation/etape': 1024,
+  'POST /api/deviner/poser': 1024,
+  'POST /api/deviner/pourquoi': 1024,
+});
+
+/**
+ * Le corps d'un POST : le JSON de l'envoi ; pour une route de `TAILLES_DES_DEMANDES`, suivi d'espaces jusqu'à sa taille.
+ * Exemple : `{"texte":"T06","position":3,"raison":"aucune"}` et `{"texte":"T06","position":5,"raison":2}` partent tous
+ * deux en 1 024 octets.
+ * @param {keyof Routes} route
+ * @param {unknown} envoi
+ * @returns {string}
+ */
+export function corpsDeLaDemande(route, envoi) {
+  const json = JSON.stringify(envoi ?? {});
+  const taille = TAILLES_DES_DEMANDES[route];
+  if (taille === undefined) return json;
+  const octets = new TextEncoder().encode(json).length;
+  return json + ' '.repeat(Math.max(1, Math.ceil(octets / taille)) * taille - octets);
+}
 
 /** @type {{ serveur: string, fabrication: number, jeton: string | null, fabricationMinimale: number | null, porte: 'web' | null }} */
 const etat = { serveur: '', fabrication: 0, jeton: null, fabricationMinimale: null, porte: null };
@@ -137,7 +172,7 @@ export async function appeler(route, envoi, o = {}) {
     const reponse = await fetch(etat.serveur + chemin, {
       method: methode,
       headers: entetes,
-      body: methode === 'POST' ? JSON.stringify(envoi ?? {}) : undefined,
+      body: methode === 'POST' ? corpsDeLaDemande(route, envoi) : undefined,
       cache: 'no-store',
       credentials: 'omit',
       redirect: 'error',

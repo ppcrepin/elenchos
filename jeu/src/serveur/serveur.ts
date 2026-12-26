@@ -96,6 +96,66 @@ export const LIMITES = {
   coupureCorpsMs: 10_000,
 };
 
+/**
+ * La taille fixe des réponses (DECISIONS-TECHNIQUES.md, 1.18 ; audit de Back-end du 26 décembre 2026,
+ * docs/etape-6/rapports/taille-des-reponses-audit-backend.md, partie 3). Le journal de l'hébergeur note la taille de
+ * chaque réponse, et tout réseau la voit malgré le chiffrement : sans bourrage, la phrase du jour, « Ta raison… », la
+ * fiche, le portrait trahissent une part de la réponse. Pour ces routes, et pour elles seules, toute enveloppe (succès
+ * ou refus, sauf les refus d'avant le limiteur et le 429 : `api`) est complétée par des espaces jusqu'à la taille de la route,
+ * ou, au-delà, jusqu'à son multiple suivant. Les
+ * espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte, le contrat ne change pas. Chaque
+ * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
+ * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres`, `cercle/titres` et l'écran d'un
+ * proche ont une liste sans fin (les semaines, les surprises) : leur taille couvre quatre semaines, dix surprises, et la
+ * suite va au multiple suivant. Le fichier des données (`reglages/donnees`) n'a pas de plus grande réponse : un pas de
+ * 64 Kio, et le multiple qui le contient. Les routes du défi et du miroir y sont aussi : elles trahissent la réponse de l'entrant, sa raison,
+ * le verdict d'un pari. Toute réponse de ces routes porte le type `TYPE_TAILLE_FIXE`. Liste fermée : une route ajoutée
+ * ici l'est par une décision écrite.
+ */
+export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.freeze({
+  // Route : sa taille, puis, en commentaire, la réponse la plus grande calculée (octets).
+  'GET /api/etat': 3 * 1024, // 2 948, avec trois annonces d'arrivée
+  'GET /api/aujourdhui': 8 * 1024, // 7 956
+  'POST /api/repondre': 8 * 1024, // 8 109
+  'POST /api/deviner/ouvrir': 8 * 1024, // 7 956, comme Aujourd'hui, que chaque geste rend
+  'POST /api/deviner/poser': 8 * 1024, // 7 956
+  'POST /api/deviner/pourquoi': 8 * 1024, // 7 956
+  'POST /api/deviner/passer': 8 * 1024, // 7 956
+  'POST /api/deviner/valider': 8 * 1024, // 7 956
+  'GET /api/revelation': 55 * 1024, // 55 637
+  'POST /api/fiche': 10 * 1024, // 9 323
+  'GET /api/moi': 3 * 1024, // 2 532
+  'POST /api/proche': 11 * 1024, // 11 246, avec dix surprises
+  'POST /api/cercle/voir': 10 * 1024, // 9 502
+  'GET /api/moi/titres': 14 * 1024, // 14 099, avec quatre semaines
+  'POST /api/cercle/titres': 35 * 1024, // 35 274, avec quatre semaines
+  // Le fichier des données : sans fin, toutes les réponses en toutes lettres ; un pas de 64 Kio, sans plus grande réponse.
+  'GET /api/reglages/donnees': 64 * 1024,
+  // Le défi et le miroir (ajoutés le 26 décembre 2026).
+  'POST /api/lien': 5 * 1024, // 4 123
+  'GET /api/entree': 5 * 1024, // 4 104
+  'POST /api/entree/repondre': 4 * 1024, // 3 310
+  'GET /api/entree/bilan': 1024, // 904
+  'GET /api/miroir': 1024, // 852
+  'POST /api/miroir/parier': 1024, // 708
+});
+
+/** Le type des réponses de taille fixe : du JSON, sous un nom que le routeur de Scalingo ne compresse pas. Il compresse
+ *  `application/json` pour tout client qui accepte gzip, et la page ne dit pas qu'il respecte `no-transform` ; or une
+ *  compression réduirait les espaces à presque rien, et la longueur dépendrait de nouveau du contenu (DECISIONS-TECHNIQUES.md,
+ *  1.18, « La compression chez Scalingo », avec la page lue et sa date). L'application lit la réponse par
+ *  `reponse.json()`, qui ignore le type : aucune nouvelle fabrication. */
+export const TYPE_TAILLE_FIXE = 'application/vnd.elenchos+json; charset=utf-8';
+
+/** Le corps d'une réponse de taille fixe : le JSON, puis des espaces jusqu'à `taille`, ou jusqu'au plus petit multiple
+ *  de `taille` qui le contient. */
+export function bourrer(json: string, taille: number): Buffer {
+  const octets = Buffer.byteLength(json, 'utf8');
+  const corps = Buffer.alloc(Math.max(1, Math.ceil(octets / taille)) * taille, 0x20);
+  corps.write(json, 0, 'utf8');
+  return corps;
+}
+
 export type DependancesServeur = {
   /** `voieWeb` : absent vaut faux (la porte web éteinte). */
   config: Pick<Config, 'enLigne' | 'protege' | 'adressePublique' | 'secretSession' | 'fabricationMinimale' | 'association'>
@@ -121,7 +181,9 @@ export type DependancesServeur = {
 };
 
 /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
-type Suivi = { route: Route; detail?: Detail };
+/** `tailleFixe` : vrai dès que la demande a passé les refus d'avant le limiteur (origine, « ? », porte, fabrication,
+ *  adresse inconnue). Un refus levé ensuite garde la taille fixe de sa route ; un refus d'avant part nu (voir `api`). */
+type Suivi = { route: Route; detail?: Detail; tailleFixe?: boolean };
 
 class ErreurDemande extends Error {
   override name = 'Error';
@@ -232,13 +294,25 @@ export function creerServeur(d: DependancesServeur): Server {
     if (origineApp) res.setHeader('Access-Control-Allow-Origin', ORIGINE_APPLICATION);
   }
 
-  function envoyer(res: ServerResponse, statut: number, corps: Reponse<unknown>): void {
-    res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(corps));
+  /** `route` : celle de la demande, si elle est connue. Une route de `TAILLES_FIXES` reçoit sa taille fixe, sa longueur
+   *  (`Content-Length`, jamais un envoi par morceaux) et `no-transform`, qui interdit à un intermédiaire de transformer
+   *  la réponse (RFC 9111, 5.2.2.6), donc de la compresser ; et son type, `TYPE_TAILLE_FIXE`, hors de la liste de ce que
+   *  le routeur de Scalingo compresse. */
+  function envoyer(res: ServerResponse, statut: number, corps: Reponse<unknown>, route?: Route): void {
+    const taille = route === undefined ? undefined : TAILLES_FIXES[route];
+    if (taille === undefined) {
+      res.writeHead(statut, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(corps));
+      return;
+    }
+    const octets = bourrer(JSON.stringify(corps), taille);
+    res.setHeader('Cache-Control', 'no-store, no-transform');
+    res.writeHead(statut, { 'Content-Type': TYPE_TAILLE_FIXE, 'Content-Length': String(octets.length) });
+    res.end(octets);
   }
 
-  function erreur(res: ServerResponse, code: CodeErreur, maintenant: Date): void {
-    envoyer(res, STATUTS[code], { ok: false, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), erreur: code });
+  function erreur(res: ServerResponse, code: CodeErreur, maintenant: Date, route?: Route): void {
+    envoyer(res, STATUTS[code], { ok: false, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), erreur: code }, route);
   }
 
   /** Une route `/api/` ou `/dev/`. Rend la route pour le journal. */
@@ -316,10 +390,19 @@ export function creerServeur(d: DependancesServeur): Server {
       throw new ErreurDemande('introuvable');
     }
 
+    // Les refus d'avant ce point (origine, « ? », porte, fabrication, adresse inconnue) partent nus : leur taille ne dépend
+    // d'aucune donnée de joueur, et aucun limiteur ne les plafonne encore. Bourrés, ils feraient payer jusqu'à 55 Kio de
+    // sortie pour une demande d'une centaine d'octets (revue de code de la taille fixe, défaut 6). À partir d'ici, tout
+    // refus (401, corps illisible, panne) garde la taille de sa route, sauf le 429 (`trop`).
+    suivi.tailleFixe = true;
+
     // La session, puis le limiteur (un par session ; sans session, par client et en tout). Un jeton bien formé coûte
     // une lecture de la base : celui d'un client qui en a déjà trop envoyé d'inconnus n'est pas cherché (I2).
     const trop = (): never => {
       suivi.detail = 'trop de demandes';
+      // Le 429 part nu, comme les refus d'avant le limiteur : sa taille ne dépend d'aucune donnée de joueur, et rien ne
+      // plafonne les 429 eux-mêmes (bourré, chacun coûterait jusqu'à 55 Kio de sortie, sans fin).
+      suivi.tailleFixe = false;
       throw new ErreurDemande('trop_de_demandes');
     };
     let client: string | null = null;
@@ -386,9 +469,9 @@ export function creerServeur(d: DependancesServeur): Server {
     }
     if ('erreur' in r) {
       rendreLAccord();
-      erreur(res, r.erreur, maintenant);
+      erreur(res, r.erreur, maintenant, route);
     }
-    else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees });
+    else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees }, route);
     return route;
   }
 
@@ -550,7 +633,9 @@ export function creerServeur(d: DependancesServeur): Server {
         const code: CodeErreur = e instanceof ErreurDemande ? e.code : e instanceof PasEncoreConstruit ? 'introuvable' : 'erreur_serveur';
         if (!res.headersSent) {
           if (!res.hasHeader('Cache-Control')) entetesCommuns(res, req.headers.origin === ORIGINE_APPLICATION);
-          erreur(res, code, horloge.maintenant());
+          // Un refus levé après les refus d'avant le limiteur (session, corps, panne ; pas le 429) garde la taille fixe de sa
+          // route ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue) part nu (`api`).
+          erreur(res, code, horloge.maintenant(), suivi.tailleFixe === true ? suivi.route : undefined);
         } else res.end();
         journal.ecrire({
           evenement: code === 'erreur_serveur' ? 'erreur' : 'requete', route: suivi.route, statut: STATUTS[code], requete,
