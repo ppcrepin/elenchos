@@ -1811,3 +1811,30 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Aucune fiche, aucune vague 18.** P sens 1 : aucun candidat. EP sens 0 : 5476, seule piste lisible, arrêtée avant la fiche faute de pouvoir établir le sort final.
 - **Dès que `www.legifrance.gouv.fr` est permis** : lire l'article ; si la loi garde « à but non lucratif », écrire la fiche de 5476 (orateurs relus à la main), puis la vague 18 ; sinon, 5476 sort (D-073 point 7) et le jour 31 n'a plus de piste sans décision nouvelle (Q1 et Q2 de la passe précédente).
 - **Jour 32 : non traité**, faute de temps.
+
+## 26 décembre 2026 (suite, nuit) — vingt-septième agent Contenu : reprise des pistes du jour 31 ; une famille laissée, faute de la décision du Conseil
+
+*Reprise demandée par l'orchestrateur, mêmes pistes, mêmes règles. Script neuf : `contenu-27-scripts/articles27.py` (pour un article : orateurs de fond du passage de l'article et des scrutins sur ses amendements, avec leur vote au scrutin de l'article). Sortie : `contenu-27/articles-fraudes.txt`.*
+
+- **5312 et 10118 à 10168 : rien de neuf.** Le constat de la section précédente tient.
+- **Le repli, sous d'autres formes que la suppression adoptée.** Ces formes sont permises au jour 31 par C21 : un article adopté par exemple.
+  - Le crible large (`contenu-27/crible-SR.txt`) a des votes de score bas que la passe précédente n'avait pas lus. Parmi eux, des articles adoptés du dossier DLR5L17N52985 (février à avril 2026).
+    - Le dossier n'a aucun texte au lot.
+    - La commission saisie au fond y serait à 6 dans la fenêtre 4-31 (C25 : permis).
+  - Trois articles ont le sens voulu et quatre groupes avec des orateurs de fond sur la mesure :
+    - 5869 : le plus net. Son débat de suppression est 5866, passage lu ;
+    - 5801 ;
+    - 5819 : tension moins sûre, le débat porte aussi sur la vie privée.
+  - **Laissés.** L'open data donne, pour ce dossier, une décision du Conseil constitutionnel « Partiellement conforme » (`CC-CONCLUSION`, décision n° 904 de 2026).
+    - Savoir si l'article servi a survécu demande la décision elle-même ou le texte promulgué (Légifrance). Les deux sont refusés par le réseau.
+    - Le dossier de l'Assemblée, joignable, ne dit que « Partiellement conforme ».
+    - Sans ce fait, D-073 point 7 ne peut pas être établi. 5869 est en plus le genre de mesure qu'une censure vise : son débat de suppression invoque l'individualisation des peines.
+  - **Si la décision devient lisible**, 5869 est la première fiche à écrire. Ensuite :
+    - vérifier aussi que l'article sort du texte de la commission mixte paritaire (T.A. n° 279, sur le site de l'Assemblée) ;
+    - prendre les raisons de préférence dans les groupes les moins servis (C22) ;
+    - ne pas prendre un orateur de T45 ni un orateur à trois raisons.
+- **Autres votes vus et écartés** :
+  - 645 (articles d'une loi sur les fraudes aux aides publiques, janvier 2025) : hors de la tension, le débat porte sur la sous-traitance et un label.
+  - 9334 et 9335 : la protection qu'ils votent sert le sens qui ne manque pas.
+  - 2270 : titre seul lu, non jugé.
+- **Jour 31 : toujours rien d'écrit**, pas de vague 18.
