@@ -104,6 +104,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await refuse(importer(LONG, APRES_18H, { entrees: registre(LONG, ['T64']) }), 'texte servi déclaré sauté');
     });
 
+    test('un registre en retard sur le lot (une ligne manque, un autre rang, une autre clé) : l’import refuse, le jeu garde le lot précédent (seconde revue, D7)', async () => {
+      await viderLaBase();
+      assert.equal((await importer(COURT, AVANT, { entrees: registre(COURT) })).issue, 'importe');
+      // Les trois textes du lot long qui n'ont pas de ligne.
+      await refuse(importer(LONG, AVANT, { entrees: registre(COURT) }), 'registre des entrées en retard');
+      // Deux lignes échangées (un autre rang), puis une autre clé de formes.
+      const r = registre(LONG);
+      const echangees = new Map([...r.entrees].map(([id, x]) => [id, id === 'T10' ? { ...x, rang: 8 } : id === 'T11' ? { ...x, rang: 7 } : x]));
+      await refuse(importer(LONG, AVANT, { entrees: { ...r, entrees: echangees } }), 'registre des entrées en retard');
+      const autreCle = new Map([...r.entrees].map(([id, x]) => [id, id === 'T50' ? { ...x, cle: '0123abcd' } : x]));
+      await refuse(importer(LONG, AVANT, { entrees: { ...r, entrees: autreCle } }), 'registre des entrées en retard');
+      // À jour, il passe ; un autre premier jour au registre est refusé (seconde revue, D6).
+      const lePremier = await importer(LONG, AVANT, { entrees: { ...r, premierJour: '2027-02-14' } });
+      assert.deepEqual(lePremier.issue === 'refuse' ? [lePremier.controle, lePremier.motif] : null, ['C21', 'premier jour différent du registre']);
+      assert.equal((await importer(LONG, AVANT, { entrees: r })).issue, 'importe');
+    });
+
     test('une base neuve reproduit la production : les jours que le registre dit sautés restent vides (revue, I2)', async () => {
       await viderLaBase();
       // Un texte déclaré sauté dont le jour n'est pas ouvert : refusé, sans rien écrire.

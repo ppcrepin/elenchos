@@ -112,7 +112,7 @@ export const MOTIFS = [
   'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
   'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple',
   'ordre des raisons changé', 'heure du retrait', 'étiquette changée par un repondu',
-  'texte sauté non déclaré', 'texte servi déclaré sauté',
+  'texte sauté non déclaré', 'texte servi déclaré sauté', 'registre des entrées en retard',
 ] as const;
 export type Motif = (typeof MOTIFS)[number];
 
@@ -1655,6 +1655,18 @@ function memesComptesDesFormes(lot: FichierTextes, phrase: string | null, exclus
 export function textesAPhrase(lot: FichierTextes, phrase: string): string[] {
   return lot.textes.filter((t) => t.role === 'jour' && formesDuTexte(t, phrase).includes('phrase')).sort((a, b) => a.rang - b.rang)
     .map((t) => `${t.id}:${t.rang}`);
+}
+
+/** Les textes du jour dont la ligne du registre manque, ou ne suit plus le lot (un autre rang, une autre clé de formes) :
+ *  un registre en retard (revue, B2 ; seconde revue, D7). L'outil échoue sans `--inscrire-entrees`, et l'import refuse
+ *  le lot (textes.ts, `importerLot`) : le registre part toujours avec le lot. Rend leurs identifiants, dans l'ordre des
+ *  rangs. */
+export function textesEnRetard(lot: FichierTextes, registre: RegistreDesEntrees): string[] {
+  return lot.textes.filter((t) => {
+    if (t.role !== 'jour') return false;
+    const e = registre.entrees.get(t.id);
+    return e === undefined || e.rang !== t.rang || e.cle !== cleDeFormes(t, registre.phraseFixe);
+  }).sort((a, b) => a.rang - b.rang).map((t) => t.id);
 }
 
 /** Les textes du jour que le registre dit sautés (une ligne `saute` à leur rang). L'import les compare au calendrier de la

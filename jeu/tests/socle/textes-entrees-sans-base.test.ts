@@ -13,7 +13,7 @@ import { describe, test } from 'node:test';
 import type { FichierTextes } from '../../src/contrat.ts';
 import {
   cleDeFormes, controlerLot, declarer, ecartDeForme, ecartsMaximaux, ecrireEntrees, empreinteDuTexte, entreePasse, ligneDuConstat,
-  lireEntrees, MARGE_DE_LA_MESURE, portePhraseFixe, registreDuLot, textesSautes, type OptionsControle, type RegistreDesEntrees,
+  lireEntrees, MARGE_DE_LA_MESURE, portePhraseFixe, registreDuLot, textesEnRetard, textesSautes, type OptionsControle, type RegistreDesEntrees,
 } from '../../src/serveur/controles-textes.ts';
 import { ajouterJours, instantParis, jourDeJeu } from '../../src/serveur/horloge.ts';
 import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU } from '../../src/serveur/textes.ts';
@@ -546,6 +546,21 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       // Sans inscription, un registre qui ne suit pas le lot fait échouer l'outil.
       assert.deepEqual(lancer(lotVieilli(28), []).problemes, []);
       assert.ok(lancer(lotVieilli(29), []).problemes.some((x) => x.includes('registre des entrées pas à jour, 1 textes')));
+      // En retard aussi par le rang (deux lignes échangées) ou par la clé ; l'import refuse les mêmes lots (seconde revue,
+      // D7 et D11 ; tests/socle/textes-entrees.test.ts).
+      const socle = readFileSync(fEntrees, 'utf8');
+      const r29 = registreDe(lotVieilli(29), 29);
+      const avecLigne = (id: string, x: object) => ({ ...r29, entrees: new Map([...r29.entrees].map(([i, e]) => [i, i === id ? { ...e, ...x } : e])) });
+      const parRang = { ...r29, entrees: new Map([...avecLigne(idDuRang(7), { rang: 8 }).entrees].map(([i, e]) => [i, i === idDuRang(8) ? { ...e, rang: 7 } : e])) };
+      const parCle = avecLigne(idDuRang(9), { cle: '0123abcd' });
+      assert.deepEqual(textesEnRetard(lotVieilli(29), parRang), [idDuRang(7), idDuRang(8)]);
+      assert.deepEqual(textesEnRetard(lotVieilli(29), parCle), [idDuRang(9)]);
+      assert.deepEqual(textesEnRetard(lotVieilli(29), r29), []);
+      for (const [reg, n] of [[parRang, 2], [parCle, 1]] as const) {
+        writeFileSync(fEntrees, ecrireEntrees(reg));
+        assert.ok(lancer(lotVieilli(29), []).problemes.some((x) => x.includes(`registre des entrées pas à jour, ${n} textes`)), String(n));
+      }
+      writeFileSync(fEntrees, socle);
       // Sur un registre qui existe, l'inscription demande le premier jour, pour savoir quels textes sont servis.
       assert.ok(lancer(lotVieilli(29), ['--inscrire-entrees']).problemes.some((x) => x.includes('--premier-jour')));
       r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', P]);

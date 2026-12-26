@@ -54,8 +54,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  cleDeFormes, comptesDuVerdict, controlerFichierTextes, controlerLot, dateValide, declarer, ecrireEntrees, estBloquant, ligneDuConstat,
-  lireConfirmations, lireEntrees, lireOrganes, registreDuLot, textesAPhrase, textesSautes, type LecturesDesEntrees, type Organes,
+  comptesDuVerdict, controlerFichierTextes, controlerLot, dateValide, declarer, ecrireEntrees, estBloquant, ligneDuConstat,
+  lireConfirmations, lireEntrees, lireOrganes, registreDuLot, textesAPhrase, textesEnRetard, textesSautes, type LecturesDesEntrees, type Organes,
   type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { jourDeJeu } from '../src/serveur/horloge.ts';
@@ -213,11 +213,9 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     // Un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) : sans inscription,
     // l'outil échoue. Le registre part toujours avec le lot ; sinon un texte servi pourrait n'avoir jamais eu sa ligne,
     // et ressembler à un texte sauté (revue, B2).
+    // L'import refuse le même lot (seconde revue, D7 ; `textesEnRetard`).
     if (entrees && !o.inscrireEntrees && v.lot !== null && !v.lot.lot.exemple && v.lot.lot.etat === 'final') {
-      const enRetard = v.lot.textes.filter((t) => {
-        const e = t.role === 'jour' ? entrees.entrees.get(t.id) : undefined;
-        return t.role === 'jour' && (e === undefined || e.rang !== t.rang || e.cle !== cleDeFormes(t, entrees.phraseFixe));
-      }).length;
+      const enRetard = textesEnRetard(v.lot, entrees).length;
       if (enRetard > 0) problemes.push(`textes, ${nom} : registre des entrées pas à jour, ${enRetard} textes (relancer avec --inscrire-entrees)`);
     }
     if (o.inscrireEntrees && v.lot !== null && !v.lot.lot.exemple) {

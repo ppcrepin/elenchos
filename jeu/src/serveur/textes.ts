@@ -6,8 +6,9 @@
 //    - Le fichier passe d'abord les contrôles C1 à C29 (controles-textes.ts), avec les confirmations de Contenu
 //      (`confirmations.json`, à côté du lot), puis C26 et C27 avec la date du premier jour. C21 lit aussi le registre des
 //      entrées (`entrees.json`, à côté du lot ; D-162) : sans lui, ou s'il est illisible, la règle sur le lot entier.
-//      Avec lui, l'import vérifie en plus, dans la transaction, que le registre et le calendrier de la base disent les
-//      mêmes textes sautés (`desaccordsDesSautes`).
+//      Avec lui, l'import refuse un lot `final` dont le registre est en retard (une ligne manque, ou n'a plus le rang ou
+//      la clé du texte, `textesEnRetard` ; seconde revue, D7), et vérifie, dans la transaction, que le registre et le
+//      calendrier de la base disent les mêmes textes sautés (`desaccordsDesSautes`).
 //    - En ligne, un lot `provisoire` ou `exemple` est refusé (C31).
 //    - Puis, dans une seule transaction, sous un verrou (deux conteneurs qui démarrent ensemble pendant une mise en
 //      ligne n'importent pas deux fois) : C30 et C32 contre ce que la base a déjà.
@@ -60,7 +61,8 @@ import { retraitPermis } from '../regles/heure.ts';
 import type { TexteMoteur } from '../regles/types.ts';
 import type { ModeRoles } from './config.ts';
 import {
-  controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, lireEntrees, ordreDesRaisons, textesSautes,
+  controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, lireEntrees, ordreDesRaisons, textesEnRetard,
+  textesSautes,
   type Constat, type Controle, type Motif, type RegistreDesEntrees, type Verdict,
 } from './controles-textes.ts';
 import { environnementProtege } from './garde-horaires.ts';
@@ -305,6 +307,11 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   if (!verdict.ok || lot === null) {
     const premier: Constat | undefined = verdict.constats.find(estBloquant);
     return { issue: 'refuse', controle: premier?.controle ?? 'C1', motif: premier?.motif ?? null, verdict };
+  }
+  // Un registre en retard sur le lot (seconde revue, D7) : un texte sans sa ligne serait importé, jugé ici mais jamais
+  // inscrit ; une fois servi, aucune commande de l'outil ne lui donnerait plus sa ligne. Le jeu garde le lot précédent.
+  if (e.entrees && !lot.lot.exemple && lot.lot.etat === 'final' && textesEnRetard(lot, e.entrees).length > 0) {
+    return { issue: 'refuse', controle: 'C21', motif: 'registre des entrées en retard', verdict };
   }
   try {
     return await enTransaction(pool, { instant: e.maintenant }, async (c) => {
