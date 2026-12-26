@@ -3793,6 +3793,20 @@ Après avoir reçu l'extrait animé en deux versions (`questions/video-refaite-e
 2. **La musique est la guitare** (« upbeat acoustic guitar », Pixabay, empreinte dans `questions/video-refaite-extrait.md`). Pour la vidéo refaite, **modifie D-090 point 1** (« Echoes of Lumen »). L'orchestre est écarté ; D-090 point 2 ne change pas.
 3. **La suite** : la vidéo entière, d'environ 40 secondes, qui commence par le vote (D-149 point 2), sur la guitare, par le circuit complet. Juridique relit les mentions et la licence avant toute diffusion (D-150). Les deux questions préparées ne sont pas posées : ce message y répond.
 
+### D-152 — Vidéo refaite, la vidéo entière : les choix de fabrication · Décidé par délégation (D-102 point 1), 26 décembre 2026, renversable
+
+Après D-151, Game design, Mouvement et Juridique ont préparé la vidéo entière (`etape-6/rapports/video-refaite-entiere-*.md`). L'orchestrateur a tranché leurs écarts ainsi. À dire au porteur à la livraison, une ligne chacun.
+
+1. **Environ 42 secondes, sur la guitare, d'un seul tenant**, de 86,91 à 128,59 s du morceau, avec un fondu final. Les deux collages proposés par Mouvement ont échoué au contrôle de ressemblance des accords (0,878 et 0,79, pour un seuil de 0,95). L'ouverture tombe donc dans le passage calme, et la reprise sur la révélation.
+2. **Le vote d'abord** : « L'encadrement des loyers », les cinq avis, Toi choisit « Favorable » au crayon. Ni pouce, ni éventail de raisons, ni feuille pliée. La carte de Toi ne va jamais au centre de la table.
+3. **L'extrait, repris en entier** (D-150), avec deux petits gestes pendant le pari tenu. La boucle autour de Hugo s'efface après la surprise.
+4. **La barre du cercle à huit réponses**, réparties comme en D-135 point 2. Quatre proches sans prénom rejoignent la table avant elle. Elle dure environ 4,8 s au lieu de 8 s : **modifie D-130 point 4 pour la durée** ; l'ordre tient.
+5. **Le portrait sur une ligne, « La précaution · L'innovation »**, pour Toi puis ses trois proches, tous au milieu. **Modifie D-103 point 1** (« L'État · Le privé ») : relié à la carte « Défavorable » de Marie, l'axe des loyers aurait rattaché une opinion à une personne nommée.
+6. **Aucun titre du dimanche ni badge** dans cette version : ils ne tiennent pas dans les 42 s sans couper la fin. Le porteur avait dit « éventuellement ».
+7. **La fin de D-086 point 1 tient**, « Fait pour l'iPhone. » compris. Deux gestes s'ajoutent : les ronds qui se fondent dans le logo, et un trait de crayon sous « croit savoir ». Ils sont à valider par la Direction artistique.
+8. **Ni la source ni la mention de l'IA à l'écran.** Juridique l'admet tant que rien de l'Assemblée ne s'y lit. Cela modifie, pour la vidéo, D-103 point 2 et D-135 point 1, au nom de D-149 point 2. « Proches et réponses inventés. » reste jusqu'au logo.
+9. **Réservé au porteur, pas tranché ici** (Juridique) : la vidéo des loyers ne va pas en public avant le 3 mai 2027 (D-103 point 3, D-076 point 2). L'envoi aux amis, par messagerie, est permis. Une version publique sur un autre sujet serait sa décision. L'aperçu de l'App Store, lui, doit être filmé sur l'écran du jeu (règle 2.3.4 d'Apple) : cette vidéo ne peut pas en servir.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
