@@ -36,6 +36,7 @@ Définitions dans `.claude/agents/`. Ce sont les seules définitions valables : 
 | Back-end | `backend.md` | Données, API, notifications, rendez-vous de 18h | Construction |
 | Front-end | `frontend.md` | Interface mobile / web | Construction |
 | Direction artistique | `direction-artistique.md` | Univers, ton, palette, typographie, système visuel | Dès l'étape 3 |
+| Mouvement | `motion.md` | Vidéos courtes, animation, rythme, montage calé sur la musique (D-149) | Vidéo et animations |
 | Vérificateur | `verificateur.md` | Dernier rempart avant le porteur | Toujours |
 
 ## Circuit d'un livrable
