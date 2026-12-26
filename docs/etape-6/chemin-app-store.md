@@ -208,7 +208,7 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 - **Le Fidèle** suit le jeu : « qui a répondu à chaque texte ».
 - **Les notes internes** de la fiche sont corrigées : le portrait, les tempéraments et les badges rares sont dans la version 1.0.
 - **Les captures** se refont sur la version 25, avec l'outil adapté au jeu complet. La première montre l'écran du texte du jour, avec la petite ligne « Tu donnes ton avis. ». Ni le portrait ni Le Cercle ne sont en vitrine : pendant la campagne, le portrait ressemblerait à un test politique. C'est le choix de la Direction artistique ; Juridique ne s'y oppose pas. Les images étant publiées à votre nom, ce choix vous est dit en une ligne.
-- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images, du jour où l'on y répond à sa révélation. Juridique l'a vérifié, et la Direction artistique l'accepte.
+- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images : on y répond, le lendemain on devine, puis vient la révélation. Juridique l'a vérifié, avec des points à surveiller pendant la campagne, et la Direction artistique et UX l'acceptent. Ce point a été ajouté après la relecture d'UX et de Cohérence de cette partie, puis relu par Cohérence.
 - **« Nouveautés »** : rien pour une première version.
 
 ### 3.7 Le guide pas-à-pas
@@ -245,7 +245,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) | Back-end, orchestrateur | samedi 26 |
 | 12 | La relecture de reprise du texte du jour 28 et son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
 | 12 b | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (3.2). L'équipe lit aussi dans le code si le portrait d'un membre inventé s'affiche (guide 3.3, geste 9) | UX, Juridique, relectures | samedi 26 |
-| 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 : l'outil adapté et relu, corrections en cours ; le texte, en vérification |
+| 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 : l'outil adapté et relu, corrections en cours ; le texte, vérifié par Juridique, avec trois réserves |
 | 14 | Les captures refaites sur la version 25, et leur chemin jusqu'au PC du porteur | Front-end, UX | lundi 28, le matin |
 | 15 | La vérification du jour de l'envoi, et le message « tout est prêt pour l'envoi » | Équipe | le jour de l'envoi |
 | 16 | La version 1.0.1 prête à fabriquer ; un geste écrit d'avance pour retirer un ancien certificat | Front-end | avant l'accord d'Apple |
