@@ -10,7 +10,10 @@ rang 1 à « jours » et les réserves de rang 1 à « reserves » du lot de bas
 « textes ». Chaque cas donne aussi le registre (le contenu d'entrees.json, en objet JSON, ou null), le premier jour, le
 jour de jeu de l'import, les lectures (null : celles par défaut) et ce qu'il attend : « cles » (les textes du jour
 récrits), « ecarts » (l'écart maximal de chaque forme, `ecartsMaximaux`) et « c21 ». Tous les cas sont des lots de
-lancement. Code de sortie 0 si tout concorde, 1 sinon.
+lancement. Un cas avec déclarations (« declarations », seconde revue, D2) : ces outils ne rejouent pas la déclaration
+(elle se fait avec l'outil du serveur) ; ils lisent « entrees », le registre qu'elle donne, et comptent comme placés les
+rangs qu'elle retire (« attendu.declarations.rangsRetires »), comme l'en-tête du fichier le prévoit. Code de sortie 0 si
+tout concorde, 1 sinon.
 """
 import importlib.util
 import json
@@ -43,6 +46,11 @@ def rejouer(base, cas):
         registre = E.ABSENT
     else:
         registre = E.lire_entrees(json.dumps(cas['entrees'], ensure_ascii=False).encode('utf-8'))
+        # Un cas avec déclarations (seconde revue, D2) : ces outils ne rejouent pas la déclaration (elle se fait avec
+        # l'outil du serveur) ; ils lisent le registre qu'elle donne, et comptent comme placés les rangs qu'elle retire.
+        retires = (cas['attendu'].get('declarations') or {}).get('rangsRetires') or []
+        if isinstance(registre, dict) and retires:
+            registre = dict(registre, rangsRetires=set(retires))
     phrase = registre['phraseFixe'] if isinstance(registre, dict) else None
     jour = sorted((t for t in textes_du_cas(base, cas) if t['role'] == 'jour'), key=lambda t: t['rang'])
     recrits = {t['id'] for t in cas['textes']}

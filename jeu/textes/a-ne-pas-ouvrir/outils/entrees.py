@@ -8,9 +8,10 @@ Calqué sur le serveur (jeu/src/serveur/controles-textes.ts) : `lire_entrees` es
 motif) ; les cas communs du serveur (jeu/tests/socle/c21-cas-communs.json) les vérifient : cas_communs.py.
 
 Le registre (`entrees.json`, à côté du lot ; FORMAT.md, partie 7) : {"format": "elenchos-entrees/1", "phraseFixe":
-<chaîne non vide, ou null>, "entrees": [{"id": "T12", "rang": 9, "rangEntree": 9, "cle": "<8 hexa>"(, "saute": true)}]} ;
-`rangEntree` est le rang au socle, ou celui du dernier jugement à l'entrée (D-166 point 1 ; format revu le 26 décembre,
-commit cafc472a de la branche du serveur). Il est écrit par
+<chaîne non vide, ou null>, "premierJour": "AAAA-MM-JJ", "entrees": [{"id": "T12", "rang": 9, "rangEntree": 9, "cle":
+"<8 hexa>"(, "saute": true)}]} ; `rangEntree` est le rang au socle, ou celui du dernier jugement à l'entrée (D-166 point
+1 ; format revu le 26 décembre, commit cafc472a de la branche du serveur) ; `premierJour`, le premier jour du lot, donné à
+l'inscription (seconde revue, D6, commit 322b90a0) : un autre premier jour bloque C21. Il est écrit par
 l'outil du serveur (`--inscrire-entrees`), jamais par Contenu. Un texte du jour est, au moment du contrôle : sauté (sa
 ligne porte `saute` à son rang), servi (son jour est ouvert), entré (même rang, même clé), ou il entre et il est jugé
 pour chaque forme qu'il porte (aucune pour un rejet de procédure).
@@ -72,11 +73,12 @@ def _refus_constante(x):
 
 
 def lire_entrees(octets):
-    """Le registre lu dans `octets`, comme `lireEntrees` : {'phraseFixe': str | None, 'entrees': {id: ligne}}, les lignes
-    ({'id', 'rang', 'rangEntree', 'cle', 'saute'}) dans l'ordre du fichier ; None s'il est illisible (pas du JSON en
-    UTF-8, un autre
-    format, une clé manquante ou en trop, une phrase vide, un identifiant mal formé, un rang qui n'est pas un entier
-    positif, une clé qui n'a pas huit chiffres hexadécimaux, `saute` autre que true, un identifiant ou un rang en double)."""
+    """Le registre lu dans `octets`, comme `lireEntrees` : {'phraseFixe': str | None, 'premierJour': 'AAAA-MM-JJ',
+    'entrees': {id: ligne}}, les lignes ({'id', 'rang', 'rangEntree', 'cle', 'saute'}) dans l'ordre du fichier ; None
+    s'il est illisible (pas du JSON en UTF-8, un autre format, une clé manquante ou en trop, une phrase vide, un premier
+    jour qui n'est pas une date valide, un identifiant mal formé, un rang qui n'est pas un entier positif, une clé qui
+    n'a pas huit chiffres hexadécimaux, `saute` autre que true, un identifiant ou un rang en double). Le premier jour est
+    gardé au registre depuis la seconde revue du serveur (D6, commit 322b90a0)."""
     try:
         texte = bytes(octets).decode('utf-8')
         if texte.startswith('\ufeff'):  # TextDecoder retire la marque d'ordre en tête
@@ -84,8 +86,8 @@ def lire_entrees(octets):
         v = json.loads(texte, parse_constant=_refus_constante)
     except (UnicodeDecodeError, ValueError):
         return None
-    if not isinstance(v, dict) or sorted(v) != ['entrees', 'format', 'phraseFixe'] or v['format'] != FORMAT_ENTREES \
-            or not isinstance(v['entrees'], list):
+    if not isinstance(v, dict) or sorted(v) != ['entrees', 'format', 'phraseFixe', 'premierJour'] \
+            or v['format'] != FORMAT_ENTREES or not isinstance(v['entrees'], list) or not date_valide(v['premierJour']):
         return None
     phrase = v['phraseFixe']
     if phrase is not None and (not isinstance(phrase, str) or nfc(phrase) == ''):
@@ -103,7 +105,7 @@ def lire_entrees(octets):
             return None
         entrees[i] = {'id': i, 'rang': rang, 'rangEntree': rang_entree, 'cle': cle, 'saute': e.get('saute') is True}
         rangs.add(rang)
-    return {'phraseFixe': None if phrase is None else nfc(phrase), 'entrees': entrees}
+    return {'phraseFixe': None if phrase is None else nfc(phrase), 'premierJour': v['premierJour'], 'entrees': entrees}
 
 
 def _rang(x):
@@ -310,6 +312,9 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
         return jj is not None and pj is not None and jour_de_jeu_du_rang(pj, t['rang']) <= jj
 
     c = []
+    # Le premier jour gardé au registre (seconde revue du serveur, D6) : un autre premier jour bloque.
+    if premier_jour and premier_jour != registre['premierJour']:
+        c.append(('bloquant', None, 'entrees', 'premier jour différent du registre'))
     ids = {t['id'] for t in jour}
     for e in registre['entrees'].values():
         if e['id'] not in ids:
@@ -347,11 +352,14 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
     # fenêtre [d, d + 27] (en rangs) est complète si d ≥ 1 et si elle finit au plus tard au plus grand de deux rangs :
     # le dernier rang des textes qui n'entrent pas (servis, entrés, sautés) et le sien. Elle compte les textes servis et
     # entrés, et ceux qui entrent avant lui ; jamais ceux qui entrent après lui (ils comptent comme placés, sans compter).
-    # Seconde revue du registre, D1 (principe de Game design) : un rang déjà occupé avant la passe reste placé, même si
-    # son texte est rejugé (il ne compte pas, comme un jour sauté) : les rangs des lignes du registre dont le texte est
-    # encore un texte du jour entrent aussi dans la borne.
-    place_avant = max([t['rang'] for t in jour if t['id'] in comptes or t['id'] in sautes]
-                      + [e['rang'] for e in registre['entrees'].values() if e['id'] in ids], default=0)
+    # Seconde revue du registre, D1 (principe de Game design ; serveur, commit 9c7b5d96) : un rang déjà placé avant la
+    # passe le reste, même si son texte est rejugé ou remplacé (ce texte n'y compte pas, comme un jour sauté) : les rangs
+    # des lignes du registre, et ceux que la déclaration a retirés dans la passe (`rangsRetires`, en mémoire, jamais
+    # écrits), s'ils portent un texte du jour.
+    rangs_du_jour = {t['rang'] for t in jour}
+    occupes = [r for r in [e['rang'] for e in registre['entrees'].values()] + sorted(registre.get('rangsRetires', ()))
+               if r in rangs_du_jour]
+    place_avant = max([t['rang'] for t in jour if t['id'] in comptes or t['id'] in sautes] + occupes, default=0)
     for x in entrants:
         fin = max(place_avant, x['rang'])
         adopte = issue_comptee(x) == 'adopte'
@@ -431,9 +439,10 @@ def ecrit(x):
     return f'{x[0]}|{x[1] or ""}|{x[2] or ""}|{x[3]}'
 
 
-def registre_du_lot(jour, phrase, precedent=None):
+def registre_du_lot(jour, phrase, precedent=None, premier_jour=None):
     """Le registre d'un lot accepté (`registreDuLot`, sans le verdict) : une ligne par texte du jour, à son rang ; une
-    ligne `saute` du registre précédent, au même rang, le reste. Pour les essais : seul le serveur inscrit."""
+    ligne `saute` du registre précédent, au même rang, le reste ; la phrase et le premier jour du réglage. Pour les
+    essais : seul le serveur inscrit."""
     entrees = {}
     for t in sorted(jour, key=lambda t: t['rang']):
         avant = (precedent or {}).get('entrees', {}).get(t['id'])
@@ -441,7 +450,7 @@ def registre_du_lot(jour, phrase, precedent=None):
         garde = avant is not None and avant['rang'] == t['rang'] and avant['cle'] == cle
         entrees[t['id']] = {'id': t['id'], 'rang': t['rang'], 'rangEntree': avant['rangEntree'] if garde else t['rang'],
                             'cle': cle, 'saute': bool(avant and avant['saute'] and avant['rang'] == t['rang'])}
-    return {'phraseFixe': phrase, 'entrees': entrees}
+    return {'phraseFixe': phrase, 'premierJour': premier_jour, 'entrees': entrees}
 
 
 def ecrire_entrees(r):
@@ -449,7 +458,8 @@ def ecrire_entrees(r):
     lignes = [dict({'id': e['id'], 'rang': e['rang'], 'rangEntree': e['rangEntree'], 'cle': e['cle']},
                    **({'saute': True} if e['saute'] else {}))
               for e in sorted(r['entrees'].values(), key=lambda e: e['rang'])]
-    return json.dumps({'format': FORMAT_ENTREES, 'phraseFixe': r['phraseFixe'], 'entrees': lignes},
+    return json.dumps({'format': FORMAT_ENTREES, 'phraseFixe': r['phraseFixe'], 'premierJour': r['premierJour'],
+                       'entrees': lignes},
                       ensure_ascii=False, indent=2) + '\n'
 
 
