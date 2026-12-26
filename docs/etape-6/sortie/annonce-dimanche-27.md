@@ -1,8 +1,6 @@
-*Reconstituée le 26 décembre 2026, d'après les trois relectures du 25 décembre ; le brouillon relu a été perdu au changement de machine. Mise à jour le même jour pour la connexion par e-mail, renvoyée après la sortie : les dates d'envoi reviennent à celles des relectures. À relire avant l'envoi.*
-
 ### La version du dimanche 27
 
-Elle part en deux temps : d'abord le serveur, avant 15h, pour que l'application arrive à temps ; puis la nouvelle application iPhone, la version 25. Elle arrive dans TestFlight vers 17h. D'ici là, ne lancez aucune fabrication dans GitHub : le numéro 25 est réservé à la nouvelle application.
+Elle part en deux temps : d'abord le serveur, avant 15h, pour que l'application arrive à temps ; puis la nouvelle application iPhone, la version 25. Elle devrait arriver dans TestFlight vers 17h. D'ici là, ne lancez aucune fabrication dans GitHub : le numéro 25 est réservé à la nouvelle application.
 
 Votre « allez-y » vaudra pour les deux. L'envoi à Apple reste votre geste. Il peut partir le lundi 28 au soir, si tout passe du premier coup ; plus probablement le mardi 29 ou le mercredi 30.
 
@@ -14,11 +12,12 @@ La version 25 montre tout le jeu que Chrome montre depuis le 25 décembre, par e
 - le dimanche, la phrase de la semaine, même quand le portrait est encore flou ;
 - dans Le Cercle, le portrait des proches ;
 - dans Moi, « Quitter un cercle » ;
+- dans « Qui, durée, droits », la phrase juste : ton cercle voit ton portrait ;
 - pour un invité dont l'invitant est parti, l'écran « Ce lien ne marche plus ».
 
-Le serveur la reconnaît à son numéro, 25. Il ne montre qu'à elle la phrase d'un portrait flou et « Ce lien ne marche plus » : l'ancienne ne saurait pas les dessiner. Les deux défauts de l'ancienne application, annoncés le 25 décembre, partent avec elle. Vos proches sur iPhone auront la version 25 à la sortie.
+Le serveur la reconnaît à son numéro, 25. Sur l'iPhone, il ne montre qu'à elle la phrase d'un portrait flou et « Ce lien ne marche plus » : l'ancienne application ne saurait pas les dessiner. Les deux défauts de l'ancienne application, annoncés le 25 décembre, partent avec elle. Vos proches sur iPhone auront la nouvelle application à la sortie.
 
-Rien n'a été vu sur un vrai iPhone : votre soirée du 27 sera le premier essai. Le plus petit iPhone n'a été essayé que dans un navigateur réglé à sa taille.
+Rien n'a été vu sur un vrai iPhone : votre soirée du 27 sera le premier essai.
 
 **Dans Chrome comme sur l'iPhone : les feuilles**
 
@@ -26,47 +25,54 @@ Rien n'a été vu sur un vrai iPhone : votre soirée du 27 sera le premier essai
 - Quand « Qui, durée, droits » défile, un trait fin paraît sous « Fermer ». En bas, un léger fondu dit qu'il y a une suite.
 - En mode sombre et le soir, le fond derrière toutes les feuilles est plus foncé. La feuille s'en détache mieux.
 - Avec un texte très agrandi, la croix qui ferme la révélation ne déborde plus de sa zone à toucher.
-- Rien d'autre ne change à l'écran.
+- À part cela, rien ne change dans Chrome.
 
 **La réparation du relecteur d'Apple**
 
-- Jusqu'ici, quand le relecteur d'Apple quittait son cercle de démonstration, son compte n'était jamais effacé.
+- Jusqu'ici, si un relecteur d'Apple quittait son cercle de démonstration, son compte n'était jamais effacé.
 - Ses réponses pouvaient aussi entrer dans les chiffres d'ensemble du jeu.
 - C'est réparé : tout compte créé par le lien du relecteur est effacé au bout de 30 jours, quoi qu'il fasse.
-- Ses réponses n'entrent jamais dans ces chiffres. C'est ce qui rend vraie la phrase des notes pour Apple sur ces 30 jours.
+- Ses réponses n'entrent jamais dans ces chiffres.
 - Votre compte n'est pas touché, même si vous ouvrez ce lien en étant connecté.
 - Si vous avez déjà créé un compte par ce lien, pour l'essayer, il sera effacé 30 jours après sa création. Votre « allez-y » vaudra aussi pour cet effacement.
 - Une exception : si ce compte a déjà quitté son cercle de démonstration, la réparation ne le retrouve pas. Il ne serait pas effacé. Si c'est le cas, dites-le-nous, sans nom ni détail : nous verrons la suite avec vous.
 
 **Les textes**
 
-Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. Le jeu a ainsi des textes jusqu'au 20 janvier. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre.
-
-**Chez Scalingo**
-
-La base reçoit un changement : la liste des comptes de relecture.
+Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre. Au-delà, il faut un texte de plus par jour de retard : nous le cherchons.
 
 **Le moment**
 
-- Le dimanche 27, attendez notre message de 17h pour répondre au texte du jour : il vous dira que l'application est prête. Vous aurez le temps de répondre avant 18h avec elle.
+- Le dimanche 27, attendez notre message de 17h pour répondre au texte du jour : il vous dira que l'application est prête, et vous répondrez avec elle avant 18h.
 - Si vous avez déjà répondu, dites-le-nous : votre soir de jeu passe au lundi 28, et l'envoi à Apple au mardi 29.
 - Si l'application n'est pas prête à 17h30, installez-la le lundi 28 après 18h. Votre soir de jeu passe alors au mardi 29, et l'envoi au mercredi 30.
-- Cette version ne part pas, et la nouvelle application ne s'installe pas, du dimanche 18h au lundi 18h : c'est le soir de la phrase de la semaine. C'est une règle que nous nous donnons ; vous pouvez la lever.
-- Elle ne part pas non plus quand quelqu'un joue dans Chrome.
+- Cette version ne part pas quand quelqu'un joue dans Chrome.
+- Elle ne part pas non plus, et la nouvelle application ne s'installe pas, du dimanche 18h au lundi 18h : c'est le soir de la phrase de la semaine. C'est une règle que nous nous donnons ; vous pouvez la lever.
 
-**Votre contrôle**
+**Chez Scalingo, et votre contrôle**
 
-Après l'installation du serveur, un contrôle vous attend dans l'onglet Logs de Scalingo, comme à la dernière mise en ligne. Nous vous envoyons ses gestes avec notre message de mise en ligne.
+La base reçoit un changement : la liste des comptes de relecture. Après l'installation du serveur, un contrôle vous attend dans l'onglet Logs de Scalingo, comme à la dernière mise en ligne. Nous vous envoyons ses gestes avec notre message de mise en ligne.
 
 Quand vous aurez lu, une question suivra : celle du moment.
 
 La note « Mise en ligne », mise à jour, est jointe.
 
-*Renvois.* La version : celle du dimanche (fusion de `integration-4`, `462b647`) ; en ligne : `5144f10` (D-141 point 4). Contenu annoncé avant l'« allez-y », et accord pour le serveur et la fabrication : D-102 point 2 ; l'envoi et l'effacement restent au porteur : D-102 point 3. L'envoi le lundi 28 si tout passe, plus probablement le 29 ou le 30 : chemin, partie 0, points 3 et 4, et partie 9, point 2 ; l'e-mail ne le recule plus : D-147 point 2, qui renverse D-146 point 1. Le porteur seul sur l'application : D-141 point 1 ; les proches sur Android dans Chrome : D-098 point 1. Les deux numéros à 25 et les deux écrans : `jeu/DECISIONS-TECHNIQUES.md` 1.10 ; « 26 » ne change rien : note « Mise en ligne », « L'application iPhone ». La phrase du plus petit iPhone : D-140 point 6 ; `docs/etape-6/rapports/fermer-colle-ux.md`, partie 3 b. La réparation : `jeu/src/base/migrations/0022-relecteurs.sql` (en-tête, points 2 et 4) ; les notes A : D-143 point 3 ; le compte créé par le lien : `jeu/DECISIONS-TECHNIQUES.md` 6.4, D-048 ; la limite dite ici : D-144, « Une limite dite au porteur ». Les textes : `docs/etape-6/chemin-app-store.md`, partie 2. Le moment : D-126 point 5 e, D-140 point 2, étendus par D-144 b ; l'installation après 18h : D-144 f ; le cas « déjà répondu » : chemin, partie 6, geste 3 ; chemin, partie 4. Le contrôle et « Les quatre mots y sont. » : D-144 e ; chemin, partie 6, geste 4. Relectures : `docs/etape-6/rapports/annonce-integration4-ux.md`, `annonce-integration4-coherence.md`, `annonce-integration4-verificateur.md`.
+*Renvois.* La version : celle du dimanche, `462b647`, fusion de la tête d'`integration-4`, `079f955` (même code sous `jeu/` : seul `jeu/textes/a-ne-pas-ouvrir/ETAT.md`, une note de l'équipe que le serveur ne lit pas, diffère ; vérifié par git le 26 décembre) ; en ligne : `5144f10` (D-141 point 4). Contenu annoncé avant l'« allez-y », et accord pour le serveur et la fabrication : D-102 point 2 ; l'envoi et l'effacement restent au porteur : D-102 point 3. L'envoi le lundi 28 si tout passe, plus probablement le 29 ou le 30 : chemin, partie 0, points 3 et 4, et partie 9, point 2 ; l'e-mail ne le recule plus : D-147 point 2 ; D-146 point 1 est renversé par D-147 point 1. Personne dans Chrome : D-124 point 2, D-141 point 2. La phrase juste de « Qui, durée, droits » : `annonce-jeu-complet-chrome.md`, « Sur votre iPhone, en attendant » ; `jeu/public/textes/reglages.js`, « Ton cercle voit aussi ton portrait ». Le porteur seul sur l'application : D-141 point 1 ; les proches sur Android dans Chrome : D-098 point 1. Les deux numéros à 25 et les deux écrans : `jeu/DECISIONS-TECHNIQUES.md` 1.10 ; « 26 » ne change rien : note « Mise en ligne », « L'application iPhone ». La phrase du plus petit iPhone : D-140 point 6 ; `docs/etape-6/rapports/fermer-colle-ux.md`, partie 3 b. La réparation : `jeu/src/base/migrations/0022-relecteurs.sql` (en-tête, points 2 et 4) ; les notes A : D-143 point 3 ; le compte créé par le lien : `jeu/DECISIONS-TECHNIQUES.md` 6.4, D-048 ; la limite dite ici : D-144, « Une limite dite au porteur ». Les textes : `docs/etape-6/chemin-app-store.md`, partie 2. Le moment : D-126 point 5 e, D-140 point 2, étendus par D-144 b ; l'installation après 18h : D-144 f ; le cas « déjà répondu » : chemin, partie 6, geste 3 ; chemin, partie 4. Le contrôle et « Les quatre mots y sont. » : D-144 e ; chemin, partie 6, geste 4. Relectures : `docs/etape-6/rapports/annonce-integration4-ux.md`, `annonce-integration4-coherence.md`, `annonce-integration4-verificateur.md` ; après la reconstitution, `annonce-dimanche-27-coherence.md`, `annonce-dimanche-27-verificateur.md`.
 
 ---
 
 ## Pour l'équipe
+
+*Reconstituée le 26 décembre 2026, d'après les trois relectures du 25 décembre ; le brouillon relu a été perdu au changement de machine. Mise à jour le même jour pour la connexion par e-mail, renvoyée après la sortie. Relue ensuite par Cohérence (compatible avec réserves) et le Vérificateur (OK avec corrections) ; leurs corrections sont appliquées (partie suivante). Seul le corps, jusqu'au trait, part au porteur.*
+
+### Après les relectures du 26 décembre
+
+- Appliqué : Vér. 1 (la phrase juste de « Qui, durée, droits »), 3, 4 (= Coh. 4), 5, 6 (trois coupes ; « Chez Scalingo » fondu dans le contrôle), 7 (cette ligne descendue ici), 8 (la note) ; Vér. 9, la phrase sur l'après-30 décembre, gardée : c'est une limite que le porteur doit connaître. Coh. 3, 5, 6, 8, 9.
+- Coh. 1 et Vér. 2 (le commit) : vérifié par git, `git diff --stat 079f955 462b647 -- jeu/` ne montre que `jeu/textes/a-ne-pas-ouvrir/ETAT.md` ; la note et le guide de l'alerte nomment les deux.
+- Les captures : le lot sous `jeu/textes/` est le même dans `08a5857` (les captures, faites après la version) et dans `462b647` (`git diff --name-only` vide) ; de `462b647` à la tête du 26, seul `ETAT.md` change.
+- Coh. 2 (le compte des textes) : demandé à Contenu, seul autorisé à ouvrir le lot ; l'annonce ne part pas sans sa réponse.
+- Le plus petit iPhone : la phrase est coupée (Vér. 6 ; Coh. : « la phrase entière » en cas de doute).
+- Les sections ci-dessous décrivent l'état avant ces relectures ; leurs points « à vérifier » sont traités ici.
 
 ### La mise à jour pour D-147 (26 décembre, fin de matinée)
 
