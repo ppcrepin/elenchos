@@ -318,7 +318,8 @@ export const REGLAGES = Object.freeze({
           'Tes trois premières réponses : si tu es la première personne à rejoindre un cercle, la personne qui t’invite les devine à son tour, puis les découvre. Tant que le cercle a moins de trois membres, elle apprend aussi combien des siennes tu as trouvées. Quand tu invites quelqu’un, tu lui envoies les tiennes : cette personne les devine, puis les découvre, avant même d’entrer dans le cercle.',
           'Si tu es dans plusieurs cercles (trois au plus), chacun voit de toi ce que disent ces règles, séparément. Un cercle que tu rejoins voit aussi ce que tes réponses d’avant ton arrivée ont déjà dessiné. Rien n’est jamais additionné ni partagé entre deux cercles.',
           'Si tu quittes un cercle (Moi › Réglages › Quitter), tes réponses n’y apparaissent plus. Tes titres du dimanche et Le Sans-Faute y restent, sous « un ancien membre », tant que quelqu’un y est encore. Ils ne sont plus rattachés à ton compte : tu ne les vois plus dans Moi. Le Pas de Côté, lui, y est effacé. Si personne d’autre n’y était, le cercle est effacé, avec ses titres.',
-          'Personne d’autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n’est ouverte que pour réparer une panne, ou pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu.',
+          // « ou si la loi nous y oblige » : D-163, point 1 (Juridique, rapports/qui-duree-droits-scalingo-base-juridique.md).
+          'Personne d’autre ne voit tes réponses. {prenom} a les clés du jeu, mais aucun écran ne lui montre une réponse. La base n’est ouverte que pour réparer une panne, pour une demande de ta part que tu ne peux pas faire toi-même dans le jeu, ou si la loi nous y oblige. On ne donne alors que ce qui est demandé.',
           'Ce que ton cercle a vu, il l’a vu : effacer ne l’enlève ni des mémoires ni des captures d’écran.',
           'Une capture de la révélation montre les réponses de tes proches : garde-la dans ton cercle.',
         ]),
@@ -343,9 +344,10 @@ export const REGLAGES = Object.freeze({
           'La trace de chaque message de 18h envoyé est gardée 7 jours. Il n’en reste ensuite qu’un total du jour, sans nom.',
           'Après un effacement, ou quand tu quittes un cercle, les copies de secours de l’hébergeur gardent l’état d’avant pendant quatre semaines environ. Si l’une d’elles sert après une panne, ton effacement ou ton départ est refait.',
           // Le limiteur de demandes (D-077, point 8 ; sortie-juridique-confirmations.md, partie 3) : « peut garder », car
-          // avec une session ouverte il compte par session.
-          'Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu.',
-          'L’hébergeur garde aussi, de son côté, une trace technique des connexions pendant un an (voir « Où, et chez qui »).',
+          // avec une session ouverte il compte par session. « lui-même » : le journal de l'hébergeur, lui, garde l'adresse
+          // (D-163, point 2 ; Juridique, rapports/qui-duree-droits-scalingo-base-juridique.md), comme la ligne qui suit.
+          'Pour se protéger de qui envoie trop de demandes à la fois, le jeu peut garder en mémoire une empreinte de ton adresse internet, sans jamais l’écrire lui-même, ni dans la base ni ailleurs. Il l’oublie au plus tard un quart d’heure après le dernier échange entre ton iPhone et le jeu.',
+          'L’hébergeur, lui, garde un an le journal des demandes que ton appareil envoie au jeu, avec ton adresse internet (voir « Où, et chez qui »). Il garde aussi un an le journal du jeu, qui ne contient ni ton adresse internet ni rien de ce que tu réponds ou écris.',
           'Les totaux de gestes, qui ne portent aucun nom, sont gardés sans limite. La durée des totaux tirés des réponses sera écrite ici avant leur premier calcul.',
           'Si Elenchos s’arrête un jour, tout est effacé, et on te prévient dans le jeu au moins un mois avant.',
         ]),
@@ -369,7 +371,14 @@ export const REGLAGES = Object.freeze({
       Object.freeze({
         titre: 'Où, et chez qui',
         lignes: Object.freeze([
-          'Le jeu et tes données sont chez un hébergeur français, Scalingo, sur des serveurs en France. Il ne traite tes données que pour Elenchos, sur nos instructions, selon un contrat qui l’y oblige (RGPD, article 28). Il garde, de son côté, une trace technique des connexions pendant un an : probablement l’adresse internet et l’heure, car il ne décrit pas ce qu’elle contient. Ni toi ni nous ne pouvons l’effacer. Elle ne contient aucune de tes réponses.',
+          // Le journal de Scalingo, tel que Scalingo le décrit (D-163, point 2 ; Juridique,
+          // rapports/qui-duree-droits-scalingo-base-juridique.md, corrigée après Cohérence, le Vérificateur et UX,
+          // rapports/qui-duree-droits-ux.md). Trois lignes, pour que « répondre » et « jamais ce qu’elle a répondu » soient
+          // sur le même écran (D-115, point 2). Vraies seulement avec la taille fixe des demandes et des réponses
+          // (DECISIONS-TECHNIQUES.md, 1.18) : sans elle, la taille que le journal note pourrait trahir ce qui a été répondu.
+          'Le jeu et tes données sont chez un hébergeur français, Scalingo, sur des serveurs en France. Il ne traite ces données que pour Elenchos, sur nos instructions, selon un contrat qui l’y oblige (RGPD, article 28).',
+          'À part, et pour son propre compte, Scalingo garde un an un journal de chaque demande que ton appareil envoie au jeu. Il dit que la loi l’y oblige. Pour chaque demande, il note l’heure, ton adresse internet, le type de ton appareil (par exemple un iPhone) et des numéros de version de ses logiciels.',
+          'Scalingo note aussi le nom de chaque demande, par exemple « répondre » ou « tout effacer », et des détails techniques, comme le temps que le jeu met à la traiter. Ce journal montre donc qu’une adresse internet a répondu à 9h12, jamais ce qu’elle a répondu. Il ne contient ni tes réponses, ni tes devinettes, ni ton pseudo, ni le nom de tes cercles. Ni toi ni nous ne pouvons l’effacer, même avec « Tout effacer ».',
           // Retouche d'UX gardée : une seule phrase, la liste après les deux-points (le fond est celui de Juridique).
           'Elenchos s’installe depuis l’App Store. Comme pour toute application, Apple sait que tu l’as téléchargée. Il donne à {prenom} des chiffres d’ensemble, sans nom : le nombre de téléchargements et, pour les seules personnes qui ont accepté dans les réglages de leur iPhone de partager leurs données d’analyse avec les développeurs, l’utilisation et les plantages.',
           'Le message de 18h passe par Apple, sans tes réponses. L’annonce de ton arrivée, faite à la personne qui t’invite, cite ton pseudo, jamais ton score ; Apple peut la lire.',
