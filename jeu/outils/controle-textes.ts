@@ -9,8 +9,29 @@
 // Usage :
 //   node outils/controle-textes.ts [fichier …] [--premier-jour AAAA-MM-JJ] [--confirmations fichier]
 //                                  [--organes fichier] [--comptes] [--lancement]
+//                                  [--entrees fichier] [--inscrire-entrees] [--phrase-fixe "chaîne"]
+//                                  [--deplacements T12,T15] [--sautes T35] [--retraits T32]
+//                                  [--phrase-attendue T12:9,T20:17]
 // Sans fichier : `textes/exemple.json`, et le vrai lot s'il est là (`textes/a-ne-pas-ouvrir/lot-test.json`).
 // Les confirmations de Contenu sont lues à côté de chaque lot (`confirmations.json`), sauf `--confirmations`.
+// Le registre des entrées de C21 (D-162 ; controles-textes.ts, `lireEntrees`) est lu à côté de chaque lot
+// (`entrees.json`), sauf `--entrees`. Absent : C21 juge le lot entier, comme avant D-162. Illisible : la même règle, et
+// le contrôle échoue, pour qu'on le voie. Avec `--premier-jour`, l'horloge de la machine dit quels textes sont servis
+// (leur jour est ouvert) : ils ne sont jamais jugés.
+// `--inscrire-entrees` : si le verdict d'un lot est bon (et que tout le contrôle passe), son registre est réécrit, une
+// ligne par texte du jour, avec sa clé de formes. Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe`
+// donne la chaîne exacte de la phrase fixe (Contenu), ou `--phrase-fixe null` si le serveur ne la compte pas ; ensuite, la
+// phrase est celle du registre, et ne se change pas ici. Le socle (D-164 point 2) est tout le lot déjà accepté sous la
+// règle d'avant, en ligne ou pas encore, et rien d'autre : il se tire une fois, au changement de règle, du lot de travail
+// tel qu'il passe ce contrôle sans registre, avec `--phrase-attendue`.
+// `--deplacements` : les deux déplacements dispensés de jugement (D-164 point 2), que le registre reconnaît : le
+// décalage d'un rang (D-097 point 3) et l'échange où aucun compte de forme ne bouge (D-159 point 3), deux textes déclarés
+// qui prennent chacun le rang de l'autre ; leur ligne prend leur nouveau rang, et ils ne sont pas rejugés. Tout autre
+// déplacement est refusé ; sans déclaration, un texte déplacé est rejugé. `--sautes` : des textes placés à un rang dont
+// le jour s'est ouvert vide (D-075) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
+// des textes du jour (D-164 point 3) ; leur ligne est retirée. L'outil écrit chaque déclaration (identifiant seul).
+// `--phrase-attendue` : les textes du jour qui portent la phrase fixe d'après le registre de Contenu (identifiant:rang) ;
+// toute différence avec ce que reconnaît le serveur fait échouer (D-164 point 2, le socle).
 // `--organes` : la copie réduite de l'open data (controles-textes.ts, `Organes`) pour C15 et C22.
 // `--lancement` (D-075) : contrôle chaque lot comme s'il portait `"lancement": true` (FORMAT.md, partie 2), sans
 // toucher au fichier : Contenu voit, avant la mise sous scellés, ce que donnerait le lot de lancement.
@@ -19,13 +40,15 @@
 // les siens. Un lot `provisoire` est seulement décrit : il n'est jamais mis en ligne (C31), et Contenu y travaille
 // encore ; le bloquer arrêterait toute mise en ligne du serveur et toute fabrication de l'application.
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  comptesDuVerdict, controlerFichierTextes, controlerLot, estBloquant, ligneDuConstat, lireConfirmations, lireOrganes, type Organes,
+  comptesDuVerdict, controlerFichierTextes, controlerLot, declarer, ecrireEntrees, estBloquant, ligneDuConstat, lireConfirmations,
+  lireEntrees, lireOrganes, registreDuLot, textesAPhrase, type LecturesDesEntrees, type Organes, type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
-import { LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, RACINE_DU_JEU } from '../src/serveur/textes.ts';
+import { jourDeJeu } from '../src/serveur/horloge.ts';
+import { jourDeJeuDuRang, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU } from '../src/serveur/textes.ts';
 
 export type OptionsOutil = {
   readonly fichiers?: readonly string[];
@@ -36,9 +59,26 @@ export type OptionsOutil = {
   readonly comptes?: boolean;
   /** Vrai : chaque lot est contrôlé comme un lot de lancement (`lot.lancement`), le fichier restant tel quel. */
   readonly lancement?: boolean;
+  /** Le registre des entrées ; par défaut `entrees.json`, à côté de chaque lot. */
+  readonly entrees?: string | null;
+  /** Vrai : le registre de chaque lot accepté est préparé (`ResultatOutil.inscriptions`), puis écrit si tout passe. */
+  readonly inscrireEntrees?: boolean;
+  /** La phrase fixe d'un premier registre (`undefined` : non donnée ; `null` : le serveur ne la compte pas). */
+  readonly phraseFixe?: string | null;
+  readonly deplacements?: readonly string[];
+  readonly sautes?: readonly string[];
+  readonly retraits?: readonly string[];
+  /** Les textes à phrase du registre de Contenu (« T12:9 ») ; `undefined` : pas de comparaison. */
+  readonly phraseAttendue?: readonly string[];
+  /** L'instant du contrôle, pour les textes servis (avec le premier jour) ; par défaut, l'horloge de la machine. */
+  readonly maintenant?: Date;
+  /** Les lectures de C21 (controles-textes.ts, `LECTURES_DES_ENTREES` par défaut). */
+  readonly lectures?: LecturesDesEntrees;
 };
 
-export type ResultatOutil = { readonly problemes: string[]; readonly lignes: string[] };
+/** Un registre à écrire : son chemin et son contenu. */
+export type Inscription = { readonly fichier: string; readonly contenu: string };
+export type ResultatOutil = { readonly problemes: string[]; readonly lignes: string[]; readonly inscriptions: Inscription[] };
 
 const chemin = (f: string) => (isAbsolute(f) ? f : join(RACINE_DU_JEU, f));
 
@@ -57,6 +97,7 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     : [chemin(LOT_LOCAL), ...(existsSync(chemin(LOT_EN_LIGNE)) ? [chemin(LOT_EN_LIGNE)] : [])];
   const problemes: string[] = [];
   const lignes: string[] = [];
+  const inscriptions: Inscription[] = [];
   let organes: Organes | null = null;
   if (o.organes) {
     organes = existsSync(chemin(o.organes)) ? lireOrganes(readFileSync(chemin(o.organes))) : null;
@@ -69,7 +110,32 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     const fConf = o.confirmations ? chemin(o.confirmations) : join(dirname(f), NOM_CONFIRMATIONS);
     const confirmations = existsSync(fConf) ? lireConfirmations(readFileSync(fConf)) : new Set<string>();
     if (confirmations === null) problemes.push(`textes, ${nom} : confirmations illisibles`);
-    const options = { confirmations: confirmations ?? new Set<string>(), premierJour: o.premierJour ?? null, organes };
+    // Le registre des entrées (C21), et ce que Contenu déclare.
+    const fEntrees = o.entrees ? chemin(o.entrees) : join(dirname(f), NOM_ENTREES);
+    let entrees: RegistreDesEntrees | null | undefined = existsSync(fEntrees) ? lireEntrees(readFileSync(fEntrees)) : undefined;
+    if (entrees === null) problemes.push(`textes, ${nom} : registre des entrées illisible`);
+    const premierJour = o.premierJour ?? null;
+    const jourDeJeuImport = premierJour === null ? null : jourDeJeu(o.maintenant ?? new Date());
+    const declarations = (o.deplacements?.length ?? 0) + (o.sautes?.length ?? 0) + (o.retraits?.length ?? 0);
+    if (declarations > 0) {
+      const lu = controlerFichierTextes(readFileSync(f)).lot;
+      if (!entrees || lu === null) problemes.push(`textes, ${nom} : des déclarations sans registre des entrées lisible`);
+      else {
+        const ouvert = (rang: number) => premierJour !== null && jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, rang) <= jourDeJeuImport;
+        const d = declarer(entrees, lu, { deplacements: o.deplacements ?? [], sautes: o.sautes ?? [], retraits: o.retraits ?? [] }, ouvert);
+        problemes.push(...d.refus.map((x) => `textes, ${nom} : ${o.comptes ? 'déclaration refusée' : x}`));
+        entrees = d.registre;
+        const n = (l?: readonly string[]) => l?.length ?? 0;
+        const ids = (l?: readonly string[]) => `[${(l ?? []).join(', ')}]`;
+        lignes.push(o.comptes ? `  Entrées : ${n(o.deplacements)} déplacements, ${n(o.sautes)} textes sautés et ${n(o.retraits)} retraits déclarés.`
+          : `  Entrées : déplacements déclarés ${ids(o.deplacements)}, textes sautés déclarés ${ids(o.sautes)}, retraits déclarés ${ids(o.retraits)}.`);
+      }
+    }
+    const options = {
+      confirmations: confirmations ?? new Set<string>(), premierJour, organes, entrees,
+      jourDeJeuImport,
+      ...(o.lectures ? { lectures: o.lectures } : {}),
+    };
     const v = o.lancement ? commeLancement(readFileSync(f), options) : controlerFichierTextes(readFileSync(f), options);
     const etat = v.lot === null ? 'illisible' : v.lot.lot.exemple ? 'exemple' : v.lot.lot.etat;
     const bloquants = v.constats.filter(estBloquant);
@@ -87,23 +153,80 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
         : `textes, ${nom} :\n    ${bloquants.map(ligneDuConstat).join('\n    ')}`);
     }
     if (!v.ok && !exigeant) lignes.push('  Lot provisoire : sans effet sur le contrôle du code (un lot provisoire ne part jamais en ligne, C31).');
+    if (v.lot !== null && !v.lot.lot.exemple) {
+      lignes.push(entrees ? `  Entrées : registre lu, ${entrees.entrees.size} lignes ; C21 juge les textes qui entrent.`
+        : entrees === null ? '  Entrées : registre illisible ; C21 juge le lot entier.' : '  Entrées : aucun registre ; C21 juge le lot entier.');
+    }
+    if (o.phraseAttendue !== undefined && v.lot !== null && !v.lot.lot.exemple) {
+      const phrase = entrees ? entrees.phraseFixe : o.phraseFixe;
+      if (typeof phrase !== 'string') problemes.push(`textes, ${nom} : --phrase-attendue sans phrase fixe (registre ou --phrase-fixe)`);
+      else {
+        const trouves = new Set(textesAPhrase(v.lot, phrase));
+        const attendus = new Set(o.phraseAttendue);
+        const enTrop = [...trouves].filter((x) => !attendus.has(x));
+        const manquants = [...attendus].filter((x) => !trouves.has(x));
+        if (enTrop.length + manquants.length === 0) lignes.push(`  Phrase fixe : ${trouves.size} textes la portent, les mêmes, aux mêmes rangs, que le registre de Contenu.`);
+        else {
+          problemes.push(o.comptes ? `textes, ${nom} : phrase fixe, ${enTrop.length} textes de plus et ${manquants.length} de moins que le registre de Contenu`
+            : `textes, ${nom} : phrase fixe, en plus [${enTrop.join(', ')}], en moins [${manquants.join(', ')}] par rapport au registre de Contenu`);
+        }
+      }
+    }
+    if (o.inscrireEntrees && v.lot !== null && !v.lot.lot.exemple) {
+      const phrase = entrees ? entrees.phraseFixe : o.phraseFixe;
+      if (entrees && o.phraseFixe !== undefined && o.phraseFixe !== entrees.phraseFixe) {
+        problemes.push(`textes, ${nom} : la phrase fixe du registre ne se change pas ici`);
+      } else if (phrase === undefined) {
+        problemes.push(`textes, ${nom} : un premier registre demande la phrase fixe (--phrase-fixe)`);
+      } else if (o.lancement) {
+        problemes.push(`textes, ${nom} : aucune inscription avec --lancement (le fichier n'est pas celui contrôlé)`);
+      } else {
+        const r = registreDuLot(v, phrase, entrees ?? null);
+        if (r === null) lignes.push('  Entrées : verdict en échec, rien à inscrire.');
+        else {
+          inscriptions.push({ fichier: fEntrees, contenu: ecrireEntrees(r) });
+          lignes.push(`  Entrées : ${r.entrees.size} lignes à inscrire, si tout le contrôle passe.`);
+        }
+      }
+    }
   }
-  return { problemes, lignes };
+  return { problemes, lignes, inscriptions };
+}
+
+/** Écrit les registres préparés par `controlerLesTextes` : à n'appeler que si le contrôle n'a aucun problème. */
+export function ecrireLesInscriptions(r: ResultatOutil): number {
+  if (r.problemes.length > 0) return 0;
+  for (const i of r.inscriptions) writeFileSync(i.fichier, i.contenu);
+  return r.inscriptions.length;
+}
+
+/** Les options de la ligne de commande (cet outil, et `npm run controle`, outils/controle.ts). */
+export function optionsDeLaLigne(args: readonly string[]): OptionsOutil {
+  const valeur = (nom: string): string | null => { const i = args.indexOf(nom); return i >= 0 ? (args[i + 1] ?? null) : null; };
+  const avecValeur = new Set(['--premier-jour', '--confirmations', '--organes', '--entrees', '--phrase-fixe', '--deplacements', '--sautes',
+    '--retraits', '--phrase-attendue']);
+  const liste = (nom: string): string[] => (valeur(nom) ?? '').split(',').map((x) => x.trim()).filter((x) => x !== '');
+  const phrase = valeur('--phrase-fixe');
+  return {
+    fichiers: args.filter((a, i) => !a.startsWith('--') && !avecValeur.has(args[i - 1] ?? '')),
+    premierJour: valeur('--premier-jour'), confirmations: valeur('--confirmations'), organes: valeur('--organes'),
+    comptes: args.includes('--comptes'), lancement: args.includes('--lancement'),
+    entrees: valeur('--entrees'), inscrireEntrees: args.includes('--inscrire-entrees'),
+    ...(args.includes('--phrase-fixe') ? { phraseFixe: phrase === 'null' ? null : phrase ?? '' } : {}),
+    deplacements: liste('--deplacements'), sautes: liste('--sautes'), retraits: liste('--retraits'),
+    ...(args.includes('--phrase-attendue') ? { phraseAttendue: liste('--phrase-attendue') } : {}),
+  };
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const valeur = (nom: string): string | null => { const i = args.indexOf(nom); return i >= 0 ? (args[i + 1] ?? null) : null; };
-  const avecValeur = new Set(['--premier-jour', '--confirmations', '--organes']);
-  const fichiers = args.filter((a, i) => !a.startsWith('--') && !avecValeur.has(args[i - 1] ?? ''));
-  const r = controlerLesTextes({
-    fichiers, premierJour: valeur('--premier-jour'), confirmations: valeur('--confirmations'), organes: valeur('--organes'),
-    comptes: args.includes('--comptes'), lancement: args.includes('--lancement'),
-  });
+  const r = controlerLesTextes(optionsDeLaLigne(process.argv.slice(2)));
   process.stdout.write(r.lignes.join('\n') + '\n');
   if (r.problemes.length > 0) {
     process.stdout.write('Contrôle des textes : ÉCHEC\n- ' + r.problemes.join('\n- ') + '\n');
+    if (r.inscriptions.length > 0) process.stdout.write('Entrées : rien n’est inscrit.\n');
     process.exit(1);
   }
+  const n = ecrireLesInscriptions(r);
+  if (n > 0) process.stdout.write(`Entrées : ${n} registres inscrits.\n`);
   process.stdout.write('Contrôle des textes : OK\n');
 }
