@@ -35,7 +35,7 @@ Les quatre images de la fiche de l'App Store ne changent pas : aucune ne montre 
 - Jamais de 17h30 à 18h30, ni quand quelqu'un joue dans Chrome.
 - Ce lundi, attendez d'avoir la nouvelle application pour répondre au texte du jour. C'est elle que vous jouerez, puis enverrez.
 - Ce matin-là tombe dans les heures que nous nous interdisons, du dimanche 18h au lundi 18h : c'est le soir de la phrase de la semaine. Cette règle vise une version qui change le calcul du portrait. Celle-ci n'en change aucun résultat : ni un portrait, ni votre phrase de la semaine. Nous l'avons vérifié sur la version complète. Nous la proposons donc ce matin-là.
-- Vous pouvez nous demander d'attendre le lundi 18h30. L'envoi passerait alors au mercredi 30.
+- Vous pouvez nous demander d'attendre le lundi 18h30. L'envoi passerait alors au mardi 29 au soir, au plus tôt.
 
 **La nouvelle application**
 
@@ -94,7 +94,7 @@ Quand vous aurez lu, une question suivra : celle du moment.
 2. **UX : la ligne aux joueurs**, et la forme de tout le corps (environ 1 030 mots sans les renvois, au compte de `wc`, contre 980 pour l'annonce du dimanche au même compte : la liste du contenu, voulue complète, et le contrôle pèsent ; coupes possibles : la puce « Pour l'équipe seulement », la phrase sur la page du père).
 3. **Juridique, une ligne** : le code dormant de la raison écrite dans l'application envoyée à Apple (D-158 point 6 ; Cohérence, « À regarder par Juridique ») ; et les points « à vérifier le jour de l'envoi » de D-163 (le fichier de confidentialité à cinq types, les notes « Privacy and data »), repris au chemin, partie 1, lundi.
 4. **Une ligne au journal, à mon avis indispensable, non écrite ici** : « iPhone : normal. Chrome : la phrase y est. », « iPhone » et « Chrome » s'ajoutent à ce que le porteur nous écrit (liste de D-140 point 1, comme D-144 e pour « Les quatre mots y sont. »). Elles ne portent ni nombre de la vraie base ni capture.
-5. **L'attente jusqu'au lundi 18h30.** Le corps suit D-163 : l'envoi passerait au mercredi 30. Par la logique du lundi (jouer et envoyer le même jour si l'application est là avant midi), une application installée le lundi soir permettrait un envoi le mardi 29 au plus tôt. Je garde la lettre du journal ; à trancher par l'orchestrateur.
+5. **L'attente jusqu'au lundi 18h30.** Tranché par l'orchestrateur le 27 décembre : l'envoi passe au mardi 29 au soir au plus tôt (jouer et envoyer le même jour, comme le lundi) ; D-163 corrigé.
 6. **La note « Mise en ligne »** décrit encore la mise en ligne du dimanche (« Cette mise en ligne (intégration 4) » : une migration, `"nombre":1`). Elle n'est pas jointe à cette annonce ; le corps donne les mots du contrôle. À mettre à jour avant le lundi, ou à ne pas joindre.
 7. **Le diff et les relectures** demandés par Back-end (point 5) : le diff est fait ici (`jeu/` hors `jeu/textes/`, de `462b647` à `9cdb6eb` : 27 fichiers, dont 18 sous `jeu/public` et `jeu/src` ; aucun sous `migrations/`, ni `package.json`, ni `config.ts`). Restent les revues des fusions et des deux commits sans relecture (`0c0fd8cd`, `3e467f7b`), si personne ne les a faites depuis.
 
