@@ -1,6 +1,6 @@
 # La vidéo refaite : la vidéo entière, sur la guitare
 
-*26 décembre 2026. Après D-151 et D-152. Sources : `rapports/video-refaite-entiere-*.md`. Le corps, jusqu'au filet, part au porteur avec la vidéo (version 2).*
+*26 décembre 2026. Après D-151 et D-152. Sources : `rapports/video-refaite-entiere-*.md`. Le corps, jusqu'au filet, part au porteur avec la vidéo (version 3 : la version 2 relue, avec l'entrée des proches du portrait et le grain de la fin corrigés).*
 
 ---
 
@@ -16,29 +16,34 @@ Voici la vidéo entière : 42 secondes, sur votre guitare, dans le style de l'ex
 - l'avis de tout le cercle apparaît, puis le portrait se précise, soir après soir ;
 - enfin, le nom du jeu et son sens.
 
-La guitare joue d'un seul tenant. Elle repart au moment où la carte de Marie se retourne.
+La guitare joue sans coupure. Elle repart au moment où la carte de Marie se retourne.
 
-Trois experts ont relu la première version : 7 sur 10 pour le mouvement, 7 pour le design, 6,5 pour la clarté. Ils jugeaient bonnes les 24 premières secondes. Leurs corrections sont faites, mais ils n'ont pas renoté cette version-ci :
-- la musique accompagne maintenant la fin jusqu'à la dernière image ;
-- l'avis du cercle et le portrait sont plus grands, et portent un titre ;
-- la fin bat avec la guitare.
+Trois experts ont relu la première version : 7 sur 10 pour le mouvement, 7 pour le design, 6,5 pour l'expérience du spectateur. Ils jugeaient bonnes les 24 premières secondes. Leurs corrections principales sont faites :
+- la musique s'éteint maintenant en douceur, avec la dernière image ;
+- l'avis du cercle et le portrait sont plus grands, et ont chacun un titre ;
+- à la fin, le logo bat trois fois, sur les temps de la guitare.
 
-[Verdict de la dernière vérification, à compléter.]
+Le designer a revu cette version : 8 sur 10. Les deux autres ne l'ont pas renotée.
+
+Dernière vérification, sur les images : bonne à envoyer. Deux faiblesses restent : l'avis du cercle est encore abstrait, et la fin dure 8 secondes. Les deux défauts qu'elle a relevés sont corrigés : des proches qui apparaissaient en gris, et des anneaux dans la lumière de la fin.
 
 Je ne peux pas écouter. Vous seul pouvez dire si la musique et l'image vont ensemble.
 
 **Ce que j'ai choisi pour vous, sans vous le demander :**
 - Pas de badge : il ne tenait pas dans les 42 secondes sans couper la fin. Si vous en voulez un, dites-le : il prendra la place d'une partie de l'avis du cercle.
-- Rien sur l'Assemblée ni sur l'IA à l'écran : vous l'aviez demandé, et le juridique l'accepte.
+- Rien sur l'Assemblée à l'écran : vous l'aviez demandé. Votre phrase « Chaque jour, une proposition de loi. » sort donc aussi. La mention de l'intelligence artificielle sort avec : le juridique l'accepte.
 - Le vote ne montre pas la raison du choix, faute de place.
 - Le portrait va de « la précaution » à « l'innovation », et non plus de « l'État » au « privé » : sur les loyers, on aurait rattaché Marie à un camp.
+- Le portrait montre un seul curseur, au lieu des trois que vous aviez choisis : trois ne se liraient pas à temps. Vos proches s'y posent à côté de vous.
 - Quatre proches sans nom rejoignent la table avant que tout le cercle apparaisse : un vrai cercle compte plus de trois personnes.
 
-**Avant de l'envoyer à des amis :**
-- Vérifiez qu'aucun d'eux ne s'appelle Inès, Hugo ou Marie.
-- Gardez pour vous, hors du dépôt, le fichier de la guitare et une copie de sa page Pixabay. Ce sont vos preuves de licence.
+**Avant de l'envoyer à des amis :** vérifiez qu'aucun d'eux ne s'appelle Inès, Hugo ou Marie. La vidéo prête un avis à ces prénoms.
 
-En public, sur les réseaux, pas avant mai : le sujet des loyers touche la présidentielle. Pour une version publique, il faudra un autre sujet.
+**Avant le lancement :** gardez pour vous, ailleurs que sur GitHub, le fichier de la guitare et une copie de sa page Pixabay. Ce sont vos preuves de licence.
+
+En public, sur les réseaux, pas avant le 3 mai : le sujet des loyers touche la présidentielle. Pour une version publique plus tôt, il faudrait un autre sujet.
+
+Sur l'App Store, l'aperçu sera une autre vidéo : Apple n'y accepte que des images filmées dans le jeu.
 
 Regardez-la avec le son, sur votre téléphone.
 
@@ -48,7 +53,7 @@ Regardez-la avec le son, sur votre téléphone.
 
 ### Les fichiers envoyés (hors dépôt, qui est public)
 
-- `elenchos-video.mp4` (version 2) : 1080 × 1920, 30 images/s, 41,67 s, musique « upbeat acoustic guitar » (Pixabay), prise d'un seul tenant de 86,91 s à 128,58 s du morceau, fondu final de 38,41 s au silence à 41,6 s (cible de Mouvement, `rapports/video-refaite-entiere-mesures-son.md`), −15,9 LUFS, crête −6,6 dB.
+- `elenchos-video.mp4` (version 3) : 1080 × 1920, 30 images/s, 41,67 s, musique « upbeat acoustic guitar » (Pixabay), prise d'un seul tenant de 86,91 s à 128,58 s du morceau, fondu final de 38,41 s au silence à 41,6 s (cible de Mouvement, `rapports/video-refaite-entiere-mesures-son.md`), −15,9 LUFS, crête −6,6 dB.
 - `elenchos-video-messagerie.mp4` : la même en 720 × 1280.
 - Empreintes SHA-256 : `elenchos-video.mp4` [à compléter à l'envoi] ; morceau reçu `681987e21f7a70ebf564e371c64eb7ba4ba15d52318a82fe1ffb89476484d0e2`.
 
