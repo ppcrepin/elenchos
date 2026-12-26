@@ -1860,3 +1860,48 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 - **Ce qui reste** :
   - la lecture de la décision n° 904 de 2026, pour 5869 ;
   - ou une question de fond, sur le modèle de D-097 points 2 et 3, qui n'est pas à Contenu.
+
+## 26 décembre 2026 (suite 4) — trentième agent Contenu : 5869 fermée, 5801 établie en partie ; au jour 31, nos outils n'admettent qu'une suppression adoptée à phrase fixe ; aucune fiche écrite
+
+*Brief de l'orchestrateur : reprendre la recherche du jour 31 sur les pistes encore ouvertes, sources de l'Assemblée seules. Scripts : `contenu-30-scripts/` (`actes30.py`, `scrutin30.py`, `index30.py`, `plat30.py`, `grepamen30.py` pour les dispositifs et exposés de tous les amendements, `grepcr30.py` pour les comptes rendus). Sorties : `contenu-30/` (dont `index.json`, `debats.json`, `suppr-adoptees.txt`) et `contenu-30-*.txt` (scratchpad). Pages de l'Assemblée téléchargées : `contenu-30-dl-an-52985/` (T.A. n° 263, T.A. n° 279, rapport n° 3481). Essai sur copie : `contenu-30/essai/`.*
+
+### 1. 5869 (article 4 bis, dossier DLR5L17N52985) : fermée, D-073 point 7
+
+- Le texte adopté par l'Assemblée en première lecture (T.A. n° 263) fixait une amende plancher (trois fois la somme, cinq fois à la première récidive) et une suspension des droits sociaux dès la troisième fraude.
+- Le texte de la commission mixte paritaire (T.A. n° 279) ne garde que le 2° (« doublée » devient « triplée ») et supprime les 1°, 3° et 4°. Le rapport n° 3481 le confirme : la loi n'a relevé que le plafond de la peine en récidive (article L. 114-17).
+- « Texte adopté. » tromperait le joueur, quelle que soit la décision du Conseil. La piste n'attendait plus la décision n° 2026-904 DC : elle est close.
+
+### 2. 5801 (article 28 adopté, 27 février 2026, 30 pour, 19 contre) : établie en partie
+
+- **La mesure** : le directeur de France Travail peut suspendre l'allocation chômage trois mois au plus sur plusieurs indices sérieux de fraude ; le foyer garde de quoi faire face (en pratique le montant du RSA) ; contradictoire sous quinze jours. L'article ouvre aussi le registre consulaire et les données de connexion aux agents de France Travail.
+- **Établi** :
+  - texte de la commission mixte paritaire (T.A. n° 279, article 28) presque inchangé ;
+  - rapport n° 3481 (commission des lois, novembre 2026, dossier DLR5L17N55099) : « Depuis la loi du 25 juin 2026, le directeur général de France Travail peut suspendre… » ; sa note 16 cite la décision n° 2026-904 DC, paragraphes 176 et 178 (article L. 5312-18 du code du travail, ancien L. 5312-19 du texte de la commission mixte) et 208 et 210 (article L. 114-22-8 du code de la sécurité sociale), dispositions déclarées conformes.
+- **Non établi** : le sort des dispositions sur le registre et les données de connexion (L. 5312-15 et L. 5312-16 dans la numérotation finale). Aucun amendement ni débat ultérieur de l'Assemblée ne les cite. Des lignes centrées sur la suspension éviteraient d'en parler ; une note « NON ÉTABLI » serait due.
+- **Tension** : risque réel. Les annotateurs à l'aveugle ont lu le projet de loi entier (T04, 6023) « sécurité ou liberté » quatre fois sur six ; la moitié du débat de l'article 28 porte sur la vie privée.
+- **Raisons essayées** (passage de 5797, compte rendu CRSANR5L17S2026O1N173) : r1 Jocelyn Dessigny, RN, pour, pôle 1 (para 4039362) ; r2 Patrick Hetzel, DR, pour, « aucun » (para 4041769) ; r3 Louis Boyard, LFI, contre, pôle 0 (para 4040256) ; r4 Sophie Taillé-Polian, Écologiste, contre, « aucun » (para 4041734). `ajouter.py` les accepte (orateur, vote au scrutin 5801, groupe). Sacha Houlié ne figure pas parmi les votants de 5801 : sa raison de droit est inutilisable.
+- **Essai sur copie** (`contenu-30/essai/`, T46 au jour 31, commission des affaires sociales sixième de la fenêtre 4-31) :
+  - serveur (`--lancement --comptes --organes`, P = 22) : deux constats seulement, attendus (C18, titre neuf ; C24, clé `C24:lot:-:tension:SR:6`) ;
+  - `construire.py` : **bloquant C21 sur le lot écrit**, « ligne fixe de suppression » fenêtre 4 : 4 adoptés sur 13 (point 3).
+- **Non écrite** : elle ne passe pas C21 au jour 31. Piste pour le jour 33 ou après, une fois les deux points « non établi » et « tension » levés.
+
+### 3. Fait neuf : au jour 31, et au jour 32, seule une suppression adoptée à phrase fixe passe `construire.py`
+
+- Jours 4 à 30 : la phrase fixe de suppression y est 13 fois, adoptée 4 fois (jours 4, 8, 15, 26), rejetée 9 fois. Le jour 3 (adopté) sort de la fenêtre au jour 31.
+- Un texte du jour 31 sans la phrase laisse la fenêtre 4-31 à 4 adoptés sur 13, sous le tiers : bloquant dans `construire.py`, qui compte la phrase en plus du serveur (entrée du 20 décembre ; D-041). Le serveur ne la compte pas et laisse passer.
+- Même chose au jour 32 : la fenêtre 5-32 perd le jour 4 (adopté). Si le jour 31 est une suppression adoptée à phrase fixe, le jour 32 doit l'être aussi. Le jour 33 redevient libre (la fenêtre 6-33 perd le jour 5, rejeté).
+- **Conséquence pour les passes précédentes** : le « repli sous d'autres formes » (vingt-septième agent), le crible des formes permises en P sens 1 et EP sens 0 (vingt-neuvième agent) et 5476 (un sous-amendement qui ajoute des mots) ne comptaient que les formes du serveur. Même si son sort était établi, 5476 bloquerait `construire.py` au jour 31 ; elle reste possible au jour 33 ou après.
+- **Question de règle, pour l'orchestrateur** (pas pour Contenu) : garder la phrase fixe comme forme dans nos outils (recommandé le 20 décembre au titre de D-041 : sur les jours 4 à 30, 9 textes sur 13 qui la portent sont rejetés, près de 7 sur 10), ou s'en tenir au serveur. La garder impose deux suppressions adoptées d'un article entier aux jours 31 et 32.
+
+### 4. Le gisement qui reste pour les jours 31 et 32
+
+- `contenu-30/suppr-adoptees.txt` : 103 amendements de suppression d'un article entier, adoptés depuis le 18 juillet 2024 (titre du scrutin). Le crible des suppressions adoptées du vingt-septième agent ne visait que « solidarité ou responsabilité » (22 votes). Les autres cases permises (« indépendance ou ouverture » sens 1, « décision locale » sens 0, « égalité ou mérite » sens 1, « précaution ou innovation » sens 1, « État ou privé » sens 0) n'ont pas été criblées sur cette seule famille.
+- Beaucoup portent sur des lois de finances ou de financement. Leur sort final est souvent illisible dans l'open data (D-073 points 5 et 7). L'article supprimé doit rester absent de la loi.
+
+### 5. Où en est le jour 31
+
+- **Aucune fiche, aucune vague 18.**
+- Dans l'ordre :
+  - la réponse de l'équipe à la question du point 3 ;
+  - si la phrase reste une forme : cribler `suppr-adoptees.txt` pour les cases permises, deux textes à trouver (jours 31 et 32) ;
+  - sinon : 5801 au jour 31 devient possible, sous réserve des deux points non établis (point 2).
