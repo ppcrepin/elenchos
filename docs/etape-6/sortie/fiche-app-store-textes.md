@@ -114,7 +114,7 @@ Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez
 
 ## 2. Les légendes des captures
 
-Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-end), dans cet ordre : un même texte, du jour où l'on y répond à sa révélation, le lendemain à 18h, puis les titres du dimanche. Une légende tient en deux lignes posées au-dessus de l'écran : une ligne forte, puis une ligne plus petite.
+Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-end), dans cet ordre. Les trois premières suivent un même texte : on y répond (capture 1) ; le lendemain, on devine qui a donné chaque réponse (capture 2) ; ce même jour à 18h vient la révélation (capture 3). La quatrième montre les titres du dimanche (UX, `rapports/captures-un-seul-texte-ux.md`). Une légende tient en deux lignes posées au-dessus de l'écran : une ligne forte, puis une ligne plus petite.
 
 **Où vont les légendes.** Elles sont posées sur les images (Front-end, 21 décembre 2026, `docs/etape-6/rapports/captures-legendes.md`) : chaque fichier porte sa légende en haut, au-dessus de l'écran réduit. Rien ne se tape dans App Store Connect, qui n'a pas de champ pour une légende. Sur l'image, la typographie est française : espace fine insécable avant « ? » (capture 2), apostrophe courbe. Les écrans sans légende restent à part, dans `captures/ecrans/`. Les captures se refont d'une seule commande, légendes comprises (`jeu/outils/captures-app-store.ts`) ; une légende changée dans ce tableau se recopie aussi dans `jeu/outils/legendes-app-store.ts`, qui refuse de composer tant que les deux diffèrent.
 
