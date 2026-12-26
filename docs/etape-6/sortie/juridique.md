@@ -398,7 +398,7 @@ Le questionnaire actuel et les âges qu'il produit (4+, 9+, 13+, 16+, 18+) ont �
 | | Horror/Fear Themes | None | — |
 | | Alcohol, Tobacco, or Drug Use or References | **Infrequent** | De vrais textes de loi peuvent traiter du tabac, de l'alcool ou des drogues. Réponse prudente. |
 | | Dating and Relationships | None | — |
-| Medical or Wellness | Medical or Treatment Information | **Infrequent** | Des textes sur la santé ou la fin de vie sont plausibles. |
+| Medical or Wellness | Medical or Treatment Information | **Infrequent** | Des textes sur un traitement, un médicament, un vaccin ou la fin de vie sont plausibles. |
 | | Health or Wellness Topics | Infrequent | Même raison. |
 | Sexuality or Nudity | toutes | None | — |
 | Violence | toutes | None | Un résumé de loi pénale ne montre pas de violence. |

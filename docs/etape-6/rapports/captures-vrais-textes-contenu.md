@@ -2,6 +2,8 @@
 
 *Recopié par l'orchestrateur, d'après le rapport de Contenu du 26 décembre 2026. Une phrase sur les textes pas encore révélés est réduite à son résultat.*
 
+*État au 26 décembre, 0h30. Depuis, Juridique et la Direction artistique ont répondu : le même texte sert aux trois places (et non plus aux deux), et le champ `origine` est réécrit (`captures-vrai-texte-juridique.md`, `captures-un-seul-texte-da.md`).*
+
 **En bref.** Dans la fenêtre demandée (jours 1 à 4), aucun couple de textes ne suit les sept règles de Juridique. Le fichier est écrit et passe l'outil. Mais il ne porte qu'un texte, celui du jour 2 (T12), aux deux places. Il attend deux avis avant de servir et ne part pas chez Apple en l'état.
 
 ## 1. Le calendrier, lu dans le code : une correction au brief

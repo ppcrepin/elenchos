@@ -208,7 +208,7 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 - **Le Fidèle** suit le jeu : « qui a répondu à chaque texte ».
 - **Les notes internes** de la fiche sont corrigées : le portrait, les tempéraments et les badges rares sont dans la version 1.0.
 - **Les captures** se refont sur la version 25, avec l'outil adapté au jeu complet. La première montre l'écran du texte du jour, avec la petite ligne « Tu donnes ton avis. ». Ni le portrait ni Le Cercle ne sont en vitrine : pendant la campagne, le portrait ressemblerait à un test politique. C'est le choix de la Direction artistique ; Juridique ne s'y oppose pas. Les images étant publiées à votre nom, ce choix vous est dit en une ligne.
-- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images, du jour où l'on y répond à sa révélation. Juridique l'a vérifié, et la Direction artistique l'accepte.
+- **Les vrais textes des captures.** Parmi les textes déjà révélés, un seul passe les règles de Juridique : celui du deuxième jour. Il sert aux trois premières images, du jour où l'on y répond à sa révélation. Juridique l'a vérifié, avec des points à surveiller pendant la campagne, et la Direction artistique l'accepte. Ce point a été ajouté après la relecture d'UX et de Cohérence de cette partie, puis relu par Cohérence.
 - **« Nouveautés »** : rien pour une première version.
 
 ### 3.7 Le guide pas-à-pas
