@@ -31,8 +31,8 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type {
   Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
-  EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
-  Reponse, Revelation, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
+  Etat, EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
+  Parcours, Reponse, Revelation, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
 import { REGLES } from '../../src/regles/constantes.ts';
 import { phraseDuJour } from '../../src/regles/phrases.ts';
@@ -41,8 +41,9 @@ import { motPole, ORDRE_TENSIONS, sansArticle } from '../../src/regles/tensions.
 import type { CodeTension, Niveau, RangRaison } from '../../src/regles/types.ts';
 import type { Route } from '../../src/serveur/journal.ts';
 import {
-  deputeDeLaFiche, jourEnMots, proposePar, reveleLe, semaineDu, taRaison, typographier, voteAffiche, voteEtAuteursA,
+  dateCourte, deputeDeLaFiche, jourEnMots, proposePar, reveleLe, semaineDu, taRaison, typographier, voteAffiche, voteEtAuteursA,
 } from '../../src/serveur/phrases.ts';
+import { texteAnnonce } from '../../src/serveur/routes/cercles.ts';
 import { ligneErratum } from '../../src/serveur/routes/revelation.ts';
 import { bourrer, TAILLES_FIXES } from '../../src/serveur/serveur.ts';
 import { interfaceJs } from '../interface/aides.ts';
@@ -293,11 +294,32 @@ function miroirReveleMax(): MiroirRevele {
   return { rang: 3, pari: { position: 5, verdict: 'juste' }, reponseInvite: reponseAffichee };
 }
 
+/** L'état : la plus longue étape du parcours, trois annonces d'arrivée (une par cercle : le deuxième membre seulement,
+ *  routes/cercles.ts, `annonces`) avec la phrase la plus longue (`texteAnnonce`, chaque score), le défi d'un autre
+ *  cercle, la clé de la porte web (65 octets en base64url), le dernier jour du test. Tous les champs, facultatifs
+ *  compris (`Required`). */
+function etatMax(): Required<Etat> {
+  const parcours: Parcours[] = [
+    { etape: 'dehors' }, { etape: 'entree', mode: 'createur', invitant: visage, faits: 2 }, { etape: 'entree_finie', mode: 'createur' },
+    { etape: 'defi_arrete' }, { etape: 'nommer_cercle', premierCercle: false }, { etape: 'jeu' },
+  ];
+  const annonce = plusLongue([0, 1, 2, 3].flatMap((n) => [true, false].map((a) => texteAnnonce(PSEUDO, n, a))));
+  return {
+    session: 'provisoire', parcours: parcours.reduce((a, b) => (Buffer.byteLength(JSON.stringify(b)) > Buffer.byteLength(JSON.stringify(a)) ? b : a)),
+    accordAJour: false, revelationAOuvrir: false,
+    annonces: fois(CERCLES, () => ({ cercle: cercleCourt, visage, texte: annonce, aDeviner: false })),
+    defi: { invitant: visage, faits: 3 }, voies: { apple: false, google: false, email: false },
+    message: { disponible: false, cleWeb: 'x'.repeat(87) },
+    finDuTest: plusLongue(JOURS_CIVILS.map((j) => typographier(`${jourEnMots(j)} ${dateCourte(j)}`))),
+  };
+}
+
 const aujourdhui = aujourdhuiMax();
 const reponseFaite: ReponseFaite = { aujourdhui, enRetard: { phraseDuJour: PHRASE_DU_JOUR } };
 
 /** La réponse la plus grande de chaque route de la liste. */
 export const PLUS_GRANDES: Readonly<Record<string, number>> = {
+  'GET /api/etat': octets(enveloppe(etatMax())),
   'GET /api/aujourdhui': octets(enveloppe(aujourdhui)),
   'POST /api/repondre': octets(enveloppe(reponseFaite)),
   'POST /api/deviner/ouvrir': octets(enveloppe(aujourdhui)),
@@ -320,7 +342,7 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
 };
 
 describe('la taille fixe des réponses : le calcul', () => {
-  test('la liste fermée : exactement ces dix-neuf routes', () => {
+  test('la liste fermée : exactement ces vingt routes', () => {
     assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), Object.keys(PLUS_GRANDES).sort());
   });
 

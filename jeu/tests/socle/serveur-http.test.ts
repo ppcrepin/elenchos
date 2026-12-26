@@ -105,7 +105,8 @@ describe('le serveur HTTP de l’étape 1', () => {
     assert.equal(r.json.fabricationMinimale, 5);
     // Le prochain 18h : le mardi 20 octobre 2026 à 18h, heure de Paris (UTC+2).
     assert.deepEqual(r.json.horloge, { instant: MARDI_15H.toISOString(), bascule: '2026-10-20T16:00:00.000Z', vitesse: 1 });
-    assert.equal(r.entetes['cache-control'], 'no-store');
+    // L'état a une taille fixe (serveur.ts, `TAILLES_FIXES`) : `no-store` aussi, avec `no-transform` (taille-fixe.test.ts).
+    assert.equal(r.entetes['cache-control'], 'no-store, no-transform');
     assert.equal(r.entetes['x-content-type-options'], 'nosniff');
     assert.equal(r.entetes['referrer-policy'], 'no-referrer');
     assert.equal(r.entetes['set-cookie'], undefined);

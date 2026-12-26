@@ -31,7 +31,7 @@ import { horlogeReglable } from '../../src/serveur/horloge.ts';
 import { creerJournal, ROUTES } from '../../src/serveur/journal.ts';
 import { creerPages } from '../../src/serveur/pages.ts';
 import { creerRoutes } from '../../src/serveur/routes.ts';
-import { creerServeur } from '../../src/serveur/serveur.ts';
+import { creerServeur, TYPE_TAILLE_FIXE } from '../../src/serveur/serveur.ts';
 import { fauxServiceDeCles } from './aides-apple.ts';
 import { baseDeTest, MARDI_MIDI, PROPRIETAIRE_DE_TEST, urlDeTest, type BaseDeTest } from './aides.ts';
 import { ADRESSE_PUBLIQUE, CLE_APPLE, envDeTest } from './aides-serveur.ts';
@@ -151,12 +151,15 @@ describe('la règle 0 de la porte web, contre le serveur d’avant (VOIE_WEB abs
     const enLigne = await monter(base, { CONTAINER: '1' }, true);
     try {
       const echange = (ici: Record<string, string>) => ({ ...COMMUNS, 'content-security-policy': CSP_ECHANGES, ...ici });
+      // `GET /api/etat` a une taille fixe (serveur.ts, `TAILLES_FIXES`) : son type et `no-transform` ; ses refus d'avant
+      // le limiteur (l'origine) partent nus.
+      const fixe = (ici: Record<string, string>) => echange({ ...ici, 'cache-control': 'no-store, no-transform', 'content-type': TYPE_TAILLE_FIXE });
       const cas: [string, string, Options, number, Record<string, string>][] = [
-        ['GET', '/api/etat', {}, 200, echange({ 'access-control-allow-origin': APP, 'content-type': JSON_ })],
-        ['GET', '/api/etat', { origine: ADRESSE_PUBLIQUE }, 200, echange({ 'content-type': JSON_ })],
+        ['GET', '/api/etat', {}, 200, fixe({ 'access-control-allow-origin': APP })],
+        ['GET', '/api/etat', { origine: ADRESSE_PUBLIQUE }, 200, fixe({})],
         // L'en-tête de la porte web, de l'application ou de l'adresse publique : ignoré.
-        ['GET', '/api/etat', { entetes: { 'elenchos-porte': 'web' } }, 200, echange({ 'access-control-allow-origin': APP, 'content-type': JSON_ })],
-        ['GET', '/api/etat', { origine: ADRESSE_PUBLIQUE, entetes: { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' } }, 200, echange({ 'content-type': JSON_ })],
+        ['GET', '/api/etat', { entetes: { 'elenchos-porte': 'web' } }, 200, fixe({ 'access-control-allow-origin': APP })],
+        ['GET', '/api/etat', { origine: ADRESSE_PUBLIQUE, entetes: { 'elenchos-porte': 'web', 'sec-fetch-site': 'same-origin' } }, 200, fixe({})],
         // Sans `Origin`, refusé, avec ou sans `Sec-Fetch-Site`.
         ['GET', '/api/etat', { origine: null }, 403, echange({ 'content-type': JSON_ })],
         ['GET', '/api/etat', { origine: null, entetes: { 'sec-fetch-site': 'same-origin' } }, 403, echange({ 'content-type': JSON_ })],

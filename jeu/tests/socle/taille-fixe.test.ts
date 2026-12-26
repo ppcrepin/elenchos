@@ -102,7 +102,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
   const phrases = new Map<string, string | null>();
   const tesRaisons = new Map<string, string | null>();
   const verdicts = new Map<string, string[]>();
-  const defis = new Map<string, { tesRaisons: (string | null)[]; verdicts: string[]; bilan: BilanEntree; miroir: string[]; bilanMiroir: string }>();
+  const defis = new Map<string, { tesRaisons: (string | null)[]; verdicts: string[]; bilan: BilanEntree; miroir: string[]; bilanMiroir: string; annonce: string }>();
   let uneSession = '';
 
   before(async () => {
@@ -114,7 +114,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     s = await serveurDeTest(base, instantParis('2026-10-21', 10, 0), {
       CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST), RESPONSABLE,
     });
-    const cercles: { v: Variante; cercle: string; jeton: string; membre: Record<string, string>; auteur: (carte: string) => Promise<string> }[] = [];
+    const cercles: { v: Variante; cercle: string; jeton: string; marie: string; membre: Record<string, string>; auteur: (carte: string) => Promise<string> }[] = [];
     for (const v of VARIANTES) {
       // Des pseudos et des noms de même longueur dans chaque variante : seules les réponses diffèrent.
       const J = {
@@ -146,7 +146,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
         const l = await base.admin.query<{ auteur: string }>('SELECT auteur_membre_id AS auteur FROM carte WHERE id = $1', [carte]);
         return (l.rows[0] as { auteur: string }).auteur;
       };
-      cercles.push({ v, cercle, jeton, membre, auteur });
+      cercles.push({ v, cercle, jeton, marie: J.Marie.id, membre, auteur });
       uneSession = jeton;
     }
 
@@ -165,6 +165,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
 
     // Mercredi 10h : Marie ouvre sa manche, devine, valide, répond, regarde ; puis les refus.
     for (const { v, cercle, jeton, membre, auteur } of cercles) {
+      assert.deepEqual((await mesurer(v, jeton, 'GET', '/api/etat')).donnees.annonces, [], `${v.nom} : pas encore d'annonce`);
       await mesurer(v, jeton, 'GET', '/api/aujourdhui');
       const ouverte = (await mesurer(v, jeton, 'POST', '/api/deviner/ouvrir', { cercle })).donnees as Aujourdhui;
       const e = ouverte.etape as Extract<EtapeDeviner, { ouverte: true }>;
@@ -209,8 +210,8 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       await mesurer(v, jeton, 'POST', '/api/repondre', { texte: 'T06', position: 3, raison: 'aucune' }); // 409 : texte fermé
     }
     // Mercredi soir : une personne relève le défi de Marie par son lien (18h ne change rien au défi) ; puis Marie devine
-    // en miroir Léa, entrée dans son cercle à 18h.
-    for (const { v, cercle, jeton, membre } of cercles) {
+    // en miroir Léa, entrée à 18h dans son deuxième cercle.
+    for (const { v, cercle, jeton, marie, membre } of cercles) {
       const invitation = await s.demande('POST', '/api/inviter', { jeton, corps: { cercle, accordVersion: '1' } });
       assert.equal(invitation.statut, 200, JSON.stringify(invitation.json));
       const lien = (invitation.json.donnees.lien as string).split('#lien=')[1] as string;
@@ -220,7 +221,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       assert.equal(accord.statut, 200, JSON.stringify(accord.json));
       const entrant = accord.json.donnees.jeton as string;
       assert.equal((await mesurer(v, entrant, 'GET', '/api/entree')).donnees.etat, 'texte');
-      const defi = { tesRaisons: [] as (string | null)[], verdicts: [] as string[], bilan: null as unknown as BilanEntree, miroir: [] as string[], bilanMiroir: '' };
+      const defi = { tesRaisons: [] as (string | null)[], verdicts: [] as string[], bilan: null as unknown as BilanEntree, miroir: [] as string[], bilanMiroir: '', annonce: '' };
       for (const [i, texte] of ENTREE.entries()) {
         const c = v.entrant[i] as Choix;
         const r = await mesurer(v, entrant, 'POST', '/api/entree/repondre', {
@@ -237,10 +238,17 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       });
       assert.equal((await mesurer(v, entrant, 'GET', '/api/entree')).donnees.etat, 'finie');
       defi.bilan = (await mesurer(v, entrant, 'GET', '/api/entree/bilan')).donnees as BilanEntree;
-      // Léa : un compte, ses réponses d'entrée, son lien lié et son défi fait (score gardé), sa place ; le miroir de
-      // Marie, comme le pose l'annonce d'arrivée (src/serveur/routes/cercles.ts, `arrivee.noter`).
+      // Léa : un compte, ses réponses d'entrée, son lien lié et son défi fait (le score gardé : 3, 0, 2 ou 1 réponses de
+      // Marie trouvées), sa place dans « Amis », le deuxième cercle de Marie, où elle est la deuxième ; le miroir de
+      // Marie, comme le pose l'annonce d'arrivée (src/serveur/routes/cercles.ts, `arrivee.noter`). L'annonce, dans
+      // `GET /api/etat`, dit ce score en toutes lettres.
       const Lea = await nouveauJoueur(base, `Lea-${v.nom}`, 'L');
       const arrivee = new Date('2026-10-21T16:00:00Z');
+      const amis = `00000000-0000-4000-8000-0000000017b${v.nom}`;
+      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [amis, `Amis-${v.nom}`]);
+      const marieAmis = ((await base.admin.query<{ id: string }>(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
+        VALUES (gen_random_uuid(), $1, $2, 'M', true, $3) RETURNING id`, [amis, marie, new Date('2026-10-20T08:00:00Z')])).rows[0] as { id: string }).id;
+      const score = ({ 1: 3, 2: 0, 3: 2, 4: 1 } as Record<string, number>)[v.nom];
       for (const [i, texte] of ENTREE.entries()) {
         await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'entree', $3, $4)",
           [Lea.id, texte, chiffrerReponse(CLE_REPONSES_TEST, Lea.id, texte, v.entree[i] as Choix), Lea.consentement]);
@@ -248,17 +256,20 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       const inv = (await base.admin.query<{ id: string }>(
         `INSERT INTO invitation (id, sorte, empreinte_jeton, cercle_id, invitant_membre_id, accord_invitant_version, accord_invitant_le,
            expire_le, invite_joueur_id, lie_le, score_entree)
-         VALUES (gen_random_uuid(), 'invite', $1, $2, $3, 1, $4, $4::timestamptz + interval '7 days', $5, $4, 2) RETURNING id`,
-        [randomBytes(32).toString('hex'), cercle, membre.Marie, arrivee, Lea.id])).rows[0] as { id: string };
+         VALUES (gen_random_uuid(), 'invite', $1, $2, $3, 1, $4, $4::timestamptz + interval '7 days', $5, $4, $6) RETURNING id`,
+        [randomBytes(32).toString('hex'), amis, marieAmis, arrivee, Lea.id, score])).rows[0] as { id: string };
       await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
-        VALUES (gen_random_uuid(), $1, $2, 'L', false, $3)`, [cercle, Lea.id, arrivee]);
-      await base.admin.query('INSERT INTO miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)', [inv.id, cercle, membre.Marie]);
+        VALUES (gen_random_uuid(), $1, $2, 'L', false, $3)`, [amis, Lea.id, arrivee]);
+      await base.admin.query('INSERT INTO miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)', [inv.id, amis, marieAmis]);
+      const annonces = (await mesurer(v, jeton, 'GET', '/api/etat')).donnees.annonces;
+      assert.equal(annonces.length, 1, `${v.nom} : l'annonce d'arrivée de Léa`);
+      defi.annonce = annonces[0].texte;
       const premier = await mesurer(v, jeton, 'GET', '/api/miroir');
       assert.deepEqual([premier.donnees?.etat, premier.donnees?.texte?.id], ['texte', 'T01'], JSON.stringify(premier));
       for (const [i, texte] of ENTREE.entries()) {
-        defi.miroir.push((await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte, pari: v.paris[i] })).donnees.pari.verdict);
+        defi.miroir.push((await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle: amis, texte, pari: v.paris[i] })).donnees.pari.verdict);
       }
-      await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte: 'T03', pari: 3 }); // 409 : déjà parié
+      await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle: amis, texte: 'T03', pari: 3 }); // 409 : déjà parié
       defi.bilanMiroir = (await mesurer(v, jeton, 'GET', '/api/miroir')).donnees.forme;
       defis.set(v.nom, defi);
     }
@@ -285,6 +296,8 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.deepEqual(d.map((x) => (x.bilan.mode === 'invite' ? x.bilan.forme : x.bilan.mode)), ['score', 'surprises', 'score', 'surprises'],
       'le bilan : le score, ou les surprises');
     assert.deepEqual(d.map((x) => x.bilanMiroir), ['score', 'surprises', 'score', 'surprises'], 'le bilan du miroir');
+    // L'annonce d'arrivée : le score de Léa en toutes lettres (« a trouvé 3 de tes 3 », « surprendre … trois fois »…).
+    assert.ok(new Set(d.map((x) => Buffer.byteLength(x.annonce))).size >= 2, `l'annonce : ${d.map((x) => x.annonce).join(' | ')}`);
   });
 
   test('chaque route de la liste rend sa taille, à l’octet, refus compris, quelle que soit la réponse ; le JSON seul, lui, change', () => {
@@ -318,7 +331,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     // forme du bilan).
     for (const cle of ['POST /api/repondre #1', 'GET /api/aujourdhui #3', 'GET /api/revelation #1', 'POST /api/fiche #1', 'POST /api/fiche #2',
       'POST /api/entree/repondre #1', 'POST /api/entree/repondre #3', 'GET /api/entree/bilan #1', 'POST /api/miroir/parier #1',
-      'GET /api/miroir #2']) {
+      'GET /api/miroir #2', 'GET /api/etat #2']) {
       assert.ok((jsonParGeste.get(cle)?.size ?? 0) >= 2, `${cle} : le JSON seul change de longueur (${[...(jsonParGeste.get(cle) ?? [])].join(', ')})`);
     }
     const refus = [...mesures.values()].flat().filter((m) => m.statut === 409);
@@ -374,11 +387,12 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     nu(ailleurs, 403, 'une autre origine', ailleurs.statut);
     const fabrication = await s.demande('GET', '/api/revelation', { jeton: uneSession, fabrication: 'x' });
     nu(fabrication, 400, 'un numéro de fabrication mal formé', fabrication.statut);
-    // Hors de la liste, rien ne change : l'état garde son JSON nu, son type et son en-tête.
-    const etat = await s.demande('GET', '/api/etat');
-    assert.equal(etat.texte, etat.texte.trimEnd());
-    assert.equal(etat.entetes['content-type'], 'application/json; charset=utf-8');
-    assert.equal(etat.entetes['cache-control'], 'no-store');
+    // Hors de la liste, rien ne change : la carte d'accord garde son JSON nu, son type et son en-tête.
+    const carte = await s.demande('GET', '/api/accord');
+    assert.equal(carte.statut, 200);
+    assert.equal(carte.texte, carte.texte.trimEnd());
+    assert.equal(carte.entetes['content-type'], 'application/json; charset=utf-8');
+    assert.equal(carte.entetes['cache-control'], 'no-store');
     // Le 429, lui, garde la taille de sa route : le limiteur le plafonne. Trente jetons inconnus d'un même client, puis le
     // trente et unième est refusé sans être cherché (LIMITES.jetonsInconnus). En dernier : ce client ne fait plus
     // chercher de session.

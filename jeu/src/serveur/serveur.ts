@@ -113,6 +113,7 @@ export const LIMITES = {
  */
 export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.freeze({
   // Route : sa taille, puis, en commentaire, la réponse la plus grande calculée (octets).
+  'GET /api/etat': 3 * 1024, // 2 948, avec trois annonces d'arrivée
   'GET /api/aujourdhui': 8 * 1024, // 7 956
   'POST /api/repondre': 8 * 1024, // 8 109
   'POST /api/deviner/ouvrir': 8 * 1024, // 7 956, comme Aujourd'hui, que chaque geste rend
