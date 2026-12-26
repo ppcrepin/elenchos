@@ -101,7 +101,7 @@ export const LIMITES = {
  * docs/etape-6/rapports/taille-des-reponses-audit-backend.md, partie 3). Le journal de l'hébergeur note la taille de
  * chaque réponse, et tout réseau la voit malgré le chiffrement : sans bourrage, la phrase du jour, « Ta raison… », la
  * fiche, le portrait trahissent une part de la réponse. Pour ces routes, et pour elles seules, toute enveloppe (succès
- * ou refus, sauf les refus d'avant le limiteur : `api`) est complétée par des espaces jusqu'à la taille de la route,
+ * ou refus, sauf les refus d'avant le limiteur et le 429 : `api`) est complétée par des espaces jusqu'à la taille de la route,
  * ou, au-delà, jusqu'à son multiple suivant. Les
  * espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte, le contrat ne change pas. Chaque
  * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
@@ -393,13 +393,16 @@ export function creerServeur(d: DependancesServeur): Server {
     // Les refus d'avant ce point (origine, « ? », porte, fabrication, adresse inconnue) partent nus : leur taille ne dépend
     // d'aucune donnée de joueur, et aucun limiteur ne les plafonne encore. Bourrés, ils feraient payer jusqu'à 55 Kio de
     // sortie pour une demande d'une centaine d'octets (revue de code de la taille fixe, défaut 6). À partir d'ici, tout
-    // refus (401, 429, corps illisible, panne) garde la taille de sa route.
+    // refus (401, corps illisible, panne) garde la taille de sa route, sauf le 429 (`trop`).
     suivi.tailleFixe = true;
 
     // La session, puis le limiteur (un par session ; sans session, par client et en tout). Un jeton bien formé coûte
     // une lecture de la base : celui d'un client qui en a déjà trop envoyé d'inconnus n'est pas cherché (I2).
     const trop = (): never => {
       suivi.detail = 'trop de demandes';
+      // Le 429 part nu, comme les refus d'avant le limiteur : sa taille ne dépend d'aucune donnée de joueur, et rien ne
+      // plafonne les 429 eux-mêmes (bourré, chacun coûterait jusqu'à 55 Kio de sortie, sans fin).
+      suivi.tailleFixe = false;
       throw new ErreurDemande('trop_de_demandes');
     };
     let client: string | null = null;
@@ -630,7 +633,7 @@ export function creerServeur(d: DependancesServeur): Server {
         const code: CodeErreur = e instanceof ErreurDemande ? e.code : e instanceof PasEncoreConstruit ? 'introuvable' : 'erreur_serveur';
         if (!res.headersSent) {
           if (!res.hasHeader('Cache-Control')) entetesCommuns(res, req.headers.origin === ORIGINE_APPLICATION);
-          // Un refus levé après les refus d'avant le limiteur (session, limiteur, corps, panne) garde la taille fixe de sa
+          // Un refus levé après les refus d'avant le limiteur (session, corps, panne ; pas le 429) garde la taille fixe de sa
           // route ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue) part nu (`api`).
           erreur(res, code, horloge.maintenant(), suivi.tailleFixe === true ? suivi.route : undefined);
         } else res.end();

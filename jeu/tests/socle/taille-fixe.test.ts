@@ -384,7 +384,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.ok((vues.get('POST /api/revelation/etape')?.nues.size ?? 0) >= 2, 'l’étape de la révélation, nue : la longueur change');
   });
 
-  test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière ; seuls les refus d’avant le limiteur partent nus', async () => {
+  test('rien ne contourne la taille : HEAD n’est pas servi, une demande conditionnelle reçoit la réponse entière ; seuls les refus d’avant le limiteur et le 429 partent nus', async () => {
     const tete = await s.demande('HEAD', '/api/aujourdhui', { jeton: uneSession });
     assert.equal(tete.statut, 404, 'HEAD : une adresse inconnue');
     assert.equal(tete.texte, '');
@@ -396,7 +396,8 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       assert.equal(cond.entetes['content-type'], TYPE_TAILLE_FIXE);
       assert.equal(cond.entetes.etag, undefined);
     }
-    // Les refus d'avant le limiteur partent nus : leur taille ne dépend d'aucune donnée de joueur (serveur.ts, `api`).
+    // Les refus d'avant le limiteur partent nus, et le 429 : leur taille ne dépend d'aucune donnée de joueur
+    // (serveur.ts, `api`).
     const nu = (r: { texte: string; entetes: Record<string, unknown> }, statut: number, quoi: string, statutRecu: number) => {
       assert.equal(statutRecu, statut, quoi);
       assert.equal(r.texte, r.texte.trimEnd(), `${quoi} : sans espaces`);
@@ -415,13 +416,15 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.equal(carte.texte, carte.texte.trimEnd());
     assert.equal(carte.entetes['content-type'], 'application/json; charset=utf-8');
     assert.equal(carte.entetes['cache-control'], 'no-store');
-    // Le 429, lui, garde la taille de sa route : le limiteur le plafonne. Trente jetons inconnus d'un même client, puis le
+    // Le 429 part nu, lui aussi : rien ne plafonne les 429. Trente jetons inconnus d'un même client, puis le
     // trente et unième est refusé sans être cherché (LIMITES.jetonsInconnus). En dernier : ce client ne fait plus
     // chercher de session.
     let refus = await s.demande('GET', '/api/revelation', { jeton: 'A'.repeat(43) });
-    for (let i = 0; i < LIMITES.jetonsInconnus && refus.statut !== 429; i++) refus = await s.demande('GET', '/api/revelation', { jeton: 'A'.repeat(43) });
-    assert.equal(refus.statut, 429);
+    // Le premier, un 401, garde la taille de sa route : le limiteur plafonne les 401.
+    assert.equal(refus.statut, 401, refus.texte.trimEnd());
     assert.equal(Buffer.byteLength(refus.texte), TAILLES_FIXES['GET /api/revelation']);
     assert.equal(refus.entetes['content-type'], TYPE_TAILLE_FIXE);
+    for (let i = 0; i < LIMITES.jetonsInconnus && refus.statut !== 429; i++) refus = await s.demande('GET', '/api/revelation', { jeton: 'A'.repeat(43) });
+    nu(refus, 429, 'le limiteur', refus.statut);
   });
 });
