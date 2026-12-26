@@ -103,7 +103,7 @@ export const MOTIFS = [
   'septième texte de la commission', 'vote après le premier jour', 'vote de plus de 18 mois', 'vote de plus de 30 mois',
   'vote avant l’Assemblée actuelle', 'trop de votes de plus de 18 mois', 'réserve en défaut', 'entrée servie aussi le jour',
   // C21, le registre des entrées (D-162)
-  'entrée sans texte', 'entrée changée', 'sauté avant son jour',
+  'entrée sans texte', 'entrée changée', 'sauté avant son jour', 'premier jour différent du registre',
   // Notes
   'jours couverts', 'lot de lancement', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
   'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
@@ -173,16 +173,19 @@ export type OptionsControle = {
   readonly lectures?: LecturesDesEntrees;
 };
 
-/** Une ligne du registre des entrées : un texte du jour entré au lot, à son rang, avec sa clé de formes (`cleDeFormes`).
- *  `saute` : le texte est à un rang dont le jour s'est ouvert vide (D-075) ; il n'est jamais servi (`jugerLesEntrees`). */
-/** Une ligne du registre : le texte, son rang du moment, son rang d'entrée (le rang du socle, ou celui de son dernier
- *  jugement à l'entrée, D-166 point 1 : un décalage se compte depuis lui), sa clé de formes, et la marque `saute`. */
+/** Une ligne du registre des entrées : un texte du jour entré au lot, son rang du moment, son rang d'entrée (le rang du
+ *  socle, ou celui de son dernier jugement à l'entrée, D-166 point 1 : un décalage se compte depuis lui), sa clé de
+ *  formes (`cleDeFormes`), et la marque `saute` : le texte est à un rang dont le jour s'est ouvert vide (D-075) ; il n'est
+ *  jamais servi (`jugerLesEntrees`). */
 export type EntreeDuRegistre = {
   readonly id: string; readonly rang: number; readonly rangEntree: number; readonly cle: string; readonly saute: boolean;
 };
 /** Le registre des entrées : la phrase fixe avec laquelle ses clés sont calculées (une chaîne exacte, ou `null` si le
- *  serveur ne la compte pas, D-162 point 2), et ses lignes, par identifiant de texte. */
-export type RegistreDesEntrees = { readonly phraseFixe: string | null; readonly entrees: ReadonlyMap<string, EntreeDuRegistre> };
+ *  serveur ne la compte pas, D-162 point 2), le premier jour du lot (« AAAA-MM-JJ », celui du réglage du serveur : une
+ *  autre valeur est refusée, seconde revue, D6), et ses lignes, par identifiant de texte. */
+export type RegistreDesEntrees = {
+  readonly phraseFixe: string | null; readonly premierJour: string; readonly entrees: ReadonlyMap<string, EntreeDuRegistre>;
+};
 
 /** Deux lectures, tranchées par D-164 (points 1 et 2) dans le sens des valeurs par défaut, et gardées réglables (pour
  *  les cas communs avec les outils de Contenu, et si D-164 était renversé) :
@@ -457,7 +460,8 @@ function chaines(v: unknown, ou: string, sortie: [string, string][]): void {
 
 const longueur = (s: string): number => [...s].length;
 
-function dateValide(s: string): boolean {
+/** Vrai pour une date valide écrite « AAAA-MM-JJ » (pas « 2027-02-30 », ni « 15-02-2027 »). */
+export function dateValide(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   try {
     jourDeDateISO(s);
@@ -833,6 +837,9 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
   const jourDeJeu = premierJour !== null && o.jourDeJeuImport && dateValide(o.jourDeJeuImport) ? o.jourDeJeuImport : null;
   const ouvert = (t: TexteDuLot): boolean => jourDeJeu !== null && premierJour !== null && jourDeJeuDuRang(premierJour, t.rang) <= jourDeJeu;
 
+  // Le premier jour gardé au registre (seconde revue, D6) : un autre premier jour ferait tenir pour servis des textes
+  // qui ne le sont pas (ou l'inverse). Le registre et le contrôle doivent dire le même.
+  if (o.premierJour && o.premierJour !== registre.premierJour) c.ajouter('C21', 'bloquant', null, 'entrees', 'premier jour différent du registre');
   const ids = new Set(jour.map((t) => t.id));
   for (const e of registre.entrees.values()) if (!ids.has(e.id)) c.ajouter('C21', 'bloquant', e.id, 'entrees', 'entrée sans texte');
 
@@ -1375,17 +1382,20 @@ export function lireOrganes(octets: Uint8Array): Organes | null {
 export const FORMAT_ENTREES = 'elenchos-entrees/1';
 
 /** Le registre des entrées (`entrees.json`, à côté du lot ; FORMAT.md, partie 7) :
- *  `{ "format": "elenchos-entrees/1", "phraseFixe": "…" | null, "entrees": [{ "id": "T12", "rang": 9, "cle": "0123abcd" }] }`,
+ *  `{ "format": "elenchos-entrees/1", "phraseFixe": "…" | null, "premierJour": "2027-02-15",
+ *     "entrees": [{ "id": "T12", "rang": 9, "rangEntree": 9, "cle": "0123abcd" }] }`,
  *  une ligne par texte du jour entré, dans l'ordre des rangs, et `"saute": true` en plus pour un texte sauté.
  *  `phraseFixe` : la chaîne exacte de la phrase fixe, avec laquelle les clés sont calculées, ou `null` si le serveur ne
- *  la compte pas. Illisible (rend null) : pas du JSON en UTF-8, un autre format, une clé manquante ou en trop, une phrase
- *  vide, un identifiant mal formé, un rang qui n'est pas un entier positif, une clé de formes qui n'a pas huit chiffres
- *  hexadécimaux, `saute` autre que `true`, ou deux lignes du même identifiant ou du même rang (un doublon). */
+ *  la compte pas. `premierJour` : le premier jour du lot, donné à l'inscription (`--premier-jour`). Illisible (rend
+ *  null) : pas du JSON en UTF-8, un autre format, une clé manquante ou en trop, une phrase vide, un premier jour qui n'est
+ *  pas une date valide « AAAA-MM-JJ », un identifiant mal formé, un rang qui n'est pas un entier positif, une clé de
+ *  formes qui n'a pas huit chiffres hexadécimaux, `saute` autre que `true`, ou deux lignes du même identifiant ou du même
+ *  rang (un doublon). */
 export function lireEntrees(octets: Uint8Array): RegistreDesEntrees | null {
   try {
     const v: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(octets));
-    if (!estObjet(v) || Object.keys(v).sort().join(',') !== 'entrees,format,phraseFixe' || v.format !== FORMAT_ENTREES
-      || !Array.isArray(v.entrees)) return null;
+    if (!estObjet(v) || Object.keys(v).sort().join(',') !== 'entrees,format,phraseFixe,premierJour' || v.format !== FORMAT_ENTREES
+      || !Array.isArray(v.entrees) || typeof v.premierJour !== 'string' || !dateValide(v.premierJour)) return null;
     const phrase = v.phraseFixe;
     if (phrase !== null && (typeof phrase !== 'string' || phrase.normalize('NFC') === '')) return null;
     const entrees = new Map<string, EntreeDuRegistre>();
@@ -1402,7 +1412,7 @@ export function lireEntrees(octets: Uint8Array): RegistreDesEntrees | null {
       entrees.set(id, { id, rang, rangEntree, cle, saute: e.saute === true });
       rangs.add(rang);
     }
-    return { phraseFixe: phrase === null ? null : phrase.normalize('NFC'), entrees };
+    return { phraseFixe: phrase === null ? null : phrase.normalize('NFC'), premierJour: v.premierJour, entrees };
   } catch {
     return null;
   }
@@ -1412,17 +1422,19 @@ export function lireEntrees(octets: Uint8Array): RegistreDesEntrees | null {
 export function ecrireEntrees(r: RegistreDesEntrees): string {
   const lignes = [...r.entrees.values()].sort((a, b) => a.rang - b.rang)
     .map((e) => ({ id: e.id, rang: e.rang, rangEntree: e.rangEntree, cle: e.cle, ...(e.saute ? { saute: true } : {}) }));
-  return JSON.stringify({ format: FORMAT_ENTREES, phraseFixe: r.phraseFixe, entrees: lignes }, null, 2) + '\n';
+  return JSON.stringify({ format: FORMAT_ENTREES, phraseFixe: r.phraseFixe, premierJour: r.premierJour, entrees: lignes }, null, 2) + '\n';
 }
 
 /** Le registre d'un lot accepté : une ligne par texte du jour, à son rang, avec sa clé de formes. Une ligne `saute` du
  *  registre donné, au même rang, le reste. Le rang d'entrée (D-166 point 1) : celui de la ligne d'avant si le texte n'a
  *  pas été jugé à l'entrée (même rang, même clé, ou texte servi, `ouvert`) ; sinon son rang, celui de son jugement. Au
  *  socle (pas de registre d'avant), chaque texte repart de son rang, ceux du décalage du 23 décembre compris. Un lot
- *  `provisoire` n'est pas inscrit : une fiche en attente n'y entre qu'une fois acceptée (D-164 point 2 ; D-166 point 4). Rend null si le verdict n'est pas bon ou si le lot est un exemple : rien ne
- *  s'inscrit alors (outils/controle-textes.ts, `--inscrire-entrees`). */
-export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: RegistreDesEntrees | null,
-  ouvert: (rang: number) => boolean = () => false): RegistreDesEntrees | null {
+ *  `provisoire` n'est pas inscrit : une fiche en attente n'y entre qu'une fois acceptée (D-164 point 2 ; D-166 point 4).
+ *  `reglage` : la phrase fixe et le premier jour, gardés au registre. Rend null si le verdict n'est pas bon ou si le lot
+ *  est un exemple : rien ne s'inscrit alors (outils/controle-textes.ts, `--inscrire-entrees`). */
+export function registreDuLot(v: Verdict, reglage: { readonly phraseFixe: string | null; readonly premierJour: string },
+  precedent: RegistreDesEntrees | null, ouvert: (rang: number) => boolean = () => false): RegistreDesEntrees | null {
+  const { phraseFixe, premierJour } = reglage;
   if (!v.ok || v.lot === null || v.lot.lot.exemple || v.lot.lot.etat !== 'final') return null;
   const entrees = new Map<string, EntreeDuRegistre>();
   for (const t of v.lot.textes.filter((x) => x.role === 'jour').sort((a, b) => a.rang - b.rang)) {
@@ -1433,7 +1445,7 @@ export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: 
       id: t.id, rang: t.rang, rangEntree: garde ? avant.rangEntree : t.rang, cle, saute: avant !== undefined && avant.saute && avant.rang === t.rang,
     });
   }
-  return { phraseFixe, entrees };
+  return { phraseFixe, premierJour, entrees };
 }
 
 /** Ce que Contenu déclare, appliqué au registre avant le contrôle (outils/controle-textes.ts) ; chaque déclaration se lit
@@ -1525,7 +1537,7 @@ export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
     if (!t) refus.push(`${id} : texte déclaré sauté qui n'est pas un texte du jour`);
     else entrees.set(id, { id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, registre.phraseFixe), saute: true });
   }
-  return { registre: { phraseFixe: registre.phraseFixe, entrees }, refus, stricte: [...stricte].sort() };
+  return { registre: { phraseFixe: registre.phraseFixe, premierJour: registre.premierJour, entrees }, refus, stricte: [...stricte].sort() };
 }
 
 /** L'écart d'une fenêtre pour une forme (D-164 point 5) : avec `a` adoptés et `r` rejetés qui la portent, le minimum

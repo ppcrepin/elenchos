@@ -38,6 +38,7 @@ const COURT = (() => {
 function registre(lot: FichierTextes, sautes: readonly string[] = []): RegistreDesEntrees {
   return {
     phraseFixe: null,
+    premierJour: P,
     entrees: new Map(lot.textes.filter((t) => t.role === 'jour').map((t) => [t.id, {
       id: t.id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, null), saute: sautes.includes(t.id),
     }])),

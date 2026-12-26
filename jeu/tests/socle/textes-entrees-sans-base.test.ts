@@ -95,7 +95,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
     const l28 = lotVieilli(28);
     const v28 = controlerLot(l28, { premierJour: P });
     assert.equal(v28.ok, true, v28.constats.map(ligneDuConstat).join(' / '));
-    assert.equal(ecrireEntrees(registreDuLot(v28, PHRASE_INVENTEE, null)!), cas('2-fenetre-vieillie').entrees);
+    assert.equal(ecrireEntrees(registreDuLot(v28, { phraseFixe: PHRASE_INVENTEE, premierJour: P }, null)!), cas('2-fenetre-vieillie').entrees);
     assert.equal(controlerLot(lotVieilli(29), { premierJour: P, entrees: lireEntrees(Buffer.from(cas('2-fenetre-vieillie').entrees!)) }).ok, true);
   });
 
@@ -127,7 +127,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
   test('11. le registre : une ligne orpheline bloque ; illisible, la règle d’avant revient ; un doublon le rend illisible', () => {
     rejouerLesCas('11-');
     const bon = {
-      format: 'elenchos-entrees/1', phraseFixe: PHRASE_INVENTEE,
+      format: 'elenchos-entrees/1', phraseFixe: PHRASE_INVENTEE, premierJour: P,
       entrees: [{ id: 'T04', rang: 1, rangEntree: 2, cle: '0123abcd' }, { id: 'T05', rang: 2, rangEntree: 2, cle: '89abcdef', saute: true }],
     };
     const lu = lireEntrees(Buffer.from(JSON.stringify(bon)));
@@ -150,7 +150,12 @@ describe('C21 avec le registre des entrées (D-162)', () => {
       l({ saute: false }), l({ note: 'x' }), { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }] },
       { ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1 }] },
     ];
+    // Le premier jour : une date valide « AAAA-MM-JJ », toujours là (seconde revue, D6).
+    const { premierJour: _p, ...sansPremierJour } = bon;
+    mauvais.push(sansPremierJour, { ...bon, premierJour: null }, { ...bon, premierJour: '2027-02-30' }, { ...bon, premierJour: '15-02-2027' },
+      { ...bon, premierJour: 20270215 });
     for (const m of mauvais) assert.equal(lireEntrees(Buffer.from(JSON.stringify(m))), null, JSON.stringify(m));
+    assert.equal(lu.premierJour, P);
     assert.equal(lireEntrees(Buffer.from('{')), null);
     assert.equal(lireEntrees(new Uint8Array([0xff, 0xfe])), null);
   });
@@ -256,7 +261,7 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
       const t = lot.textes.find((y) => y.id === id)!;
       entrees.set(id, { id, ...x, cle: cleDeFormes(t, r.phraseFixe), saute: false });
     }
-    return { phraseFixe: r.phraseFixe, entrees };
+    return { ...r, entrees };
   };
 
   test('refusés : un texte qui n’a pas bougé, un texte servi ou vers un jour ouvert, un texte à deux rangs de son rang d’entrée', () => {
@@ -337,26 +342,26 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
   });
 
   test('le rang d’entrée inscrit : remis à son rang au socle, gardé par un décalage, renouvelé par un jugement à l’entrée', () => {
-    const socle = registreDuLot(controlerLot(lotVieilli(28), { premierJour: P }), PHRASE_INVENTEE, null)!;
+    const socle = registreDuLot(controlerLot(lotVieilli(28), { premierJour: P }), { phraseFixe: PHRASE_INVENTEE, premierJour: P }, null)!;
     assert.ok([...socle.entrees.values()].every((e) => e.rangEntree === e.rang));
     const c = cas('8-decalage-declare');
     const declare = lireEntrees(Buffer.from(c.entrees!))!;
     const v = controlerLot(c.lot, { premierJour: P, entrees: declare });
     assert.equal(v.ok, true, v.constats.filter((x) => x.sorte === 'bloquant').map(ligneDuConstat).join(' / '));
-    const r = registreDuLot(v, PHRASE_INVENTEE, declare)!;
+    const r = registreDuLot(v, { phraseFixe: PHRASE_INVENTEE, premierJour: P }, declare)!;
     assert.deepEqual([r.entrees.get('T32')?.rang, r.entrees.get('T32')?.rangEntree, r.entrees.get('T33')?.rangEntree], [30, 29, 29]);
     // Une entrée rejugée repart de son rang ; un texte servi, corrigé, garde le sien.
     const issue = cas('8-issue-changee-qui-passe');
     const avant = avecLignes(r29, { [idDuRang(4)]: { rang: 4, rangEntree: 3 } }, l29);
     const vi = controlerLot(issue.lot, { premierJour: P, entrees: avant });
-    assert.equal(registreDuLot(vi, PHRASE_INVENTEE, avant)?.entrees.get(idDuRang(4))?.rangEntree, 4);
+    assert.equal(registreDuLot(vi, { phraseFixe: PHRASE_INVENTEE, premierJour: P }, avant)?.entrees.get(idDuRang(4))?.rangEntree, 4);
     const corrige = cas('13-servi-corrige');
     const avant13 = avecLignes(r29, { [idDuRang(10)]: { rang: 10, rangEntree: 11 } }, l29);
     const vc = controlerLot(corrige.lot, { premierJour: P, jourDeJeuImport: corrige.jourDeJeuImport, entrees: avant13 });
-    assert.equal(registreDuLot(vc, PHRASE_INVENTEE, avant13, (rang) => rang <= 12)?.entrees.get(idDuRang(10))?.rangEntree, 11);
+    assert.equal(registreDuLot(vc, { phraseFixe: PHRASE_INVENTEE, premierJour: P }, avant13, (rang) => rang <= 12)?.entrees.get(idDuRang(10))?.rangEntree, 11);
     // Un lot provisoire n'est pas inscrit.
     const provisoire = muter(lotVieilli(28), (l) => { l.lot.etat = 'provisoire'; });
-    assert.equal(registreDuLot(controlerLot(provisoire, { premierJour: P }), PHRASE_INVENTEE, null), null);
+    assert.equal(registreDuLot(controlerLot(provisoire, { premierJour: P }), { phraseFixe: PHRASE_INVENTEE, premierJour: P }, null), null);
   });
 });
 
@@ -500,7 +505,7 @@ describe('le jour sauté (Back-end, partie 6 ; Game design, parties 3 à 5)', ()
     assert.equal(desaccordsDesSautes(new Set([idDuRang(32)]), new Set(), calVoulu), 'texte servi déclaré sauté');
     assert.equal(desaccordsDesSautes(new Set(), new Set(), calVoulu), null);
     // Une ligne `saute` à un autre rang ne vaut pas pour le texte déplacé.
-    const deplace = { phraseFixe: registre.phraseFixe, entrees: new Map([...registre.entrees].map(([id, e]) => [id, id === idDuRang(32) ? { ...e, rang: 40 } : e])) };
+    const deplace = { ...registre, entrees: new Map([...registre.entrees].map(([id, e]) => [id, id === idDuRang(32) ? { ...e, rang: 40 } : e])) };
     assert.equal(textesSautes(x.lot, deplace).size, 0);
   });
 });
@@ -520,8 +525,20 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       assert.ok(r.problemes.some((x) => x.includes('--phrase-fixe')));
       assert.equal(ecrireLesInscriptions(r), 0);
       assert.equal(existsSync(fEntrees), false);
+      // Le socle demande aussi le premier jour, que le registre garde (seconde revue, D6).
+      assert.ok(lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE]).problemes.some((x) => x.includes('--premier-jour')));
+      // Une date mal écrite, ou absente après l'option, est refusée : rien n'est contrôlé ni inscrit (seconde revue, D5).
+      for (const date of [['15-02-2027'], ['2027-02-30'], ['2027-2-15'], ['2027-02-15T00:00'], ['']]) {
+        r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--premier-jour', ...date]);
+        assert.deepEqual(r.problemes, ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)'], date.join());
+        assert.equal(ecrireLesInscriptions(r), 0);
+      }
+      assert.deepEqual(lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--premier-jour']).problemes,
+        ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)']);
+      assert.deepEqual(lancer(lotVieilli(28), ['--premier-jour', '--comptes']).problemes, ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)']);
+      assert.equal(existsSync(fEntrees), false);
       // Le socle : le lot de 28 jours, accepté par la règle d'avant.
-      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE]);
+      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--premier-jour', P]);
       assert.deepEqual(r.problemes, []);
       assert.equal(ecrireLesInscriptions(r), 1);
       assert.equal(readFileSync(fEntrees, 'utf8'), cas('2-fenetre-vieillie').entrees);
@@ -536,6 +553,20 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       assert.equal(ecrireLesInscriptions(r), 1);
       assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.size, 29);
       assert.equal(readFileSync(fEntrees, 'utf8'), ecrireEntrees(registreDe(lotVieilli(29), 29)));
+      assert.equal(lireEntrees(readFileSync(fEntrees))?.premierJour, P);
+      // Un autre premier jour que celui du registre est refusé, et rien n'est inscrit (seconde revue, D6) : dix jours
+      // trop tôt, il ferait tenir pour servis des textes qui ne le sont pas.
+      const garde = readFileSync(fEntrees, 'utf8');
+      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', ajouterJours(P, -10)]);
+      assert.ok(r.problemes.some((x) => x.includes('premier jour différent du registre')));
+      assert.equal(ecrireLesInscriptions(r), 0);
+      assert.equal(readFileSync(fEntrees, 'utf8'), garde);
+      // L'outil écrit ce qu'il tient pour servi, en nombres : rien la veille du premier jour ; douze textes à 18h05 le
+      // onzième jour après lui (le jour du rang 12 vient de s'ouvrir).
+      const servis = (n: number) => `  Servis : ${n} textes tenus pour servis, jusqu’au rang ${n}, et 0 textes sautés, au premier jour donné et à l’heure du contrôle.`;
+      assert.ok(lancer(lotVieilli(29), ['--premier-jour', P]).lignes.includes(servis(0)));
+      assert.ok(controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant: instantParis(ajouterJours(P, 11), 18, 5) }).lignes.includes(servis(12)));
+      assert.ok(!lancer(lotVieilli(29), []).lignes.some((x) => x.includes('Servis')));
       // Un texte bloqué : rien n'est inscrit, le registre ne bouge pas.
       const avant = readFileSync(fEntrees, 'utf8');
       r = lancer(cas('8-premier-mot-change').lot, ['--inscrire-entrees', '--premier-jour', P]);
@@ -570,7 +601,7 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
         assert.equal(ecrireLesInscriptions(r), 0);
       }
       assert.equal(existsSync(fEntrees), false);
-      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', "E\u0301cluse inventée de l'essai."]);
+      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--premier-jour', P, '--phrase-fixe', "E\u0301cluse inventée de l'essai."]);
       assert.deepEqual(r.problemes, []);
       ecrireLesInscriptions(r);
       assert.equal(lireEntrees(readFileSync(fEntrees))?.phraseFixe, "Écluse inventée de l'essai.");

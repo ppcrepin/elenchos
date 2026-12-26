@@ -87,7 +87,7 @@ export function registreDe(lot: FichierTextes, jusquA: number, phrase: string | 
     entrees.set(t.id, { id: t.id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, phrase), saute: false });
   }
   for (const e of o.en_plus ?? []) entrees.set(e.id, e);
-  return { phraseFixe: phrase, entrees };
+  return { phraseFixe: phrase, premierJour: P, entrees };
 }
 
 /** Le lot de la fenêtre vieillie (cas 2) : « Tramways » aux rangs 1 (A), 2 (R), 3 (A), 4 (R) et 6 (R). La fenêtre
@@ -319,7 +319,7 @@ export function casCommuns(): Cas[] {
   const melange = { ...oB, textes: [...oB.textes].reverse() };
   const rB = registreDe(oB, 28);
   ajouter({
-    nom: '10-ordre-du-fichier', lot: melange, entrees: { phraseFixe: rB.phraseFixe, entrees: new Map([...rB.entrees].reverse()) },
+    nom: '10-ordre-du-fichier', lot: melange, entrees: { ...rB, entrees: new Map([...rB.entrees].reverse()) },
     explication: 'Le même lot, textes et lignes du registre en ordre inverse : le même verdict.', attendu: [bloque(29, TITRE, 2)],
   });
 

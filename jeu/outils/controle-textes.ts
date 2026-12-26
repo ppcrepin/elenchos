@@ -19,9 +19,11 @@
 // le contrôle échoue, pour qu'on le voie. Avec `--premier-jour`, l'horloge de la machine dit quels textes sont servis
 // (leur jour est ouvert) : ils ne sont jamais jugés.
 // `--inscrire-entrees` : si le verdict d'un lot `final` est bon (et que tout le contrôle passe), son registre est
-// réécrit, une ligne par texte du jour, avec son rang, son rang d'entrée et sa clé de formes. Sur un registre qui existe,
-// l'inscription demande `--premier-jour` (pour savoir ce qui est servi), et échoue si un texte d'un jour ouvert n'a pas
-// de ligne à son rang (à déclarer sauté). Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
+// réécrit, une ligne par texte du jour, avec son rang, son rang d'entrée et sa clé de formes. L'inscription demande
+// `--premier-jour`, une date valide « AAAA-MM-JJ » (pour savoir ce qui est servi) ; le registre le garde, et un autre
+// premier jour est ensuite refusé (C21, « premier jour différent du registre ») ; l'outil écrit combien de textes il tient
+// pour servis, et jusqu'à quel rang. Elle échoue si un texte d'un jour ouvert n'a pas de ligne à son rang (à déclarer
+// sauté). Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
 // la chaîne exacte de la phrase fixe (Contenu), mise en NFC, ou `--phrase-fixe null` si le serveur ne la compte pas ; une
 // phrase vide est refusée ; ensuite, la phrase est celle du registre, et ne se change pas ici. Sans `--inscrire-entrees`,
 // un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) fait échouer : le
@@ -52,8 +54,9 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  cleDeFormes, comptesDuVerdict, controlerFichierTextes, controlerLot, declarer, ecrireEntrees, estBloquant, ligneDuConstat, lireConfirmations,
-  lireEntrees, lireOrganes, registreDuLot, textesAPhrase, type LecturesDesEntrees, type Organes, type RegistreDesEntrees,
+  cleDeFormes, comptesDuVerdict, controlerFichierTextes, controlerLot, dateValide, declarer, ecrireEntrees, estBloquant, ligneDuConstat,
+  lireConfirmations, lireEntrees, lireOrganes, registreDuLot, textesAPhrase, textesSautes, type LecturesDesEntrees, type Organes,
+  type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { jourDeJeu } from '../src/serveur/horloge.ts';
 import { jourDeJeuDuRang, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU } from '../src/serveur/textes.ts';
@@ -109,6 +112,11 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
   const problemes: string[] = [];
   const lignes: string[] = [];
   const inscriptions: Inscription[] = [];
+  // Une date mal écrite (« 15-02-2027 », « 2027-02-30 ») ne vaut pas « aucun premier jour » : elle est refusée, et rien
+  // n'est contrôlé ni inscrit (seconde revue, D5).
+  if (o.premierJour !== undefined && o.premierJour !== null && !dateValide(o.premierJour)) {
+    return { problemes: ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)'], lignes, inscriptions };
+  }
   let organes: Organes | null = null;
   if (o.organes) {
     organes = existsSync(chemin(o.organes)) ? lireOrganes(readFileSync(chemin(o.organes))) : null;
@@ -175,6 +183,14 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
         : `textes, ${nom} :\n    ${bloquants.map(ligneDuConstat).join('\n    ')}`);
     }
     if (!v.ok && !exigeant) lignes.push('  Lot provisoire : sans effet sur le contrôle du code (un lot provisoire ne part jamais en ligne, C31).');
+    // Ce que l'outil tient pour servi, en nombres, pour que la procédure le vérifie (seconde revue, D6).
+    if (premierJour !== null && v.lot !== null && !v.lot.lot.exemple) {
+      const sautes = entrees ? textesSautes(v.lot, entrees) : new Set<string>();
+      const ouverts = v.lot.textes.filter((t) => t.role === 'jour' && ouvert(t.rang));
+      const servis = ouverts.filter((t) => !sautes.has(t.id)).length;
+      lignes.push(`  Servis : ${servis} textes tenus pour servis, jusqu’au rang ${Math.max(0, ...ouverts.map((t) => t.rang))}, `
+        + `et ${ouverts.length - servis} textes sautés, au premier jour donné et à l’heure du contrôle.`);
+    }
     if (v.lot !== null && !v.lot.lot.exemple) {
       lignes.push(entrees ? `  Entrées : registre lu, ${entrees.entrees.size} lignes ; C21 juge les textes qui entrent.`
         : entrees === null ? '  Entrées : registre illisible ; C21 juge le lot entier.' : '  Entrées : aucun registre ; C21 juge le lot entier.');
@@ -216,12 +232,12 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
         problemes.push(`textes, ${nom} : aucune inscription avec --lancement (le fichier n'est pas celui contrôlé)`);
       } else if (v.lot.lot.etat !== 'final') {
         problemes.push(`textes, ${nom} : aucune inscription d'un lot provisoire (une fiche en attente n'entre qu'une fois acceptée)`);
-      } else if (entrees && premierJour === null) {
-        problemes.push(`textes, ${nom} : l'inscription demande --premier-jour, pour savoir quels textes sont servis`);
+      } else if (premierJour === null) {
+        problemes.push(`textes, ${nom} : l'inscription demande --premier-jour, pour savoir quels textes sont servis et le garder au registre`);
       } else if (v.constats.some((x) => x.motif === 'jour ouvert sans ligne')) {
         problemes.push(`textes, ${nom} : un texte d'un jour ouvert n'a pas de ligne à son rang : à déclarer sauté (--sautes), rien n'est inscrit`);
       } else {
-        const r = registreDuLot(v, phrase, entrees ?? null, ouvert);
+        const r = registreDuLot(v, { phraseFixe: phrase, premierJour }, entrees ?? null, ouvert);
         if (r === null) lignes.push('  Entrées : verdict en échec, rien à inscrire.');
         else {
           inscriptions.push({ fichier: fEntrees, contenu: ecrireEntrees(r) });
@@ -249,9 +265,11 @@ export function optionsDeLaLigne(args: readonly string[]): OptionsOutil {
   // Une phrase fixe absente (rien après l'option, ou une autre option) ou vide vaut '' : l'outil la refuse. En NFC.
   const brute = valeur('--phrase-fixe');
   const phrase = brute === null || brute.startsWith('--') ? '' : brute.normalize('NFC');
+  // Un premier jour absent après l'option vaut '' : l'outil le refuse, comme toute date mal écrite (seconde revue, D5).
+  const premierJour = args.includes('--premier-jour') ? (valeur('--premier-jour') ?? '') : null;
   return {
     fichiers: args.filter((a, i) => !a.startsWith('--') && !avecValeur.has(args[i - 1] ?? '')),
-    premierJour: valeur('--premier-jour'), confirmations: valeur('--confirmations'), organes: valeur('--organes'),
+    premierJour, confirmations: valeur('--confirmations'), organes: valeur('--organes'),
     comptes: args.includes('--comptes'), lancement: args.includes('--lancement'),
     entrees: valeur('--entrees'), inscrireEntrees: args.includes('--inscrire-entrees'),
     ...(args.includes('--phrase-fixe') ? { phraseFixe: phrase === 'null' ? null : phrase } : {}),
