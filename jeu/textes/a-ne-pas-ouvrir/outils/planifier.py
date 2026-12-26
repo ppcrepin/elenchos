@@ -10,9 +10,10 @@ Les formes sont le premier mot du titre (« Supprimer » pour une case « suppri
 (« objet:texte », « objet:amendement »… ; arbitrage de l'équipe, D-073 point 9, 20 décembre 2026 : une suite de textes
 entiers tous adoptés annoncerait le vote). La phrase fixe de suppression reste une forme, mais elle ne juge que la case
 qui la porte, à son entrée (D-155 point 1, comme construire.py) : les cases prévues entrent à la fin du lot, dans
-l'ordre des jours, donc seule la fenêtre qui finit à elle la contient ; avec elle moins de trois textes à phrase, rien
-n'est exigé ; avec elle un tiers d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la part du côté
-qui manque est plus haute avec elle que sans elle (ce qui revient à être de ce côté). Une case sans la phrase n'est jamais bloquée par elle. Une case prévue porte son objet (« objet », par défaut
+l'ordre des jours ; elle est jugée sur chaque fenêtre de 28 jours qui contient son jour, y compris celles qui finissent
+après elle, comptées sur les seuls jours déjà placés (D-159 point 2) ; dans chacune, avec elle moins de trois textes à
+phrase, rien n'est exigé ; avec elle un tiers d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la
+part du côté qui manque est plus haute avec elle que sans elle (ce qui revient à être de ce côté). Une case sans la phrase n'est jamais bloquée par elle. Une case prévue porte son objet (« objet », par défaut
 « amendement ») et peut porter « jour_min » (jamais avant ce jour). Les rejets de procédure ne comptent pas.
 L'équilibre des sens (C23) dépend du choix des cases, pas de leur ordre : il est vérifié par construire.py.
 Les fiches écrites en réserve (rôle « reserve » dans la source) ouvrent la réserve de la table ; une case du jour
@@ -82,13 +83,18 @@ def phrase_entre(jours):
     c = jours[-1]
     if FORME_PHRASE not in c.get('formes', []) or c.get('procedure'):
         return True
-    f = [x for x in jours[-28:] if FORME_PHRASE in x.get('formes', []) and not x.get('procedure')]
-    n1, a1 = len(f), sum(x['issue'] == 'adopte' for x in f)
-    if n1 < 3 or (3 * a1 >= n1 and 3 * (n1 - a1) >= n1):
-        return True
-    n0, a0 = n1 - 1, a1 - (c['issue'] == 'adopte')
-    x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
-    return x1 * n0 > x0 * n1
+    # Les fenêtres qui contiennent son jour et finissent après lui ne comptent que les jours déjà placés : ce sont
+    # les suffixes des 28 derniers jours (D-159 point 2).
+    for longueur in range(min(28, len(jours)), 0, -1):
+        f = [x for x in jours[-longueur:] if FORME_PHRASE in x.get('formes', []) and not x.get('procedure')]
+        n1, a1 = len(f), sum(x['issue'] == 'adopte' for x in f)
+        if n1 < 3 or (3 * a1 >= n1 and 3 * (n1 - a1) >= n1):
+            continue
+        n0, a0 = n1 - 1, a1 - (c['issue'] == 'adopte')
+        x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
+        if not x1 * n0 > x0 * n1:
+            return False
+    return True
 
 
 def ok_partiel(jours, entree):

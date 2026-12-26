@@ -2025,3 +2025,70 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
 
 - **T46 en attente.** Avant l'entrée : la réponse de Game design (point 4) ; la vague 18 (annotation à l'aveugle, relevé, recoupement, fidélité), au modèle de relecture de D-071 ; la table refaite (section 4).
 - **Jour 32 vide** (sections 3 et 5). **Jour 33** : non préparé (brief).
+
+## 26 décembre 2026 (suite 7) — trente-deuxième agent Contenu, suite : D-159 point 2 dans les outils ; la vague 18 prête ; le jour vide au serveur ; D-162 : registre, phrase exacte, vieillissement du titre et de l'objet
+
+*Brief de l'orchestrateur : les suites de D-159 (six points), puis trois ajouts après D-162. Scripts : `contenu-32b-scripts/` (scratchpad) ; essais : `contenu-32b-essais/` ; paquets : `contenu-v18-*`. La fiche n'entre pas : l'orchestrateur attend les verdicts.*
+
+### 1. « Toutes ses fenêtres » (D-159 point 2) dans `construire.py` et `planifier.py`
+
+- **La règle portée** : un texte à phrase qui entre est jugé sur chaque fenêtre de 28 jours qui contient son jour, y compris celles qui finissent après le dernier jour écrit, comptées sur les seuls jours écrits. `construire.py` : `fenetres_du_jour`, `juger_phrase` (la ligne dit « jours écrits jusqu'au n » pour une fenêtre qui dépasse ; « jours écrits et cases » sur la table entière). `planifier.py` : `phrase_entre` juge chaque suffixe des 28 derniers jours placés.
+- **L'essai demandé** (`scenarios-d159.py`, cas t1) : lot jusqu'au jour 29 (T45 ôtée de la copie), une suppression rejetée à phrase au jour 30. Fenêtre 3-30 : 5 adoptés sur 15 avec elle, dans les bornes. Fenêtre 4-31, comptée jusqu'au jour 30 : 4 sur 14 avec elle, 4 sur 13 sans elle : **refusée**. L'ancienne version (`construire-d155.py`, celle du commit précédent) la laissait passer. Témoin t2 : la même, adoptée, entre et s'inscrit.
+- **Le dépôt ne bouge pas** : `lot-test.json`, `fiches.md`, `controles.md` et `source/phrase-fixe.json` identiques (33 textes, 0 bloquant, 43 à confirmer ; `npm run controle` : OK).
+- **`planifier.py`** : sur le lot actuel, l'ancienne et la nouvelle version donnent la même table (ordre trouvé à l'essai 1, 58 cases). Elle diffère de `table.json` du dépôt à partir du jour 32 : celle-ci date du 25 décembre, avant le portage de D-155 ; elle sera refaite à l'entrée de T46, comme d'habitude. Avec T46 au jour 31 : même table qu'avant D-159 (59 cases) ; T46 à la place de la case « remplacement Q » : toujours « aucun ordre trouvé ».
+
+### 2. La réserve promue (D-159 point 2)
+
+- Un texte de réserve à phrase n'est jamais inscrit (seuls les textes du jour sont jugés) : promu, il est jugé comme une entrée (cas t3a : refusé, comme un texte neuf).
+- Si une ligne du registre portait le rôle « réserve » : promu, il est jugé, pas « déplacé » (t3b : refusé ; t3c, adopté : entre avec `--entree`, la ligne est réécrite au jour 31).
+- Un texte du jour inscrit qui passe en réserve est un **retrait** (t3d) : bloquant, à Game design (avant : « déplacé »).
+
+### 3. L'échange où rien ne bouge (D-159 point 3)
+
+- **Construit : la forme restreinte** que D-159 permet. L'échange de deux textes du jour inscrits, identiques sur tout ce que les outils comptent (premier mot du titre, objet, phrase, issue, rejet de procédure, tension, sens, commission), passe sans Game design : une ligne « échange » aux contrôles à confirmer, à lui signaler ; le registre suit (rang et mention `echange`). Cas t4b. Deux textes différents (t4a) restent « déplacés ». Les autres bloquants restent : t4b garde C23 et C24 (les deux textes rendus identiques ont la même tension deux jours de suite).
+- **Non construit : la comparaison de tous les comptes**, fenêtre par fenêtre. Il faudrait donner à l'outil le lot d'avant : le registre ne garde que les textes à phrase.
+
+### 4. Le jour 32 vide au serveur (D-159 point 4, puis la forme de Back-end)
+
+Copies : T46 au jour 31, textes clonés ensuite, titres neutres (premier mot jamais compté) sauf « Supprimer » (`serveur-vide.py`, `serveur-vide-y.py`, `serveur-d159.py` ; P = 22). Seuls comptent ici les constats C3 et C21 (les clones ajoutent des clés à confirmer).
+- **Le lot ne peut pas laisser le jour 32 vide** : un texte au rang 33 ou 35 sans rang 32 donne C3 « rang non contigu ». Et C21 compte les textes dans l'ordre, pas par date : le texte du rang 33 ou 35 est jugé comme le 32e, sur la fenêtre 5. Même verdict qu'au rang 32 : seul un amendement adopté au titre « Supprimer » passe (v4, v7) ; un amendement adopté ou rejeté à titre neutre, un article adopté : refusés (v1 à v3, v5, v6).
+- **La forme de Back-end** (un lot qui finit au jour 31 ; puis un texte au rang 32, sauté, et un au rang 33, l'horloge après l'ouverture du jour 32) :
+  - le lot qui finit au jour 31 : aucun constat C21 (les deux clés attendues de T46 seules) ;
+  - le verdict ne dépend pas du jour d'import quand le premier jour est donné (`controles-textes.ts`, commentaire de `controlerLesDatesDImport` ; C21 ne lit pas le calendrier) : le texte sauté du rang 32 est jugé comme un texte servi. Rang 32, parmi les quatre sortes essayées : seul l'amendement adopté « Supprimer » passe (wa à wd). Rang 32 tenu ainsi, rang 33 : un amendement adopté ou rejeté, ou un autre « Supprimer », passent ; un article adopté est refusé (fenêtre 6, objet) (xa à xd). Puis rangs 34 et 35 : un article adopté au rang 35 est refusé (fenêtre 8, objet) (y1, y2) ;
+  - **non fait : l'import en base** (texte rangé, jamais servi, `sautes`). Il demande une base PostgreSQL démarrée (le serveur local est arrêté) : un processus détaché, que le brief interdit. Le cas est couvert par `jeu/tests/socle/textes.test.ts` (« le jour déjà ouvert sans texte est sauté », `sautes` = 1) ; Back-end a proposé de l'écrire sur le lot inventé.
+- **Effet de bord**, comme Back-end : le texte sauté compte dans des fenêtres qu'aucun joueur n'a vues ; un texte jamais servi peut donc « ouvrir » une fenêtre. Ne pas s'en servir pour remplir une case.
+
+### 5. Sous D-162 (calcul seul, `d162-jour32.py`)
+
+Les trois formes jugées à l'entrée, sur la lecture de D-159 point 2, T46 au jour 31, au rang 32 : **11 sortes de texte sur 22 entreraient** (contre une seule aujourd'hui) : amendement adopté (titre neutre ou « Supprimer », avec ou sans phrase) ; article rejeté à titre neutre ; texte entier adopté (les deux titres) ou rejeté à titre neutre ; résolution rejetée à titre neutre ; motion adoptée (les deux titres) ou rejetée à titre neutre. Refusées : tout rejet au titre « Supprimer » (fenêtre 5-32, titre) ; amendement rejeté à titre neutre (objet) ; article adopté et résolution adoptée (objet). « Titre neutre » : un premier mot vu moins de trois fois.
+
+### 6. Le vieillissement du titre et de l'objet (D-159 point 4, D-162 point 3, bloquant avant toute mise en ligne)
+
+`vieillissement-formes.py` : fenêtres qui finissent aux jours 31 à 57, comptées sur les seuls jours écrits, sans texte nouveau, comme le serveur (premier mot en minuscules, rejet de procédure hors compte). Lot jusqu'au jour 30, puis avec T46 (mêmes chiffres, sauf l'objet « article » qui apparaît, dans les bornes).
+- **Titre « supprimer »** : 23 fenêtres à trois textes ou plus, 18 hors des bornes. Point le plus bas : **1 adopté sur 6** (fenêtres 16-43 et 17-44) ; un contre trois ou pire, dès quatre textes : 12 fenêtres ; **sous un sur cinq, dès quatre textes : 2 fenêtres**. C'est plus bas que le point accepté pour la phrase (1 sur 5, D-159 point 1) : **retour à Game design** (D-162 point 3).
+- **Objet « amendement »** : 25 fenêtres, 16 hors des bornes (de 5-32, 6 sur 20, à 28-55, 0 sur 3). Dès quatre textes : 1 sur 5 (24-51), 1 sur 4 (25-52, 26-53), à la borne acceptée, pas en dessous ; à trois textes : 0 sur 3 (27-54, 28-55). À juger par Game design avec le titre.
+- **Objet « résolution »** : 10 fenêtres, aucune hors des bornes (au plus bas 2 sur 3). **Objet « article »** (avec T46) : 17 fenêtres, aucune hors des bornes.
+- Un seul amendement adopté « Supprimer » au jour 32 (essai sur copie) laisserait 2 fenêtres hors des bornes pour chacune des deux formes (titre : 2 sur 7 en 16-43 et 17-44 ; objet : 1 sur 4 en 27-54 et 28-55), aucune sous un sur cinq.
+
+### 7. Le registre `entrees.json` de Back-end (D-162 point 2)
+
+- **Mes outils peuvent le lire au lieu de `source/phrase-fixe.json`.** Ce qu'ils y cherchent existe : l'identifiant, le rang, et de quoi voir si un texte a changé (la clé de formes remplace l'issue gardée aujourd'hui). La clé se calcule en Python comme `empreinte_des_sept`, si Back-end fixe la chaîne hachée (ordre des champs, séparateur, minuscules, rejet de procédure).
+- **Coût** : lire le registre et la clé, une demi-journée ; juger les trois formes à l'entrée dans `construire.py` (lot écrit et table entière) et dans `planifier.py`, une demi-journée ; les cas communs (test 15 de Back-end) et les essais, une demi-journée. Soit 1 à 1,5 jour, comme Back-end l'a compté. `--entree` disparaît : l'outil du serveur inscrit. `phrase-fixe.json` reste la seule mémoire jusqu'à la mise en ligne de la version du serveur, puis sort, après un essai de concordance (le serveur doit retrouver exactement ses 14 lignes).
+- **Trois écarts de lecture à trancher** (Game design, avec les trois lectures de D-162 point 3) : un texte entré **déplacé**, ou dont **l'issue a changé**, est rejugé chez Back-end ; chez moi il bloque et repasse par Game design (D-155 point 1, D-097 point 3 pour un rang). Un texte **déjà ouvert** n'est jamais jugé chez Back-end ; mes outils ne connaissent pas l'ouverture. Le **socle** est tiré de la version sur `mise-en-ligne` (tous les textes du jour) ; mes 14 lignes en sont un sous-ensemble, mêmes rangs.
+
+### 8. La phrase fixe, reconnue par une chaîne exacte (D-162 point 2)
+
+- La chaîne : « Cet amendement supprimerait tout l'article qui prévoit ces mesures. » (67 caractères ; apostrophe droite U+0027 ; « é » précomposé U+00E9 ; point final).
+- Reconnaissance de mes outils : **égalité avec l'une des trois lignes**, pas une sous-chaîne (`porte_phrase`, rejet de procédure exclu). Sur le lot : 14 textes, tous en ligne 3, exactement les 14 du registre ; aucune ligne ne la contient sans lui être égale. Une seule autre ligne commence par « Cet amendement supprimerait » (T34, une suppression partielle, sa note « Ligne 3 hors phrase fixe ») : non comptée, à juste titre. À dire à Back-end : comparer la ligne entière.
+- Elle ne dit ni un sujet ni une issue : elle dit qu'un amendement supprime un article entier, ce que la ligne montre déjà au joueur.
+
+### 9. La vague 18 (T46, jour 31), prête dans le scratchpad
+
+- Paquets faits par `sous_lot.py` et `paquets.py` sur la copie (T46 au jour 31, fiche égale à `source/en-attente/T46-5801.json` hors rang et empreinte) : `contenu-v18-paquets/annotation/` (paquet A : le texte ; paquet B : les quatre raisons), `releve/feuille-votes.md`, `recoupement/liste.md` (une ligne), `fidelite/a-verifier.md` (neuf points ; 7 et 8 bloquants) et `fiche-en-attente.md`. Clés à part : `contenu-v18-cles/`. Briefs : `contenu-v18-brief-fidelite.md`, `-A.md`, `-B.md`, `-releve.md`, `-recoupement.md` ; commandes de comparaison : `contenu-v18-comparaison.md` (orchestrateur seul). Essai de la comparaison avec des réponses égales aux clés : 5 et 1 éléments, 0 écart.
+- Ordre du compte rendu vérifié (les identifiants de paragraphes ne suivent pas l'ordre) : r4 et r2 pendant les amendements de suppression, puis r1, l'amendement n° 82, r3, l'amendement n° 85, et le vote de l'article : les quatre raisons précèdent le scrutin 5801.
+- **T46** : note « Attente » mise à jour (D-159 point 1) ; empreinte et lot inchangés.
+
+### 10. Où en est le jour 31
+
+- T46 attend la vague 18, puis l'accord de l'orchestrateur. À l'entrée : le sort de la case « remplacement Q » (suite 6, section 4), puis `planifier.py`, `table_md.py`, `construire.py` (rien à inscrire au registre : T46 ne porte pas la phrase), et les deux clés.
+- Le jour 32 attend la version du serveur de D-162 (section 5) ; sous la règle actuelle, rien ne change (sections 4 et suite 6).

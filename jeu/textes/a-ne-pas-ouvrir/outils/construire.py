@@ -18,14 +18,19 @@ Typographie : apostrophe courbe et espaces insécables du compte rendu ramenées
 
 La phrase fixe de suppression (D-155 point 1, 26 décembre 2026) reste une forme, mais elle ne bloque jamais un texte
 qui ne la porte pas, et n'est plus jugée fenêtre par fenêtre sur tout le lot. Un texte du jour qui la porte est jugé
-une fois, à son entrée : pour chaque fenêtre de 28 jours du lot écrit qui contient son jour, avec lui moins de trois
-textes à phrase, rien n'est exigé ; avec lui au moins un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ;
+une fois, à son entrée : pour chaque fenêtre de 28 jours qui contient son jour, y compris celles qui finissent après le
+dernier jour écrit, comptées sur les seuls jours écrits (D-159 point 2), avec lui moins de trois textes à phrase, rien
+n'est exigé ; avec lui au moins un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ;
 sinon elle ne passe que si la part du côté qui manque est plus haute avec lui que sans lui (en entiers). La mémoire des
 entrées est le registre `phrase-fixe.json`, à côté de la source : un texte inscrit n'est jamais rejugé ; un texte à
 phrase qui n'y est pas est jugé, et `--entree Tnn` l'inscrit s'il passe (sans `--entree`, il bloque, pour que
 l'inscription se fasse à l'entrée et jamais plus tard). Un inscrit retiré, privé de la phrase, d'une autre issue ou
 déplacé bloque : un décalage d'un rang suit D-097 point 3, tout autre déplacement et tout retrait repassent par Game
-design ; le registre est mis à jour à la main après l'avis, avec sa référence. Sur la table entière, une case prévue
+design ; le registre est mis à jour à la main après l'avis, avec sa référence. Deux exceptions (D-159) : un texte de
+réserve qui devient texte du jour est une entrée, jugée comme les autres ; l'échange de deux textes du jour identiques
+sur tout ce que les outils comptent (premier mot du titre, objet, phrase, issue, rejet de procédure, tension, sens,
+commission) ne déplace aucun compte, dans aucune fenêtre : il passe, le registre suit, et la ligne « échange » des
+contrôles à confirmer est à signaler à Game design. Sur la table entière, une case prévue
 qui porte la phrase est jugée comme si elle entrait à son jour, les cases prévues étant écrites dans l'ordre des jours.
 Le vieillissement (D-155 point 4) est relevé : les 27 fenêtres qui suivent le dernier jour écrit, sans nouveau texte à
 phrase. Les autres formes (premier mot du titre, objet du vote) gardent la règle de toute fenêtre, comme le serveur.
@@ -360,12 +365,10 @@ def controles_lot(cases, pb, quoi):
     return a_confirmer
 
 
-def fenetres_du_jour(d, longueur):
-    """Les fenêtres (premier jour, dernier jour) d'un lot de `longueur` jours qui contiennent le jour d : fenêtres
-    glissantes de 28 jours, le lot entier s'il est plus court (comme fenetres)."""
-    if longueur < FENETRE:
-        return [(1, longueur)]
-    return [(k, k + FENETRE - 1) for k in range(max(1, d - FENETRE + 1), min(d, longueur - FENETRE + 1) + 1)]
+def fenetres_du_jour(d):
+    """Les fenêtres de 28 jours (premier jour, dernier jour) qui contiennent le jour d, y compris celles qui finissent
+    après le dernier jour écrit : on les compte sur les seuls jours écrits (D-155 point 1, lecture de D-159 point 2)."""
+    return [(k, k + FENETRE - 1) for k in range(max(1, d - FENETRE + 1), d + 1)]
 
 
 def compter_phrase(phrases, deb, fin, sauf=None):
@@ -378,11 +381,13 @@ def compter_phrase(phrases, deb, fin, sauf=None):
     return a, n
 
 
-def juger_phrase(phrases, d, longueur):
-    """D-155 point 1 : le texte à phrase du jour d (dans `phrases`) entre dans un lot de `longueur` jours.
+def juger_phrase(phrases, d, longueur, jours_de='jours écrits'):
+    """D-155 point 1 : le texte à phrase du jour d (dans `phrases`) entre ; `longueur` est le dernier jour compté (le
+    dernier jour écrit, ou la case jugée sur la table). Chaque fenêtre qui contient d est jugée, y compris celles qui
+    finissent après `longueur`, comptées sur les jours jusqu'à `longueur` (D-159 point 2).
     Rend (une ligne par fenêtre jugée, les lignes des fenêtres qui ne passent pas)."""
     lignes, refus = [], []
-    for deb, fin in fenetres_du_jour(d, longueur):
+    for deb, fin in fenetres_du_jour(d):
         a1, n1 = compter_phrase(phrases, deb, fin)
         a0, n0 = compter_phrase(phrases, deb, fin, sauf=d)
         if n1 < 3:
@@ -394,7 +399,8 @@ def juger_phrase(phrases, d, longueur):
             # « plus haute avec lui » : x1 / n1 > x0 / n0, comparé en entiers (n0 ≥ 2 dès que n1 ≥ 3)
             x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
             verdict = 'hors des bornes, le côté qui manque monte' if x1 * n0 > x0 * n1 else 'REFUS'
-        ligne = f"fenêtre {deb}-{fin} : sans lui {a0} adopté{'s' if a0 > 1 else ''} sur {n0}, avec lui {a1} sur {n1} ({verdict})"
+        borne = f' ({jours_de} jusqu’au {longueur})' if fin > longueur else ''
+        ligne = f"fenêtre {deb}-{fin}{borne} : sans lui {a0} adopté{'s' if a0 > 1 else ''} sur {n0}, avec lui {a1} sur {n1} ({verdict})"
         lignes.append(ligne)
         if verdict == 'REFUS':
             refus.append(ligne)
@@ -430,26 +436,53 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
     jours = [t for t in textes if t['role'] == 'jour']
     longueur = len(jours)
     par_id = {t['id']: t for t in textes}
-    inscrits = {e['id'] for e in registre['textes']}
+    # Un texte inscrit en réserve qui devient texte du jour est une entrée (D-159 point 2) : il est jugé, pas « déplacé ».
+    promus = {e['id'] for e in registre['textes'] if e['role'] == 'reserve' and e['id'] in par_id
+              and par_id[e['id']]['role'] == 'jour'}
+    inscrits = {e['id'] for e in registre['textes']} - promus
+    # L'échange de deux textes du jour identiques sur tout ce que les outils comptent ne déplace aucun compte
+    # (D-159 point 3) : il passe, et le registre suit.
+    def compte(t):
+        return (t['titre'].split()[0], t['vote']['objet'], porte_phrase(t), t['vote']['issue'],
+                t['vote']['rejetDeProcedure'], t['tension'], t['sens'], t['commission'])
+    pos = {e['id']: (e['role'], e['rang']) for e in registre['textes'] if e['id'] not in promus}
+    echanges = {}
+    for i, (r, k) in pos.items():
+        t = par_id.get(i)
+        if t is None or (t['role'], t['rang']) == (r, k) or r != 'jour' or t['role'] != 'jour':
+            continue
+        for j, (r2, k2) in pos.items():
+            u = par_id.get(j)
+            if j != i and u is not None and (u['role'], u['rang']) == (r, k) and (t['role'], t['rang']) == (r2, k2) \
+                    and compte(t) == compte(u):
+                echanges[i] = j
     # 1. Les textes déjà entrés ne sont jamais rejugés ; un retrait, une autre issue ou un déplacement est signalé.
     avant, apres, deplaces = {}, {}, []
     for e in registre['textes']:
+        if e['id'] in promus:
+            continue
         t = par_id.get(e['id'])
-        if t is None or t['scrutin']['numero'] != e['scrutin'] or not porte_phrase(t) or t['vote']['issue'] != e['issue']:
-            pb.append(f"Phrase fixe (D-155) {e['id']} : retiré du lot, sans la phrase ou d'une autre issue depuis son "
-                      f"entrée (jour {e['rang']}) ; un retrait repasse par Game design, puis l'entrée sort du registre "
-                      f"avec la référence de son avis")
+        if t is None or t['scrutin']['numero'] != e['scrutin'] or not porte_phrase(t) or t['vote']['issue'] != e['issue'] \
+                or (e['role'] == 'jour' and t['role'] != 'jour'):
+            pb.append(f"Phrase fixe (D-155) {e['id']} : retiré des textes du jour, sans la phrase ou d'une autre issue "
+                      f"depuis son entrée ({e['role']} {e['rang']}) ; un retrait repasse par Game design, puis l'entrée "
+                      f"sort du registre avec la référence de son avis")
             continue
         if e['role'] == 'jour':
             avant[e['rang']] = e['issue']
         if t['role'] == 'jour':
             apres[t['rang']] = t['vote']['issue']
-        if (t['role'], t['rang']) != (e['role'], e['rang']):
+        if (t['role'], t['rang']) != (e['role'], e['rang']) and e['id'] not in echanges:
             deplaces.append(e['id'])
             pb.append(f"Phrase fixe (D-155) {e['id']} : déplacé ({e['role']} {e['rang']} au registre, {t['role']} "
                       f"{t['rang']} au lot) ; un décalage d'un rang suit D-097 point 3 (le plus grand écart ne grandit "
                       f"pas : voir la ligne « déplacements » des contrôles à confirmer), tout autre déplacement repasse "
                       f"par Game design ; le registre est mis à jour après, avec la référence")
+    for i in sorted(echanges):
+        if i < echanges[i]:
+            conf.append(f"Phrase fixe (D-159 point 3) : échange de {i} et {echanges[i]} (jours {par_id[i]['rang']} et "
+                        f"{par_id[echanges[i]]['rang']}), identiques sur tout ce que les outils comptent : aucun compte ne "
+                        f"bouge, dans aucune fenêtre ; passe sans Game design, à lui signaler en une ligne ; registre mis à jour")
     if deplaces:
         conf.append(f"Phrase fixe (D-155), déplacements ({', '.join(deplaces)}) : fenêtre la plus déséquilibrée, au "
                     f"registre {pire_fenetre(avant, longueur)}, au lot {pire_fenetre(apres, longueur)} (premier jour, "
@@ -494,9 +527,16 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
                     f'{longueur + FENETRE - 1}, sans nouveau texte à phrase : plus faible part d’adoptés, dès trois textes à phrase, {plus_faible[2]} '
                     f'sur {plus_faible[3]} (fenêtre {plus_faible[0]}-{plus_faible[1]}) ; à un pour trois ou moins, '
                     f'dès quatre textes (retour à Game design avant d’ajouter un texte) : ' + (', '.join(alertes) or 'aucune'))
-    if not a_inscrire:
+    if not a_inscrire and not echanges:
         return None
-    registre = dict(registre, textes=registre['textes'] + a_inscrire)
+    textes_reg = []
+    for e in registre['textes']:
+        if e['id'] in echanges:
+            e = dict(e, rang=par_id[e['id']]['rang'], echange=f"{datetime.date.today().isoformat()}, avec "
+                                                               f"{echanges[e['id']]} (D-159 point 3)")
+        if e['id'] not in promus or e['id'] not in {x['id'] for x in a_inscrire}:
+            textes_reg.append(e)
+    registre = dict(registre, textes=textes_reg + a_inscrire)
     return registre
 
 
@@ -515,7 +555,7 @@ def controles_phrase_table(cases, pb, conf):
         phrases = dict(ecrits)
         phrases.update({x['rang']: x['issue'] for x in jours if not x.get('ecrit') and x['rang'] <= d
                         and FORME_PHRASE in x.get('formes', []) and not x.get('procedure')})
-        _, refus = juger_phrase(phrases, d, max(d, dernier_ecrit))
+        _, refus = juger_phrase(phrases, d, max(d, dernier_ecrit), 'jours écrits et cases')
         jugees += 1
         if refus:
             pb.append(f"Phrase fixe (D-155, table entière) : la case prévue du jour {d} ({c['issue']}) n'entrerait pas ; "
