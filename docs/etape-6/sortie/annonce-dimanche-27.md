@@ -70,7 +70,7 @@ La note « Mise en ligne », mise à jour, est jointe.
 - Appliqué : Vér. 1 (la phrase juste de « Qui, durée, droits »), 3, 4 (= Coh. 4), 5, 6 (trois coupes ; « Chez Scalingo » fondu dans le contrôle), 7 (cette ligne descendue ici), 8 (la note) ; Vér. 9, la phrase sur l'après-30 décembre, gardée : c'est une limite que le porteur doit connaître. Coh. 3, 5, 6, 8, 9.
 - Coh. 1 et Vér. 2 (le commit) : vérifié par git, `git diff --stat 079f955 462b647 -- jeu/` ne montre que `jeu/textes/a-ne-pas-ouvrir/ETAT.md` ; la note et le guide de l'alerte nomment les deux.
 - Les captures : le lot sous `jeu/textes/` est le même dans `08a5857` (les captures, faites après la version) et dans `462b647` (`git diff --name-only` vide) ; de `462b647` à la tête du 26, seul `ETAT.md` change.
-- Coh. 2 (le compte des textes) : demandé à Contenu, seul autorisé à ouvrir le lot ; l'annonce ne part pas sans sa réponse.
+- Coh. 2 (le compte des textes) : compté par Contenu, seul autorisé à ouvrir le lot (`rapports/annonce-dimanche-27-textes-contenu.md`) : 30 jours programmés, sans trou ; les jours 28, 29 et 30 ouvrent les 18, 19 et 20 janvier à 18h ; aucun jour 31. Les dates de l'annonce comptent au jour d'ouverture, comme le relevé des échéances (chemin, limite 2) ; comptés en jours de jeu, ce seraient les 19, 20 et 21 janvier. Les quatre phrases tiennent.
 - Le plus petit iPhone : la phrase est coupée (Vér. 6 ; Coh. : « la phrase entière » en cas de doute).
 - Les sections ci-dessous décrivent l'état avant ces relectures ; leurs points « à vérifier » sont traités ici.
 
