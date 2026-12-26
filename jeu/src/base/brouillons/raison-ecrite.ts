@@ -1,20 +1,21 @@
 // La raison écrite, lot 3 : ce qui accompagne le brouillon de migration `0023-raison-ecrite.sql` (même dossier). Un
 // BROUILLON, comme lui : rien dans le serveur n'importe ce module, et seuls les tests s'en servent
-// (tests/socle/raison-ecrite-base.test.ts). Il entre dans le code en service avec la migration, après la revue de code
-// (D-153 point 1 ; D-157). À la fusion, chaque morceau va à sa place :
-// - `DROITS_DE_LA_RAISON_ECRITE` dans `DROITS` (roles.ts) ; le test des droits (droits.test.ts) les compare alors ;
-// - `CARTE_DE_LA_RAISON_ECRITE` dans `CARTE`, et `regles_ecrite` dans `TABLES_SANS_JOUEUR` (carte.ts) ; la forme
-//   « chiffre » y gagne la phrase (351 octets) et la trace (69 octets) ;
+// (tests/socle/raison-ecrite-base.test.ts). Il entre dans le code en service avec la migration, dans la version qui
+// met la raison écrite en service (D-153 point 1 ; D-157 ; D-161). À la fusion, chaque morceau va à sa place :
+// - `droitsDeLaRaisonEcrite` dans `DROITS` (roles.ts) ; le test des droits (droits.test.ts) les compare alors ;
+// - `CARTE_DE_LA_RAISON_ECRITE` dans `CARTE`, et `regles_ecrite` dans `TABLES_SANS_JOUEUR` (carte.ts) ; le commentaire de
+//   la forme « chiffre » y nomme déjà la phrase (351 octets) et la trace (69 octets) ;
 // - `ecrite_masquee.auteur_id` dans `COLONNES_JOUEUR` (effacement.ts), qui ne prend aujourd'hui que `joueur_id`,
 //   `invite_joueur_id` et `joueur.id` ; `restesDansLaRaisonEcrite` disparaît alors dans `restesDuJoueur` ;
 // - `passerLeMenageDeLaRaisonEcrite` dans `ECHEANCES` et le bilan du ménage (menage.ts) ;
 // - le journal des retraits dans `lireLesJournaux`, `rejouerLes…` et `verifierLaRestauration` (src/serveur/restauration.ts),
 //   sorte « retraits », rejoué après les départs, et dans la procédure de src/base/LISEZMOI.md ;
-// - les réglages dans `lireConfig` (src/serveur/config.ts).
+// - les choix de blocage (masques, affichage coupé) dans `lireLesChoix`, `rejouerLesChoix` et la vérification
+//   (restauration.ts), comme les trois refus : rejoués dans le seul sens qui protège ;
+// - les réglages dans `lireConfig` (src/serveur/config.ts) ;
+// - dans le LISEZMOI : `raison_ecrite_appelant()` recopie la table des rôles de `module_courant()`.
 // « Tout effacer » n'a rien à gagner : les clés étrangères emportent tout ce qui porte le joueur, sauf la trace d'un an,
-// qui ne le porte pas et doit rester (Juridique, partie 4 ; RGPD, art. 17.3.b).
-// La trace d'un an attend le choix du porteur (D-158 point 8). Ses morceaux sont marqués « [TRACE] », ici comme dans le
-// brouillon SQL : si le porteur dit non, ils partent d'un geste, et rien d'autre ne change.
+// qui ne le porte pas et doit rester (D-161 ; RGPD, art. 17.3.b).
 
 import { createHash } from 'node:crypto';
 import type pg from 'pg';
@@ -30,12 +31,6 @@ import type { DroitsModule } from '../roles.ts';
  *  les proches ; le ménage a alors une ligne de plus, et un droit d'effacer la phrase. Gardée éteinte. */
 export type GardeDeLaPhrase = 'compte' | 'fenetre';
 export const GARDE_DE_LA_PHRASE: GardeDeLaPhrase = 'compte';
-
-/** « Effacer ma phrase » (D-158 point 5) : `toujours`, le choix de Game design (« à toute heure, y compris pendant que
- *  le cercle devine ») ; `apres_revelation` (seulement à partir de 18h le lendemain du texte) reste possible tant que
- *  D-158 est en relecture, à retirer à la revue s'il ne sert plus. La fonction de la base reçoit la borne à chaque appel. */
-export type BorneDEffacerMaPhrase = 'toujours' | 'apres_revelation';
-export const BORNE_D_EFFACER_MA_PHRASE: BorneDEffacerMaPhrase = 'toujours';
 
 /** Les trois réglages des retraits (D-153 point 1 ; D-154 point 2) : trois retraits sur signalement, dans une fenêtre
  *  de 90 jours glissants, donnent 30 jours sans écrire. Passés à la base à chaque retrait, et bornés par elle. */
@@ -78,10 +73,11 @@ export function joursDuJournal(r: ReglagesDesRetraits): number {
   return Math.max(r.fenetreJours, r.suspensionJours, 35);
 }
 
-/** Qui a fait partir une phrase, sur la marque et au journal (D-158 point 5) : un lecteur, par « Signaler » ; son
- *  auteur, par « Effacer ma phrase », avant la révélation (18h le lendemain du texte) ou après. Effacée par lui avant la
- *  révélation, sa réponse compte comme une réponse sans phrase pour le jumeau, et sa carte n'est jamais échangée : le
- *  moteur lira cette valeur (lot 1, à reprendre). Seul `lecteur` compte vers la suspension. */
+/** Qui a fait partir une phrase, au retrait de la marque (lu par l'auteur seul) et au journal (D-158 point 5) : un
+ *  lecteur, par « Signaler » ; son auteur, par « Effacer ma phrase », avant la révélation (18h le lendemain du texte)
+ *  ou après. Effacée par lui avant la révélation, la marque le dit (`raison_ecrite.effacee_avant_revelation`, lue
+ *  comme la réponse) : sa réponse compte comme une réponse sans phrase pour le jumeau, et sa carte n'est jamais
+ *  échangée (le moteur du lot 1 la lira). Seul `lecteur` compte vers la suspension. */
 export type RetireePar = 'lecteur' | 'auteur_avant_revelation' | 'auteur_apres_revelation';
 export const RETIREE_PAR: readonly RetireePar[] = ['lecteur', 'auteur_avant_revelation', 'auteur_apres_revelation'];
 
@@ -90,14 +86,16 @@ export const RETIREE_PAR: readonly RetireePar[] = ['lecteur', 'auteur_avant_reve
 
 /** Les droits des tables et des fonctions du brouillon, rôle par rôle. Les rôles des comptes, de l'envoi et des mesures
  *  n'ont rien. Aucun rôle ne lit la trace. Le ménage ne lit de la phrase que ses deux clés (compter ce qui reste d'un
- *  joueur), jamais son chiffré ; il ne l'efface que si la garde courte est allumée. */
+ *  joueur), jamais son chiffré ; il ne l'efface que si la garde courte est allumée. En mode « repli », ces droits
+ *  n'existent pas : seules les règles de lignes tiennent (carte des données). */
 export function droitsDeLaRaisonEcrite(garde: GardeDeLaPhrase = GARDE_DE_LA_PHRASE): Record<Module, DroitsModule> {
   return {
     jeu: {
       tables: {
         regles_ecrite: ['SELECT'],
         regles_ecrite_acceptee: ['SELECT', 'INSERT'],
-        raison_ecrite: ['SELECT', 'UPDATE(retrait_vu)'],
+        raison_ecrite: ['SELECT'],
+        raison_ecrite_retiree: ['SELECT', 'UPDATE(retrait_vu)'],
         raison_ecrite_texte: ['SELECT'],
         ecrite_masquee: ['SELECT', 'INSERT', 'DELETE'],
         ecrites_cachees: ['SELECT', 'INSERT', 'DELETE'],
@@ -106,7 +104,7 @@ export function droitsDeLaRaisonEcrite(garde: GardeDeLaPhrase = GARDE_DE_LA_PHRA
       },
       fonctions: [
         'cloison_ecrire_raison(text, smallint, bytea, uuid, bytea)', 'cloison_retirer_ecrite(uuid, integer, integer, integer)',
-        'cloison_effacer_ma_phrase(text, text)', 'demonstration_ecrire(uuid, text, bytea)',
+        'cloison_effacer_ma_phrase(text)', 'demonstration_ecrire(uuid, text, bytea)',
       ],
     },
     comptes: { tables: {}, fonctions: [] },
@@ -115,13 +113,15 @@ export function droitsDeLaRaisonEcrite(garde: GardeDeLaPhrase = GARDE_DE_LA_PHRA
       tables: {
         regles_ecrite_acceptee: ['SELECT'],
         raison_ecrite: ['SELECT'],
+        raison_ecrite_retiree: ['SELECT'],
         raison_ecrite_texte: garde === 'fenetre' ? ['SELECT(joueur_id, texte_id)', 'DELETE'] : ['SELECT(joueur_id, texte_id)'],
         ecrite_masquee: ['SELECT'],
         ecrites_cachees: ['SELECT'],
         ecriture_suspendue: ['SELECT', 'DELETE'],
         retrait_ecrite: ['SELECT', 'DELETE'],
       },
-      fonctions: ['cloison_rejouer_retrait(uuid, text, date, date, text, integer)', 'cloison_purger_les_traces()' /* [TRACE] */],
+      fonctions: ['cloison_rejouer_retrait(uuid, text, date, date, text, integer)', 'cloison_rejouer_masque(uuid, uuid)',
+        'cloison_rejouer_cache(uuid)', 'cloison_purger_les_traces()'],
     },
     mesures: { tables: {}, fonctions: [] },
   };
@@ -144,7 +144,7 @@ export function avecLaRaisonEcrite(droits: Record<Module, DroitsModule>, garde: 
 // ---------------------------------------------------------------------------------------------------------------
 // La carte des données (pour carte.ts).
 
-const GARDE_DES_PHRASES = 'Tant que le compte existe (plan, 1.4 ; D-157) ; « Tout effacer », l’effacement du compte, le retrait et « Effacer ma phrase » l’effacent ; lue par ses proches de 18h le jour du texte à 18h deux jours plus tard';
+const GARDE_DES_PHRASES = 'Tant que le compte existe (plan, 1.4 ; D-157) ; « Tout effacer », l’effacement du compte, le retrait et « Effacer ma phrase » l’effacent ; lue par ses proches de 18h le jour du texte à 18h deux jours plus tard. Le ménage compte les lignes : en mode « roles », par les deux clés seulement, sans le chiffré ; en mode « repli » (celui de la mise en ligne), la règle de lignes seule tient, et elle lui laisse lire et effacer la ligne';
 
 export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
   regles_ecrite: {
@@ -156,16 +156,19 @@ export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', version: 'entier', acceptee_le: 'date' },
   },
   raison_ecrite: {
-    usage: 1, duree: 'Comme la réponse : la marque « raison écrite », sans texte, pour que les verdicts ne changent pas ; si la phrase est partie, le jour et qui l’a fait partir (un lecteur, sans dire lequel, ou son auteur, avant ou après la révélation ; D-158 point 5)',
-    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', regles_version: 'entier', retiree_le: 'date', retiree_par: 'liste',
-      retrait_vu: 'booleen' },
+    usage: 1, duree: 'Comme la réponse, et lue comme elle : la marque « raison écrite », sans texte, pour que les verdicts ne changent pas ; et si son auteur a effacé la phrase avant la révélation (D-158 point 5)',
+    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', regles_version: 'entier', effacee_avant_revelation: 'booleen' },
+  },
+  raison_ecrite_retiree: {
+    usage: 1, duree: 'Comme la marque, lue par l’auteur seul : le jour où sa phrase est partie, qui l’a fait partir (un lecteur, sans dire lequel, ou lui, avant ou après la révélation), et s’il a vu l’annonce',
+    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', retiree_le: 'date', retiree_par: 'liste', retrait_vu: 'booleen' },
   },
   raison_ecrite_texte: {
     usage: 1, duree: GARDE_DES_PHRASES,
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', chiffre: 'chiffre' },
   },
-  trace_ecrite: { // [TRACE]
-    usage: 4, duree: 'Un an (ménage) ; reste après « Tout effacer », le retrait et « Effacer ma phrase » (RGPD, art. 17.3.b ; Juridique, partie 4) ; aucun module du jeu ne la lit ; ouverte seulement sur demande de la justice. Chiffrée : l’empreinte d’identifiant déjà gardée et l’heure à la seconde ; en clair, un numéro tiré au hasard et le jour',
+  trace_ecrite: {
+    usage: 4, duree: 'Un an (ménage) ; une ligne par phrase écrite par une vraie personne et montrée au cercle ; reste après « Tout effacer », le retrait et « Effacer ma phrase » (D-161 ; RGPD, art. 17.3.b) ; aucun module du jeu ne la lit ; ouverte seulement sur demande de la justice ou d’une autorité que la loi désigne. Chiffrée : l’empreinte d’identifiant déjà gardée et l’heure à la seconde ; en clair, un numéro tiré au hasard et le jour',
     colonnes: { numero: 'identifiant', jour: 'date', chiffre: 'chiffre' },
   },
   ecrite_masquee: {
@@ -225,7 +228,7 @@ export async function passerLeMenageDeLaRaisonEcrite(c: pg.ClientBase, reglages:
   const suspensionsEchues = (await c.query(`DELETE FROM ecriture_suspendue WHERE jusqu_au <= ${AUJOURD_HUI}`)).rowCount ?? 0;
   const retraitsPurges = (await c.query(`DELETE FROM retrait_ecrite WHERE retiree_le <= ${AUJOURD_HUI} - $1::integer`,
     [joursDuJournal(reglages)])).rowCount ?? 0;
-  const tracesPurgees = (await c.query<{ n: number }>('SELECT cloison_purger_les_traces() AS n')).rows[0]?.n ?? 0; // [TRACE]
+  const tracesPurgees = (await c.query<{ n: number }>('SELECT cloison_purger_les_traces() AS n')).rows[0]?.n ?? 0;
   const phrasesEchues = garde === 'fenetre'
     ? (await c.query(`DELETE FROM raison_ecrite_texte p USING calendrier c
                        WHERE c.texte_id = p.texte_id AND fin_du_jour_de_jeu(c.jour + 2) <= instant_du_jeu()`)).rowCount ?? 0
@@ -305,8 +308,9 @@ export function verifierLeJournalDesRetraits(journal: unknown): JournalDesRetrai
 }
 
 /** Geste 3, après le rejeu des départs : chaque ligne du journal rejouée à sens unique, à sa date d'origine (la
- *  phrase effacée, la marque datée, la ligne remise, la suspension qui court encore remise). Un joueur effacé depuis
- *  est passé : le rejeu des effacements l'a déjà emporté. `menage` : le module du ménage. `instant` : l'heure du rejeu.
+ *  phrase effacée, le retrait de la marque écrit, la ligne remise, la suspension qui court encore remise). Un joueur
+ *  effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une ligne dont la copie n'a pas la marque est
+ *  passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`) arrête tout, et rien ne s'écrit. `menage` : le module du ménage. `instant` : l'heure du rejeu.
  *  Rend le nombre de lignes qui ont changé quelque chose. */
 export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRetraits, instant: Date,
   reglages: ReglagesDesRetraits = RETRAITS_PAR_DEFAUT): Promise<{ refaits: number }> {
@@ -322,22 +326,125 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
   });
 }
 
-/** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur encore là. Une ligne du journal dont
- *  la phrase est de nouveau en base, dont la marque n'est plus datée, ou dont la ligne manque. `ok` : aucun. Ne change
- *  rien. `menage` : le module du ménage. */
+/** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur et une marque encore là (une ligne
+ *  sans marque ne se remet pas : la copie n'a pas la réponse). Une ligne du journal dont la phrase est de nouveau en
+ *  base, dont la marque n'a plus de retrait, ou dont la ligne manque. `ok` : aucun. Ne change rien. `menage` : le
+ *  module du ménage. */
 export async function verifierLesRetraits(menage: pg.Pool, journal: JournalDesRetraits): Promise<{ ok: boolean; retraitsRevenus: number }> {
   const j = verifierLeJournalDesRetraits(journal);
   const retraitsRevenus = await enTransaction(menage, {}, async (c) => {
     let n = 0;
     for (const l of j.lignes) {
       const r = await c.query<{ revenu: boolean }>(
-        `SELECT EXISTS (SELECT 1 FROM joueur WHERE id = $1) AND (
+        `SELECT EXISTS (SELECT 1 FROM raison_ecrite e WHERE e.joueur_id = $1 AND e.texte_id = $2) AND (
                   EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = $1 AND p.texte_id = $2)
-               OR EXISTS (SELECT 1 FROM raison_ecrite e WHERE e.joueur_id = $1 AND e.texte_id = $2 AND e.retiree_le IS NULL)
+               OR NOT EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = $1 AND t.texte_id = $2)
                OR NOT EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2)) AS revenu`, [l.joueur, l.texte]);
       if (r.rows[0]?.revenu === true) n += 1;
     }
     return n;
   }, { lectureSeule: true });
   return { ok: retraitsRevenus === 0, retraitsRevenus };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Les choix de blocage, lus avant de restaurer, rejoués après les départs (revue du lot 3, point 5.1) : comme les trois
+// refus de la liste des choix (restauration.ts), dans le seul sens qui protège. Un masque ou l'affichage coupé posé
+// depuis la copie revient ; un masque levé depuis la copie revient avec elle, et le joueur le lève de nouveau.
+
+/** Les choix lus au geste 1, étiquetés comme la liste des choix : des numéros de joueurs seulement (tirés au hasard à
+ *  leur création), « qui masque, qui est masqué » pour un masque. */
+export type ChoixEcrits = {
+  readonly sorte: 'choix_ecrits'; readonly lecture: string; readonly nombre: number; readonly empreinte: string;
+  readonly masques: readonly { readonly joueur: string; readonly auteur: string }[]; readonly caches: readonly string[];
+};
+
+const NOM_DES_CHOIX = 'la liste des choix de la raison écrite';
+
+function elementsDesChoix(masques: ChoixEcrits['masques'], caches: readonly string[]): string[] {
+  return [...masques.map((m) => `masque ${m.joueur} ${m.auteur}`), ...caches.map((c) => `cache ${c}`)];
+}
+
+function empreinteDesChoix(lecture: string, elements: readonly string[]): string {
+  return createHash('sha256')
+    .update(['elenchos-restauration', 'choix_ecrits', lecture, String(elements.length), ...[...elements].sort()].join('\n')).digest('hex');
+}
+
+/** Geste 1 : les masques et les affichages coupés de la base perdue, AVANT de restaurer. `menage` : le module du ménage. */
+export async function lireLesChoixEcrits(menage: pg.Pool, lecture: Date = new Date()): Promise<ChoixEcrits> {
+  return enTransaction(menage, {}, async (c) => {
+    const masques = (await c.query<{ joueur: string; auteur: string }>(
+      'SELECT joueur_id AS joueur, auteur_id AS auteur FROM ecrite_masquee ORDER BY 1, 2')).rows.map((l) => ({ joueur: l.joueur, auteur: l.auteur }));
+    const caches = (await c.query<{ j: string }>('SELECT joueur_id AS j FROM ecrites_cachees ORDER BY 1')).rows.map((l) => l.j);
+    const quand = lecture.toISOString();
+    const elements = elementsDesChoix(masques, caches);
+    return { sorte: 'choix_ecrits', lecture: quand, nombre: elements.length, empreinte: empreinteDesChoix(quand, elements), masques, caches };
+  }, { lectureSeule: true });
+}
+
+/** Vérifie une liste reçue : sa forme, chaque numéro, son nombre et son empreinte. Lève une erreur au premier défaut. */
+export function verifierLesChoixEcrits(choix: unknown): ChoixEcrits {
+  if (choix === null || typeof choix !== 'object' || Array.isArray(choix)) refuser(`${NOM_DES_CHOIX} n’est pas une liste étiquetée`);
+  const l = choix as Record<string, unknown>;
+  if (Object.keys(l).sort().join(',') !== 'caches,empreinte,lecture,masques,nombre,sorte') refuser(`${NOM_DES_CHOIX} n’a pas la forme d’une liste étiquetée`);
+  if (l.sorte !== 'choix_ecrits') refuser(`${NOM_DES_CHOIX} attendue, une liste « ${String(l.sorte)} » reçue : deux listes ont-elles été échangées ?`);
+  const masque = (x: unknown): boolean => x !== null && typeof x === 'object' && !Array.isArray(x)
+    && Object.keys(x).sort().join(',') === 'auteur,joueur'
+    && typeof (x as Record<string, unknown>).joueur === 'string' && IDENTIFIANT.test((x as Record<string, string>).joueur ?? '')
+    && typeof (x as Record<string, unknown>).auteur === 'string' && IDENTIFIANT.test((x as Record<string, string>).auteur ?? '')
+    && (x as Record<string, string>).joueur !== (x as Record<string, string>).auteur;
+  if (!Array.isArray(l.masques) || !l.masques.every(masque)) refuser(`${NOM_DES_CHOIX} contient un masque qui n’a pas la forme attendue`);
+  if (!Array.isArray(l.caches) || !l.caches.every((x) => typeof x === 'string' && IDENTIFIANT.test(x))) {
+    refuser(`${NOM_DES_CHOIX} contient un numéro qui n’a pas la forme d’un identifiant`);
+  }
+  const masques = l.masques as ChoixEcrits['masques'];
+  const caches = l.caches as string[];
+  const elements = elementsDesChoix(masques, caches);
+  if (new Set(elements).size !== elements.length) refuser(`${NOM_DES_CHOIX} contient deux fois le même choix`);
+  const lecture = l.lecture;
+  if (typeof lecture !== 'string' || !INSTANT.test(lecture) || new Date(lecture).toISOString() !== lecture) refuser(`${NOM_DES_CHOIX} n’a pas une date de lecture lisible`);
+  if (l.nombre !== elements.length) refuser(`${NOM_DES_CHOIX} annonce ${String(l.nombre)} choix et en contient ${elements.length} : a-t-elle été coupée ?`);
+  if (l.empreinte !== empreinteDesChoix(lecture, elements)) refuser(`${NOM_DES_CHOIX} ne correspond plus à son empreinte : elle a changé depuis sa lecture`);
+  return { sorte: 'choix_ecrits', lecture, nombre: elements.length, empreinte: l.empreinte as string, masques, caches };
+}
+
+/** Geste 3, après le rejeu des départs : chaque masque et chaque affichage coupé de la liste remis, pour des joueurs
+ *  encore là. Rend ce qui est remis, et le nombre de choix passés faute de joueur. Rejoué, sans effet. */
+export async function rejouerLesChoixEcrits(menage: pg.Pool, choix: ChoixEcrits, instant: Date): Promise<{ masques: number; caches: number; sansJoueur: number }> {
+  const l = verifierLesChoixEcrits(choix);
+  return enTransaction(menage, { instant }, async (c) => {
+    const la = new Set((await c.query<{ id: string }>('SELECT id FROM joueur WHERE id = ANY ($1::uuid[])',
+      [[...new Set([...l.masques.flatMap((m) => [m.joueur, m.auteur]), ...l.caches])]])).rows.map((r) => r.id));
+    // Chaque choix passe par la base, qui vérifie le module et ne remet rien pour un joueur absent.
+    let masques = 0; let caches = 0; let sansJoueur = 0;
+    for (const m of l.masques) {
+      if (!la.has(m.joueur) || !la.has(m.auteur)) sansJoueur += 1;
+      if ((await c.query<{ ok: boolean }>('SELECT cloison_rejouer_masque($1, $2) AS ok', [m.joueur, m.auteur])).rows[0]?.ok === true) masques += 1;
+    }
+    for (const j of l.caches) {
+      if (!la.has(j)) sansJoueur += 1;
+      if ((await c.query<{ ok: boolean }>('SELECT cloison_rejouer_cache($1) AS ok', [j])).rows[0]?.ok === true) caches += 1;
+    }
+    return { masques, caches, sansJoueur };
+  });
+}
+
+/** Geste 4, pour ces choix : ceux d'un joueur encore là qui manquent. `ok` : aucun. Ne change rien. */
+export async function verifierLesChoixEcritsRejoues(menage: pg.Pool, choix: ChoixEcrits): Promise<{ ok: boolean; manquants: number }> {
+  const l = verifierLesChoixEcrits(choix);
+  const manquants = await enTransaction(menage, {}, async (c) => {
+    let n = 0;
+    for (const m of l.masques) {
+      const r = await c.query<{ manque: boolean }>(`SELECT EXISTS (SELECT 1 FROM joueur WHERE id = $1) AND EXISTS (SELECT 1 FROM joueur WHERE id = $2)
+        AND NOT EXISTS (SELECT 1 FROM ecrite_masquee WHERE joueur_id = $1 AND auteur_id = $2) AS manque`, [m.joueur, m.auteur]);
+      if (r.rows[0]?.manque === true) n += 1;
+    }
+    for (const j of l.caches) {
+      const r = await c.query<{ manque: boolean }>(`SELECT EXISTS (SELECT 1 FROM joueur WHERE id = $1)
+        AND NOT EXISTS (SELECT 1 FROM ecrites_cachees WHERE joueur_id = $1) AS manque`, [j]);
+      if (r.rows[0]?.manque === true) n += 1;
+    }
+    return n;
+  }, { lectureSeule: true });
+  return { ok: manquants === 0, manquants };
 }

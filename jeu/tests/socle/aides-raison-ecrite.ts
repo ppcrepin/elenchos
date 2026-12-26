@@ -47,9 +47,15 @@ export async function baseAvecLeBrouillon(mode: ModeRoles, garde?: GardeDeLaPhra
   return base;
 }
 
+/** Chaque chiffré de phrase envoyé à la base par ces tests : à chercher là où il ne doit pas être (un refus, le
+ *  journal de PostgreSQL). */
+export const CHIFFRES_ENVOYES: Buffer[] = [];
+
 /** Une phrase reconnaissable (le traceur), chiffrée comme le serveur le fera. */
 export function chiffrerLaPhrase(joueur: string, texte: string, phrase: string): Buffer {
-  return chiffrerEcrite(CLE_REPONSES_TEST, joueur, texte, phrase as PhraseEcrite);
+  const c = chiffrerEcrite(CLE_REPONSES_TEST, joueur, texte, phrase as PhraseEcrite);
+  CHIFFRES_ENVOYES.push(c);
+  return c;
 }
 
 /** La ligne de la trace, telle que le serveur l'enverra : un numéro tiré au hasard et 69 octets chiffrés (ici, tirés

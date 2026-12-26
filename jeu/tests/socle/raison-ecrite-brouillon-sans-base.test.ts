@@ -1,15 +1,15 @@
-// La raison écrite, lot 3 : ce que le brouillon de la base garantit sans base (D-153 point 1 ; D-158 points 2 et 8).
+// La raison écrite, lot 3 : ce que le brouillon de la base garantit sans base (D-153 point 1 ; D-158 ; D-161).
 // - le lanceur ne lit jamais le brouillon : il reste hors du dossier des migrations ;
-// - la trace d'un an part d'un geste si le porteur dit non : hors de sa partie, seules les lignes marquées la nomment ;
+// - le mot « brouillon » ne figure que dans le bloc de tête, qui part à la fusion : le reste est la forme finale ;
 // - les réglages des retraits se lisent, bornés ; les droits du brouillon s'ajoutent sans rien écraser ;
-// - un journal des retraits retouché, coupé ou mal formé est refusé avant tout rejeu.
+// - un journal des retraits, ou une liste des choix de blocage, retouché, coupé ou mal formé est refusé avant tout rejeu.
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 import {
   avecLaRaisonEcrite, CARTE_DE_LA_RAISON_ECRITE, droitsDeLaRaisonEcrite, lireLesReglagesDesRetraits, NOMS_DES_REGLAGES, RETRAITS_PAR_DEFAUT,
-  verifierLeJournalDesRetraits,
+  verifierLeJournalDesRetraits, verifierLesChoixEcrits,
 } from '../../src/base/brouillons/raison-ecrite.ts';
 import { CARTE } from '../../src/base/carte.ts';
 import { lireMigrations } from '../../src/base/migrations.ts';
@@ -26,17 +26,14 @@ describe('La raison écrite, le brouillon de la base, sans base', () => {
     for (const t of Object.keys(CARTE_DE_LA_RAISON_ECRITE)) assert.ok(!(t in CARTE), `${t} est déjà dans la carte en service`);
   });
 
-  test('la trace d’un an tient dans sa partie : hors d’elle, seules les lignes marquées « [TRACE] » la nomment', () => {
+  test('le brouillon est sous sa forme finale : « brouillon » ne figure que dans le bloc de tête, sans échafaudage', () => {
     const sql = readFileSync(FICHIER_DU_BROUILLON, 'utf8');
-    const debut = sql.indexOf('-- [TRACE] LA PARTIE DE LA TRACE');
-    assert.ok(debut > 0);
-    const avant = sql.slice(0, debut).split('\n');
-    const i = avant.findIndex((l) => l.includes('-- [TRACE] début'));
-    const j = avant.findIndex((l) => l.includes('-- [TRACE] fin'));
-    assert.ok(i > 0 && j > i);
-    const code = [...avant.slice(0, i), ...avant.slice(j + 1)].filter((l) => !l.trimStart().startsWith('--'));
-    for (const l of code) assert.ok(!/trace_ecrite|cloison_tracer_la_phrase|cloison_purger_les_traces/.test(l), l);
-    // Sans elle, aucune table de la carte ne la porte, et aucun droit ne la nomme, sauf la purge du ménage.
+    const lignes = sql.split('\n');
+    const fin = lignes.findIndex((l) => /^-- =+$/.test(l));
+    assert.ok(lignes[0]?.startsWith('-- [BROUILLON]') && fin > 0 && fin < 10);
+    for (const l of lignes.slice(fin + 1)) assert.ok(!/brouillon|\[TRACE\]/i.test(l), l);
+    assert.ok(!/p_borne|v_demonstration|cloison_tracer_la_phrase/.test(sql));
+    // La trace est dans la carte, et seul le ménage a un droit qui la nomme : la purge.
     assert.equal(CARTE_DE_LA_RAISON_ECRITE.trace_ecrite?.usage, 4);
     const droits = JSON.stringify(droitsDeLaRaisonEcrite());
     assert.deepEqual(droits.match(/trace[a-z_]*/g), ['traces']);
@@ -57,6 +54,8 @@ describe('La raison écrite, le brouillon de la base, sans base', () => {
     const tout = avecLaRaisonEcrite(DROITS);
     assert.equal(JSON.stringify(DROITS), avant);
     assert.deepEqual(tout.jeu.tables.raison_ecrite_texte, ['SELECT']);
+    assert.deepEqual(tout.jeu.tables.raison_ecrite, ['SELECT'], 'aucun module du jeu ne change la marque');
+    assert.deepEqual(tout.jeu.tables.raison_ecrite_retiree, ['SELECT', 'UPDATE(retrait_vu)']);
     assert.deepEqual(tout.menage.tables.raison_ecrite_texte, ['SELECT(joueur_id, texte_id)'], 'le ménage ne lit jamais le chiffré');
     assert.deepEqual(avecLaRaisonEcrite(DROITS, 'fenetre').menage.tables.raison_ecrite_texte, ['SELECT(joueur_id, texte_id)', 'DELETE']);
     for (const m of ['comptes', 'envoi', 'mesures'] as const) assert.deepEqual(tout[m], DROITS[m]);
@@ -74,5 +73,20 @@ describe('La raison écrite, le brouillon de la base, sans base', () => {
     refus({ ...base, nombre: 2, lignes: [ligne, ligne] }, /deux fois la même ligne/);
     refus({ ...base, nombre: 2, lignes: [ligne] }, /coupé/);
     refus({ ...base, lignes: [ligne] }, /empreinte/);
+  });
+
+  test('une liste des choix de blocage mal formée est refusée, avec une raison, avant tout rejeu', () => {
+    const j1 = '00000000-0000-4000-8000-000000000001'; const j2 = '00000000-0000-4000-8000-000000000002';
+    const refus = (l: unknown, raison: RegExp) => assert.throws(() => verifierLesChoixEcrits(l), raison);
+    refus([], /n’est pas une liste étiquetée/);
+    refus({ sorte: 'choix_ecrits' }, /n’a pas la forme/);
+    const base = { sorte: 'choix_ecrits', lecture: '2026-10-21T08:00:00.000Z', nombre: 1, empreinte: '0'.repeat(64), caches: [] };
+    refus({ ...base, sorte: 'choix', masques: [] }, /échangées/);
+    refus({ ...base, masques: [{ joueur: j1, auteur: j1 }] }, /un masque qui n’a pas la forme/);
+    refus({ ...base, masques: [{ joueur: j1, auteur: 'Marie' }] }, /un masque qui n’a pas la forme/);
+    refus({ ...base, masques: [], caches: ['x'] }, /identifiant/);
+    refus({ ...base, nombre: 2, masques: [], caches: [j1, j1] }, /deux fois le même choix/);
+    refus({ ...base, nombre: 2, masques: [{ joueur: j1, auteur: j2 }] }, /coupée/);
+    refus({ ...base, masques: [{ joueur: j1, auteur: j2 }] }, /empreinte/);
   });
 });
