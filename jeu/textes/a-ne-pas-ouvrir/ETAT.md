@@ -2259,3 +2259,20 @@ Elle complète la partie 1 sans rien en retirer ; aucune graine de la règle n'a
 - **Alignements faits avant** : le registre garde le premier jour (`premierJour`, commit `322b90a0`, seconde revue D6 : une clé de plus, exigée, date valide ; un autre premier jour bloque C21, « premier jour différent du registre ») ; la borne des fenêtres complètes compte aussi les rangs des lignes du registre et ceux que la déclaration retire dans la passe, s'ils portent un texte du jour (commit `9c7b5d96`, D1 ; ma première version, « une ligne dont le texte est encore un texte du jour », diffère du serveur dans un cas, corrigée) ; `cas_communs.py` ne rejoue pas la déclaration (elle se fait avec l'outil du serveur) : il lit le registre qu'elle donne et compte comme placés les rangs qu'elle retire, comme l'en-tête du fichier le prévoit.
 - **Résultat : tout concorde** (70 cas, 395 clés de formes, 651 écarts par forme, 92 constats de C21). Deux mutations vérifient que le fichier départage : sans les rangs retirés, 1 écart ; avec l'ancienne borne (sans les rangs déjà placés), 2 écarts. Les 27 essais inventés et les six essais de D-170 passent.
 - **Contrôles** : `construire.py` (P = 21 et 22, `--en-ligne 27`) : 34 textes, 0 bloquant, lot et fiches identiques à l'octet ; serveur `--lancement` : OK ; `npm run -s controle` : code 0.
+
+### 5. Le tirage (26 décembre 2026, 22 h 28 UTC ; « tu peux tirer » de l'orchestrateur ; règle et vérification inchangées depuis les commits `5068a95a` et `5bb6814e`)
+
+Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-source.json <scratchpad>/table-d171.json --d171 20261221 --en-ligne 27`. Chaque graine essayée, avec son seul résultat :
+
+- graine 20261221 : non admise
+- graine 20261222 : **admise** (premier ordre admis, gardé ; les graines 20261223 à 20261240 ne sont pas lancées)
+
+### 6. Sur l'ordre admis (détail des comptes : `notes/d171/contenu-d171-tirage.md`)
+
+- Les jours écrits gardent leur place ; les jours 28 à 31, rejugés à leur entrée, passent.
+- La vérification de D-171 : admis (écart 0 partout, 16 fenêtres jugées). Le contrôle du côté de D-170 point 7 (par type, pour comparaison avec le plan écarté) : près de la moitié pour les deux indices ; 2 soirs sur 29 où une règle impose le côté.
+- La mesure du côté sur le lot écrit : écart maximal 0.
+- **Confirmation de D-164 point 4 : oui** (formes connues, dans la vérification ; recomptée sur les trois formes, écart maximal 1) ; **premier mot du titre sur les jours écrits : oui** (écart maximal 1). Les lignes de D-170 point 8 et de D-164 point 6 peuvent partir, pour ce qui dépend de Contenu.
+- **La table du dépôt est refaite** (`table.json` ; `table.md` par `table_md.py` ; `controles.md` par `construire.py --en-ligne 27`) : 59 cases ; lot et fiches inchangés ; `construire.py` : 0 bloquant.
+- Le dernier commit du constructeur est `2ceb7efd`, celui du test 15 (orchestrateur) : rien à refaire.
+- `FORMAT.md`, partie 7 : le registre des entrées décrit (les textes proposés par le constructeur dans ses trois rapports, fondus, et ce que demande son dernier rapport : `premierJour`, obligatoire, que les outils de Contenu lisent et écrivent ; la borne des rangs déjà placés ; les déclarations ; l'import ; les cas communs).

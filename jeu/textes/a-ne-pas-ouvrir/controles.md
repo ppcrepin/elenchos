@@ -40,8 +40,9 @@ Lot écrit : 34 textes. Table : 59 cases.
 - C24 (lot écrit) : tension SO : 6 textes (attendu 2 à 5)
 - C24 (lot écrit) : tension EP : 7 textes (attendu 2 à 5)
 - C24 (lot écrit) : tension L : 1 textes (attendu 2 à 5)
+- C21 : aucun registre des entrées (entrees.json, à côté du lot) ; comme le serveur, le premier mot et l’objet sont jugés sur toute fenêtre du lot écrit, la phrase à son entrée par phrase-fixe.json
 - Phrase fixe (D-155) : 14 texte(s) au registre, jamais rejugés ; 0 entrant(s)
-- Phrase fixe (D-155 point 4), vieillissement des fenêtres qui finissent aux jours 32 à 58, sans nouveau texte à phrase : plus faible part d’adoptés, dès trois textes à phrase, 1 sur 5 (fenêtre 16-43) ; à un pour trois ou moins, dès quatre textes (retour à Game design avant d’ajouter un texte) : 5-32 : 3 adoptés sur 12, 9-36 : 2 adoptés sur 9, 10-37 : 2 adoptés sur 8, 16-43 : 1 adopté sur 5, 17-44 : 1 adopté sur 5, 18-45 : 1 adopté sur 4
+- Vieillissement (D-164 point 5 ; D-170 point 3), fenêtres complètes et fenêtres qui finissent aux jours 32 à 38, comptées sur les seuls jours écrits, sans texte nouveau : écart maximal objet du vote 1 (fenêtre 5-32), phrase fixe 1 (fenêtre 4-31), premier mot du titre 1 (fenêtre 5-32) ; écart de deux textes ou plus (retour à Game design avant toute mise en ligne) : aucun
 - C27 (premier jour 2026-12-21) T28 : vote de plus de 18 mois (vote du 2025-06-05, servi le 2027-01-09) [clé C27:T28:0eabcc39:vote.date]
 - C27 (premier jour 2026-12-21) T39 : vote de plus de 18 mois (vote du 2025-06-27, servi le 2027-01-16) [clé C27:T39:f3e0ec43:vote.date]
 - C27 (premier jour 2026-12-21) : 2 vote(s) de plus de 18 mois avant leur service sur 34 textes, plafond 6 (T28, T39)
@@ -53,4 +54,6 @@ Lot écrit : 34 textes. Table : 59 cases.
 - C24 (table entière) : tension SR : 10 textes (attendu 6 à 8)
 - C24 (table entière) : tension T : 4 textes (attendu 6 à 8)
 - C24 (table entière) : tension EP : 9 textes (attendu 6 à 8)
-- Phrase fixe (D-155, table entière) : 3 case(s) prévue(s) à phrase jugée(s) à leur entrée
+- C21 (table entière, D-162) : 25 case(s) prévue(s) à forme jugée(s) à leur entrée
+- D-171 point 3, issue des cases : chaque texte écrit a l'issue de sa case
+- Côté (D-171 point 3), lot écrit, jours 1 à 31, en ligne jusqu'au jour 27 : écart maximal indice A 0 (fenêtre 1-28), indice B 0 (fenêtre 1-28) ; écart de deux ou plus avec un soir pas encore en ligne (retour à Game design) : aucun

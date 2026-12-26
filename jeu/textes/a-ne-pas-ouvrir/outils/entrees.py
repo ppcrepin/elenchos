@@ -454,7 +454,9 @@ def registre_du_lot(jour, phrase, precedent=None, premier_jour=None):
 
 
 def ecrire_entrees(r):
-    """Le fichier du registre, comme `ecrireEntrees` (deux espaces, une fin de ligne)."""
+    """Le fichier du registre, comme `ecrireEntrees` (deux espaces, une fin de ligne) ; `premierJour` obligatoire."""
+    if not date_valide(r.get('premierJour')):
+        raise ValueError('premierJour : une date valide AAAA-MM-JJ est obligatoire au registre')
     lignes = [dict({'id': e['id'], 'rang': e['rang'], 'rangEntree': e['rangEntree'], 'cle': e['cle']},
                    **({'saute': True} if e['saute'] else {}))
               for e in sorted(r['entrees'].values(), key=lambda e: e['rang'])]
