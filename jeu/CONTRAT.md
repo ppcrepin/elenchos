@@ -97,9 +97,9 @@ Une seule exception, qui ne touche pas au jeu : `GET /api/etat` prolonge l'éch�
 
 ### 1.7 La forme des échanges
 
-- **JSON en UTF-8.** Un `POST` porte `Content-Type: application/json` ; son corps fait 16 Kio au plus. Un champ manquant, en trop ou hors liste donne `requete_invalide`. Une route qui n'attend rien (`envoi: null`, comme `POST /api/deconnexion`) accepte un corps vide ou `{}`. Un `GET` n'a pas de corps. Certaines réponses ont une taille fixe : elles finissent par des espaces et portent `Content-Type: application/vnd.elenchos+json; charset=utf-8` ; la liste est dans `DECISIONS-TECHNIQUES.md`, 1.18.
+- **JSON en UTF-8.** Un `POST` porte `Content-Type: application/json` ; son corps fait 16 Kio au plus, et peut finir par des espaces, que le serveur accepte toujours. Un champ manquant, en trop ou hors liste donne `requete_invalide`. Une route qui n'attend rien (`envoi: null`, comme `POST /api/deconnexion`) accepte un corps vide ou `{}`. Un `GET` n'a pas de corps. Certaines réponses ont une taille fixe : elles finissent par des espaces et portent `Content-Type: application/vnd.elenchos+json; charset=utf-8` et `Cache-Control: no-store, no-transform` ; la liste est dans `DECISIONS-TECHNIQUES.md`, 1.18.
 - **Toute réponse est une enveloppe** `Reponse<T>` : `ok`, `fabricationMinimale`, `horloge`, puis `donnees` ou `erreur`. Statut 200 si `ok`, sinon celui de la partie 6. Seule exception : `POST /api/recu`, envoyée par l'extension, répond 204 sans corps.
-- **`Cache-Control: no-store`** sur toute réponse `/api/`.
+- **`Cache-Control: no-store`** sur toute réponse `/api/` ; `no-store, no-transform` sur les réponses de taille fixe (`DECISIONS-TECHNIQUES.md`, 1.18).
 - **Trois en-têtes envoyés par l'application** à chaque demande :
   - `Authorization: Bearer {jeton}` s'il y a une session (provisoire ou compte) ;
   - `Elenchos-Fabrication: {numéro}`, le numéro de fabrication de l'application ;
