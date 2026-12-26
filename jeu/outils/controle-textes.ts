@@ -10,7 +10,7 @@
 //   node outils/controle-textes.ts [fichier …] [--premier-jour AAAA-MM-JJ] [--confirmations fichier]
 //                                  [--organes fichier] [--comptes] [--lancement]
 //                                  [--entrees fichier] [--inscrire-entrees] [--phrase-fixe "chaîne"]
-//                                  [--deplacements T12,T15] [--sautes T35] [--retraits T32]
+//                                  [--deplacements T12,T15] [--sautes T35] [--retraits T32] [--apres-retrait T15]
 //                                  [--phrase-attendue T12:9,T20:17]
 // Sans fichier : `textes/exemple.json`, et le vrai lot s'il est là (`textes/a-ne-pas-ouvrir/lot-test.json`).
 // Les confirmations de Contenu sont lues à côté de chaque lot (`confirmations.json`), sauf `--confirmations`.
@@ -18,10 +18,14 @@
 // (`entrees.json`), sauf `--entrees`. Absent : C21 juge le lot entier, comme avant D-162. Illisible : la même règle, et
 // le contrôle échoue, pour qu'on le voie. Avec `--premier-jour`, l'horloge de la machine dit quels textes sont servis
 // (leur jour est ouvert) : ils ne sont jamais jugés.
-// `--inscrire-entrees` : si le verdict d'un lot est bon (et que tout le contrôle passe), son registre est réécrit, une
-// ligne par texte du jour, avec sa clé de formes. Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe`
-// donne la chaîne exacte de la phrase fixe (Contenu), ou `--phrase-fixe null` si le serveur ne la compte pas ; ensuite, la
-// phrase est celle du registre, et ne se change pas ici. Le socle (D-164 point 2) est tout le lot déjà accepté sous la
+// `--inscrire-entrees` : si le verdict d'un lot `final` est bon (et que tout le contrôle passe), son registre est
+// réécrit, une ligne par texte du jour, avec son rang, son rang d'entrée et sa clé de formes. Sur un registre qui existe,
+// l'inscription demande `--premier-jour` (pour savoir ce qui est servi), et échoue si un texte d'un jour ouvert n'a pas
+// de ligne à son rang (à déclarer sauté). Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
+// la chaîne exacte de la phrase fixe (Contenu), mise en NFC, ou `--phrase-fixe null` si le serveur ne la compte pas ; une
+// phrase vide est refusée ; ensuite, la phrase est celle du registre, et ne se change pas ici. Sans `--inscrire-entrees`,
+// un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) fait échouer : le
+// registre part toujours avec le lot. La phrase tapée en ligne de commande reste dans l'historique du shell. Le socle (D-164 point 2) est tout le lot déjà accepté sous la
 // règle d'avant, en ligne ou pas encore, et rien d'autre : il se tire une fois, au changement de règle, du lot de travail
 // tel qu'il passe ce contrôle sans registre, avec `--phrase-attendue`.
 // `--deplacements` : les deux déplacements dispensés de jugement (D-164 point 2), que le registre reconnaît : le
@@ -29,7 +33,11 @@
 // qui prennent chacun le rang de l'autre ; leur ligne prend leur nouveau rang, et ils ne sont pas rejugés. Tout autre
 // déplacement est refusé ; sans déclaration, un texte déplacé est rejugé. `--sautes` : des textes placés à un rang dont
 // le jour s'est ouvert vide (D-075) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
-// des textes du jour (D-164 point 3) ; leur ligne est retirée. L'outil écrit chaque déclaration (identifiant seul).
+// des textes du jour (D-164 point 3) ; leur ligne est retirée. `--apres-retrait` : des textes dont le second décalage
+// dans le même sens comble la case d'un retrait urgent déclaré dans la même commande (D-166 point 1) ; Game design relit
+// après coup les fenêtres touchées. Un décalage se compte depuis le rang d'entrée, et passe la condition de D-166 point 1
+// (aucune fenêtre ne passe à un écart de deux, aucun écart de deux ne grandit). L'outil écrit chaque déclaration
+// (identifiant seul).
 // `--phrase-attendue` : les textes du jour qui portent la phrase fixe d'après le registre de Contenu (identifiant:rang) ;
 // toute différence avec ce que reconnaît le serveur fait échouer (D-164 point 2, le socle).
 // `--organes` : la copie réduite de l'open data (controles-textes.ts, `Organes`) pour C15 et C22.
@@ -44,7 +52,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  comptesDuVerdict, controlerFichierTextes, controlerLot, declarer, ecrireEntrees, estBloquant, ligneDuConstat, lireConfirmations,
+  cleDeFormes, comptesDuVerdict, controlerFichierTextes, controlerLot, declarer, ecrireEntrees, estBloquant, ligneDuConstat, lireConfirmations,
   lireEntrees, lireOrganes, registreDuLot, textesAPhrase, type LecturesDesEntrees, type Organes, type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { jourDeJeu } from '../src/serveur/horloge.ts';
@@ -68,6 +76,9 @@ export type OptionsOutil = {
   readonly deplacements?: readonly string[];
   readonly sautes?: readonly string[];
   readonly retraits?: readonly string[];
+  /** Des textes dont le second décalage dans le même sens comble la case d'un retrait déclaré en même temps (D-166
+   *  point 1, précision 2 de Game design ; `declarer`). */
+  readonly apresRetrait?: readonly string[];
   /** Les textes à phrase du registre de Contenu (« T12:9 ») ; `undefined` : pas de comparaison. */
   readonly phraseAttendue?: readonly string[];
   /** L'instant du contrôle, pour les textes servis (avec le premier jour) ; par défaut, l'horloge de la machine. */
@@ -115,20 +126,31 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     let entrees: RegistreDesEntrees | null | undefined = existsSync(fEntrees) ? lireEntrees(readFileSync(fEntrees)) : undefined;
     if (entrees === null) problemes.push(`textes, ${nom} : registre des entrées illisible`);
     const premierJour = o.premierJour ?? null;
+    // La phrase donnée ici, en NFC ; une chaîne vide ou faite d'espaces est refusée plus bas (revue, B1).
+    const phraseDonnee = typeof o.phraseFixe === 'string' ? (o.phraseFixe.trim() === '' ? '' : o.phraseFixe.normalize('NFC')) : o.phraseFixe;
     const jourDeJeuImport = premierJour === null ? null : jourDeJeu(o.maintenant ?? new Date());
-    const declarations = (o.deplacements?.length ?? 0) + (o.sautes?.length ?? 0) + (o.retraits?.length ?? 0);
+    const ouvert = (rang: number) => premierJour !== null && jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, rang) <= jourDeJeuImport;
+    const declarations = (o.deplacements?.length ?? 0) + (o.sautes?.length ?? 0) + (o.retraits?.length ?? 0) + (o.apresRetrait?.length ?? 0);
     if (declarations > 0) {
       const lu = controlerFichierTextes(readFileSync(f)).lot;
       if (!entrees || lu === null) problemes.push(`textes, ${nom} : des déclarations sans registre des entrées lisible`);
       else {
-        const ouvert = (rang: number) => premierJour !== null && jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, rang) <= jourDeJeuImport;
-        const d = declarer(entrees, lu, { deplacements: o.deplacements ?? [], sautes: o.sautes ?? [], retraits: o.retraits ?? [] }, ouvert);
+        const d = declarer(entrees, lu, {
+          deplacements: o.deplacements ?? [], sautes: o.sautes ?? [], retraits: o.retraits ?? [], apresRetrait: o.apresRetrait ?? [],
+        }, ouvert);
         problemes.push(...d.refus.map((x) => `textes, ${nom} : ${o.comptes ? 'déclaration refusée' : x}`));
         entrees = d.registre;
+        // Pour départager la condition de D-166 point 1 et sa variante stricte : rien n'en dépend ici.
+        if (d.stricte.length > 0) {
+          lignes.push(o.comptes ? `  Entrées : la variante stricte refuserait ${d.stricte.length} décalages.`
+            : `  Entrées : la variante stricte refuserait les décalages [${d.stricte.join(', ')}].`);
+        }
         const n = (l?: readonly string[]) => l?.length ?? 0;
         const ids = (l?: readonly string[]) => `[${(l ?? []).join(', ')}]`;
-        lignes.push(o.comptes ? `  Entrées : ${n(o.deplacements)} déplacements, ${n(o.sautes)} textes sautés et ${n(o.retraits)} retraits déclarés.`
-          : `  Entrées : déplacements déclarés ${ids(o.deplacements)}, textes sautés déclarés ${ids(o.sautes)}, retraits déclarés ${ids(o.retraits)}.`);
+        lignes.push(o.comptes
+          ? `  Entrées : ${n(o.deplacements)} déplacements, ${n(o.apresRetrait)} après un retrait, ${n(o.sautes)} textes sautés et ${n(o.retraits)} retraits déclarés.`
+          : `  Entrées : déplacements déclarés ${ids(o.deplacements)}, après un retrait ${ids(o.apresRetrait)}, textes sautés déclarés `
+            + `${ids(o.sautes)}, retraits déclarés ${ids(o.retraits)}.`);
       }
     }
     const options = {
@@ -158,8 +180,8 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
         : entrees === null ? '  Entrées : registre illisible ; C21 juge le lot entier.' : '  Entrées : aucun registre ; C21 juge le lot entier.');
     }
     if (o.phraseAttendue !== undefined && v.lot !== null && !v.lot.lot.exemple) {
-      const phrase = entrees ? entrees.phraseFixe : o.phraseFixe;
-      if (typeof phrase !== 'string') problemes.push(`textes, ${nom} : --phrase-attendue sans phrase fixe (registre ou --phrase-fixe)`);
+      const phrase = entrees ? entrees.phraseFixe : phraseDonnee;
+      if (typeof phrase !== 'string' || phrase === '') problemes.push(`textes, ${nom} : --phrase-attendue sans phrase fixe (registre ou --phrase-fixe)`);
       else {
         const trouves = new Set(textesAPhrase(v.lot, phrase));
         const attendus = new Set(o.phraseAttendue);
@@ -172,16 +194,34 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
         }
       }
     }
+    // Un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) : sans inscription,
+    // l'outil échoue. Le registre part toujours avec le lot ; sinon un texte servi pourrait n'avoir jamais eu sa ligne,
+    // et ressembler à un texte sauté (revue, B2).
+    if (entrees && !o.inscrireEntrees && v.lot !== null && !v.lot.lot.exemple && v.lot.lot.etat === 'final') {
+      const enRetard = v.lot.textes.filter((t) => {
+        const e = t.role === 'jour' ? entrees.entrees.get(t.id) : undefined;
+        return t.role === 'jour' && (e === undefined || e.rang !== t.rang || e.cle !== cleDeFormes(t, entrees.phraseFixe));
+      }).length;
+      if (enRetard > 0) problemes.push(`textes, ${nom} : registre des entrées pas à jour, ${enRetard} textes (relancer avec --inscrire-entrees)`);
+    }
     if (o.inscrireEntrees && v.lot !== null && !v.lot.lot.exemple) {
-      const phrase = entrees ? entrees.phraseFixe : o.phraseFixe;
-      if (entrees && o.phraseFixe !== undefined && o.phraseFixe !== entrees.phraseFixe) {
+      const phrase = entrees ? entrees.phraseFixe : phraseDonnee;
+      if (phraseDonnee === '') {
+        problemes.push(`textes, ${nom} : phrase fixe vide ou absente (--phrase-fixe "chaîne", ou --phrase-fixe null)`);
+      } else if (entrees && phraseDonnee !== undefined && phraseDonnee !== entrees.phraseFixe) {
         problemes.push(`textes, ${nom} : la phrase fixe du registre ne se change pas ici`);
       } else if (phrase === undefined) {
         problemes.push(`textes, ${nom} : un premier registre demande la phrase fixe (--phrase-fixe)`);
       } else if (o.lancement) {
         problemes.push(`textes, ${nom} : aucune inscription avec --lancement (le fichier n'est pas celui contrôlé)`);
+      } else if (v.lot.lot.etat !== 'final') {
+        problemes.push(`textes, ${nom} : aucune inscription d'un lot provisoire (une fiche en attente n'entre qu'une fois acceptée)`);
+      } else if (entrees && premierJour === null) {
+        problemes.push(`textes, ${nom} : l'inscription demande --premier-jour, pour savoir quels textes sont servis`);
+      } else if (v.constats.some((x) => x.motif === 'jour ouvert sans ligne')) {
+        problemes.push(`textes, ${nom} : un texte d'un jour ouvert n'a pas de ligne à son rang : à déclarer sauté (--sautes), rien n'est inscrit`);
       } else {
-        const r = registreDuLot(v, phrase, entrees ?? null);
+        const r = registreDuLot(v, phrase, entrees ?? null, ouvert);
         if (r === null) lignes.push('  Entrées : verdict en échec, rien à inscrire.');
         else {
           inscriptions.push({ fichier: fEntrees, contenu: ecrireEntrees(r) });
@@ -204,16 +244,18 @@ export function ecrireLesInscriptions(r: ResultatOutil): number {
 export function optionsDeLaLigne(args: readonly string[]): OptionsOutil {
   const valeur = (nom: string): string | null => { const i = args.indexOf(nom); return i >= 0 ? (args[i + 1] ?? null) : null; };
   const avecValeur = new Set(['--premier-jour', '--confirmations', '--organes', '--entrees', '--phrase-fixe', '--deplacements', '--sautes',
-    '--retraits', '--phrase-attendue']);
+    '--retraits', '--apres-retrait', '--phrase-attendue']);
   const liste = (nom: string): string[] => (valeur(nom) ?? '').split(',').map((x) => x.trim()).filter((x) => x !== '');
-  const phrase = valeur('--phrase-fixe');
+  // Une phrase fixe absente (rien après l'option, ou une autre option) ou vide vaut '' : l'outil la refuse. En NFC.
+  const brute = valeur('--phrase-fixe');
+  const phrase = brute === null || brute.startsWith('--') ? '' : brute.normalize('NFC');
   return {
     fichiers: args.filter((a, i) => !a.startsWith('--') && !avecValeur.has(args[i - 1] ?? '')),
     premierJour: valeur('--premier-jour'), confirmations: valeur('--confirmations'), organes: valeur('--organes'),
     comptes: args.includes('--comptes'), lancement: args.includes('--lancement'),
     entrees: valeur('--entrees'), inscrireEntrees: args.includes('--inscrire-entrees'),
-    ...(args.includes('--phrase-fixe') ? { phraseFixe: phrase === 'null' ? null : phrase ?? '' } : {}),
-    deplacements: liste('--deplacements'), sautes: liste('--sautes'), retraits: liste('--retraits'),
+    ...(args.includes('--phrase-fixe') ? { phraseFixe: phrase === 'null' ? null : phrase } : {}),
+    deplacements: liste('--deplacements'), sautes: liste('--sautes'), retraits: liste('--retraits'), apresRetrait: liste('--apres-retrait'),
     ...(args.includes('--phrase-attendue') ? { phraseAttendue: liste('--phrase-attendue') } : {}),
   };
 }

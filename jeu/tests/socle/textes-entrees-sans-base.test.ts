@@ -12,14 +12,15 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import type { FichierTextes } from '../../src/contrat.ts';
 import {
-  cleDeFormes, controlerLot, declarer, ecrireEntrees, empreinteDuTexte, entreePasse, ligneDuConstat, lireEntrees, portePhraseFixe,
-  registreDuLot, textesSautes, type OptionsControle,
+  cleDeFormes, controlerLot, declarer, ecartDeForme, ecartsMaximaux, ecrireEntrees, empreinteDuTexte, entreePasse, ligneDuConstat,
+  lireEntrees, portePhraseFixe, registreDuLot, textesSautes, type OptionsControle, type RegistreDesEntrees,
 } from '../../src/serveur/controles-textes.ts';
 import { ajouterJours, instantParis, jourDeJeu } from '../../src/serveur/horloge.ts';
-import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes } from '../../src/serveur/textes.ts';
+import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU } from '../../src/serveur/textes.ts';
+import { assainir } from '../../src/serveur/journal.ts';
 import { controlerLesTextes, ecrireLesInscriptions, optionsDeLaLigne } from '../../outils/controle-textes.ts';
 import {
-  casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, P, PHRASE_INVENTEE, registreDe, rejouer, type Cas,
+  casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, P, PHRASE_INVENTEE, reduit, registreDe, rejouer, type Cas,
 } from '../../outils/cas-communs-c21.ts';
 import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
 
@@ -35,6 +36,7 @@ function rejouerLesCas(prefixe: string): void {
   assert.ok(choisis.length > 0, prefixe);
   for (const c of choisis) assert.deepEqual(rejouer(c.lot, c.entrees, c), c.attendu, `${c.nom} : ${c.explication}`);
 }
+const raisons = (d: { refus: string[] }) => d.refus.map((x) => x.split(' : ')[1]);
 const c21 = (lot: FichierTextes, o: OptionsControle) => controlerLot(lot, o).constats.filter((x) => x.controle === 'C21').map(ecrit);
 function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
   const copie = structuredClone(lot) as any;
@@ -57,6 +59,28 @@ describe('C21 avec le registre des entrées (D-162)', () => {
       assert.deepEqual(illisible.filter((x) => x.motif !== 'registre des entrées illisible'), avant);
       assert.equal(illisible.filter((x) => x.motif === 'registre des entrées illisible' && x.sorte === 'note').length, 1);
     }
+    // L'instantané du code d'avant D-162 (commit f0f84e79), versé au dépôt : les mêmes constats de C21, sans registre.
+    const ancien = JSON.parse(readFileSync(join(RACINE_DU_JEU, 'tests', 'socle', 'c21-ancien-chemin.json'), 'utf8')) as { verdicts: Record<string, unknown[]> };
+    const dujour = (l: any, r: number) => l.textes.find((t: any) => t.role === 'jour' && t.rang === r);
+    const titres = (lot: FichierTextes, rangs: number[]) => muter(lot, (l) => { for (const r of rangs) dujour(l, r).titre = `Tramways de l'essai numéro ${r}`; });
+    const sansP = lotInvente();
+    const huit: Record<string, FichierTextes> = {
+      invente: sansP, tramways: titres(sansP, [1, 3, 5]),
+      amendements: muter(sansP, (l) => { for (const r of [2, 4, 6]) Object.assign(dujour(l, r).vote, { objet: 'amendement' }); }),
+      lancement7: lotDeLancement(sansP, 7), lancement7tram: titres(lotDeLancement(sansP, 7), [2, 4, 6]),
+      lancement20tram: titres(lotDeLancement(sansP, 20), [2, 4, 6, 8, 10, 12, 14]),
+      lancement29vieilli: titres(lotDeLancement(sansP, 29), [1, 2, 3, 4, 6]), lancement31: lotDeLancement(sansP, 31),
+    };
+    let vus = 0;
+    for (const [nom, lot] of Object.entries(huit)) {
+      for (const o of [{ premierJour: P }, {}, { premierJour: P, jourImport: '2027-03-01' }]) {
+        const attendu = ancien.verdicts[`${nom}:${JSON.stringify(o)}`];
+        assert.ok(attendu, nom);
+        assert.deepEqual(JSON.parse(JSON.stringify(controlerLot(lot, o).constats.filter((x) => x.controle === 'C21'))), attendu, nom);
+        vus += 1;
+      }
+    }
+    assert.equal(vus, Object.keys(ancien.verdicts).length);
     // Le lot inventé passe toujours, avec ses deux notes seulement.
     assert.deepEqual(controlerLot(complet, { premierJour: P }).constats.map((x) => `${x.controle}:${x.sorte}`).sort(), ['C22:note', 'C4:note']);
   });
@@ -84,18 +108,6 @@ describe('C21 avec le registre des entrées (D-162)', () => {
     const d = declarer(lireEntrees(Buffer.from(issue.entrees!))!, issue.lot, { deplacements: [idDuRang(3), 'T98'] });
     assert.equal(d.refus.length, 2);
     assert.ok(d.refus.every((x) => !x.toLowerCase().includes('tramways')));
-    // Un échange où un compte de forme bouge n'est pas une dispense : refusé, et les deux textes sont rejugés.
-    const echange = cas('8-rang-change');
-    const e = declarer(lireEntrees(Buffer.from(echange.entrees!))!, echange.lot, { deplacements: [idDuRang(6), idDuRang(8)] });
-    assert.deepEqual(e.refus.map((x) => x.split(' : ')[1]), ['échange déclaré qui fait bouger un compte de forme', 'échange déclaré qui fait bouger un compte de forme']);
-    // Un texte servi ne se déplace pas, et rien ne se déplace vers un jour ouvert.
-    const dec = cas('8-decalage-declare');
-    const r29 = registreDe(lotVieilli(29), 29);
-    assert.equal(declarer(r29, dec.lot, { deplacements: [idDuRang(6), idDuRang(7)] }, (rang) => rang <= 6).refus.length, 2);
-    assert.equal(declarer(r29, dec.lot, { deplacements: [idDuRang(6), idDuRang(7)] }, (rang) => rang <= 5).refus.length, 0);
-    // Un déplacement de plus d'un rang, seul, n'est ni un décalage ni un échange.
-    const loin = muter(lotVieilli(29), (l) => { l.textes.find((t: any) => t.id === idDuRang(6)).rang = 9; l.textes.find((t: any) => t.id === idDuRang(9)).rang = 6; });
-    assert.equal(declarer(registreDe(lotVieilli(29), 29), loin, { deplacements: [idDuRang(6)] }).refus.length, 1);
   });
 
   test('9. une réserve devenue texte du jour est jugée ; la ligne du texte qu’elle remplace se retire, explicitement', () => {
@@ -110,20 +122,29 @@ describe('C21 avec le registre des entrées (D-162)', () => {
 
   test('11. le registre : une ligne orpheline bloque ; illisible, la règle d’avant revient ; un doublon le rend illisible', () => {
     rejouerLesCas('11-');
-    const bon = { format: 'elenchos-entrees/1', phraseFixe: PHRASE_INVENTEE, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }, { id: 'T05', rang: 2, cle: '89abcdef', saute: true }] };
+    const bon = {
+      format: 'elenchos-entrees/1', phraseFixe: PHRASE_INVENTEE,
+      entrees: [{ id: 'T04', rang: 1, rangEntree: 2, cle: '0123abcd' }, { id: 'T05', rang: 2, rangEntree: 2, cle: '89abcdef', saute: true }],
+    };
     const lu = lireEntrees(Buffer.from(JSON.stringify(bon)));
     assert.ok(lu);
     assert.equal(lu.phraseFixe, PHRASE_INVENTEE);
-    assert.deepEqual([...lu.entrees.values()], [{ id: 'T04', rang: 1, cle: '0123abcd', saute: false }, { id: 'T05', rang: 2, cle: '89abcdef', saute: true }]);
+    assert.deepEqual([...lu.entrees.values()], [
+      { id: 'T04', rang: 1, rangEntree: 2, cle: '0123abcd', saute: false }, { id: 'T05', rang: 2, rangEntree: 2, cle: '89abcdef', saute: true },
+    ]);
+    // La phrase relue est en NFC.
+    assert.equal(lireEntrees(Buffer.from(JSON.stringify({ ...bon, phraseFixe: 'E\u0301cluse inventée.' })))?.phraseFixe, 'Écluse inventée.');
     assert.deepEqual(lireEntrees(Buffer.from(ecrireEntrees(lu))), lu);
     assert.ok(lireEntrees(Buffer.from(JSON.stringify({ ...bon, phraseFixe: null }))));
+    const l = (x: object) => ({ ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1, cle: '0123abcd', ...x }] });
     const mauvais: unknown[] = [
       { ...bon, format: 'elenchos-entrees/2' }, { ...bon, phraseFixe: '' }, { ...bon, phraseFixe: 3 }, { format: bon.format, entrees: [] },
-      { ...bon, autre: 1 }, { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }, { id: 'T04', rang: 2, cle: '0123abcd' }] },
-      { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }, { id: 'T05', rang: 1, cle: '0123abcd' }] },
-      { ...bon, entrees: [{ id: 'T4', rang: 1, cle: '0123abcd' }] }, { ...bon, entrees: [{ id: 'T04', rang: 0, cle: '0123abcd' }] },
-      { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123ABCD' }] }, { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd', saute: false }] },
-      { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd', note: 'x' }] }, { ...bon, entrees: [{ id: 'T04', rang: 1 }] },
+      { ...bon, autre: 1 },
+      { ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1, cle: '0123abcd' }, { id: 'T04', rang: 2, rangEntree: 2, cle: '0123abcd' }] },
+      { ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1, cle: '0123abcd' }, { id: 'T05', rang: 1, rangEntree: 1, cle: '0123abcd' }] },
+      l({ id: 'T4' }), l({ rang: 0 }), l({ rangEntree: 0 }), l({ rangEntree: 1.5 }), l({ rangEntree: '1' }), l({ cle: '0123ABCD' }),
+      l({ saute: false }), l({ note: 'x' }), { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }] },
+      { ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1 }] },
     ];
     for (const m of mauvais) assert.equal(lireEntrees(Buffer.from(JSON.stringify(m))), null, JSON.stringify(m));
     assert.equal(lireEntrees(Buffer.from('{')), null);
@@ -161,7 +182,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
       for (const r of [1, 2, 3, 4, 6]) duJour(r).titre = `${TRACE} de l'essai numéro ${r}`;
       for (const r of [2, 3, 4, 6, 30]) duJour(r).lignes[2] = phrase;
     });
-    const registre = registreDe(lot, 29, phrase, { en_plus: [{ id: 'T98', rang: 98, cle: '0123abcd', saute: false }] });
+    const registre = registreDe(lot, 29, phrase, { en_plus: [{ id: 'T98', rang: 98, rangEntree: 98, cle: '0123abcd', saute: false }] });
     for (const o of [{ premierJour: P, entrees: registre }, { premierJour: P }, { premierJour: P, entrees: null }] as OptionsControle[]) {
       const v = controlerLot(lot, o);
       const tout = JSON.stringify(v.constats) + v.constats.map(ligneDuConstat).join('\n');
@@ -216,6 +237,175 @@ describe('C21 avec le registre des entrées (D-162)', () => {
     assert.equal(entreePasse(3, 0, false), true); // 3 A pour 1 R : la part des rejetés monte
     assert.equal(entreePasse(4, 2, false), true); // 4 A pour 3 R
     assert.equal(entreePasse(10, 4, true), false); // 11 A pour 4 R : le côté en excès
+  });
+});
+
+describe('les déclarations de Contenu : le décalage d’un rang, l’échange, le retrait (D-166 point 1)', () => {
+  const l29 = lotVieilli(29);
+  const r29 = registreDe(l29, 29);
+  const placer = (lot: FichierTextes, places: Record<string, number>) => muter(lot, (l) => {
+    for (const [id, rang] of Object.entries(places)) l.textes.find((t: any) => t.id === id).rang = rang;
+  });
+  const avecLignes = (r: RegistreDesEntrees, lignes: Record<string, { rang: number; rangEntree: number }>, lot: FichierTextes): RegistreDesEntrees => {
+    const entrees = new Map(r.entrees);
+    for (const [id, x] of Object.entries(lignes)) {
+      const t = lot.textes.find((y) => y.id === id)!;
+      entrees.set(id, { id, ...x, cle: cleDeFormes(t, r.phraseFixe), saute: false });
+    }
+    return { phraseFixe: r.phraseFixe, entrees };
+  };
+
+  test('refusés : un texte qui n’a pas bougé, un texte servi ou vers un jour ouvert, un texte à deux rangs de son rang d’entrée', () => {
+    assert.deepEqual(raisons(declarer(r29, l29, { deplacements: [idDuRang(5)] })), ['déplacement déclaré d\'un texte qui n\'a pas bougé depuis sa ligne']);
+    const decale = cas('8-decalage-declare').lot;
+    assert.deepEqual(raisons(declarer(r29, decale, { deplacements: ['T32'] }, (rang) => rang <= 29)), ['déplacement déclaré d\'un texte servi, ou vers un jour ouvert']);
+    assert.deepEqual(raisons(declarer(r29, decale, { deplacements: ['T32'] }, (rang) => rang <= 28)), []);
+    const loin = placer(l29, { [idDuRang(6)]: 9, [idDuRang(9)]: 6 });
+    assert.deepEqual(raisons(declarer(r29, loin, { deplacements: [idDuRang(6)] })),
+      ['déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré']);
+  });
+
+  test('le rang d’entrée : un second décalage dans le même sens est refusé ; le retour au rang d’entrée est un décalage', () => {
+    // T32 est entré au rang 29, puis a été décalé au rang 30 (sa ligne : rang 30, rang d'entrée 29). T33 a sa ligne au 29.
+    const l31 = lotVieilli(31);
+    const apres1 = avecLignes(r29, { T32: { rang: 30, rangEntree: 29 }, T33: { rang: 29, rangEntree: 29 } }, l31);
+    const marche = placer(l31, { T32: 31, T33: 29, T34: 30 });
+    assert.deepEqual(raisons(declarer(apres1, marche, { deplacements: ['T32'] })),
+      ['déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré']);
+    const retour = placer(l31, { T32: 29, T34: 30, T33: 31 });
+    const d = declarer(apres1, retour, { deplacements: ['T32'] });
+    assert.deepEqual(raisons(d), []);
+    assert.deepEqual(d.registre.entrees.get('T32'), { ...apres1.entrees.get('T32'), rang: 29 });
+  });
+
+  test('deux voisins qui échangent leurs rangs forment un échange, pas deux décalages ; chacun prend le rang d’entrée de l’autre', () => {
+    const c = cas('8-voisins-echange-declare');
+    assert.deepEqual(raisons(declarer(r29, c.lot, { deplacements: [idDuRang(6), idDuRang(7)] })),
+      ['échange déclaré qui fait bouger un compte de forme', 'échange déclaré qui fait bouger un compte de forme']);
+    const lu = lireEntrees(Buffer.from(cas('8-voisins-echange-ou-rien-ne-bouge').entrees!))!;
+    assert.deepEqual([lu.entrees.get(idDuRang(4)), lu.entrees.get(idDuRang(5))].map((e) => [e?.rang, e?.rangEntree]), [[5, 5], [4, 4]]);
+    // Un échange lointain aussi : chaque texte emporte le rang d'entrée de l'autre (Game design, précision 1).
+    const loin = cas('8-echange-declare');
+    const r = lireEntrees(Buffer.from(loin.entrees!))!;
+    assert.deepEqual([r.entrees.get(idDuRang(4)), r.entrees.get(idDuRang(6))].map((e) => [e?.rang, e?.rangEntree]), [[6, 6], [4, 4]]);
+  });
+
+  test('la condition du décalage (option C) : refusé si une fenêtre passe à un écart de deux', () => {
+    // Le frein : « Tramways » à 2, 4, 6, 8, 10 (R) et 3 (A) ; T32, « Tramways », rejeté, inscrit au rang 29. [1..28] compte
+    // 1 A pour 5 R (écart 1). T32 décalé au rang 28 : [1..28] passe à 1 A pour 6 R, écart 2 : refusé.
+    const frein = cas('3-frein-cote-en-exces').lot;
+    const r = registreDe(frein, 29);
+    const decale = placer(frein, { T32: 28, T31: 29 });
+    assert.deepEqual(raisons(declarer(r, decale, { deplacements: ['T32'] })), ['décalage déclaré qui fait monter un écart de forme']);
+    // Le même décalage du texte d'à côté (T31, qui ne porte pas « Tramways ») passe.
+    assert.deepEqual(raisons(declarer(r, decale, { deplacements: ['T31'] })), []);
+    // La variante stricte refuserait aussi un écart qui passe de zéro à un ; l'outil le dit, sans rien décider. Sur le lot
+    // vieilli de 31 jours, T34 prend « Tramways », rejeté, au rang 31, puis passe au rang 30 : [3..30] passe de 1 A pour
+    // 2 R (écart 0) à 1 A pour 3 R (écart 1). La condition le laisse passer ; la variante stricte non.
+    const l31 = muter(lotVieilli(31), (l) => {
+      const t = l.textes.find((x: any) => x.id === 'T34');
+      t.titre = "Tramways de l'essai numéro 31";
+      Object.assign(t.vote, { issue: 'rejete', etape: 'aucune' });
+    });
+    const d31 = declarer(registreDe(l31, 31), placer(l31, { T34: 30, T33: 31 }), { deplacements: ['T34'] });
+    assert.deepEqual([raisons(d31), d31.stricte], [[], ['T34']]);
+  });
+
+  test('après un retrait urgent, un second décalage dans le même sens qui comble la case passe, s’il est déclaré (`--apres-retrait`)', () => {
+    // T15 est entré au rang 12 et T14 au rang 11 ; un premier décalage les a mis au 11 et au 12. Le retrait de T13 (rang 10)
+    // laisse sa case : T15 passe au 10 (deux rangs de son rang d'entrée, dans le même sens), T14 revient au 11, T67 entre au 12.
+    const l0 = lotVieilli(29, 3);
+    const l1 = placer(l0, { T15: 11, T14: 12 });
+    const r1 = avecLignes(registreDe(l1, 29), { T15: { rang: 11, rangEntree: 12 }, T14: { rang: 12, rangEntree: 11 } }, l1);
+    const l2 = muter(l1, (l) => {
+      Object.assign(l.textes.find((t: any) => t.id === 'T13'), { role: 'reserve', rang: 1 });
+      Object.assign(l.textes.find((t: any) => t.id === 'T67'), { role: 'jour', rang: 12 });
+      l.textes.find((t: any) => t.id === 'T15').rang = 10;
+      l.textes.find((t: any) => t.id === 'T14').rang = 11;
+    });
+    const ok = declarer(r1, l2, { retraits: ['T13'], deplacements: ['T14'], apresRetrait: ['T15'] });
+    assert.deepEqual(raisons(ok), []);
+    assert.deepEqual([ok.registre.entrees.get('T15')?.rang, ok.registre.entrees.get('T15')?.rangEntree, ok.registre.entrees.has('T13')], [10, 12, false]);
+    const sansDeclaration = 'déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré';
+    assert.deepEqual(raisons(declarer(r1, l2, { retraits: ['T13'], deplacements: ['T14', 'T15'] })), [sansDeclaration]);
+    assert.deepEqual(raisons(declarer(r1, l2, { deplacements: ['T14'], apresRetrait: ['T15'] })), [sansDeclaration]);
+    assert.deepEqual(optionsDeLaLigne(['--apres-retrait', 'T15,T16']).apresRetrait, ['T15', 'T16']);
+  });
+
+  test('le rang d’entrée inscrit : remis à son rang au socle, gardé par un décalage, renouvelé par un jugement à l’entrée', () => {
+    const socle = registreDuLot(controlerLot(lotVieilli(28), { premierJour: P }), PHRASE_INVENTEE, null)!;
+    assert.ok([...socle.entrees.values()].every((e) => e.rangEntree === e.rang));
+    const c = cas('8-decalage-declare');
+    const declare = lireEntrees(Buffer.from(c.entrees!))!;
+    const v = controlerLot(c.lot, { premierJour: P, entrees: declare });
+    assert.equal(v.ok, true, v.constats.filter((x) => x.sorte === 'bloquant').map(ligneDuConstat).join(' / '));
+    const r = registreDuLot(v, PHRASE_INVENTEE, declare)!;
+    assert.deepEqual([r.entrees.get('T32')?.rang, r.entrees.get('T32')?.rangEntree, r.entrees.get('T33')?.rangEntree], [30, 29, 29]);
+    // Une entrée rejugée repart de son rang ; un texte servi, corrigé, garde le sien.
+    const issue = cas('8-issue-changee-qui-passe');
+    const avant = avecLignes(r29, { [idDuRang(4)]: { rang: 4, rangEntree: 3 } }, l29);
+    const vi = controlerLot(issue.lot, { premierJour: P, entrees: avant });
+    assert.equal(registreDuLot(vi, PHRASE_INVENTEE, avant)?.entrees.get(idDuRang(4))?.rangEntree, 4);
+    const corrige = cas('13-servi-corrige');
+    const avant13 = avecLignes(r29, { [idDuRang(10)]: { rang: 10, rangEntree: 11 } }, l29);
+    const vc = controlerLot(corrige.lot, { premierJour: P, jourDeJeuImport: corrige.jourDeJeuImport, entrees: avant13 });
+    assert.equal(registreDuLot(vc, PHRASE_INVENTEE, avant13, (rang) => rang <= 12)?.entrees.get(idDuRang(10))?.rangEntree, 11);
+    // Un lot provisoire n'est pas inscrit.
+    const provisoire = muter(lotVieilli(28), (l) => { l.lot.etat = 'provisoire'; });
+    assert.equal(registreDuLot(controlerLot(provisoire, { premierJour: P }), PHRASE_INVENTEE, null), null);
+  });
+});
+
+describe('l’écart (D-164 point 5 ; D-166 point 2)', () => {
+  test('deux pour six, quatre pour dix ; un écart nul est une fenêtre dans les bornes de C21', () => {
+    assert.deepEqual([ecartDeForme(2, 4), ecartDeForme(1, 5), ecartDeForme(0, 6)], [0, 1, 2]);
+    assert.deepEqual([ecartDeForme(4, 6), ecartDeForme(3, 7), ecartDeForme(2, 8), ecartDeForme(8, 2)], [0, 1, 2, 2]);
+    assert.deepEqual([ecartDeForme(0, 2), ecartDeForme(0, 3), ecartDeForme(1, 3), ecartDeForme(0, 4), ecartDeForme(1, 6)], [0, 1, 1, 2, 2]);
+    for (let a = 0; a <= 15; a++) {
+      for (let r = 0; r <= 15; r++) {
+        const n = a + r;
+        assert.equal(ecartDeForme(a, r) === 0, n < 3 || (3 * a >= n && 3 * a <= 2 * n), `${a}/${r}`);
+      }
+    }
+  });
+
+  test('l’écart maximal compte les fenêtres qui finissent après le dernier rang ; une note à deux ou plus', () => {
+    assert.deepEqual(ecartsMaximaux(cas('3-frein-cote-en-exces').lot.textes, PHRASE_INVENTEE).get('titre:tramways'), { ecart: 2, fenetre: 2 });
+    // « Tramways » à 1 et 3 (A), 24, 26, 28 et 30 (R), sur 30 rangs : les fenêtres pleines ont un écart de 1 au plus ;
+    // [4..31], écrite jusqu'au rang 30, compte 0 A pour 4 R : écart 2.
+    const lot = muter(lotDeLancement(lotInvente({ premierJour: P }), 30), (l) => {
+      for (const r of [1, 3, 24, 26, 28, 30]) l.textes.find((t: any) => t.role === 'jour' && t.rang === r).titre = `Tramways de l'essai numéro ${r}`;
+    });
+    assert.deepEqual(ecartsMaximaux(lot.textes, null).get('titre:tramways'), { ecart: 2, fenetre: 4 });
+    const constats = c21(lot, { premierJour: P, entrees: registreDe(lot, 30) });
+    assert.ok(constats.includes('note||premier mot du titre:fenetre:4:ecart:2|écart de deux textes ou plus'), constats.join(' / '));
+    assert.ok(!constats.some((x) => x.startsWith('bloquant')));
+    // Sans registre, l'ancien chemin ne la donne pas (il reste identique).
+    assert.ok(!c21(lot, { premierJour: P }).some((x) => x.includes('écart')));
+    // Un texte sauté ne compte dans aucune fenêtre de l'écart.
+    assert.equal(ecartsMaximaux(lot.textes, null, new Set([idDuRang(30)])).get('titre:tramways')?.ecart, 1);
+  });
+});
+
+describe('le premier mot : minuscules, NFD, espace insécable (revue, B3 ; D-166 point 4)', () => {
+  test('NFD : la même clé que NFC ; une espace insécable : une autre clé ; C2 refuse les deux titres', () => {
+    const sha8 = (x: string) => createHash('sha256').update(x, 'utf8').digest('hex').slice(0, 8);
+    const cle = (nom: string) => cleDeFormes(cas(`premier-mot-${nom}`).lot.textes.find((t) => t.id === 'T32')!, PHRASE_INVENTEE);
+    assert.equal(cle('majuscule-accentuee'), sha8('["elenchos-formes/1","écluses","texte","adopte",false]'));
+    assert.equal(cle('titre-en-nfd'), cle('majuscule-accentuee'));
+    assert.equal(cle('espace-insecable'), sha8('["elenchos-formes/1","écluses\u00a0de","texte","adopte",false]'));
+    const c2 = (nom: string) => controlerLot(cas(`premier-mot-${nom}`).lot, { premierJour: P }).constats.filter((x) => x.controle === 'C2').map((x) => x.motif);
+    assert.deepEqual(c2('majuscule-accentuee'), []);
+    assert.ok(c2('titre-en-nfd').includes('pas en NFC'));
+    assert.ok(c2('espace-insecable').includes('espace insécable'));
+  });
+});
+
+describe('le journal d’un refus d’import (D-166 point 3)', () => {
+  test('le motif du refus, tiré de la liste fermée, jamais une valeur', () => {
+    assert.deepEqual(assainir({ evenement: 'demarrage', detail: 'textes refuses', erreur: 'C21', motif: 'texte sauté non déclaré' }),
+      { evenement: 'demarrage', detail: 'textes refuses', erreur: 'C21', motif: 'texte sauté non déclaré' });
+    assert.equal(assainir({ evenement: 'demarrage', detail: 'textes refuses', erreur: 'C21', motif: 'Tramways' }).motif, 'autre');
   });
 });
 
@@ -281,22 +471,27 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       assert.equal(ecrireLesInscriptions(r), 1);
       assert.equal(readFileSync(fEntrees, 'utf8'), cas('2-fenetre-vieillie').entrees);
       // Le jour 29 entre : la règle d'avant l'aurait refusé ; le registre prend sa ligne.
-      r = lancer(lotVieilli(29), ['--inscrire-entrees']);
+      // Sans inscription, un registre qui ne suit pas le lot fait échouer l'outil.
+      assert.deepEqual(lancer(lotVieilli(28), []).problemes, []);
+      assert.ok(lancer(lotVieilli(29), []).problemes.some((x) => x.includes('registre des entrées pas à jour, 1 textes')));
+      // Sur un registre qui existe, l'inscription demande le premier jour, pour savoir quels textes sont servis.
+      assert.ok(lancer(lotVieilli(29), ['--inscrire-entrees']).problemes.some((x) => x.includes('--premier-jour')));
+      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', P]);
       assert.deepEqual(r.problemes, []);
       assert.equal(ecrireLesInscriptions(r), 1);
       assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.size, 29);
       assert.equal(readFileSync(fEntrees, 'utf8'), ecrireEntrees(registreDe(lotVieilli(29), 29)));
       // Un texte bloqué : rien n'est inscrit, le registre ne bouge pas.
       const avant = readFileSync(fEntrees, 'utf8');
-      r = lancer(cas('8-premier-mot-change').lot, ['--inscrire-entrees']);
+      r = lancer(cas('8-premier-mot-change').lot, ['--inscrire-entrees', '--premier-jour', P]);
       assert.ok(r.problemes.length > 0);
       assert.equal(ecrireLesInscriptions(r), 0);
       assert.equal(readFileSync(fEntrees, 'utf8'), avant);
       // La phrase du registre ne se change pas ici.
-      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--phrase-fixe', 'Une autre phrase inventée.']);
+      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', P, '--phrase-fixe', 'Une autre phrase inventée.']);
       assert.ok(r.problemes.some((x) => x.includes('ne se change pas')));
       // Un échange déclaré, où rien ne bouge : les textes ne sont pas rejugés, et leurs lignes prennent leurs rangs.
-      r = lancer(cas('8-echange-declare').lot, ['--inscrire-entrees', '--deplacements', `${idDuRang(4)},${idDuRang(6)}`]);
+      r = lancer(cas('8-echange-declare').lot, ['--inscrire-entrees', '--premier-jour', P, '--deplacements', `${idDuRang(4)},${idDuRang(6)}`]);
       assert.deepEqual(r.problemes, []);
       assert.ok(r.lignes.some((x) => x.includes(`déplacements déclarés [${idDuRang(4)}, ${idDuRang(6)}]`)));
       ecrireLesInscriptions(r);
@@ -313,6 +508,23 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
         assert.ok(lancer(ph, ['--phrase-fixe', PHRASE_INVENTEE, '--phrase-attendue', faux]).problemes.some((x) => x.includes('phrase fixe')));
       }
       assert.ok(!lancer(ph, ['--phrase-fixe', PHRASE_INVENTEE, '--phrase-attendue', aPhrase, '--comptes']).lignes.join('\n').includes(PHRASE_INVENTEE));
+      // Une phrase vide, absente ou faite d'espaces est refusée ; une phrase en NFD est inscrite en NFC (revue, B1).
+      for (const args of [['--phrase-fixe'], ['--phrase-fixe', ''], ['--phrase-fixe', '   '], ['--phrase-fixe', '--comptes']]) {
+        r = lancer(lotVieilli(28), ['--inscrire-entrees', ...args]);
+        assert.ok(r.problemes.some((x) => x.includes('phrase fixe vide')), args.join(' '));
+        assert.equal(ecrireLesInscriptions(r), 0);
+      }
+      assert.equal(existsSync(fEntrees), false);
+      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', "E\u0301cluse inventée de l'essai."]);
+      assert.deepEqual(r.problemes, []);
+      ecrireLesInscriptions(r);
+      assert.equal(lireEntrees(readFileSync(fEntrees))?.phraseFixe, "Écluse inventée de l'essai.");
+      assert.ok(readFileSync(fEntrees, 'utf8').includes('Écluse inventée'));
+      assert.deepEqual(lancer(lotVieilli(28), ['--inscrire-entrees', '--premier-jour', P, '--phrase-fixe', "E\u0301cluse inventée de l'essai."]).problemes, []);
+      // Un lot provisoire n'est pas inscrit (revue, B4).
+      r = lancer(muter(lotVieilli(28), (l) => { l.lot.etat = 'provisoire'; }), ['--inscrire-entrees', '--premier-jour', P]);
+      assert.ok(r.problemes.some((x) => x.includes('lot provisoire')));
+      rmSync(fEntrees);
       // Un registre illisible fait échouer l'outil, pour qu'on le voie.
       writeFileSync(fEntrees, '{');
       r = lancer(lotVieilli(28), []);
@@ -339,6 +551,11 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       assert.deepEqual(r.problemes, []);
       ecrireLesInscriptions(r);
       assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.get(idDuRang(32))?.saute, true);
+      // Sans déclaration, un texte d'un jour ouvert sans ligne fait échouer l'inscription (revue, B2).
+      writeFileSync(fEntrees, ecrireEntrees(registreDe(c.lot, 31)));
+      r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant, inscrireEntrees: true });
+      assert.ok(r.problemes.some((x) => x.includes('à déclarer sauté')));
+      assert.equal(ecrireLesInscriptions(r), 0);
       // À 17h59, le jour 32 n'est pas ouvert : un texte sauté y est refusé.
       r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant: instantParis(ajouterJours(P, 31), 17, 59) });
       assert.ok(r.problemes.length > 0);
@@ -358,14 +575,25 @@ describe('15. les cas communs, pour les outils Python de Contenu', () => {
   });
 
   test('chaque cas du fichier, rejoué depuis ce qu’il contient, rend ses clés et ses constats', () => {
-    const fichier = JSON.parse(readFileSync(FICHIER_DES_CAS, 'utf8')) as { format: string; cas: any[] };
+    const fichier = JSON.parse(readFileSync(FICHIER_DES_CAS, 'utf8')) as { format: string; base: any[]; clesDeBase: Record<string, string>; cas: any[] };
     assert.equal(fichier.format, 'elenchos-cas-c21/1');
     assert.equal(fichier.cas.length, CAS.length);
     for (const c of fichier.cas) {
+      // Les textes du cas, comme les refait un outil qui ne lit que le fichier : le lot de base, puis les textes récrits.
+      const recrits = new Map(c.textes.map((t: any) => [t.id, t]));
+      const duFichier = fichier.base.filter((t) => (t.role === 'jour' && t.rang <= c.jours) || (t.role === 'reserve' && t.rang <= c.reserves))
+        .map((t) => recrits.get(t.id) ?? t);
       const lot = lotDuCas(c);
-      const registre = c.entrees === null ? null : lireEntrees(Buffer.from(c.entrees));
-      for (const t of lot.textes.filter((x) => x.role === 'jour')) assert.equal(c.attendu.cles[t.id], cleDeFormes(t, registre?.phraseFixe ?? null), `${c.nom} ${t.id}`);
-      assert.deepEqual(rejouer(lot, c.entrees, c), c.attendu.c21, c.nom);
+      const parId = (l: readonly any[]) => [...l].sort((a, b) => (a.id < b.id ? -1 : 1));
+      assert.deepEqual(parId(duFichier), parId(lot.textes.filter((t) => t.role !== 'entree').map(reduit)), c.nom);
+      const entrees = c.entrees === null ? null : JSON.stringify(c.entrees);
+      const registre = entrees === null ? null : lireEntrees(Buffer.from(entrees));
+      for (const t of lot.textes.filter((x) => x.role === 'jour')) {
+        assert.equal(c.attendu.cles[t.id] ?? fichier.clesDeBase[t.id], cleDeFormes(t, registre?.phraseFixe ?? null), `${c.nom} ${t.id}`);
+      }
+      const sautes = registre ? textesSautes(lot, registre) : new Set<string>();
+      assert.deepEqual(c.attendu.ecarts, Object.fromEntries([...ecartsMaximaux(lot.textes, registre?.phraseFixe ?? null, sautes)].map(([f, m]) => [f, m.ecart])), c.nom);
+      assert.deepEqual(rejouer(lot, entrees, c), c.attendu.c21, c.nom);
       assert.ok(!JSON.stringify(c).includes('a-ne-pas-ouvrir'));
     }
   });

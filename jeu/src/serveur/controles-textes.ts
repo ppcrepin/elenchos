@@ -58,8 +58,9 @@
 // registre posé à côté du lot (`entrees.json`, `lireEntrees`), écrit par l'outil du serveur (outils/controle-textes.ts,
 // `--inscrire-entrees`) et lu par ceux de Contenu (Back-end, `textes-formes-a-l-entree-backend.md`). Le registre porte
 // aussi la phrase fixe, chaîne exacte donnée par Contenu : c'est la configuration de C21, pas une valeur du code. Sans
-// registre lisible, C21 garde la règle sur le lot entier, plus stricte. Le détail est à `jugerLesEntrees` ; les trois
-// lectures de D-155 point 1 sont celles de Game design (`textes-trois-lectures-game-design.md`).
+// registre lisible, C21 garde la règle d'avant, sur le lot entier : plus stricte pour le premier mot du titre et le type
+// de texte, mais elle ne compte pas la phrase fixe, qu'elle ne connaît pas. Le détail est à `jugerLesEntrees` (lectures de
+// D-164 points 1 à 3) ; les déclarations de Contenu (déplacements, textes sautés, retraits) à `declarer` (D-166 point 1).
 
 import { createHash } from 'node:crypto';
 import type { CodeTension, FichierTextes, RaisonDuTexte, TexteDuLot } from '../contrat.ts';
@@ -106,7 +107,7 @@ export const MOTIFS = [
   // Notes
   'jours couverts', 'lot de lancement', 'échanges hors bornes', 'groupes pris dans le fichier', 'autre législature',
   'confirmation sans objet', 'confirmations illisibles', 'copie de l’open data illisible',
-  'forme vieillie', 'registre des entrées illisible', 'jour ouvert sans ligne', 'entrée rejugée',
+  'forme vieillie', 'écart de deux textes ou plus', 'registre des entrées illisible', 'jour ouvert sans ligne', 'entrée rejugée',
   // C30 à C32 (import), et C21 contre le calendrier de la base
   'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
   'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple',
@@ -174,7 +175,11 @@ export type OptionsControle = {
 
 /** Une ligne du registre des entrées : un texte du jour entré au lot, à son rang, avec sa clé de formes (`cleDeFormes`).
  *  `saute` : le texte est à un rang dont le jour s'est ouvert vide (D-075) ; il n'est jamais servi (`jugerLesEntrees`). */
-export type EntreeDuRegistre = { readonly id: string; readonly rang: number; readonly cle: string; readonly saute: boolean };
+/** Une ligne du registre : le texte, son rang du moment, son rang d'entrée (le rang du socle, ou celui de son dernier
+ *  jugement à l'entrée, D-166 point 1 : un décalage se compte depuis lui), sa clé de formes, et la marque `saute`. */
+export type EntreeDuRegistre = {
+  readonly id: string; readonly rang: number; readonly rangEntree: number; readonly cle: string; readonly saute: boolean;
+};
 /** Le registre des entrées : la phrase fixe avec laquelle ses clés sont calculées (une chaîne exacte, ou `null` si le
  *  serveur ne la compte pas, D-162 point 2), et ses lignes, par identifiant de texte. */
 export type RegistreDesEntrees = { readonly phraseFixe: string | null; readonly entrees: ReadonlyMap<string, EntreeDuRegistre> };
@@ -845,18 +850,19 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
       continue;
     }
     if (e !== undefined && e.rang === t.rang && e.cle === cleDeFormes(t, phrase)) { comptes.add(t.id); continue; }
-    if (formesDe(t).length === 0) continue;
     if (e !== undefined) {
       // Un texte inscrit, pas encore servi, qui a changé de rang, de forme ou d'issue : rejugé comme s'il entrait, et
-      // signalé (D-164 point 2) ; ou bloqué, avec la lecture `bloquee`.
+      // signalé (D-164 point 2), même devenu un rejet de procédure, qui n'a plus de forme à juger (D-166 point 2) ; ou
+      // bloqué, avec la lecture `bloquee`.
       const ou = e.rang === t.rang ? 'entrees:cle' : 'entrees:rang';
-      if (lectures.entreeChangee === 'bloquee') {
+      if (lectures.entreeChangee === 'bloquee' && formesDe(t).length > 0) {
         c.ajouter('C21', 'bloquant', t.id, ou, 'entrée changée');
         comptes.add(t.id);
         continue;
       }
       c.ajouter('C21', 'note', t.id, ou, 'entrée rejugée');
     }
+    if (formesDe(t).length === 0) continue;
     entrants.push(t);
   }
 
@@ -886,6 +892,13 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
     if (vieillies.has(x.forme) || x.textes.some((t) => entrent.has(t.id) && formesDe(t).includes(x.forme))) continue;
     vieillies.add(x.forme);
     c.ajouter('C21', 'note', null, `${sorteDeForme(x.forme)}:fenetre:${x.fenetre}`, 'forme vieillie');
+  }
+  // L'écart de deux textes ou plus (D-164 point 5 ; D-166 point 2) : sur le lot tel qu'il est écrit, sans les textes
+  // sautés, toutes fenêtres de 28 rangs qui commencent à un rang écrit, celles qui finissent dans les 27 jours après le
+  // dernier rang comprises. Une note par forme, à la première fenêtre de son écart maximal, qui dit l'écart (un nombre).
+  // Elle sert la mesure de Contenu ; elle ne change pas le verdict.
+  for (const [forme, m] of ecartsMaximaux(jour, phrase, sautes)) {
+    if (m.ecart >= 2) c.ajouter('C21', 'note', null, `${sorteDeForme(forme)}:fenetre:${m.fenetre}:ecart:${m.ecart}`, 'écart de deux textes ou plus');
   }
 }
 
@@ -1372,12 +1385,13 @@ export function lireEntrees(octets: Uint8Array): RegistreDesEntrees | null {
     for (const e of v.entrees) {
       if (!estObjet(e)) return null;
       const cles = Object.keys(e).sort().join(',');
-      if (cles !== 'cle,id,rang' && cles !== 'cle,id,rang,saute') return null;
-      const { id, rang, cle } = e;
-      if (typeof id !== 'string' || !/^T[0-9]{2}$/.test(id) || typeof rang !== 'number' || !Number.isSafeInteger(rang) || rang < 1
+      if (cles !== 'cle,id,rang,rangEntree' && cles !== 'cle,id,rang,rangEntree,saute') return null;
+      const { id, rang, rangEntree, cle } = e;
+      const rangValide = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x >= 1;
+      if (typeof id !== 'string' || !/^T[0-9]{2}$/.test(id) || !rangValide(rang) || !rangValide(rangEntree)
         || typeof cle !== 'string' || !/^[0-9a-f]{8}$/.test(cle) || ('saute' in e && e.saute !== true)) return null;
       if (entrees.has(id) || rangs.has(rang)) return null;
-      entrees.set(id, { id, rang, cle, saute: e.saute === true });
+      entrees.set(id, { id, rang, rangEntree, cle, saute: e.saute === true });
       rangs.add(rang);
     }
     return { phraseFixe: phrase === null ? null : phrase.normalize('NFC'), entrees };
@@ -1389,19 +1403,27 @@ export function lireEntrees(octets: Uint8Array): RegistreDesEntrees | null {
 /** Le fichier du registre (JSON, deux espaces, une fin de ligne), ses lignes dans l'ordre des rangs. */
 export function ecrireEntrees(r: RegistreDesEntrees): string {
   const lignes = [...r.entrees.values()].sort((a, b) => a.rang - b.rang)
-    .map((e) => ({ id: e.id, rang: e.rang, cle: e.cle, ...(e.saute ? { saute: true } : {}) }));
+    .map((e) => ({ id: e.id, rang: e.rang, rangEntree: e.rangEntree, cle: e.cle, ...(e.saute ? { saute: true } : {}) }));
   return JSON.stringify({ format: FORMAT_ENTREES, phraseFixe: r.phraseFixe, entrees: lignes }, null, 2) + '\n';
 }
 
 /** Le registre d'un lot accepté : une ligne par texte du jour, à son rang, avec sa clé de formes. Une ligne `saute` du
- *  registre donné, au même rang, le reste. Rend null si le verdict n'est pas bon ou si le lot est un exemple : rien ne
+ *  registre donné, au même rang, le reste. Le rang d'entrée (D-166 point 1) : celui de la ligne d'avant si le texte n'a
+ *  pas été jugé à l'entrée (même rang, même clé, ou texte servi, `ouvert`) ; sinon son rang, celui de son jugement. Au
+ *  socle (pas de registre d'avant), chaque texte repart de son rang, ceux du décalage du 23 décembre compris. Un lot
+ *  `provisoire` n'est pas inscrit : une fiche en attente n'y entre qu'une fois acceptée (D-164 point 2 ; D-166 point 4). Rend null si le verdict n'est pas bon ou si le lot est un exemple : rien ne
  *  s'inscrit alors (outils/controle-textes.ts, `--inscrire-entrees`). */
-export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: RegistreDesEntrees | null): RegistreDesEntrees | null {
-  if (!v.ok || v.lot === null || v.lot.lot.exemple) return null;
+export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: RegistreDesEntrees | null,
+  ouvert: (rang: number) => boolean = () => false): RegistreDesEntrees | null {
+  if (!v.ok || v.lot === null || v.lot.lot.exemple || v.lot.lot.etat !== 'final') return null;
   const entrees = new Map<string, EntreeDuRegistre>();
   for (const t of v.lot.textes.filter((x) => x.role === 'jour').sort((a, b) => a.rang - b.rang)) {
     const avant = precedent?.entrees.get(t.id);
-    entrees.set(t.id, { id: t.id, rang: t.rang, cle: cleDeFormes(t, phraseFixe), saute: avant !== undefined && avant.saute && avant.rang === t.rang });
+    const cle = cleDeFormes(t, phraseFixe);
+    const garde = avant !== undefined && avant.rang === t.rang && (avant.cle === cle || ouvert(t.rang));
+    entrees.set(t.id, {
+      id: t.id, rang: t.rang, rangEntree: garde ? avant.rangEntree : t.rang, cle, saute: avant !== undefined && avant.saute && avant.rang === t.rang,
+    });
   }
   return { phraseFixe, entrees };
 }
@@ -1411,29 +1433,43 @@ export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: 
  *  jour d'un rang est ouvert : un texte servi ne se déplace pas, et rien ne se déplace vers un jour ouvert.
  *  - un retrait (D-164 point 3 ; D-159 point 2) : la ligne d'un texte qui n'est plus un texte du jour (passé en réserve, ou
  *    sorti du lot) est retirée. Refusé si le texte est encore un texte du jour, ou n'a pas de ligne. Le retrait n'est
- *    jugé par aucune forme : il ne fait rejuger aucun texte, et l'outil ne le retarde pas ; le texte qui le remplace entre ;
- *  - un déplacement dispensé de jugement (D-164 point 2) : la ligne du texte prend son nouveau rang, et il n'est pas
- *    rejugé. Le registre ne reconnaît que les deux dispenses : le décalage d'un rang (D-097 point 3 : un rang de plus ou de
- *    moins que sa ligne), et l'échange où rien ne bouge (D-159 point 3 : deux textes déclarés qui prennent chacun le rang de
- *    l'autre, et aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs, ce que l'outil vérifie ici ; les autres
- *    comptes, D-028, tensions et commissions, restent à l'outil de Contenu). Refusé aussi si le texte n'a pas de ligne,
- *    n'est pas un texte du jour, est sauté, ou si sa clé de formes a changé : un déplacement ne change aucune forme. Tout
- *    autre changement de jour est un retrait suivi d'une entrée, rejugée (D-164 point 2) ;
+ *    jugé par aucune forme : il ne fait rejuger aucun texte ; le texte qui le remplace entre ;
+ *  - un déplacement dispensé de jugement (D-164 point 2 ; D-166 point 1). Pour chaque texte déclaré : une ligne, un texte
+ *    du jour, pas sauté, ni servi ni déplacé vers un jour ouvert, la même clé de formes (un déplacement ne change aucune
+ *    forme), et un rang différent de celui de sa ligne (sinon, il n'a pas bougé : refusé). Puis :
+ *    - l'échange (D-159 point 3) : deux textes déclarés qui prennent chacun le rang de la ligne de l'autre, voisins
+ *      compris (D-166 point 1, troisième tiret) ; passe si aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs
+ *      (les autres comptes, D-028, tensions et commissions, restent à l'outil de Contenu). Chaque texte prend le rang
+ *      d'entrée de l'autre (Game design, précision 1) ;
+ *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang au plus de son rang d'entrée (le
+ *      retour au rang d'entrée en est un). Avec `apresRetrait`, un second décalage dans le même sens est aussi un
+ *      décalage s'il comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) :
+ *      un rang de plus que sa ligne, dans le sens de son premier décalage, vers le rang de la ligne retirée, sans le
+ *      dépasser. Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble passent la
+ *      condition de D-166 point 1 (`conditionDuDecalage`). La ligne prend le nouveau rang ; le rang d'entrée ne change
+ *      pas ;
  *  - un texte sauté (D-075 ; un texte placé à un rang dont le jour s'est ouvert vide) : sa ligne est marquée `saute`, à
  *    son rang. Le contrôle vérifie que son jour est ouvert, l'import que le calendrier de la base le dit sauté.
  *  Rend le registre changé, et une ligne par déclaration refusée (l'identifiant et la raison, jamais une valeur). */
 export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
-  d: { readonly deplacements?: readonly string[]; readonly sautes?: readonly string[]; readonly retraits?: readonly string[] },
-  ouvert: (rang: number) => boolean = () => false): { registre: RegistreDesEntrees; refus: string[] } {
+  d: {
+    readonly deplacements?: readonly string[]; readonly sautes?: readonly string[]; readonly retraits?: readonly string[];
+    readonly apresRetrait?: readonly string[];
+  },
+  ouvert: (rang: number) => boolean = () => false): { registre: RegistreDesEntrees; refus: string[]; stricte: string[] } {
   const refus: string[] = [];
   const entrees = new Map(registre.entrees);
   const duJour = new Map(lot.textes.filter((t) => t.role === 'jour').map((t) => [t.id, t]));
+  const casesLibres: number[] = [];
   for (const id of d.retraits ?? []) {
+    const e = entrees.get(id);
     if (duJour.has(id)) refus.push(`${id} : retrait déclaré d'un texte qui est encore un texte du jour`);
-    else if (!entrees.delete(id)) refus.push(`${id} : retrait déclaré d'un texte sans ligne au registre`);
+    else if (e === undefined) refus.push(`${id} : retrait déclaré d'un texte sans ligne au registre`);
+    else { entrees.delete(id); casesLibres.push(e.rang); }
   }
+  const apresRetrait = new Set(d.apresRetrait ?? []);
   const declares = new Map<string, { t: TexteDuLot; e: EntreeDuRegistre }>();
-  for (const id of d.deplacements ?? []) {
+  for (const id of new Set([...(d.deplacements ?? []), ...apresRetrait])) {
     const t = duJour.get(id);
     const e = entrees.get(id);
     if (!t) refus.push(`${id} : déplacement déclaré d'un texte qui n'est pas un texte du jour`);
@@ -1441,46 +1477,137 @@ export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
     else if (e.saute) refus.push(`${id} : déplacement déclaré d'un texte sauté`);
     else if (ouvert(e.rang) || ouvert(t.rang)) refus.push(`${id} : déplacement déclaré d'un texte servi, ou vers un jour ouvert`);
     else if (e.cle !== cleDeFormes(t, registre.phraseFixe)) refus.push(`${id} : déplacement déclaré, mais une forme ou l'issue a changé`);
+    else if (e.rang === t.rang) refus.push(`${id} : déplacement déclaré d'un texte qui n'a pas bougé depuis sa ligne`);
     else declares.set(id, { t, e });
   }
   const exclus = new Set([...registre.entrees.values()].filter((e) => e.saute).map((e) => e.id));
+  for (const id of d.sautes ?? []) exclus.add(id);
+  // L'échange d'abord : deux voisins qui échangent leurs rangs sont un échange, pas deux décalages.
+  const echanges = new Set<string>();
   for (const [id, { t, e }] of declares) {
-    if (Math.abs(t.rang - e.rang) <= 1) { entrees.set(id, { ...e, rang: t.rang }); continue; }
-    const autre = [...declares.values()].find((x) => x.t.id !== id && x.e.rang === t.rang && x.t.rang === e.rang);
-    if (!autre) refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang ni un échange déclaré`);
-    else if (!memesComptesDesFormes(lot, registre.phraseFixe, exclus, t, autre.t)) refus.push(`${id} : échange déclaré qui fait bouger un compte de forme`);
-    else entrees.set(id, { ...e, rang: t.rang });
+    if (echanges.has(id)) continue;
+    const autre = [...declares.values()].find((x) => x.t.id !== id && !echanges.has(x.t.id) && x.e.rang === t.rang && x.t.rang === e.rang);
+    if (!autre) continue;
+    echanges.add(id).add(autre.t.id);
+    if (!memesComptesDesFormes(lot, registre.phraseFixe, exclus, t, autre.t)) {
+      for (const x of [id, autre.t.id]) refus.push(`${x} : échange déclaré qui fait bouger un compte de forme`);
+      continue;
+    }
+    entrees.set(id, { ...e, rang: t.rang, rangEntree: autre.e.rangEntree });
+    entrees.set(autre.t.id, { ...autre.e, rang: autre.t.rang, rangEntree: e.rangEntree });
+  }
+  const decalages: { t: TexteDuLot; e: EntreeDuRegistre }[] = [];
+  for (const [id, x] of declares) {
+    if (echanges.has(id)) continue;
+    const { t, e } = x;
+    const depuisLEntree = t.rang - e.rangEntree;
+    const pas = t.rang - e.rang;
+    const comble = apresRetrait.has(id) && Math.abs(depuisLEntree) === 2 && Math.abs(pas) === 1 && Math.sign(depuisLEntree) === Math.sign(pas)
+      && casesLibres.some((r) => Math.sign(r - e.rang) === Math.sign(pas) && Math.abs(r - e.rang) >= 1);
+    if (Math.abs(depuisLEntree) <= 1 || comble) decalages.push(x);
+    else refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang depuis son rang d'entrée ni un échange déclaré`);
+  }
+  const { refuses, stricte } = conditionDuDecalage(lot, registre.phraseFixe, exclus, decalages);
+  for (const { t, e } of decalages) {
+    if (refuses.has(t.id)) refus.push(`${t.id} : décalage déclaré qui fait monter un écart de forme`);
+    else entrees.set(t.id, { ...e, rang: t.rang });
   }
   for (const id of d.sautes ?? []) {
     const t = duJour.get(id);
     if (!t) refus.push(`${id} : texte déclaré sauté qui n'est pas un texte du jour`);
-    else entrees.set(id, { id, rang: t.rang, cle: cleDeFormes(t, registre.phraseFixe), saute: true });
+    else entrees.set(id, { id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, registre.phraseFixe), saute: true });
   }
-  return { registre: { phraseFixe: registre.phraseFixe, entrees }, refus };
+  return { registre: { phraseFixe: registre.phraseFixe, entrees }, refus, stricte: [...stricte].sort() };
+}
+
+/** L'écart d'une fenêtre pour une forme (D-164 point 5) : avec `a` adoptés et `r` rejetés qui la portent, le minimum
+ *  exigé de chaque côté est le tiers de leur nombre, arrondi à l'entier supérieur (deux pour six, quatre pour dix) ;
+ *  l'écart est ce minimum moins le côté le moins nombreux, et zéro s'il est atteint. Sous trois textes, rien n'est
+ *  exigé : zéro. Un écart de zéro est une fenêtre dans ses bornes (celles de C21). */
+export function ecartDeForme(a: number, r: number): number {
+  const n = a + r;
+  if (n < 3) return 0;
+  return Math.max(0, Math.ceil(n / 3) - Math.min(a, r));
+}
+
+/** Les comptes des formes, fenêtre par fenêtre : pour chaque fenêtre de 28 rangs [d, d + 27], d de 1 au dernier rang
+ *  (celles qui finissent après le dernier rang écrit comprises, sur les seuls rangs écrits), et pour chaque forme, les
+ *  adoptés et les rejetés qui la portent. Les textes `exclus` (sautés) ne comptent pas ; `rangDe` place chaque texte. */
+function comptesDesFenetres(jour: readonly TexteDuLot[], phrase: string | null, exclus: ReadonlySet<string>,
+  rangDe: (t: TexteDuLot) => number): Map<string, [number, number]> {
+  const comptes = new Map<string, [number, number]>();
+  const dernier = Math.max(0, ...jour.map(rangDe));
+  for (const t of jour) {
+    if (exclus.has(t.id)) continue;
+    const rang = rangDe(t);
+    const cote = compteRejet(t) === 'adopte' ? 0 : 1;
+    for (const f of formesDuTexte(t, phrase)) {
+      for (let debut = Math.max(1, rang - REGLES.melangeFenetre + 1); debut <= Math.min(rang, dernier); debut++) {
+        const cle = `${debut}\u0000${f}`;
+        const n = comptes.get(cle) ?? [0, 0];
+        n[cote] += 1;
+        comptes.set(cle, n);
+      }
+    }
+  }
+  return comptes;
+}
+
+/** L'écart maximal de chaque forme du lot, toutes fenêtres de `comptesDesFenetres` (D-164 point 5 ; D-166 point 2), et
+ *  la première fenêtre où il est atteint. Les textes sautés n'y comptent pas (D-164 point 1). */
+export function ecartsMaximaux(textes: readonly TexteDuLot[], phrase: string | null, exclus: ReadonlySet<string> = new Set()):
+  Map<string, { ecart: number; fenetre: number }> {
+  const jour = textes.filter((t) => t.role === 'jour');
+  const max = new Map<string, { ecart: number; fenetre: number }>();
+  const parFenetre = [...comptesDesFenetres(jour, phrase, exclus, (t) => t.rang)]
+    .map(([cle, [a, r]]) => { const [d, f] = cle.split('\u0000'); return { d: Number(d), f: f!, e: ecartDeForme(a, r) }; })
+    .sort((x, y) => x.d - y.d);
+  for (const { d, f, e } of parFenetre) {
+    const m = max.get(f);
+    if (m === undefined || e > m.ecart) max.set(f, { ecart: e, fenetre: d });
+  }
+  return max;
+}
+
+/** La condition du décalage d'un rang (D-166 point 1, premier tiret, option C de Game design) : le lot avant (les textes
+ *  décalés au rang de leur ligne) et après (à leur rang) ; pour une forme que porte un texte décalé, et une fenêtre qui
+ *  le contient avant ou après, le décalage est refusé si l'écart passe à deux ou plus, ou si un écart déjà de deux ou
+ *  plus grandit. Rend les textes refusés, et ceux que refuserait la variante stricte (tout écart qui grandit, même de zéro
+ *  à un), pour que Contenu compare les deux sur le vrai lot (D-166 point 1, dernier tiret) : elle ne décide rien ici. */
+function conditionDuDecalage(lot: FichierTextes, phrase: string | null, exclus: ReadonlySet<string>,
+  decalages: readonly { t: TexteDuLot; e: EntreeDuRegistre }[]): { refuses: Set<string>; stricte: Set<string> } {
+  const refuses = new Set<string>();
+  const stricte = new Set<string>();
+  if (decalages.length === 0) return { refuses, stricte };
+  const jour = lot.textes.filter((t) => t.role === 'jour');
+  const ancien = new Map(decalages.map((x) => [x.t.id, x.e.rang]));
+  const avant = comptesDesFenetres(jour, phrase, exclus, (t) => ancien.get(t.id) ?? t.rang);
+  const apres = comptesDesFenetres(jour, phrase, exclus, (t) => t.rang);
+  const ecart = (m: Map<string, [number, number]>, cle: string) => { const n = m.get(cle) ?? [0, 0]; return ecartDeForme(n[0], n[1]); };
+  for (const { t, e } of decalages) {
+    if (exclus.has(t.id)) continue;
+    const fenetres = new Set<number>();
+    for (const rang of [e.rang, t.rang]) for (let d = Math.max(1, rang - REGLES.melangeFenetre + 1); d <= rang; d++) fenetres.add(d);
+    for (const f of formesDuTexte(t, phrase)) {
+      for (const d of fenetres) {
+        const cle = `${d}\u0000${f}`;
+        const e0 = ecart(avant, cle);
+        const e1 = ecart(apres, cle);
+        if (e1 > e0) stricte.add(t.id);
+        if ((e1 >= 2 && e0 < 2) || (e0 >= 2 && e1 > e0)) refuses.add(t.id);
+      }
+    }
+  }
+  return { refuses, stricte };
 }
 
 /** Vrai si, pour chaque forme, chaque fenêtre de 28 rangs compte les mêmes adoptés et les mêmes rejetés avec les deux
  *  textes à leurs rangs et avec leurs rangs échangés (D-159 point 3, pour les formes). Les textes sautés n'y comptent pas. */
 function memesComptesDesFormes(lot: FichierTextes, phrase: string | null, exclus: ReadonlySet<string>, x: TexteDuLot, y: TexteDuLot): boolean {
-  const duJour = lot.textes.filter((t) => t.role === 'jour');
-  const signature = (rangDe: (t: TexteDuLot) => number): string => {
-    const ordre = [...duJour].sort((a, b) => rangDe(a) - rangDe(b));
-    const parties: string[] = [];
-    for (let debut = 0; debut < ordre.length; debut++) {
-      const m = new Map<string, [number, number]>();
-      for (const t of ordre.slice(debut, debut + REGLES.melangeFenetre)) {
-        if (exclus.has(t.id)) continue;
-        for (const f of formesDuTexte(t, phrase)) {
-          const n = m.get(f) ?? [0, 0];
-          n[compteRejet(t) === 'adopte' ? 0 : 1] += 1;
-          m.set(f, n);
-        }
-      }
-      parties.push([...m].map(([f, [a, r]]) => `${f}=${a}/${r}`).sort().join(';'));
-    }
-    return parties.join('|');
-  };
-  return signature((t) => t.rang) === signature((t) => (t.id === x.id ? y.rang : t.id === y.id ? x.rang : t.rang));
+  const jour = lot.textes.filter((t) => t.role === 'jour');
+  const signature = (m: Map<string, [number, number]>) => [...m].map(([k, [a, r]]) => `${k}=${a}/${r}`).sort().join('|');
+  return signature(comptesDesFenetres(jour, phrase, exclus, (t) => t.rang))
+    === signature(comptesDesFenetres(jour, phrase, exclus, (t) => (t.id === x.id ? y.rang : t.id === y.id ? x.rang : t.rang)));
 }
 
 /** Les textes du jour qui portent la phrase fixe au sens de C21 (un rejet de procédure n'est pas compté), « T12:5 »

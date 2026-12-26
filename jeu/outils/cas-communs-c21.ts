@@ -16,8 +16,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { FichierTextes, TexteDuLot } from '../src/contrat.ts';
 import {
-  cleDeFormes, controlerLot, declarer, ecrireEntrees, empreinteDuTexte, lireEntrees, type Constat, type EntreeDuRegistre,
-  type LecturesDesEntrees, type RegistreDesEntrees,
+  cleDeFormes, controlerLot, declarer, ecartsMaximaux, ecrireEntrees, empreinteDuTexte, lireEntrees, textesSautes, type Constat,
+  type EntreeDuRegistre, type LecturesDesEntrees, type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { ajouterJours, instantParis, jourDeJeu } from '../src/serveur/horloge.ts';
 import { jourDeJeuDuRang, RACINE_DU_JEU } from '../src/serveur/textes.ts';
@@ -53,6 +53,9 @@ const bloque = (rang: number, sorte: string, fenetre: number): string =>
 const vieillie = (sorte: string, fenetre: number): string => `note||${sorte}:fenetre:${fenetre}|forme vieillie`;
 /** La note d'un texte inscrit qui a changé, rejugé (D-164 point 2) ; `rang` : son rang a changé, sinon sa clé. */
 const rejugee = (id: string, ou: 'rang' | 'cle'): string => `note|${id}|entrees:${ou}|entrée rejugée`;
+/** La note d'un écart de deux textes ou plus (D-164 point 5 ; D-166 point 2), à la première fenêtre de l'écart maximal. */
+const ecartDeDeux = (sorte: string, fenetre: number, ecart: number): string =>
+  `note||${sorte}:fenetre:${fenetre}:ecart:${ecart}|écart de deux textes ou plus`;
 const TITRE = 'premier mot du titre';
 
 type Lot = { -readonly [K in keyof FichierTextes]: any };
@@ -80,7 +83,7 @@ export function registreDe(lot: FichierTextes, jusquA: number, phrase: string | 
   const entrees = new Map<string, EntreeDuRegistre>();
   for (const t of lot.textes.filter((x) => x.role === 'jour' && x.rang <= jusquA).sort((a, b) => a.rang - b.rang)) {
     if (o.sans?.includes(t.id)) continue;
-    entrees.set(t.id, { id: t.id, rang: t.rang, cle: cleDeFormes(t, phrase), saute: false });
+    entrees.set(t.id, { id: t.id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, phrase), saute: false });
   }
   for (const e of o.en_plus ?? []) entrees.set(e.id, e);
   return { phraseFixe: phrase, entrees };
@@ -120,8 +123,8 @@ export function casCommuns(): Cas[] {
   const f1 = frein('rejete');
   ajouter({
     nom: '3-frein-cote-en-exces', lot: f1, entrees: registreDe(f1, 28),
-    explication: 'T32 rejeté : [2..29] compte, avec lui, 1 A pour 6 R ; il est du côté en excès : bloqué. [1..28] est en écart sans entrée : note.',
-    attendu: [bloque(29, TITRE, 2), vieillie(TITRE, 1)],
+    explication: 'T32 rejeté : [2..29] compte, avec lui, 1 A pour 6 R ; il est du côté en excès : bloqué. [1..28] est en écart sans entrée : note. [2..29], avec lui, a un écart de deux (minimum 3 sur 7, côté le moins nombreux 1).',
+    attendu: [bloque(29, TITRE, 2), vieillie(TITRE, 1), ecartDeDeux(TITRE, 2, 2)],
   });
   const f2 = frein('adopte');
   ajouter({
@@ -205,9 +208,41 @@ export function casCommuns(): Cas[] {
     attendu: [rejugee(idDuRang(7), 'rang'), rejugee(idDuRang(6), 'rang'), `bloquant|${idDuRang(6)}|premier mot du titre:fenetre:2|forme qui annonce le vote`],
   });
   ajouter({
-    nom: '8-decalage-declare', lot: decalage,
+    nom: '8-voisins-echange-declare', lot: decalage,
     entrees: declarer(r29, decalage, { deplacements: [idDuRang(6), idDuRang(7)] }).registre,
-    explication: 'Le même décalage d’un rang, déclaré (D-097 point 3) : rien n’est rejugé.', attendu: [vieillie(TITRE, 2)],
+    explication: 'Le même échange de voisins, déclaré : c’est un échange, pas deux décalages (D-166 point 1) ; un compte de forme bouge, la déclaration est refusée, les deux textes sont rejugés.',
+    attendu: [rejugee(idDuRang(7), 'rang'), rejugee(idDuRang(6), 'rang'), `bloquant|${idDuRang(6)}|premier mot du titre:fenetre:2|forme qui annonce le vote`],
+  });
+  // Deux voisins identiques pour tout ce que C21 compte (« Tramways », type texte, rejetés) : l'échange où rien ne bouge.
+  const voisins = muter(l29v, (l) => {
+    jour(l, 5).titre = "Tramways de l'essai numéro 5";
+    Object.assign(jour(l, 5).vote, { issue: 'rejete', etape: 'aucune' });
+  });
+  const voisinsEchanges = muter(voisins, (l) => { parId(l, idDuRang(4)).rang = 5; parId(l, idDuRang(5)).rang = 4; });
+  ajouter({
+    nom: '8-voisins-echange-ou-rien-ne-bouge', lot: voisinsEchanges,
+    entrees: declarer(registreDe(voisins, 29), voisinsEchanges, { deplacements: [idDuRang(4), idDuRang(5)] }).registre,
+    explication: 'T07 et T08, « Tramways », type texte, rejetés, échangent les rangs 4 et 5, déclarés : rien ne bouge, rien n’est rejugé. [2..29] (1 A pour 4 R) donne sa note.',
+    attendu: [vieillie(TITRE, 2)],
+  });
+  // Le décalage d'un rang (D-097 point 3 ; D-166 point 1) : T32 passe du rang 29 au rang 30, T33, nouveau, prend le 29.
+  const l30v = lotVieilli(30);
+  const decale = muter(l30v, (l) => { parId(l, 'T32').rang = 30; parId(l, 'T33').rang = 29; });
+  ajouter({
+    nom: '8-decalage-declare', lot: decale, entrees: declarer(r29, decale, { deplacements: ['T32'] }).registre,
+    explication: 'T32 (« Robots », A) décalé d’un rang, déclaré : aucun écart ne passe à deux, il n’est pas rejugé. T33 entre au rang 29 et passe. [2..29] donne sa note.',
+    attendu: [vieillie(TITRE, 2)],
+  });
+  ajouter({
+    nom: '8-decalage-non-declare-rejuge', lot: decale, entrees: r29,
+    explication: 'Le même décalage, sans déclaration : T32 entre à nouveau, au rang 30, après T33. T33 est jugé sans lui (rang plus grand) : [26..53], écrite jusqu’au rang 30, compte pour le type de texte 1 A pour 3 R avec T33, bloqué. T32 passe ensuite.',
+    attendu: [rejugee('T32', 'rang'), 'bloquant|T33|objet du vote:fenetre:26|forme qui annonce le vote', vieillie(TITRE, 2)],
+  });
+  const devenuRejet = muter(l29v, (l) => Object.assign(jour(l, 8).vote, { objet: 'motion', issue: 'rejete', etape: 'aucune', suite: null, rejetDeProcedure: true }));
+  ajouter({
+    nom: '8-devenu-rejet-de-procedure', lot: devenuRejet, entrees: r29,
+    explication: 'T11 (rang 8) devient un rejet de procédure : il n’a plus de forme à juger, mais le changement est signalé (D-166 point 2).',
+    attendu: [rejugee(idDuRang(8), 'cle'), vieillie(TITRE, 2)],
   });
   const mot = muter(l29v, (l) => tramways(l, 8));
   ajouter({
@@ -218,8 +253,8 @@ export function casCommuns(): Cas[] {
   const issue = muter(l29v, (l) => Object.assign(jour(l, 3).vote, { issue: 'rejete', etape: 'aucune' }));
   ajouter({
     nom: '8-issue-changee', lot: issue, entrees: r29,
-    explication: 'T06 (rang 3, « Tramways ») passe d’adopté à rejeté, pas encore servi : rejugé comme s’il entrait (D-164 point 2), [1..28] compte 1 A pour 4 R, bloqué.',
-    attendu: [rejugee(idDuRang(3), 'cle'), bloque(3, TITRE, 1)],
+    explication: 'T06 (rang 3, « Tramways ») passe d’adopté à rejeté, pas encore servi : rejugé comme s’il entrait (D-164 point 2), [1..28] compte 1 A pour 4 R, bloqué. [2..29] compte 0 A pour 4 R : écart de deux (minimum 2, côté le moins nombreux 0).',
+    attendu: [rejugee(idDuRang(3), 'cle'), bloque(3, TITRE, 1), ecartDeDeux(TITRE, 2, 2)],
   });
   const issueQuiPasse = muter(l29v, (l) => Object.assign(jour(l, 4).vote, { issue: 'adopte', etape: 'navette' }));
   ajouter({
@@ -229,8 +264,8 @@ export function casCommuns(): Cas[] {
   });
   ajouter({
     nom: '8-issue-changee-lecture-de-contenu', lot: issue, entrees: r29, lectures: { entreeChangee: 'bloquee', servisExemptes: true },
-    explication: 'La même issue changée, avec la lecture de Contenu : le texte est bloqué sans être jugé ; [1..28] donne sa note.',
-    attendu: [`bloquant|${idDuRang(3)}|entrees:cle|entrée changée`, vieillie(TITRE, 1)],
+    explication: 'La même issue changée, avec la lecture de Contenu : le texte est bloqué sans être jugé ; [1..28] donne sa note, [2..29] son écart de deux.',
+    attendu: [`bloquant|${idDuRang(3)}|entrees:cle|entrée changée`, vieillie(TITRE, 1), ecartDeDeux(TITRE, 2, 2)],
   });
   const coquille = muter(l29v, (l) => { jour(l, 6).titre = "Tramways de l'essai numéro six"; });
   ajouter({
@@ -349,11 +384,32 @@ export function casCommuns(): Cas[] {
     nom: 'phrase-non-comptee', lot: ph, entrees: registreDe(ph, 29, null),
     explication: 'Un registre dont la phrase est null : le serveur ne la compte pas.', attendu: [],
   });
+  const phRejet = muter(ph, (l) => Object.assign(jour(l, 30).vote, { objet: 'motion', issue: 'rejete', etape: 'aucune', suite: null, rejetDeProcedure: true }));
+  ajouter({
+    nom: 'phrase-rejet-de-procedure', lot: phRejet, entrees: registreDe(phRejet, 29),
+    explication: 'T33 porte la phrase, mais c’est un rejet de procédure : il n’est ni compté ni jugé (D-164 point 1).',
+    attendu: [vieillie('phrase fixe', 1)],
+  });
+
+  // Les minuscules et la coupe du premier mot (revue, B3 ; D-166 point 4) : le premier mot est coupé à la première espace
+  // ordinaire (U+0020), mis en minuscules ; la clé passe le tout en NFC. Un titre en NFD a donc la même clé que le même en
+  // NFC ; un titre dont la première espace est insécable a un premier mot plus long, et une autre clé. C2 refuse ces deux
+  // titres (« pas en NFC », « espace insécable ») : ils ne peuvent pas entrer, mais les outils doivent rendre les mêmes
+  // clés.
+  for (const [nom, titre] of [['majuscule-accentuee', "Écluses de l'essai numéro 29"], ['titre-en-nfd', "E\u0301cluses de l'essai numéro 29"],
+    ['espace-insecable', "Écluses\u00a0de l'essai numéro 29"]] as const) {
+    const lot = muter(base(29), (l) => { jour(l, 29).titre = titre; });
+    ajouter({
+      nom: `premier-mot-${nom}`, lot, entrees: registreDe(lot, 28),
+      explication: 'T32 entre avec un premier mot qu’aucun autre texte ne porte : rien n’est exigé. Le cas fixe sa clé de formes.',
+      attendu: [],
+    });
+  }
 
   // 11. Le registre lui-même.
   ajouter({
     nom: '11-ligne-orpheline', lot: l29v,
-    entrees: registreDe(l29v, 29, PHRASE_INVENTEE, { en_plus: [{ id: 'T99', rang: 99, cle: '0123abcd', saute: false }] }),
+    entrees: registreDe(l29v, 29, PHRASE_INVENTEE, { en_plus: [{ id: 'T99', rang: 99, rangEntree: 99, cle: '0123abcd', saute: false }] }),
     explication: 'Une ligne sans texte du jour : bloquante, pour qu’un retrait soit explicite.',
     attendu: ['bloquant|T99|entrees|entrée sans texte', vieillie(TITRE, 2)],
   });
@@ -408,52 +464,80 @@ export function casCommuns(): Cas[] {
   return cas;
 }
 
-/** Le cas tel que l'écrit le fichier JSON : les textes du jour et de réserve réduits à ce que C21 lit. */
+/** Un texte réduit à ce que C21 lit : identifiant, rôle, rang, titre, lignes, vote (objet, issue, rejet de procédure),
+ *  erratum s'il y en a un. */
+export function reduit(t: TexteDuLot): Record<string, unknown> {
+  return {
+    id: t.id, role: t.role, rang: t.rang, titre: t.titre, lignes: t.lignes,
+    vote: { objet: t.vote.objet, issue: t.vote.issue, rejetDeProcedure: t.vote.rejetDeProcedure },
+    ...(t.erratum === null ? {} : { erratum: t.erratum }),
+  };
+}
+/** Le lot de base du fichier : le plus long des cas (33 jours, 3 réserves). Les textes d'un cas sont les textes du jour de
+ *  rang 1 à `jours` et les réserves de rang 1 à `reserves` de ce lot, remplacés par ceux que le cas récrit. */
+const JOURS_DE_BASE = 33;
+const RESERVES_DE_BASE = 3;
+const sansEntree = (l: FichierTextes) => l.textes.filter((t) => t.role !== 'entree');
+const egalJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Le cas tel que l'écrit le fichier JSON : ses textes récrits, réduits à ce que C21 lit, et ce qu'il attend. */
 export function casEnJson(c: Cas): unknown {
   const registre = c.entrees === null ? null : lireEntrees(Buffer.from(c.entrees));
   const phrase = registre?.phraseFixe ?? null;
-  const textes = c.lot.textes.filter((t) => t.role !== 'entree');
+  const depart = new Map(sansEntree(base(c.jours, c.reserves)).map((t) => [t.id, reduit(t)]));
+  const textes = sansEntree(c.lot);
+  if (!egalJson([...depart.keys()].sort(), textes.map((t) => t.id).sort()) || c.jours > JOURS_DE_BASE || c.reserves > RESERVES_DE_BASE) {
+    throw new Error(`${c.nom} : les textes du cas ne sont pas ceux du lot de base`);
+  }
+  const recrits = textes.filter((t) => !egalJson(reduit(t), depart.get(t.id))).sort((a, b) => (a.id < b.id ? -1 : 1));
   return {
     nom: c.nom, explication: c.explication, jours: c.jours, reserves: c.reserves, premierJour: c.premierJour,
-    jourDeJeuImport: c.jourDeJeuImport, lectures: c.lectures ?? null, entrees: c.entrees,
-    textes: textes.map((t) => ({
-      id: t.id, role: t.role, rang: t.rang, titre: t.titre, lignes: t.lignes,
-      vote: { objet: t.vote.objet, issue: t.vote.issue, rejetDeProcedure: t.vote.rejetDeProcedure },
-      ...(t.erratum === null ? {} : { erratum: t.erratum }),
-    })),
+    jourDeJeuImport: c.jourDeJeuImport, lectures: c.lectures ?? null, entrees: c.entrees === null ? null : JSON.parse(c.entrees),
+    textes: recrits.map(reduit),
     attendu: {
-      cles: Object.fromEntries(textes.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, phrase)])),
+      cles: Object.fromEntries(recrits.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, phrase)])),
+      ecarts: Object.fromEntries([...ecartsMaximaux(c.lot.textes, phrase, registre ? textesSautes(c.lot, registre) : new Set())]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([f, m]) => [f, m.ecart])),
       c21: c.attendu,
     },
   };
 }
 
-/** Le fichier JSON des cas : un cas par ligne. */
+/** Le fichier JSON des cas : l'en-tête, le lot de base et ses clés, puis un cas par ligne. */
 export function fichierDesCas(): string {
+  const lotDeBase = sansEntree(base(JOURS_DE_BASE, RESERVES_DE_BASE));
+  for (const t of lotDeBase) if (cleDeFormes(t, PHRASE_INVENTEE) !== cleDeFormes(t, null)) throw new Error('un texte de base porte la phrase');
   const tete = {
     format: 'elenchos-cas-c21/1',
-    explication: 'Cas communs de C21 avec le registre des entrées (D-162), tirés de outils/cas-communs-c21.ts. Chaque cas : les '
-      + 'textes du jour et de réserve, réduits à ce que C21 lit (le vote : objet, issue, rejet de procédure), le registre (le '
-      + 'texte du fichier entrees.json, ou null), le premier jour, le jour de jeu de l’import, les lectures (null : celles par '
-      + 'défaut), les clés de formes attendues et les constats de C21 attendus, « sorte|texte|endroit|motif », dans l’ordre. '
-      + 'La phrase fixe est inventée.',
+    explication: 'Cas communs de C21 avec le registre des entrées (D-162 ; D-164 ; D-166), tirés de outils/cas-communs-c21.ts. '
+      + '« base » : les textes du lot de base, réduits à ce que C21 lit (le vote : objet, issue, rejet de procédure) ; « clesDeBase » : '
+      + 'leurs clés de formes (aucun ne porte la phrase). Les textes d’un cas : ceux du jour de rang 1 à « jours » et les réserves '
+      + 'de rang 1 à « reserves » du lot de base, remplacés, par identifiant, par ceux de « textes ». Chaque cas donne aussi le '
+      + 'registre (le contenu du fichier entrees.json, en objet JSON, ou null), le premier jour, le jour de jeu de l’import, les lectures (null : '
+      + 'celles par défaut), et ce qu’il attend : les clés de formes des textes récrits, l’écart maximal de chaque forme (D-164 '
+      + 'point 5, toutes fenêtres de 28 rangs qui commencent à un rang écrit, sans les textes sautés ; une forme s’écrit '
+      + '« titre:<premier mot> », « objet:<objet> » ou « phrase ») et les constats de C21, « sorte|texte|endroit|motif », dans '
+      + 'l’ordre. La phrase fixe est inventée.',
+    base: lotDeBase.map(reduit),
+    clesDeBase: Object.fromEntries(lotDeBase.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, null)])),
   };
   return `${JSON.stringify(tete).slice(0, -1)},"cas":[\n${casCommuns().map((c) => JSON.stringify(casEnJson(c))).join(',\n')}\n]}\n`;
 }
 
-/** Le lot complet d'un cas lu dans le fichier JSON : le lot inventé, ses textes remplacés par ceux du cas. */
+/** Le lot complet d'un cas lu dans le fichier JSON : le lot inventé de ses jours et réserves, ses textes récrits remplacés
+ *  par ceux du cas. L'étape et la suite d'un texte récrit sont refaites (elles ne comptent pas pour C21 ; C9 les permet). */
 export function lotDuCas(c: { jours: number; reserves: number; textes: readonly Partial<TexteDuLot>[] }): FichierTextes {
   const depart = base(c.jours, c.reserves);
-  const entree = depart.textes.filter((t) => t.role === 'entree');
-  const textes = c.textes.map((r) => {
-    const avant = structuredClone(depart.textes.find((x) => x.id === r.id) ?? COMPLET.textes.find((x) => x.id === r.id)) as TexteDuLot;
+  const recrits = new Map(c.textes.map((r) => [r.id, r]));
+  const textes = depart.textes.map((avant) => {
+    const r = recrits.get(avant.id);
+    if (r === undefined) return avant;
     const v = { ...avant.vote, ...r.vote } as TexteDuLot['vote'];
-    // L'étape et la suite ne comptent pas pour C21 ; elles restent permises par C9.
     const vote = { ...v, etape: v.issue === 'adopte' && v.objet !== 'resolution' ? 'navette' : 'aucune', suite: null } as TexteDuLot['vote'];
-    const t = { ...avant, ...r, vote, erratum: r.erratum ?? null } as TexteDuLot;
+    const t = { ...structuredClone(avant), ...r, vote, erratum: r.erratum ?? null } as TexteDuLot;
     return { ...t, empreinte: empreinteDuTexte(t) };
   });
-  return { ...depart, textes: [...entree, ...textes] };
+  return { ...depart, textes };
 }
 
 /** Rejoue un cas : les constats de C21, écrits comme dans les cas. */

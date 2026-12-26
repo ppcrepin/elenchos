@@ -365,6 +365,13 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
           if (calBase.has(j)) throw new Refus('C30', 'jour déjà ouvert');
           sautes.add(j);
         }
+      } else if (e.entrees) {
+        // Une base neuve (calendrier vide) reproduit la production : les jours ouverts que le registre dit sautés restent
+        // vides (D-166 point 3 ; revue, I2). Sinon, elle refuserait à jamais un registre qui porte un texte sauté.
+        for (const id of textesSautes(lot, e.entrees)) {
+          const j = jourVoulu.get(id);
+          if (j !== undefined && ouvert(j)) sautes.add(j);
+        }
       }
       // C21 contre la base (D-162 ; D-164 point 1) : le registre dit quels textes sont sautés, le calendrier aussi.
       if (e.entrees) {
@@ -468,7 +475,14 @@ export async function importerAuDemarrage(d: {
     return { issue: 'refuse', controle: 'fichier', motif: null, verdict: null };
   }
   const confirmations = existsSync(d.reglages.confirmations) ? lireConfirmations(readFileSync(d.reglages.confirmations)) : new Set<string>();
-  const entrees = existsSync(d.reglages.entrees) ? lireEntrees(readFileSync(d.reglages.entrees)) : undefined;
+  // Un registre que le système ne sait pas lire (droits, dossier à sa place) est illisible : la règle d'avant et une
+  // note, pas un arrêt du serveur (D-166 point 3 ; revue, I4).
+  let entrees: RegistreDesEntrees | null | undefined;
+  try {
+    entrees = existsSync(d.reglages.entrees) ? lireEntrees(readFileSync(d.reglages.entrees)) : undefined;
+  } catch {
+    entrees = null;
+  }
   const pool = creerPoolModule(d.urlBase, 'proprietaire', d.modeRoles, { max: 1, ...(d.schema === undefined ? {} : { schema: d.schema }) });
   try {
     const r = await importerLot(pool, {
@@ -476,7 +490,7 @@ export async function importerAuDemarrage(d: {
     });
     if (r.issue === 'importe') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes importes', nombre: r.textes + r.calendrier });
     else if (r.issue === 'inchange') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes inchanges' });
-    else d.journal.ecrire({ evenement: 'demarrage', detail: 'textes refuses', erreur: r.controle });
+    else d.journal.ecrire({ evenement: 'demarrage', detail: 'textes refuses', erreur: r.controle, ...(r.motif ? { motif: r.motif } : {}) });
     if (r.issue !== 'refuse' && r.sautes > 0) d.journal.ecrire({ evenement: 'demarrage', detail: 'jours sautes', nombre: r.sautes });
     return r;
   } finally {

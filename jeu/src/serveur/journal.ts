@@ -11,6 +11,7 @@
 // `tsc` (`ROUTES_ALIGNEES`). Toute adresse qui n'est pas dans la liste s'écrit « (autre) ».
 
 import type { Routes } from '../contrat.ts';
+import { MOTIFS } from './controles-textes.ts';
 
 const EVENEMENTS = [
   'demarrage', 'arret', 'migration', 'roles', 'reglages', 'requete', 'planificateur', 'envoi', 'connexion',
@@ -77,7 +78,8 @@ const DETAILS = [
   // Le témoin des clés (src/base/temoin.ts) : rangé au premier démarrage normal ; une clé changée depuis.
   'temoin des cles enregistre', 'cles changees',
   // L'import des textes au démarrage (étape 2, travail 2-1 ; src/serveur/textes.ts) : son issue ; en cas de refus, le
-  // champ `erreur` porte le seul numéro du contrôle (« C30 »), jamais un texte.
+  // champ `erreur` porte le seul numéro du contrôle (« C30 »), jamais un texte ; le champ `motif`, son motif, tiré de la
+  // liste fermée des contrôles (controles-textes.ts, `MOTIFS` ; D-166 point 3), jamais une valeur du lot.
   'textes importes', 'textes inchanges', 'textes refuses',
   // Le lot de lancement (D-075) : des jours ouverts restés vides, sautés à l'allongement (textes.ts) ; moins de sept
   // jours à servir, dit chaque jour (planificateur.ts) ; un soir sans texte qui s'ouvre, sans message de 18h.
@@ -120,6 +122,7 @@ export type Ligne = {
   detail?: Detail;
   nombre?: number;
   manquants?: string[]; // noms de réglages manquants ou refusés (des noms de variables, jamais des valeurs)
+  motif?: string; // motif d'un refus d'import des textes, de la liste fermée `MOTIFS`, jamais une valeur du lot
 };
 
 export type Journal = { ecrire(l: Ligne): void };
@@ -140,6 +143,7 @@ export function assainir(l: Ligne): Record<string, unknown> {
   if (l.detail !== undefined && (DETAILS as readonly string[]).includes(l.detail)) sortie.detail = l.detail;
   if (Number.isInteger(l.nombre)) sortie.nombre = l.nombre;
   if (Array.isArray(l.manquants)) sortie.manquants = l.manquants.filter((n) => NOMS_REGLAGES.test(n));
+  if (l.motif !== undefined) sortie.motif = (MOTIFS as readonly string[]).includes(l.motif) ? l.motif : 'autre';
   return sortie;
 }
 
