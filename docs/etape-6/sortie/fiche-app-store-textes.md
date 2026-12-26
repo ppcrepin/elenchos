@@ -121,7 +121,7 @@ Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-en
 | Capture | Ligne forte | Ligne plus petite |
 |---|---|---|
 | `1-question-du-jour` (Répondre, l'écran du texte) | Chaque jour, un vrai texte de l’Assemblée. | Tu donnes ton avis. |
-| `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
+| `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
 | `3-revelation-18h` (la révélation) | À 18h, le cercle découvre qui avait dit quoi. | aucune, tant que l'écran ne montre ni le vote ni l'auteur |
 | `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
 

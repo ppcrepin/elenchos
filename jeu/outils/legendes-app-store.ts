@@ -40,7 +40,7 @@ export type Legende = { nom: string; palette: 'jour' | 'soir'; forte: string; pe
 // que l'écran ne montre ni le vote ni l'auteur.
 export const LEGENDES: readonly Legende[] = [
   { nom: '1-question-du-jour', palette: 'jour', forte: 'Chaque jour, un vrai texte de l’Assemblée.', petite: 'Tu donnes ton avis.' },
-  { nom: '2-deviner', palette: 'jour', forte: 'Qui, dans ton cercle, a pensé ça\u202F?', petite: 'Le lendemain, tu devines.' },
+  { nom: '2-deviner', palette: 'jour', forte: 'Qui, dans ton\u00A0cercle, a pensé ça\u202F?', petite: 'Le lendemain, tu devines.' },
   { nom: '3-revelation-18h', palette: 'soir', forte: 'À 18h, le cercle découvre qui avait dit quoi.', petite: null },
   { nom: '4-titres-du-dimanche', palette: 'soir', forte: 'Entre proches, de 3 à 10.', petite: 'Le dimanche, les titres de la semaine.' },
 ];
