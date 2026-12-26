@@ -3785,6 +3785,14 @@ Dans le cadre de D-149, l'extrait animé (le pari, puis la surprise de 18h) est 
 
 D-149 point 4 tient : rien n'est encore choisi pour la vidéo entière, aucune dépense, l'application n'est pas touchée. La licence des deux morceaux sera relue par Juridique avant toute diffusion hors du porteur (D-148 point 2).
 
+### D-151 — Vidéo refaite : le style de l'extrait gardé, la guitare choisie · Décidé (26 décembre 2026)
+
+Après avoir reçu l'extrait animé en deux versions (`questions/video-refaite-extrait.md`), le porteur : « Merci ! J'aime bien le style. Je préfère la première version chill » (la première version envoyée est celle de la guitare).
+
+1. **Le style de l'extrait est gardé** pour la vidéo entière : la table vue de dessus, les proches en ronds au visage simple (D-150 point 1), le crayon, le passage du jour au soir, le mouvement calé sur la musique.
+2. **La musique est la guitare** (« upbeat acoustic guitar », Pixabay, empreinte dans `questions/video-refaite-extrait.md`). Pour la vidéo refaite, **modifie D-090 point 1** (« Echoes of Lumen »). L'orchestre est écarté ; D-090 point 2 ne change pas.
+3. **La suite** : la vidéo entière, d'environ 40 secondes, qui commence par le vote (D-149 point 2), sur la guitare, par le circuit complet. Juridique relit les mentions et la licence avant toute diffusion (D-150). Les deux questions préparées ne sont pas posées : ce message y répond.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
