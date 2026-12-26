@@ -6,9 +6,9 @@ Votre « allez-y » vaudra pour les deux. L'envoi à Apple reste votre geste. Il
 
 La version 25 ne partira pas chez Apple : elle sert aux essais et à votre premier soir de jeu. C'est notre choix ; vous pouvez le renverser.
 - La version envoyée doit montrer, dans « Qui, durée, droits », la phrase que vous avez acceptée hier : la base peut aussi s'ouvrir si la loi nous y oblige. Elle doit aussi dire ce que garde l'hébergeur.
-- Il faut pour cela une seconde mise en ligne du serveur, prévue le lundi 28 au matin, puis une nouvelle application, sans doute la version 26. Elle ne touche pas au portrait : la règle du dimanche soir, plus bas, ne la vise pas.
+- Il faut pour cela une seconde mise en ligne du serveur, prévue le lundi 28 au matin, puis une nouvelle application, sans doute la version 26. Elle ne change ni seuil ni constante du portrait, ni aucun de ses résultats : la règle du dimanche soir, plus bas, ne la vise pas.
 - Nous vous annoncerons cette mise en ligne à part, si ses vérifications passent. Il faudra un second « allez-y », puis installer la nouvelle application.
-- L'envoi peut encore partir le lundi 28 au soir, si elle est sur votre iPhone avant midi : vous la jouerez ce soir-là. Sinon, ce sera le mardi 29 ou le mercredi 30. Au-delà du 30, il faut un texte de plus par jour de retard.
+- L'envoi peut encore partir le lundi 28 au soir, si elle est sur votre iPhone avant midi : vous la jouerez ce soir-là. Sinon, ce sera le mardi 29 ou le mercredi 30.
 
 **Ce que vous verrez sur l'iPhone**
 
@@ -45,7 +45,7 @@ Rien n'a été vu sur un vrai iPhone : votre soirée du 27 sera le premier essai
 
 **Les textes**
 
-Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre. Au-delà, il faut un texte de plus par jour de retard : nous le cherchons.
+Trois jours de textes de plus partent avec cette version : ceux des 18, 19 et 20 janvier. Ils ont passé toutes leurs vérifications. C'est assez pour envoyer à Apple jusqu'au mercredi 30 décembre. Un texte de plus est déjà entré au lot : il partira avec la seconde mise en ligne, lundi, et l'envoi pourra aller jusqu'au jeudi 31. Au-delà, il faut un texte de plus par jour de retard.
 
 **Le moment**
 
@@ -75,7 +75,8 @@ La note « Mise en ligne », mise à jour, est jointe.
 
 - Le paragraphe « La version 25 ne partira pas chez Apple » et son renvoi : D-163, précisé le 27 décembre (Juridique : les lignes de « Qui, durée, droits » dans la version envoyée). Relu par Cohérence (compatible avec réserves) et le Vérificateur (OK avec corrections) ; appliqué : la phrase « Les dates de l'envoi ne changent pas » retirée (aucune source ne l'établit), « validées » devenu « acceptée » (D-163 point 1, en substance), « sans doute la version 26 », le second « allez-y », le lundi 28 au soir seulement si la 26 est sur l'iPhone avant midi, le jour de marge qui disparaît, la fenêtre du dimanche dite en une phrase.
 - La version suivante touche `portrait.ts` (la fonction `identiques`, sans seuil ni constante) ; la lecture de la fenêtre et ses conditions sont au journal (D-163, précisé le 27 décembre). Son annonce à part dira : le contrôle des Logs avec 0 migration, l'ouverture de l'application iPhone aussitôt après, l'ordre avec les deux réglages du lundi matin, la ligne aux testeurs, les captures, le code dormant de la raison écrite dans la version envoyée.
-- Le chemin, la note « Mise en ligne » et le guide de l'alerte disent encore que la 25 part chez Apple, ou un seul redémarrage le lundi : à aligner avant l'annonce du lundi (Cohérence, « Documents à aligner »). La note jointe dimanche ne parle que de la version du dimanche : elle reste juste pour elle.
+- Le chemin, la note « Mise en ligne », le guide de l'alerte et le pas-à-pas sont alignés le 27 décembre (rapports `annonce-lundi-28-auteur.md` et `annonce-lundi-28-coherence.md`). La note jointe dimanche garde sa partie du dimanche, juste pour elle.
+- Après Cohérence sur le lundi (`rapports/annonce-lundi-28-coherence.md`, écarts 3 et 1) : « Elle ne touche pas au portrait » devenu « ni seuil ni constante… ni aucun de ses résultats » (elle touche `portrait.ts`) ; la phrase « Au-delà du 30 » du paragraphe de la 25 déplacée dans « Les textes », avec le texte du jour 31 (Contenu, `rapports/annonce-lundi-28-textes-contenu.md`) ; les dates des cas « déjà répondu » et « application après 17h30 » tiennent avec la règle du jour de l'envoi (D-163, précisé).
 
 ### Après les relectures du 26 décembre
 

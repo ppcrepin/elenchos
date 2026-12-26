@@ -2,7 +2,7 @@
 
 *À jour pour la version en ligne depuis le 25 décembre 2026, et pour celles du dimanche 27 et du lundi 28 : les écrans et les lignes du journal de ce guide n'y changent pas.*
 
-**Le lundi 28 décembre au matin, vous posez aussi avec ce guide un second réglage : la version minimale.** Il se pose dans la même liste, au geste 4 bis de la partie 2. Le redémarrage du geste 5 vaut pour les deux : un seul suffit. Les mêmes heures valent pour lui. Il a une condition : la version 25 de l'application installée sur votre iPhone. Si elle ne l'est pas encore ce matin-là, posez l'alerte seule, et la version minimale le premier matin où la 25 est installée. Ce qu'il change, et comment revenir en arrière : partie « La version minimale », à la fin. Ce lundi, faites ce guide après le contrôle de la mise en ligne du matin : le serveur redémarre donc deux fois, et le redémarrage du geste 5 est le second.
+**Le lundi 28 décembre au matin, vous posez aussi avec ce guide un second réglage : la version minimale.** Il se pose dans la même liste, au geste 4 bis de la partie 2. Le redémarrage du geste 5 vaut pour les deux : un seul suffit. Les mêmes heures valent pour lui. Il a une condition : la version 25 de l'application installée sur votre iPhone. Si elle ne l'est pas encore ce matin-là, posez l'alerte seule, et la version minimale le premier matin où la 25 est installée. Ce qu'il change, et comment revenir en arrière : partie « La version minimale », à la fin. Ce lundi, si une mise en ligne part le matin, faites ce guide après son contrôle : le serveur redémarre alors deux fois, et le redémarrage du geste 5 est le second. Si vous nous demandez d'attendre le lundi 18h30 pour elle, faites ce guide le matin comme prévu.
 
 Chaque nuit, le jeu fait son nettoyage : il efface ce qui a fait son temps. Un jour où ce nettoyage n'est pas passé, le serveur vous envoie un message, à vous seul. Pour reconnaître votre compte, il lit un réglage que vous posez chez Scalingo : l'instant exact où votre compte a été créé.
 
@@ -170,7 +170,7 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 
 ## La version minimale (le lundi 28, ou le premier matin où la version 25 est sur votre iPhone)
 
-**Ce que c'est.** Un nombre que le serveur lit en démarrant : la plus ancienne version de l'application qu'il laisse jouer. Son nom chez Scalingo : `FABRICATION_MINIMALE`. Aujourd'hui, sans doute `0` : toutes. Une fois le réglage posé, `25` : la 25 et les suivantes. Une version plus ancienne doit d'abord se mettre à jour. La 25, celle que relira Apple, joue comme avant. Chrome n'a rien à installer : sa page prend d'elle-même le nouveau nombre quand on la recharge.
+**Ce que c'est.** Un nombre que le serveur lit en démarrant : la plus ancienne version de l'application qu'il laisse jouer. Son nom chez Scalingo : `FABRICATION_MINIMALE`. Aujourd'hui, sans doute `0` : toutes. Une fois le réglage posé, `25` : la 25 et les suivantes. Une version plus ancienne doit d'abord se mettre à jour. La 25 joue comme avant, et la suivante aussi : c'est elle que relira Apple. Chrome n'a rien à installer : sa page prend d'elle-même le nouveau nombre quand on la recharge.
 
 **Pourquoi.** Dans la version 24, la page « Qui, durée, droits » dit encore que personne d'autre que vous ne voit votre portrait. C'est faux depuis le 25 décembre : votre cercle le voit. La 25 corrige ce texte. Dès qu'elle est sur votre iPhone, le serveur ne doit plus laisser jouer la 24.
 
@@ -191,7 +191,7 @@ L'absence de message ne prouve donc pas que le nettoyage est passé.
 - Pour vous, la mise à jour vient de TestFlight, pas de l'App Store.
 - Ce qui a été joué reste sur le serveur.
 - Le message de 18h arrive toujours. Le toucher ouvre ce même écran.
-- Sur un iPad, installez la 25 depuis TestFlight avant de vous en servir.
+- Sur un iPad, installez depuis TestFlight la version la plus récente avant de vous en servir.
 
 **Ce que voit une page de Chrome restée ouverte**, celle de votre père par exemple. La prochaine fois qu'elle parle au serveur, en général quand on revient sur l'onglet, elle montre un seul écran :
 > **Une nouvelle version t’attend**
