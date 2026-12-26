@@ -188,10 +188,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         await c.query('SELECT cloison_ecrire_raison($1, 1::smallint, $2, gen_random_uuid(), $3)', ['T04', Buffer.alloc(350), Buffer.alloc(69)]);
       }, undefined, lundi), temoins), 'EL070');
       assert.equal(await refus(x, ecrire(x, marie, 'T04', lundi, { trace: null }), temoins), 'EL069');
-      // Directement dans les tables : personne (en mode « repli », les déclencheurs refusent avant la règle).
+      // Directement dans les tables : personne (en mode « repli », les déclencheurs refusent avant la règle, et avant
+      // toute lecture : le refus ne dit pas si le joueur a répondu ; revue 4, D3).
       for (const [sql, v, repli] of [
-        ["INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES ($1, 'T05', 1)", [hugo.id], 'EL063'],
-        ["INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES ($1, 'T04', $2)", [hugo.id, Buffer.alloc(351)], 'EL063'],
+        ["INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES ($1, 'T05', 1)", [hugo.id], 'EL068'],
+        ["INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES ($1, 'T04', $2)", [hugo.id, Buffer.alloc(351)], 'EL068'],
+        ["INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES ($1, 'T04', $2)", [marie.id, Buffer.alloc(351)], 'EL068'],
         ['INSERT INTO trace_ecrite (numero, jour, chiffre) VALUES (gen_random_uuid(), $1, $2)', [J.lundi, Buffer.alloc(69)], '42501'],
       ] as const) {
         assert.equal(await refus(x, commeJoueur(x.base, hugo.id, (c) => c.query(sql, [...v]), undefined, lundi), temoins),
@@ -482,6 +484,61 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.equal(await issue(enTransaction(x.base.module(m), {}, (c) => c.query('SELECT * FROM total_retrait_ecrite'))), refuse, m);
       }
       assert.ok(Number(await issue(x.base.module('proprietaire').query('SELECT * FROM total_retrait_ecrite'))) >= 3);
+      // La ligne « un lecteur » de Max, d'une autre origine (son retrait dit « son auteur »), ne compte jamais vers la
+      // suspension : un vrai signalement plus tard, au seuil de deux, ne le suspend pas (revue 4, D5).
+      await ecrire(x, max, 'T08', A_PARIS(J.apres, 10));
+      const c8 = await uneManche(x.base, e, eve, J.lendemain, 'T08', [max]);
+      assert.equal(await signaler(x, eve, c8.get(max.id), A_PARIS(J.lendemain, 10), regle), 'retiree');
+      assert.equal(await compter(x, 'SELECT 1 FROM ecriture_suspendue WHERE joueur_id = $1', [max.id]), 0);
+      assert.equal(await compter(x, 'SELECT 1 FROM retrait_ecrite WHERE joueur_id = $1 AND suspension_le IS NOT NULL', [max.id]), 0);
+    });
+
+    /** Un auteur et un proche, dans un cercle à eux ; l'auteur a accepté les règles lundi et écrit mardi, mercredi et jeudi. */
+    const unAuteurEtSonProche = async (n: string) => {
+      const [auteur, proche] = [await nouveauJoueur(x.base, `Aut-${n}`, 'A'), await nouveauJoueur(x.base, `Pro-${n}`, 'P')];
+      x.noms.set(auteur.id, `Aut${n}`); x.noms.set(proche.id, `Pro${n}`);
+      const k = await creerCercle(x.base, proche, `Club-${n}`);
+      await entrer(x.base, k, await inviter(x.base, k, proche), auteur);
+      await accepter(x.base, auteur, 1, A_PARIS(J.lundi, 9));
+      for (const [t, jour] of [['T05', J.mardi], ['T06', J.mercredi], ['T07', J.jeudi]] as const) await ecrire(x, auteur, t, A_PARIS(jour, 10));
+      const lues = async (instant: Date) => (await phrasesLues(x, proche, instant)).filter((c) => c.startsWith(`Aut${n}:`));
+      return { auteur, proche, k, lues };
+    };
+
+    test('« Signaler » : la phrase encore là, avec un retrait déjà là, part quand même ; la ligne du journal qui le contredit ne compte jamais vers la suspension (revue 4, D1 et D5)', async () => {
+      const { auteur, proche, k, lues } = await unAuteurEtSonProche('D1s');
+      await x.base.admin.query(`INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
+        VALUES ($1, 'T05', $2, 'lecteur', false)`, [auteur.id, J.mardi]);
+      const soir = A_PARIS(J.mercredi, 19);
+      assert.deepEqual(await lues(soir), ['AutD1s:T05', 'AutD1s:T06']);
+      const regle: ReglagesDesRetraits = { seuil: 2, fenetreJours: 90, suspensionJours: 30 };
+      const m5 = await uneManche(x.base, k, proche, J.mercredi, 'T05', [auteur]);
+      assert.equal(await signaler(x, proche, m5.get(auteur.id), soir, regle), 'retiree');
+      assert.deepEqual(await lues(soir), ['AutD1s:T06'], 'le proche ne la lit plus');
+      assert.equal(await signaler(x, proche, m5.get(auteur.id), soir, regle), 'deja_retiree');
+      // Le retrait déjà là n'est pas réécrit ; la ligne du journal s'écrit, du jour : elle le contredit.
+      assert.deepEqual((await x.base.admin.query(`SELECT t.retiree_le::text AS le, t.retiree_par AS par, j.retiree_le::text AS jle, j.retiree_par AS jpar
+        FROM raison_ecrite_retiree t JOIN retrait_ecrite j USING (joueur_id, texte_id) WHERE t.joueur_id = $1`, [auteur.id]))
+        .rows.map((l: object) => ({ ...l })), [{ le: J.mardi, par: 'lecteur', jle: J.mercredi, jpar: 'lecteur' }]);
+      // Un vrai signalement vendredi, au seuil de deux : la ligne de mercredi ne compte pas ; pas de suspension.
+      const m7 = await uneManche(x.base, k, proche, J.vendredi, 'T07', [auteur]);
+      assert.equal(await signaler(x, proche, m7.get(auteur.id), A_PARIS(J.vendredi, 10), regle), 'retiree');
+      assert.equal(await compter(x, 'SELECT 1 FROM ecriture_suspendue WHERE joueur_id = $1', [auteur.id]), 0);
+      assert.equal(await compter(x, 'SELECT 1 FROM retrait_ecrite WHERE joueur_id = $1 AND suspension_le IS NOT NULL', [auteur.id]), 0);
+    });
+
+    test('« Effacer ma phrase » : la phrase encore là, avec un retrait déjà là, part quand même (revue 4, D1)', async () => {
+      const { auteur, lues } = await unAuteurEtSonProche('D1e');
+      await x.base.admin.query(`INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
+        VALUES ($1, 'T06', $2, 'lecteur', false)`, [auteur.id, J.mercredi]);
+      assert.deepEqual(await lues(A_PARIS(J.mercredi, 19)), ['AutD1e:T05', 'AutD1e:T06']);
+      assert.equal(await effacerMaPhrase(x, auteur, 'T06', A_PARIS(J.mercredi, 20)), 'effacee');
+      assert.deepEqual(await lues(A_PARIS(J.mercredi, 21)), ['AutD1e:T05'], 'le proche ne la lit plus');
+      assert.equal(await effacerMaPhrase(x, auteur, 'T06', A_PARIS(J.mercredi, 21)), 'deja_retiree');
+      assert.deepEqual((await x.base.admin.query(`SELECT t.retiree_le::text AS le, t.retiree_par AS par, j.retiree_le::text AS jle, j.retiree_par AS jpar
+        FROM raison_ecrite_retiree t JOIN retrait_ecrite j USING (joueur_id, texte_id) WHERE t.joueur_id = $1`, [auteur.id]))
+        .rows.map((l: object) => ({ ...l })), [{ le: J.mercredi, par: 'lecteur', jle: J.mercredi, jpar: 'auteur_avant_revelation' }]);
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1', [auteur.id]), 2);
     });
 
     test('le point de sauvegarde, sa détection : la ligne de la transaction, d’un point de sauvegarde, d’avant, un numéro très ancien, un numéro dans l’avenir', async () => {
@@ -513,8 +570,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await accepter(x.base, ana, 1, A_PARIS(J.lundi, 9));
       for (const [t, jour] of [['T05', J.mardi], ['T06', J.mercredi], ['T07', J.jeudi]] as const) await ecrire(x, ana, t, A_PARIS(jour, 10));
       const regle = (seuil: number): ReglagesDesRetraits => ({ seuil, fenetreJours: 90, suspensionJours: 30 });
-      const ancien = (texte: string, le: string) => x.base.admin.query(
-        "INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, $2, $3, 'lecteur')", [ana.id, texte, le]);
+      // Un retrait d'été, tel que le cœur l'aurait laissé : la réponse, son retrait et sa ligne, du même jour (une ligne
+      // « un lecteur » ne compte que si le retrait de sa phrase dit la même chose ; revue 4, D5).
+      const ancien = async (texte: string, le: string) => {
+        await x.base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, $2, 'jour', $3, $4)",
+          [ana.id, texte, Buffer.alloc(31), ana.consentement]);
+        await x.base.admin.query(`INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
+          VALUES ($1, $2, $3, 'lecteur', true)`, [ana.id, texte, le]);
+        await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, $2, $3, 'lecteur')", [ana.id, texte, le]);
+      };
       // Le 22 octobre, la fenêtre va du 25 juillet au 22 : un retrait du 24 juillet (90 jours avant) ne compte pas.
       await ancien('T01', '2026-07-24');
       const c6 = await uneManche(x.base, e, bob, J.jeudi, 'T06', [ana]);
@@ -654,6 +718,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         try {
           await c.query('BEGIN');
           await c.query(`SELECT set_config('elenchos.instant', $1, true)`, [A_PARIS(J.jeudi, 10).toISOString()]);
+          await c.query("SELECT set_config('elenchos.module', 'cloison', true)");
           await c.query(`INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T07', 'jour', $2, $3)`,
             [kim.id, Buffer.alloc(31), kim.consentement]);
           await c.query("INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, jamais_montree) VALUES ($1, 'T07', $2, true)",
@@ -668,6 +733,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await entrer(x.base, v, await inviter(x.base, v, ali), kim);
       assert.deepEqual((await phrasesLues(x, ali, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Kim')), []);
       assert.deepEqual(await phrasesLues(x, kim, A_PARIS(J.mercredi, 19)), ['Kim:T06'], 'lui la lit toujours');
+      // Les contrôles passent sans marque pour les rattraper : les règles pas acceptées, la suspension (revue 4, D7).
+      const nils = await nouveauJoueur(x.base, 'Nils-E3', 'N');
+      x.noms.set(nils.id, 'Nils');
+      assert.equal(await refus(x, ecrire(x, nils, 'T06', A_PARIS(J.mercredi, 10)), [nils.id]), 'EL064');
+      await accepter(x.base, nils, 1, A_PARIS(J.mercredi, 9));
+      await x.base.admin.query('INSERT INTO ecriture_suspendue (joueur_id, jusqu_au) VALUES ($1, $2)', [nils.id, J.vendredi]);
+      assert.equal(await refus(x, ecrire(x, nils, 'T06', A_PARIS(J.mercredi, 10)), [nils.id]), 'EL065');
+      assert.equal(await compter(x, 'SELECT 1 FROM reponse WHERE joueur_id = $1', [nils.id]), 0, 'rien d’écrit, la réponse non plus');
+      await x.base.admin.query('DELETE FROM ecriture_suspendue WHERE joueur_id = $1', [nils.id]);
       // Il l'efface : « Effacer ma phrase » ne passe pas par la marque ; son retrait le dit, pour lui seul.
       assert.equal(await effacerMaPhrase(x, kim, 'T06', A_PARIS(J.jeudi, 10)), 'effacee');
       assert.equal(await effacerMaPhrase(x, kim, 'T06', A_PARIS(J.jeudi, 11)), 'deja_retiree');
@@ -959,17 +1033,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await total(), { retrait_sur_signalement: 3, suspension: 1 }, 'une seconde fois, rien');
     });
 
-    test('une ligne qui dit un autre « qui l’a fait partir » que la base : la phrase part quand même, et rien d’autre ne change (D-169 point 5)', async () => {
+    test('une ligne qui dit un autre « qui l’a fait partir », ou un autre jour, que la base : comme au cœur, la phrase part, son retrait s’écrit s’il manque, et rien d’autre ne change (D-169 point 5 ; revue 4, D2 et D4)', async () => {
       const avant = await etat();
-      const rejouer = async (joueur: string, texte: string, par: string) => (await enTransaction(x.base.module('menage'), { instant: A_PARIS('2026-10-24', 12) },
-        (c) => c.query<{ r: string }>('SELECT cloison_rejouer_retrait($1, $2, $3, NULL, $4, 30) AS r', [joueur, texte, J.mercredi, par]))).rows[0]?.r;
+      const rejouer = async (joueur: string, texte: string, par: string, le: string = J.mercredi, suspension: string | null = null) =>
+        (await enTransaction(x.base.module('menage'), { instant: A_PARIS('2026-10-24', 12) }, (c) => c.query<{ r: string }>(
+          'SELECT cloison_rejouer_retrait($1, $2, $3, $4, $5, 30) AS r', [joueur, texte, le, suspension, par]))).rows[0]?.r;
+      const total = async () => Object.fromEntries((await x.base.module('proprietaire').query<{ s: string; n: number }>(
+        'SELECT sorte AS s, nombre AS n FROM total_retrait_ecrite WHERE annee = 2026')).rows.map((l) => [l.s, l.n]));
+      const totalAvant = await total();
       assert.equal(await rejouer(paul.id, 'T05', 'lecteur'), 'divergent');
       assert.equal(await rejouer(hugo.id, 'T04', 'auteur_apres_revelation'), 'divergent');
       assert.equal(await rejouer(paul.id, 'T06', 'lecteur'), 'inchange', 'sans réponse : rien');
       assert.equal(await rejouer(noe.id, 'T06', 'lecteur'), 'inchange', 'sans joueur : rien');
       assert.deepEqual(await etat(), avant);
+      assert.deepEqual(await total(), totalAvant, 'rien n’a changé : rien n’est compté');
       // Une phrase écrite depuis la restauration, et une ligne de la base d'une autre origine pour elle : le rejeu de la
-      // ligne du fichier efface la phrase, sans toucher ni à la ligne, ni au retrait, ni à la marque, ni à la suspension.
+      // ligne du fichier efface la phrase et écrit son retrait, qui manquait, comme le cœur (revue 4, D4) ; la ligne de
+      // la base et la suspension ne changent pas ; le total compte le motif et le retrait sur signalement.
       await accepter(x.base, marie, 1, A_PARIS('2026-10-24', 9));
       await ecrire(x, marie, 'T06', A_PARIS('2026-10-24', 10));
       await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T06', $2, 'auteur_apres_revelation')",
@@ -977,8 +1057,28 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       const ecrite = await etat();
       assert.ok(ecrite.phrases.includes(`${marie.id}:T06`));
       assert.equal(await rejouer(marie.id, 'T06', 'lecteur'), 'divergent');
-      const effacee = await etat();
-      assert.deepEqual(effacee, { ...ecrite, phrases: ecrite.phrases.filter((k) => k !== `${marie.id}:T06`) }, 'seule la phrase part');
+      const trie = (e: typeof avant) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, [...v].sort()]));
+      let effacee = await etat();
+      assert.deepEqual(trie(effacee), trie({ ...ecrite, phrases: ecrite.phrases.filter((k) => k !== `${marie.id}:T06`),
+        retraits: [...ecrite.retraits, `${marie.id}:T06:${J.mercredi}:lecteur:false`] }), 'la phrase part, son retrait s’écrit');
+      assert.deepEqual(await total(), { ...totalAvant, retrait_sur_signalement: (totalAvant.retrait_sur_signalement ?? 0) + 1,
+        journal_divergent: (totalAvant.journal_divergent ?? 0) + 1 });
+      assert.equal(await rejouer(marie.id, 'T06', 'lecteur'), 'divergent');
+      assert.deepEqual(await etat(), effacee, 'rejouée, rien de plus');
+      assert.equal((await total()).journal_divergent, (totalAvant.journal_divergent ?? 0) + 1, 'rejouée, rien de plus compté');
+      // Une ligne de même origine, d'un autre jour : la base dit « un lecteur » le 23, le fichier le 21 avec une
+      // suspension le 22. Divergente : sans cela, la suspension du 22 sur une ligne du 23 serait refusée, et tout le
+      // rejeu avec elle (revue 4, D2).
+      const lia = await nouveauJoueur(x.base, 'Lia-R3', 'L');
+      await accepter(x.base, lia, 1, A_PARIS('2026-10-24', 9));
+      await ecrire(x, lia, 'T06', A_PARIS('2026-10-24', 10));
+      await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T06', $2, 'lecteur')",
+        [lia.id, J.vendredi]);
+      const avecLia = await etat();
+      assert.equal(await rejouer(lia.id, 'T06', 'lecteur', J.mercredi, J.jeudi), 'divergent');
+      effacee = await etat();
+      assert.deepEqual(trie(effacee), trie({ ...avecLia, phrases: avecLia.phrases.filter((k) => k !== `${lia.id}:T06`),
+        retraits: [...avecLia.retraits, `${lia.id}:T06:${J.mercredi}:lecteur:false`] }), 'la ligne et la suspension ne changent pas');
       assert.deepEqual(await verifierLesRetraits(x.base.module('menage'), lus), { ok: true, retraitsRevenus: 0 });
       // Par le programme : la ligne divergente est comptée, par son nombre, et le rejeu continue. La base est retouchée
       // pour l'essai (le retrait de Paul dit « un lecteur »), puis remise.
@@ -994,6 +1094,19 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
           for (const t of [paul.id, hugo.id, 'T04']) assert.ok(!e.message.includes(t));
           return true;
         });
+      assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
+      // Tout autre refus de la base donne aussi le rang, et son code, sans son message (revue 4, D2) : ici, un refus posé
+      // pour l'essai sur l'effacement des phrases, que la première ligne qui a sa réponse atteint.
+      await x.base.admin.query(`CREATE FUNCTION essai_refus() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'essai ' || current_user; END $$`);
+      await x.base.admin.query('CREATE TRIGGER essai_refus BEFORE DELETE ON raison_ecrite_texte FOR EACH STATEMENT EXECUTE FUNCTION essai_refus()');
+      const rang = lus.lignes.findIndex((l) => l.joueur === hugo.id || (l.joueur === paul.id && l.texte === 'T05')) + 1;
+      await assert.rejects(rejouerLesRetraits(x.base.module('menage'), lus, A_PARIS('2026-10-24', 12)), (e: Error) => {
+        assert.equal(e.message, `la base refuse la ligne ${rang} sur 6 du journal des retraits (23514) : rien n’est rejoué`);
+        return true;
+      });
+      await x.base.admin.query('DROP TRIGGER essai_refus ON raison_ecrite_texte');
+      await x.base.admin.query('DROP FUNCTION essai_refus()');
       assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
       await x.base.admin.query("UPDATE raison_ecrite_retiree SET retiree_par = 'auteur_apres_revelation' WHERE joueur_id = $1 AND texte_id = 'T05'", [paul.id]);
       await x.base.admin.query('ALTER TABLE raison_ecrite_retiree ENABLE TRIGGER raison_ecrite_retiree_sens_unique');

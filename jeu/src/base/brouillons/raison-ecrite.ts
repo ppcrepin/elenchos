@@ -313,14 +313,15 @@ export function verifierLeJournalDesRetraits(journal: unknown): JournalDesRetrai
   return { sorte: 'retraits', lecture, nombre: l.length, empreinte: j.empreinte as string, lignes: l };
 }
 
-/** Geste 3, après le rejeu des départs : chaque ligne du journal rejouée à sens unique, à sa date d'origine (la
- *  phrase effacée, son retrait écrit, la ligne remise, la suspension qui court encore remise, le total de l'année pour
- *  ce qui est refait). Un joueur effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une ligne dont la
- *  copie n'a pas la réponse est passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`) efface quand
- *  même la phrase, et rien d'autre (D-169 point 5) : elle est comptée dans `divergents`, par son nombre seulement, et
- *  s'examine avant toute nouvelle restauration (procédure : en tête du brouillon SQL). `menage` : le module du ménage.
- *  `instant` : l'heure du rejeu. Rend le nombre de lignes qui ont changé quelque chose, et celui des lignes
- *  divergentes. */
+/** Geste 3, après le rejeu des départs, le jeu fermé : chaque ligne du journal rejouée à sens unique, à sa date
+ *  d'origine (la phrase effacée, son retrait écrit, la ligne remise, la suspension qui court encore remise, le total de
+ *  l'année pour ce qui est refait). Un joueur effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une
+ *  ligne dont la copie n'a pas la réponse est passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`, ou
+ *  un autre jour) fait comme le cœur : la phrase part, son retrait s'écrit s'il manque, et rien d'autre (D-169 point 5) ;
+ *  elle est comptée dans `divergents`, par son nombre seulement, et s'examine avant toute nouvelle restauration
+ *  (procédure : en tête du brouillon SQL). Un refus de la base arrête tout, et dit le rang de la ligne et le code du
+ *  refus. `menage` : le module du ménage. `instant` : l'heure du rejeu. Rend le nombre de lignes qui ont changé
+ *  quelque chose, et celui des lignes divergentes. */
 export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRetraits, instant: Date,
   reglages: ReglagesDesRetraits = RETRAITS_PAR_DEFAUT): Promise<{ refaits: number; divergents: number }> {
   const j = verifierLeJournalDesRetraits(journal);
@@ -334,9 +335,14 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
         if (r.rows[0]?.issue === 'refait') refaits += 1;
         if (r.rows[0]?.issue === 'divergent') divergents += 1;
       } catch (e) {
-        // Le rang de la ligne, jamais ses identifiants.
-        if ((e as { code?: string }).code === 'EL067') {
+        // Le rang de la ligne et le code du refus, jamais ses identifiants ni son message (revue 4, D2) : pour tout refus
+        // de la base, qui porte un code de cinq signes.
+        const code = (e as { code?: unknown }).code;
+        if (code === 'EL067') {
           throw new Error(`la base refuse la ligne ${i + 1} sur ${j.lignes.length} du journal des retraits (illisible, sans son joueur ou son texte, ou durée de suspension hors bornes) : rien n’est rejoué`);
+        }
+        if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) {
+          throw new Error(`la base refuse la ligne ${i + 1} sur ${j.lignes.length} du journal des retraits (${code}) : rien n’est rejoué`);
         }
         throw e;
       }
@@ -347,9 +353,8 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
 
 /** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur et une réponse encore là (une ligne
  *  sans réponse ne se remet pas : la copie ne l'a pas). Une ligne du journal dont la phrase est de nouveau en base, dont
- *  la ligne manque, ou dont le retrait manque alors que la ligne de la base dit le même « qui l'a fait partir » (une
- *  ligne divergente n'écrit pas de retrait : sa phrase seule part). `ok` : aucun. Ne change rien. `menage` : le module
- *  du ménage. */
+ *  la ligne manque, ou dont le retrait manque (une ligne divergente écrit aussi le sien, comme le cœur). `ok` : aucun.
+ *  Ne change rien. `menage` : le module du ménage. */
 export async function verifierLesRetraits(menage: pg.Pool, journal: JournalDesRetraits): Promise<{ ok: boolean; retraitsRevenus: number }> {
   const j = verifierLeJournalDesRetraits(journal);
   const retraitsRevenus = await enTransaction(menage, {}, async (c) => {
@@ -359,9 +364,8 @@ export async function verifierLesRetraits(menage: pg.Pool, journal: JournalDesRe
         `SELECT EXISTS (SELECT 1 FROM reponse r WHERE r.joueur_id = $1 AND r.texte_id = $2) AND (
                   EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = $1 AND p.texte_id = $2)
                OR NOT EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2)
-               OR (NOT EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = $1 AND t.texte_id = $2)
-                   AND EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2 AND t.retiree_par = $3))) AS revenu`,
-        [l.joueur, l.texte, l.par]);
+               OR NOT EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = $1 AND t.texte_id = $2)) AS revenu`,
+        [l.joueur, l.texte]);
       if (r.rows[0]?.revenu === true) n += 1;
     }
     return n;

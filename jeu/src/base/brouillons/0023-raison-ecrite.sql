@@ -60,21 +60,36 @@
 --    bornés ici. « Effacer ma phrase » ne compte pas, ne donne pas d'annonce, et ne permet pas d'écrire une autre phrase
 --    pour ce texte. LE TOTAL ANNUEL (`total_retrait_ecrite`, D-158 point 3) : par année, sans personne, les retraits
 --    sur signalement, les suspensions, et les retraits faits sur un journal divergent.
---    UN JOURNAL ABÎMÉ NE BLOQUE PAS UN RETRAIT (D-169 point 4) : si le journal porte déjà, pour ce texte et cet
---    auteur, une ligne d'une autre origine (un autre `retiree_par`), les deux portes effacent quand même la phrase,
---    sans la lire, pour tout le monde. La ligne déjà là n'est pas réécrite. Ce retrait ne compte pas vers la suspension
---    (le doute profite à l'auteur) ; venu de « Signaler », il compte dans le total annuel des retraits ; venu de
---    « Effacer ma phrase », non. Le cœur écrit un motif fixe, sans identifiant ni phrase, par deux canaux : le total
---    `journal_divergent` de l'année, que le porteur lit avec les autres totaux (D-052 point 3 : l'équipe l'apprend par
---    son rapport), et un avertissement au journal de PostgreSQL (EL072, « raison ecrite : journal des retraits
---    divergent, phrase retiree quand meme »), daté, pour le porteur en cas d'incident (D-048). L'anomalie se corrige
---    avant toute nouvelle restauration : le rejeu effacerait encore la phrase (partie 7), mais les comptes resteraient
---    faux. Restes acceptés : si un retrait de la phrase existait déjà, il n'est pas réécrit, et l'auteur peut ne rien
---    recevoir de nouveau (pas de nouvelle annonce ; D-158 point 3, à poser aux avocats, D-158 point 9) ; une ligne
---    « lecteur » déjà là, d'une autre origine, continue de compter vers la suspension de l'auteur jusqu'à sa
---    correction.
+--    UN JOURNAL ABÎMÉ NE BLOQUE PAS UN RETRAIT (D-169 point 4) : les deux portes cherchent la phrase d'abord ; si elle
+--    est là alors que le journal porte déjà une ligne pour ce texte et cet auteur, ou qu'un retrait existe déjà pour
+--    elle, quelle que soit son origine, elles l'effacent quand même, sans la lire, pour tout le monde. La ligne déjà
+--    là n'est pas réécrite ; le retrait s'écrit s'il manque. Ce retrait ne compte pas vers la suspension (le doute
+--    profite à l'auteur) ; venu de « Signaler », il compte dans le total annuel des retraits ; venu de « Effacer ma
+--    phrase », non.
+--    LE COMPTE NE CROIT QU'UNE LIGNE CONFIRMÉE : une ligne « un lecteur » ne compte vers la suspension que si le
+--    retrait de sa phrase dit la même origine et le même jour. Une ligne que le retrait contredit (un autre « qui », un
+--    autre jour), ou qui n'a pas de retrait, ne compte jamais, ni maintenant ni plus tard. Deux cas restent hors de
+--    cette règle, et elle ne s'en cache pas : (a) une ligne « un lecteur » datée du jour même où un lecteur signale la
+--    phrase dit exactement ce que le cœur aurait écrit ; rien ne la distingue d'une vraie, et elle compte une fois,
+--    comme ce signalement l'aurait fait ; (b) après la restauration d'une copie plus ancienne que le retrait, la ligne
+--    revient seule, sans le retrait qui la contredisait ; le rejeu écrit un retrait qui lui ressemble, et elle compte.
+--    Le cas (b) est l'une des raisons pour lesquelles l'anomalie se corrige avant toute nouvelle restauration. Couvrir
+--    les deux demanderait que le journal et son fichier portent eux-mêmes une marque « ne compte pas » : une colonne à
+--    sens unique, posée sur la ligne déjà là (une retouche de la ligne, que D-169 point 4 exclut aujourd'hui), avec le
+--    format du fichier, le rejeu et sa vérification à reprendre.
+--    LE MOTIF : le cœur l'écrit, fixe, sans identifiant ni phrase, par deux canaux. Le total `journal_divergent` de
+--    l'année, que le porteur lit avec les autres totaux (D-052 point 3 : l'équipe l'apprend par son rapport). Et un
+--    avertissement de PostgreSQL (« raison ecrite : journal des retraits divergent, phrase retiree quand meme »), pour
+--    le porteur en cas d'incident (D-048) : aux réglages par défaut, le journal de PostgreSQL en garde le message,
+--    daté, mais pas le code EL072, et que le porteur lise ce journal chez l'hébergeur n'est pas établi ; le serveur du
+--    jeu le reçoit aussi, avec son code, et le reprend dans son propre journal (obligation du lot 4, ci-dessous).
+--    L'anomalie se corrige avant toute nouvelle restauration : le rejeu effacerait encore la phrase (partie 7), mais
+--    les comptes resteraient faux. Reste accepté (D-169 point 4) : si un retrait de la phrase existait déjà, il n'est
+--    pas réécrit, et l'auteur peut ne rien recevoir de nouveau (pas de nouvelle annonce ; D-158 point 3, à poser aux
+--    avocats, D-158 point 9).
 -- 7. LE JOURNAL DES RETRAITS, rejoué après une restauration (`cloison_rejouer_retrait`) : à sens unique. Une ligne qui
---    diverge de la base efface quand même la phrase, et rien d'autre (D-169 point 5, ci-dessous).
+--    diverge de la base (une autre origine, ou un autre jour) fait comme le cœur : la phrase part, le retrait s'écrit
+--    s'il manque, et rien d'autre (D-169 point 5, ci-dessous).
 -- 8. LE CERCLE DE DÉMONSTRATION (`demonstration_ecrire`) : un joueur inventé écrit une phrase, sans trace ni suspension.
 --
 -- Ce qui n'y est pas, et pourquoi :
@@ -87,9 +102,14 @@
 -- joueur auteur. Le retrait la prend en premier, avant toute ligne, puis prend la ligne de l'auteur en partage (clé
 -- étrangère de sa ligne au journal), puis sa phrase. « Tout effacer » prend la ligne du joueur d'abord, puis, par les
 -- clés étrangères, sa réponse, sa phrase et sa marque, et ne prend jamais la clé : pas de cycle. L'écriture d'une
--- phrase prend la clé après la réponse. Pour les routes (lot 4) : la route de réponse ne prend aucun verrou après la
--- phrase, et la route
--- « Signaler » n'appelle la fonction en tenant aucun verrou de cercle ni la clé « carte: ».
+-- phrase prend la clé après la réponse. Le total annuel : un retrait sur signalement, ou sur un journal divergent,
+-- tient les lignes de l'année qu'il change jusqu'à la fin de sa transaction ; il les prend après la clé de l'auteur,
+-- toujours dans le même ordre (le motif, le retrait, la suspension), et entre elles ne touche que les lignes de cet
+-- auteur, que sa clé protège : deux retraits ne font pas de cycle. Le rejeu tient en une transaction les clés de
+-- plusieurs auteurs et ces lignes : il tourne le jeu fermé (procédure) ; sinon, croisé avec un retrait, PostgreSQL
+-- lèverait un interblocage et annulerait l'un des deux, sans rien laisser à moitié. Pour les routes (lot 4) : la
+-- route de réponse ne prend aucun verrou après la phrase, et la route « Signaler » n'appelle la fonction en tenant
+-- aucun verrou de cercle ni la clé « carte: ».
 --
 -- `raison_ecrite_appelant()` recopie la table des rôles de `module_courant()` (migration de cloisonnement) : un rôle
 -- ajouté l'est aux deux endroits.
@@ -100,7 +120,7 @@
 -- peut encore manquer (un joueur effacé pendant un retrait, une ligne du journal sans son joueur ou son texte au
 -- rejeu), son erreur est attrapée et devient un refus fixe, ou un « introuvable ».
 --
--- Pour les routes du lot 4, cinq obligations (les écrans de l'auteur n'existent pas encore ; D-169 points 2 et 7) :
+-- Pour les routes du lot 4, six obligations (les écrans de l'auteur n'existent pas encore ; D-169 points 2 et 7) :
 -- - toute lecture de la phrase pour un autre que son auteur passe par la règle de lignes, sous le module du jeu, au nom
 --   du lecteur ; une fonction qui la lirait sous le module interne revérifie `jamais_montree` (et le masque, l'affichage
 --   coupé, la fenêtre, le retard) ;
@@ -115,7 +135,9 @@
 --   mots, se décide avec UX (rien pour le relecteur dans son cercle de démonstration) ; « Emporter mes données » dit
 --   en mots simples qu'une telle phrase n'a été lue par aucun proche (mots à UX) ;
 -- - « Signaler » et « Effacer ma phrase » sur un journal divergent : la route montre la confirmation habituelle (elle
---   est vraie : la phrase est partie).
+--   est vraie : la phrase est partie) ;
+-- - l'avertissement d'un journal divergent arrive aussi au serveur du jeu (un « notice » de PostgreSQL) : la route le
+--   reprend dans le journal du jeu, par un détail fixe de sa liste fermée, sans aucune valeur (src/serveur/journal.ts).
 --
 -- Pour la procédure de restauration (src/base/LISEZMOI.md, à la fusion) :
 -- - le rejeu efface la phrase même quand sa ligne diverge de la base (D-169 point 5 : la voie retenue, la plus sûre,
@@ -125,8 +147,10 @@
 --   réouverture (leurs phrases sont parties), mais on les examine avant toute nouvelle restauration : la copie et le
 --   journal ne viennent pas de la même base, ou l'un des deux a été retouché ;
 -- - le total annuel revient avec la copie ; le rejeu y remet les retraits sur signalement et les suspensions qu'il
---   refait, mais pas ceux d'un joueur né ou effacé depuis la copie (sa ligne n'est pas rejouée) : le total d'après une
---   restauration peut en manquer quelques-uns, et la procédure le note ;
+--   refait, mais pas ceux dont la ligne n'est pas rejouée : un joueur né ou effacé depuis la copie, ou une réponse
+--   écrite depuis la copie (la copie ne l'a pas). Le total d'après une restauration peut en manquer quelques-uns, et
+--   la procédure le note ;
+-- - le rejeu tourne le jeu fermé (ordre des verrous, plus haut) ;
 -- - la liste des choix de blocage (`lireLesChoixEcrits`) dit « qui masque qui » : son fichier se détruit dès la
 --   restauration vérifiée, comme ceux des journaux ;
 -- - le rejeu des choix ne fait qu'ajouter : un masque levé, ou un affichage rallumé, depuis la copie revient avec elle,
@@ -240,7 +264,8 @@ CREATE TABLE ecriture_suspendue (
 );
 
 -- Le journal des retraits : compter les retraits sur signalement, et rejouer après une restauration. Une ligne par
--- marque retirée : le compte porte donc sur des textes différents (D-154 point 2) et traverse les cercles.
+-- phrase partie : le compte porte donc sur des textes différents (D-154 point 2) et traverse les cercles. Une ligne
+-- « lecteur » ne compte que si le retrait de sa phrase dit la même origine et le même jour (D-169 point 4).
 -- - `suspension_le` : le jour de la suspension à laquelle ce retrait a compté. Le compte ne lit que les lignes sans
 --   suspension : il repart de zéro après chaque suspension (D-154 point 2).
 -- - `retiree_par` : comme sur le retrait de la phrase, pour le refaire à l'identique. Seul `lecteur` compte.
@@ -320,11 +345,16 @@ $$;
 -- (EL073) ; les règles de la dernière version, acceptées. La réponse et la suspension : la phrase, écrite avant
 -- elle, les a vérifiées. Une phrase écrite dans un point de sauvegarde est refusée ici, avec son propre message
 -- (EL071). En modification, sens unique : seul `effacee_avant_revelation` passe, une fois, de faux à vrai, sous le
--- module interne.
+-- module interne. En tête, comme pour la phrase : tout appelant qui n'est ni le module interne ni la démonstration est
+-- refusé (EL068) avant toute lecture. Sans cela, en mode « repli », une écriture directe au nom d'un autre joueur
+-- dirait, par son refus, s'il a répondu au texte du jour (revue 4, D3).
 CREATE FUNCTION raison_ecrite_avant_ecriture() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
 DECLARE ancien text := current_setting('elenchos.module', true); v_xmin xid; v_jamais boolean;
 BEGIN
+  IF coalesce(ancien, '') NOT IN ('cloison', 'demonstration') THEN
+    RAISE EXCEPTION USING ERRCODE = 'EL068', MESSAGE = 'raison ecrite : ecrite par ses fonctions seulement';
+  END IF;
   IF TG_OP = 'UPDATE' THEN
     IF (NEW.joueur_id, NEW.texte_id, NEW.regles_version) IS DISTINCT FROM (OLD.joueur_id, OLD.texte_id, OLD.regles_version)
        OR NEW.effacee_avant_revelation IS NULL OR (OLD.effacee_avant_revelation AND NOT NEW.effacee_avant_revelation)
@@ -378,11 +408,15 @@ CREATE TRIGGER raison_ecrite_retiree_sens_unique BEFORE UPDATE ON raison_ecrite_
 -- de la réponse (`xmin`) à la transaction en cours ; une réponse écrite dans un point de sauvegarde est refusée, avec
 -- son propre message (EL071). La phrase elle-même, écrite dans un point de sauvegarde après une réponse qui n'y est
 -- pas, passe : rien ne compare sa naissance, et sa marque, s'il en faut une, est refusée (EL071) ; sans marque, elle
--- reste dans la transaction de sa réponse, ce que la règle 7 demande.
+-- reste dans la transaction de sa réponse, ce que la règle 7 demande. En tête, EL068 pour tout appelant qui n'est ni
+-- le module interne ni la démonstration (revue 4, D3).
 CREATE FUNCTION raison_ecrite_texte_avant_ecriture() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path FROM CURRENT AS $$
 DECLARE ancien text := current_setting('elenchos.module', true); v_moment text; v_xmin xid;
 BEGIN
+  IF coalesce(ancien, '') NOT IN ('cloison', 'demonstration') THEN
+    RAISE EXCEPTION USING ERRCODE = 'EL068', MESSAGE = 'raison ecrite : ecrite par ses fonctions seulement';
+  END IF;
   IF TG_OP = 'UPDATE' THEN
     RAISE EXCEPTION USING ERRCODE = 'EL066', MESSAGE = 'raison ecrite : la phrase ne se modifie pas';
   END IF;
@@ -488,10 +522,10 @@ END $$;
 -- elle). Dans l'ordre : la ligne au journal d'abord (sa clé étrangère prend en partage la ligne de l'auteur, avant sa
 -- phrase : l'ordre de « Tout effacer ») ; la phrase effacée, sans être lue ; son retrait ; pour « Effacer ma phrase »
 -- avant la révélation, la marque le dit (s'il y en a une) ; puis, pour un retrait sur signalement d'un vrai joueur, le
--- total de l'année, le compte et la suspension. Un journal divergent (une ligne déjà là, ou un retrait, qui dit un
--- autre `retiree_par`) ne bloque rien (D-169 point 4, en tête) : la ligne n'est pas réécrite, la phrase part quand
--- même, le retrait s'écrit s'il manque, et le cœur passe le compte et la suspension ; il écrit le motif. Rend faux si
--- l'auteur vient d'être effacé (rien n'est écrit).
+-- total de l'année, le compte et la suspension. Un journal divergent (une ligne déjà là, ou un retrait déjà là, quelle
+-- que soit son origine, alors que la phrase est encore là) ne bloque rien (D-169 point 4, en tête) : la ligne n'est
+-- pas réécrite, la phrase part quand même, le retrait s'écrit s'il manque, et le cœur passe le compte et la
+-- suspension ; il écrit le motif. Rend faux si l'auteur vient d'être effacé (rien n'est écrit).
 CREATE FUNCTION cloison_retrait_de_phrase(p_auteur uuid, p_texte text, p_par text, p_seuil integer,
   p_fenetre integer, p_suspension integer) RETURNS boolean
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path FROM CURRENT AS $$
@@ -504,8 +538,10 @@ BEGIN
   END IF;
   SELECT greatest((instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date, max(t.retiree_le)) INTO v_aujourdhui
     FROM retrait_ecrite t WHERE t.joueur_id = p_auteur;
-  v_divergent := EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte AND t.retiree_par <> p_par)
-              OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte AND t.retiree_par <> p_par);
+  -- La phrase est encore là (les portes l'ont vérifié) : une ligne au journal, ou un retrait, déjà là pour elle, quelle
+  -- que soit son origine, dit le contraire. Les comptes sont douteux (revue 4, D1).
+  v_divergent := EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte)
+              OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte);
   BEGIN
     INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES (p_auteur, p_texte, v_aujourdhui, p_par)
       ON CONFLICT (joueur_id, texte_id) DO NOTHING;
@@ -533,11 +569,17 @@ BEGIN
   IF p_par = 'lecteur' AND v_vrai THEN
     IF v_nouvelle > 0 OR v_divergent THEN PERFORM raison_ecrite_au_total('retrait_sur_signalement', v_aujourdhui); END IF;
     IF NOT v_divergent THEN
+      -- Une ligne « un lecteur » ne compte que si le retrait de sa phrase dit la même chose, le même jour : une ligne
+      -- d'une autre origine, trouvée sur un journal divergent, ne compte jamais (D-169 point 4 ; revue 4, D5).
       SELECT count(*) INTO v_n FROM retrait_ecrite t
-       WHERE t.joueur_id = p_auteur AND t.retiree_par = 'lecteur' AND t.suspension_le IS NULL AND t.retiree_le > v_aujourdhui - p_fenetre;
+       WHERE t.joueur_id = p_auteur AND t.retiree_par = 'lecteur' AND t.suspension_le IS NULL AND t.retiree_le > v_aujourdhui - p_fenetre
+         AND EXISTS (SELECT 1 FROM raison_ecrite_retiree r WHERE r.joueur_id = t.joueur_id AND r.texte_id = t.texte_id
+                      AND r.retiree_par = 'lecteur' AND r.retiree_le = t.retiree_le);
       IF v_n >= p_seuil THEN
         UPDATE retrait_ecrite t SET suspension_le = v_aujourdhui
-         WHERE t.joueur_id = p_auteur AND t.retiree_par = 'lecteur' AND t.suspension_le IS NULL AND t.retiree_le > v_aujourdhui - p_fenetre;
+         WHERE t.joueur_id = p_auteur AND t.retiree_par = 'lecteur' AND t.suspension_le IS NULL AND t.retiree_le > v_aujourdhui - p_fenetre
+           AND EXISTS (SELECT 1 FROM raison_ecrite_retiree r WHERE r.joueur_id = t.joueur_id AND r.texte_id = t.texte_id
+                        AND r.retiree_par = 'lecteur' AND r.retiree_le = t.retiree_le);
         INSERT INTO ecriture_suspendue (joueur_id, jusqu_au) VALUES (p_auteur, v_aujourdhui + p_suspension)
           ON CONFLICT (joueur_id) DO UPDATE SET jusqu_au = greatest(ecriture_suspendue.jusqu_au, EXCLUDED.jusqu_au);
         PERFORM raison_ecrite_au_total('suspension', v_aujourdhui);
@@ -589,13 +631,12 @@ BEGIN
     PERFORM set_config('elenchos.module', 'cloison', true);
     v_retiree := EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = v_auteur AND t.texte_id = v_texte);
     PERFORM set_config('elenchos.module', 'jeu', true);
+    -- La phrase d'abord, telle que la règle de lecture la lui montre (sans la lire) : absente, en retard, hors fenêtre.
+    -- Si elle est là, elle part, même si un retrait existe déjà (le cœur y voit un journal divergent ; revue 4, D1).
     IF v_marque IS NULL THEN
       v_r := 'introuvable';
-    ELSIF v_retiree THEN
-      v_r := 'deja_retiree';
-    -- Sa phrase, telle que la règle de lecture la lui montre (sans la lire) : absente, en retard, hors fenêtre.
     ELSIF NOT EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = v_auteur AND p.texte_id = v_texte) THEN
-      v_r := 'introuvable';
+      v_r := CASE WHEN v_retiree THEN 'deja_retiree' ELSE 'introuvable' END;
     ELSE
       PERFORM set_config('elenchos.module', 'cloison', true);
       v_r := CASE WHEN cloison_retrait_de_phrase(v_auteur, v_texte, 'lecteur', p_seuil, p_fenetre, p_suspension)
@@ -624,12 +665,11 @@ BEGIN
     INTO v_jour, v_retiree
     FROM reponse r JOIN calendrier c ON c.texte_id = r.texte_id
    WHERE r.joueur_id = v_moi AND r.texte_id = p_texte AND r.moment = 'jour';
+  -- La phrase d'abord : si elle est là, elle part, même si un retrait existe déjà (revue 4, D1).
   IF v_jour IS NULL THEN
     v_r := 'introuvable';
-  ELSIF v_retiree THEN
-    v_r := 'deja_retiree';
   ELSIF NOT EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = v_moi AND p.texte_id = p_texte) THEN
-    v_r := 'introuvable';
+    v_r := CASE WHEN v_retiree THEN 'deja_retiree' ELSE 'introuvable' END;
   ELSE
     PERFORM set_config('elenchos.module', 'cloison', true);
     v_r := CASE WHEN cloison_retrait_de_phrase(v_moi, p_texte,
@@ -648,10 +688,11 @@ END $$;
 -- posée), la phrase effacée, son retrait écrit (et, pour « Effacer ma phrase », l'annonce vue ; avant la révélation, la
 -- marque, s'il y en a une, le dit), la suspension remise si elle court encore (`p_suspension` : la durée réglée, en
 -- jours), le total de l'année pour ce qu'il refait. Rien pour un joueur effacé, ni pour une réponse que la copie n'a
--- pas : sa ligne ne revient pas sans elle. Une ligne déjà là, ou un retrait, qui dit un autre `retiree_par` (D-169
--- point 5) : la phrase est effacée quand même, et rien d'autre ne change (ni la ligne de la base, ni le retrait, ni la
--- marque, ni la suspension : le doute profite à l'auteur). Rend `refait` si quelque chose a changé, `inchange`, ou
--- `divergent`.
+-- pas : sa ligne ne revient pas sans elle. Une ligne déjà là, ou un retrait, qui dit un autre `retiree_par` ou un
+-- autre jour (D-169 point 5 ; revue 4, D2) : comme au cœur, la phrase est effacée quand même, le retrait s'écrit s'il
+-- manque (avec la marque d'un effacement avant la révélation), et ni la ligne de la base ni la suspension ne changent
+-- (le doute profite à l'auteur) ; le total de l'année compte le motif si quelque chose a changé. Rend `refait` si
+-- quelque chose a changé, `inchange`, ou `divergent`.
 CREATE FUNCTION cloison_rejouer_retrait(p_joueur uuid, p_texte text, p_retiree_le date, p_suspension_le date,
   p_par text, p_suspension integer) RETURNS text
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path FROM CURRENT AS $$
@@ -673,9 +714,30 @@ BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('ecrite:' || p_joueur::text, 0));
   END IF;
   IF EXISTS (SELECT 1 FROM reponse r WHERE r.joueur_id = p_joueur AND r.texte_id = p_texte) THEN
-    IF EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte AND t.retiree_par <> p_par)
-       OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte AND t.retiree_par <> p_par) THEN
+    -- Divergente : une ligne ou un retrait de la base qui dit une autre origine, ou un autre jour, ou une ligne déjà
+    -- marquée d'une autre suspension (revue 4, D2). Sans cela, la marque d'une suspension d'avant le jour de la ligne
+    -- serait refusée, et tout le rejeu avec elle.
+    IF EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte
+                AND (t.retiree_par <> p_par OR t.retiree_le <> p_retiree_le OR t.suspension_le <> p_suspension_le))
+       OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte
+                   AND (t.retiree_par <> p_par OR t.retiree_le <> p_retiree_le)) THEN
+      -- Comme le cœur (revue 4, D4) : la phrase part, le retrait s'écrit s'il manque (l'auteur voit pourquoi sa phrase
+      -- manque), et la marque le dit pour un effacement avant la révélation ; ni la ligne, ni la suspension.
       DELETE FROM raison_ecrite_texte p WHERE p.joueur_id = p_joueur AND p.texte_id = p_texte;
+      GET DIAGNOSTICS n = ROW_COUNT; fait := n > 0;
+      INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
+        VALUES (p_joueur, p_texte, p_retiree_le, p_par, p_par <> 'lecteur') ON CONFLICT (joueur_id, texte_id) DO NOTHING;
+      GET DIAGNOSTICS n = ROW_COUNT; v_nouvelle := n > 0; fait := fait OR n > 0;
+      IF p_par = 'auteur_avant_revelation' THEN
+        UPDATE raison_ecrite e SET effacee_avant_revelation = true
+         WHERE e.joueur_id = p_joueur AND e.texte_id = p_texte AND NOT e.effacee_avant_revelation;
+        GET DIAGNOSTICS n = ROW_COUNT; fait := fait OR n > 0;
+      END IF;
+      -- Les totaux dans l'ordre du cœur : le motif, puis le retrait.
+      IF fait THEN PERFORM raison_ecrite_au_total('journal_divergent', v_aujourdhui); END IF;
+      IF v_nouvelle AND p_par = 'lecteur' AND v_vrai THEN
+        PERFORM raison_ecrite_au_total('retrait_sur_signalement', p_retiree_le);
+      END IF;
       v_r := 'divergent';
     ELSE
       BEGIN
