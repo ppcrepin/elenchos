@@ -24,8 +24,8 @@
 // Les textes : ceux de captures-app-store-textes.ts, inventés par défaut ; ces captures-là ne partent pas chez Apple
 // (règle 2.3.7, des métadonnées exactes). Les vrais textes déjà révélés viennent de Contenu, vus par Juridique, dans
 // un fichier passé par --textes (forme et exemple : captures-app-store-textes.ts). L'outil refuse un fichier dont le
-// chemin réel passe par un lot du jeu (jeu/textes/, D-070 point 2 ; captures-app-store-chemins.ts) ; un lien dur ne se
-// voit pas dans le chemin, et la garde ne l'arrête pas. Les proches et leurs réponses restent inventés.
+// chemin réel passe par un lot du jeu (jeu/textes/, D-070 point 2 ; captures-app-store-chemins.ts) ; un lien dur ou une
+// copie ne se voit pas dans le chemin, et la garde ne l'arrête pas. Les proches et leurs réponses restent inventés.
 //
 // Les quatre captures, celles de la fiche (docs/etape-6/sortie/fiche-app-store-textes.md, partie 2), dans l'ordre :
 // 1. Répondre. Depuis le 24 décembre 2026, Répondre se fait en trois écrans (D-114, point 1) : le texte, l'avis, la

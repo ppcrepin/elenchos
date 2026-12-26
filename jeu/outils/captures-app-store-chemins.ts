@@ -3,13 +3,16 @@
 // constats 1 et 3).
 // - La garde du lot : un fichier de textes n'est jamais lu sous jeu/textes/, ni celui de cet arbre, ni celui d'un autre
 //   (D-070, point 2). Elle compare les chemins réels, liens symboliques résolus, et refuse tout chemin réel qui contient
-//   un segment « jeu/textes », quelle qu'en soit la casse. Ce qu'elle ne peut pas voir : un lien dur. Il donne au même
-//   fichier un second nom, ailleurs, que rien dans le chemin ne relie au lot. Contre lui, seule la règle tient : ne passer
-//   à --textes que le fichier donné par Contenu.
+//   un segment « jeu/textes », quelle qu'en soit la casse. Ce qu'elle ne peut pas voir : un lien dur ou une copie. L'un
+//   et l'autre donnent au texte un second nom, ailleurs, que rien dans le chemin ne relie au lot. Contre eux, seule la
+//   règle tient : ne passer à --textes que le fichier donné par Contenu.
 // - La garde des options : le dossier des options n'est ni dans le dossier des captures, qui part tel quel chez Apple,
 //   ni autour de lui ; ni dans le dossier du dépôt (docs/etape-6/sortie/captures/), ni autour.
 // - La garde du dépôt : des captures aux textes inventés ne s'écrivent pas dans le dossier du dépôt, celui que le porteur
 //   envoie chez Apple (fiche-app-store-technique.md) ; tests/socle/legendes-app-store.test.ts le vérifie aussi.
+// Le dossier du dépôt est celui de cet arbre, et tout chemin réel qui passe par docs/etape-6/sortie/captures, quelle
+// qu'en soit la casse : celui d'un autre arbre aussi (seconde revue de code,
+// docs/etape-6/rapports/captures-jeu-complet-revue-de-code-2.md, constat A).
 // Aucune de ces fonctions n'ouvre un fichier : elles ne lisent que les noms (realpathSync), dossier par dossier depuis la
 // racine. La garde du lot s'arrête au dossier du lot, sans rien regarder dedans.
 
@@ -64,12 +67,18 @@ export const estDansUnLot = (fichier: string): boolean => examinerLeFichier(fich
 /** Le dossier des captures du dépôt, celles que le porteur envoie chez Apple. */
 export const DOSSIER_DU_DEPOT = join(import.meta.dirname, '..', '..', 'docs', 'etape-6', 'sortie', 'captures');
 
+/** Un segment « docs/etape-6/sortie/captures », quelle qu'en soit la casse : le dossier du dépôt, dans n'importe quel
+ *  arbre. */
+const SEGMENT_DU_DEPOT = /(^|[\\/])docs[\\/]etape-6[\\/]sortie[\\/]captures([\\/]|$)/i;
+
 /** `a` et `b` se touchent : l'un est l'autre, ou dans l'autre ; sur des chemins réels. */
 const touche = (a: string, b: string) => dedans(a, b) || dedans(b, a);
 
-/** Vrai si `dossier` est le dossier des captures du dépôt, ou dedans (chemins réels). */
+/** Vrai si `dossier` est le dossier des captures du dépôt, ou dedans : celui de cet arbre, ou tout chemin réel qui passe
+ *  par docs/etape-6/sortie/captures. */
 export function estLeDossierDuDepot(dossier: string): boolean {
-  return dedans(cheminReel(DOSSIER_DU_DEPOT), cheminReel(dossier));
+  const reel = cheminReel(dossier);
+  return dedans(cheminReel(DOSSIER_DU_DEPOT), reel) || SEGMENT_DU_DEPOT.test(reel);
 }
 
 /** Refuse des captures aux textes inventés dans le dossier du dépôt. */
@@ -87,7 +96,7 @@ export function verifierLeDossierDesOptions(captures: string, options: string): 
   if (touche(c, o)) {
     throw new Error(`--options : ${o} touche le dossier des captures (${c}), qui part tel quel chez Apple ; un dossier à part`);
   }
-  if (touche(cheminReel(DOSSIER_DU_DEPOT), o)) {
+  if (touche(cheminReel(DOSSIER_DU_DEPOT), o) || SEGMENT_DU_DEPOT.test(o)) {
     throw new Error(`--options : ${o} touche le dossier du dépôt (docs/etape-6/sortie/captures/), qui part tel quel chez Apple ; un dossier à part`);
   }
 }

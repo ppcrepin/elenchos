@@ -16,8 +16,16 @@ import {
 import { defautsDesTextes, ditInventes, lireLesTextes, TEXTES_INVENTES, texteDOrigine } from '../../outils/captures-app-store-textes.ts';
 
 const { inventes: _inventes, ...FICHIER_INVENTE } = TEXTES_INVENTES;
-const fichier = (o: Record<string, unknown> = {}) => ({ ...structuredClone(FICHIER_INVENTE), ...o });
-const JSON_VALIDE = JSON.stringify(fichier({ origine: 'Contenu, vus par Juridique' }));
+/** Un fichier d'essai qui convient : les textes inventés, sous d'autres titres, avec une origine. */
+const FICHIER_D_ESSAI = {
+  ...structuredClone(FICHIER_INVENTE),
+  origine: 'Contenu, vus par Juridique',
+  duJour: { ...FICHIER_INVENTE.duJour, titre: 'Titre d’essai du jour' },
+  hier: { ...FICHIER_INVENTE.hier, titre: 'Titre d’essai d’hier' },
+  surpriseDeLaSemaine: 'Surprise d’essai',
+};
+const fichier = (o: Record<string, unknown> = {}) => ({ ...structuredClone(FICHIER_D_ESSAI), ...o });
+const JSON_VALIDE = JSON.stringify(fichier());
 
 /** Un dossier temporaire, effacé après `f`. */
 function dansUnDossier(f: (d: string) => void) {
@@ -32,7 +40,7 @@ function dansUnDossier(f: (d: string) => void) {
 test('sans fichier, les textes inventés, marqués comme tels', () => {
   assert.equal(lireLesTextes(undefined), TEXTES_INVENTES);
   assert.equal(TEXTES_INVENTES.inventes, true);
-  assert.deepEqual(defautsDesTextes(FICHIER_INVENTE), []);
+  assert.deepEqual(defautsDesTextes(FICHIER_D_ESSAI), []);
   assert.equal(ditInventes(texteDOrigine(TEXTES_INVENTES)), true);
   assert.equal(ditInventes(texteDOrigine({ ...TEXTES_INVENTES, inventes: false, origine: 'Contenu' })), false);
 });
@@ -44,15 +52,15 @@ test('un fichier qui convient est pris, et ses textes ne sont pas marqués inven
     const t = lireLesTextes(f);
     assert.equal(t.inventes, false);
     assert.equal(t.origine, 'Contenu, vus par Juridique');
-    assert.deepEqual(t.hier, FICHIER_INVENTE.hier);
+    assert.deepEqual(t.hier, FICHIER_D_ESSAI.hier);
   });
 });
 
 test('un fichier incomplet ou incohérent est refusé, avec la raison', () => {
   assert.match(defautsDesTextes(fichier({ origine: '' })).join(), /origine/);
   assert.match(defautsDesTextes(fichier({ inventes: false })).join(), /inventes/);
-  assert.match(defautsDesTextes(fichier({ duJour: { ...FICHIER_INVENTE.duJour, lignes: ['a', 'b'] } })).join(), /trois lignes/);
-  assert.match(defautsDesTextes(fichier({ hier: { ...FICHIER_INVENTE.hier, raisons: ['a', 'a', 'b', 'c'] } })).join(), /identiques/);
+  assert.match(defautsDesTextes(fichier({ duJour: { ...FICHIER_D_ESSAI.duJour, lignes: ['a', 'b'] } })).join(), /trois lignes/);
+  assert.match(defautsDesTextes(fichier({ hier: { ...FICHIER_D_ESSAI.hier, raisons: ['a', 'a', 'b', 'c'] } })).join(), /identiques/);
   assert.match(defautsDesTextes(fichier({ reponseDuJour: { position: 6, raison: 1 } })).join(), /reponseDuJour/);
   assert.match(defautsDesTextes(fichier({ reponsesHier: [{ position: 4, raison: 1 }, { position: 2, raison: 1 }, { position: 3 }] })).join(), /même raison/);
   assert.match(defautsDesTextes(fichier({ reponsesHier: [{ position: 4, raison: 1 }, { position: 2, raison: 2 }, { position: 3, raison: 3 }] })).join(), /qui et pourquoi/);
@@ -60,8 +68,26 @@ test('un fichier incomplet ou incohérent est refusé, avec la raison', () => {
   assert.deepEqual(defautsDesTextes(null), ['le fichier n’est pas un objet JSON']);
   assert.deepEqual(defautsDesTextes([]), ['le fichier n’est pas un objet JSON']);
   // Un seul texte aux trois places : écrit deux fois à l'identique, il est pris ; un même titre sur deux textes, non.
-  assert.deepEqual(defautsDesTextes(fichier({ hier: structuredClone(FICHIER_INVENTE.duJour) })), []);
-  assert.match(defautsDesTextes(fichier({ hier: { ...FICHIER_INVENTE.hier, titre: FICHIER_INVENTE.duJour.titre } })).join(), /pas le même texte/);
+  assert.deepEqual(defautsDesTextes(fichier({ hier: structuredClone(FICHIER_D_ESSAI.duJour) })), []);
+  assert.match(defautsDesTextes(fichier({ hier: { ...FICHIER_D_ESSAI.hier, titre: FICHIER_D_ESSAI.duJour.titre } })).join(), /pas le même texte/);
+});
+
+test('« Inventés : non » veut dire de vrais textes : ni une origine en attente, ni un titre inventé', () => {
+  for (const origine of ['EN ATTENTE de Contenu', 'Contenu, le 26 décembre : en attente de Juridique']) {
+    assert.match(defautsDesTextes(fichier({ origine })).join(), /EN ATTENTE/, origine);
+  }
+  // Les textes inventés recopiés tels quels, l'exemple de l'en-tête : refusés, titre par titre.
+  const d = defautsDesTextes({ ...structuredClone(FICHIER_INVENTE), origine: 'Contenu, vus par Juridique' });
+  assert.equal(d.filter((x) => /titre d’un texte inventé/.test(x)).length, 3, d.join(' ; '));
+  // Un seul titre inventé suffit, même avec une autre casse, d'autres espaces ou une apostrophe droite.
+  assert.match(defautsDesTextes(fichier({ duJour: { ...FICHIER_D_ESSAI.duJour, titre: ` ${FICHIER_INVENTE.duJour.titre.toUpperCase()} ` } })).join(), /texte inventé/);
+  assert.match(defautsDesTextes(fichier({ surpriseDeLaSemaine: FICHIER_INVENTE.surpriseDeLaSemaine.replace(/’/g, "'") })).join(), /texte inventé/);
+  // Un fichier lu le refuse aussi.
+  dansUnDossier((dossier) => {
+    const f = join(dossier, 'attente.json');
+    writeFileSync(f, JSON.stringify(fichier({ origine: 'EN ATTENTE' })));
+    assert.throws(() => lireLesTextes(f), /EN ATTENTE/);
+  });
 });
 
 test('une réponse qui n’est pas un objet est refusée avec la raison, sans planter', () => {
@@ -134,10 +160,13 @@ test('le dossier des options ne touche ni celui des captures, ni celui du dépô
     symlinkSync(c, join(d, 'lien-captures'));
     assert.throws(() => verifierLeDossierDesOptions(c, join(d, 'lien-captures', 'options')), /touche le dossier des captures/);
     assert.throws(() => verifierLeDossierDesOptions(join(d, 'lien-captures'), join(c, 'options')), /touche le dossier des captures/);
-    // Le dossier du dépôt, ou dedans.
-    for (const o of [DOSSIER_DU_DEPOT, join(DOSSIER_DU_DEPOT, 'options')]) {
+    // Le dossier du dépôt, ou dedans : celui de cet arbre, ou celui d'un autre, quelle qu'en soit la casse.
+    const autre = join(d, 'autre-arbre', 'docs', 'etape-6', 'sortie', 'captures');
+    for (const o of [DOSSIER_DU_DEPOT, join(DOSSIER_DU_DEPOT, 'options'), autre, join(autre, 'options'), join(d, 'Docs', 'Etape-6', 'Sortie', 'Captures')]) {
       assert.throws(() => verifierLeDossierDesOptions(c, o), /touche le dossier du dépôt/, o);
     }
+    // Un dossier voisin n'est pas celui du dépôt.
+    verifierLeDossierDesOptions(c, join(d, 'autre-arbre', 'docs', 'etape-6', 'sortie', 'captures-anciennes'));
   });
 });
 
@@ -149,5 +178,16 @@ test('des captures aux textes inventés ne s’écrivent pas dans le dossier du 
     verifierLaSortie(join(d, 'captures'), true);
     symlinkSync(DOSSIER_DU_DEPOT, join(d, 'lien-depot'));
     assert.throws(() => verifierLaSortie(join(d, 'lien-depot'), true), /dossier du dépôt/);
+    // Le dossier du dépôt d'un autre arbre, quelle qu'en soit la casse, et un lien vers lui.
+    const autre = join(d, 'autre-arbre', 'docs', 'etape-6', 'sortie', 'captures');
+    mkdirSync(autre, { recursive: true });
+    for (const x of [autre, join(d, 'casse', 'DOCS', 'Etape-6', 'sortie', 'Captures')]) {
+      assert.equal(estLeDossierDuDepot(x), true, x);
+      assert.throws(() => verifierLaSortie(x, true), /dossier du dépôt/, x);
+      verifierLaSortie(x, false);
+    }
+    symlinkSync(autre, join(d, 'lien-autre'));
+    assert.throws(() => verifierLaSortie(join(d, 'lien-autre'), true), /dossier du dépôt/);
+    assert.equal(estLeDossierDuDepot(join(d, 'autre-arbre', 'docs', 'etape-6', 'sortie')), false);
   });
 });

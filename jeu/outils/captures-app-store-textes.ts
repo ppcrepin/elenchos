@@ -10,7 +10,7 @@
 // partie 6), mot pour mot, dans un fichier JSON passé à l'outil :
 //   node outils/captures-app-store.ts <dossier> --textes <fichier.json>
 // Ce fichier a la forme de `TextesDesCaptures`, sans `inventes`. Exemple, au format attendu (les valeurs sont celles
-// des textes inventés) :
+// des textes inventés ; recopiés, ils sont refusés) :
 //   {
 //     "origine": "Contenu, le …, vus par Juridique le … : jours 1 et 2 du jeu",
 //     "duJour": { "titre": "…", "lignes": ["…", "…", "…"], "raisons": ["…", "…", "…", "…"] },
@@ -25,10 +25,12 @@
 // Seulement des textes déjà révélés, jamais un texte du lot avant sa révélation (D-070, point 2 ; D-037). L'outil ne
 // lit que le fichier qu'on lui donne, et le refuse si son chemin réel passe par un lot du jeu (jeu/textes/, dans cet
 // arbre ou dans un autre, quelle qu'en soit la casse, liens symboliques résolus : captures-app-store-chemins.ts). Un lien
-// dur vers un fichier du lot, lui, ne se voit pas dans le chemin : la garde ne l'arrête pas.
+// dur ou une copie d'un fichier du lot, eux, ne se voient pas dans le chemin : la garde ne les arrête pas.
 //
 // Avec les écrans bruts, l'outil écrit ORIGINE (origine-des-textes.txt) : d'où viennent les textes, et une ligne
-// « Inventés : oui » ou « Inventés : non ». tests/socle/legendes-app-store.test.ts échoue si le dossier du dépôt
+// « Inventés : oui » ou « Inventés : non ». Pour que « non » ne dise pas seulement « venus d'un fichier », la
+// vérification refuse un fichier dont l'origine contient « EN ATTENTE », et un fichier qui reprend le titre d'un texte
+// inventé (seconde revue de code, docs/etape-6/rapports/captures-jeu-complet-revue-de-code-2.md, constat B). tests/socle/legendes-app-store.test.ts échoue si le dossier du dépôt
 // (docs/etape-6/sortie/captures/) porte des captures aux textes inventés.
 
 import { readFileSync } from 'node:fs';
@@ -122,6 +124,11 @@ const estListe = (x: unknown, n: number): x is string[] => Array.isArray(x) && x
 const estPosition = (x: unknown): x is Position => Number.isInteger(x) && (x as number) >= 1 && (x as number) <= 5;
 const estRang = (x: unknown): x is RangRaison => Number.isInteger(x) && (x as number) >= 1 && (x as number) <= 4;
 
+/** Un titre, pour le comparer : sans espaces autour, apostrophes droites, en minuscules. */
+const cleDuTitre = (t: string) => t.trim().replace(/[’‘]/g, "'").toLowerCase();
+/** Les titres des textes inventés, qu'un fichier ne reprend pas. */
+const TITRES_INVENTES = new Set([TEXTES_INVENTES.duJour.titre, TEXTES_INVENTES.hier.titre, TEXTES_INVENTES.surpriseDeLaSemaine].map(cleDuTitre));
+
 /** Les défauts d'un fichier de textes ; vide s'il convient. */
 export function defautsDesTextes(x: unknown): string[] {
   const d: string[] = [];
@@ -129,6 +136,7 @@ export function defautsDesTextes(x: unknown): string[] {
   const o = x;
   if ('inventes' in o) d.push('« inventes » ne se met pas dans le fichier : il est faux pour tout fichier donné');
   if (!estTexte(o.origine)) d.push('« origine » manque : qui a donné ces textes, et qui les a vus');
+  else if (/en attente/i.test(o.origine)) d.push('« origine » dit « EN ATTENTE » : ces textes ne sont pas encore donnés ni vus');
   for (const cle of ['duJour', 'hier'] as const) {
     const t = o[cle];
     if (!estObjet(t)) { d.push(`« ${cle} » manque, ou n’est pas un objet`); continue; }
@@ -156,6 +164,10 @@ export function defautsDesTextes(x: unknown): string[] {
     if (estRang(a.raison) && a.raison === b.raison) d.push('reponsesHier : les deux premières réponses ont la même raison');
   }
   if (!estTexte(o.surpriseDeLaSemaine)) d.push('« surpriseDeLaSemaine » manque');
+  const titres = [estObjet(o.duJour) ? o.duJour.titre : undefined, estObjet(o.hier) ? o.hier.titre : undefined, o.surpriseDeLaSemaine];
+  for (const t of new Set(titres.filter(estTexte))) {
+    if (TITRES_INVENTES.has(cleDuTitre(t))) d.push(`« ${t} » est le titre d’un texte inventé : un vrai texte, déjà révélé, va dans le fichier`);
+  }
   return d;
 }
 
