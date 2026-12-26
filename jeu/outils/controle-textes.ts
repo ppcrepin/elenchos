@@ -38,10 +38,10 @@
 // des textes du jour (D-164 point 3) ; leur ligne est retirée, et leur rang reste placé pour la passe (seconde revue,
 // D1). `--apres-retrait` : des textes dont le second décalage dans le même sens comble la case d'un retrait urgent
 // déclaré dans la même commande (D-166 point 1), par une chaîne de décalages déclarés dans le même sens jusqu'à la case
-// (seconde revue, D4) ; Game design relit après coup les fenêtres touchées. Un décalage est à un rang de sa ligne et à
-// un rang au plus de son rang d'entrée (seconde revue, D3), et passe la condition de D-166 point 1 (aucune fenêtre de la
-// mesure ne passe à un écart de deux, aucun écart de deux ne grandit ; D-170 point 3). L'outil écrit chaque
-// déclaration (identifiant seul).
+// (seconde revue, D4) ; Game design relit après coup les fenêtres touchées. Un décalage se compte depuis le rang
+// d'entrée, pas depuis la ligne (D-166 point 1, précisé le 26 décembre), et passe la condition de D-166 point 1 (aucune
+// fenêtre de la mesure ne passe à un écart de deux, aucun écart de deux ne grandit ; D-170 point 3). L'outil écrit
+// chaque déclaration (identifiant seul).
 // `--phrase-attendue` : les textes du jour qui portent la phrase fixe d'après le registre de Contenu (identifiant:rang) ;
 // toute différence avec ce que reconnaît le serveur fait échouer (D-164 point 2, le socle).
 // `--organes` : la copie réduite de l'open data (controles-textes.ts, `Organes`) pour C15 et C22.

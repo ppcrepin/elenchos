@@ -1472,14 +1472,15 @@ export function registreDuLot(v: Verdict, reglage: { readonly phraseFixe: string
  *      compris (D-166 point 1, troisième tiret) ; passe si aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs,
  *      finie ou non (D-170 point 3 ; les autres comptes, D-028, tensions et commissions, restent à l'outil de Contenu).
  *      Chaque texte prend le rang d'entrée de l'autre (Game design, précision 1) ;
- *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang de sa ligne, et à un rang au plus
- *      de son rang d'entrée (le retour au rang d'entrée en est un ; un saut de deux rangs en une déclaration n'en est
- *      pas un, seconde revue, D3). Avec `apresRetrait`, un second décalage dans le même sens est aussi un décalage s'il
- *      comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) : un rang de plus
- *      que sa ligne, dans le sens de son premier décalage, vers le rang de la ligne retirée, sans le dépasser, et chaque
- *      rang entre son nouveau rang et la case, la case comprise, tenu par un décalage déclaré dans le même sens
- *      (seconde revue, D4). Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble passent la
- *      condition de D-166 point 1 (`conditionDuDecalage`). La ligne prend le nouveau rang ; le rang d'entrée ne change
+ *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang au plus de son rang d'entrée (le
+ *      retour au rang d'entrée en est un). Seule compte la distance au rang d'entrée, pas celle à la ligne : un texte
+ *      décalé d'un côté peut passer de l'autre côté de son rang d'entrée en une seule déclaration (D-166 point 1, précisé
+ *      le 26 décembre ; Game design). Avec `apresRetrait`, un second décalage dans le même sens est aussi un décalage
+ *      s'il comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) : un rang de
+ *      plus que sa ligne, dans le sens de son premier décalage, vers le rang de la ligne retirée, sans le dépasser, et
+ *      chaque rang entre son nouveau rang et la case, la case comprise, tenu par un décalage déclaré dans le même sens
+ *      (seconde revue, D4). Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble
+ *      passent la condition de D-166 point 1 (`conditionDuDecalage`). La ligne prend le nouveau rang ; le rang d'entrée ne change
  *      pas ;
  *  - un texte sauté (D-075 ; un texte placé à un rang dont le jour s'est ouvert vide) : sa ligne est marquée `saute`, à
  *    son rang. Le contrôle vérifie que son jour est ouvert, l'import que le calendrier de la base le dit sauté.
@@ -1549,10 +1550,10 @@ export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
         }
         return true;
       });
-    // Un décalage : un rang depuis sa ligne, et un rang au plus depuis son rang d'entrée (seconde revue, D3 : pas de
-    // saut de deux rangs en une déclaration).
-    if ((Math.abs(depuisLEntree) <= 1 && Math.abs(pas) === 1) || comble) decalages.push(x);
-    else refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang (depuis sa ligne, et à un rang au plus de son rang d'entrée) ni un échange déclaré`);
+    // Un décalage : un rang au plus depuis son rang d'entrée ; la distance à la ligne ne compte pas (D-166 point 1,
+    // précisé le 26 décembre).
+    if (Math.abs(depuisLEntree) <= 1 || comble) decalages.push(x);
+    else refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang depuis son rang d'entrée ni un échange déclaré`);
   }
   const { refuses, stricte } = conditionDuDecalage(lot, registre.phraseFixe, exclus, decalages);
   for (const { t, e } of decalages) {

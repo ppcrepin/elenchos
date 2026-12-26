@@ -287,6 +287,36 @@ export function casCommuns(): Cas[] {
     explication: 'T32 (« Robots », A) décalé d’un rang, déclaré : aucun écart ne passe à deux, il n’est pas rejugé. T33 entre au rang 29 et passe. [2..29] donne sa note.',
     attendu: [vieillie(TITRE, 2)],
   });
+  // Un décalage se compte depuis le rang d'entrée, pas depuis la ligne (D-166 point 1, précisé le 26 décembre ; la sonde
+  // de la seconde revue, D3). T08, entré au rang 5 et déjà décalé au rang 4 (sa ligne), passe au rang 6 : à un rang de
+  // son rang d'entrée, à deux de sa ligne. T07, entré au rang 4 et décalé au rang 5, revient au rang 4 ; T09 passe du
+  // rang 6 au rang 5.
+  const autreCote = (avecTramways: boolean) => {
+    const avant = muter(base(33), (l) => {
+      if (avecTramways) { tramways(l, 5, 7, 9); amendement(l, 32, 'adopte'); }
+      parId(l, idDuRang(5)).rang = 4;
+      parId(l, idDuRang(4)).rang = 5;
+    });
+    const lignes = (id: string, rang: number, rangEntree: number): EntreeDuRegistre =>
+      ({ id, rang, rangEntree, cle: cleDeFormes(parId(avant as Lot, id), PHRASE_INVENTEE), saute: false });
+    const registre = registreDe(avant, 33, PHRASE_INVENTEE, { en_plus: [lignes(idDuRang(5), 4, 5), lignes(idDuRang(4), 5, 4)] });
+    const apres = muter(avant, (l) => { parId(l, idDuRang(4)).rang = 4; parId(l, idDuRang(6)).rang = 5; parId(l, idDuRang(5)).rang = 6; });
+    return { registre, apres };
+  };
+  const ac = autreCote(false);
+  ajouter({
+    nom: '8-decalage-de-l-autre-cote', lot: ac.apres, avant: ac.registre, declarees: { deplacements: [idDuRang(4), idDuRang(5), idDuRang(6)] },
+    explication: 'T08 (« Ponts », A), entré au rang 5 et décalé au rang 4, passe au rang 6, de l’autre côté de son rang d’entrée ; T07 revient au rang 4 ; T09 passe au rang 5. Les trois décalages déclarés sont à un rang au plus de leur rang d’entrée ; aucun écart ne passe à deux : acceptés, rien n’est rejugé.',
+    attendu: [],
+  });
+  const acR = autreCote(true);
+  ajouter({
+    nom: '8-decalage-de-l-autre-cote-refuse', lot: acR.apres, avant: acR.registre, declarees: { deplacements: [idDuRang(5)] },
+    explication: 'Le même mouvement, T08 portant « Tramways » (A), avec « Tramways » à 7, 9 et 32 (A) ; seul T08 est déclaré. [5..32] passe de 3 A (écart de un) à 4 A pour 0 R avec lui (écart de deux) : la condition C refuse le décalage. T08 garde sa ligne et il est rejugé, au rang 6 : [1..28] compte 3 A pour 0 R avec lui, bloqué. T07 et T09, non déclarés, sont rejugés à leurs rangs, et passent. La mesure note l’écart de deux à [5..32].',
+    attendu: [
+      rejugee(idDuRang(4), 'rang'), rejugee(idDuRang(6), 'rang'), rejugee(idDuRang(5), 'rang'), bloque(5, TITRE, 1), ecartDeDeux(TITRE, 5, 2),
+    ],
+  });
   ajouter({
     nom: '8-decalage-non-declare-rejuge', lot: decale, entrees: r29,
     explication: 'Le même décalage, sans déclaration : T32 entre à nouveau, au rang 30, après T33. T33 (rang 29) est jugé sans lui (rang plus grand), sur la seule fenêtre complète qui finit à son rang, [2..29] : type de texte 13 A pour 15 R, « Parkings » 2 A pour 2 R avec lui, il passe. T32 passe ensuite, sur [3..30]. [2..29] donne sa note.',

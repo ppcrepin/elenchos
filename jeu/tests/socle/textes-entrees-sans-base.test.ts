@@ -43,7 +43,7 @@ function rejouerLesCas(prefixe: string): void {
 const raisons = (d: { refus: string[] }) => d.refus.map((x) => x.split(' : ')[1]);
 const rejugeeDe = (id: string) => `note|${id}|entrees:cle|entrée rejugée`;
 
-const PAS_UN_DECALAGE = "déplacement déclaré qui n'est ni un décalage d'un rang (depuis sa ligne, et à un rang au plus de son rang d'entrée) ni un échange déclaré";
+const PAS_UN_DECALAGE = "déplacement déclaré qui n'est ni un décalage d'un rang depuis son rang d'entrée ni un échange déclaré";
 const c21 = (lot: FichierTextes, o: OptionsControle) => controlerLot(lot, o).constats.filter((x) => x.controle === 'C21').map(ecrit);
 function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
   const copie = structuredClone(lot) as any;
@@ -344,13 +344,22 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
     assert.deepEqual(optionsDeLaLigne(['--apres-retrait', 'T15,T16']).apresRetrait, ['T15', 'T16']);
   });
 
-  test('pas de saut de deux rangs en une déclaration ; le second décalage ne passe que si une chaîne de décalages mène à la case (seconde revue, D3 et D4)', () => {
-    // D3 : la ligne au rang 4, le rang d'entrée 5, le texte déclaré au rang 6 : un rang de son rang d'entrée, deux de sa
-    // ligne. Refusé.
+  test('seule compte la distance au rang d’entrée ; le second décalage ne passe que si une chaîne de décalages mène à la case (D-166 point 1, précisé ; seconde revue, D4)', () => {
+    // La sonde de la seconde revue (D3) : la ligne au rang 4, le rang d'entrée 5, le texte déclaré au rang 6, à un rang de
+    // son rang d'entrée et à deux de sa ligne : un décalage, sous la condition C (Game design). Sa ligne prend le rang 6,
+    // son rang d'entrée reste 5. Les cas communs `8-decalage-de-l-autre-cote` (accepté) et `-refuse` (refusé par C).
     const x = idDuRang(5);
     const saut = placer(l29, { [x]: 6, [idDuRang(6)]: 4, [idDuRang(4)]: 5 });
     const rSaut = avecLignes(r29, { [x]: { rang: 4, rangEntree: 5 }, [idDuRang(4)]: { rang: 5, rangEntree: 4 } }, l29);
-    assert.deepEqual(raisons(declarer(rSaut, saut, { deplacements: [x] })), [PAS_UN_DECALAGE]);
+    const d3 = declarer(rSaut, saut, { deplacements: [x] });
+    assert.deepEqual(raisons(d3), []);
+    assert.deepEqual([d3.registre.entrees.get(x)?.rang, d3.registre.entrees.get(x)?.rangEntree], [6, 5]);
+    // À deux rangs de son rang d'entrée, toujours refusé.
+    const loin = placer(l29, { [x]: 7, [idDuRang(7)]: 4, [idDuRang(4)]: 5 });
+    assert.deepEqual(raisons(declarer(rSaut, loin, { deplacements: [x] })), [PAS_UN_DECALAGE]);
+    const refuse = cas('8-decalage-de-l-autre-cote-refuse').declarations!;
+    assert.deepEqual(raisons({ refus: [...refuse.refus] }), ['décalage déclaré qui fait monter un écart de forme']);
+    assert.deepEqual(cas('8-decalage-de-l-autre-cote').declarations!.refus, []);
     // D4 : T14 est entré au rang 10, décalé une fois au rang 11. La case du rang 25 (T28) est retirée et reprise par une
     // réserve ; T14 passe au rang 12. Aucune chaîne de décalages ne mène de 12 à 25 : refusé.
     const l0 = lotVieilli(29, 3);
