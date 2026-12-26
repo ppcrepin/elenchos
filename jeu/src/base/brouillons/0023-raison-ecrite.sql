@@ -5,6 +5,10 @@
 -- met la raison écrite en service : une migration jouée est figée par son empreinte. Son numéro est alors celui que
 -- donne le gardien des numéros (LISEZMOI) ; 0023 est provisoire. Ce qui l'accompagne en TypeScript est dans
 -- src/base/brouillons/raison-ecrite.ts, qui dit en tête où chaque morceau va à la fusion.
+-- Condition de sortie du brouillon : la forme de la trace (69 octets, partie 4) n'est que proposée. Le chiffrement de
+-- la trace (serveur, lot 7) est construit d'abord, la longueur de sa contrainte confirmée par lui, et le commentaire de
+-- la table réécrit (« forme proposée » part) ; les tests envoient alors de vraies lignes au lieu de 69 octets au hasard
+-- (D-158 point 2).
 -- ===============================================================================================================
 
 -- La raison écrite : la phrase qu'un joueur peut écrire avec sa réponse du jour (D-142 ; D-153 ; D-154 ; D-157 ;
@@ -23,11 +27,18 @@
 --    compte existe (D-157 ; la garde courte reste possible, éteinte : `GARDE_DE_LA_PHRASE`, raison-ecrite.ts).
 -- 3. L'ÉCRITURE, par une seule fonction (`cloison_ecrire_raison`) : la marque, la phrase et la ligne de la trace, dans la
 --    même transaction que la réponse, sans point de sauvegarde. Aucun rôle n'écrit ces tables directement.
--- 4. LA TRACE D'UN AN (`trace_ecrite` ; D-158 point 2 ; D-161) : une ligne par phrase écrite par une vraie personne et
---    montrée au cercle, à part, chiffrée. Aucune colonne ne désigne le joueur, le texte, le cercle ni la position. Ni
---    « Tout effacer », ni le retrait, ni « Effacer ma phrase » ne l'atteignent. Aucun rôle applicatif ne la lit. Le
---    ménage l'efface au bout d'un an. Pas de ligne pour une réponse en retard, que personne ne lit, ni pour un joueur
---    inventé du cercle de démonstration (`demonstration_ecrire`).
+-- 4. LA TRACE D'UN AN (`trace_ecrite` ; D-158 point 2 ; D-161 ; D-167) : une ligne par phrase d'une vraie personne
+--    montrée à une autre vraie personne, à part, chiffrée. Aucune colonne ne désigne le joueur, le texte, le cercle ni
+--    la position. Ni « Tout effacer », ni le retrait, ni « Effacer ma phrase » ne l'atteignent. Aucun rôle applicatif
+--    ne la lit. Le ménage l'efface au bout d'un an. L'exception vise le cercle, jamais le compte : la ligne est due si,
+--    au moment d'écrire, l'auteur est membre d'au moins un vrai cercle (pas de démonstration), relecteur compris ; une
+--    réponse vaut pour tous les cercles de son auteur, la phrase aussi, et un seul vrai cercle suffit. Pas de ligne pour
+--    une réponse en retard, ni pour une phrase écrite sans aucun vrai cercle (le relecteur seul dans son cercle de
+--    démonstration), ni pour un joueur inventé (`demonstration_ecrire`). Une phrase écrite sans ligne le dit
+--    (`raison_ecrite_texte.sans_trace`) et n'est jamais montrée à un proche, même si son auteur quitte ensuite son
+--    cercle de démonstration et entre, pendant sa fenêtre de lecture, dans un vrai cercle (D-167 point 3) : la règle de
+--    lecture le tient, et la ligne ne s'écrit jamais après coup. Cette exception repose sur la garde du cercle de
+--    démonstration (aucune invitation n'en part, aucun compte existant n'y entre) : si elle est levée, D-167 se relit.
 -- 5. LE BLOCAGE : « Ne plus voir les raisons écrites de… » (`ecrite_masquee`) et l'interrupteur « Afficher les raisons
 --    écrites », éteint (`ecrites_cachees`) (D-154 points 4 et 5). La base ne montre jamais une phrase masquée ou cachée.
 --    Rejoués après une restauration (`cloison_rejouer_masque`, `cloison_rejouer_cache`).
@@ -59,7 +70,19 @@
 -- ajouté l'est aux deux endroits.
 --
 -- Tous les refus ont un code de EL061 à EL072 et un message fixe, sans aucune valeur (P-07) : ni la phrase, ni un
--- identifiant. Ils passent avant les clés et les contraintes, dont le détail recopierait les identifiants.
+-- identifiant. Ils passent avant les clés et les contraintes, dont le détail recopierait les identifiants ; là où une
+-- clé étrangère peut encore manquer (un joueur effacé pendant un retrait, une ligne du journal sans son joueur ou son
+-- texte au rejeu), son erreur est attrapée et devient un refus fixe, ou un « introuvable ».
+--
+-- Pour la procédure de restauration (src/base/LISEZMOI.md, à la fusion) :
+-- - la liste des choix de blocage (`lireLesChoixEcrits`) dit « qui masque qui » : son fichier se détruit dès la
+--   restauration vérifiée, comme ceux des journaux ;
+-- - le rejeu des choix ne fait qu'ajouter : un masque levé, ou un affichage rallumé, depuis la copie revient avec elle,
+--   sans que le joueur le sache ; il le lève de nouveau. Effacer ce qui manque à la liste retirerait une protection si
+--   la liste, lue sur une base en panne, était incomplète ;
+-- - un refus EL072 au rejeu du journal des retraits (le programme donne le rang de la ligne, jamais ses identifiants)
+--   veut dire que la copie et le journal ne viennent pas de la même base, ou que l'un des deux a été retouché : rien
+--   n'est rejoué ; on s'arrête, on vérifie les deux fichiers, on ne force pas.
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- 1. Les règles d'écriture et leur acceptation.
@@ -108,10 +131,13 @@ CREATE TABLE raison_ecrite_retiree (
 );
 
 -- La phrase, chiffrée par le programme : 351 octets, toujours (src/serveur/crypto.ts, `chiffrerEcrite`). Jamais modifiée.
+-- `sans_trace` : écrite par une vraie personne sans ligne de trace (en retard, ou sans aucun vrai cercle ; D-167) ;
+-- elle n'est alors jamais montrée à un proche. Faux pour un joueur inventé, dont la phrase se montre au relecteur.
 CREATE TABLE raison_ecrite_texte (
   joueur_id uuid NOT NULL,
   texte_id text NOT NULL,
   chiffre bytea NOT NULL CHECK (octet_length(chiffre) = 351),
+  sans_trace boolean NOT NULL DEFAULT false,
   PRIMARY KEY (joueur_id, texte_id),
   FOREIGN KEY (joueur_id, texte_id) REFERENCES raison_ecrite (joueur_id, texte_id) ON DELETE CASCADE
 );
@@ -199,7 +225,10 @@ $$;
 -- transaction, il le suit, et il est encore « en cours » (une ligne d'une autre transaction en cours n'est jamais
 -- visible). Vérifié sur PostgreSQL 16, point de sauvegarde relâché ou non. Le numéro de la ligne n'a que 32 bits : on
 -- lui rend son époque, celle de la transaction, ou la suivante s'il la suit après un tour du compteur. Un numéro qui
--- tomberait dans l'avenir (une ligne très ancienne) : faux, et le refus reste, avec le message général.
+-- tomberait dans l'avenir (une ligne très ancienne) : faux, et le refus reste, avec le message général. Joué par un
+-- test (raison-ecrite-base.test.ts, « le point de sauvegarde ») : la ligne de la transaction, celle d'un point de
+-- sauvegarde, une ligne ancienne, un numéro très ancien, un numéro dans l'avenir. Le tour du compteur lui-même
+-- (plus de quatre milliards de transactions) n'est pas joué : vérifié à la main, à la lecture.
 CREATE FUNCTION raison_ecrite_point_de_sauvegarde(p_xmin xid) RETURNS boolean LANGUAGE plpgsql STABLE AS $$
 DECLARE v_haut bigint := pg_current_xact_id()::text::bigint; v bigint;
 BEGIN
@@ -322,12 +351,14 @@ CREATE TRIGGER retrait_ecrite_sens_unique BEFORE UPDATE ON retrait_ecrite
 -- ---------------------------------------------------------------------------------------------------------------
 -- 3. L'écriture : la marque, la phrase et la trace, sous le module du jeu, au nom du joueur déclaré, dans la
 -- transaction de sa réponse (les déclencheurs le vérifient). Toute phrase écrite ici est celle d'une vraie personne,
--- relecteur compris, dans quelque cercle que ce soit : la trace s'écrit, sauf pour une réponse en retard, que personne
--- ne lira (D-158 point 2 ; D-161 point 1). `p_numero` et `p_trace` : tirés et chiffrés par le serveur ; ignorés pour
--- une réponse en retard. Rend vrai.
+-- relecteur compris. La ligne de trace s'écrit si l'auteur est, à cet instant, membre d'au moins un cercle qui n'est
+-- pas de démonstration, et si la réponse n'est pas en retard ; sinon la phrase est écrite `sans_trace`, et aucun proche
+-- ne la lira (D-158 point 2 ; D-161 point 1 ; D-167). Un cercle rejoint dans une transaction concurrente ne change rien :
+-- la phrase reste sans trace, donc cachée. Le serveur tire et chiffre toujours `p_numero` et `p_trace` ; la base les
+-- ignore quand la ligne n'est pas due. Rend vrai.
 CREATE FUNCTION cloison_ecrire_raison(p_texte text, p_regles smallint, p_chiffre bytea, p_numero uuid, p_trace bytea)
 RETURNS boolean LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path FROM CURRENT AS $$
-DECLARE ancien text := current_setting('elenchos.module', true); v_moi uuid := joueur_courant(); v_retard boolean;
+DECLARE ancien text := current_setting('elenchos.module', true); v_moi uuid := joueur_courant(); v_tracee boolean;
 BEGIN
   IF raison_ecrite_appelant() <> 'jeu' OR v_moi IS NULL THEN
     RAISE EXCEPTION USING ERRCODE = 'EL068', MESSAGE = 'raison ecrite : sous le module du jeu, au nom du joueur';
@@ -337,9 +368,11 @@ BEGIN
   END IF;
   PERFORM set_config('elenchos.module', 'cloison', true);
   INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES (v_moi, p_texte, p_regles);
-  INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES (v_moi, p_texte, p_chiffre);
-  SELECT r.en_retard INTO v_retard FROM reponse r WHERE r.joueur_id = v_moi AND r.texte_id = p_texte;
-  IF NOT v_retard THEN
+  SELECT NOT r.en_retard AND EXISTS (SELECT 1 FROM membre m WHERE m.joueur_id = v_moi
+           AND NOT EXISTS (SELECT 1 FROM demonstration_cercle d WHERE d.cercle_id = m.cercle_id))
+    INTO v_tracee FROM reponse r WHERE r.joueur_id = v_moi AND r.texte_id = p_texte;
+  INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, sans_trace) VALUES (v_moi, p_texte, p_chiffre, NOT v_tracee);
+  IF v_tracee THEN
     IF p_numero IS NULL OR p_trace IS NULL THEN
       RAISE EXCEPTION USING ERRCODE = 'EL069', MESSAGE = 'raison ecrite : la trace manque';
     END IF;
@@ -353,25 +386,37 @@ END $$;
 -- ---------------------------------------------------------------------------------------------------------------
 -- 6. Le retrait, en deux portes et un cœur.
 
--- Le cœur, appelé seulement par les deux portes, qui ont déjà pris la clé « ecrite: » de l'auteur et vérifié la marque
--- et la phrase. Dans l'ordre : la ligne au journal d'abord (sa clé étrangère prend en partage la ligne de l'auteur,
--- avant sa marque : l'ordre de « Tout effacer ») ; la phrase effacée, sans être lue ; le retrait de la marque ; pour
--- « Effacer ma phrase » avant la révélation, la marque le dit ; puis, pour un retrait sur signalement d'un vrai joueur,
--- le compte et la suspension. Rend faux si l'auteur vient d'être effacé (rien n'est écrit).
+-- Le cœur, appelé seulement par les deux portes, qui ont déjà pris la clé « ecrite: » de l'auteur, vérifié la marque
+-- et la phrase, et posé le module interne juste avant l'appel : tout autre appelant est refusé (EL068), en mode
+-- « repli » comme en mode « roles », où personne n'a le droit de l'exécuter. Le jour du retrait ne recule jamais pour
+-- un auteur : sous sa clé, c'est le plus tardif d'aujourd'hui et de son dernier retrait (deux signalements autour de
+-- minuit peuvent passer dans le désordre ; sans cela, la suspension daterait une ligne d'avant elle). Dans l'ordre :
+-- la ligne au journal d'abord (sa clé étrangère prend en partage la ligne de l'auteur, avant sa marque : l'ordre de
+-- « Tout effacer ») ; la phrase effacée, sans être lue ; le retrait de la marque ; pour « Effacer ma phrase » avant la
+-- révélation, la marque le dit ; puis, pour un retrait sur signalement d'un vrai joueur, le compte et la suspension.
+-- Une ligne du journal ou un retrait déjà là qui dit un autre `retiree_par` : EL072. Rend faux si l'auteur vient d'être
+-- effacé (rien n'est écrit).
 CREATE FUNCTION cloison_retrait_de_phrase(p_auteur uuid, p_texte text, p_par text, p_seuil integer,
   p_fenetre integer, p_suspension integer) RETURNS boolean
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path FROM CURRENT AS $$
-DECLARE ancien text := current_setting('elenchos.module', true);
-  v_aujourdhui date := (instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date; v_n integer;
+DECLARE ancien text := current_setting('elenchos.module', true); v_aujourdhui date; v_n integer;
 BEGIN
-  PERFORM set_config('elenchos.module', 'cloison', true);
+  IF coalesce(ancien, '') <> 'cloison' OR p_par IS NULL
+     OR p_par NOT IN ('lecteur', 'auteur_avant_revelation', 'auteur_apres_revelation') THEN
+    RAISE EXCEPTION USING ERRCODE = 'EL068', MESSAGE = 'raison ecrite : le retrait passe par Signaler ou Effacer ma phrase';
+  END IF;
+  SELECT greatest((instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date, max(t.retiree_le)) INTO v_aujourdhui
+    FROM retrait_ecrite t WHERE t.joueur_id = p_auteur;
   BEGIN
     INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES (p_auteur, p_texte, v_aujourdhui, p_par)
       ON CONFLICT (joueur_id, texte_id) DO NOTHING;
   EXCEPTION WHEN foreign_key_violation THEN
-    PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
     RETURN false;
   END;
+  IF EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte AND t.retiree_par <> p_par)
+     OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_auteur AND t.texte_id = p_texte AND t.retiree_par <> p_par) THEN
+    RAISE EXCEPTION USING ERRCODE = 'EL072', MESSAGE = 'raison ecrite : le journal des retraits et la marque divergent';
+  END IF;
   DELETE FROM raison_ecrite_texte p WHERE p.joueur_id = p_auteur AND p.texte_id = p_texte;
   INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
     VALUES (p_auteur, p_texte, v_aujourdhui, p_par, p_par <> 'lecteur') ON CONFLICT (joueur_id, texte_id) DO NOTHING;
@@ -389,7 +434,6 @@ BEGIN
         ON CONFLICT (joueur_id) DO UPDATE SET jusqu_au = greatest(ecriture_suspendue.jusqu_au, EXCLUDED.jusqu_au);
     END IF;
   END IF;
-  PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
   RETURN true;
 END $$;
 
@@ -442,10 +486,10 @@ BEGIN
     -- Sa phrase, telle que la règle de lecture la lui montre (sans la lire) : absente, en retard, hors fenêtre.
     ELSIF NOT EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = v_auteur AND p.texte_id = v_texte) THEN
       v_r := 'introuvable';
-    ELSIF NOT cloison_retrait_de_phrase(v_auteur, v_texte, 'lecteur', p_seuil, p_fenetre, p_suspension) THEN
-      v_r := 'introuvable';
     ELSE
-      v_r := 'retiree';
+      PERFORM set_config('elenchos.module', 'cloison', true);
+      v_r := CASE WHEN cloison_retrait_de_phrase(v_auteur, v_texte, 'lecteur', p_seuil, p_fenetre, p_suspension)
+                  THEN 'retiree' ELSE 'introuvable' END;
     END IF;
   END IF;
   PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
@@ -475,12 +519,12 @@ BEGIN
     v_r := 'deja_retiree';
   ELSIF NOT EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = v_moi AND p.texte_id = p_texte) THEN
     v_r := 'introuvable';
-  ELSIF NOT cloison_retrait_de_phrase(v_moi, p_texte,
-          CASE WHEN instant_du_jeu() < fin_du_jour_de_jeu(v_jour + 1) THEN 'auteur_avant_revelation' ELSE 'auteur_apres_revelation' END,
-          NULL, NULL, NULL) THEN
-    v_r := 'introuvable';
   ELSE
-    v_r := 'effacee';
+    PERFORM set_config('elenchos.module', 'cloison', true);
+    v_r := CASE WHEN cloison_retrait_de_phrase(v_moi, p_texte,
+                  CASE WHEN instant_du_jeu() < fin_du_jour_de_jeu(v_jour + 1) THEN 'auteur_avant_revelation' ELSE 'auteur_apres_revelation' END,
+                  NULL, NULL, NULL)
+                THEN 'effacee' ELSE 'introuvable' END;
   END IF;
   PERFORM set_config('elenchos.module', coalesce(ancien, ''), true);
   RETURN v_r;
@@ -517,11 +561,15 @@ BEGIN
        OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte AND t.retiree_par <> p_par) THEN
       RAISE EXCEPTION USING ERRCODE = 'EL072', MESSAGE = 'raison ecrite : le journal des retraits et la marque divergent';
     END IF;
-    INSERT INTO retrait_ecrite AS t (joueur_id, texte_id, retiree_le, suspension_le, retiree_par)
-      VALUES (p_joueur, p_texte, p_retiree_le, p_suspension_le, p_par)
-      ON CONFLICT (joueur_id, texte_id) DO UPDATE SET suspension_le = EXCLUDED.suspension_le
-      WHERE t.suspension_le IS NULL AND EXCLUDED.suspension_le IS NOT NULL;
-    GET DIAGNOSTICS n = ROW_COUNT; fait := n > 0;
+    BEGIN
+      INSERT INTO retrait_ecrite AS t (joueur_id, texte_id, retiree_le, suspension_le, retiree_par)
+        VALUES (p_joueur, p_texte, p_retiree_le, p_suspension_le, p_par)
+        ON CONFLICT (joueur_id, texte_id) DO UPDATE SET suspension_le = EXCLUDED.suspension_le
+        WHERE t.suspension_le IS NULL AND EXCLUDED.suspension_le IS NOT NULL;
+      GET DIAGNOSTICS n = ROW_COUNT; fait := n > 0;
+    EXCEPTION WHEN foreign_key_violation THEN
+      RAISE EXCEPTION USING ERRCODE = 'EL067', MESSAGE = 'raison ecrite : ligne du journal des retraits sans son joueur ou son texte';
+    END;
     DELETE FROM raison_ecrite_texte p WHERE p.joueur_id = p_joueur AND p.texte_id = p_texte;
     GET DIAGNOSTICS n = ROW_COUNT; fait := fait OR n > 0;
     INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
@@ -696,13 +744,13 @@ CREATE POLICY raison_ecrite_retiree_cloison ON raison_ecrite_retiree FOR ALL
 CREATE POLICY raison_ecrite_retiree_menage ON raison_ecrite_retiree FOR SELECT USING (module_courant() = 'menage');
 
 -- La phrase : l'auteur toujours ; un proche de 18h le jour du texte à 18h deux jours plus tard (le jour dans
--- `calendrier`, l'heure du jeu), pas pour une réponse en retard (D-154 point 6), jamais si ce proche a masqué l'auteur
--- ou coupé l'affichage (D-154 point 4). Le module interne et le ménage voient les lignes (compter, effacer). En mode
+-- `calendrier`, l'heure du jeu), pas pour une réponse en retard (D-154 point 6), jamais pour une phrase sans trace
+-- (D-167), jamais si ce proche a masqué l'auteur ou coupé l'affichage (D-154 point 4). Le module interne et le ménage voient les lignes (compter, effacer). En mode
 -- « roles », le ménage n'a de droit que sur les deux clés, jamais sur le chiffré, et n'efface pas (garde courte
 -- éteinte) ; en mode « repli », la règle seule tient, et elle lui laisse lire et effacer la ligne.
 CREATE POLICY raison_ecrite_texte_jeu_lecture ON raison_ecrite_texte FOR SELECT USING (module_courant() = 'jeu' AND (
   joueur_id = joueur_courant()
-  OR (ARRAY[joueur_id] <@ (SELECT cloison_mes_proches())
+  OR (ARRAY[joueur_id] <@ (SELECT cloison_mes_proches()) AND NOT sans_trace
     AND EXISTS (SELECT 1 FROM calendrier c WHERE c.texte_id = raison_ecrite_texte.texte_id
                  AND fin_du_jour_de_jeu(c.jour) <= instant_du_jeu() AND instant_du_jeu() < fin_du_jour_de_jeu(c.jour + 2))
     AND EXISTS (SELECT 1 FROM reponse r WHERE r.joueur_id = raison_ecrite_texte.joueur_id

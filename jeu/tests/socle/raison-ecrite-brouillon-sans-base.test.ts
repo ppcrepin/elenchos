@@ -30,7 +30,7 @@ describe('La raison écrite, le brouillon de la base, sans base', () => {
     const sql = readFileSync(FICHIER_DU_BROUILLON, 'utf8');
     const lignes = sql.split('\n');
     const fin = lignes.findIndex((l) => /^-- =+$/.test(l));
-    assert.ok(lignes[0]?.startsWith('-- [BROUILLON]') && fin > 0 && fin < 10);
+    assert.ok(lignes[0]?.startsWith("-- [BROUILLON]") && fin > 0 && fin < 20);
     for (const l of lignes.slice(fin + 1)) assert.ok(!/brouillon|\[TRACE\]/i.test(l), l);
     assert.ok(!/p_borne|v_demonstration|cloison_tracer_la_phrase/.test(sql));
     // La trace est dans la carte, et seul le ménage a un droit qui la nomme : la purge.

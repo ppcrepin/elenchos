@@ -4,7 +4,8 @@
 // met la raison écrite en service (D-153 point 1 ; D-157 ; D-161). À la fusion, chaque morceau va à sa place :
 // - `droitsDeLaRaisonEcrite` dans `DROITS` (roles.ts) ; le test des droits (droits.test.ts) les compare alors ;
 // - `CARTE_DE_LA_RAISON_ECRITE` dans `CARTE`, et `regles_ecrite` dans `TABLES_SANS_JOUEUR` (carte.ts) ; le commentaire de
-//   la forme « chiffre » y nomme déjà la phrase (351 octets) et la trace (69 octets) ;
+//   la forme « chiffre » y nomme déjà la phrase (351 octets) et la trace (69 octets) : son renvoi à src/base/brouillons
+//   se réécrit ;
 // - `ecrite_masquee.auteur_id` dans `COLONNES_JOUEUR` (effacement.ts), qui ne prend aujourd'hui que `joueur_id`,
 //   `invite_joueur_id` et `joueur.id` ; `restesDansLaRaisonEcrite` disparaît alors dans `restesDuJoueur` ;
 // - `passerLeMenageDeLaRaisonEcrite` dans `ECHEANCES` et le bilan du ménage (menage.ts) ;
@@ -113,7 +114,7 @@ export function droitsDeLaRaisonEcrite(garde: GardeDeLaPhrase = GARDE_DE_LA_PHRA
       tables: {
         regles_ecrite_acceptee: ['SELECT'],
         raison_ecrite: ['SELECT'],
-        raison_ecrite_retiree: ['SELECT'],
+        raison_ecrite_retiree: ['SELECT(joueur_id, texte_id)'],
         raison_ecrite_texte: garde === 'fenetre' ? ['SELECT(joueur_id, texte_id)', 'DELETE'] : ['SELECT(joueur_id, texte_id)'],
         ecrite_masquee: ['SELECT'],
         ecrites_cachees: ['SELECT'],
@@ -165,10 +166,10 @@ export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
   },
   raison_ecrite_texte: {
     usage: 1, duree: GARDE_DES_PHRASES,
-    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', chiffre: 'chiffre' },
+    colonnes: { joueur_id: 'reference', texte_id: 'texte_id', chiffre: 'chiffre', sans_trace: 'booleen' },
   },
   trace_ecrite: {
-    usage: 4, duree: 'Un an (ménage) ; une ligne par phrase écrite par une vraie personne et montrée au cercle ; reste après « Tout effacer », le retrait et « Effacer ma phrase » (D-161 ; RGPD, art. 17.3.b) ; aucun module du jeu ne la lit ; ouverte seulement sur demande de la justice ou d’une autorité que la loi désigne. Chiffrée : l’empreinte d’identifiant déjà gardée et l’heure à la seconde ; en clair, un numéro tiré au hasard et le jour',
+    usage: 4, duree: 'Un an (ménage) ; une ligne par phrase d’une vraie personne montrée à une autre vraie personne (l’auteur membre d’au moins un vrai cercle, pas de démonstration ; D-167) ; reste après « Tout effacer », le retrait et « Effacer ma phrase » (D-161 ; RGPD, art. 17.3.b) ; aucun module du jeu ne la lit ; ouverte seulement sur demande de la justice ou d’une autorité que la loi désigne. Chiffrée : l’empreinte d’identifiant déjà gardée et l’heure à la seconde ; en clair, un numéro tiré au hasard et le jour',
     colonnes: { numero: 'identifiant', jour: 'date', chiffre: 'chiffre' },
   },
   ecrite_masquee: {
@@ -317,10 +318,19 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
   const j = verifierLeJournalDesRetraits(journal);
   return enTransaction(menage, { instant }, async (c) => {
     let refaits = 0;
-    for (const l of j.lignes) {
-      const r = await c.query<{ fait: boolean }>('SELECT cloison_rejouer_retrait($1, $2, $3, $4, $5, $6) AS fait',
-        [l.joueur, l.texte, l.le, l.suspension, l.par, reglages.suspensionJours]);
-      if (r.rows[0]?.fait === true) refaits += 1;
+    for (const [i, l] of j.lignes.entries()) {
+      try {
+        const r = await c.query<{ fait: boolean }>('SELECT cloison_rejouer_retrait($1, $2, $3, $4, $5, $6) AS fait',
+          [l.joueur, l.texte, l.le, l.suspension, l.par, reglages.suspensionJours]);
+        if (r.rows[0]?.fait === true) refaits += 1;
+      } catch (e) {
+        // Le rang de la ligne, jamais ses identifiants : la copie et le journal ne viennent pas de la même base, ou l'un
+        // des deux a été retouché (procédure : en tête du brouillon SQL).
+        if ((e as { code?: string }).code === 'EL072') {
+          throw new Error(`le journal des retraits et la base divergent à la ligne ${i + 1} sur ${j.lignes.length} : rien n’est rejoué ; vérifier les deux fichiers, sans forcer`);
+        }
+        throw e;
+      }
     }
     return { refaits };
   });
