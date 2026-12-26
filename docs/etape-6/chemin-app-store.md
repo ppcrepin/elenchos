@@ -2,6 +2,8 @@
 
 *25 décembre 2026, au soir. Écrit par un agent de l'équipe, à la demande de l'orchestrateur. Remplace la version du 23 décembre, qui visait un envoi le samedi 26 avec l'ancienne version de l'application. Relu par Cohérence le même soir (`rapports/chemin-apple-coherence.md`, compatible avec réserves) : ses écarts 1 à 13 sont appliqués, avec les arbitrages de l'orchestrateur. Relu par le Vérificateur (`rapports/chemin-apple-verificateur.md`, OK avec corrections) : ses corrections 1 à 12 sont appliquées. Mis à jour le 25 décembre, tard le soir, par délégation, d'après les avis d'UX et de Juridique sur l'essai de la suppression et les notes, et le rapport de Cohérence, qui prime : partie 1 (lundi), parties 3.2 à 3.4, partie 6 (gestes 7, 11 et 12), limite 8 ; à relire par le Vérificateur. Ce document est la référence de l'équipe ; au porteur part un message court. Les renvois sont à la fin.*
 
+*Mis à jour le 26 décembre, en fin de matinée, après les réponses du porteur : les trois questions de samedi (D-146), puis l'e-mail reposé et renvoyé après la sortie (D-147, qui renverse D-146 point 1). Touchés : partie 1 (lundi, le lien de coupure et l'essai de l'alerte), partie 6 (gestes 8 et 12), partie 7 (ligne de tête), partie 8 et les renvois de ces points. Le reste n'est pas touché. À relire par Cohérence et par le Vérificateur.*
+
 *État de départ, vérifié le 25 décembre au soir. Le jeu complet tourne dans Chrome depuis 18h33. Le serveur en ligne porte exactement le code du jeu tel qu'il est aujourd'hui dans le dépôt. La dernière version de l'application est la 24, du 23 décembre, dans TestFlight. La prochaine que fabriquera l'outil de fabrication portera le numéro 25. Personne d'autre que le porteur n'a l'application, et aucune version n'est chez Apple.*
 
 ---
@@ -15,8 +17,8 @@
 5. Avec un envoi le 28 et un accord d'Apple du premier coup, la sortie tombe au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier. Avec un envoi le 29 ou le 30, comptez un ou deux jours de plus. Si Apple demande une correction, deux à quatre jours de plus. Ce n'est pas un engagement.
 6. Les textes des jours 28, 29 et 30 ont passé toutes leurs vérifications et sont entrés au lot. Ils partent avec la version du dimanche. Une fois en ligne, ils permettent un envoi jusqu'au mercredi 30.
 7. Tout ce qui touche Scalingo se fait avant l'envoi, car rien n'y change pendant la relecture d'Apple. Vous posez donc deux réglages le lundi matin, avec un seul redémarrage. Si la version 25 n'est pas encore sur votre iPhone, l'alerte se pose seule ce matin-là, et la version minimale le premier matin où la 25 y est, avec son propre redémarrage.
-8. Trois questions vous reviendront samedi : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage, ces deux derniers avec leur coût.
-9. Ce chemin suppose que la raison écrite par le joueur arrive après la sortie. Cette question vous a été posée à part.
+8. Vos réponses du samedi 26 : le lien de coupure et l'essai de l'alerte du nettoyage, oui ; la connexion par e-mail vient après la sortie.
+9. La raison écrite par le joueur arrive aussi après la sortie : c'est votre réponse du 26 décembre.
 10. Un défaut trouvé dans le code est réparé, relu, et part dans la version du dimanche 27 : un relecteur d'Apple qui quitte le cercle de démonstration n'était jamais effacé.
 
 ---
@@ -63,13 +65,13 @@ Si la version n'est pas prête dans TestFlight à 17h30, vous l'installez le lun
 | Étape | Qui | Ce qu'elle attend | Durée |
 |---|---|---|---|
 | Le matin : lire sur votre iPhone l'instant de création de votre compte, puis poser chez Scalingo les deux réglages, l'alerte du nettoyage et la version minimale à 25, puis un seul redémarrage, puis le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs. Les mots demandés comprennent deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne écrite après le redémarrage en nomme-t-elle un ? Vous répondez par oui ou par non. Lire l'instant de création passe par « Emporter mes données » : ce geste prouve aussi que le fichier arrive sur l'iPhone. Puis deux contrôles de la version minimale : une page à ouvrir sur votre PC, qui montre le nombre lu par le serveur, et votre iPhone, qui doit jouer normalement. Vous nous écrivez « Version minimale nommée : non », puis « Version minimale lue : 25. iPhone : normal. » | Porteur, guidé | pour l'alerte, rien ; pour la version minimale, la version 25 installée sur votre iPhone ; le guide de l'alerte, relu | 30 min ; jamais de 17h30 à 18h30 |
-| Le lien de coupure, si vous l'avez choisi | Porteur, guidé | votre réponse à sa question | 10 min |
+| Le matin : le lien de coupure, que vous avez choisi le 26 décembre | Porteur, guidé | son guide, qui part une fois vérifiées les conditions de sa note d'équipe (votre accord sur son coût est déjà donné) | 10 min |
 | Le lien du relecteur, s'il n'est pas déjà fait | Porteur | rien | 15 min |
 | Les quatre captures, faites le 26 décembre sur le code de la version 25 avec un vrai texte déjà révélé, et rangées dans le dépôt ; vous les récupérez sur votre PC | Équipe, puis porteur | rien de plus : avant l'envoi, elles se refont seulement si le code du jeu ou le fichier des textes change, ou si vous le demandez | 5 min pour vous |
 | La vérification de l'équipe : le serveur répond, le fichier qui ouvre l'application par un lien est servi, et le dernier texte en ligne ouvre au plus tôt le 18 janvier. Back-end constate aussi que la réparation du relecteur qui quitte est dans la version en ligne, celle d'où Scalingo installe. Vous nous dites seulement si un retour en arrière a été fait chez Scalingo depuis dimanche : la branche ne le montrerait pas. Les notes sont alors la version A, sinon la version B (partie 3.3). Le message « tout est prêt pour l'envoi » dit laquelle | Équipe | le texte du jour 28, en ligne | 30 min |
 | Avant 17h : répondre dans votre compte, vous déconnecter, puis filmer le parcours du relecteur avec un compte de passage, créé avec Google | Porteur | le lien du relecteur ; la version 25 | 30 min |
 | Après 18h30 : filmer la révélation ; puis « Quitter » et « Tout effacer » avec le compte de passage, filmés, après avoir lu les lignes de contrôle ; l'iPad, si vous en avez un ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | Porteur | 18h30 | 45 min |
-| Ensuite seulement : l'essai de l'alerte du nettoyage. Il vient après la vidéo, jamais pendant : son message va aux appareils de votre compte, et votre iPhone n'y revient qu'à la fin de la vidéo | Porteur | votre accord écrit sur son coût ; le retour dans votre compte | 5 min |
+| Ensuite seulement : l'essai de l'alerte du nettoyage. Il vient après la vidéo, jamais pendant : son message va aux appareils de votre compte, et votre iPhone n'y revient qu'à la fin de la vidéo | Porteur | le retour dans votre compte (votre accord sur son coût est donné depuis le 26 décembre) | 5 min |
 | Le soir : la page de la version, avec les notes et la fiche corrigées ; puis votre « allez-y » ; puis l'envoi | Porteur | le message « tout est prêt pour l'envoi » | 35 min |
 
 Cette journée vous demande environ trois heures.
@@ -213,7 +215,7 @@ Apple demande qu'on trouve sans peine où supprimer son compte. Le défaut : un 
 
 ### 3.7 Le guide pas-à-pas
 
-Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y attend désormais votre réponse sur l'e-mail. L'effacement des relecteurs porte un avertissement ; la description de 4.5 c est celle de la fiche, mot pour mot. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
+Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre au soir (en-tête du guide). La page « Confidentialité de l'app » y garde ses cinq types : l'e-mail vient après la sortie (D-147). L'effacement des relecteurs porte un avertissement ; la description de 4.5 c est celle de la fiche, mot pour mot. Les autres retouches sont listées dans le rapport de ce travail, avec leur raison.
 
 ---
 
@@ -241,8 +243,8 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 7 | La boîte de contact : l'habitude proposée au porteur, en une ligne (3.5) | Juridique | samedi 26 : fait, à relire par le Vérificateur |
 | 8 | Le guide de l'alerte, relu par le Vérificateur ; la version minimale, écrite dans ce guide | Back-end, UX, Vérificateur | samedi 26 : écrit, relu par Cohérence, à relire par le Vérificateur |
 | 9 | La page de Chrome restée ouverte quand la version minimale monte : ce qu'elle affiche (3.1) | Back-end | samedi 26 : fait, lu dans le code |
-| 10 | Les trois questions au porteur, en un seul envoi, avec leurs prix (partie 8) | Orchestrateur | samedi 26 |
-| 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) | Back-end, orchestrateur | samedi 26 |
+| 10 | Les trois questions au porteur, en un seul envoi, avec leurs prix (partie 8) : posées et répondues (D-146) | Orchestrateur | samedi 26, fait |
+| 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) : lus (`rapports/email-scaleway-sources.md`) ; l'e-mail vient après la sortie (D-147) | Back-end, orchestrateur | samedi 26, fait |
 | 12 | La relecture de reprise du texte du jour 28 et son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
 | 12 b | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (3.2). L'équipe lit aussi dans le code si le portrait d'un membre inventé s'affiche (guide 3.3, geste 9) | UX, Juridique, relectures | samedi 26 |
 | 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 : fait. L'outil est corrigé après trois relectures de code ; le texte est vérifié par Juridique, avec trois réserves, et accepté par UX et la Direction artistique |
@@ -259,18 +261,18 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 
 | # | Quand | Ce que vous faites | Durée |
 |---|---|---|---|
-| 1 | Samedi 26, dès le message de l'équipe | Répondre à trois questions : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage | 5 min |
+| 1 | Samedi 26, dès le message de l'équipe | Répondre à trois questions : la connexion par e-mail, le lien de coupure, et l'essai de l'alerte du nettoyage. Fait (D-146, D-147) | 5 min |
 | 2 | Samedi 26, si ce n'est pas déjà fait ; jamais de 17h30 à 18h30 | Fabriquer le lien du relecteur d'Apple, puis vous l'envoyer par e-mail. Ne le touchez pas sur votre iPhone | 15 min |
 | 3 | Dimanche 27, le matin | Lire l'annonce de la nouvelle version, puis répondre à la question du moment : votre « allez-y » la fait partir. Ce dimanche, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version : nous vous écrivons vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lundi | 5 min |
 | 4 | Dimanche 27, après la mise à jour du serveur | Le contrôle de l'onglet Logs : vous nous écrivez les mots demandés. Aucune capture des Logs | 5 min |
 | 5 | Dimanche 27, vers 17h, dès le message de l'équipe | Installer la nouvelle version depuis TestFlight, et nous écrire son numéro, sans doute `1.0 (25)` | 3 min |
 | 6 | Dimanche 27, avant 18h, puis à 18h | Jouer avec la nouvelle version : répondre au texte du jour, puis la révélation. Regarder Le Cercle et Moi › Réglages. Puis vos lignes du soir | 15 min |
 | 7 | Lundi 28, le matin | Poser les deux réglages chez Scalingo, avec un seul redémarrage (guidé). Puis écrivez-nous les mots demandés des Logs, sans capture. Parmi eux, deux noms de réglage d'Apple, `APPLE_ID_CLE_CONNEXION` et `APPLE_CLE_CONNEXION` : une ligne du démarrage en nomme-t-elle un ? Répondez par oui ou par non. Puis les deux contrôles de la version minimale, sur votre PC et sur votre iPhone. Si la version 25 n'est pas encore sur votre iPhone, posez l'alerte seule : la version minimale se pose le premier matin où la 25 y est | 30 min |
-| 8 | Lundi 28, le matin, si vous l'avez choisi | Fabriquer le lien de coupure (guidé) | 10 min |
+| 8 | Lundi 28, le matin | Fabriquer le lien de coupure, que vous avez choisi le 26 décembre (guidé) | 10 min |
 | 9 | Lundi 28, le matin | Récupérer les quatre images de la fiche et les regarder, noter le numéro de la version, ouvrir la page de confidentialité (guide, 1.2 à 1.4) | 10 min |
 | 10 | Lundi 28, avant 17h | Répondre dans votre compte, vous déconnecter, puis filmer le parcours avec un compte de passage, créé avec Google | 30 min |
 | 11 | Lundi 28, à partir de 18h30 | Filmer la révélation ; puis « Quitter » et « Tout effacer » avec le compte de passage, filmés, après avoir lu les lignes de contrôle ; l'iPad, si vous en avez un ; revenir dans votre compte avec Apple ; mettre les vidéos sur votre PC | 45 min |
-| 12 | Lundi 28, après le geste 11, si vous avez accepté son coût | Essayer l'alerte du nettoyage. Seulement après la vidéo, une fois revenu dans votre compte : le message va aux appareils de votre compte | 5 min |
+| 12 | Lundi 28, après le geste 11 | Essayer l'alerte du nettoyage, que vous avez acceptée avec son coût le 26 décembre. Seulement après la vidéo, une fois revenu dans votre compte : le message va aux appareils de votre compte | 5 min |
 | 13 | Lundi 28, le soir | Remplir la page de la version, nous écrire « allez-y », puis envoyer à Apple | 35 min |
 | 14 | Le jour où Apple dit oui, un matin de semaine | Publier, poser l'adresse de l'App Store chez Scalingo, effacer les comptes des relecteurs, puis inviter chaque proche sur iPhone | 20 min, puis 2 min par proche |
 
@@ -279,6 +281,8 @@ En tout, environ quatre heures, sur quatre jours. Si un pas recule, les gestes 7
 ---
 
 ## 7. Ce que l'e-mail ajouterait au chemin
+
+*26 décembre : l'e-mail vient après la sortie, par une mise à jour visée fin janvier. Rien de ce qui suit ne se fait avant l'envoi, et l'envoi ne recule pas pour lui. La suite date d'avant ; les faits lus depuis à la source (la carte bancaire exigée, l'adresse et l'objet de chaque e-mail gardés tant que le domaine est actif) et l'avis de Juridique sont dans `rapports/email-scaleway-sources.md` et `rapports/email-allumee-juridique.md` (D-147).*
 
 Vous avez demandé le jeu entier sur l'App Store, connexion par e-mail comprise. Elle est construite, mais éteinte. Pour l'allumer avant l'envoi, il faut :
 - votre « oui » sur le prix du domaine, environ 6 à 10 € par an, prix à lire à la source ;
@@ -295,13 +299,16 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 
 ## 8. Les questions qui restent
 
-**Trois questions vous sont posées samedi, en un seul envoi, chacune en QCM :**
+**Les trois questions de samedi sont répondues** (26 décembre), chacune par l'option recommandée.
 
-1. **L'e-mail : avant l'envoi, ou après la sortie ?** Deux options : « l'e-mail avant l'envoi », ou « l'envoi sans l'e-mail, qui est un premier passage chez Apple avant la version complète ». Ce QCM répond aussi à la question, qui vous revenait, de garder ou non un premier passage chez Apple. Il vient de votre choix du jeu entier, qui comprend l'e-mail. Les prix sont dits avant : le domaine, environ 6 à 10 € par an ; le service d'envoi d'e-mails, 0 €, à confirmer à la source.
-2. **Le lien de coupure : le fabriquer avant l'envoi ?** Il vient de votre choix de ne pas essayer la coupure à la main. Il est construit et relu. Son coût : 0 € pendant l'essai gratuit de Scalingo, moins d'un centime par commande ensuite. Il se fabrique avant l'envoi ou après la réponse d'Apple, jamais pendant.
-3. **L'essai de l'alerte du nettoyage : l'accepter ?** Son coût : 0 € pendant la période gratuite de Scalingo, jusque vers le 20 janvier. Ensuite, moins d'un centime par lancement, environ 2 centimes au pire. Chaque lancement compte, réussi ou non. Votre accord du 23 décembre ne couvre pas cette dépense.
+1. **L'e-mail : après la sortie.** Vous aviez d'abord répondu « avant l'envoi ». La question vous a été reposée le même jour : le service d'envoi d'e-mails exige une carte bancaire, et il garde l'adresse et l'objet de chaque e-mail tant que le domaine est actif. Votre seconde réponse : après la sortie, par une mise à jour visée fin janvier.
+   - Apple voit donc d'abord une version sans e-mail. C'est un premier passage chez Apple, avant la version complète.
+   - L'envoi ne recule pas pour l'e-mail. Les notes pour Apple et la fiche « Confidentialité de l'app » restent celles d'une version sans e-mail.
+   - Rien n'est acheté, et aucun compte n'est ouvert. Votre accord pour le domaine est suspendu ; il vous sera redemandé, prix d'abord, avec la carte, quand l'e-mail sera préparé.
+2. **Le lien de coupure : oui, avant l'envoi.** Il se fabrique un matin avant l'envoi, le lundi 28 si le calendrier tient (partie 1, lundi ; partie 6, geste 8). Votre accord vaut pour son coût : 0 € pendant l'essai gratuit de Scalingo, moins d'un centime par commande ensuite.
+3. **L'essai de l'alerte du nettoyage : oui.** Il se fait un soir après 18h30, après la vidéo, le lundi 28 si le calendrier tient (partie 1, lundi ; partie 6, geste 12). Votre accord vaut pour son coût : 0 € pendant la période gratuite de Scalingo, jusque vers le 20 janvier ; ensuite, moins d'un centime par essai, environ 2 centimes au pire, même raté.
 
-**Une question vous a déjà été posée à part : le moment de la raison écrite par le joueur.** Ce chemin suppose qu'elle arrive par une mise à jour après la sortie, visée fin janvier : c'est la recommandation de l'équipe. Si vous choisissez de la mettre dans la première version, tout ce chemin change.
+**Le moment de la raison écrite par le joueur est tranché** : elle arrive par une mise à jour après la sortie, visée fin janvier (D-142 point 6), comme la connexion par e-mail (D-147).
 
 **Ce qui n'est pas une question.** Le jour de votre soir de jeu : l'équipe vous dit quand la version est prête. Le jour de l'envoi reste votre choix, par votre « allez-y ». La marge de 21 jours, si elle devait baisser, se décide par délégation et vous est dite en une ligne (partie 2).
 
@@ -341,14 +348,15 @@ L'autre voie : envoyer sans l'e-mail, puis l'ajouter juste après la sortie, par
 - **Les Logs** : D-140 point 1 et D-120 (ce que le porteur écrit est borné ; jamais une capture du journal, jamais un nombre de la vraie base).
 - **La version qui part** : guide 1.3 ; `jeu/DECISIONS-TECHNIQUES.md` 1.10 (les deux numéros, `PREMIERE_FABRICATION_DEFI_ARRETE` dans `jeu/src/serveur/routes/entree.ts`, `PREMIERE_FABRICATION_PHRASE_SANS_CURSEUR` dans `jeu/src/serveur/routes/revelation.ts`, condition de Juridique) ; `rapports/iphone-actuel-portrait-vu-juridique.md` (condition 3 : la version minimale ; condition 4 : la règle recommandée après la sortie, que le journal ne porte pas en propre) ; `jeu/src/serveur/config.ts` et `jeu/src/serveur/porte-web.ts` (`FABRICATION_MINIMALE` ; la page de Chrome).
 - **Les accords** : D-102 points 1, 2 et 3 (la délégation ; l'accord par défaut pour les mises en ligne et les fabrications ; l'envoi, la publication, les dépenses et les secrets restent au porteur) ; D-110 point 3 (le moment de l'envoi au porteur) ; D-075 point 2 et sa suspension jusqu'à la sortie (CLAUDE.md) ; D-063 (le prix avant toute dépense) ; D-098 point 2 (le coût des commandes du lien du relecteur, qui ne couvre aucune autre dépense).
-- **L'alerte du nettoyage** : D-126 point 8 (le réglage posé le matin, jamais de 17h30 à 18h30 ; l'essai après 18h30) ; `sortie/alerte-du-nettoyage.md` (l'alerte, relue par le Vérificateur le 25 décembre ; la version minimale, ajoutée le 26 décembre, relue par Cohérence, `rapports/version-minimale-guide-coherence.md`, à relire par le Vérificateur ; son coût).
+- **L'alerte du nettoyage** : D-126 point 8 (le réglage posé le matin, jamais de 17h30 à 18h30 ; l'essai après 18h30) ; `sortie/alerte-du-nettoyage.md` (l'alerte, relue par le Vérificateur le 25 décembre ; la version minimale, ajoutée le 26 décembre, relue par Cohérence, `rapports/version-minimale-guide-coherence.md`, à relire par le Vérificateur ; son coût) ; D-146 point 3 (l'essai accepté, et l'accord écrit sur son coût).
 - **La fenêtre du dimanche** : D-126 point 5 e ; D-140 point 2. La conduite de la partie 4 est une prudence de l'équipe, que le porteur peut lever.
 - **Les textes** : `sortie/echeances.md` (21 jours, puis 14 ; le compte au jour d'ouverture) ; D-097 points 2 et 3 (le jour 28, la question de la case à pourvoir, à ne poser que s'il tombe) ; l'état des jours 27 et 28, donné par l'orchestrateur le 25 décembre au soir ; jamais la tension d'un jour (D-097, en-tête).
 - **La suppression du compte** : D-117 point 4 d (les deux phrases de Juridique ; bloquant avant l'envoi ; l'essai du parcours du relecteur) ; D-143 (l'essai sur le vrai iPhone, avec Google, qui modifie la lettre de D-117 point 4 ; J1 à J5 ; les notes A et B et leurs conditions ; la version B remplace la consigne de la partie 3.3) ; `rapports/essai-suppression-iphone-ux.md`, `rapports/essai-suppression-et-notes-juridique.md`, `rapports/essai-suppression-et-notes-coherence.md` ; `jeu/public/ecrans/cercles.js` (`dessinerNommer`, `ligneReglages`) ; `jeu/public/ecrans/entree.js` (écran du refus).
 - **Le relecteur qui quitte** : `jeu/src/serveur/routes/quitter.ts` (`partir`) ; migration `0015-departs.sql` (le déclencheur avant départ) ; migration 0009 (`demonstration_ranger`) ; `jeu/src/serveur/demonstration.ts` (`effacerLesRelecteurs`, le module du matin) ; promesse P-19. La note de mise en ligne suit le modèle de D-140 point 1.
 - **Les notes et la fiche** : `mots-jeu-entier.md` 11.1 et 11.2 (non relus) ; `sortie/juridique.md` partie 5 ; `sortie/etape3-relecture-apple.md`, texte C ; `sortie/fiche-app-store-textes.md` ; `sortie/fiche-app-store-technique.md` partie 5 ; `jeu/public/textes/revelation.js` (Le Fidèle) ; D-142 point 3 (rien sur les candidats dans la version envoyée à Apple, ni dans ses notes) ; D-102 point 1 (une décision par délégation qui touche une phrase publiée est dite au porteur).
-- **L'e-mail et le premier passage chez Apple** : D-110 points 1 et 3 ; `plan-jeu-entier-avant-sortie.md`, parties E et G ; `mots-jeu-entier.md` 11.1.
+- **Les trois questions de samedi** (partie 8) : `questions/samedi-26-trois-questions.md` ; D-146 ; l'e-mail reposé : `questions/samedi-26-email-reposee.md`, D-147.
+- **L'e-mail et le premier passage chez Apple** : D-110 points 1 et 3 ; `plan-jeu-entier-avant-sortie.md`, parties E et G ; `mots-jeu-entier.md` 11.1 ; D-146 point 1, renversé par D-147 (l'e-mail après la sortie, l'accord pour le domaine suspendu, l'envoi qui ne recule pas, les notes et la fiche sans e-mail : points 1 et 2) ; `rapports/email-scaleway-sources.md`, parties 2 et 7 ; `rapports/email-allumee-juridique.md`, partie C.
 - **La raison écrite** : D-142 point 4 (le moment, au QCM ; recommandé : une mise à jour après la sortie, visée fin janvier).
-- **Le lien de coupure** : D-101 point 2 (la condition suspendue ne retient pas l'envoi) ; `sortie/lien-coupure.md`. Le numéro D-107 cité par la note du lien n'est pas inscrit au journal.
+- **Le lien de coupure** : D-101 point 2 (la condition suspendue ne retient pas l'envoi) ; `sortie/lien-coupure.md`. Le lien est choisi, avec l'accord écrit sur son coût, sous D-146 point 2, que D-147 point 4 laisse tenir ; le numéro D-107 cité par la note du lien reste vide. Avant le guide, les quatre conditions de sa note d'équipe sont à vérifier (D-146 point 2).
 - **La fuite à toute heure** : D-078 point 1 ; D-125 point 1 (la coupure à toute heure, le retour à l'ancienne version après 18h30), dans la page « si les données fuient ».
 - **La sortie** : guide parties 6.1 à 6.3 ; D-076 point 2 (lancement discret) ; D-098 point 1 (les proches sur iPhone à la sortie).
