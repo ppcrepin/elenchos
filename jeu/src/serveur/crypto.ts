@@ -133,7 +133,9 @@ export const VERSION_CLE_REPONSES = 1;
 export const LONGUEUR_REPONSE_CHIFFREE = 1 + 12 + 16 + 2;
 export const LONGUEUR_POURQUOI_CHIFFRE = 1 + 12 + 16 + 1;
 
-function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer {
+/** La forme commune : version, IV, étiquette, octets chiffrés, liés à leur lieu. Exportée pour la raison écrite
+ *  (src/serveur/raison-ecrite.ts), qui la reprend telle quelle avec 322 octets clairs. */
+export function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer {
   if (cle.length !== 32) throw new Error('clé des réponses illisible');
   const iv = randomBytes(12);
   const c = createCipheriv('aes-256-gcm', cle, iv);
@@ -143,7 +145,7 @@ function chiffrerOctets(cle: Buffer, lieu: string, clair: Buffer): Buffer {
 }
 
 /** Les octets clairs, ou null si le chiffré a été altéré, déplacé sur une autre ligne, ou chiffré sous une autre clé. */
-function dechiffrerOctets(cle: Buffer, lieu: string, chiffre: Buffer, longueur: number): Buffer | null {
+export function dechiffrerOctets(cle: Buffer, lieu: string, chiffre: Buffer, longueur: number): Buffer | null {
   if (chiffre.length !== longueur || chiffre[0] !== VERSION_CLE_REPONSES) return null;
   try {
     const d = createDecipheriv('aes-256-gcm', cle, chiffre.subarray(1, 13));
