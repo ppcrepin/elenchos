@@ -1,0 +1,117 @@
+{
+ "_lire": "Registre de la phrase fixe des suppressions (D-155 point 1) : les textes du jour qui la portent, au jour et avec l'issue de leur entrée au lot. Un texte inscrit n'est jamais rejugé. construire.py l'écrit seul, avec --entree Tnn, quand un texte à phrase entre et passe. À la main, seulement après un avis, avec sa référence : un déplacement (un rang : D-097 point 3 ; plus : Game design) met à jour « rang » ; un retrait (Game design) sort l'entrée. « avant D-155 » : entré quand la phrase était jugée sur toutes les fenêtres du lot.",
+ "textes": [
+  {
+   "id": "T06",
+   "scrutin": 9794,
+   "role": "jour",
+   "rang": 3,
+   "issue": "adopte",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T07",
+   "scrutin": 3261,
+   "role": "jour",
+   "rang": 4,
+   "issue": "adopte",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T25",
+   "scrutin": 6900,
+   "role": "jour",
+   "rang": 5,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T11",
+   "scrutin": 6201,
+   "role": "jour",
+   "rang": 7,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T10",
+   "scrutin": 3685,
+   "role": "jour",
+   "rang": 8,
+   "issue": "adopte",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T14",
+   "scrutin": 4789,
+   "role": "jour",
+   "rang": 9,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T13",
+   "scrutin": 10316,
+   "role": "jour",
+   "rang": 10,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T20",
+   "scrutin": 8517,
+   "role": "jour",
+   "rang": 14,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T26",
+   "scrutin": 8641,
+   "role": "jour",
+   "rang": 15,
+   "issue": "adopte",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T24",
+   "scrutin": 5384,
+   "role": "jour",
+   "rang": 17,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T27",
+   "scrutin": 4746,
+   "role": "jour",
+   "rang": 18,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T39",
+   "scrutin": 2745,
+   "role": "jour",
+   "rang": 26,
+   "issue": "adopte",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T43",
+   "scrutin": 6605,
+   "role": "jour",
+   "rang": 28,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  },
+  {
+   "id": "T44",
+   "scrutin": 5227,
+   "role": "jour",
+   "rang": 29,
+   "issue": "rejete",
+   "entree": "avant D-155"
+  }
+ ]
+}

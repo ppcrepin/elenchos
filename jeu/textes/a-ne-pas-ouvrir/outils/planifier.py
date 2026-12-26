@@ -6,9 +6,13 @@ Contraintes cherchées (FORMAT.md, partie 7) : jamais la même tension deux jour
 chaque fenêtre de 28 jours (C20) ; six textes au plus par commission et par fenêtre de 28 jours, l'entrée comptée
 avec la première (C25) ; règle de forme (C21) comme le serveur (jeu/src/serveur/controles-textes.ts) : pour chaque
 forme, dès trois occurrences dans une fenêtre de 28 jours, adoptés et rejetés chacun entre un tiers et deux tiers.
-Les formes sont le premier mot du titre (« Supprimer » pour une case « supprimer »), la phrase fixe de suppression,
-et l'objet du vote (« objet:texte », « objet:amendement »… ; arbitrage de l'équipe, D-073 point 9, 20 décembre 2026 :
-une suite de textes entiers tous adoptés annoncerait le vote). Une case prévue porte son objet (« objet », par défaut
+Les formes sont le premier mot du titre (« Supprimer » pour une case « supprimer ») et l'objet du vote
+(« objet:texte », « objet:amendement »… ; arbitrage de l'équipe, D-073 point 9, 20 décembre 2026 : une suite de textes
+entiers tous adoptés annoncerait le vote). La phrase fixe de suppression reste une forme, mais elle ne juge que la case
+qui la porte, à son entrée (D-155 point 1, comme construire.py) : les cases prévues entrent à la fin du lot, dans
+l'ordre des jours, donc seule la fenêtre qui finit à elle la contient ; avec elle moins de trois textes à phrase, rien
+n'est exigé ; avec elle un tiers d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la part du côté
+qui manque est plus haute avec elle que sans elle (ce qui revient à être de ce côté). Une case sans la phrase n'est jamais bloquée par elle. Une case prévue porte son objet (« objet », par défaut
 « amendement ») et peut porter « jour_min » (jamais avant ce jour). Les rejets de procédure ne comptent pas.
 L'équilibre des sens (C23) dépend du choix des cases, pas de leur ordre : il est vérifié par construire.py.
 Les fiches écrites en réserve (rôle « reserve » dans la source) ouvrent la réserve de la table ; une case du jour
@@ -22,28 +26,32 @@ import sys
 from collections import Counter
 
 PHRASE = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+FORME_PHRASE = 'ligne fixe de suppression'
 
 
 def formes_ecrit(t):
     f = [t['titre'].split()[0], 'objet:' + t['vote']['objet']]
     if PHRASE in t['lignes']:
-        f.append('ligne fixe de suppression')
+        f.append(FORME_PHRASE)
     return f
 
 
 def formes_prevue(c):
     f = ['objet:' + c.get('objet', 'amendement')]
     if c.get('supprimer'):
-        f += ['Supprimer', 'ligne fixe de suppression']
+        f += ['Supprimer', FORME_PHRASE]
     return f
 
 
 def fenetre_c21_ok(f):
+    """C21 sur une fenêtre, pour les formes jugées sur toute fenêtre (la phrase fixe à part : phrase_entre)."""
     cpt, ado = Counter(), Counter()
     for c in f:
         if c.get('procedure'):
             continue
         for fo in c.get('formes', []):
+            if fo == FORME_PHRASE:
+                continue
             cpt[fo] += 1
             ado[fo] += c['issue'] == 'adopte'
     return all(n < 3 or n <= 3 * ado[fo] <= 2 * n for fo, n in cpt.items())
@@ -56,6 +64,8 @@ def fenetre_c21_possible(f, m):
         if c.get('procedure'):
             continue
         for fo in c.get('formes', []):
+            if fo == FORME_PHRASE:
+                continue
             cpt[fo] += 1
             ado[fo] += c['issue'] == 'adopte'
     for fo, n in cpt.items():
@@ -65,6 +75,20 @@ def fenetre_c21_possible(f, m):
         if 2 * a + 2 * m < r or a > 2 * r + 2 * m:
             return False
     return True
+
+
+def phrase_entre(jours):
+    """D-155 point 1 : la case ajoutée à la fin (jours[-1]) entre-t-elle, au regard de la phrase fixe ?"""
+    c = jours[-1]
+    if FORME_PHRASE not in c.get('formes', []) or c.get('procedure'):
+        return True
+    f = [x for x in jours[-28:] if FORME_PHRASE in x.get('formes', []) and not x.get('procedure')]
+    n1, a1 = len(f), sum(x['issue'] == 'adopte' for x in f)
+    if n1 < 3 or (3 * a1 >= n1 and 3 * (n1 - a1) >= n1):
+        return True
+    n0, a0 = n1 - 1, a1 - (c['issue'] == 'adopte')
+    x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
+    return x1 * n0 > x0 * n1
 
 
 def ok_partiel(jours, entree):
@@ -86,6 +110,8 @@ def ok_partiel(jours, entree):
         return False
     if n < 28 and not fenetre_c21_possible(jours, 28 - n):
         return False
+    if not phrase_entre(jours):
+        return False
     # C21, borne haute des textes entiers : sans texte entier rejeté prévu, deux adoptés au plus par fenêtre
     if sum(1 for c in jours[deb:n] if 'objet:texte' in c.get('formes', []) and c['issue'] == 'adopte') > 2 \
             and not any('objet:texte' in c.get('formes', []) and c['issue'] == 'rejete' for c in jours):
@@ -94,7 +120,8 @@ def ok_partiel(jours, entree):
 
 
 def c21(jours):
-    """Comme le serveur : fenêtres glissantes de 28 jours ; le lot entier s'il est plus court."""
+    """Comme le serveur : fenêtres glissantes de 28 jours ; le lot entier s'il est plus court (la phrase fixe à part,
+    jugée case par case à son entrée : phrase_entre)."""
     fen = [jours[k:k + 28] for k in range(0, len(jours) - 27)] if len(jours) >= 28 else [jours]
     return all(fenetre_c21_ok(f) for f in fen)
 

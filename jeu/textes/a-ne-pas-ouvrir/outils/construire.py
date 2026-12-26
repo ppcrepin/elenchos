@@ -1,7 +1,7 @@
 """Construit le lot au format de jeu/textes/FORMAT.md, les fiches lisibles, et passe les contrôles automatiques.
 
 Usage : python3 -I construire.py <source.json> <table.json> <sortie lot.json> <sortie fiches.md> <sortie controles.md>
-        [--premier-jour AAAA-MM-JJ ...]
+        [--premier-jour AAAA-MM-JJ ...] [--entree Tnn ...]
 
 - source.json : les textes, au format de FORMAT.md, avec en plus un champ « _notes » par texte (jamais publié).
 - table.json : la table des cases (entrée, jours, réserve) ; sert aux contrôles du lot sur les cases encore à écrire.
@@ -15,11 +15,26 @@ clé `vote.date:30-mois` ; sinon au-delà de 18 mois : « vote de plus de 18 moi
 de plus de 18 mois (n : tous les textes du lot écrit, ceux de plus de 30 mois compris) : « trop de votes de plus de
 18 mois », bloquant. Sans --premier-jour, seule la borne du 18 juillet 2024 est contrôlée, comme le serveur.
 Typographie : apostrophe courbe et espaces insécables du compte rendu ramenées à la forme simple (partie 1).
+
+La phrase fixe de suppression (D-155 point 1, 26 décembre 2026) reste une forme, mais elle ne bloque jamais un texte
+qui ne la porte pas, et n'est plus jugée fenêtre par fenêtre sur tout le lot. Un texte du jour qui la porte est jugé
+une fois, à son entrée : pour chaque fenêtre de 28 jours du lot écrit qui contient son jour, avec lui moins de trois
+textes à phrase, rien n'est exigé ; avec lui au moins un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ;
+sinon elle ne passe que si la part du côté qui manque est plus haute avec lui que sans lui (en entiers). La mémoire des
+entrées est le registre `phrase-fixe.json`, à côté de la source : un texte inscrit n'est jamais rejugé ; un texte à
+phrase qui n'y est pas est jugé, et `--entree Tnn` l'inscrit s'il passe (sans `--entree`, il bloque, pour que
+l'inscription se fasse à l'entrée et jamais plus tard). Un inscrit retiré, privé de la phrase, d'une autre issue ou
+déplacé bloque : un décalage d'un rang suit D-097 point 3, tout autre déplacement et tout retrait repassent par Game
+design ; le registre est mis à jour à la main après l'avis, avec sa référence. Sur la table entière, une case prévue
+qui porte la phrase est jugée comme si elle entrait à son jour, les cases prévues étant écrites dans l'ordre des jours.
+Le vieillissement (D-155 point 4) est relevé : les 27 fenêtres qui suivent le dernier jour écrit, sans nouveau texte à
+phrase. Les autres formes (premier mot du titre, objet du vote) gardent la règle de toute fenêtre, comme le serveur.
 """
 import calendar
 import datetime
 import hashlib
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -38,6 +53,10 @@ CLES_TEXTE = ['id', 'role', 'rang', 'titre', 'lignes', 'tension', 'sens', 'commi
 CLES_VOTE = ['objet', 'issue', 'etape', 'date', 'suite', 'rejetDeProcedure']
 CLES_RAISON = ['id', 'cote', 'pole', 'texte', 'depute', 'source']
 PHRASE_SUPPRESSION = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+# D-155 point 1 : le nom de la forme, et le registre des textes à phrase déjà entrés (à côté de la source).
+FORME_PHRASE = 'ligne fixe de suppression'
+NOM_REGISTRE = 'phrase-fixe.json'
+FENETRE = 28
 # C27, comme le serveur (controles-textes.ts : DEBUT_DE_L_ASSEMBLEE_ACTUELLE, MOIS_DU_RELEVE, MOIS_AU_PLUS) ; D-080.
 DEBUT_DE_L_ASSEMBLEE_ACTUELLE = '2024-07-18'
 MOIS_DU_RELEVE = 18
@@ -259,8 +278,9 @@ def controles_lot(cases, pb, quoi):
             if not 10 <= sum(f) <= 18:
                 pb.append(f'C20 ({quoi}) : fenêtre {k + 1}-{k + 28} : {sum(f)} rejets')
     # C21, comme le serveur (controles-textes.ts) : premier mot du titre, objet du vote (« objet:… » : arbitrage de
-    # l'équipe, D-073 point 9, 20 décembre 2026), et en plus la phrase fixe de suppression ; fenêtres glissantes de
-    # 28 textes du jour, le lot entier s'il est plus court ; les rejets de procédure n'entrent dans aucun compte.
+    # l'équipe, D-073 point 9, 20 décembre 2026) ; fenêtres glissantes de 28 textes du jour, le lot entier s'il est
+    # plus court ; les rejets de procédure n'entrent dans aucun compte. La phrase fixe de suppression n'est pas jugée
+    # ici, mais texte par texte à son entrée (D-155 point 1 : controles_phrase et controles_phrase_table).
     for k, f in enumerate(fenetres(jours, 28)):
         cpt = Counter()
         ado = Counter()
@@ -268,6 +288,8 @@ def controles_lot(cases, pb, quoi):
             if c.get('procedure'):
                 continue
             for fo in c.get('formes', []):
+                if fo == FORME_PHRASE:
+                    continue
                 cpt[fo] += 1
                 ado[fo] += 1 if c['issue'] == 'adopte' else 0
         for fo, n in cpt.items():
@@ -338,7 +360,170 @@ def controles_lot(cases, pb, quoi):
     return a_confirmer
 
 
-def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=()):
+def fenetres_du_jour(d, longueur):
+    """Les fenêtres (premier jour, dernier jour) d'un lot de `longueur` jours qui contiennent le jour d : fenêtres
+    glissantes de 28 jours, le lot entier s'il est plus court (comme fenetres)."""
+    if longueur < FENETRE:
+        return [(1, longueur)]
+    return [(k, k + FENETRE - 1) for k in range(max(1, d - FENETRE + 1), min(d, longueur - FENETRE + 1) + 1)]
+
+
+def compter_phrase(phrases, deb, fin, sauf=None):
+    """phrases : {rang: issue} des textes du jour à phrase. Rend (adoptés, textes) entre deb et fin, sans le rang `sauf`."""
+    a = n = 0
+    for r, issue in phrases.items():
+        if deb <= r <= fin and r != sauf:
+            n += 1
+            a += issue == 'adopte'
+    return a, n
+
+
+def juger_phrase(phrases, d, longueur):
+    """D-155 point 1 : le texte à phrase du jour d (dans `phrases`) entre dans un lot de `longueur` jours.
+    Rend (une ligne par fenêtre jugée, les lignes des fenêtres qui ne passent pas)."""
+    lignes, refus = [], []
+    for deb, fin in fenetres_du_jour(d, longueur):
+        a1, n1 = compter_phrase(phrases, deb, fin)
+        a0, n0 = compter_phrase(phrases, deb, fin, sauf=d)
+        if n1 < 3:
+            verdict = 'moins de trois, rien n’est exigé'
+        elif 3 * a1 >= n1 and 3 * (n1 - a1) >= n1:
+            verdict = 'dans les bornes'
+        else:
+            # le côté qui manque est celui qui reste sous le tiers avec lui (avec trois textes ou plus, un seul le peut) ;
+            # « plus haute avec lui » : x1 / n1 > x0 / n0, comparé en entiers (n0 ≥ 2 dès que n1 ≥ 3)
+            x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
+            verdict = 'hors des bornes, le côté qui manque monte' if x1 * n0 > x0 * n1 else 'REFUS'
+        ligne = f'fenêtre {deb}-{fin} : sans lui {a0} adoptés sur {n0}, avec lui {a1} sur {n1} ({verdict})'
+        lignes.append(ligne)
+        if verdict == 'REFUS':
+            refus.append(ligne)
+    return lignes, refus
+
+
+def pire_fenetre(phrases, longueur):
+    """La fenêtre complète où la phrase est la plus loin de l'équilibre (plus faible part du côté le moins nombreux,
+    dès trois textes à phrase) : (premier jour, dernier jour, adoptés, textes), ou None."""
+    pire = None
+    for k in range(1, max(1, longueur - FENETRE + 1) + 1):
+        deb, fin = (k, k + FENETRE - 1) if longueur >= FENETRE else (1, longueur)
+        a, n = compter_phrase(phrases, deb, fin)
+        if n < 3:
+            continue
+        m = min(a, n - a)
+        if pire is None or m * pire[3] < min(pire[2], pire[3] - pire[2]) * n:
+            pire = (deb, fin, a, n)
+    return pire
+
+
+def porte_phrase(t):
+    return PHRASE_SUPPRESSION in t['lignes'] and not t['vote']['rejetDeProcedure']
+
+
+def controles_phrase(textes, chemin_registre, entrees, pb, conf):
+    """D-155 points 1 et 4, sur le lot écrit. Rend le registre à écrire (inscriptions de --entree), ou None."""
+    if not os.path.exists(chemin_registre):
+        pb.append(f'Phrase fixe (D-155) : registre absent ({NOM_REGISTRE}, à côté de la source) ; aucun texte à phrase jugé')
+        return None
+    with open(chemin_registre, encoding='utf-8') as f:
+        registre = json.load(f)
+    jours = [t for t in textes if t['role'] == 'jour']
+    longueur = len(jours)
+    par_id = {t['id']: t for t in textes}
+    inscrits = {e['id'] for e in registre['textes']}
+    # 1. Les textes déjà entrés ne sont jamais rejugés ; un retrait, une autre issue ou un déplacement est signalé.
+    avant, apres, deplaces = {}, {}, []
+    for e in registre['textes']:
+        t = par_id.get(e['id'])
+        if t is None or t['scrutin']['numero'] != e['scrutin'] or not porte_phrase(t) or t['vote']['issue'] != e['issue']:
+            pb.append(f"Phrase fixe (D-155) {e['id']} : retiré du lot, sans la phrase ou d'une autre issue depuis son "
+                      f"entrée (jour {e['rang']}) ; un retrait repasse par Game design, puis l'entrée sort du registre "
+                      f"avec la référence de son avis")
+            continue
+        if e['role'] == 'jour':
+            avant[e['rang']] = e['issue']
+        if t['role'] == 'jour':
+            apres[t['rang']] = t['vote']['issue']
+        if (t['role'], t['rang']) != (e['role'], e['rang']):
+            deplaces.append(e['id'])
+            pb.append(f"Phrase fixe (D-155) {e['id']} : déplacé ({e['role']} {e['rang']} au registre, {t['role']} "
+                      f"{t['rang']} au lot) ; un décalage d'un rang suit D-097 point 3 (le plus grand écart ne grandit "
+                      f"pas : voir la ligne « déplacements » des contrôles à confirmer), tout autre déplacement repasse "
+                      f"par Game design ; le registre est mis à jour après, avec la référence")
+    if deplaces:
+        conf.append(f"Phrase fixe (D-155), déplacements ({', '.join(deplaces)}) : fenêtre la plus déséquilibrée, au "
+                    f"registre {pire_fenetre(avant, longueur)}, au lot {pire_fenetre(apres, longueur)} (premier jour, "
+                    f"dernier jour, adoptés, textes à phrase ; None : aucune fenêtre à trois textes à phrase)"
+                    + (' ; comptes identiques dans toutes les fenêtres' if avant == apres else ''))
+    # 2. Les textes à phrase qui entrent : jugés dans l'ordre des jours, chacun avec les inscrits et les entrants d'avant.
+    entrants = sorted((t for t in jours if porte_phrase(t) and t['id'] not in inscrits), key=lambda t: t['rang'])
+    phrases = dict(apres)
+    a_inscrire = []
+    for t in entrants:
+        phrases[t['rang']] = t['vote']['issue']
+        lignes, refus = juger_phrase(phrases, t['rang'], longueur)
+        if refus:
+            pb.append(f"Phrase fixe (D-155) {t['id']} (jour {t['rang']}, {t['vote']['issue']}) : n'entre pas ; " + ' ; '.join(refus))
+        elif t['id'] in entrees:
+            a_inscrire.append({'id': t['id'], 'scrutin': t['scrutin']['numero'], 'role': 'jour', 'rang': t['rang'],
+                               'issue': t['vote']['issue'], 'entree': datetime.date.today().isoformat(),
+                               'fenetres': lignes})
+            conf.append(f"Phrase fixe (D-155) {t['id']} (jour {t['rang']}) : entre et s'inscrit au registre ; " + ' ; '.join(lignes))
+        else:
+            pb.append(f"Phrase fixe (D-155) {t['id']} (jour {t['rang']}) : passerait à son entrée ({' ; '.join(lignes)}), "
+                      f"mais n'est pas au registre : relancer avec --entree {t['id']} au moment où il entre")
+    for i in sorted(set(entrees) - {t['id'] for t in entrants}):
+        conf.append(f'Phrase fixe (D-155) --entree {i} : sans objet (pas un texte du jour à phrase hors du registre)')
+    conf.append(f"Phrase fixe (D-155) : {len(registre['textes'])} texte(s) au registre, jamais rejugés ; "
+                f"{len(entrants)} entrant(s)")
+    # 3. Le vieillissement (D-155 point 4) : les 27 fenêtres qui finissent après le dernier jour écrit, sans nouveau
+    #    texte à phrase ; la plus faible part d'adoptés dès trois textes à phrase (le seuil de la règle), et les
+    #    fenêtres à un texte du côté qui manque pour trois de l'autre, ou moins, avec au moins quatre textes à phrase.
+    plus_faible, alertes = None, []
+    for fin in range(longueur + 1, longueur + FENETRE):
+        deb = fin - FENETRE + 1
+        a, n = compter_phrase(phrases, deb, fin)
+        if n == 0:
+            continue
+        if n >= 3 and (plus_faible is None or a * plus_faible[3] < plus_faible[2] * n):
+            plus_faible = (deb, fin, a, n)
+        if n >= 4 and 3 * min(a, n - a) <= max(a, n - a):
+            alertes.append(f'{deb}-{fin} : {a} adoptés sur {n}')
+    if plus_faible:
+        conf.append(f'Phrase fixe (D-155 point 4), vieillissement des fenêtres qui finissent aux jours {longueur + 1} à '
+                    f'{longueur + FENETRE - 1}, sans nouveau texte à phrase : plus faible part d’adoptés, dès trois textes à phrase, {plus_faible[2]} '
+                    f'sur {plus_faible[3]} (fenêtre {plus_faible[0]}-{plus_faible[1]}) ; à un pour trois ou moins, '
+                    f'dès quatre textes (retour à Game design avant d’ajouter un texte) : ' + (', '.join(alertes) or 'aucune'))
+    if not a_inscrire:
+        return None
+    registre = dict(registre, textes=registre['textes'] + a_inscrire)
+    return registre
+
+
+def controles_phrase_table(cases, pb, conf):
+    """D-155 point 1 sur la table entière : chaque case prévue qui porte la phrase est jugée comme si elle entrait à
+    son jour, les cases prévues étant écrites dans l'ordre des jours (les textes écrits sont jugés sur le lot écrit)."""
+    jours = sorted([c for c in cases if c['role'] == 'jour'], key=lambda c: c['rang'])
+    dernier_ecrit = max([c['rang'] for c in jours if c.get('ecrit')] or [0])
+    ecrits = {c['rang']: c['issue'] for c in jours if c.get('ecrit') and FORME_PHRASE in c.get('formes', [])
+              and not c.get('procedure')}
+    jugees = 0
+    for c in jours:
+        if c.get('ecrit') or FORME_PHRASE not in c.get('formes', []) or c.get('procedure'):
+            continue
+        d = c['rang']
+        phrases = dict(ecrits)
+        phrases.update({x['rang']: x['issue'] for x in jours if not x.get('ecrit') and x['rang'] <= d
+                        and FORME_PHRASE in x.get('formes', []) and not x.get('procedure')})
+        _, refus = juger_phrase(phrases, d, max(d, dernier_ecrit))
+        jugees += 1
+        if refus:
+            pb.append(f"Phrase fixe (D-155, table entière) : la case prévue du jour {d} ({c['issue']}) n'entrerait pas ; "
+                      + ' ; '.join(refus))
+    conf.append(f'Phrase fixe (D-155, table entière) : {jugees} case(s) prévue(s) à phrase jugée(s) à leur entrée')
+
+
+def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=(), entrees=()):
     with open(chemin_source, encoding='utf-8') as f:
         src = simple(json.load(f))
     with open(chemin_table, encoding='utf-8') as f:
@@ -401,8 +586,10 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
     cases_ecrites = [{'id': t['id'], 'role': t['role'], 'rang': t['rang'], 'tension': t['tension'], 'sens': t['sens'],
                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
-                      'commission': t['commission'], 'formes': forme_de(t)} for t in textes]
+                      'commission': t['commission'], 'formes': forme_de(t), 'ecrit': True} for t in textes]
     conf += controles_lot(cases_ecrites, pb, 'lot écrit')
+    registre = controles_phrase(textes, os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE),
+                                set(entrees), pb, conf)
     controles_dates(textes, premiers_jours, pb, conf)
     # Orateurs (arbitrage de l'équipe, D-073 point 8) : un même député ne porte pas de raison deux jours de suite,
     # et au plus trois raisons dans tout le lot (entrée, jours et réserve).
@@ -421,6 +608,11 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
     for c in table['cases']:
         cases_table.append(ecrits.get((c['role'], c['rang'])) or c)
     conf += controles_lot(cases_table, pb, 'table entière')
+    controles_phrase_table(cases_table, pb, conf)
+    if registre is not None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE), 'w', encoding='utf-8') as f:
+            json.dump(registre, f, ensure_ascii=False, indent=1)
+            f.write('\n')
     with open(sortie_lot, 'w', encoding='utf-8') as f:
         json.dump(lot, f, ensure_ascii=False, indent=2)
         f.write('\n')
@@ -459,9 +651,13 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
 if __name__ == '__main__':
     reste = sys.argv[6:]
-    if len(reste) % 2 or any(r != '--premier-jour' for r in reste[::2]):
-        sys.exit('arguments en trop : seul --premier-jour AAAA-MM-JJ (répétable) suit les cinq chemins')
-    premiers = reste[1::2]
+    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree') for r in reste[::2]):
+        sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables) suivent les cinq chemins')
+    premiers = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--premier-jour']
+    entrees = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--entree']
     for p in premiers:
         datetime.date.fromisoformat(p)
-    main(*sys.argv[1:6], premiers_jours=premiers)
+    for e in entrees:
+        if not re.fullmatch(r'T\d\d', e):
+            sys.exit(f'--entree {e} : un identifiant de texte (Tnn) est attendu')
+    main(*sys.argv[1:6], premiers_jours=premiers, entrees=entrees)
