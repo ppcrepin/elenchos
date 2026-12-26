@@ -1,0 +1,13 @@
+{
+ "textes": {},
+ "raisons": {
+  "DEFD45": {
+   "id": "T46",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 1
+  }
+ }
+}

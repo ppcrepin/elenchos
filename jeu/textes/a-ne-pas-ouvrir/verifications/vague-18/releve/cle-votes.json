@@ -1,0 +1,40 @@
+{
+ "5801": {
+  "id": "T46",
+  "vote": {
+   "objet": "article",
+   "issue": "adopte",
+   "etape": "navette",
+   "date": "2026-02-27",
+   "suite": null,
+   "rejetDeProcedure": false
+  },
+  "auteur": {
+   "type": "gouvernement",
+   "depot": "2025-10-14"
+  },
+  "commission": "commission des affaires sociales",
+  "orateurs": {
+   "Jocelyn Dessigny": {
+    "groupe": "Rassemblement National",
+    "cote": "pour",
+    "date": "2026-02-27"
+   },
+   "Patrick Hetzel": {
+    "groupe": "Droite Républicaine",
+    "cote": "pour",
+    "date": "2026-02-27"
+   },
+   "Louis Boyard": {
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "cote": "contre",
+    "date": "2026-02-27"
+   },
+   "Sophie Taillé-Polian": {
+    "groupe": "Écologiste et Social",
+    "cote": "contre",
+    "date": "2026-02-27"
+   }
+  }
+ }
+}

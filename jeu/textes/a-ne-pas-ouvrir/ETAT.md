@@ -2092,3 +2092,49 @@ Les trois formes jugées à l'entrée, sur la lecture de D-159 point 2, T46 au j
 
 - T46 attend la vague 18, puis l'accord de l'orchestrateur. À l'entrée : le sort de la case « remplacement Q » (suite 6, section 4), puis `planifier.py`, `table_md.py`, `construire.py` (rien à inscrire au registre : T46 ne porte pas la phrase), et les deux clés.
 - Le jour 32 attend la version du serveur de D-162 (section 5) ; sous la règle actuelle, rien ne change (sections 4 et suite 6).
+
+## 26 décembre 2026 (suite 8) — trente-troisième agent Contenu : la vague 18 traitée ; r2 de T46 remplacée, relecture de reprise prête ; le doute du jour 1 levé
+
+*Brief de l'orchestrateur : traiter la fidélité (r2 et deux notes), préparer la relecture à l'aveugle de la nouvelle r2, trancher les doutes du recoupement, ranger les résultats, ne pas faire entrer la fiche. Scripts : `contenu-33-scripts/` (`corr33.py`, `ecart33.py`). Copies : `contenu-33/` (scratchpad) : `t46/` (T46 corrigée au jour 31), `tableQ*/` (essais de la case Q), `depot/` (sorties de `construire.py` sur le dépôt, pour comparaison).*
+
+### 1. Résultats de la vague 18 (T46, jour 31), tous au modèle de relecture, rangés sous `verifications/vague-18/`
+
+- **Annotation** (`annotation/`) : 5 éléments, 0 écart (comparaison refaite sur les copies rangées). Doutes : A retient « solidarité ou responsabilité » et dit l'écart avec « sécurité ou liberté » faible ; B lit r1 et r4 aussi « en creux » du côté de la solidarité, et l'ancienne r2 « moins sûre » (vérification et poursuites absentes du résumé). Aucune lecture concurrente retenue.
+- **Relevé** (`releve/`) : 1 élément, 0 écart. Le releveur donne le premier dépôt, au Sénat, comme la clé (même lecture qu'aux vagues précédentes pour un projet de loi).
+- **Recoupement** : résultat n° 17, rangé avec les autres (`verifications/recoupement/resultat-17-2026-12-26.md`) ; sa liste sous `vague-18/recoupement/`. Libre sur les trois voies. Trois doutes, hors des essais (section 3).
+- **Fidélité** (`fidelite/verif-fidelite-vague-18.md`) : à corriger, une correction (r2) ; points 7 et 8, bloquants, établis ; deux retouches de notes.
+
+### 2. La raison r2 remplacée (`source/en-attente/T46-5801.json`, par `corriger.py` sur `contenu-33/t46/`)
+
+- **Raison du vérificateur, mot pour mot** (92 signes) : « La suspension n'est qu'une possibilité : la mesure est provisoire et n'a rien d'automatique. » Même orateur (Patrick Hetzel, Droite Républicaine), même côté, pôle « aucun » inchangé. C17 : aucun mot de valeur ; C5 et C6 tenus.
+- **L'extrait n'enjambe pas l'interruption.** Le vérificateur proposait un extrait sur trois paragraphes (4039996, l'exclamation d'une autre députée 4039997, 4039998), marqué « […] ». Nos outils recopient un extrait d'un seul paragraphe ; aucun extrait du lot ne porte « […] » ; et le cas a un précédent exact (T33 r4, 22 décembre : extrait dans le paragraphe, la partie coupée par l'exclamation d'une oratrice de la fiche citée dans la note). Extrait retenu : le paragraphe 4039996 entier (444 signes), qui finit sur « Les mots ont un sens :… » ; la suite (« …il s'agit d'une mesure conservatoire et sans caractère d'automaticité. », 4039998) est citée dans la note « Raisons ». « Provisoire » rend « à titre conservatoire », dans l'extrait ; « n'a rien d'automatique » rend « ce caractère de possibilité » et le « peut » de l'alinéa cité, dans l'extrait, que la suite dit en toutes lettres.
+- **Vérifié par `corriger.py`** : orateur du paragraphe, vote pour au scrutin 5801, groupe. Ordre du compte rendu : l'avis sur l'amendement n° 84 (non adopté, 4038799) vient avant le vote de l'article (4040265).
+- **Notes** : « Raisons » (r2 réécrite, forme d'avant citée), « Non établi » (numérotation finale déduite, non lue ; la réserve suffit, point 8), « Suite » (deux changements entre les T.A. 263 et 279, relus sur les deux textes), « Lignes » (« au moins » confirmé par le rapport n° 3481), « Objet » (les amendements n° 588 et 785, adoptés aussi, ne touchent pas la suspension), « Attente » réécrite ; neuves : « Fidélité (vague 18) », « Annotation (vague 18) », « Relevé (vague 18) », « Recoupement ». Titre, lignes, r1, r3, r4, vote, tension : inchangés. Variantes facultatives non prises : titre (la ligne 2 dit déjà « plusieurs indices sérieux ») ; r1 avec « solidarité » (C17) ; r3 avec « pénalités en série » (gain faible).
+
+### 3. Les doutes du recoupement
+
+- **Jour 1 (« mesure contenue ») : sans objet, rien n'empêche le jour 31.** Le recoupement lisait le résultat du 21 décembre, où le jour 1 était T04 (scrutin 6023, le projet de loi entier). T04 est sortie le 22 décembre sans avoir été ouverte (`source/retirees/T04-6023.json`) ; le jour 1 est T35 (scrutin 6229, un autre dossier). Une fiche retirée n'est pas au lot (même lecture qu'à la vague 17 pour T08). Relu ce jour : aucun scrutin du dossier (les 264 du groupe que donne le recoupement) au lot, en attente, dans les cases prévues ni dans la table. D-073 point 6 tenu : T46 est le seul texte du dossier.
+- **Doute 2 (l'article tel qu'il sort des amendements adoptés) : levé.** Quatre amendements à l'article sont adoptés avant le vote : n° 588 (scrutin 5799 : le registre des Français établis hors de France ouvert aux agents des organismes de sécurité sociale, hors des lignes), n° 785 (rédactionnel), n° 82 (à main levée : le plancher de l'article L. 731-2, ligne 3), n° 85 (scrutin 5800 : « recours gracieux et contentieux », ligne 3). Les lignes rendent l'article L. 5312-19 du T.A. 263, qui porte les quatre (fidélité, points 3 et 4).
+- **Doute 3 (l'article dans le texte final) : levé.** T.A. 279 : mêmes termes, à deux mots près (note « Suite ») ; loi n° 2026-534 ; mesure déclarée conforme selon le rapport n° 3481 (fidélité, point 7).
+
+### 4. Relecture à l'aveugle de la nouvelle r2, prête
+
+- Paquet B d'une seule fiche (le texte et la nouvelle r2, sous son code de la vague 18), tiré par `sous_lot.py` (`{"T46": ["r2"]}`) et `paquets.py` : `contenu-v18b-paquets/annotation/paquet-raisons.md` (scratchpad) ; clé à part, `contenu-v18b-cles/cle-annotation.json` (la raison seule, sans le texte, qui ne change pas). Copies rangées : `vague-18/annotation-reprise/`. Brief : `contenu-v18b-brief-annotation.md`. Comparaison essayée (réponse égale à la clé : 1 élément, 0 écart ; réponse fausse : 1 écart).
+- Commande : `python3 -I outils/comparer.py annotation <scratchpad>/contenu-v18b-cles/cle-annotation.json <scratchpad>/contenu-v18b-paquets/annotation/reponses.json`.
+
+### 5. Les outils
+
+- **Dépôt** : `construire.py` (P = 21 et 22) : 33 textes, 0 bloquant, 43 à confirmer ; `lot-test.json`, `fiches.md`, `controles.md` identiques à l'octet ; serveur (`--lancement`, P = 21 et 22) : OK ; `npm run controle` : OK.
+- **Copie avec T46 corrigée au jour 31** (`contenu-33/t46/`) : `construire.py` : lot écrit sans bloquant ; sept bloquants de la table entière, ceux de la table du 25 décembre, à refaire à l'entrée (mêmes qu'au trente-deuxième agent). Serveur (`--lancement`, P = 21 et 22, avec et sans `--organes`) : les deux constats attendus ; avec leurs clés, OK. **Nouvelle empreinte, nouvelle clé** : `C18:T46:4ab4f0bc:lignes[0]` (et non plus `ba88cfa4`) ; `C24:lot:-:tension:SR:6` inchangée.
+- **La case « remplacement Q »** (essais `contenu-33/tableQ*/`) : gardée et passée en SR sens 0, `planifier.py` trouve un ordre (59 cases, Q au jour 36) et `construire.py` ne donne aucun bloquant, ni sur le lot écrit ni sur la table entière ; passée en T (sens 0 ou 1), de même. Retirée : aucun ordre (trente-deuxième agent). Gardée en SR sens 1 : C23 (trente-deuxième agent). Ce n'est pas encore la table de l'entrée.
+
+### 6. Le vieillissement compté en textes (question de Game design, `docs/etape-6/rapports/textes-vieillissement-titre-game-design.md`, partie 1)
+
+- `ecart33.py` : écart = tiers de n arrondi à l'entier supérieur, moins le côté le moins nombreux ; fenêtres qui finissent aux jours 31 à 57, seuls jours écrits, sans texte nouveau, n ≥ 3, rejets de procédure hors compte ; lot jusqu'au jour 30, puis avec T46.
+- **Écart maximal : 1, pour toutes les formes** (phrase fixe, titre « supprimer », objet « amendement » ; objets « résolution » et « article » : 0). Aucune fenêtre à 2.
+- Fenêtres 16-43 et 17-44 : six titres « Supprimer », cinq textes à phrase, les cinq parmi les six.
+
+### 7. Où en est le jour 31
+
+- T46 attend la relecture à l'aveugle de la nouvelle r2, puis l'accord de l'orchestrateur. À l'entrée : la case Q (section 5), `planifier.py`, `table_md.py`, `construire.py` (rien à inscrire au registre) et les deux clés (section 5).
+- Jour 32 : inchangé (suite 7).

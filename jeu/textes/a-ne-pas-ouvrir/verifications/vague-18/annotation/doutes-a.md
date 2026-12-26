@@ -1,0 +1,4 @@
+# Doutes de l'annotateur A
+
+- 2C2580 : seconde tension envisagée, S (la sécurité ou la liberté), où « favorable » servirait la sécurité. Les mots « soupçonné de fraude » et « sur des indices » décrivent une mesure prise avant toute preuve établie, ce qui touche aux garanties de la personne (elle « pourrait contester la mesure ») autant qu'à l'aide versée. J'ai retenu SR parce que l'objet est une allocation et que le texte garde un plancher (« au moins l'équivalent du RSA »), mais l'écart entre les deux lectures est faible.
+- 2C2580 : dans SR, le sens de « favorable » n'est pas tout à fait net : on peut lire la lutte contre la fraude comme une protection de la caisse commune (solidarité collective) plutôt que comme une exigence envers l'individu. J'ai retenu la responsabilité individuelle, parce que la mesure retire une aide à une personne sur son comportement supposé.

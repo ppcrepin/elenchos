@@ -1,0 +1,43 @@
+{
+ "textes": {
+  "2C2580": {
+   "id": "T46",
+   "tension": "SR",
+   "sens": 1
+  }
+ },
+ "raisons": {
+  "18B312": {
+   "id": "T46",
+   "raison": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 1
+  },
+  "27EE8C": {
+   "id": "T46",
+   "raison": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "tension": "SR",
+   "sens": 1
+  },
+  "23B774": {
+   "id": "T46",
+   "raison": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "tension": "SR",
+   "sens": 1
+  },
+  "DEFD45": {
+   "id": "T46",
+   "raison": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "tension": "SR",
+   "sens": 1
+  }
+ }
+}

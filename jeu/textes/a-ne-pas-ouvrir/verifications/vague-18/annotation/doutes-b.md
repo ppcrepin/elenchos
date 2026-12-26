@@ -1,0 +1,3 @@
+- 18B312 : « les sommes en jeu sont minimes » : argument de proportion et de coût, classé « aucune des deux » ; on peut aussi y lire, en creux, une défense de la solidarité (ne pas fragiliser tous les chômeurs pour 0,3 %).
+- 27EE8C : « l'argent versé par ceux qui travaillent » : classé responsabilité individuelle (« fraudeurs ») ; mais la protection de la caisse commune peut se lire comme solidarité collective.
+- DEFD45 : « si le doute est levé, rien ne se passe » : lu comme une raison favorable qui rassure sur la procédure, sans valeur ; la raison parle de « vérification » et de « poursuites », mots absents du résumé (qui parle de suspension), ce qui rend le côté moins sûr.

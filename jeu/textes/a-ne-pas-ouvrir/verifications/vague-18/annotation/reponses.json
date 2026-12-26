@@ -1,0 +1,26 @@
+{
+ "textes": {
+  "2C2580": {
+   "tension": "SR",
+   "favorable": 1
+  }
+ },
+ "raisons": {
+  "18B312": {
+   "cote": "contre",
+   "valeur": "aucun"
+  },
+  "27EE8C": {
+   "cote": "pour",
+   "valeur": 1
+  },
+  "23B774": {
+   "cote": "contre",
+   "valeur": 0
+  },
+  "DEFD45": {
+   "cote": "pour",
+   "valeur": "aucun"
+  }
+ }
+}
