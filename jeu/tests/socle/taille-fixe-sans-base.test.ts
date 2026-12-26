@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type {
   Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
-  EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
+  EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
   Reponse, Revelation, RevelationEntree, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
 import { REGLES } from '../../src/regles/constantes.ts';
@@ -274,6 +274,15 @@ function bilanEntreeMax(): BilanEntree {
   };
 }
 
+/** Le miroir : le texte à deviner, ou le bilan, la plus longue des deux formes. */
+function miroirMax(): Miroir {
+  const formes: Miroir[] = [
+    { etat: 'texte', cercle: cercleCourt, invite: visage, rang: 3, texte: texteNomme },
+    { etat: 'bilan', cercle: cercleCourt, autre: visage, forme: 'surprises', trouves: 3, surprises: 3 },
+  ];
+  return formes.reduce((a, b) => (Buffer.byteLength(JSON.stringify(b)) > Buffer.byteLength(JSON.stringify(a)) ? b : a));
+}
+
 function miroirReveleMax(): MiroirRevele {
   return { rang: 3, pari: { position: 5, verdict: 'juste' }, reponseInvite: reponseAffichee };
 }
@@ -300,11 +309,12 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
   'GET /api/entree': octets(enveloppe(entreeMax())),
   'POST /api/entree/repondre': octets(enveloppe(revelationEntreeMax())),
   'GET /api/entree/bilan': octets(enveloppe(bilanEntreeMax())),
+  'GET /api/miroir': octets(enveloppe(miroirMax())),
   'POST /api/miroir/parier': octets(enveloppe(miroirReveleMax())),
 };
 
 describe('la taille fixe des réponses : le calcul', () => {
-  test('la liste fermée : exactement ces dix-huit routes', () => {
+  test('la liste fermée : exactement ces dix-neuf routes', () => {
     assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), Object.keys(PLUS_GRANDES).sort());
   });
 

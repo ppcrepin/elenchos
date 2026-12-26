@@ -7,7 +7,7 @@
 // bilan), et Marie devine en miroir une invitée de son cercle. Chaque route de la liste rend, à chaque fois, exactement
 // le nombre d'octets de sa taille (`Content-Length` compris), refus 409 compris, sous le type `TYPE_TAILLE_FIXE`, alors
 // que le JSON seul, lui, change de longueur : la phrase du jour, « Ta raison… », le verdict, la réponse de l'invitant, la
-// forme du bilan. Et rien ne contourne la taille : ni HEAD, ni une demande conditionnelle (aucun ETag, aucun 304), ni un
+// forme des bilans. Et rien ne contourne la taille : ni HEAD, ni une demande conditionnelle (aucun ETag, aucun 304), ni un
 // envoi par morceaux.
 
 import assert from 'node:assert/strict';
@@ -88,7 +88,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
   const phrases = new Map<string, string | null>();
   const tesRaisons = new Map<string, string | null>();
   const verdicts = new Map<string, string[]>();
-  const defis = new Map<string, { tesRaisons: (string | null)[]; verdicts: string[]; bilan: BilanEntree; miroir: string[] }>();
+  const defis = new Map<string, { tesRaisons: (string | null)[]; verdicts: string[]; bilan: BilanEntree; miroir: string[]; bilanMiroir: string }>();
   let uneSession = '';
 
   before(async () => {
@@ -202,7 +202,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       assert.equal(accord.statut, 200, JSON.stringify(accord.json));
       const entrant = accord.json.donnees.jeton as string;
       assert.equal((await mesurer(v, entrant, 'GET', '/api/entree')).donnees.etat, 'texte');
-      const defi = { tesRaisons: [] as (string | null)[], verdicts: [] as string[], bilan: null as unknown as BilanEntree, miroir: [] as string[] };
+      const defi = { tesRaisons: [] as (string | null)[], verdicts: [] as string[], bilan: null as unknown as BilanEntree, miroir: [] as string[], bilanMiroir: '' };
       for (const [i, texte] of ENTREE.entries()) {
         const c = v.entrant[i] as Choix;
         const r = await mesurer(v, entrant, 'POST', '/api/entree/repondre', {
@@ -235,12 +235,13 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
       await base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
         VALUES (gen_random_uuid(), $1, $2, 'L', false, $3)`, [cercle, Lea.id, arrivee]);
       await base.admin.query('INSERT INTO miroir (invitation_id, cercle_id, devineur_membre_id) VALUES ($1, $2, $3)', [inv.id, cercle, membre.Marie]);
-      const premier = await s.demande('GET', '/api/miroir', { jeton });
-      assert.deepEqual([premier.statut, premier.json.donnees?.etat, premier.json.donnees?.texte?.id], [200, 'texte', 'T01'], JSON.stringify(premier.json));
+      const premier = await mesurer(v, jeton, 'GET', '/api/miroir');
+      assert.deepEqual([premier.donnees?.etat, premier.donnees?.texte?.id], ['texte', 'T01'], JSON.stringify(premier));
       for (const [i, texte] of ENTREE.entries()) {
         defi.miroir.push((await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte, pari: v.paris[i] })).donnees.pari.verdict);
       }
       await mesurer(v, jeton, 'POST', '/api/miroir/parier', { cercle, texte: 'T03', pari: 3 }); // 409 : déjà parié
+      defi.bilanMiroir = (await mesurer(v, jeton, 'GET', '/api/miroir')).donnees.forme;
       defis.set(v.nom, defi);
     }
   });
@@ -265,6 +266,7 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.deepEqual(d.map((x) => x.miroir.filter((y) => y === 'juste').length), [3, 0, 2, 1], 'le miroir : 3, 0, 2 et 1 justes');
     assert.deepEqual(d.map((x) => (x.bilan.mode === 'invite' ? x.bilan.forme : x.bilan.mode)), ['score', 'surprises', 'score', 'surprises'],
       'le bilan : le score, ou les surprises');
+    assert.deepEqual(d.map((x) => x.bilanMiroir), ['score', 'surprises', 'score', 'surprises'], 'le bilan du miroir');
   });
 
   test('chaque route de la liste rend sa taille, à l’octet, refus compris, quelle que soit la réponse ; le JSON seul, lui, change', () => {
@@ -294,9 +296,11 @@ describe('la taille fixe des réponses : une route rend toujours le même nombre
     assert.deepEqual([...routesVues].sort(), Object.keys(TAILLES_FIXES).sort(), 'toutes les routes de la liste sont jouées');
     // Sans la taille fixe, la longueur aurait trahi la réponse : sur ces gestes, le JSON seul change d'une variante à
     // l'autre (« En attendant » et sa phrase du jour, « Ta raison… » et les verdicts, la réponse sur la fiche ; au défi,
-    // la réponse de l'invitant, « Ta raison… », le verdict, la forme du bilan ; au miroir, la réponse de l'invitée).
+    // la réponse de l'invitant, « Ta raison… », le verdict, la forme du bilan ; au miroir, la réponse de l'invitée et la
+    // forme du bilan).
     for (const cle of ['POST /api/repondre #1', 'GET /api/aujourdhui #3', 'GET /api/revelation #1', 'POST /api/fiche #1', 'POST /api/fiche #2',
-      'POST /api/entree/repondre #1', 'POST /api/entree/repondre #3', 'GET /api/entree/bilan #1', 'POST /api/miroir/parier #1']) {
+      'POST /api/entree/repondre #1', 'POST /api/entree/repondre #3', 'GET /api/entree/bilan #1', 'POST /api/miroir/parier #1',
+      'GET /api/miroir #2']) {
       assert.ok((jsonParGeste.get(cle)?.size ?? 0) >= 2, `${cle} : le JSON seul change de longueur (${[...(jsonParGeste.get(cle) ?? [])].join(', ')})`);
     }
     const refus = [...mesures.values()].flat().filter((m) => m.statut === 409);

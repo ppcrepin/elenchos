@@ -130,6 +130,7 @@ export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.fr
   'GET /api/entree': 5 * 1024, // 4 104
   'POST /api/entree/repondre': 4 * 1024, // 3 310
   'GET /api/entree/bilan': 1024, // 904
+  'GET /api/miroir': 1024, // 852
   'POST /api/miroir/parier': 1024, // 708
 });
 
