@@ -25,6 +25,10 @@ import {
 import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
 
 const CAS = casCommuns();
+/** Un instant fixe, la veille du premier jour : aucun texte n'est servi, quelle que soit l'horloge de la machine. Sans
+ *  lui, l'outil lirait l'horloge, et ces tests échoueraient dès que s'ouvrirait un jour du lot inventé (seconde revue,
+ *  D8 : la fabrication chez l'hébergeur les lance). */
+const AVANT_P = instantParis(ajouterJours(P, -1), 12, 0);
 const cas = (nom: string): Cas => {
   const c = CAS.find((x) => x.nom === nom);
   assert.ok(c, nom);
@@ -194,7 +198,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
       writeFileSync(join(dossier, 'lot.json'), JSON.stringify(lot));
       writeFileSync(join(dossier, 'entrees.json'), ecrireEntrees(registre));
       for (const comptes of [false, true]) {
-        const r = controlerLesTextes({ fichiers: [join(dossier, 'lot.json')], premierJour: P, comptes });
+        const r = controlerLesTextes({ fichiers: [join(dossier, 'lot.json')], premierJour: P, comptes, maintenant: AVANT_P });
         assert.ok(!(r.lignes.join('\n') + r.problemes.join('\n')).toLowerCase().includes(TRACE.toLowerCase()));
       }
     } finally {
@@ -509,7 +513,7 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
       const fEntrees = join(dossier, 'entrees.json');
       const lancer = (lot: FichierTextes, args: string[]) => {
         writeFileSync(fLot, JSON.stringify(lot));
-        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot] });
+        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant: AVANT_P });
       };
       // Un premier registre demande la phrase fixe.
       let r = lancer(lotVieilli(28), ['--inscrire-entrees']);
