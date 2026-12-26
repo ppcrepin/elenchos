@@ -232,7 +232,11 @@ test('les chiffres mis pour des lettres, gardés dans le mot : 0, 3, 4, @, 5 (pl
 test('provisoire, D-154 point 12 : le 1 se lit des deux façons, i et l', () => {
   refusee('Quel abrut1', 'mot', SANS_PSEUDO, MOTS_DU_TEST); // lu i
   refusee('Quel sa1ope', 'mot', SANS_PSEUDO, MOTS_DU_TEST); // lu l
-  refusee('Quel 4bru71', 'mot', SANS_PSEUDO, motsInterdits(['abru7i'])); // tous les 1 d'un mot se lisent pareil
+  refusee('Quel 4bru71', 'mot', SANS_PSEUDO, motsInterdits(['abru7i'])); // lu i
+  // Tous les 1 d'un mot se lisent pareil : « 1o1 » vaut « ioi » ou « lol », jamais « iol ».
+  passe('Quel 1o1', SANS_PSEUDO, motsInterdits(['iol']));
+  refusee('Quel 1o1', 'mot', SANS_PSEUDO, motsInterdits(['lol']));
+  refusee('Quel 1o1', 'mot', SANS_PSEUDO, motsInterdits(['ioi']));
   refusee('In1s a tort', 'pseudo', { pseudo: 'Hugo', proches: ['Inis'] });
   refusee('1ea a tort', 'pseudo', { pseudo: 'Hugo', proches: ['Léa'] });
 });
@@ -355,7 +359,7 @@ test('une phrase refusée n’est gardée nulle part : un motif seul, aucun jour
     assert.deepEqual(Object.keys(r).sort(), ['motif', 'ok'], JSON.stringify(s));
   }
   // Le module n'importe aucun journal et n'écrit nulle part ; l'écran non plus.
-  for (const f of [join(SERVEUR, 'raison-ecrite.ts'), join(PUBLIC, 'phrase-ecrite.js')]) {
+  for (const f of [join(SERVEUR, 'raison-ecrite.ts'), join(SERVEUR, 'crypto.ts'), join(PUBLIC, 'phrase-ecrite.js')]) {
     const source = readFileSync(f, 'utf8');
     assert.doesNotMatch(source, /^import .*journal/m, f);
     assert.doesNotMatch(source, /console\.|process\.(stdout|stderr)/, f);

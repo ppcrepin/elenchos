@@ -16,7 +16,8 @@
 
 /** Le plus de signes d'une phrase (D-142 point 2). */
 export const SIGNES_MAX = 80;
-/** Le plus d'octets d'une phrase en UTF-8 (plan, 1.3) : 80 émojis composés dépasseraient la place chiffrée. */
+/** Le plus d'octets d'une phrase en UTF-8 (plan, 1.3) : 80 émojis composés dépasseraient la place chiffrée.
+ *  Changer cette valeur change le format chiffré (351 octets) : les phrases déjà gardées ne s'ouvriraient plus. */
 export const OCTETS_MAX = 320;
 
 /**
