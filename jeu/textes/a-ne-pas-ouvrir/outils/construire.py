@@ -1,7 +1,7 @@
 """Construit le lot au format de jeu/textes/FORMAT.md, les fiches lisibles, et passe les contrôles automatiques.
 
 Usage : python3 -I construire.py <source.json> <table.json> <sortie lot.json> <sortie fiches.md> <sortie controles.md>
-        [--premier-jour AAAA-MM-JJ ...] [--entree Tnn ...]
+        [--premier-jour AAAA-MM-JJ ...] [--entree Tnn ...] [--entrees fichier] [--jour-de-jeu AAAA-MM-JJ]
 
 - source.json : les textes, au format de FORMAT.md, avec en plus un champ « _notes » par texte (jamais publié).
 - table.json : la table des cases (entrée, jours, réserve) ; sert aux contrôles du lot sur les cases encore à écrire.
@@ -16,24 +16,31 @@ de plus de 18 mois (n : tous les textes du lot écrit, ceux de plus de 30 mois c
 18 mois », bloquant. Sans --premier-jour, seule la borne du 18 juillet 2024 est contrôlée, comme le serveur.
 Typographie : apostrophe courbe et espaces insécables du compte rendu ramenées à la forme simple (partie 1).
 
-La phrase fixe de suppression (D-155 point 1, 26 décembre 2026) reste une forme, mais elle ne bloque jamais un texte
-qui ne la porte pas, et n'est plus jugée fenêtre par fenêtre sur tout le lot. Un texte du jour qui la porte est jugé
-une fois, à son entrée : pour chaque fenêtre de 28 jours qui contient son jour, y compris celles qui finissent après le
-dernier jour écrit, comptées sur les seuls jours écrits (D-159 point 2), avec lui moins de trois textes à phrase, rien
-n'est exigé ; avec lui au moins un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ;
-sinon elle ne passe que si la part du côté qui manque est plus haute avec lui que sans lui (en entiers). La mémoire des
-entrées est le registre `phrase-fixe.json`, à côté de la source : un texte inscrit n'est jamais rejugé ; un texte à
-phrase qui n'y est pas est jugé, et `--entree Tnn` l'inscrit s'il passe (sans `--entree`, il bloque, pour que
-l'inscription se fasse à l'entrée et jamais plus tard). Un inscrit retiré, privé de la phrase, d'une autre issue ou
-déplacé bloque : un décalage d'un rang suit D-097 point 3, tout autre déplacement et tout retrait repassent par Game
-design ; le registre est mis à jour à la main après l'avis, avec sa référence. Deux exceptions (D-159) : un texte de
-réserve qui devient texte du jour est une entrée, jugée comme les autres ; l'échange de deux textes du jour identiques
-sur tout ce que les outils comptent (premier mot du titre, objet, phrase, issue, rejet de procédure, tension, sens,
-commission) ne déplace aucun compte, dans aucune fenêtre : il passe, le registre suit, et la ligne « échange » des
-contrôles à confirmer est à signaler à Game design. Sur la table entière, une case prévue
-qui porte la phrase est jugée comme si elle entrait à son jour, les cases prévues étant écrites dans l'ordre des jours.
-Le vieillissement (D-155 point 4) est relevé : les 27 fenêtres qui suivent le dernier jour écrit, sans nouveau texte à
-phrase. Les autres formes (premier mot du titre, objet du vote) gardent la règle de toute fenêtre, comme le serveur.
+Les trois formes de C21 (premier mot du titre, objet du vote, phrase fixe ; D-162, précisée par D-164) : une forme ne
+bloque jamais un texte qui ne la porte pas ; un texte qui porte une forme est jugé une fois, à son entrée. La mémoire
+des entrées est le registre du serveur (`entrees.json`, à côté du lot, ou --entrees fichier), écrit par l'outil du
+serveur et seulement lu ici, par outils/entrees.py, qui reprend le calcul du serveur (cas communs : cas_communs.py).
+- Registre lisible : C21 du lot écrit est celle du serveur (entrees.c21), pour chaque premier jour P donné, le jour de
+  jeu étant celui de l'horloge (ou --jour-de-jeu AAAA-MM-JJ) : un texte dont le jour est ouvert passe pour servi et
+  n'est jamais jugé (D-164 point 2 : ces outils ne bloquent jamais un texte dont le jour est passé, ils le signalent) ;
+  un texte entré (même rang, même clé de formes) n'est jamais rejugé ; un texte qui entre, ou qui a changé (rang,
+  premier mot, objet, issue, phrase), est jugé pour chaque forme qu'il porte, dans l'ordre des rangs : pour chaque
+  fenêtre de 28 jours qui contient son jour, y compris celles qui finissent après le dernier jour écrit, comptées sur
+  les seuls jours écrits (D-159 point 2), avec lui moins de trois textes à la forme, rien n'est exigé ; avec lui au moins
+  un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ; sinon elle ne passe que si la part du côté qui manque est
+  plus haute avec lui que sans lui (en entiers). Un texte rejugé est signalé en une ligne (D-164 point 2) ; une ligne
+  sans texte du jour bloque : un retrait se déclare à l'outil du serveur (--retraits) et revient à Game design (D-164
+  point 3) ; un décalage d'un rang ou un échange où rien ne bouge se déclare aussi (--deplacements), sinon il est rejugé.
+- Pas de registre (avant le socle, tiré une fois à la fusion de la version du serveur) : comme le serveur, le premier
+  mot et l'objet sont jugés sur toute fenêtre du lot écrit ; la phrase est jugée à son entrée avec le registre de
+  Contenu `phrase-fixe.json`, à côté de la source (D-155 point 1) : un inscrit n'est jamais rejugé ; un texte à phrase
+  qui n'y est pas est jugé, et `--entree Tnn` l'inscrit s'il passe ; un inscrit retiré, privé de la phrase, d'une autre
+  issue ou déplacé bloque. Un registre illisible bloque, et la même règle s'applique.
+Sur la table entière, chaque case prévue qui porte une forme est jugée comme si elle entrait à son jour, les cases
+prévues étant écrites dans l'ordre des jours, avec la règle de D-162 (les cases prévues entrent après la version du
+serveur, D-162 point 2). Une case prévue ne porte que les formes que la table connaît : son objet, et « Supprimer » avec
+la phrase pour une suppression. Le vieillissement (D-164 point 5) est mesuré pour les trois formes : l'écart des fenêtres
+qui finissent dans les 27 jours après le dernier jour écrit, sans texte nouveau ; dès deux textes, retour à Game design.
 """
 import calendar
 import datetime
@@ -42,8 +49,14 @@ import json
 import os
 import re
 import sys
+import importlib.util
 import unicodedata
 from collections import Counter
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location('entrees', os.path.join(ICI, 'entrees.py'))
+E = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(E)
 
 TENSIONS = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L']
 # Les quatre grandes tensions du lot (D-074 point 5 ; couvrir-les-textes.md, B1), comme le serveur
@@ -268,8 +281,9 @@ def fenetres(seq, n):
     return [seq[k:k + n] for k in range(0, max(1, len(seq) - n + 1))] if len(seq) >= n else [seq]
 
 
-def controles_lot(cases, pb, quoi):
-    """cases : liste ordonnée de dictionnaires (role, rang, tension, sens, issue, commission, forme, groupes)."""
+def controles_lot(cases, pb, quoi, c21_fenetres=True):
+    """cases : liste ordonnée de dictionnaires (role, rang, tension, sens, issue, commission, forme, groupes).
+    c21_fenetres : C21 sur toute fenêtre (le serveur sans registre) ; sinon C21 est jugée à l'entrée, ailleurs."""
     entree = [c for c in cases if c['role'] == 'entree']
     jours = sorted([c for c in cases if c['role'] == 'jour'], key=lambda c: c['rang'])
     if len(entree) == 3:
@@ -282,11 +296,12 @@ def controles_lot(cases, pb, quoi):
         for k, f in enumerate(fenetres(rej, 28)):
             if not 10 <= sum(f) <= 18:
                 pb.append(f'C20 ({quoi}) : fenêtre {k + 1}-{k + 28} : {sum(f)} rejets')
-    # C21, comme le serveur (controles-textes.ts) : premier mot du titre, objet du vote (« objet:… » : arbitrage de
-    # l'équipe, D-073 point 9, 20 décembre 2026) ; fenêtres glissantes de 28 textes du jour, le lot entier s'il est
-    # plus court ; les rejets de procédure n'entrent dans aucun compte. La phrase fixe de suppression n'est pas jugée
-    # ici, mais texte par texte à son entrée (D-155 point 1 : controles_phrase et controles_phrase_table).
-    for k, f in enumerate(fenetres(jours, 28)):
+    # C21, comme le serveur sans registre des entrées (controles-textes.ts) : premier mot du titre, objet du vote
+    # (« objet:… » : arbitrage de l'équipe, D-073 point 9, 20 décembre 2026) ; fenêtres glissantes de 28 textes du jour,
+    # le lot entier s'il est plus court ; les rejets de procédure n'entrent dans aucun compte. La phrase fixe n'est pas
+    # jugée ici, mais à son entrée (D-155 point 1 : controles_phrase). Avec le registre, et sur la table entière, les
+    # trois formes sont jugées à l'entrée (D-162 : controles_entrees et controles_formes_table).
+    for k, f in (enumerate(fenetres(jours, 28)) if c21_fenetres else ()):
         cpt = Counter()
         ado = Counter()
         for c in f:
@@ -509,24 +524,6 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
         conf.append(f'Phrase fixe (D-155) --entree {i} : sans objet (pas un texte du jour à phrase hors du registre)')
     conf.append(f"Phrase fixe (D-155) : {len(registre['textes'])} texte(s) au registre, jamais rejugés ; "
                 f"{len(entrants)} entrant(s)")
-    # 3. Le vieillissement (D-155 point 4) : les 27 fenêtres qui finissent après le dernier jour écrit, sans nouveau
-    #    texte à phrase ; la plus faible part d'adoptés dès trois textes à phrase (le seuil de la règle), et les
-    #    fenêtres à un texte du côté qui manque pour trois de l'autre, ou moins, avec au moins quatre textes à phrase.
-    plus_faible, alertes = None, []
-    for fin in range(longueur + 1, longueur + FENETRE):
-        deb = fin - FENETRE + 1
-        a, n = compter_phrase(phrases, deb, fin)
-        if n == 0:
-            continue
-        if n >= 3 and (plus_faible is None or a * plus_faible[3] < plus_faible[2] * n):
-            plus_faible = (deb, fin, a, n)
-        if n >= 4 and 3 * min(a, n - a) <= max(a, n - a):
-            alertes.append(f"{deb}-{fin} : {a} adopté{'s' if a > 1 else ''} sur {n}")
-    if plus_faible:
-        conf.append(f'Phrase fixe (D-155 point 4), vieillissement des fenêtres qui finissent aux jours {longueur + 1} à '
-                    f'{longueur + FENETRE - 1}, sans nouveau texte à phrase : plus faible part d’adoptés, dès trois textes à phrase, {plus_faible[2]} '
-                    f'sur {plus_faible[3]} (fenêtre {plus_faible[0]}-{plus_faible[1]}) ; à un pour trois ou moins, '
-                    f'dès quatre textes (retour à Game design avant d’ajouter un texte) : ' + (', '.join(alertes) or 'aucune'))
     if not a_inscrire and not echanges:
         return None
     textes_reg = []
@@ -540,30 +537,84 @@ def controles_phrase(textes, chemin_registre, entrees, pb, conf):
     return registre
 
 
-def controles_phrase_table(cases, pb, conf):
-    """D-155 point 1 sur la table entière : chaque case prévue qui porte la phrase est jugée comme si elle entrait à
-    son jour, les cases prévues étant écrites dans l'ordre des jours (les textes écrits sont jugés sur le lot écrit)."""
+EXPLICATIONS_C21 = {
+    'forme qui annonce le vote': " : le texte n'entre pas (fenêtre numérotée par son premier jour) ; retour à Game design",
+    'entrée rejugée': ' : texte inscrit qui a changé (rang, premier mot, objet, issue ou phrase), rejugé comme une entrée ; '
+                      "s'il passe, à signaler en une ligne (D-164 point 2)",
+    'entrée sans texte': " : ligne du registre sans texte du jour ; un retrait se déclare à l'outil du serveur (--retraits) "
+                         'et revient à Game design (D-164 point 3)',
+    'jour ouvert sans ligne': ' : jour passé, sans ligne à ce rang au registre ; servi ou sauté, le serveur tranche '
+                              "(D-164 point 2 : ces outils ne bloquent jamais un texte dont le jour est passé) ; un texte "
+                              "sauté se déclare à l'outil du serveur (--sautes)",
+    'sauté avant son jour': " : déclaré sauté, alors que son jour n'est pas ouvert",
+    'forme vieillie': ' : fenêtre du lot écrit hors bornes, où aucun texte n’entre avec cette forme (vieillissement)',
+}
+
+
+def controles_entrees(lot, registre, chemin, premiers_jours, jour_de_jeu, pb, conf):
+    """C21 du lot écrit avec le registre des entrées (D-162 ; D-164), comme le serveur (entrees.c21), pour chaque premier
+    jour donné ; sans premier jour, aucun jour n'est tenu pour ouvert."""
+    jour = sorted((t for t in lot['textes'] if t['role'] == 'jour'), key=lambda t: t['rang'])
+    if registre['phraseFixe'] != PHRASE_SUPPRESSION:
+        pb.append('C21 (entrées) : la phrase fixe du registre n’est pas celle de Contenu ('
+                  + ('le registre ne la compte pas' if registre['phraseFixe'] is None else 'autre chaîne') + ')')
+    for t in jour:
+        if not E.premier_mot_sur(t['titre']):
+            pb.append(f"C21 (entrées) {t['id']} : premier mot du titre hors des lettres latines ; ses minuscules, donc sa "
+                      f'clé de formes, peuvent différer de celles du serveur (outils/entrees.py)')
+    place = E.FENETRE - len(jour) if lot['lot'].get('lancement') and len(jour) < E.FENETRE else None
+    for p in (premiers_jours or [None]):
+        quand = f'premier jour {p}, jour de jeu {jour_de_jeu}' if p else 'sans premier jour, aucun jour ouvert'
+        for sorte, texte, ou, motif in E.c21(jour, registre, p, jour_de_jeu if p else None, None, place):
+            (pb if sorte == 'bloquant' else conf).append(f"C21 (entrées, {quand}) {texte or 'lot'} {ou} : {motif}"
+                                                         + EXPLICATIONS_C21.get(motif, ''))
+    phrase = registre['phraseFixe']
+    entres = [t['id'] for t in jour if (e := registre['entrees'].get(t['id'])) is not None and e['rang'] == t['rang']
+              and e['cle'] == E.cle_de_formes(t, phrase)]
+    conf.append(f"C21 (entrées) : registre lu ({os.path.basename(chemin)}), {len(registre['entrees'])} lignes, dont "
+                f"{sum(e['saute'] for e in registre['entrees'].values())} sautée(s) ; {len(entres)} texte(s) du jour "
+                f"entré(s) tels quels, {len(jour) - len(entres)} jugé(s) ou servi(s) (le détail ci-dessus)")
+
+
+def controles_vieillissement(textes, phrase, sautes, conf):
+    """D-164 point 5 : l'écart des fenêtres qui finissent dans les 27 jours après le dernier jour écrit, sans texte
+    nouveau, pour les trois formes ; un écart de deux textes ou plus renvoie vers Game design. Rend ces alertes."""
+    jour = [t for t in textes if t['role'] == 'jour']
+    dernier, pire, alertes = E.mesure_du_vieillissement(
+        jour, lambda t: [] if t['id'] in sautes else E.formes_du_texte(t, phrase))
+    conf.append(f'Vieillissement (D-164 point 5), fenêtres qui finissent aux jours {dernier + 1} à '
+                f'{dernier + E.FENETRE - 1}, comptées sur les seuls jours écrits, sans texte nouveau : écart maximal '
+                + (', '.join(f'{s} {e} (fenêtre {d}-{f})' for s, (e, (d, f)) in sorted(pire.items())) or 'aucune forme')
+                + ' ; écart de deux textes ou plus (retour à Game design avant toute mise en ligne) : '
+                + (', '.join(f"{E.sorte_de_forme(fo)} « {fo.split(':', 1)[-1]} » fenêtre {d}-{f} : écart {e}"
+                             for fo, d, f, e in alertes) or 'aucun'))
+    return alertes
+
+
+def controles_formes_table(cases, sautes, pb, conf):
+    """D-162 sur la table entière : chaque case prévue qui porte une forme est jugée comme si elle entrait à son jour,
+    les cases prévues étant écrites dans l'ordre des jours ; elle compte les textes écrits (sauf les sautés) et les
+    cases prévues des jours d'avant, jamais celles d'après (D-164 point 1)."""
     jours = sorted([c for c in cases if c['role'] == 'jour'], key=lambda c: c['rang'])
-    dernier_ecrit = max([c['rang'] for c in jours if c.get('ecrit')] or [0])
-    ecrits = {c['rang']: c['issue'] for c in jours if c.get('ecrit') and FORME_PHRASE in c.get('formes', [])
-              and not c.get('procedure')}
+    suite = [{'formes': c['formes_serveur'] if 'formes_serveur' in c else
+              ([] if c.get('procedure') else [E.forme_de_case(f, FORME_PHRASE) for f in c.get('formes', [])]),
+              'adopte': c['issue'] == 'adopte'} for c in jours]
     jugees = 0
-    for c in jours:
-        if c.get('ecrit') or FORME_PHRASE not in c.get('formes', []) or c.get('procedure'):
+    for p, c in enumerate(jours):
+        if c.get('ecrit') or not suite[p]['formes']:
             continue
-        d = c['rang']
-        phrases = dict(ecrits)
-        phrases.update({x['rang']: x['issue'] for x in jours if not x.get('ecrit') and x['rang'] <= d
-                        and FORME_PHRASE in x.get('formes', []) and not x.get('procedure')})
-        _, refus = juger_phrase(phrases, d, max(d, dernier_ecrit), 'jours écrits et cases')
         jugees += 1
-        if refus:
-            pb.append(f"Phrase fixe (D-155, table entière) : la case prévue du jour {d} ({c['issue']}) n'entrerait pas ; "
-                      + ' ; '.join(refus))
-    conf.append(f'Phrase fixe (D-155, table entière) : {jugees} case(s) prévue(s) à phrase jugée(s) à leur entrée')
+        compte = (lambda q, p=p: (jours[q].get('ecrit') and jours[q].get('id') not in sautes)
+                  or (not jours[q].get('ecrit') and q < p))
+        for forme, debut in E.fenetres_refusees(suite, p, suite[p]['formes'], compte, c['issue'] == 'adopte'):
+            pb.append(f"C21 (table entière, à l'entrée) : la case prévue du jour {c['rang']} ({c['issue']}) n'entrerait "
+                      f"pas : {E.sorte_de_forme(forme)} « {forme.split(':', 1)[-1]} », fenêtre "
+                      f"{jours[debut]['rang']}-{jours[debut]['rang'] + E.FENETRE - 1}")
+    conf.append(f'C21 (table entière, D-162) : {jugees} case(s) prévue(s) à forme jugée(s) à leur entrée')
 
 
-def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=(), entrees=()):
+def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=(), entrees=(),
+         chemin_entrees=None, jour_de_jeu=None):
     with open(chemin_source, encoding='utf-8') as f:
         src = simple(json.load(f))
     with open(chemin_table, encoding='utf-8') as f:
@@ -626,10 +677,33 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
     cases_ecrites = [{'id': t['id'], 'role': t['role'], 'rang': t['rang'], 'tension': t['tension'], 'sens': t['sens'],
                       'issue': t['vote']['issue'], 'procedure': t['vote']['rejetDeProcedure'],
-                      'commission': t['commission'], 'formes': forme_de(t), 'ecrit': True} for t in textes]
-    conf += controles_lot(cases_ecrites, pb, 'lot écrit')
-    registre = controles_phrase(textes, os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE),
-                                set(entrees), pb, conf)
+                      'commission': t['commission'], 'formes': forme_de(t), 'ecrit': True,
+                      'formes_serveur': E.formes_du_texte(t, PHRASE_SUPPRESSION)} for t in textes]
+    # C21 (D-162) : le registre des entrées du serveur, lu à un seul endroit (outils/entrees.py).
+    chemin_reg = E.chemin_du_registre(sortie_lot, chemin_entrees)
+    registre_entrees = E.lire_registre(chemin_reg)
+    avec_registre = isinstance(registre_entrees, dict)
+    conf += controles_lot(cases_ecrites, pb, 'lot écrit', c21_fenetres=not avec_registre)
+    registre = None
+    if avec_registre:
+        controles_entrees(lot, registre_entrees, chemin_reg, premiers_jours, jour_de_jeu or E.jour_de_jeu(), pb, conf)
+        for i in sorted(set(entrees)):
+            conf.append(f'--entree {i} : sans objet ; le registre des entrées est tenu par le serveur (D-162), '
+                        f'{NOM_REGISTRE} ne l’est plus')
+    else:
+        if registre_entrees is None:
+            pb.append(f'C21 : registre des entrées illisible ({os.path.basename(chemin_reg)}) ; C21 juge le lot entier, '
+                      f'comme le serveur, et l’outil du serveur échoue')
+        else:
+            conf.append(f'C21 : aucun registre des entrées ({os.path.basename(chemin_reg)}, à côté du lot) ; comme le '
+                        f'serveur, le premier mot et l’objet sont jugés sur toute fenêtre du lot écrit, la phrase à son '
+                        f'entrée par {NOM_REGISTRE}')
+        registre = controles_phrase(textes, os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE),
+                                    set(entrees), pb, conf)
+    sautes = {i for i, e in registre_entrees['entrees'].items() if e['saute']} if avec_registre else set()
+    for fo, d, f, e in controles_vieillissement(textes, registre_entrees['phraseFixe'] if avec_registre
+                                                 else PHRASE_SUPPRESSION, sautes, conf):
+        print(f'  RETOUR À GAME DESIGN (D-164 point 5) : {E.sorte_de_forme(fo)}, fenêtre {d}-{f}, écart {e}')
     controles_dates(textes, premiers_jours, pb, conf)
     # Orateurs (arbitrage de l'équipe, D-073 point 8) : un même député ne porte pas de raison deux jours de suite,
     # et au plus trois raisons dans tout le lot (entrée, jours et réserve).
@@ -647,8 +721,8 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
     cases_table = []
     for c in table['cases']:
         cases_table.append(ecrits.get((c['role'], c['rang'])) or c)
-    conf += controles_lot(cases_table, pb, 'table entière')
-    controles_phrase_table(cases_table, pb, conf)
+    conf += controles_lot(cases_table, pb, 'table entière', c21_fenetres=False)
+    controles_formes_table(cases_table, sautes, pb, conf)
     if registre is not None:
         with open(os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE), 'w', encoding='utf-8') as f:
             json.dump(registre, f, ensure_ascii=False, indent=1)
@@ -691,13 +765,19 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
 if __name__ == '__main__':
     reste = sys.argv[6:]
-    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree') for r in reste[::2]):
-        sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables) suivent les cinq chemins')
+    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree', '--entrees', '--jour-de-jeu') for r in reste[::2]):
+        sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables), --entrees fichier et '
+                 '--jour-de-jeu AAAA-MM-JJ suivent les cinq chemins')
     premiers = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--premier-jour']
     entrees = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--entree']
-    for p in premiers:
-        datetime.date.fromisoformat(p)
+    uniques = {o: [v for o2, v in zip(reste[::2], reste[1::2]) if o2 == o] for o in ('--entrees', '--jour-de-jeu')}
+    if any(len(v) > 1 for v in uniques.values()):
+        sys.exit('--entrees et --jour-de-jeu se donnent une fois au plus')
+    for p in premiers + uniques['--jour-de-jeu']:
+        if not E.date_valide(p):
+            sys.exit(f'{p} : une date AAAA-MM-JJ est attendue')
     for e in entrees:
         if not re.fullmatch(r'T\d\d', e):
             sys.exit(f'--entree {e} : un identifiant de texte (Tnn) est attendu')
-    main(*sys.argv[1:6], premiers_jours=premiers, entrees=entrees)
+    main(*sys.argv[1:6], premiers_jours=premiers, entrees=entrees, chemin_entrees=(uniques['--entrees'] or [None])[0],
+         jour_de_jeu=(uniques['--jour-de-jeu'] or [None])[0])

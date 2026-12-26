@@ -4,27 +4,33 @@ Usage : python3 -I planifier.py <cases-prevues.json> <source.json> <sortie table
 
 Contraintes cherchées (FORMAT.md, partie 7) : jamais la même tension deux jours de suite (C24) ; 10 à 18 rejets dans
 chaque fenêtre de 28 jours (C20) ; six textes au plus par commission et par fenêtre de 28 jours, l'entrée comptée
-avec la première (C25) ; règle de forme (C21) comme le serveur (jeu/src/serveur/controles-textes.ts) : pour chaque
-forme, dès trois occurrences dans une fenêtre de 28 jours, adoptés et rejetés chacun entre un tiers et deux tiers.
-Les formes sont le premier mot du titre (« Supprimer » pour une case « supprimer ») et l'objet du vote
-(« objet:texte », « objet:amendement »… ; arbitrage de l'équipe, D-073 point 9, 20 décembre 2026 : une suite de textes
-entiers tous adoptés annoncerait le vote). La phrase fixe de suppression reste une forme, mais elle ne juge que la case
-qui la porte, à son entrée (D-155 point 1, comme construire.py) : les cases prévues entrent à la fin du lot, dans
-l'ordre des jours ; elle est jugée sur chaque fenêtre de 28 jours qui contient son jour, y compris celles qui finissent
-après elle, comptées sur les seuls jours déjà placés (D-159 point 2) ; dans chacune, avec elle moins de trois textes à
-phrase, rien n'est exigé ; avec elle un tiers d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la
-part du côté qui manque est plus haute avec elle que sans elle (ce qui revient à être de ce côté). Une case sans la phrase n'est jamais bloquée par elle. Une case prévue porte son objet (« objet », par défaut
+avec la première (C25) ; règle des formes (C21), jugées à l'entrée (D-162, précisée par D-164, comme construire.py et le
+serveur avec son registre des entrées) : les formes sont le premier mot du titre (« Supprimer » pour une case
+« supprimer »), l'objet du vote (« objet:texte », « objet:amendement »… ; D-073 point 9) et la phrase fixe de
+suppression. Une case ne porte que les formes que la table connaît. Les cases prévues entrent à la fin du lot, une par
+une, dans l'ordre des jours ; une case est jugée pour chaque forme qu'elle porte, sur chaque fenêtre de 28 jours qui
+contient son jour, y compris celles qui finissent après elle, comptées sur les seuls jours déjà placés (D-159 point 2 ;
+D-164 point 1) ; dans chacune, avec elle moins de trois textes à la forme, rien n'est exigé ; avec elle un tiers
+d'adoptés et un tiers de rejetés, elle passe ; sinon, seulement si la part du côté qui manque est plus haute avec elle
+que sans elle. Une case sans une forme n'est jamais bloquée par elle. Le calcul est celui d'outils/entrees.py
+(`fenetres_refusees`, `entree_passe`), le même que construire.py. Une case prévue porte son objet (« objet », par défaut
 « amendement ») et peut porter « jour_min » (jamais avant ce jour). Les rejets de procédure ne comptent pas.
 L'équilibre des sens (C23) dépend du choix des cases, pas de leur ordre : il est vérifié par construire.py.
 Les fiches écrites en réserve (rôle « reserve » dans la source) ouvrent la réserve de la table ; une case du jour
 peut porter « fiche » (l'identifiant d'une fiche en réserve, à promouvoir à ce jour).
 Le tirage est déterministe (graine fixe), comme l'ordre « tiré au hasard » de D-028.
 """
+import importlib.util
 import json
 import os
 import random
 import sys
 from collections import Counter
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location('entrees', os.path.join(ICI, 'entrees.py'))
+E = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(E)
 
 PHRASE = "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
 FORME_PHRASE = 'ligne fixe de suppression'
@@ -44,57 +50,22 @@ def formes_prevue(c):
     return f
 
 
-def fenetre_c21_ok(f):
-    """C21 sur une fenêtre, pour les formes jugées sur toute fenêtre (la phrase fixe à part : phrase_entre)."""
-    cpt, ado = Counter(), Counter()
-    for c in f:
-        if c.get('procedure'):
-            continue
-        for fo in c.get('formes', []):
-            if fo == FORME_PHRASE:
-                continue
-            cpt[fo] += 1
-            ado[fo] += c['issue'] == 'adopte'
-    return all(n < 3 or n <= 3 * ado[fo] <= 2 * n for fo, n in cpt.items())
+def formes_de(c):
+    """Les formes d'une case, écrites comme celles du serveur ; aucune pour un rejet de procédure."""
+    return [] if c.get('procedure') else [E.forme_de_case(f, FORME_PHRASE) for f in c.get('formes', [])]
 
 
-def fenetre_c21_possible(f, m):
-    """Une fenêtre commencée (f), avec m jours encore à y placer, peut-elle encore tenir C21 ?"""
-    cpt, ado = Counter(), Counter()
-    for c in f:
-        if c.get('procedure'):
-            continue
-        for fo in c.get('formes', []):
-            if fo == FORME_PHRASE:
-                continue
-            cpt[fo] += 1
-            ado[fo] += c['issue'] == 'adopte'
-    for fo, n in cpt.items():
-        a, r = ado[fo], n - ado[fo]
-        if n + m < 3:
-            continue
-        if 2 * a + 2 * m < r or a > 2 * r + 2 * m:
-            return False
-    return True
-
-
-def phrase_entre(jours):
-    """D-155 point 1 : la case ajoutée à la fin (jours[-1]) entre-t-elle, au regard de la phrase fixe ?"""
+def formes_entrent(jours):
+    """D-162 : la case ajoutée à la fin (jours[-1]) entre-t-elle, pour chaque forme qu'elle porte ? Les jours déjà
+    placés comptent tous ; aucun jour d'après n'est placé (D-164 point 1)."""
     c = jours[-1]
-    if FORME_PHRASE not in c.get('formes', []) or c.get('procedure'):
+    formes = formes_de(c)
+    if not formes:
         return True
-    # Les fenêtres qui contiennent son jour et finissent après lui ne comptent que les jours déjà placés : ce sont
-    # les suffixes des 28 derniers jours (D-159 point 2).
-    for longueur in range(min(28, len(jours)), 0, -1):
-        f = [x for x in jours[-longueur:] if FORME_PHRASE in x.get('formes', []) and not x.get('procedure')]
-        n1, a1 = len(f), sum(x['issue'] == 'adopte' for x in f)
-        if n1 < 3 or (3 * a1 >= n1 and 3 * (n1 - a1) >= n1):
-            continue
-        n0, a0 = n1 - 1, a1 - (c['issue'] == 'adopte')
-        x1, x0 = (a1, a0) if 3 * a1 < n1 else (n1 - a1, n0 - a0)
-        if not x1 * n0 > x0 * n1:
-            return False
-    return True
+    p = len(jours) - 1
+    debut = max(0, p - E.FENETRE + 1)
+    suite = [None] * debut + [{'formes': formes_de(x), 'adopte': x['issue'] == 'adopte'} for x in jours[debut:]]
+    return not E.fenetres_refusees(suite, p, formes, lambda q: True, c['issue'] == 'adopte')
 
 
 def ok_partiel(jours, entree):
@@ -110,26 +81,8 @@ def ok_partiel(jours, entree):
     rej = sum(1 for c in jours[deb:n] if c['issue'] == 'rejete' and not c.get('procedure'))
     if rej > 18 or (n >= 28 and rej < 10):
         return False
-    # C21 dès qu'une fenêtre de 28 jours est pleine (élague tôt les ordres perdus) ; avant, une borne : la première
-    # fenêtre doit pouvoir encore tenir avec les jours qui restent à y placer
-    if n >= 28 and not fenetre_c21_ok(jours[n - 28:n]):
-        return False
-    if n < 28 and not fenetre_c21_possible(jours, 28 - n):
-        return False
-    if not phrase_entre(jours):
-        return False
-    # C21, borne haute des textes entiers : sans texte entier rejeté prévu, deux adoptés au plus par fenêtre
-    if sum(1 for c in jours[deb:n] if 'objet:texte' in c.get('formes', []) and c['issue'] == 'adopte') > 2 \
-            and not any('objet:texte' in c.get('formes', []) and c['issue'] == 'rejete' for c in jours):
-        return False
-    return True
-
-
-def c21(jours):
-    """Comme le serveur : fenêtres glissantes de 28 jours ; le lot entier s'il est plus court (la phrase fixe à part,
-    jugée case par case à son entrée : phrase_entre)."""
-    fen = [jours[k:k + 28] for k in range(0, len(jours) - 27)] if len(jours) >= 28 else [jours]
-    return all(fenetre_c21_ok(f) for f in fen)
+    # C21 : la case entre, pour chacune de ses formes (D-162)
+    return formes_entrent(jours)
 
 
 def main(chemin_prevues, chemin_source, sortie):
@@ -169,7 +122,7 @@ def main(chemin_prevues, chemin_source, sortie):
             c = cands[0]
             jours.append(c)
             reste.remove(c)
-        if not reste and c21(jours):
+        if not reste:
             meilleur = jours
             break
     if meilleur is None:
