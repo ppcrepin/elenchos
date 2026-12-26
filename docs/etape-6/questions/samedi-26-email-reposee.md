@@ -1,0 +1,10 @@
+# La question de l'e-mail, reposée avec les faits de Scaleway (QCM au porteur)
+
+*26 décembre 2026, orchestrateur. Le porteur a demandé à quoi sert l'e-mail ; la réponse lui est partie (« Ne vous excusez pas, la question est bonne… »). Elle annonce que la question du matin lui est reposée, avec l'avis de l'équipe, et qu'elle remplace les deux questions sur la carte (`samedi-26-carte-scaleway.md`, qui ne part pas). Faits : `rapports/email-scaleway-sources.md` ; `rapports/email-allumee-juridique.md` (partie C) ; `rapports/email-guide-coherence.md` ; `rapports/email-guide-ux.md`. À relire par le Vérificateur avant l'envoi.*
+
+**Pourquoi l'avis change depuis ce matin.** Ce matin, l'option recommandée était « avant l'envoi », parce que c'était la demande du porteur du 23 décembre (D-110 point 1) et que le coût semblait faible (rapport du Vérificateur sur le chemin). Trois faits sont arrivés depuis : la carte bancaire exigée ; la trace de l'adresse gardée chez Scaleway sans limite de durée, que Juridique juge « non acceptable durablement » sans une demande d'effacement régulière ; un recul de l'envoi au-delà des textes prêts, pour un ou deux jours sans texte trouvé. Apple ne demande pas l'e-mail. Back-end recommandait déjà « juste après la sortie » le 21 décembre (`rapports/email-estimation.md`).
+
+## Q « E-mail » : Avec ces faits, quand allumer la connexion par e-mail ?
+
+- **Après la sortie (Recommandé)** : Apple ne la demande pas : l'application est complète avec Apple et Google. L'envoi à Apple ne recule pas, et rien n'est acheté maintenant. D'ici là, nous réglons avec Scaleway la durée de garde des adresses. L'e-mail arrive après la sortie, au plus tard avec la mise à jour de fin janvier.
+- **Avant l'envoi à Apple** : C'est votre réponse de ce matin. Il faut alors une carte chez Scaleway (1 € bloqué puis rendu ; 0 € jusqu'à 300 e-mails par mois, 3 € par mois au plus), le domaine (6 à 10 € par an), une heure et quart de vos gestes en deux fois, et un message à Scaleway chaque mois. L'envoi à Apple recule d'un à deux jours, au-delà de nos textes prêts.
