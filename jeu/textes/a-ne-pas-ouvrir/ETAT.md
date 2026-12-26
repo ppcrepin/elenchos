@@ -1838,3 +1838,25 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - 9334 et 9335 : titres et votes seuls lus. La protection qu'ils votent semble servir le sens qui ne manque pas ; non jugés.
   - 2270 : titre seul lu, non jugé.
 - **Jour 31 : toujours rien d'écrit**, pas de vague 18.
+
+## 26 décembre 2026 (suite, voie 2) — vingt-septième agent Contenu : les amendements qui suppriment un alinéa sans le dire dans leur titre ; rien ne passe
+
+*Demande de l'orchestrateur, la décision du Conseil restant illisible. Scripts : `contenu-27-scripts/voie2.py` (pour chaque amendement adopté du crible, l'amendement de séance retrouvé dans l'archive de l'open data, sans l'extraire ; marque les dispositifs qui suppriment un alinéa, une phrase ou des mots) et `crible27.py`. Sorties : `contenu-27/crible-amen-adop.txt` (95 votes), `contenu-27/voie2.txt`.*
+
+- **Méthode** : amendements adoptés depuis juillet 2024, deux groupes par côté avec des orateurs de fond, titre sans « suppression », sous-amendements exclus. Pour chacun, le dispositif a été lu.
+- **Lus et écartés** :
+  - 1757, 1977, 1985, 2024, 5441, 5572, 5721 : les dossiers de la fin de vie, même famille que le jour 30 et même tension (D-097 point 1). 5441 avait déjà été écarté pour C25.
+  - 8294 (passage lu) : la tension hésite entre « sécurité ou liberté », la tension du jour 30, et « solidarité ou responsabilité ».
+    - La mesure est de procédure : le délai d'un acte d'enquête.
+    - Le côté « pour » dit ne retirer que l'urgence de l'acte ; l'exposé parle de le supprimer. La ligne 1 ne serait pas sûre.
+  - 1719 (passage lu) : le côté « contre » invoque la sécurité, donc la lecture la plus probable est la tension du jour 30. C'est une réécriture (un moratoire), pas une suppression ; vote de plus de 18 mois.
+  - 6125 : technique (seuils de procédure).
+  - 20 : technique (une borne de date dans un article de budget) ; vote de plus de 24 mois.
+  - 3005 et 3033 : déjà écartés (débat faible).
+  - 5741 et 5941 : dossier DLR5L17N52985, décision « partiellement conforme » (même blocage que la section précédente).
+  - 3585 : technique ; son dossier a aussi une décision « partiellement conforme ».
+  - 139 et 161 : faux positifs du rapprochement.
+- **Jour 31 : toujours rien d'écrit**, pas de vague 18.
+- **Ce qui reste** :
+  - la lecture de la décision n° 904 de 2026, pour 5869 ;
+  - ou une question de fond, sur le modèle de D-097 points 2 et 3, qui n'est pas à Contenu.
