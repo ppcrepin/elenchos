@@ -13,7 +13,8 @@
 // 6. les fichiers de textes (étape 2, 2-1 ; jeu/textes/FORMAT.md, partie 7) : outils/controle-textes.ts, en comptes
 //    seulement (aucun identifiant de texte dans ce journal-ci). `npm run controle -- --inscrire-entrees` (D-162) réécrit
 //    le registre des entrées de C21 à côté de chaque lot accepté, et seulement si tout le contrôle passe ; il prend aussi
-//    `--premier-jour`, `--entrees`, `--phrase-fixe`, `--deplacements` et `--sautes` (outils/controle-textes.ts, en tête).
+//    `--premier-jour`, `--entrees`, `--phrase-fixe`, `--deplacements`, `--sautes`, `--retraits`, `--apres-retrait` et
+//    `--phrase-attendue` (outils/controle-textes.ts, en tête).
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
 // Il n'a besoin d'aucune base ni d'aucun réglage : il tourne partout, et jamais sur des données réelles.
 
