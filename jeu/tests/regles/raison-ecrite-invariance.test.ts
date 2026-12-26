@@ -2,7 +2,8 @@
 // parties 3 et 5.1) : sans aucune réponse marquée, tout ce que rend le moteur est ce qu'il rendait avant.
 //
 // Les empreintes ont été calculées sur le moteur du commit 9d62615e, avant la raison écrite. Ce fichier et
-// monde-au-hasard.ts n'utilisent que ce que ce moteur avait déjà : ils y passent aussi. Pour le revérifier :
+// monde-au-hasard.ts n'utilisent que ce que ce moteur avait déjà : ils y passent aussi, à l'exécution (`tsc`, lui,
+// refuserait sous l'ancien type les `ecrite: true` de monde-au-hasard.ts). Pour le revérifier :
 // `git checkout 9d62615e -- src/regles`, puis `node --test tests/regles/raison-ecrite-invariance.test.ts`, puis
 // `git checkout HEAD -- src/regles`.
 //
@@ -17,8 +18,9 @@
 //   dimanche, barre, ordre de Moi.
 // Une empreinte par famille dit laquelle a changé, si l'une change. Les dix journées de regles.md (journees.test.ts),
 // les règles chiffrées (regles-chiffrees.test.ts) et la comparaison avec l'essai 2 (comparaison-essai.test.ts) passent
-// aussi sans aucun changement. Les tempéraments ne lisent que des positions (`comptesTemperament`) : la raison n'y entre
-// pas.
+// aussi sans aucun changement. Écart au plan (partie 3) : les tempéraments ne sont pas comparés avec et sans marques.
+// Ils ne reçoivent que des positions (`comptesTemperament`, `temperaments`), jamais une réponse : la marque ne peut pas
+// y entrer, et la comparaison porterait sur des entrées identiques.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';

@@ -10,7 +10,7 @@
 
 import { F, Fraction } from './fraction.ts';
 import type { EtatManche } from './manche.ts';
-import { cote, identiques } from './portrait.ts';
+import { cote, ErreurRegles, identiques } from './portrait.ts';
 import type { IdCercle, IdMembre, IdTexte, Jour, Niveau, ReponseMoteur } from './types.ts';
 import { REGLES } from './constantes.ts';
 
@@ -74,6 +74,15 @@ export function revelerManche(entree: {
     return { ...base, cartes: [], points: 0, raisonCacheeTrouvee: false, hasard: Fraction.ZERO };
   }
   const cartes = etat.cartes;
+  // Une carte est marquée si elle l'est, ou si la réponse de son auteur l'est. Les deux viennent de deux lectures du
+  // serveur : si l'une porte la marque et l'autre non, une carte à phrase serait jugée, ou échangée, comme une carte
+  // « aucune », sans rien dire. Le moteur s'arrête plutôt (revue du lot 1, défaut 1). Sans aucune marque, rien ne change.
+  for (const c of cartes) {
+    const r = reponses.get(c.auteur);
+    if (r !== undefined && (r.ecrite === true) !== (c.reponse.ecrite === true)) {
+      throw new ErreurRegles('raison écrite : une carte et la réponse de son auteur ne portent pas la même marque');
+    }
+  }
   const comptes = redistribuer(
     cartes.map((c) => ({ auteur: c.auteur, reponse: c.reponse, designe: c.visage })),
     ordreArrivee,

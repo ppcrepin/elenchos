@@ -3,7 +3,9 @@
 // R4, R8), jouées au hasard (règle 9, départs de la règle 4), révélées à 18h (règles 10 et 11), puis les titres du
 // dimanche et « ses surprises » (règles 12 et 19), et le portrait de chacun (règles 14, 17 à 19). Tout est rejouable :
 // le même nombre donne le même monde. Ce module n'utilise que ce que le moteur avait avant la raison écrite (commit
-// 9d62615e), pour que les empreintes de raison-ecrite-invariance.test.ts se recalculent sur l'ancien moteur.
+// 9d62615e), pour que les empreintes de raison-ecrite-invariance.test.ts se recalculent sur l'ancien moteur. Il n'y
+// passe qu'à l'exécution (`node --test`) : sous l'ancien type, `tsc` refuserait `ecrite: true` (`reponseAuHasard`,
+// `reponseAucune`), que les mondes sans marque ne créent jamais.
 
 import { createHash, type Hash } from 'node:crypto';
 import {

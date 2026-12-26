@@ -162,6 +162,25 @@ describe('D-153 point 1 · Une carte à raison écrite n’est jamais échangée
   });
 });
 
+describe('Revue du lot 1, défaut 1 · La carte et la réponse de son auteur disent la même chose de la marque', () => {
+  // Les deux viennent de deux lectures du serveur (lots 3 et 4). Si l'une porte la marque et l'autre non, le moteur
+  // s'arrête, au lieu de juger, ou d'échanger, une carte à phrase comme une carte « aucune ».
+  const autres = { Paul: aucune(D), Hugo: rep('F · R1'), Thomas: rep('TD · R3') };
+
+  test('carte marquée, réponse de l’auteur sans marque, ou l’inverse : une erreur, quel que soit le visage posé', () => {
+    for (const poses of [['Ines'], ['Paul'], [null]] as const) {
+      assert.throws(() => reveler([['Ines', ecrite(D)]], poses, { ...autres, Ines: aucune(D) }), { name: 'ErreurRegles' });
+      assert.throws(() => reveler([['Ines', aucune(D)]], poses, { ...autres, Ines: ecrite(D) }), { name: 'ErreurRegles' });
+    }
+  });
+
+  test('les deux d’accord, ou l’auteur parti (sa réponse n’est plus là) : pas d’erreur', () => {
+    assert.deepEqual(lire(reveler([['Ines', ecrite(D)]], ['Paul'], { ...autres, Ines: ecrite(D) })), [['Ines', 'Paul', 'faux']]);
+    assert.deepEqual(lire(reveler([['Ines', aucune(D)]], ['Paul'], { ...autres, Ines: aucune(D) })), [['Ines', 'Paul', 'jumeau']]);
+    assert.deepEqual(lire(reveler([['Ines', ecrite(D)]], ['Paul'], autres)), [['Ines', 'Paul', 'faux']]);
+  });
+});
+
 describe('D-154 point 1 · Le cas injuste, accepté par Game design', () => {
   // Écrit en clair, parce qu'il est choisi en connaissance de cause (D-154 point 1 ; Game design, partie 1) :
   // - Inès répond « Défavorable » et écrit sa raison. Paul répond « Défavorable », sans raison : « aucune ».
@@ -178,8 +197,12 @@ describe('D-154 point 1 · Le cas injuste, accepté par Game design', () => {
   //   phrase), et un verdict rendu à 18h ne bouge plus.
   const reponses = { Ines: ecrite(D), Paul: aucune(D), Hugo: rep('F · R1'), Thomas: rep('TD · R3') };
 
-  test('la réponse que reçoit le moteur ne porte que la position, la raison « aucune » et la marque', () => {
-    assert.deepEqual(Object.keys(ecrite(D)).sort(), ['ecrite', 'niveau', 'raison']);
+  test('la carte révélée garde la marque, et rien d’autre que la position et la raison « aucune »', () => {
+    const m = reveler([['Ines', ecrite(D)], ['Paul', aucune(D)]], ['Paul', 'Ines'], reponses);
+    assert.deepEqual(m.cartes.map((c) => [Object.keys(c.reponse).sort(), c.reponse.ecrite === true]), [
+      [['ecrite', 'niveau', 'raison'], true],
+      [['niveau', 'raison'], false],
+    ]);
   });
 
   test('la carte d’Inès seule, Marie pose Paul : pas de point', () => {
@@ -308,9 +331,9 @@ describe('D-154 point 1 · La même définition au tirage, au hasard, aux titres
 });
 
 describe('Des semaines au hasard, avec des phrases (300 mondes)', () => {
-  test('une carte à phrase n’est jamais échangée ; seul son auteur y est juste, jamais jumeau ; il n’est juste sur aucune autre ; son hasard ne compte que lui', () => {
+  test('une carte à phrase n’est jamais échangée ; seul son auteur y est juste, jamais jumeau ; il n’est juste sur aucune autre ; son hasard ne compte que lui ; les cartes sans phrase, jugées sans le moteur', () => {
     const r = alea(31);
-    const vus = { phrases: 0, posees: 0, autrePose: 0, avecAucuneMemePosition: 0, auteurAilleurs: 0, echanges: 0 };
+    const vus = { phrases: 0, posees: 0, autrePose: 0, avecAucuneMemePosition: 0, auteurAilleurs: 0, echanges: 0, jumeauxOuEchanges: 0 };
     for (let i = 0; i < 300; i++) {
       const graine = graineHex(r);
       const monde = mondeAuHasard(r, 0.5);
@@ -331,6 +354,15 @@ describe('Des semaines au hasard, avec des phrases (300 mondes)', () => {
             // réponses identiques.
             assert.ok(identiques(reponses.get(c.auteur) as ReponseMoteur, c.reponse));
             if (c.auteur !== c.auteurServi) vus.echanges += 1;
+            // Verdict et hasard, jugés sans le moteur : un visage est juste si sa réponse est sans marque, de même
+            // position et de même raison (D-024 ; D-154 point 1).
+            const memeReponse = (m: IdMembre): boolean => {
+              const x = reponses.get(m);
+              return x !== undefined && x.ecrite !== true && x.niveau === c.reponse.niveau && x.raison === c.reponse.raison;
+            };
+            assert.equal(c.juste, c.designe !== null && memeReponse(c.designe));
+            assert.equal(c.h.toString(), visages.length === 0 ? '0' : F(visages.filter(memeReponse).length, visages.length).toString());
+            if (c.juste && c.designe !== c.auteurServi) vus.jumeauxOuEchanges += 1;
           }
           // L'auteur d'une phrase, posé sur une autre carte : jamais juste.
           if (c.designe !== null && c.designe !== c.auteurServi && reponses.get(c.designe)?.ecrite === true) {
@@ -385,7 +417,9 @@ describe('Le portrait ne lit jamais la marque (plan de Back-end, partie 3)', () 
     assert.ok(vus.marques > 1_000 && vus.nets > 500 && vus.pasDeCote > 20, JSON.stringify(vus));
   });
 
-  test('le type : une marque ne va qu’avec la raison « aucune », refusé à la compilation sinon', () => {
+  test('le type, tenu par tsc seulement : une marque ne va qu’avec la raison « aucune »', () => {
+    // C'est `tsc -p tsconfig.json` qui le vérifie (la ligne fautive doit y être refusée). Sous `node --test`, ce test
+    // passe quel que soit le type.
     // @ts-expect-error une réponse avec une raison écrite a toujours la raison « aucune »
     const fautive: ReponseMoteur = { niveau: 2, raison: 1, ecrite: true };
     assert.equal(fautive.ecrite, true);
