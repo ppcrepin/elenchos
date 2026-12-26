@@ -1953,3 +1953,75 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - lever l'une des règles qui bloquent (phrase fixe comme forme ; C14 pour 4561 avec un orateur à trois raisons ; D-097 point 1 pour une case EP sens 1) : décision de l'équipe ;
   - ou attendre les votes nouveaux (pas avant le 5 janvier).
 - Deux lectures possibles à la marge, si l'équipe le demande : le texte de la lecture définitive de la loi de finances 2026 (pour 4996) ; le texte de la commission mixte paritaire du 7 décembre 2026 (pour 8322). Aucune ne lève à elle seule une case permise.
+
+## 26 décembre 2026 (suite 6) — trente-deuxième agent Contenu : D-155 portée dans les outils ; T46 (5801) écrite pour le jour 31, en attente ; le jour 32 fermé par les formes du serveur
+
+*Brief de l'orchestrateur : relire D-155 point 1 pour la faisabilité ; porter la règle dans `construire.py` (essai sur une copie d'abord) ; reprendre les jours 31 et 32 avec toutes les formes que le serveur accepte (5801 d'abord, puis les pistes fermées par la seule phrase) ; mesurer le vieillissement (D-155 point 4) ; ne pas préparer le jour 33. Scripts : `contenu-32-scripts/` (`formes32.py`, `combos32.py`, `registre32.py`, `scenarios32.py`, `adoptes32.py`, `crible32.py`, `crible32b.py`, `crible32c.py`, `voir32.py`). Sorties : `contenu-32/` (scratchpad) : `base/`, `essai/`, `scenarios/`, `t46/`, `adoptes.json` (7 677 amendements adoptés de l'archive des amendements, rapprochés de leur scrutin), `crible-supprimer.txt`, `crible-supprimer-b.txt`, `crible-abroge.txt`.*
+
+### 1. Faisabilité de D-155 point 1
+
+- **Applicable par un outil, à une condition : se souvenir des entrées.** Un outil sans mémoire rejugerait à chaque passage les textes à phrase déjà au lot (les rejetés des jours 5 à 29 tomberaient dans des fenêtres dégradées), contre la phrase « un texte déjà au lot n'est jamais rejugé ». D'où le registre `source/phrase-fixe.json` : les 14 textes à phrase du lot (jours 3 à 29 : T06, T07, T25, T11, T10, T14, T13, T20, T26, T24, T27, T39, T43, T44), inscrits « avant D-155 ». Un texte à phrase qui entre est jugé une fois, puis inscrit avec sa date et ses fenêtres (`construire.py --entree Tnn`) ; sans `--entree`, il est bloquant (« relancer avec --entree »).
+- **Fenêtres jugées à l'entrée** : celles du lot écrit qui contiennent son jour. Un texte qui entre à la fin du lot n'a qu'une fenêtre, celle qui finit à son jour ; les fenêtres suivantes ne le jugent jamais. C'est le vieillissement que D-155 accepte (« Le prix »). Lecture à confirmer par Game design.
+- **Textes déjà au lot** : jamais rejugés. Un décalage d'un rang passe (D-097 point 3). Tout autre déplacement d'un texte à phrase est bloquant, « à Game design », même s'il ne change aucun compte (essai s7 : T43 et T44, même issue, échangés ; comptes identiques dans toutes les fenêtres, ce que la sortie dit). Suggestion à Game design : dispenser un déplacement qui laisse tous les comptes identiques.
+- **Retrait d'un texte à phrase** : bloquant, « à Game design » (essai s6, T44 retirée). Un texte inscrit qui perd la phrase ou change d'issue est traité de même.
+- **Seuil de trois** : compté avec lui. Deux textes à phrase avec lui : rien n'est exigé ; trois : la fenêtre est jugée (seuil de `produit.md`, « dès 3 occurrences »). Sans difficulté.
+- **Troisième cas** (« la part du côté qui manque est plus haute avec lui que sans lui ») : en entiers, il revient à « il est du côté qui manque » ; calculé par produits croisés, sans arrondi.
+- **Réserve promue au jour** : traitée comme une entrée, donc jugée. Lecture à confirmer.
+- **Table des cases prévues** : les cases à phrase sont jugées comme si elles entraient dans l'ordre des jours (`construire.py`, contrôles « table entière » ; `planifier.py`, fonction `phrase_entre`).
+
+### 2. Les outils (commit `1742c510`, puis l'accord du singulier)
+
+- `construire.py` : la phrase n'est plus jugée sur chaque fenêtre (C21 garde le premier mot du titre et l'objet, comme le serveur) ; jugement à l'entrée, registre, retrait et déplacement signalés, relevé du vieillissement (point 4) dans `controles.md`. `planifier.py` : même règle pour les cases prévues. FORMAT.md non modifié (sa ligne sur les phrases fixes que le programme ne reconnaît pas reste vraie).
+- Pas de test automatique pour les outils Python de ce dossier : essais par scénario sur copie (`contenu-32/scenarios/`, `scenarios32.py`), ancienne et nouvelle version de `construire.py` :
+  - s1 : 5801 au jour 31 (sans phrase) : bloquant de phrase avec l'ancienne version (fenêtre 4-31, 4 sur 13), aucun avec la nouvelle ;
+  - s2 : s1 et, au jour 32, un amendement adopté au titre « Supprimer » sans phrase (copie de T16) : aucun bloquant de phrase ; serveur sans C21 ;
+  - s3 : s1 et, au jour 32, un article adopté (copie de T29) : bloquant C21 au serveur comme dans `construire.py`, fenêtre 5-32 (point 3) ;
+  - s4 : une suppression rejetée à phrase au jour 31 : REFUS (4-31 : sans elle 4 sur 13, avec elle 4 sur 14) ;
+  - s5 : une suppression adoptée à phrase au jour 31 : bloquant sans `--entree`, inscrite avec ; relancé, 15 au registre, 0 entrant ;
+  - s6 : retrait de T44 ; s7 : T43 et T44 échangées (section 1).
+- Sur le dépôt : 33 textes, 0 bloquant, 43 à confirmer (trois lignes « Phrase fixe » nouvelles) ; `lot-test.json` et `fiches.md` identiques à l'octet ; `npm run controle` : OK ; serveur (`--lancement --comptes`, P = 21 et 22) : OK.
+
+### 3. Fait neuf : le serveur ferme le jour 32
+
+- Le serveur compte le premier mot du titre et l'objet du vote. Il ne compte pas la phrase, mais le titre « Supprimer » la recouvre presque : 16 titres « Supprimer » aux jours 3 à 29, dont 14 à phrase (les deux autres : T16, jour 11, adopté ; T34, jour 24, rejeté).
+- **Fenêtre 5-32, jours écrits seuls : titre « Supprimer » 4 adoptés sur 14, objet « amendement » 6 sur 20**, tous deux sous le tiers. Fenêtres 6-33 et 7-34 : 4 sur 13 et 6 sur 19. La fenêtre 4-31 est au tiers exact (5 sur 15, 7 sur 21) : le jour 31 ne peut être ni un amendement rejeté, ni un titre « Supprimer » rejeté, ni une résolution adoptée (2 sur 3).
+- Il faut donc, dans les jours 31 et 32, **un titre « Supprimer » adopté et un amendement adopté**, et au plus un article adopté (objet « article » : 1 sur 2 dans les jours 5 à 30, 2 sur 3 avec T46, 3 sur 4 avec un second : hors bornes). **Avec T46 (article adopté) au jour 31, le jour 32 doit être un amendement adopté au titre « Supprimer »** (suppression d'un article entier ou partielle).
+- Vu par le serveur (essais s2 et s3) et par la table : `planifier.py` place au jour 32 la case « remplacement L », une suppression adoptée.
+- La phrase de D-155 « Le serveur les accepte déjà » ne vaut que pour le jour 31.
+
+### 4. Jour 31 : T46 (5801), écrite, en attente
+
+- **Fiche** : `source/en-attente/T46-5801.json` (rang 0, empreinte vide, comme T45 en attente). Projet du trentième agent repris tel quel pour le titre, les lignes et les raisons ; notes écrites (« Choix », « Objet », « Lignes », « Suite », « Non établi », « Tension », « Raisons », « Age », « Attente »).
+- **Établi ce jour** (compte rendu CRSANR5L17S2026O1N173 ; T.A. n° 263 et n° 279 ; open data du dossier) : le scrutin 5801 vote l'article 28 « tel qu'il a été amendé » (4040265), après l'adoption des amendements n° 82 (renvoi à l'article L. 731-2 du code de la consommation, avis favorable du Gouvernement, 4038809, 4040236) et n° 85 (« recours gracieux et contentieux », 22 pour, 21 contre, 4040263) d'Arthur Delaporte ; le texte de l'article L. 5312-19 au T.A. n° 263 porte les deux ; le ministre dit « nous nous sommes calés sur le RSA » (4040248) ; commission saisie au fond : affaires sociales (PO420120) ; loi n° 2026-534 du 25 juin 2026 ; décision n° 2026-904 DC du 18 juin 2026, « Partiellement conforme ».
+- **Non établi, inchangé** : le sort des autres dispositions de l'article devant le Conseil (registre des Français établis hors de France, données de connexion) ; décision et Légifrance refusés par le réseau. Lignes et raisons n'en parlent pas. L'article L. 731-2 du code de la consommation n'est pas lu (« au moins l'équivalent du RSA » repose sur le ministre, et sur la lecture du côté « contre », 4040231).
+- **Points faibles connus, pour la fidélité** : r2 parle des vérifications, la suspension les précède (repli du même orateur : 4039366) ; tension (« sécurité ou liberté » possible à l'aveugle : le projet de loi entier, T04, lu S quatre fois sur six ; S est la tension du jour 30).
+- **Outils sur copie** (`contenu-32/t46/`) : `ajouter.py` accepte (quatre orateurs, votes au scrutin 5801, groupes) ; `construire.py` : lot écrit sans bloquant ; serveur (`--lancement`, P = 21 et 22) : deux constats, les clés attendues `C18:T46:ba88cfa4:lignes[0]` (« France » de France Travail) et `C24:lot:-:tension:SR:6`, à confirmer à l'entrée.
+- **La table est à refaire à l'entrée.** T46 prend la place de la case « remplacement Q » (SR sens 1, suppression adoptée, prévue au jour 31). Sans cette case, `planifier.py` ne trouve plus d'ordre (même sans la case 8956). En la gardant pour plus tard (il la place au jour 36), il reste un bloquant de la table entière : C23, fenêtre 1, SR à 4 sens 0 pour 6 sens 1. Travail de table, pas une fiche du jour 33.
+
+### 5. Jour 32 : rien ne passe
+
+- **Cribles** (`crible32.py`, `crible32b.py`, `crible32c.py`) : amendements adoptés depuis le 18 juillet 2024 dont le dispositif commence par « Supprimer » (221), supprime plus loin (110), ou abroge, ou dit « est supprimé » (102). Écartés d'office : textes au lot, dossiers des essais et dossiers écartés (`verifications/vague-5/recoupement/resultat-2026-12-21.md`, `outils/stock.py`), moins de deux groupes d'orateurs de fond par côté (300 signes ou plus, vote au scrutin ; orateurs à trois raisons et ceux de T46 retirés).
+- **Hors budgets : 21 restent, tous écartés** :
+  - famille de la fin de vie (dossier de T45, jour 30, ou voisin), même tension que le jour 30 ou voisinage : 2024, 1985, 1977, 5572, 5721, 1621, 1757 ;
+  - réécritures, pas des suppressions : 1719, 3005, 538, 7403 (rédactionnel du Gouvernement), 1544 ;
+  - technique : 6125 ; procédure, tension S ou SR : 8294 ;
+  - déjà écartés, sans fait nouveau : 6283 (SR sens 0), 8322 (mesure rétablie en commission mixte paritaire), 8642 et 8442 (dossier plein), 3033 (débat faible), 4857 (P sens 0 ou L sens 1), 2574 (texte rejeté ensuite).
+- **Budgets (28 à deux groupes par côté)** : budgets rejetés ensuite (2027, sécurité sociale 2027, fin de gestion 2026 : D-073 point 5) ; loi de finances 2026 (dossier de l'essai 2) ; sécurité sociale 2026 : 4517, 4518, 4641 déjà écartés, 3492, 3523, 3585 sont des articles additionnels (aucun titre « Supprimer » fidèle ; sort de la première lecture non établi) ; 161 (sécurité sociale 2025, plus de 24 mois).
+- **Les 103 suppressions d'un article entier du trente et unième agent** : rien de neuf au jour 32. La famille S, exclue au jour 31 par la tension du jour 30, y serait permise, mais ses sept votes sont dans des dossiers d'essais et échouent aussi sur C14. Les sens exclus au jour 31 par D-097 point 1 (EP 1, P 0, L 1) le restent au jour 32 ; SR y serait la tension du jour 31 (jamais deux jours de suite).
+- **Seconde voie** (amendement adopté de tout titre, et article adopté au titre « Supprimer ») : fermée avec T46 au jour 31 (objet « article », 3 sur 4). Sans T46, aucun article adopté au titre « Supprimer » fidèle ne passe C14 dans le stock (960, 6995, 7002 : unanimes ; 7001 : aucun orateur relié, non lu).
+- **Le jour 32 reste vide.** Ce qui le rouvrirait, hors de Contenu :
+  - un amendement adopté au titre « Supprimer », voté après le 5 janvier ;
+  - réécrire le titre de deux textes « Supprimer » rejetés, pas encore servis, des jours 7 à 30 (remède de `produit.md`, gardé pour le titre par D-155 point 2 ; textes vérifiés à reprendre, proche de la voie écartée par D-155 point 3), puis trouver un amendement adopté, de tout titre, pour le jour 32 ;
+  - étendre au titre « Supprimer » le jugement à l'entrée de D-155 point 1 : modifie D-155 point 2 et le contrôle du serveur (Back-end).
+
+### 6. Le vieillissement (D-155 point 4)
+
+- Fenêtres qui finissent aux jours 31 à 57, sans nouveau texte à phrase (adoptés sur textes à phrase) : 4-31 4/13 ; 5-32 3/12 ; 6-33 et 7-34 3/11 ; 8-35 3/10 ; 9-36 2/9 ; 10-37 2/8 ; 11-38 à 14-41 2/7 ; 15-42 2/6 ; 16-43 et 17-44 1/5 ; 18-45 1/4 ; 19-46 à 26-53 1/3 ; 27-54 0/2 ; ensuite moins de deux.
+- **Plus faible part, dès trois textes à phrase : 1 sur 5 (fenêtres 16-43 et 17-44).**
+- **À un adopté pour trois rejetés ou moins, avec au moins quatre textes** (« atteint », lettre du Vérificateur) : 5-32, 9-36, 10-37, 16-43, 17-44, 18-45. Avec « sous » (Game design) : 9-36, 16-43, 17-44. **Dans les deux lectures, la condition est remplie : retour à Game design avant d'ajouter un texte**, T46 comprise (elle ne porte pas la phrase et ne change rien à ces comptes).
+- Une seule suppression adoptée à phrase au jour 31 ou au jour 32 lèverait toutes ces alertes (calcul : aucune fenêtre à un pour trois ou moins jusqu'au jour 58) et ouvrirait le jour 32 au serveur. Aucune ne passe les règles dans le stock.
+
+### 7. Où en est le jour 31
+
+- **T46 en attente.** Avant l'entrée : la réponse de Game design (point 4) ; la vague 18 (annotation à l'aveugle, relevé, recoupement, fidélité), au modèle de relecture de D-071 ; la table refaite (section 4).
+- **Jour 32 vide** (sections 3 et 5). **Jour 33** : non préparé (brief).
