@@ -1905,3 +1905,51 @@ Empreintes prises de l'outil à l'entrée : sans elles, le serveur relève 6 con
   - la réponse de l'équipe à la question du point 3 ;
   - si la phrase reste une forme : cribler `suppr-adoptees.txt` pour les cases permises, deux textes à trouver (jours 31 et 32) ;
   - sinon : 5801 au jour 31 devient possible, sous réserve des deux points non établis (point 2).
+
+## 26 décembre 2026 (suite 5) — trente et unième agent Contenu : les 103 suppressions adoptées criblées ; aucune ne passe au jour 31 ; aucune fiche écrite
+
+*Brief de l'orchestrateur : l'équipe garde la phrase fixe des suppressions comme une forme dans nos outils (équilibre de D-041) ; les jours 31 et 32 doivent donc être chacun une suppression adoptée d'un article entier, à phrase fixe. Trier `contenu-30/suppr-adoptees.txt` sur toutes les règles, écrire les fiches des jours 31 et 32, puis, s'il reste du temps, préparer le jour 33. Sources de l'Assemblée seules. Script : `contenu-31-scripts/tri31.py` (votes par groupe, orateurs de fond du passage, à 300 signes ou plus, dossier compté au lot) ; `contenu-31-scripts/trouve31.py` (identifiant d'un dossier par son titre). Sortie : `contenu-31/tri.txt` (scratchpad).*
+
+### 1. Ce que les jours 31 et 32 demandent
+
+- **Jour 31** (comptes des jours 1 à 30 : S 3-3, EM 1-1, SR 3-2, P 2-1, SO 4-2, EP 3-4, L 0-1, T 0) : SO sens 1, L sens 0, EM sens 1, SR sens 1 (priorités de D-097 point 1), puis P sens 1 et EP sens 0 ; pas S (jour 30) ; ni SO0, SR0, P0, EP1, L1 (écart de deux). Aucun orateur de T45 ni à trois raisons (Sylvie Bonnet, Constance de Pélichy, Yannick Monnet). Commission des affaires sociales : cinq textes dans la fenêtre 4-30 (jours 5, 8, 21, 23, 30), un sixième permis au jour 31.
+- **Jour 32** : il dépend du jour 31 (C21, point 3 de la passe précédente ; C24). Sans jour 31, rien ne s'y écrit.
+
+### 2. Le tri des 103 (aucun ne passe toutes les règles au jour 31)
+
+- **Déjà au lot (3)** : 2745 (T39), 8641 (T26), 9794 (T06).
+- **Budget ensuite rejeté par l'Assemblée, D-073 point 5 (32)** :
+  - loi de finances 2027, première lecture rejetée le 4 novembre 2026 : 8708, 8738, 8883, 8887, 8889, 9123, 9372, 9484, 9519, 9734, 9746, 9750, 9751 ;
+  - sécurité sociale 2027, première lecture rejetée le 23 octobre 2026 : 8896 à 8899, 8931, 9033, 9064, 9065, 9077, 9089, 9090, 9096 ;
+  - fin de gestion 2026, première lecture rejetée le 12 novembre 2026 : 9808, 9814, 9815, 9893 ;
+  - loi de finances 2026, première partie rejetée le 21 novembre 2025 (scrutin 4241, 1 pour, 404 contre) : 3694, 3695, 4000.
+- **Loi de finances 2026, nouvelle lecture (10)** : 4964 (article liminaire), 4983, 4984, 4996, 5003, 5036, 5037, 5048, 5053, 5080. Le Gouvernement a engagé sa responsabilité sur les deux parties (dossiers DLR5L17N53597 et DLR5L17N53619), puis en lecture définitive (DLR5L17N53689) : un amendement adopté avant l'engagement ne reste que si le Gouvernement le retient. Sort final non établi (D-073 point 7). Seul 4996 a deux groupes d'orateurs de fond par côté.
+- **Dossier plein, D-073 point 6 (3)** : 8442, 8642, 8654 (dossier DLR5L17N54776, T20 et T26).
+- **Même territoire que T39 (2)** : 2760, 2780 (note « Dossier » de T39).
+- **Sécurité sociale 2026 (11 ; dossier DLR5L17N52922, T10 seul au lot)** :
+  - 4561 (article 8 bis A, nouvelle lecture) : la meilleure piste, « égalité ou mérite » sens 1, case prioritaire. Sort tenu (le Sénat rejette la nouvelle lecture le 12 décembre 2025 ; lecture définitive le 16). Mais côté « contre », passage élargi de 40 paragraphes : Yannick Monnet (trois raisons) et Jérôme Guedj (un rappel au règlement, 324 signes) seulement. C14 impossible ;
+  - 4597 (domiciliation) et 4641 : « pour » sert la solidarité, SR sens 0 (D-097 point 1) ;
+  - 4537, 4657, 4659, 4523 : un seul groupe de fond d'un côté, ou vote presque unanime (C14) ; 4657 a aussi une tension indécise ;
+  - 4452 : un montant de l'année passée, aucune mesure à lire ; 4517, 4518 : déjà écartés ;
+  - 3653 (première lecture, article 26) : aucun orateur relié au passage ; « pour » se lirait plutôt EP sens 1 ; la nouvelle lecture a pu rétablir l'article. Écarté.
+- **Fraudes (4 ; dossier DLR5L17N52985)** : 5803, SR sens 0 ; 5733, 5984, 6001 : un seul groupe de fond d'un côté (C14) ; 6001, tension indécise.
+- **Agriculture (7 ; dossier DLR5L17N54085, loi promulguée le 18 août 2026)** : 7178 et 6877, « pour » sert le privé, EP sens 1 (D-097 point 1) ; 6812, 6816, 6876 : un seul groupe de fond « contre » (C14) ; 6836 et 7082 : tension indécise (le débat porte sur la charge des exploitants ou sur l'organisation des achats, aucune des huit tensions ne s'y lit nettement), et 6836 n'a qu'un groupe de fond « contre ».
+- **Famille « sécurité ou liberté » (7)** : 7957, 7966, 8207, 8208, 8218, 8239, 5188 : S, la tension du jour 30 ; tous ont aussi un seul groupe de fond d'un côté, ou aucun (C14).
+- **Autres textes récents (7)** : 6283, SR sens 0 (et la suppression fait tomber le texte entier) ; 4857, « pour » sert la règle nationale de sobriété foncière, P sens 0 ou L sens 1 ; 4372, 4378, 6538, 6539 : C14 ; 8322 : tension « tradition ou changement » probable (Q2 de la passe du vingt-huitième agent), et le texte de la commission mixte paritaire du 7 décembre 2026 n'est pas lu.
+- **Votes de plus de 18 mois au service (17)** : 839, 1463, 1469, 1598, 1599, 1600, 1739, 1772, 2284, 2318, 2324, 2365, 2375, 2387, 2391, 2398, 3016. Tous sauf 1463 et 2318 ont un seul groupe de fond d'un côté, ou un vote presque unanime (C14). 2318 : « pour » sert la précaution, P sens 0. 1463 : une date d'entrée en vigueur, tension indécise.
+- **Limite du crible** : les orateurs de fond sont ceux du passage relié au scrutin (300 signes ou plus). Un orateur inscrit sur l'article longtemps avant peut manquer ; seul 4561 a été élargi.
+
+### 3. Jour 33
+
+- Libre de forme. 5801 y reste la seule piste écrite (`contenu-30/fiche-T46-entree.json`), mais ses deux points ne sont pas levés :
+  - le sort des dispositions sur le registre et les données de connexion demande la décision n° 2026-904 DC ou le texte promulgué, que les sources de l'Assemblée ne donnent pas ;
+  - le risque de tension (« sécurité ou liberté ») ne se lève qu'à la lecture à l'aveugle.
+- Un jour 33 ne sert à rien tant que les jours 31 et 32 sont vides. Rien d'écrit.
+
+### 4. Où en est le jour 31
+
+- **Aucune fiche, aucune vague 18.** Avec la phrase fixe gardée comme forme, aucune des 103 suppressions adoptées ne passe toutes les règles au jour 31.
+- Ce qui reste, et qui n'est pas à Contenu :
+  - lever l'une des règles qui bloquent (phrase fixe comme forme ; C14 pour 4561 avec un orateur à trois raisons ; D-097 point 1 pour une case EP sens 1) : décision de l'équipe ;
+  - ou attendre les votes nouveaux (pas avant le 5 janvier).
+- Deux lectures possibles à la marge, si l'équipe le demande : le texte de la lecture définitive de la loi de finances 2026 (pour 4996) ; le texte de la commission mixte paritaire du 7 décembre 2026 (pour 8322). Aucune ne lève à elle seule une case permise.
