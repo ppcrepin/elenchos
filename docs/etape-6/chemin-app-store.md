@@ -37,7 +37,7 @@ Les durées de l'équipe sont des estimations, pas des mesures. « Porteur » d�
 | L'outil des captures, adapté au jeu complet, puis essayé à blanc | Front-end | les finitions | 2 h |
 | Les notes pour Apple et les textes de la fiche, corrigés (parties 3.4 et 3.6), puis relus | Juridique, UX, Cohérence, Vérificateur | rien | 2 h |
 | Le guide de l'alerte du nettoyage, relu par le Vérificateur ; la version minimale, écrite dans ce même guide, puis relue | Back-end, UX, relectures | rien | 1 h 30 |
-| La relecture de reprise du texte du jour 28, puis son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | rien | sans garantie |
+| Les jours 28, 29 et 30 : faits, entrés au lot (partie 2 ; comptés par Contenu le 26, `rapports/annonce-dimanche-27-textes-contenu.md`). Reste la recherche du jour 31 (partie 2) | Contenu | rien | sans garantie |
 | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (partie 3.2) | UX, Juridique, relectures | rien | 1 à 2 h |
 | Trois questions au porteur, en un seul envoi (partie 8) : la connexion par e-mail, le lien de coupure, l'essai de l'alerte | Orchestrateur, puis porteur | les prix | 5 min pour vous |
 | Porteur, si ce n'est pas déjà fait : le lien du relecteur d'Apple, jamais de 17h30 à 18h30 | Porteur | rien | 15 min |
@@ -245,7 +245,7 @@ Les retouches qui ne dépendaient d'aucune décision sont faites le 25 décembre
 | 9 | La page de Chrome restée ouverte quand la version minimale monte : ce qu'elle affiche (3.1) | Back-end | samedi 26 : fait, lu dans le code |
 | 10 | Les trois questions au porteur, en un seul envoi, avec leurs prix (partie 8) : posées et répondues (D-146) | Orchestrateur | samedi 26, fait |
 | 11 | Le prix du service d'envoi d'e-mails et celui du domaine, lus à la source, et ce que l'e-mail ajoute au chemin (partie 7) : lus (`rapports/email-scaleway-sources.md`) ; l'e-mail vient après la sortie (D-147) | Back-end, orchestrateur | samedi 26, fait |
-| 12 | La relecture de reprise du texte du jour 28 et son entrée au lot ; les vérifications du jour 29 ; l'écriture des jours suivants (partie 2) | Contenu | samedi 26, puis chaque jour |
+| 12 | Les jours 28, 29 et 30 : faits, entrés au lot ; la recherche du jour 31 (partie 2) | Contenu | samedi 26, puis chaque jour |
 | 12 b | L'essai de « Quitter » puis « Tout effacer » sans cercle, sur l'iPhone du porteur : UX et Juridique décident du geste, le guide 3.5 est corrigé et relu (3.2). L'équipe lit aussi dans le code si le portrait d'un membre inventé s'affiche (guide 3.3, geste 9) | UX, Juridique, relectures | samedi 26 |
 | 13 | L'outil des captures adapté, essayé à blanc ; les vrais textes déjà révélés, vus par Juridique | Front-end, Contenu, Juridique | samedi 26 : fait. L'outil est corrigé après trois relectures de code ; le texte est vérifié par Juridique, avec trois réserves, et accepté par UX et la Direction artistique |
 | 14 | Les captures refaites sur la version 25, et leur chemin jusqu'au PC du porteur | Front-end, UX | samedi 26 : faites sur le code de la version 25 et rangées dans le dépôt ; reste leur chemin jusqu'au PC du porteur, lundi 28 |
