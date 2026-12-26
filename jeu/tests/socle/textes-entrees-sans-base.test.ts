@@ -20,7 +20,7 @@ import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU
 import { assainir } from '../../src/serveur/journal.ts';
 import { controlerLesTextes, ecrireLesInscriptions, optionsDeLaLigne } from '../../outils/controle-textes.ts';
 import {
-  casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, P, PHRASE_INVENTEE, reduit, registreDe, rejouer, type Cas,
+  casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, ouvertAu, P, PHRASE_INVENTEE, reduit, registreDe, rejouer, type Cas,
 } from '../../outils/cas-communs-c21.ts';
 import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
 
@@ -41,6 +41,8 @@ function rejouerLesCas(prefixe: string): void {
   for (const c of choisis) assert.deepEqual(rejouer(c.lot, c.entrees, c), c.attendu, `${c.nom} : ${c.explication}`);
 }
 const raisons = (d: { refus: string[] }) => d.refus.map((x) => x.split(' : ')[1]);
+const rejugeeDe = (id: string) => `note|${id}|entrees:cle|entrée rejugée`;
+
 const PAS_UN_DECALAGE = "déplacement déclaré qui n'est ni un décalage d'un rang (depuis sa ligne, et à un rang au plus de son rang d'entrée) ni un échange déclaré";
 const c21 = (lot: FichierTextes, o: OptionsControle) => controlerLot(lot, o).constats.filter((x) => x.controle === 'C21').map(ecrit);
 function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
@@ -435,7 +437,31 @@ describe('les fenêtres complètes, à l’entrée ; celles de la mesure ; celle
     assert.notEqual(bloque('complete-milieu-contraires-adopte')[0], bloque('complete-milieu-contraires-rejete')[0]);
     // Le jour sauté : si son texte comptait, le texte suivant passerait.
     const s = cas('complete-jour-saute');
-    assert.ok(!rejouer(s.lot, ecrireEntrees(registreDe(s.lot, 32)), { ...s, jourDeJeuImport: null }).some((x) => x.startsWith(`bloquant|${idDuRang(33)}|`)));
+    assert.ok(!rejouer(s.lot, ecrireEntrees(registreDe(s.lot, 32)), { ...s, jourDeJeuImport: null, declarations: null }).some((x) => x.startsWith(`bloquant|${idDuRang(33)}|`)));
+  });
+
+  test('un rang placé avant la passe le reste, rejugé ou retiré ; des textes qui entrent ensemble ont le verdict de leur entrée texte par texte (seconde revue, D1 ; Game design)', () => {
+    // Rejugé ou retiré dans la même passe, le rang 40 reste placé : T38 a le même verdict que seul.
+    const bloquants = (nom: string) => rejouer(cas(nom).lot, cas(nom).entrees, cas(nom)).filter((x) => x.startsWith('bloquant|'));
+    for (const nom of ['complete-rang-place-rejuge', 'complete-rang-place-retire']) assert.deepEqual(bloquants(nom), bloquants('complete-rang-place-seul'), nom);
+    const retire = cas('complete-rang-place-retire');
+    assert.deepEqual([retire.declarations?.refus, retire.declarations?.rangsRetires], [[], [40]]);
+    // Le registre écrit ne garde pas le rang retiré : sans lui, la fenêtre [13..40] ne serait pas jugée.
+    assert.ok(!lireEntrees(Buffer.from(retire.entrees!))!.entrees.has(idDuRang(40)));
+    assert.deepEqual(rejouer(retire.lot, retire.entrees, { ...retire, declarations: null }).filter((x) => x.startsWith('bloquant|')), []);
+    // Deux entrées du milieu : le même verdict que seul.
+    assert.deepEqual(bloquants('complete-deux-du-milieu'), bloquants('complete-deux-du-milieu-seul'));
+    // Le milieu et un groupe de fin : le même verdict qu'en deux passes, le texte du milieu sur 30 jours (avec le registre
+    // du cas), puis les trois textes de fin, le texte du milieu inscrit.
+    const groupe = cas('complete-milieu-et-groupe-de-fin');
+    const passe1 = rejouer(lotDeLancement(groupe.lot, 30), groupe.entrees, { ...groupe, declarations: null });
+    const passe2 = rejouer(groupe.lot, ecrireEntrees(registreDe(groupe.lot, 30)), { ...groupe, declarations: null });
+    assert.deepEqual([...passe1, ...passe2].filter((x) => x.startsWith('bloquant|')), bloquants(groupe.nom));
+    assert.deepEqual(passe1, [rejugeeDe(idDuRang(10))]);
+    // Le rejet de procédure du groupe ne déplace pas la borne ; un texte placé au rang 30, si.
+    const rp = cas('complete-groupe-rejet-de-procedure');
+    const avec30 = ecrireEntrees(registreDe(rp.lot, 30, PHRASE_INVENTEE, { sans: [idDuRang(29)] }));
+    assert.deepEqual(rejouer(rp.lot, avec30, rp).filter((x) => x.startsWith('bloquant|')), [`bloquant|${idDuRang(29)}|premier mot du titre:fenetre:3|forme qui annonce le vote`]);
   });
 
   test('un lot de moins de 28 jours placés n’est jugé à l’entrée pour aucune forme ; la mesure lit [1..28] dès trois semaines écrites', () => {
@@ -724,7 +750,23 @@ describe('15. les cas communs, pour les outils Python de Contenu', () => {
       }
       const sautes = registre ? textesSautes(lot, registre) : new Set<string>();
       assert.deepEqual(c.attendu.ecarts, Object.fromEntries([...ecartsMaximaux(lot.textes, registre?.phraseFixe ?? null, sautes)].map(([f, m]) => [f, m.ecart])), c.nom);
-      assert.deepEqual(rejouer(lot, entrees, c), c.attendu.c21, c.nom);
+      const options = { premierJour: c.premierJour, jourDeJeuImport: c.jourDeJeuImport, ...(c.lectures ? { lectures: c.lectures } : {}) };
+      // Les déclarations (seconde revue, D2) : rejouées depuis le registre d'avant, elles rendent le registre du cas, ses
+      // refus et ses rangs retirés ; un outil qui ne les rejoue pas lit le registre du cas et les rangs retirés, et rend
+      // les mêmes constats.
+      if ('declarations' in c) {
+        const { avant, ...declarees } = c.declarations;
+        const d = declarer(lireEntrees(Buffer.from(JSON.stringify(avant)))!, lot, declarees, ouvertAu(c.premierJour, c.jourDeJeuImport));
+        assert.deepEqual(JSON.parse(ecrireEntrees(d.registre)), c.entrees, c.nom);
+        assert.deepEqual({ refus: d.refus, stricte: d.stricte, rangsRetires: [...(d.registre.rangsRetires ?? [])].sort((a, b) => a - b) },
+          c.attendu.declarations, c.nom);
+        assert.deepEqual(c21(lot, { ...options, entrees: d.registre }), c.attendu.c21, c.nom);
+        const sansRejeu = { ...registre!, rangsRetires: new Set<number>(c.attendu.declarations.rangsRetires) };
+        assert.deepEqual(c21(lot, { ...options, entrees: sansRejeu }), c.attendu.c21, c.nom);
+      } else {
+        assert.equal(c.attendu.declarations, undefined, c.nom);
+        assert.deepEqual(rejouer(lot, entrees, { ...options, declarations: null }), c.attendu.c21, c.nom);
+      }
       assert.ok(!JSON.stringify(c).includes('a-ne-pas-ouvrir'));
     }
   });

@@ -182,9 +182,12 @@ export type EntreeDuRegistre = {
 };
 /** Le registre des entrées : la phrase fixe avec laquelle ses clés sont calculées (une chaîne exacte, ou `null` si le
  *  serveur ne la compte pas, D-162 point 2), le premier jour du lot (« AAAA-MM-JJ », celui du réglage du serveur : une
- *  autre valeur est refusée, seconde revue, D6), et ses lignes, par identifiant de texte. */
+ *  autre valeur est refusée, seconde revue, D6), et ses lignes, par identifiant de texte. `rangsRetires`, en mémoire
+ *  seulement (ni lu ni écrit) : les rangs des lignes retirées par `declarer` dans la passe ; ils restent placés
+ *  (`jugerLesEntrees` ; seconde revue, D1). */
 export type RegistreDesEntrees = {
   readonly phraseFixe: string | null; readonly premierJour: string; readonly entrees: ReadonlyMap<string, EntreeDuRegistre>;
+  readonly rangsRetires?: ReadonlySet<number>;
 };
 
 /** Deux lectures, tranchées par D-164 (points 1 et 2) dans le sens des valeurs par défaut, et gardées réglables (pour
@@ -815,9 +818,13 @@ export function entreePasse(a0: number, r0: number, adopte: boolean): boolean {
  *  Les textes qui entrent sont jugés un par un, dans l'ordre des rangs. Pour une forme, chaque fenêtre de 28 rangs
  *  complète qui contient le sien est jugée (D-170 point 2 ; D-155 point 1, précisé). Une fenêtre [d, d + 27] est
  *  complète si elle commence au jour 1 ou après, et si elle finit au plus tard au dernier jour placé que voit le
- *  jugement : le dernier rang des textes qui n'entrent pas (servis, entrés, sautés : un jour sauté compte comme placé),
- *  ou le rang du texte jugé s'il est plus grand, car les textes qui entrent avec lui à un rang plus grand ne sont pas
- *  encore placés (« pour des textes qui entrent ensemble, au rang du texte jugé »). Un texte qui entre à la fin du lot
+ *  jugement : le dernier rang déjà placé avant la passe, ou le rang du texte jugé s'il est plus grand, car les textes
+ *  qui entrent avec lui à un rang plus grand ne sont pas encore placés (D-170 point 2, précisé par Game design : chaque
+ *  texte reçoit le verdict qu'il aurait si le groupe entrait texte par texte, dans l'ordre des rangs). Un rang déjà placé
+ *  avant la passe : celui d'un texte qui n'entre pas (servi, entré, sauté : un jour sauté compte comme placé), ou un rang
+ *  qui avait une ligne au registre, ou dont la ligne a été retirée dans la passe (`declarer`), et qui porte un texte du
+ *  jour : il reste placé même si son texte est rejugé ou remplacé, et ce texte n'y compte pas, comme un jour sauté
+ *  (seconde revue, D1). Les rangs du jour se suivent (C3) : aucun rang vide sous cette borne. Un texte qui entre à la fin du lot
  *  n'est donc jugé que sur la fenêtre qui finit à son rang ; au milieu du lot, sur toutes les fenêtres complètes qui
  *  contiennent son jour, et deux fenêtres contraires peuvent le refuser. Un lot de moins de 28 jours placés n'a aucune
  *  fenêtre complète : aucun texte n'y est jugé pour une forme. Une fenêtre compte les textes servis et entrés, quel que
@@ -879,8 +886,11 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
     entrants.push(t);
   }
 
-  // Le dernier jour placé avant les entrées : celui des textes qui n'entrent pas (D-170 point 2).
-  const placeAvant = Math.max(0, ...jour.filter((t) => comptes.has(t.id) || sautes.has(t.id)).map((t) => t.rang));
+  // Le dernier jour placé avant la passe (D-170 point 2 ; seconde revue, D1) : les textes qui n'entrent pas, et les rangs
+  // qui avaient une ligne (ou dont la ligne a été retirée dans la passe) et portent encore un texte du jour.
+  const rangsDuJour = new Set(jour.map((t) => t.rang));
+  const occupesAvant = [...[...registre.entrees.values()].map((e) => e.rang), ...(registre.rangsRetires ?? [])].filter((r) => rangsDuJour.has(r));
+  const placeAvant = Math.max(0, ...jour.filter((t) => comptes.has(t.id) || sautes.has(t.id)).map((t) => t.rang), ...occupesAvant);
   for (const x of entrants) {
     const fin = Math.max(placeAvant, x.rang);
     const adopte = compteRejet(x) === 'adopte';
@@ -1453,7 +1463,8 @@ export function registreDuLot(v: Verdict, reglage: { readonly phraseFixe: string
  *  jour d'un rang est ouvert : un texte servi ne se déplace pas, et rien ne se déplace vers un jour ouvert.
  *  - un retrait (D-164 point 3 ; D-159 point 2) : la ligne d'un texte qui n'est plus un texte du jour (passé en réserve, ou
  *    sorti du lot) est retirée. Refusé si le texte est encore un texte du jour, ou n'a pas de ligne. Le retrait n'est
- *    jugé par aucune forme : il ne fait rejuger aucun texte ; le texte qui le remplace entre ;
+ *    jugé par aucune forme : il ne fait rejuger aucun texte ; le texte qui le remplace entre. Le rang retiré reste
+ *    placé pour la passe (`rangsRetires` ; seconde revue, D1) ;
  *  - un déplacement dispensé de jugement (D-164 point 2 ; D-166 point 1). Pour chaque texte déclaré : une ligne, un texte
  *    du jour, pas sauté, ni servi ni déplacé vers un jour ouvert, la même clé de formes (un déplacement ne change aucune
  *    forme), et un rang différent de celui de sa ligne (sinon, il n'a pas bougé : refusé). Puis :
@@ -1553,7 +1564,8 @@ export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
     if (!t) refus.push(`${id} : texte déclaré sauté qui n'est pas un texte du jour`);
     else entrees.set(id, { id, rang: t.rang, rangEntree: t.rang, cle: cleDeFormes(t, registre.phraseFixe), saute: true });
   }
-  return { registre: { phraseFixe: registre.phraseFixe, premierJour: registre.premierJour, entrees }, refus, stricte: [...stricte].sort() };
+  const rangsRetires = new Set([...(registre.rangsRetires ?? []), ...casesLibres]);
+  return { registre: { phraseFixe: registre.phraseFixe, premierJour: registre.premierJour, entrees, rangsRetires }, refus, stricte: [...stricte].sort() };
 }
 
 /** L'écart d'une fenêtre pour une forme (D-164 point 5) : avec `a` adoptés et `r` rejetés qui la portent, le minimum

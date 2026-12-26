@@ -32,8 +32,22 @@ const COMPLET = lotInvente({ premierJour: P });
 
 export const idDuRang = (rang: number): string => `T${String(rang + 3).padStart(2, '0')}`;
 
-/** Un cas : le lot, le texte du registre (`null` : pas de registre), les réglages, et les constats de C21 attendus, chacun
- *  écrit « sorte|texte|endroit|motif » (texte vide pour un constat sur le lot), dans l'ordre où C21 les rend. */
+/** Les déclarations de Contenu, comme les options de l'outil (`--deplacements`, `--apres-retrait`, `--sautes`,
+ *  `--retraits`). */
+export type Declarations = {
+  readonly deplacements: readonly string[]; readonly apresRetrait: readonly string[]; readonly sautes: readonly string[];
+  readonly retraits: readonly string[];
+};
+/** Les déclarations d'un cas (seconde revue, D2) : le registre d'avant la passe (le texte du fichier), les déclarations,
+ *  et ce qu'en tire `declarer` : ses refus, la variante stricte, les rangs retirés qui restent placés. */
+export type DeclarationsDuCas = {
+  readonly avant: string; readonly declarees: Declarations; readonly refus: readonly string[]; readonly stricte: readonly string[];
+  readonly rangsRetires: readonly number[];
+};
+
+/** Un cas : le lot, le texte du registre que lit C21 (`null` : pas de registre ; avec des déclarations, celui qui sort de
+ *  `declarer`, tel qu'il s'écrit), les réglages, et les constats de C21 attendus, chacun écrit
+ *  « sorte|texte|endroit|motif » (texte vide pour un constat sur le lot), dans l'ordre où C21 les rend. */
 export type Cas = {
   readonly nom: string;
   readonly explication: string;
@@ -41,11 +55,28 @@ export type Cas = {
   readonly reserves: number;
   readonly lot: FichierTextes;
   readonly entrees: string | null;
+  readonly declarations: DeclarationsDuCas | null;
   readonly premierJour: string;
   readonly jourDeJeuImport: string | null;
   readonly lectures?: LecturesDesEntrees;
   readonly attendu: readonly string[];
 };
+
+/** Les jours ouverts au jour de jeu de l'import, comme les compte l'outil (outils/controle-textes.ts). */
+export const ouvertAu = (premierJour: string, jourDeJeuImport: string | null) => (rang: number): boolean =>
+  jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, rang) <= jourDeJeuImport;
+
+/** Le registre que lit C21 pour un cas : avec des déclarations, celui que rend `declarer` appliqué au registre d'avant,
+ *  comme le fait l'outil ; sinon celui du cas. */
+export function registreDuCas(lot: FichierTextes, entrees: string | null,
+  o: { readonly premierJour: string; readonly jourDeJeuImport: string | null; readonly declarations?: DeclarationsDuCas | null }) {
+  if (o.declarations) {
+    const avant = lireEntrees(Buffer.from(o.declarations.avant));
+    if (avant === null) throw new Error('registre d’avant les déclarations illisible');
+    return declarer(avant, lot, o.declarations.declarees, ouvertAu(o.premierJour, o.jourDeJeuImport));
+  }
+  return { registre: entrees === null ? null : lireEntrees(Buffer.from(entrees)), refus: [], stricte: [] };
+}
 
 /** Un constat de C21, comme les cas l'écrivent. */
 export const ecrit = (x: Constat): string => `${x.sorte}|${x.texte ?? ''}|${x.ou ?? ''}|${x.motif}`;
@@ -99,12 +130,34 @@ const avant18h = (jourCivil: string): string => jourDeJeu(new Date(instantParis(
 
 export function casCommuns(): Cas[] {
   const cas: Cas[] = [];
-  const ajouter = (c: Omit<Cas, 'jours' | 'reserves' | 'premierJour' | 'jourDeJeuImport' | 'entrees'> & {
-    readonly reserves?: number; readonly jourDeJeuImport?: string | null; readonly entrees: RegistreDesEntrees | string | null;
-  }) => cas.push({
-    ...c, jours: c.lot.textes.filter((t) => t.role === 'jour').length, reserves: c.reserves ?? 0, premierJour: P,
-    jourDeJeuImport: c.jourDeJeuImport ?? null, entrees: c.entrees === null || typeof c.entrees === 'string' ? c.entrees : ecrireEntrees(c.entrees),
-  });
+  // Un cas avec des déclarations donne le registre d'avant (`avant`) et les déclarations ; le registre que lit C21 en est
+  // tiré par `declarer`, comme dans l'outil.
+  const ajouter = (c: Omit<Cas, 'jours' | 'reserves' | 'premierJour' | 'jourDeJeuImport' | 'entrees' | 'declarations'> & {
+    readonly reserves?: number; readonly jourDeJeuImport?: string | null;
+  } & ({ readonly entrees: RegistreDesEntrees | string | null } | { readonly avant: RegistreDesEntrees; readonly declarees: Partial<Declarations> })) => {
+    const { reserves, jourDeJeuImport, ...reste } = c;
+    const commun = {
+      jours: c.lot.textes.filter((t) => t.role === 'jour').length, reserves: reserves ?? 0, premierJour: P, jourDeJeuImport: jourDeJeuImport ?? null,
+    };
+    if ('entrees' in reste) {
+      const { entrees, ...r } = reste;
+      cas.push({ ...r, ...commun, declarations: null, entrees: entrees === null || typeof entrees === 'string' ? entrees : ecrireEntrees(entrees) });
+      return;
+    }
+    const { avant, declarees, ...r } = reste;
+    const toutes: Declarations = {
+      deplacements: declarees.deplacements ?? [], apresRetrait: declarees.apresRetrait ?? [], sautes: declarees.sautes ?? [],
+      retraits: declarees.retraits ?? [],
+    };
+    const d = declarer(avant, c.lot, toutes, ouvertAu(P, commun.jourDeJeuImport));
+    cas.push({
+      ...r, ...commun, entrees: ecrireEntrees(d.registre),
+      declarations: {
+        avant: ecrireEntrees(avant), declarees: toutes, refus: d.refus, stricte: d.stricte,
+        rangsRetires: [...(d.registre.rangsRetires ?? [])].sort((a, b) => a - b),
+      },
+    });
+  };
 
   // 2. La fenêtre vieillie.
   const l29v = lotVieilli(29);
@@ -198,7 +251,7 @@ export function casCommuns(): Cas[] {
   });
   ajouter({
     nom: '8-echange-declare', lot: rienNeBouge,
-    entrees: declarer(r29, rienNeBouge, { deplacements: [idDuRang(4), idDuRang(6)] }).registre,
+    avant: r29, declarees: { deplacements: [idDuRang(4), idDuRang(6)] },
     explication: 'Le même échange, déclaré : aucun compte de forme ne bouge ; les lignes prennent les nouveaux rangs, rien n’est rejugé.',
     attendu: [vieillie(TITRE, 2)],
   });
@@ -210,7 +263,7 @@ export function casCommuns(): Cas[] {
   });
   ajouter({
     nom: '8-voisins-echange-declare', lot: decalage,
-    entrees: declarer(r29, decalage, { deplacements: [idDuRang(6), idDuRang(7)] }).registre,
+    avant: r29, declarees: { deplacements: [idDuRang(6), idDuRang(7)] },
     explication: 'Le même échange de voisins, déclaré : c’est un échange, pas deux décalages (D-166 point 1) ; un compte de forme bouge, la déclaration est refusée, les deux textes sont rejugés.',
     attendu: [rejugee(idDuRang(7), 'rang'), rejugee(idDuRang(6), 'rang'), `bloquant|${idDuRang(6)}|premier mot du titre:fenetre:2|forme qui annonce le vote`],
   });
@@ -222,7 +275,7 @@ export function casCommuns(): Cas[] {
   const voisinsEchanges = muter(voisins, (l) => { parId(l, idDuRang(4)).rang = 5; parId(l, idDuRang(5)).rang = 4; });
   ajouter({
     nom: '8-voisins-echange-ou-rien-ne-bouge', lot: voisinsEchanges,
-    entrees: declarer(registreDe(voisins, 29), voisinsEchanges, { deplacements: [idDuRang(4), idDuRang(5)] }).registre,
+    avant: registreDe(voisins, 29), declarees: { deplacements: [idDuRang(4), idDuRang(5)] },
     explication: 'T07 et T08, « Tramways », type texte, rejetés, échangent les rangs 4 et 5, déclarés : rien ne bouge, rien n’est rejugé. [2..29] (1 A pour 4 R) donne sa note.',
     attendu: [vieillie(TITRE, 2)],
   });
@@ -230,7 +283,7 @@ export function casCommuns(): Cas[] {
   const l30v = lotVieilli(30);
   const decale = muter(l30v, (l) => { parId(l, 'T32').rang = 30; parId(l, 'T33').rang = 29; });
   ajouter({
-    nom: '8-decalage-declare', lot: decale, entrees: declarer(r29, decale, { deplacements: ['T32'] }).registre,
+    nom: '8-decalage-declare', lot: decale, avant: r29, declarees: { deplacements: ['T32'] },
     explication: 'T32 (« Robots », A) décalé d’un rang, déclaré : aucun écart ne passe à deux, il n’est pas rejugé. T33 entre au rang 29 et passe. [2..29] donne sa note.',
     attendu: [vieillie(TITRE, 2)],
   });
@@ -288,7 +341,7 @@ export function casCommuns(): Cas[] {
   });
   ajouter({
     nom: '9-reserve-promue-retrait-declare', lot: promu('garde'), reserves: 3,
-    entrees: declarer(registreDe(avantPromotion, 29), promu('garde'), { retraits: ['T32'] }).registre,
+    avant: registreDe(avantPromotion, 29), declarees: { retraits: ['T32'] },
     explication: 'Le retrait de T32 déclaré : sa ligne est retirée, rien n’est rejugé ; T67 entre et passe.', attendu: [vieillie(TITRE, 2)],
   });
   ajouter({
@@ -437,7 +490,7 @@ export function casCommuns(): Cas[] {
       const lot = saute(config, issue35);
       ajouter({
         nom: `saute-${nomConfig}-${issue35}`, lot, jourDeJeuImport: ouvert32,
-        entrees: declarer(registreDe(lot, 31), lot, { sautes: [idDuRang(32)] }).registre,
+        avant: registreDe(lot, 31), declarees: { sautes: [idDuRang(32)] },
         explication: `Configuration ${nomConfig.toUpperCase()}, T35 ${issue35 === 'adopte' ? 'adopté' : 'rejeté'} et déclaré sauté : T36 passe.`,
         attendu: [],
       });
@@ -446,7 +499,7 @@ export function casCommuns(): Cas[] {
   const ySaute = saute([21, 24, 26], 'rejete');
   ajouter({
     nom: 'saute-avant-son-jour', lot: ySaute, jourDeJeuImport: avant18h(ajouterJours(P, 31)),
-    entrees: declarer(registreDe(ySaute, 31), ySaute, { sautes: [idDuRang(32)] }).registre,
+    avant: registreDe(ySaute, 31), declarees: { sautes: [idDuRang(32)] },
     explication: 'Le même lot, contrôlé à 17h59 : le jour de T35 n’est pas ouvert, il ne peut pas être sauté.',
     attendu: [`bloquant|${idDuRang(32)}|entrees|sauté avant son jour`],
   });
@@ -465,8 +518,9 @@ export function casCommuns(): Cas[] {
 
   // Les fenêtres complètes (D-170 point 2) : un texte qui porte une forme est jugé, à son entrée, sur les fenêtres de
   // 28 rangs complètes qui contiennent son jour ; une fenêtre [d, d + 27] est complète si d ≥ 1 et si elle finit au plus
-  // tard au dernier jour placé (pour des textes qui entrent ensemble, au rang du texte jugé). Un jour sauté compte comme
-  // placé, et son texte n'entre dans aucun compte.
+  // tard au dernier jour placé avant la passe, ou au rang du texte jugé s'il est plus grand (des textes qui entrent
+  // ensemble : chacun a le verdict qu'il aurait si le groupe entrait texte par texte, dans l'ordre des rangs). Un jour
+  // sauté compte comme placé, et son texte n'entre dans aucun compte.
   const avantJour1 = muter(base(29), (l) => tramways(l, 1, 5, 10, 12));
   const jour1 = muter(avantJour1, (l) => tramways(l, 3));
   ajouter({
@@ -477,7 +531,7 @@ export function casCommuns(): Cas[] {
   const sauteComplete = saute([21, 24, 26], 'adopte', 'rejete');
   ajouter({
     nom: 'complete-jour-saute', lot: sauteComplete, jourDeJeuImport: ouvert32,
-    entrees: declarer(registreDe(sauteComplete, 31), sauteComplete, { sautes: [idDuRang(32)] }).registre,
+    avant: registreDe(sauteComplete, 31), declarees: { sautes: [idDuRang(32)] },
     explication: 'Configuration Y (« Tramways » à 21 A, 24 et 26 R), T35 (rang 32, « Tramways », A) déclaré sauté, T36 (rang 33, « Tramways », R) entre. Le jour sauté compte comme placé : [6..33] est complète, et jugée. T35 n’y compte pas : 1 A pour 3 R avec T36, bloqué. Si T35 comptait, 2 A pour 3 R passerait ; si le jour sauté rendait la fenêtre incomplète, T36 ne serait pas jugé.',
     attendu: [bloque(33, TITRE, 6)],
   });
@@ -514,6 +568,64 @@ export function casCommuns(): Cas[] {
     });
   }
 
+  // Un rang déjà placé avant la passe reste placé (seconde revue, D1) : même si son texte est rejugé, ou si sa ligne est
+  // retirée et sa case reprise dans la même passe. Ce texte n'y compte pas, comme un jour sauté. 40 jours, tous inscrits ;
+  // « Tramways » à 12 et 14 (R), 13 et 15 (A) ; T38 (rang 35, A) prend « Tramways ».
+  const sonde = (reserves: number) => muter(base(40, reserves), (l) => tramways(l, 12, 13, 14, 15));
+  const sondeSeul = muter(sonde(0), (l) => tramways(l, 35));
+  ajouter({
+    nom: 'complete-rang-place-seul', lot: sondeSeul, entrees: registreDe(sonde(0), 40),
+    explication: 'T38 (rang 35, A) prend « Tramways », seul : ses fenêtres complètes vont de [8..35] à [13..40]. [13..40] compte 3 A pour 1 R avec lui : bloqué.',
+    attendu: [rejugee(idDuRang(35), 'cle'), bloque(35, TITRE, 13)],
+  });
+  const sondeRejuge = muter(sondeSeul, (l) => { jour(l, 40).titre = "Lanternes de l'essai numéro 40"; });
+  ajouter({
+    nom: 'complete-rang-place-rejuge', lot: sondeRejuge, entrees: registreDe(sonde(0), 40),
+    explication: 'Le même, pendant que T43 (rang 40) change de premier mot, rejugé dans la même passe. Le rang 40 était placé avant la passe : il le reste, et [13..40] est jugée pour T38 (T43 n’y compte pas) : bloqué. Si le rang 40 ne comptait plus comme placé, T38 ne serait jugé que jusqu’à [12..39] (3 A pour 2 R) et passerait.',
+    attendu: [rejugee(idDuRang(35), 'cle'), rejugee(idDuRang(40), 'cle'), bloque(35, TITRE, 13)],
+  });
+  const sondeRetrait = muter(sonde(1), (l) => {
+    tramways(l, 35);
+    Object.assign(parId(l, idDuRang(40)), { role: 'reserve', rang: 1 });
+    Object.assign(parId(l, 'T67'), { role: 'jour', rang: 40 });
+  });
+  ajouter({
+    nom: 'complete-rang-place-retire', lot: sondeRetrait, reserves: 1, avant: registreDe(sonde(1), 40), declarees: { retraits: [idDuRang(40)] },
+    explication: 'Le même, pendant que T43 (rang 40) est retiré, déclaré (« --retraits »), et que la réserve T67 prend sa case : le rang 40 était placé avant la passe, il le reste (« rangsRetires ») ; [13..40] est jugée pour T38 : bloqué. T67 entre au rang 40, et passe.',
+    attendu: [rejugee(idDuRang(35), 'cle'), bloque(35, TITRE, 13)],
+  });
+  // Des textes qui entrent ensemble (Game design, partie 4) : chaque texte reçoit le verdict qu'il aurait si le groupe
+  // entrait texte par texte, dans l'ordre des rangs.
+  const milieu = muter(base(40), (l) => tramways(l, 6, 30, 31, 33));
+  const milieuA = muter(milieu, (l) => tramways(l, 15));
+  ajouter({
+    nom: 'complete-deux-du-milieu-seul', lot: milieuA, entrees: registreDe(milieu, 40),
+    explication: '« Tramways » à 6 et 30 (R), 31 et 33 (A), 40 jours tous inscrits. T18 (rang 15, A) le prend : [1..28] à [6..33] passent (au plus 3 A pour 2 R) ; [7..34] compte 3 A pour 1 R avec lui : bloqué.',
+    attendu: [rejugee(idDuRang(15), 'cle'), bloque(15, TITRE, 7)],
+  });
+  const milieuAB = muter(milieuA, (l) => { jour(l, 34).titre = "Lanternes de l'essai numéro 34"; });
+  ajouter({
+    nom: 'complete-deux-du-milieu', lot: milieuAB, entrees: registreDe(milieu, 40),
+    explication: 'Le même, pendant que T37 (rang 34) change de premier mot : deux entrées du milieu. [7..34] contient le rang 34 : elle est jugée pour T18, sans T37 : bloqué, comme seul. Si une fenêtre qui contient un texte du groupe d’un rang plus grand n’était pas jugée, T18 passerait.',
+    attendu: [rejugee(idDuRang(15), 'cle'), rejugee(idDuRang(34), 'cle'), bloque(15, TITRE, 7)],
+  });
+  const avantFin = (jours: number) => muter(base(jours), (l) => { tramways(l, 3, 5, 12, 14); amendement(l, 4, 'adopte'); });
+  const milieuEtFin = muter(avantFin(33), (l) => tramways(l, 10));
+  ajouter({
+    nom: 'complete-milieu-et-groupe-de-fin', lot: milieuEtFin, entrees: registreDe(avantFin(33), 30),
+    explication: '« Tramways » à 3, 4 et 5 (A), 12 et 14 (R) ; 30 jours inscrits. T13 (rang 10, R) prend « Tramways », pendant que T34 à T36 (rangs 31 à 33) entrent. T13 n’est jugé que jusqu’au rang 30, le dernier des textes qui n’entrent pas : [1..28] à [3..30] comptent 3 A pour 3 R, il passe. Jugé jusqu’au rang 33, il serait bloqué à [5..32] (1 A pour 3 R). Le même verdict qu’en deux passes : T13 seul sur 30 jours, puis les trois textes de fin.',
+    attendu: [rejugee(idDuRang(10), 'cle')],
+  });
+  const groupeProcedure = muter(base(30), (l) => {
+    tramways(l, 2, 3, 5, 6, 29);
+    Object.assign(jour(l, 30).vote, { objet: 'motion', issue: 'rejete', etape: 'aucune', suite: null, rejetDeProcedure: true });
+  });
+  ajouter({
+    nom: 'complete-groupe-rejet-de-procedure', lot: groupeProcedure, entrees: registreDe(groupeProcedure, 28),
+    explication: '« Tramways » à 2 et 6 (R), 3 et 5 (A). T32 (rang 29, A) le prend et T33 (rang 30), un rejet de procédure, entrent ensemble. Pour T32, la borne reste son rang : [2..29] (3 A pour 2 R) passe. Si le rejet de procédure comptait comme placé, [3..30] (3 A pour 1 R) le bloquerait. T33 n’est jugé pour aucune forme.',
+    attendu: [],
+  });
+
   // Les fenêtres de la mesure (D-170 point 3, deuxième tiret) : les complètes, et celles qui finissent au plus 7 jours
   // après le dernier jour écrit. Les deux lots sont entièrement inscrits : seules les notes changent.
   const pasFinie = muter(base(30), (l) => tramways(l, 1, 3, 4, 6, 8, 10));
@@ -534,7 +646,7 @@ export function casCommuns(): Cas[] {
   const echangeTard = muter(base30, (l) => { parId(l, idDuRang(26)).rang = 28; parId(l, idDuRang(28)).rang = 26; });
   ajouter({
     nom: 'echange-fenetre-pas-finie', lot: echangeTard,
-    entrees: declarer(registreDe(base30, 30), echangeTard, { deplacements: [idDuRang(26), idDuRang(28)] }).registre,
+    avant: registreDe(base30, 30), declarees: { deplacements: [idDuRang(26), idDuRang(28)] },
     explication: 'T29 (« Ponts », R) et T31 (« Kiosques », R) échangent les rangs 26 et 28, déclarés. Les comptes ne bougent que dans [27..54] et [28..55], pas finies et hors de la mesure : l’échange les lit, la déclaration est refusée, les deux textes sont rejugés à leurs nouveaux rangs, et passent.',
     attendu: [rejugee(idDuRang(28), 'rang'), rejugee(idDuRang(26), 'rang')],
   });
@@ -550,9 +662,9 @@ export function reduit(t: TexteDuLot): Record<string, unknown> {
     ...(t.erratum === null ? {} : { erratum: t.erratum }),
   };
 }
-/** Le lot de base du fichier : le plus long des cas (33 jours, 3 réserves). Les textes d'un cas sont les textes du jour de
+/** Le lot de base du fichier : le plus long des cas (40 jours, 3 réserves). Les textes d'un cas sont les textes du jour de
  *  rang 1 à `jours` et les réserves de rang 1 à `reserves` de ce lot, remplacés par ceux que le cas récrit. */
-const JOURS_DE_BASE = 33;
+const JOURS_DE_BASE = 40;
 const RESERVES_DE_BASE = 3;
 const sansEntree = (l: FichierTextes) => l.textes.filter((t) => t.role !== 'entree');
 const egalJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -570,8 +682,12 @@ export function casEnJson(c: Cas): unknown {
   return {
     nom: c.nom, explication: c.explication, jours: c.jours, reserves: c.reserves, premierJour: c.premierJour,
     jourDeJeuImport: c.jourDeJeuImport, lectures: c.lectures ?? null, entrees: c.entrees === null ? null : JSON.parse(c.entrees),
+    ...(c.declarations === null ? {} : { declarations: { avant: JSON.parse(c.declarations.avant), ...c.declarations.declarees } }),
     textes: recrits.map(reduit),
     attendu: {
+      ...(c.declarations === null ? {} : {
+        declarations: { refus: c.declarations.refus, stricte: c.declarations.stricte, rangsRetires: c.declarations.rangsRetires },
+      }),
       cles: Object.fromEntries(recrits.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, phrase)])),
       ecarts: Object.fromEntries([...ecartsMaximaux(c.lot.textes, phrase, registre ? textesSautes(c.lot, registre) : new Set())]
         .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([f, m]) => [f, m.ecart])),
@@ -596,7 +712,13 @@ export function fichierDesCas(): string {
       + 'rang écrit, où un rang sauté compte comme écrit ; un texte sauté n’entre dans aucun compte ; aucune fenêtre sous 21 '
       + 'rangs écrits, et la carte est vide ; une forme s’écrit '
       + '« titre:<premier mot> », « objet:<objet> » ou « phrase ») et les constats de C21, « sorte|texte|endroit|motif », dans '
-      + 'l’ordre. La phrase fixe est inventée.',
+      + 'l’ordre. Un cas avec des déclarations de Contenu (« declarations », absente sinon ; seconde revue, D2) donne le registre '
+      + 'd’avant la passe (« avant ») et les listes des options de l’outil (« deplacements », « apresRetrait », « sautes », '
+      + '« retraits ») ; « entrees » est alors le registre qu’en tire la déclaration, tel qu’il s’écrit, et « attendu.declarations » '
+      + 'ses refus (« identifiant : raison »), la variante stricte, et les rangs retirés dans la passe (« rangsRetires »), qui '
+      + 'restent placés pour C21 sans être écrits au registre. Un outil qui rejoue la déclaration part de « avant » ; un outil qui '
+      + 'ne la rejoue pas lit « entrees » et compte « rangsRetires » comme placés. Les jours ouverts sont ceux du jour de jeu de '
+      + 'l’import. La phrase fixe est inventée.',
     base: lotDeBase.map(reduit),
     clesDeBase: Object.fromEntries(lotDeBase.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, null)])),
   };
@@ -619,11 +741,14 @@ export function lotDuCas(c: { jours: number; reserves: number; textes: readonly 
   return { ...depart, textes };
 }
 
-/** Rejoue un cas : les constats de C21, écrits comme dans les cas. */
-export function rejouer(lot: FichierTextes, entrees: string | null, o: { premierJour: string; jourDeJeuImport: string | null; lectures?: LecturesDesEntrees | null }): string[] {
+/** Rejoue un cas : les constats de C21, écrits comme dans les cas. Avec des déclarations, elles s'appliquent d'abord au
+ *  registre d'avant (`registreDuCas`), comme dans l'outil. */
+export function rejouer(lot: FichierTextes, entrees: string | null,
+  o: { premierJour: string; jourDeJeuImport: string | null; lectures?: LecturesDesEntrees | null; declarations?: DeclarationsDuCas | null }): string[] {
+  const { registre } = registreDuCas(lot, entrees, o);
   const v = controlerLot(lot, {
     premierJour: o.premierJour, jourDeJeuImport: o.jourDeJeuImport, ...(o.lectures ? { lectures: o.lectures } : {}),
-    ...(entrees === null ? {} : { entrees: lireEntrees(Buffer.from(entrees)) }),
+    ...(entrees === null && !o.declarations ? {} : { entrees: registre }),
   });
   return v.constats.filter((x) => x.controle === 'C21').map(ecrit);
 }
