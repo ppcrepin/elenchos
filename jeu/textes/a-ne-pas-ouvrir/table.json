@@ -622,23 +622,22 @@
    "sujet": "Réserver l'aide à mourir aux souffrances que rien ne soulage"
   },
   {
-   "scrutin": null,
+   "role": "jour",
+   "rang": 31,
+   "id": "T46",
    "tension": "SR",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement Q)",
-   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
-   "supprimer": true,
-   "etat": "à remplacer",
-   "confiance": "basse",
-   "objet": "amendement",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "article",
    "formes": [
-    "objet:amendement",
-    "Supprimer",
-    "ligne fixe de suppression"
+    "Suspendre",
+    "objet:article"
    ],
-   "role": "jour",
-   "rang": 31
+   "scrutin": 5801,
+   "etat": "rédigé (fiche)",
+   "sujet": "Suspendre l'allocation chômage sur des indices de fraude"
   },
   {
    "scrutin": null,
@@ -712,6 +711,25 @@
   },
   {
    "scrutin": null,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Q)",
+   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21) ; sens 0 depuis l'entrée de T46 au jour 31 (26 décembre 2026, recommandation de Contenu retenue par délégation : au sens 1, C23)",
+   "supprimer": true,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
+   ],
+   "role": "jour",
+   "rang": 36
+  },
+  {
+   "scrutin": null,
    "tension": "EP",
    "sens": 0,
    "issue": "rejete",
@@ -725,7 +743,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 36
+   "rang": 37
   },
   {
    "scrutin": null,
@@ -742,7 +760,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 37
+   "rang": 38
   },
   {
    "scrutin": 9242,
@@ -759,7 +777,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 38
+   "rang": 39
   },
   {
    "scrutin": 3061,
@@ -777,7 +795,7 @@
     "objet:texte"
    ],
    "role": "jour",
-   "rang": 39
+   "rang": 40
   },
   {
    "scrutin": null,
@@ -794,7 +812,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 40
+   "rang": 41
   },
   {
    "scrutin": null,
@@ -811,7 +829,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 41
+   "rang": 42
   },
   {
    "scrutin": null,
@@ -828,7 +846,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 42
+   "rang": 43
   },
   {
    "scrutin": null,
@@ -845,7 +863,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 43
+   "rang": 44
   },
   {
    "scrutin": null,
@@ -862,7 +880,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 44
+   "rang": 45
   },
   {
    "scrutin": null,
@@ -879,7 +897,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 45
+   "rang": 46
   },
   {
    "scrutin": null,
@@ -896,7 +914,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 46
+   "rang": 47
   },
   {
    "scrutin": null,
@@ -913,7 +931,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 47
+   "rang": 48
   },
   {
    "scrutin": null,
@@ -930,7 +948,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 48
+   "rang": 49
   },
   {
    "supprimer": false,
@@ -947,7 +965,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 49
+   "rang": 50
   },
   {
    "scrutin": null,
@@ -964,7 +982,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 50
+   "rang": 51
   },
   {
    "scrutin": null,
@@ -981,7 +999,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 51
+   "rang": 52
   },
   {
    "scrutin": 7880,
@@ -998,7 +1016,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 52
+   "rang": 53
   },
   {
    "scrutin": null,
@@ -1015,7 +1033,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 53
+   "rang": 54
   },
   {
    "scrutin": 8956,
@@ -1034,7 +1052,7 @@
     "ligne fixe de suppression"
    ],
    "role": "jour",
-   "rang": 54
+   "rang": 55
   },
   {
    "scrutin": null,
@@ -1051,7 +1069,7 @@
     "objet:amendement"
    ],
    "role": "jour",
-   "rang": 55
+   "rang": 56
   }
  ]
 }

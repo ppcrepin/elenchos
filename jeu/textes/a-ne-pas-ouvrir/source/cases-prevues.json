@@ -208,10 +208,10 @@
   {
    "scrutin": null,
    "tension": "SR",
-   "sens": 1,
+   "sens": 0,
    "issue": "adopte",
    "commission": "à déterminer (remplacement Q)",
-   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21)",
+   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21) ; sens 0 depuis l'entrée de T46 au jour 31 (26 décembre 2026, recommandation de Contenu retenue par délégation : au sens 1, C23)",
    "supprimer": true,
    "etat": "à remplacer",
    "confiance": "basse",

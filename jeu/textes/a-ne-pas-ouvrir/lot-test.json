@@ -3605,6 +3605,109 @@
       ],
       "erratum": null,
       "empreinte": "93d39dd7ea6a4241c14460b8fcf8443de2008c583de1053d7599e9663249a1a1"
+    },
+    {
+      "id": "T46",
+      "role": "jour",
+      "rang": 31,
+      "titre": "Suspendre l'allocation chômage sur des indices de fraude",
+      "lignes": [
+        "France Travail pourrait suspendre l'allocation d'un chômeur soupçonné de fraude.",
+        "Il faudrait plusieurs indices sérieux ; la suspension durerait trois mois au plus.",
+        "Le foyer garderait au moins l'équivalent du RSA et pourrait contester la mesure."
+      ],
+      "tension": "SR",
+      "sens": 1,
+      "commission": "commission des affaires sociales",
+      "auteur": {
+        "type": "gouvernement",
+        "depot": "2025-10-14"
+      },
+      "vote": {
+        "objet": "article",
+        "issue": "adopte",
+        "etape": "navette",
+        "date": "2026-02-27",
+        "suite": null,
+        "rejetDeProcedure": false
+      },
+      "scrutin": {
+        "legislature": 17,
+        "numero": 5801
+      },
+      "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5801",
+      "raisons": [
+        {
+          "id": "r1",
+          "cote": "pour",
+          "pole": 1,
+          "texte": "Il n'est pas normal que des fraudeurs vivent de l'argent versé par ceux qui travaillent.",
+          "depute": {
+            "nom": "Jocelyn Dessigny",
+            "feminin": false,
+            "groupe": "Rassemblement National",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N173",
+            "date": "2026-02-27",
+            "extrait": "Il faut donc y répondre – et cet article y répond en partie. Il n'est pas normal que des fraudeurs puissent vivre de la solidarité nationale, solidarité financée par ceux qui travaillent."
+          }
+        },
+        {
+          "id": "r2",
+          "cote": "pour",
+          "pole": "aucun",
+          "texte": "La suspension n'est qu'une possibilité : la mesure est provisoire et n'a rien d'automatique.",
+          "depute": {
+            "nom": "Patrick Hetzel",
+            "feminin": false,
+            "groupe": "Droite Républicaine",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N173",
+            "date": "2026-02-27",
+            "extrait": "L'amendement vise à supprimer la possibilité, conférée par le texte à l'opérateur France Travail, de suspendre à titre conservatoire le versement d'une allocation lorsqu'il soupçonne sérieusement une fraude. L'alinéa 9 mentionne explicitement ce caractère de possibilité : « Le directeur général de l'opérateur France Travail peut procéder à la suspension conservatoire de tous paiements au titre de ladite allocation. » Les mots ont un sens :…"
+          }
+        },
+        {
+          "id": "r3",
+          "cote": "contre",
+          "pole": 0,
+          "texte": "Réduit au RSA, un chômeur subit des frais en cascade et met des mois, voire des années, à s'en relever.",
+          "depute": {
+            "nom": "Louis Boyard",
+            "feminin": false,
+            "groupe": "La France insoumise - Nouveau Front Populaire",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N173",
+            "date": "2026-02-27",
+            "extrait": "Je le répète, on va suspendre des allocations chômage, donc ce qui permet aux gens de vivre, sur la base de simples suspicions. La peine s'apparente à une mort financière et sociale. J'ai cité des chiffres sur le coût de la vie. Quand on ne laisse aux gens qu'un RSA, ils subissent une série de majorations, dont ils mettent des mois, parfois même des années, à se relever."
+          }
+        },
+        {
+          "id": "r4",
+          "cote": "contre",
+          "pole": "aucun",
+          "texte": "La fraude ne touche que 0,3 % des allocations chômage : les sommes en jeu sont minimes.",
+          "depute": {
+            "nom": "Sophie Taillé-Polian",
+            "feminin": true,
+            "groupe": "Écologiste et Social",
+            "elision": "de"
+          },
+          "source": {
+            "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N173",
+            "date": "2026-02-27",
+            "extrait": "Je vous appelle à la raison, chers collègues : nous débattons depuis des heures de montants à recouvrer ridicules – 0,3 % des allocations chômage font l'objet de fraudes. L'équilibre de nos finances publiques et celui de l'assurance sociale ne dépendent pas de ce problème."
+          }
+        }
+      ],
+      "erratum": null,
+      "empreinte": "4ab4f0bcaf66d0882a0868de82f8ff8d212ec41e98ef8bc6e31964e87e74c3c3"
     }
   ]
 }

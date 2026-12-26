@@ -2138,3 +2138,17 @@ Les trois formes jugées à l'entrée, sur la lecture de D-159 point 2, T46 au j
 
 - T46 attend la relecture à l'aveugle de la nouvelle r2, puis l'accord de l'orchestrateur. À l'entrée : la case Q (section 5), `planifier.py`, `table_md.py`, `construire.py` (rien à inscrire au registre) et les deux clés (section 5).
 - Jour 32 : inchangé (suite 7).
+
+## 26 décembre 2026 (suite 9) — trente-troisième agent Contenu : T46 entrée au jour 31
+
+*Brief de l'orchestrateur : accord pour l'entrée de T46 au jour 31 ; les deux reprises sont rendues, au modèle de relecture ; la case « remplacement Q » est gardée, avec l'autre sens de sa tension (recommandation de Contenu, retenue par délégation). Script : `contenu-33-scripts/entrer46.py` ; sauvegarde des fichiers d'avant : `contenu-33/sauvegarde/` (scratchpad).*
+
+- **Reprises rangées** :
+  - annotation à l'aveugle de la nouvelle r2, seule (`verifications/vague-18/annotation-reprise/`) : 1 élément, **0 écart** (comparaison refaite sur les copies rangées). Doutes jugés (A.7 point 10) : la valeur, « aucune des deux » retenue, seconde lecture vers la solidarité écartée par l'annotateur (la raison ne parle que du mécanisme) ; le côté, doute faible, écarté. Aucune lecture concurrente retenue ; note « Annotation (reprise) » ;
+  - fidélité de l'extrait court (`verifications/vague-18/fidelite/fidelite-r2.md`) : **juste**, aucune correction ; l'extrait court est gardé (décision de l'orchestrateur) ; note « Fidélité (reprise) ».
+- **L'entrée** (`entrer46.py`) : T46 au rang 31 dans `source/lot-source.json`, ajoutée à la fin du fichier (l'ordre du fichier, qui n'est pas trié, est gardé) ; note « Attente » remplacée par « Annotation (reprise) », « Fidélité (reprise) », « Place » et « Entrée » ; fiche retirée de `source/en-attente/` (restent 7260 et T15).
+- **Case « remplacement Q »** (`source/cases-prevues.json`) : gardée (une suppression adoptée), passée du sens 1 au sens 0 ; la raison est notée dans son sujet. `planifier.py` la place au jour 36.
+- **Outils** : `planifier.py` (ordre trouvé à l'essai 1, 59 cases), `table_md.py`, `construire.py --premier-jour 2026-12-21 --premier-jour 2026-12-22` : 34 textes, **0 bloquant** (lot écrit et table entière), 46 à confirmer (mêmes lignes qu'à l'essai `contenu-33/tableQ/`, dans un autre ordre). `table.json` identique à l'essai, au sujet de la case Q près ; dans `lot-test.json`, les 33 textes déjà au lot sont inchangés, empreinte comprise, et T46 est celle de la copie corrigée (empreinte `4ab4f0bc`). Registre de la phrase fixe inchangé (T46 ne la porte pas ; pas de `--entree`).
+- **Clés posées** (29 au total) : `C18:T46:4ab4f0bc:lignes[0]` et `C24:lot:-:tension:SR:6` (D-074 point 5, décision par délégation).
+- **Serveur** (`--lancement --comptes`, P = 21 puis 22, avec et sans `--organes`) : **OK**, 34 textes. **`npm run -s controle`** dans `jeu/` : **code 0** (`contenu-33/npm-controle-46.txt`). Pas de vrai démarrage sur une base jetable : il demande un processus détaché, que le brief interdit.
+- **Le jour 32 de la table** reste la case « remplacement L » (suppression adoptée), comme le serveur l'exige (suite 6, section 3) ; rien ne la pourvoit dans le stock (suite 6, section 5).
