@@ -1461,11 +1461,13 @@ export function registreDuLot(v: Verdict, reglage: { readonly phraseFixe: string
  *      compris (D-166 point 1, troisième tiret) ; passe si aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs,
  *      finie ou non (D-170 point 3 ; les autres comptes, D-028, tensions et commissions, restent à l'outil de Contenu).
  *      Chaque texte prend le rang d'entrée de l'autre (Game design, précision 1) ;
- *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang au plus de son rang d'entrée (le
- *      retour au rang d'entrée en est un). Avec `apresRetrait`, un second décalage dans le même sens est aussi un
- *      décalage s'il comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) :
- *      un rang de plus que sa ligne, dans le sens de son premier décalage, vers le rang de la ligne retirée, sans le
- *      dépasser. Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble passent la
+ *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang de sa ligne, et à un rang au plus
+ *      de son rang d'entrée (le retour au rang d'entrée en est un ; un saut de deux rangs en une déclaration n'en est
+ *      pas un, seconde revue, D3). Avec `apresRetrait`, un second décalage dans le même sens est aussi un décalage s'il
+ *      comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) : un rang de plus
+ *      que sa ligne, dans le sens de son premier décalage, vers le rang de la ligne retirée, sans le dépasser, et chaque
+ *      rang entre son nouveau rang et la case, la case comprise, tenu par un décalage déclaré dans le même sens
+ *      (seconde revue, D4). Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble passent la
  *      condition de D-166 point 1 (`conditionDuDecalage`). La ligne prend le nouveau rang ; le rang d'entrée ne change
  *      pas ;
  *  - un texte sauté (D-075 ; un texte placé à un rang dont le jour s'est ouvert vide) : sa ligne est marquée `saute`, à
@@ -1516,16 +1518,30 @@ export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
     entrees.set(id, { ...e, rang: t.rang, rangEntree: autre.e.rangEntree });
     entrees.set(autre.t.id, { ...autre.e, rang: autre.t.rang, rangEntree: e.rangEntree });
   }
+  // Un rang tenu par un texte déclaré, décalé d'un rang depuis sa ligne, dans le sens `pas` (hors échange).
+  const tenuParUnDecalage = (rang: number, pas: number): boolean => [...declares.values()]
+    .some((y) => y.t.rang === rang && !echanges.has(y.t.id) && y.t.rang - y.e.rang === pas);
   const decalages: { t: TexteDuLot; e: EntreeDuRegistre }[] = [];
   for (const [id, x] of declares) {
     if (echanges.has(id)) continue;
     const { t, e } = x;
     const depuisLEntree = t.rang - e.rangEntree;
     const pas = t.rang - e.rang;
-    const comble = apresRetrait.has(id) && Math.abs(depuisLEntree) === 2 && Math.abs(pas) === 1 && Math.sign(depuisLEntree) === Math.sign(pas)
-      && casesLibres.some((r) => Math.sign(r - e.rang) === Math.sign(pas) && Math.abs(r - e.rang) >= 1);
-    if (Math.abs(depuisLEntree) <= 1 || comble) decalages.push(x);
-    else refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang depuis son rang d'entrée ni un échange déclaré`);
+    // Le second décalage qui comble la case d'un retrait (seconde revue, D4) : la case est à son nouveau rang, ou devant
+    // lui, et chaque rang entre les deux, la case comprise, est tenu par un décalage déclaré dans le même sens.
+    const comble = apresRetrait.has(id) && Math.abs(depuisLEntree) === 2 && Math.abs(pas) === 1 && Math.sign(depuisLEntree) === pas
+      && casesLibres.some((c) => {
+        if (c !== t.rang && Math.sign(c - t.rang) !== pas) return false;
+        for (let r = t.rang; r !== c;) {
+          r += pas;
+          if (!tenuParUnDecalage(r, pas)) return false;
+        }
+        return true;
+      });
+    // Un décalage : un rang depuis sa ligne, et un rang au plus depuis son rang d'entrée (seconde revue, D3 : pas de
+    // saut de deux rangs en une déclaration).
+    if ((Math.abs(depuisLEntree) <= 1 && Math.abs(pas) === 1) || comble) decalages.push(x);
+    else refus.push(`${id} : déplacement déclaré qui n'est ni un décalage d'un rang (depuis sa ligne, et à un rang au plus de son rang d'entrée) ni un échange déclaré`);
   }
   const { refuses, stricte } = conditionDuDecalage(lot, registre.phraseFixe, exclus, decalages);
   for (const { t, e } of decalages) {

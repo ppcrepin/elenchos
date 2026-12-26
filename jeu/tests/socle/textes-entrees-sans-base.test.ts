@@ -41,6 +41,7 @@ function rejouerLesCas(prefixe: string): void {
   for (const c of choisis) assert.deepEqual(rejouer(c.lot, c.entrees, c), c.attendu, `${c.nom} : ${c.explication}`);
 }
 const raisons = (d: { refus: string[] }) => d.refus.map((x) => x.split(' : ')[1]);
+const PAS_UN_DECALAGE = "déplacement déclaré qui n'est ni un décalage d'un rang (depuis sa ligne, et à un rang au plus de son rang d'entrée) ni un échange déclaré";
 const c21 = (lot: FichierTextes, o: OptionsControle) => controlerLot(lot, o).constats.filter((x) => x.controle === 'C21').map(ecrit);
 function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
   const copie = structuredClone(lot) as any;
@@ -271,7 +272,7 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
     assert.deepEqual(raisons(declarer(r29, decale, { deplacements: ['T32'] }, (rang) => rang <= 28)), []);
     const loin = placer(l29, { [idDuRang(6)]: 9, [idDuRang(9)]: 6 });
     assert.deepEqual(raisons(declarer(r29, loin, { deplacements: [idDuRang(6)] })),
-      ['déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré']);
+      [PAS_UN_DECALAGE]);
   });
 
   test('le rang d’entrée : un second décalage dans le même sens est refusé ; le retour au rang d’entrée est un décalage', () => {
@@ -280,7 +281,7 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
     const apres1 = avecLignes(r29, { T32: { rang: 30, rangEntree: 29 }, T33: { rang: 29, rangEntree: 29 } }, l31);
     const marche = placer(l31, { T32: 31, T33: 29, T34: 30 });
     assert.deepEqual(raisons(declarer(apres1, marche, { deplacements: ['T32'] })),
-      ['déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré']);
+      [PAS_UN_DECALAGE]);
     const retour = placer(l31, { T32: 29, T34: 30, T33: 31 });
     const d = declarer(apres1, retour, { deplacements: ['T32'] });
     assert.deepEqual(raisons(d), []);
@@ -335,10 +336,39 @@ describe('les déclarations de Contenu : le décalage d’un rang, l’échange,
     const ok = declarer(r1, l2, { retraits: ['T13'], deplacements: ['T14'], apresRetrait: ['T15'] });
     assert.deepEqual(raisons(ok), []);
     assert.deepEqual([ok.registre.entrees.get('T15')?.rang, ok.registre.entrees.get('T15')?.rangEntree, ok.registre.entrees.has('T13')], [10, 12, false]);
-    const sansDeclaration = 'déplacement déclaré qui n\'est ni un décalage d\'un rang depuis son rang d\'entrée ni un échange déclaré';
+    const sansDeclaration = PAS_UN_DECALAGE;
     assert.deepEqual(raisons(declarer(r1, l2, { retraits: ['T13'], deplacements: ['T14', 'T15'] })), [sansDeclaration]);
     assert.deepEqual(raisons(declarer(r1, l2, { deplacements: ['T14'], apresRetrait: ['T15'] })), [sansDeclaration]);
     assert.deepEqual(optionsDeLaLigne(['--apres-retrait', 'T15,T16']).apresRetrait, ['T15', 'T16']);
+  });
+
+  test('pas de saut de deux rangs en une déclaration ; le second décalage ne passe que si une chaîne de décalages mène à la case (seconde revue, D3 et D4)', () => {
+    // D3 : la ligne au rang 4, le rang d'entrée 5, le texte déclaré au rang 6 : un rang de son rang d'entrée, deux de sa
+    // ligne. Refusé.
+    const x = idDuRang(5);
+    const saut = placer(l29, { [x]: 6, [idDuRang(6)]: 4, [idDuRang(4)]: 5 });
+    const rSaut = avecLignes(r29, { [x]: { rang: 4, rangEntree: 5 }, [idDuRang(4)]: { rang: 5, rangEntree: 4 } }, l29);
+    assert.deepEqual(raisons(declarer(rSaut, saut, { deplacements: [x] })), [PAS_UN_DECALAGE]);
+    // D4 : T14 est entré au rang 10, décalé une fois au rang 11. La case du rang 25 (T28) est retirée et reprise par une
+    // réserve ; T14 passe au rang 12. Aucune chaîne de décalages ne mène de 12 à 25 : refusé.
+    const l0 = lotVieilli(29, 3);
+    const r0 = avecLignes(registreDe(l0, 29), { T14: { rang: 11, rangEntree: 10 } }, l0);
+    const reserveA25 = muter(placer(l0, { T14: 12, T15: 11 }), (l) => {
+      Object.assign(l.textes.find((t: any) => t.id === 'T28'), { role: 'reserve', rang: 1 });
+      Object.assign(l.textes.find((t: any) => t.id === 'T67'), { role: 'jour', rang: 25 });
+    });
+    assert.deepEqual(raisons(declarer(r0, reserveA25, { retraits: ['T28'], apresRetrait: ['T14'] })), [PAS_UN_DECALAGE]);
+    // La case du rang 14 (T17) retirée ; T15 (ligne 12) et T16 (ligne 13) avancent d'un rang, déclarés : la chaîne mène
+    // de 12 à 14, le second décalage de T14 passe. La réserve entre au rang 11.
+    const chaine = muter(placer(l0, { T14: 12, T15: 13, T16: 14 }), (l) => {
+      Object.assign(l.textes.find((t: any) => t.id === 'T17'), { role: 'reserve', rang: 1 });
+      Object.assign(l.textes.find((t: any) => t.id === 'T67'), { role: 'jour', rang: 11 });
+    });
+    const ok = declarer(r0, chaine, { retraits: ['T17'], deplacements: ['T15', 'T16'], apresRetrait: ['T14'] });
+    assert.deepEqual(raisons(ok), []);
+    assert.deepEqual([ok.registre.entrees.get('T14')?.rang, ok.registre.entrees.get('T14')?.rangEntree], [12, 10]);
+    // Sans T16 dans la chaîne, refusé.
+    assert.ok(raisons(declarer(r0, chaine, { retraits: ['T17'], deplacements: ['T15'], apresRetrait: ['T14'] })).includes(PAS_UN_DECALAGE));
   });
 
   test('le rang d’entrée inscrit : remis à son rang au socle, gardé par un décalage, renouvelé par un jugement à l’entrée', () => {
