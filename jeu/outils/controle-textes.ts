@@ -23,7 +23,10 @@
 // `--premier-jour`, une date valide « AAAA-MM-JJ » (pour savoir ce qui est servi) ; le registre le garde, et un autre
 // premier jour est ensuite refusé (C21, « premier jour différent du registre ») ; l'outil écrit combien de textes il tient
 // pour servis, et jusqu'à quel rang. Elle échoue si un texte d'un jour ouvert n'a pas de ligne à son rang (à déclarer
-// sauté). Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
+// sauté).
+// Un premier jour mal donné au socle ne se corrige par aucune option : on efface le registre et on refait le socle,
+// avec la valeur exacte du réglage PREMIER_JOUR de l'hébergeur, confirmée par le porteur.
+// Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
 // la chaîne exacte de la phrase fixe (Contenu), mise en NFC, ou `--phrase-fixe null` si le serveur ne la compte pas ; une
 // phrase vide est refusée ; ensuite, la phrase est celle du registre, et ne se change pas ici. Sans `--inscrire-entrees`,
 // un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) fait échouer : le
