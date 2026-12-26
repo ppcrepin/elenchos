@@ -1,0 +1,119 @@
+{
+ "explication": "C21 sans registre : les constats de C21 rendus par le code d'avant D-162 (commit f0f84e79), sur huit lots inventés et trois jeux d'options (tests/socle/textes-entrees-sans-base.test.ts, test 1). Le code d'aujourd'hui doit rendre les mêmes, sans registre.",
+ "verdicts": {
+  "invente:{\"premierJour\":\"2027-02-15\"}": [],
+  "invente:{}": [],
+  "invente:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [],
+  "tramways:{\"premierJour\":\"2027-02-15\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "tramways:{}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "tramways:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "amendements:{\"premierJour\":\"2027-02-15\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "objet du vote:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "amendements:{}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "objet du vote:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "amendements:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "objet du vote:fenetre:1",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "lancement7:{\"premierJour\":\"2027-02-15\"}": [],
+  "lancement7:{}": [],
+  "lancement7:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [],
+  "lancement7tram:{\"premierJour\":\"2027-02-15\"}": [],
+  "lancement7tram:{}": [],
+  "lancement7tram:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [],
+  "lancement20tram:{\"premierJour\":\"2027-02-15\"}": [],
+  "lancement20tram:{}": [],
+  "lancement20tram:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [],
+  "lancement29vieilli:{\"premierJour\":\"2027-02-15\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:2",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "lancement29vieilli:{}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:2",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "lancement29vieilli:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": [
+   {
+    "controle": "C21",
+    "sorte": "bloquant",
+    "texte": null,
+    "ou": "premier mot du titre:fenetre:2",
+    "motif": "forme qui annonce le vote",
+    "cle": null,
+    "confirme": false
+   }
+  ],
+  "lancement31:{\"premierJour\":\"2027-02-15\"}": [],
+  "lancement31:{}": [],
+  "lancement31:{\"premierJour\":\"2027-02-15\",\"jourImport\":\"2027-03-01\"}": []
+ }
+}

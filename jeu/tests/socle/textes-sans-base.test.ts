@@ -790,7 +790,7 @@ describe('ce que les contrôles écrivent : jamais une valeur du fichier', () =>
       const f = join(dossier, 'lot.json');
       writeFileSync(f, JSON.stringify(lot));
       for (const comptes of [false, true]) {
-        const r = controlerLesTextes({ fichiers: [f], premierJour: P, comptes });
+        const r = controlerLesTextes({ fichiers: [f], premierJour: P, comptes, maintenant: instantParis(ajouterJours(P, -1), 12, 0) });
         const tout = [...r.lignes, ...r.problemes].join('\n');
         assert.ok(!tout.includes(TRACE));
         assert.ok(r.problemes.length > 0, 'un lot final en défaut fait échouer');

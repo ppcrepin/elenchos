@@ -4,7 +4,11 @@
 // 1. L'import, au démarrage (principal.ts), au nom du propriétaire des tables, seul à pouvoir écrire `texte` et
 //    `calendrier` (migration 0002). Le chemin va dans un seul sens : le dépôt, puis la base (FORMAT.md, « En bref »).
 //    - Le fichier passe d'abord les contrôles C1 à C29 (controles-textes.ts), avec les confirmations de Contenu
-//      (`confirmations.json`, à côté du lot), puis C26 et C27 avec la date du premier jour.
+//      (`confirmations.json`, à côté du lot), puis C26 et C27 avec la date du premier jour. C21 lit aussi le registre des
+//      entrées (`entrees.json`, à côté du lot ; D-162) : sans lui, ou s'il est illisible, la règle sur le lot entier.
+//      Avec lui, l'import refuse un lot `final` dont le registre est en retard (une ligne manque, ou n'a plus le rang ou
+//      la clé du texte, `textesEnRetard` ; seconde revue, D7), et vérifie, dans la transaction, que le registre et le
+//      calendrier de la base disent les mêmes textes sautés (`desaccordsDesSautes`).
 //    - En ligne, un lot `provisoire` ou `exemple` est refusé (C31).
 //    - Puis, dans une seule transaction, sous un verrou (deux conteneurs qui démarrent ensemble pendant une mise en
 //      ligne n'importent pas deux fois) : C30 et C32 contre ce que la base a déjà.
@@ -57,8 +61,9 @@ import { retraitPermis } from '../regles/heure.ts';
 import type { TexteMoteur } from '../regles/types.ts';
 import type { ModeRoles } from './config.ts';
 import {
-  controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, ordreDesRaisons, type Constat,
-  type Controle, type Motif, type Verdict,
+  controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, lireEntrees, ordreDesRaisons, textesEnRetard,
+  textesSautes,
+  type Constat, type Controle, type Motif, type RegistreDesEntrees, type Verdict,
 } from './controles-textes.ts';
 import { environnementProtege } from './garde-horaires.ts';
 import { ajouterJours, fermetureDuJour, jourDeDateISO, jourDeJeu, ouvertureDuJour, partiesParis, type Horloge } from './horloge.ts';
@@ -75,12 +80,16 @@ export const LOT_EN_LIGNE = 'textes/a-ne-pas-ouvrir/lot-test.json';
 export const LOT_LOCAL = 'textes/exemple.json';
 /** Le fichier des confirmations de Contenu, à côté du lot (controles-textes.ts, sorte « à confirmer »). */
 export const NOM_CONFIRMATIONS = 'confirmations.json';
+/** Le registre des entrées, à côté du lot (controles-textes.ts, C21 ; D-162). */
+export const NOM_ENTREES = 'entrees.json';
 
 export type ReglagesTextes = {
   /** Le chemin absolu du lot. */
   readonly fichier: string;
   /** Le chemin absolu du fichier des confirmations (il peut ne pas exister). */
   readonly confirmations: string;
+  /** Le chemin absolu du registre des entrées (il peut ne pas exister). */
+  readonly entrees: string;
   readonly premierJour: DateCivile | null;
   /** Les NOMS des réglages absents ou illisibles, jamais leur valeur. */
   readonly manquants: readonly string[];
@@ -107,7 +116,10 @@ export function lireReglagesTextes(env: NodeJS.ProcessEnv, o: { readonly enLigne
   if (demande !== null && (o.enLigne || environnementProtege(env))) refuses.push('FICHIER_TEXTES');
   const relatif = o.enLigne ? LOT_EN_LIGNE : (demande ?? LOT_LOCAL);
   const fichier = isAbsolute(relatif) ? relatif : join(RACINE_DU_JEU, relatif);
-  return { fichier, confirmations: join(dirname(fichier), NOM_CONFIRMATIONS), premierJour, manquants, refuses };
+  return {
+    fichier, confirmations: join(dirname(fichier), NOM_CONFIRMATIONS), entrees: join(dirname(fichier), NOM_ENTREES), premierJour, manquants,
+    refuses,
+  };
 }
 
 // --- Le calendrier ----------------------------------------------------------------------------------------------------
@@ -232,6 +244,8 @@ export type EntreeImport = {
   readonly octets: Uint8Array;
   /** Les confirmations de Contenu ; null si leur fichier est illisible (aucune confirmation n'est alors retenue). */
   readonly confirmations: ReadonlySet<string> | null;
+  /** Le registre des entrées (C21, D-162) : absent, la règle sur le lot entier ; null s'il est illisible (la même règle). */
+  readonly entrees?: RegistreDesEntrees | null;
   readonly premierJour: DateCivile | null;
   readonly maintenant: Date;
   /** Vrai dans un conteneur de l'hébergeur : C31 s'applique. */
@@ -282,7 +296,10 @@ function etiquetteDuTexte(t: TexteDuLot): unknown {
  *  panne de la base ; un refus est une issue. */
 export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<ResultatImport> {
   const jourImport = partiesParis(e.maintenant).dateISO;
-  const verdict = controlerFichierTextes(e.octets, { confirmations: e.confirmations ?? new Set(), premierJour: e.premierJour, jourImport });
+  const verdict = controlerFichierTextes(e.octets, {
+    confirmations: e.confirmations ?? new Set(), premierJour: e.premierJour, jourImport, entrees: e.entrees,
+    jourDeJeuImport: jourDeJeu(e.maintenant),
+  });
   const lot = verdict.lot;
   if (lot !== null && e.enLigne && (lot.lot.exemple || lot.lot.etat !== 'final')) {
     return { issue: 'refuse', controle: 'C31', motif: lot.lot.exemple ? 'lot d’exemple' : 'lot provisoire', verdict };
@@ -290,6 +307,11 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   if (!verdict.ok || lot === null) {
     const premier: Constat | undefined = verdict.constats.find(estBloquant);
     return { issue: 'refuse', controle: premier?.controle ?? 'C1', motif: premier?.motif ?? null, verdict };
+  }
+  // Un registre en retard sur le lot (seconde revue, D7) : un texte sans sa ligne serait importé, jugé ici mais jamais
+  // inscrit ; une fois servi, aucune commande de l'outil ne lui donnerait plus sa ligne. Le jeu garde le lot précédent.
+  if (e.entrees && !lot.lot.exemple && lot.lot.etat === 'final' && textesEnRetard(lot, e.entrees).length > 0) {
+    return { issue: 'refuse', controle: 'C21', motif: 'registre des entrées en retard', verdict };
   }
   try {
     return await enTransaction(pool, { instant: e.maintenant }, async (c) => {
@@ -350,6 +372,18 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
           if (calBase.has(j)) throw new Refus('C30', 'jour déjà ouvert');
           sautes.add(j);
         }
+      } else if (e.entrees) {
+        // Une base neuve (calendrier vide) reproduit la production : les jours ouverts que le registre dit sautés restent
+        // vides (D-166 point 3 ; revue, I2). Sinon, elle refuserait à jamais un registre qui porte un texte sauté.
+        for (const id of textesSautes(lot, e.entrees)) {
+          const j = jourVoulu.get(id);
+          if (j !== undefined && ouvert(j)) sautes.add(j);
+        }
+      }
+      // C21 contre la base (D-162 ; D-164 point 1) : le registre dit quels textes sont sautés, le calendrier aussi.
+      if (e.entrees) {
+        const desaccord = desaccordsDesSautes(textesSautes(lot, e.entrees), sautes, calVoulu);
+        if (desaccord !== null) throw new Refus('C21', desaccord);
       }
 
       // C32 : l'ordre d'affichage des raisons, recalculé, est celui du précédent import.
@@ -418,6 +452,22 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   }
 }
 
+/** C21 contre le calendrier de la base (D-162 ; D-164 point 1, qui distingue un texte servi d'un texte sauté).
+ *  Le contrôle, sans base, tient pour sautés les textes que le registre marque `saute` ; l'import sait, par la base, quels
+ *  jours ouverts restent vides (C30, `sautes`). Les deux doivent dire la même chose, sinon l'import refuse : une erreur
+ *  produit un refus, jamais un passage. `joursSautes` : les jours ouverts laissés vides ; `calVoulu` : le jour de chaque
+ *  texte du jour. Rend le motif du premier désaccord, ou null. */
+export function desaccordsDesSautes(sautesDuRegistre: ReadonlySet<string>, joursSautes: ReadonlySet<string>,
+  calVoulu: ReadonlyMap<string, string>): Motif | null {
+  for (const j of joursSautes) {
+    const id = calVoulu.get(j);
+    if (id !== undefined && !sautesDuRegistre.has(id)) return 'texte sauté non déclaré';
+  }
+  const sautesVoulus = new Set([...joursSautes].map((j) => calVoulu.get(j)));
+  for (const id of sautesDuRegistre) if (!sautesVoulus.has(id)) return 'texte servi déclaré sauté';
+  return null;
+}
+
 /** L'import au démarrage du serveur (principal.ts) : lit le lot et ses confirmations, importe au nom du propriétaire,
  *  puis écrit une ligne au journal, avec le seul numéro du contrôle en cas de refus. */
 export async function importerAuDemarrage(d: {
@@ -432,12 +482,22 @@ export async function importerAuDemarrage(d: {
     return { issue: 'refuse', controle: 'fichier', motif: null, verdict: null };
   }
   const confirmations = existsSync(d.reglages.confirmations) ? lireConfirmations(readFileSync(d.reglages.confirmations)) : new Set<string>();
+  // Un registre que le système ne sait pas lire (droits, dossier à sa place) est illisible : la règle d'avant et une
+  // note, pas un arrêt du serveur (D-166 point 3 ; revue, I4).
+  let entrees: RegistreDesEntrees | null | undefined;
+  try {
+    entrees = existsSync(d.reglages.entrees) ? lireEntrees(readFileSync(d.reglages.entrees)) : undefined;
+  } catch {
+    entrees = null;
+  }
   const pool = creerPoolModule(d.urlBase, 'proprietaire', d.modeRoles, { max: 1, ...(d.schema === undefined ? {} : { schema: d.schema }) });
   try {
-    const r = await importerLot(pool, { octets, confirmations, premierJour: d.reglages.premierJour, maintenant: d.horloge.maintenant(), enLigne: d.enLigne });
+    const r = await importerLot(pool, {
+      octets, confirmations, entrees, premierJour: d.reglages.premierJour, maintenant: d.horloge.maintenant(), enLigne: d.enLigne,
+    });
     if (r.issue === 'importe') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes importes', nombre: r.textes + r.calendrier });
     else if (r.issue === 'inchange') d.journal.ecrire({ evenement: 'demarrage', detail: 'textes inchanges' });
-    else d.journal.ecrire({ evenement: 'demarrage', detail: 'textes refuses', erreur: r.controle });
+    else d.journal.ecrire({ evenement: 'demarrage', detail: 'textes refuses', erreur: r.controle, ...(r.motif ? { motif: r.motif } : {}) });
     if (r.issue !== 'refuse' && r.sautes > 0) d.journal.ecrire({ evenement: 'demarrage', detail: 'jours sautes', nombre: r.sautes });
     return r;
   } finally {

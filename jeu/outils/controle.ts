@@ -11,14 +11,17 @@
 // 5. l'aide unique des transactions (étape 2, 2-0) : aucun module de src/serveur/routes/ ne parle à la base sans elle ;
 //    aucun « A_ECRIRE » dans src/ (revue de code du lot 7, constat 3) ;
 // 6. les fichiers de textes (étape 2, 2-1 ; jeu/textes/FORMAT.md, partie 7) : outils/controle-textes.ts, en comptes
-//    seulement (aucun identifiant de texte dans ce journal-ci).
+//    seulement (aucun identifiant de texte dans ce journal-ci). `npm run controle -- --inscrire-entrees` (D-162) réécrit
+//    le registre des entrées de C21 à côté de chaque lot accepté, et seulement si tout le contrôle passe ; il prend aussi
+//    `--premier-jour`, `--entrees`, `--phrase-fixe`, `--deplacements`, `--sautes`, `--retraits`, `--apres-retrait` et
+//    `--phrase-attendue` (outils/controle-textes.ts, en tête).
 // Ce que « cap sync ios » fabrique et que git ignore (copie de l'interface, configuration, modules Cordova) n'est pas lu.
 // Il n'a besoin d'aucune base ni d'aucun réglage : il tourne partout, et jamais sur des données réelles.
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { controlerLesTextes } from './controle-textes.ts';
+import { controlerLesTextes, ecrireLesInscriptions, optionsDeLaLigne } from './controle-textes.ts';
 
 const RACINE = join(import.meta.dirname, '..');
 const DEPOT = join(RACINE, '..');
@@ -123,7 +126,8 @@ if (lignesAdresse.length > 1 || (lignesAdresse.length === 1 && !/^https:\/\/[a-z
 }
 
 // Les fichiers de textes (FORMAT.md, partie 7) : l'exemple, et le vrai lot s'il est là, en comptes seulement.
-const textesControles = controlerLesTextes({ comptes: true });
+const { fichiers: _fichiers, ...optionsTextes } = optionsDeLaLigne(process.argv.slice(2));
+const textesControles = controlerLesTextes({ ...optionsTextes, comptes: true });
 problemes.push(...textesControles.problemes);
 process.stdout.write(textesControles.lignes.join('\n') + '\n');
 
@@ -139,6 +143,10 @@ try {
 
 if (problemes.length > 0) {
   process.stdout.write('Contrôle : ÉCHEC\n- ' + problemes.join('\n- ') + '\n');
+  if (textesControles.inscriptions.length > 0) process.stdout.write('Entrées : rien n’est inscrit.\n');
   process.exit(1);
 }
+// Le registre des entrées (D-162) : seulement si tout le contrôle passe.
+const inscrits = ecrireLesInscriptions(textesControles);
+if (inscrits > 0) process.stdout.write(`Entrées : ${inscrits} registres inscrits.\n`);
 process.stdout.write('Contrôle : OK (types, secrets dans les fichiers et l’historique, journaux, adresses, mesure extérieure, noms de modèles, versions exactes, textes).\n');

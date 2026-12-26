@@ -172,10 +172,10 @@ describe('l’outil de contrôle, `--lancement` : le lot comme lot de lancement,
       const f = join(dossier, 'lot.json');
       const octets = JSON.stringify(lotDeLancement(COMPLET, 7, { lancement: false }), null, 2);
       writeFileSync(f, octets);
-      const sans = controlerLesTextes({ fichiers: [f], premierJour: P, comptes: true });
+      const sans = controlerLesTextes({ fichiers: [f], premierJour: P, comptes: true, maintenant: new Date('2026-12-21T11:00:00Z') });
       assert.ok(sans.lignes.some((l) => /^  C4 : 2 bloquants/.test(l)), sans.lignes.join(' / ')); // 56 du jour, 3 de réserve
       assert.equal(sans.problemes.length, 1); // un lot `final` qui échoue fait échouer l'outil
-      const avec = controlerLesTextes({ fichiers: [f], premierJour: P, comptes: true, lancement: true });
+      const avec = controlerLesTextes({ fichiers: [f], premierJour: P, comptes: true, lancement: true, maintenant: new Date('2026-12-21T11:00:00Z') });
       assert.ok(avec.lignes[0]?.includes('comme lot de lancement') && avec.lignes[0].includes(' OK.'), avec.lignes.join(' / '));
       assert.ok(avec.lignes.some((l) => /^  C4 : [0-9]+ notes$/.test(l)), avec.lignes.join(' / ')); // dont « lot de lancement »
       assert.deepEqual(avec.problemes, []);
