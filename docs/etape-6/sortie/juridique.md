@@ -399,7 +399,7 @@ Le questionnaire actuel et les âges qu'il produit (4+, 9+, 13+, 16+, 18+) ont �
 | | Alcohol, Tobacco, or Drug Use or References | **Infrequent** | De vrais textes de loi peuvent traiter du tabac, de l'alcool ou des drogues. Réponse prudente. |
 | | Dating and Relationships | None | — |
 | Medical or Wellness | Medical or Treatment Information | **Infrequent** | Des textes sur un traitement, un médicament, un vaccin ou la fin de vie sont plausibles. |
-| | Health or Wellness Topics | Infrequent | Même raison. |
+| | Health or Wellness Topics | Infrequent | Des textes sur l'alimentation, le sport ou la prévention sont plausibles. Réponse prudente. |
 | Sexuality or Nudity | toutes | None | — |
 | Violence | toutes | None | Un résumé de loi pénale ne montre pas de violence. |
 | Chance-Based Activities | Gambling, Simulated Gambling, Contests, Loot Boxes | None / No | Les titres du dimanche ne sont pas un concours à lot. |
