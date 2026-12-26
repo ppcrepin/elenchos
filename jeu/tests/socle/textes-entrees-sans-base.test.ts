@@ -13,7 +13,7 @@ import { describe, test } from 'node:test';
 import type { FichierTextes } from '../../src/contrat.ts';
 import {
   cleDeFormes, controlerLot, declarer, ecartDeForme, ecartsMaximaux, ecrireEntrees, empreinteDuTexte, entreePasse, ligneDuConstat,
-  lireEntrees, portePhraseFixe, registreDuLot, textesSautes, type OptionsControle, type RegistreDesEntrees,
+  lireEntrees, MARGE_DE_LA_MESURE, portePhraseFixe, registreDuLot, textesSautes, type OptionsControle, type RegistreDesEntrees,
 } from '../../src/serveur/controles-textes.ts';
 import { ajouterJours, instantParis, jourDeJeu } from '../../src/serveur/horloge.ts';
 import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU } from '../../src/serveur/textes.ts';
@@ -98,7 +98,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
   test('3. le frein : un texte du côté en excès est bloqué ; un texte du côté qui manque passe', () => rejouerLesCas('3-'));
   test('4. le seuil : avec lui, moins de trois occurrences, rien n’est exigé', () => rejouerLesCas('4-'));
   test('5. un tiers exact passe ; sous le tiers, le côté en excès est bloqué', () => rejouerLesCas('5-'));
-  test('6. une fenêtre qui finit après le dernier rang : bloqué, même si la fenêtre qui finit à son rang passe', () => rejouerLesCas('6-'));
+  test('6. une fenêtre qui finit après le dernier rang n’est pas jugée : seule celle qui finit à son rang l’est (D-170 point 2)', () => rejouerLesCas('6-'));
   test('7. un texte entré n’est jamais rejugé, et la note de vieillissement apparaît', () => rejouerLesCas('7-'));
 
   test('8. une nouvelle entrée est jugée (rang, premier mot, issue) ; une coquille ne l’est pas ; un déplacement déclaré non plus', () => {
@@ -369,7 +369,7 @@ describe('l’écart (D-164 point 5 ; D-166 point 2)', () => {
     }
   });
 
-  test('l’écart maximal compte les fenêtres qui finissent après le dernier rang ; une note à deux ou plus', () => {
+  test('l’écart maximal lit aussi les fenêtres qui finissent dans les 7 jours après le dernier rang ; une note à deux ou plus', () => {
     assert.deepEqual(ecartsMaximaux(cas('3-frein-cote-en-exces').lot.textes, PHRASE_INVENTEE).get('titre:tramways'), { ecart: 2, fenetre: 2 });
     // « Tramways » à 1 et 3 (A), 24, 26, 28 et 30 (R), sur 30 rangs : les fenêtres pleines ont un écart de 1 au plus ;
     // [4..31], écrite jusqu'au rang 30, compte 0 A pour 4 R : écart 2.
@@ -384,6 +384,57 @@ describe('l’écart (D-164 point 5 ; D-166 point 2)', () => {
     assert.ok(!c21(lot, { premierJour: P }).some((x) => x.includes('écart')));
     // Un texte sauté ne compte dans aucune fenêtre de l'écart.
     assert.equal(ecartsMaximaux(lot.textes, null, new Set([idDuRang(30)])).get('titre:tramways')?.ecart, 1);
+  });
+});
+
+describe('les fenêtres complètes, à l’entrée ; celles de la mesure ; celles de l’échange (D-170)', () => {
+  test('à l’entrée : jamais avant le jour 1 ; un jour sauté compte comme placé ; au milieu du lot, toutes les fenêtres complètes', () => {
+    rejouerLesCas('complete-');
+    // Deux fenêtres contraires : le texte du milieu est refusé quelle que soit son issue, chaque fois à une autre fenêtre.
+    const bloque = (nom: string) => rejouer(cas(nom).lot, cas(nom).entrees, cas(nom)).filter((x) => x.startsWith(`bloquant|${idDuRang(17)}|`));
+    assert.deepEqual([bloque('complete-milieu-contraires-adopte'), bloque('complete-milieu-contraires-rejete')].map((x) => x.length), [1, 1]);
+    assert.notEqual(bloque('complete-milieu-contraires-adopte')[0], bloque('complete-milieu-contraires-rejete')[0]);
+    // Le jour sauté : si son texte comptait, le texte suivant passerait.
+    const s = cas('complete-jour-saute');
+    assert.ok(!rejouer(s.lot, ecrireEntrees(registreDe(s.lot, 32)), { ...s, jourDeJeuImport: null }).some((x) => x.startsWith(`bloquant|${idDuRang(33)}|`)));
+  });
+
+  test('un lot de moins de 28 jours placés n’est jugé à l’entrée pour aucune forme ; la mesure lit [1..28] dès trois semaines écrites', () => {
+    for (const jours of [20, 21]) {
+      const c = cas(`complete-lancement-${jours}-jours`);
+      assert.ok(!rejouer(c.lot, c.entrees, c).some((x) => x.startsWith('bloquant|')), c.nom);
+    }
+    // À 28 jours placés, [1..28] est complète : le même texte, au rang 28, est jugé, et bloqué.
+    const l28 = muter(lotDeLancement(lotInvente({ premierJour: P }), 28), (l) => {
+      for (const r of [2, 4, 6, 8, 28]) l.textes.find((t: any) => t.role === 'jour' && t.rang === r).titre = `Tramways de l'essai numéro ${r}`;
+    });
+    assert.deepEqual(c21(l28, { premierJour: P, entrees: registreDe(l28, 27) }).filter((x) => x.startsWith('bloquant|')),
+      [`bloquant|${idDuRang(28)}|premier mot du titre:fenetre:1|forme qui annonce le vote`]);
+    assert.equal(ecartsMaximaux(cas('complete-lancement-20-jours').lot.textes, PHRASE_INVENTEE).size, 0);
+    assert.deepEqual(ecartsMaximaux(cas('complete-lancement-21-jours').lot.textes, PHRASE_INVENTEE).get('titre:tramways'), { ecart: 2, fenetre: 1 });
+  });
+
+  test('la mesure, la condition du décalage et la note : les fenêtres complètes et celles qui finissent dans les 7 jours', () => {
+    assert.equal(MARGE_DE_LA_MESURE, 7);
+    rejouerLesCas('mesure-');
+    // [11..38] finit 8 jours après le dernier rang : elle n'est pas lue, même avec un écart de deux.
+    assert.deepEqual(ecartsMaximaux(cas('mesure-sept-jours-au-plus').lot.textes, PHRASE_INVENTEE).get('titre:tramways'), { ecart: 1, fenetre: 1 });
+    // Un lot plus long d'un jour la fait entrer dans la mesure : la note vient.
+    const plusLong = muter(cas('mesure-sept-jours-au-plus').lot, (l) => {
+      const t = structuredClone(l.textes.find((x: any) => x.role === 'jour' && x.rang === 30));
+      Object.assign(t, { id: 'T96', rang: 31, titre: "Écluses de l'essai numéro 31" });
+      l.textes.push(t);
+    });
+    assert.deepEqual(ecartsMaximaux(plusLong.textes, PHRASE_INVENTEE).get('titre:tramways'), { ecart: 2, fenetre: 11 });
+  });
+
+  test('l’échange où rien ne bouge lit toutes les fenêtres, finies ou non', () => {
+    rejouerLesCas('echange-');
+    const lot = cas('echange-fenetre-pas-finie').lot;
+    const d = declarer(registreDe(lotDeLancement(lotInvente({ premierJour: P }), 30), 30), lot, { deplacements: [idDuRang(26), idDuRang(28)] });
+    assert.deepEqual(raisons(d), ['échange déclaré qui fait bouger un compte de forme', 'échange déclaré qui fait bouger un compte de forme']);
+    // Les fenêtres de la mesure, elles, ne bougent pas.
+    assert.deepEqual(ecartsMaximaux(lot.textes, PHRASE_INVENTEE), ecartsMaximaux(lotDeLancement(lotInvente({ premierJour: P }), 30).textes, PHRASE_INVENTEE));
   });
 });
 

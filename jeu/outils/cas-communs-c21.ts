@@ -1,4 +1,5 @@
-// Les cas communs de C21 avec le registre des entrées (D-162 ; Back-end, `textes-formes-a-l-entree-backend.md`, test 15).
+// Les cas communs de C21 avec le registre des entrées (D-162 ; D-170 ; Back-end, `textes-formes-a-l-entree-backend.md`,
+// test 15).
 // Chaque cas est un lot inventé (outils/lot-invente.ts), un registre, des réglages et le verdict de C21 attendu, écrit à
 // la main et compté fenêtre par fenêtre dans le commentaire du cas. Les tests du serveur les rejouent
 // (tests/socle/textes-entrees-sans-base.test.ts) ; le fichier JSON qu'en tire cet outil sert aux outils Python de
@@ -157,12 +158,12 @@ export function casCommuns(): Cas[] {
     explication: '« Tramways » à 2 (R), 3 (A), 4 (R) et T32 (R) : 1 A sur 4, bloqué à [2..29].', attendu: [bloque(29, TITRE, 2)],
   });
 
-  // 6. Une fenêtre qui finit après le dernier rang (D-159 point 2).
+  // 6. Une fenêtre qui finit après le dernier rang (D-159 point 2, modifié par D-170 point 2).
   const d6 = muter(base(32), (l) => { tramways(l, 5, 7, 12, 14); amendement(l, 32, 'rejete'); });
   ajouter({
     nom: '6-fenetre-apres-le-dernier-rang', lot: d6, entrees: registreDe(d6, 31),
-    explication: 'T35 (rang 32, R) : [5..32] passe (2 A pour 3 R), mais [6..33], écrite jusqu’au rang 32, compte 1 A pour 3 R : bloqué.',
-    attendu: [bloque(32, TITRE, 6)],
+    explication: 'T35 (rang 32, R) entre à la fin du lot : seule la fenêtre complète qui finit à son rang est jugée, [5..32], qui passe (2 A pour 3 R avec lui). [6..33], qui finit après le dernier rang écrit et compterait 1 A pour 3 R, n’est pas jugée (D-170 point 2) ; la mesure la lit : écart de un, pas de note.',
+    attendu: [],
   });
   ajouter({
     nom: '6-sans-registre', lot: d6, entrees: null,
@@ -235,8 +236,8 @@ export function casCommuns(): Cas[] {
   });
   ajouter({
     nom: '8-decalage-non-declare-rejuge', lot: decale, entrees: r29,
-    explication: 'Le même décalage, sans déclaration : T32 entre à nouveau, au rang 30, après T33. T33 est jugé sans lui (rang plus grand) : [26..53], écrite jusqu’au rang 30, compte pour le type de texte 1 A pour 3 R avec T33, bloqué. T32 passe ensuite.',
-    attendu: [rejugee('T32', 'rang'), 'bloquant|T33|objet du vote:fenetre:26|forme qui annonce le vote', vieillie(TITRE, 2)],
+    explication: 'Le même décalage, sans déclaration : T32 entre à nouveau, au rang 30, après T33. T33 (rang 29) est jugé sans lui (rang plus grand), sur la seule fenêtre complète qui finit à son rang, [2..29] : type de texte 13 A pour 15 R, « Parkings » 2 A pour 2 R avec lui, il passe. T32 passe ensuite, sur [3..30]. [2..29] donne sa note.',
+    attendu: [rejugee('T32', 'rang'), vieillie(TITRE, 2)],
   });
   const devenuRejet = muter(l29v, (l) => Object.assign(jour(l, 8).vote, { objet: 'motion', issue: 'rejete', etape: 'aucune', suite: null, rejetDeProcedure: true }));
   ajouter({
@@ -426,10 +427,10 @@ export function casCommuns(): Cas[] {
   // comptait, T36 verrait 3 A pour 1 R. Configuration Y : à 21 (A), 24 et 26 (R) ; si T35 rejeté était jugé, il verrait
   // 1 A pour 3 R.
   const ouvert32 = apres18h(ajouterJours(P, 31));
-  const saute = (config: readonly number[], issue35: 'adopte' | 'rejete') => muter(base(33), (l) => {
+  const saute = (config: readonly number[], issue35: 'adopte' | 'rejete', issue36: 'adopte' | 'rejete' = 'adopte') => muter(base(33), (l) => {
     tramways(l, ...config);
     amendement(l, 32, issue35);
-    amendement(l, 33, 'adopte');
+    amendement(l, 33, issue36);
   });
   for (const [nomConfig, config] of [['x', [21, 24]], ['y', [21, 24, 26]]] as const) {
     for (const issue35 of ['adopte', 'rejete'] as const) {
@@ -460,6 +461,82 @@ export function casCommuns(): Cas[] {
     nom: 'saute-non-declare', lot: xNonDeclare, jourDeJeuImport: ouvert32, entrees: registreDe(xNonDeclare, 31),
     explication: 'T35 non déclaré sauté passe pour servi (une note le signale) : il compte, et T36 voit 3 A pour 1 R, bloqué. L’import refuse ce cas (le calendrier dit T35 sauté).',
     attendu: [`note|${idDuRang(32)}|entrees|jour ouvert sans ligne`, bloque(33, TITRE, 6)],
+  });
+
+  // Les fenêtres complètes (D-170 point 2) : un texte qui porte une forme est jugé, à son entrée, sur les fenêtres de
+  // 28 rangs complètes qui contiennent son jour ; une fenêtre [d, d + 27] est complète si d ≥ 1 et si elle finit au plus
+  // tard au dernier jour placé (pour des textes qui entrent ensemble, au rang du texte jugé). Un jour sauté compte comme
+  // placé, et son texte n'entre dans aucun compte.
+  const avantJour1 = muter(base(29), (l) => tramways(l, 1, 5, 10, 12));
+  const jour1 = muter(avantJour1, (l) => tramways(l, 3));
+  ajouter({
+    nom: 'complete-avant-le-jour-1', lot: jour1, entrees: registreDe(avantJour1, 29),
+    explication: 'T06 (rang 3, A) prend « Tramways », déjà à 1 et 5 (A), 10 et 12 (R) : rejugé. Ses fenêtres complètes, [1..28] (3 A pour 2 R avec lui) et [2..29] (2 A pour 2 R), passent. La fenêtre qui commence avant le jour 1 et finit au rang 5 (rangs 1 à 5 : 3 A, 0 R avec lui) le refuserait : elle n’est jamais jugée.',
+    attendu: [rejugee(idDuRang(3), 'cle')],
+  });
+  const sauteComplete = saute([21, 24, 26], 'adopte', 'rejete');
+  ajouter({
+    nom: 'complete-jour-saute', lot: sauteComplete, jourDeJeuImport: ouvert32,
+    entrees: declarer(registreDe(sauteComplete, 31), sauteComplete, { sautes: [idDuRang(32)] }).registre,
+    explication: 'Configuration Y (« Tramways » à 21 A, 24 et 26 R), T35 (rang 32, « Tramways », A) déclaré sauté, T36 (rang 33, « Tramways », R) entre. Le jour sauté compte comme placé : [6..33] est complète, et jugée. T35 n’y compte pas : 1 A pour 3 R avec T36, bloqué. Si T35 comptait, 2 A pour 3 R passerait ; si le jour sauté rendait la fenêtre incomplète, T36 ne serait pas jugé.',
+    attendu: [bloque(33, TITRE, 6)],
+  });
+  // Au milieu du lot, toutes les fenêtres complètes qui contiennent le jour : « Tramways » à 2, 4, 6 (R) et à 29, 31,
+  // 33 (A) ; T20 (rang 17) le prend, rejugé, et deux fenêtres contraires le refusent, quelle que soit son issue.
+  const avantMilieu = muter(base(33), (l) => tramways(l, 2, 4, 6, 29, 31, 33));
+  for (const issue of ['adopte', 'rejete'] as const) {
+    const lot = muter(avantMilieu, (l) => amendement(l, 17, issue));
+    ajouter({
+      nom: `complete-milieu-contraires-${issue}`, lot, entrees: registreDe(avantMilieu, 33),
+      explication: issue === 'adopte'
+        ? 'T20 (rang 17) prend « Tramways », adopté : ses fenêtres complètes sont [1..28] à [6..33]. [1..28] (1 A pour 3 R avec lui) passe, il est du côté qui manque ; [5..32] compte 3 A pour 1 R avec lui, du côté en excès : bloqué. La mesure lit [7..34], pas finie : 4 A pour 0 R, écart de deux.'
+        : 'Le même texte, rejeté : [1..28] compte 0 A pour 4 R avec lui, bloqué. La mesure lit [1..28] : écart de deux.',
+      attendu: [rejugee(idDuRang(17), 'cle'), bloque(17, TITRE, issue === 'adopte' ? 5 : 1), ecartDeDeux(TITRE, issue === 'adopte' ? 7 : 1, 2)],
+    });
+  }
+  // Des textes qui entrent ensemble, à la fin du lot : chacun n'est jugé que sur la fenêtre complète qui finit à son rang.
+  const groupe = muter(base(30), (l) => { amendement(l, 2, 'adopte'); tramways(l, 3, 4, 6); amendement(l, 29, 'rejete'); });
+  ajouter({
+    nom: 'complete-groupe-qui-entre-ensemble', lot: groupe, entrees: registreDe(groupe, 28),
+    explication: 'T32 (rang 29, « Tramways », R) et T33 (rang 30) entrent ensemble ; « Tramways » à 2 et 3 (A), 4 et 6 (R). T32 n’est jugé que sur [2..29] (2 A pour 3 R avec lui) : il passe. [3..30] (1 A pour 3 R avec lui) finit au rang de T33, qui entre avec lui à un rang plus grand : elle n’est pas jugée pour T32. T33 est jugé sur [3..30], sans « Tramways » : il passe.',
+    attendu: [],
+  });
+  // Un lot de moins de 28 jours placés n'a aucune fenêtre complète : aucun texte n'y est jugé pour une forme. La mesure
+  // lit la fenêtre des jours 1 à 28 dès que trois semaines en sont écrites (D-170 point 3).
+  for (const jours of [20, 21]) {
+    const lot = muter(base(jours), (l) => { tramways(l, 2, 4, 6, 8); amendement(l, jours, 'rejete'); });
+    ajouter({
+      nom: `complete-lancement-${jours}-jours`, lot, entrees: registreDe(lot, jours - 1),
+      explication: jours === 21
+        ? 'Un lot de lancement de 21 jours ; T24 (rang 21, « Tramways », R) entre, avec « Tramways » à 2, 4, 6 et 8 (R) : aucune fenêtre complète, il n’est pas jugé. La mesure lit [1..28], écrite sur trois semaines : 0 A pour 5 R, écart de deux, une note.'
+        : 'Le même lot sur 20 jours, T23 (rang 20) entre : il n’est pas jugé, et la mesure ne lit encore aucune fenêtre.',
+      attendu: jours === 21 ? [ecartDeDeux(TITRE, 1, 2)] : [],
+    });
+  }
+
+  // Les fenêtres de la mesure (D-170 point 3, deuxième tiret) : les complètes, et celles qui finissent au plus 7 jours
+  // après le dernier jour écrit. Les deux lots sont entièrement inscrits : seules les notes changent.
+  const pasFinie = muter(base(30), (l) => tramways(l, 1, 3, 4, 6, 8, 10));
+  ajouter({
+    nom: 'mesure-fenetre-pas-finie', lot: pasFinie, entrees: registreDe(pasFinie, 30),
+    explication: '« Tramways » à 1 et 3 (A), 4, 6, 8 et 10 (R), sur 30 jours, tous entrés. [1..28] (2 A pour 4 R) est dans ses bornes ; [2..29] (1 A pour 4 R) en sort : note. [4..31], pas finie (un jour après le dernier), compte 0 A pour 4 R : écart de deux, une alerte.',
+    attendu: [vieillie(TITRE, 2), ecartDeDeux(TITRE, 4, 2)],
+  });
+  const septJours = muter(base(30), (l) => { amendement(l, 10, 'adopte'); tramways(l, 22, 24, 26, 28); });
+  ajouter({
+    nom: 'mesure-sept-jours-au-plus', lot: septJours, entrees: registreDe(septJours, 30),
+    explication: '« Tramways » à 10 (A), 22, 24, 26 et 28 (R), sur 30 jours, tous entrés. [10..37] finit 7 jours après le dernier : lue, 1 A pour 4 R, écart de un. [11..38] finit 8 jours après : 0 A pour 4 R, écart de deux, mais elle n’est pas lue, pas de note. [1..28] (1 A pour 4 R) sort de ses bornes : note.',
+    attendu: [vieillie(TITRE, 1)],
+  });
+
+  // L'échange où rien ne bouge garde toutes les fenêtres, finies ou non (D-170 point 3, troisième tiret).
+  const base30 = base(30);
+  const echangeTard = muter(base30, (l) => { parId(l, idDuRang(26)).rang = 28; parId(l, idDuRang(28)).rang = 26; });
+  ajouter({
+    nom: 'echange-fenetre-pas-finie', lot: echangeTard,
+    entrees: declarer(registreDe(base30, 30), echangeTard, { deplacements: [idDuRang(26), idDuRang(28)] }).registre,
+    explication: 'T29 (« Ponts », R) et T31 (« Kiosques », R) échangent les rangs 26 et 28, déclarés. Les comptes ne bougent que dans [27..54] et [28..55], pas finies et hors de la mesure : l’échange les lit, la déclaration est refusée, les deux textes sont rejugés à leurs nouveaux rangs, et passent.',
+    attendu: [rejugee(idDuRang(28), 'rang'), rejugee(idDuRang(26), 'rang')],
   });
   return cas;
 }
@@ -509,13 +586,15 @@ export function fichierDesCas(): string {
   for (const t of lotDeBase) if (cleDeFormes(t, PHRASE_INVENTEE) !== cleDeFormes(t, null)) throw new Error('un texte de base porte la phrase');
   const tete = {
     format: 'elenchos-cas-c21/1',
-    explication: 'Cas communs de C21 avec le registre des entrées (D-162 ; D-164 ; D-166), tirés de outils/cas-communs-c21.ts. '
+    explication: 'Cas communs de C21 avec le registre des entrées (D-162 ; D-164 ; D-166 ; D-170), tirés de outils/cas-communs-c21.ts. '
       + '« base » : les textes du lot de base, réduits à ce que C21 lit (le vote : objet, issue, rejet de procédure) ; « clesDeBase » : '
       + 'leurs clés de formes (aucun ne porte la phrase). Les textes d’un cas : ceux du jour de rang 1 à « jours » et les réserves '
       + 'de rang 1 à « reserves » du lot de base, remplacés, par identifiant, par ceux de « textes ». Chaque cas donne aussi le '
       + 'registre (le contenu du fichier entrees.json, en objet JSON, ou null), le premier jour, le jour de jeu de l’import, les lectures (null : '
       + 'celles par défaut), et ce qu’il attend : les clés de formes des textes récrits, l’écart maximal de chaque forme (D-164 '
-      + 'point 5, toutes fenêtres de 28 rangs qui commencent à un rang écrit, sans les textes sautés ; une forme s’écrit '
+      + 'point 5 ; D-170 point 3 : les fenêtres de 28 rangs [d, d + 27], d ≥ 1, qui finissent au plus 7 rangs après le dernier '
+      + 'rang écrit, où un rang sauté compte comme écrit ; un texte sauté n’entre dans aucun compte ; aucune fenêtre sous 21 '
+      + 'rangs écrits, et la carte est vide ; une forme s’écrit '
       + '« titre:<premier mot> », « objet:<objet> » ou « phrase ») et les constats de C21, « sorte|texte|endroit|motif », dans '
       + 'l’ordre. La phrase fixe est inventée.',
     base: lotDeBase.map(reduit),

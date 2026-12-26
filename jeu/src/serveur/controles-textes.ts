@@ -711,7 +711,7 @@ export function sensPossibles(textes: readonly { readonly tension: CodeTension; 
   return true;
 }
 
-// --- C21 : les formes, la clé de formes, le jugement à l'entrée (D-155 point 1, D-159 point 2, D-162) -----------------
+// --- C21 : les formes, la clé de formes, le jugement à l'entrée (D-155 point 1, D-159 point 2, D-162, D-170) -----------
 
 /** Vrai si le texte porte la phrase fixe des amendements de suppression (D-155) : l'une de ses trois lignes est
  *  exactement `phrase`, ligne entière, en NFC (reconnaissance donnée par Contenu, 26 décembre 2026). Une fonction à part :
@@ -808,16 +808,22 @@ export function entreePasse(a0: number, r0: number, adopte: boolean): boolean {
  *  - sinon, il entre (texte nouveau, réserve devenue texte du jour, texte déplacé ou dont une forme ou l'issue a changé ;
  *    `lectures.entreeChangee`). Il est jugé pour chaque forme qu'il porte (aucune pour un rejet de procédure). Un texte
  *    inscrit qui a changé est rejugé comme s'il entrait, et signalé par une note (« entrée rejugée », D-164 point 2).
- *  Les textes qui entrent sont jugés un par un, dans l'ordre des rangs. Pour une forme, chaque fenêtre de 28 rangs qui
- *  contient le sien est jugée, y compris celles qui finissent après le dernier rang écrit, sur les seuls rangs écrits
- *  (D-159 point 2) ; elle compte les textes servis et entrés, quel que soit leur rang, et ceux qui entrent avec lui à un
- *  rang plus petit, jamais ceux d'un rang plus grand (D-164 point 1). Le texte passe si toutes ses fenêtres passent
- *  (`entreePasse`). Un constat par texte et par sorte de forme, à la première fenêtre qui échoue (numérotée par son
- *  premier rang).
+ *  Les textes qui entrent sont jugés un par un, dans l'ordre des rangs. Pour une forme, chaque fenêtre de 28 rangs
+ *  complète qui contient le sien est jugée (D-170 point 2 ; D-155 point 1, précisé). Une fenêtre [d, d + 27] est
+ *  complète si elle commence au jour 1 ou après, et si elle finit au plus tard au dernier jour placé que voit le
+ *  jugement : le dernier rang des textes qui n'entrent pas (servis, entrés, sautés : un jour sauté compte comme placé),
+ *  ou le rang du texte jugé s'il est plus grand, car les textes qui entrent avec lui à un rang plus grand ne sont pas
+ *  encore placés (« pour des textes qui entrent ensemble, au rang du texte jugé »). Un texte qui entre à la fin du lot
+ *  n'est donc jugé que sur la fenêtre qui finit à son rang ; au milieu du lot, sur toutes les fenêtres complètes qui
+ *  contiennent son jour, et deux fenêtres contraires peuvent le refuser. Un lot de moins de 28 jours placés n'a aucune
+ *  fenêtre complète : aucun texte n'y est jugé pour une forme. Une fenêtre compte les textes servis et entrés, quel que
+ *  soit leur rang, et ceux qui entrent avec lui à un rang plus petit, jamais ceux d'un rang plus grand, ni les textes
+ *  sautés (D-164 point 1). Le texte passe si toutes ses fenêtres passent (`entreePasse`). Un constat par texte et par
+ *  sorte de forme, à la première fenêtre qui échoue (numérotée par son premier rang).
  *  Une ligne sans texte du jour est bloquante : un retrait est toujours explicite (`declarer`, D-164 point 3). Une
  *  fenêtre du lot écrit hors bornes, où aucun texte n'entre avec cette forme, donne une note (« forme vieillie », une par
- *  forme), pour la mesure du vieillissement (D-159 point 1 ; D-164 point 5). Un lot de lancement plus court qu'une
- *  fenêtre est jugé de même, sur ses rangs écrits. */
+ *  forme), pour la mesure du vieillissement (D-159 point 1 ; D-164 point 5) ; un écart de deux textes ou plus, sur les
+ *  fenêtres de la mesure (D-170 point 3, `ecartsMaximaux`), une autre note. */
 function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntrees, o: OptionsControle, c: Collecteur,
   placeDuLancement: number | null): void {
   const lectures = o.lectures ?? LECTURES_DES_ENTREES;
@@ -866,20 +872,22 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
     entrants.push(t);
   }
 
-  const position = new Map(jour.map((t, i) => [t.id, i]));
+  // Le dernier jour placé avant les entrées : celui des textes qui n'entrent pas (D-170 point 2).
+  const placeAvant = Math.max(0, ...jour.filter((t) => comptes.has(t.id) || sautes.has(t.id)).map((t) => t.rang));
   for (const x of entrants) {
-    const p = position.get(x.id) ?? 0;
+    const fin = Math.max(placeAvant, x.rang);
     const adopte = compteRejet(x) === 'adopte';
     for (const forme of formesDe(x)) {
-      for (let debut = Math.max(0, p - taille + 1); debut <= p; debut++) {
+      for (let debut = Math.max(1, x.rang - taille + 1); debut <= Math.min(x.rang, fin - taille + 1); debut++) {
         let a0 = 0;
         let r0 = 0;
-        for (const t of jour.slice(debut, debut + taille)) {
+        for (const t of jour) {
+          if (t.rang < debut || t.rang >= debut + taille) continue;
           if (t.id === x.id || !comptes.has(t.id) || !formesDe(t).includes(forme)) continue;
           if (compteRejet(t) === 'adopte') a0 += 1; else r0 += 1;
         }
         if (entreePasse(a0, r0, adopte)) continue;
-        c.ajouter('C21', 'bloquant', x.id, `${sorteDeForme(forme)}:fenetre:${debut + 1}`, 'forme qui annonce le vote');
+        c.ajouter('C21', 'bloquant', x.id, `${sorteDeForme(forme)}:fenetre:${debut}`, 'forme qui annonce le vote');
         break;
       }
     }
@@ -893,9 +901,9 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
     vieillies.add(x.forme);
     c.ajouter('C21', 'note', null, `${sorteDeForme(x.forme)}:fenetre:${x.fenetre}`, 'forme vieillie');
   }
-  // L'écart de deux textes ou plus (D-164 point 5 ; D-166 point 2) : sur le lot tel qu'il est écrit, sans les textes
-  // sautés, toutes fenêtres de 28 rangs qui commencent à un rang écrit, celles qui finissent dans les 27 jours après le
-  // dernier rang comprises. Une note par forme, à la première fenêtre de son écart maximal, qui dit l'écart (un nombre).
+  // L'écart de deux textes ou plus (D-164 point 5 ; D-166 point 2 ; D-170 point 3) : sur le lot tel qu'il est écrit,
+  // sans les textes sautés, les fenêtres de la mesure (les complètes, et celles qui finissent au plus 7 jours après le
+  // dernier jour écrit). Une note par forme, à la première fenêtre de son écart maximal, qui dit l'écart (un nombre).
   // Elle sert la mesure de Contenu ; elle ne change pas le verdict.
   for (const [forme, m] of ecartsMaximaux(jour, phrase, sautes)) {
     if (m.ecart >= 2) c.ajouter('C21', 'note', null, `${sorteDeForme(forme)}:fenetre:${m.fenetre}:ecart:${m.ecart}`, 'écart de deux textes ou plus');
@@ -1438,9 +1446,9 @@ export function registreDuLot(v: Verdict, phraseFixe: string | null, precedent: 
  *    du jour, pas sauté, ni servi ni déplacé vers un jour ouvert, la même clé de formes (un déplacement ne change aucune
  *    forme), et un rang différent de celui de sa ligne (sinon, il n'a pas bougé : refusé). Puis :
  *    - l'échange (D-159 point 3) : deux textes déclarés qui prennent chacun le rang de la ligne de l'autre, voisins
- *      compris (D-166 point 1, troisième tiret) ; passe si aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs
- *      (les autres comptes, D-028, tensions et commissions, restent à l'outil de Contenu). Chaque texte prend le rang
- *      d'entrée de l'autre (Game design, précision 1) ;
+ *      compris (D-166 point 1, troisième tiret) ; passe si aucun compte de forme ne bouge, dans aucune fenêtre de 28 rangs,
+ *      finie ou non (D-170 point 3 ; les autres comptes, D-028, tensions et commissions, restent à l'outil de Contenu).
+ *      Chaque texte prend le rang d'entrée de l'autre (Game design, précision 1) ;
  *    - le décalage d'un rang (D-097 point 3 ; D-166 point 1) : le texte est à un rang au plus de son rang d'entrée (le
  *      retour au rang d'entrée en est un). Avec `apresRetrait`, un second décalage dans le même sens est aussi un
  *      décalage s'il comble la case d'un retrait déclaré en même temps (D-164 point 3 ; Game design, précision 2) :
@@ -1530,19 +1538,32 @@ export function ecartDeForme(a: number, r: number): number {
   return Math.max(0, Math.ceil(n / 3) - Math.min(a, r));
 }
 
-/** Les comptes des formes, fenêtre par fenêtre : pour chaque fenêtre de 28 rangs [d, d + 27], d de 1 au dernier rang
- *  (celles qui finissent après le dernier rang écrit comprises, sur les seuls rangs écrits), et pour chaque forme, les
- *  adoptés et les rejetés qui la portent. Les textes `exclus` (sautés) ne comptent pas ; `rangDe` place chaque texte. */
+/** Les fenêtres que lisent la mesure de l'écart (D-164 point 5), la condition du décalage (D-166 point 1) et la note du
+ *  serveur (D-166 point 2) : les complètes, et celles qui finissent au plus `MARGE_DE_LA_MESURE` jours après le dernier
+ *  jour écrit, soit au moins trois semaines écrites (D-170 point 3, au lieu de 27 jours). */
+export const MARGE_DE_LA_MESURE = 7;
+
+/** Le dernier début de fenêtre [d, d + 27] lu, sur le lot `jour` (le dernier jour écrit : le dernier rang, un texte
+ *  sauté compris, qui compte comme placé) : `mesure`, les fenêtres de la mesure (D-170 point 3, deuxième tiret) ;
+ *  `toutes`, toutes les fenêtres qui commencent à un rang écrit, finies ou non (l'échange, D-170 point 3, troisième
+ *  tiret). Une fenêtre qui commence avant le jour 1 n'est jamais lue. */
+function dernierDebut(jour: readonly TexteDuLot[], lecture: 'mesure' | 'toutes'): number {
+  const dernier = Math.max(0, ...jour.map((t) => t.rang));
+  return lecture === 'toutes' ? dernier : dernier + MARGE_DE_LA_MESURE - REGLES.melangeFenetre + 1;
+}
+
+/** Les comptes des formes, fenêtre par fenêtre : pour chaque fenêtre de 28 rangs [d, d + 27], d de 1 à `jusquA`
+ *  (`dernierDebut`), sur les seuls rangs écrits, et pour chaque forme, les adoptés et les rejetés qui la portent. Les
+ *  textes `exclus` (sautés) ne comptent pas ; `rangDe` place chaque texte. */
 function comptesDesFenetres(jour: readonly TexteDuLot[], phrase: string | null, exclus: ReadonlySet<string>,
-  rangDe: (t: TexteDuLot) => number): Map<string, [number, number]> {
+  rangDe: (t: TexteDuLot) => number, jusquA: number): Map<string, [number, number]> {
   const comptes = new Map<string, [number, number]>();
-  const dernier = Math.max(0, ...jour.map(rangDe));
   for (const t of jour) {
     if (exclus.has(t.id)) continue;
     const rang = rangDe(t);
     const cote = compteRejet(t) === 'adopte' ? 0 : 1;
     for (const f of formesDuTexte(t, phrase)) {
-      for (let debut = Math.max(1, rang - REGLES.melangeFenetre + 1); debut <= Math.min(rang, dernier); debut++) {
+      for (let debut = Math.max(1, rang - REGLES.melangeFenetre + 1); debut <= Math.min(rang, jusquA); debut++) {
         const cle = `${debut}\u0000${f}`;
         const n = comptes.get(cle) ?? [0, 0];
         n[cote] += 1;
@@ -1553,13 +1574,14 @@ function comptesDesFenetres(jour: readonly TexteDuLot[], phrase: string | null, 
   return comptes;
 }
 
-/** L'écart maximal de chaque forme du lot, toutes fenêtres de `comptesDesFenetres` (D-164 point 5 ; D-166 point 2), et
- *  la première fenêtre où il est atteint. Les textes sautés n'y comptent pas (D-164 point 1). */
+/** L'écart maximal de chaque forme du lot, sur les fenêtres de la mesure (D-164 point 5 ; D-166 point 2 ; D-170 point 3),
+ *  et la première fenêtre où il est atteint. Les textes sautés n'y comptent pas (D-164 point 1). Un lot de moins de 21
+ *  jours écrits n'a aucune fenêtre mesurée : la carte est vide. */
 export function ecartsMaximaux(textes: readonly TexteDuLot[], phrase: string | null, exclus: ReadonlySet<string> = new Set()):
   Map<string, { ecart: number; fenetre: number }> {
   const jour = textes.filter((t) => t.role === 'jour');
   const max = new Map<string, { ecart: number; fenetre: number }>();
-  const parFenetre = [...comptesDesFenetres(jour, phrase, exclus, (t) => t.rang)]
+  const parFenetre = [...comptesDesFenetres(jour, phrase, exclus, (t) => t.rang, dernierDebut(jour, 'mesure'))]
     .map(([cle, [a, r]]) => { const [d, f] = cle.split('\u0000'); return { d: Number(d), f: f!, e: ecartDeForme(a, r) }; })
     .sort((x, y) => x.d - y.d);
   for (const { d, f, e } of parFenetre) {
@@ -1570,10 +1592,11 @@ export function ecartsMaximaux(textes: readonly TexteDuLot[], phrase: string | n
 }
 
 /** La condition du décalage d'un rang (D-166 point 1, premier tiret, option C de Game design) : le lot avant (les textes
- *  décalés au rang de leur ligne) et après (à leur rang) ; pour une forme que porte un texte décalé, et une fenêtre qui
- *  le contient avant ou après, le décalage est refusé si l'écart passe à deux ou plus, ou si un écart déjà de deux ou
- *  plus grandit. Rend les textes refusés, et ceux que refuserait la variante stricte (tout écart qui grandit, même de zéro
- *  à un), pour que Contenu compare les deux sur le vrai lot (D-166 point 1, dernier tiret) : elle ne décide rien ici. */
+ *  décalés au rang de leur ligne) et après (à leur rang) ; pour une forme que porte un texte décalé, et une fenêtre de la
+ *  mesure (D-170 point 3, bornée par le lot tel qu'il est écrit) qui le contient avant ou après, le décalage est refusé
+ *  si l'écart passe à deux ou plus, ou si un écart déjà de deux ou plus grandit. Rend les textes refusés, et ceux que
+ *  refuserait la variante stricte (tout écart qui grandit, même de zéro à un), pour que Contenu compare les deux sur le
+ *  vrai lot (D-166 point 1, dernier tiret) : elle ne décide rien ici. */
 function conditionDuDecalage(lot: FichierTextes, phrase: string | null, exclus: ReadonlySet<string>,
   decalages: readonly { t: TexteDuLot; e: EntreeDuRegistre }[]): { refuses: Set<string>; stricte: Set<string> } {
   const refuses = new Set<string>();
@@ -1581,13 +1604,16 @@ function conditionDuDecalage(lot: FichierTextes, phrase: string | null, exclus: 
   if (decalages.length === 0) return { refuses, stricte };
   const jour = lot.textes.filter((t) => t.role === 'jour');
   const ancien = new Map(decalages.map((x) => [x.t.id, x.e.rang]));
-  const avant = comptesDesFenetres(jour, phrase, exclus, (t) => ancien.get(t.id) ?? t.rang);
-  const apres = comptesDesFenetres(jour, phrase, exclus, (t) => t.rang);
+  const jusquA = dernierDebut(jour, 'mesure');
+  const avant = comptesDesFenetres(jour, phrase, exclus, (t) => ancien.get(t.id) ?? t.rang, jusquA);
+  const apres = comptesDesFenetres(jour, phrase, exclus, (t) => t.rang, jusquA);
   const ecart = (m: Map<string, [number, number]>, cle: string) => { const n = m.get(cle) ?? [0, 0]; return ecartDeForme(n[0], n[1]); };
   for (const { t, e } of decalages) {
     if (exclus.has(t.id)) continue;
     const fenetres = new Set<number>();
-    for (const rang of [e.rang, t.rang]) for (let d = Math.max(1, rang - REGLES.melangeFenetre + 1); d <= rang; d++) fenetres.add(d);
+    for (const rang of [e.rang, t.rang]) {
+      for (let d = Math.max(1, rang - REGLES.melangeFenetre + 1); d <= Math.min(rang, jusquA); d++) fenetres.add(d);
+    }
     for (const f of formesDuTexte(t, phrase)) {
       for (const d of fenetres) {
         const cle = `${d}\u0000${f}`;
@@ -1601,13 +1627,15 @@ function conditionDuDecalage(lot: FichierTextes, phrase: string | null, exclus: 
   return { refuses, stricte };
 }
 
-/** Vrai si, pour chaque forme, chaque fenêtre de 28 rangs compte les mêmes adoptés et les mêmes rejetés avec les deux
- *  textes à leurs rangs et avec leurs rangs échangés (D-159 point 3, pour les formes). Les textes sautés n'y comptent pas. */
+/** Vrai si, pour chaque forme, chaque fenêtre de 28 rangs, finie ou non (D-170 point 3, troisième tiret), compte les
+ *  mêmes adoptés et les mêmes rejetés avec les deux textes à leurs rangs et avec leurs rangs échangés (D-159 point 3,
+ *  pour les formes). Les textes sautés n'y comptent pas. */
 function memesComptesDesFormes(lot: FichierTextes, phrase: string | null, exclus: ReadonlySet<string>, x: TexteDuLot, y: TexteDuLot): boolean {
   const jour = lot.textes.filter((t) => t.role === 'jour');
+  const jusquA = dernierDebut(jour, 'toutes');
   const signature = (m: Map<string, [number, number]>) => [...m].map(([k, [a, r]]) => `${k}=${a}/${r}`).sort().join('|');
-  return signature(comptesDesFenetres(jour, phrase, exclus, (t) => t.rang))
-    === signature(comptesDesFenetres(jour, phrase, exclus, (t) => (t.id === x.id ? y.rang : t.id === y.id ? x.rang : t.rang)));
+  return signature(comptesDesFenetres(jour, phrase, exclus, (t) => t.rang, jusquA))
+    === signature(comptesDesFenetres(jour, phrase, exclus, (t) => (t.id === x.id ? y.rang : t.id === y.id ? x.rang : t.rang), jusquA));
 }
 
 /** Les textes du jour qui portent la phrase fixe au sens de C21 (un rejet de procédure n'est pas compté), « T12:5 »
