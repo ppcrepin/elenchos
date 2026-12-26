@@ -46,7 +46,15 @@ export type TexteMoteur = {
   readonly retireDesPortraits?: boolean;
 };
 
-export type ReponseMoteur = { readonly niveau: Niveau; readonly raison: ChoixRaison };
+/** Une réponse : une position, et l'une des quatre raisons ou « aucune ». `ecrite` est la marque « raison écrite »
+ *  (D-154 point 1) : le joueur a écrit sa propre raison, en une phrase, au lieu d'en choisir une. Le moteur ne voit
+ *  jamais la phrase, seulement la marque, qui ne change pas quand la phrase est retirée ou masquée. Une réponse marquée
+ *  a toujours la raison « aucune » (plan de Back-end, partie 3) : le portrait, la phrase du jour et la carte « qui et
+ *  pourquoi » la lisent comme « aucune » ; seule la règle des réponses identiques lit la marque (`identiques`,
+ *  portrait.ts ; `justeSurLaCarte`, revelation.ts). */
+export type ReponseMoteur =
+  | { readonly niveau: Niveau; readonly raison: ChoixRaison; readonly ecrite?: false }
+  | { readonly niveau: Niveau; readonly raison: 'aucune'; readonly ecrite: true };
 
 /** Une réponse d'un joueur, datée. Une personne répond une fois à un texte, pour tous ses cercles (règle 3). */
 export type ReponseDatee = {

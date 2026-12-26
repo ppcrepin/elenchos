@@ -41,9 +41,13 @@ export function placeSurAxe(texte: TexteMoteur, niveau: Niveau): Fraction {
   return texte.sens === 1 ? v : Fraction.UN.moins(v);
 }
 
-/** Même position et même raison, « aucune » comprise (D-024, R4). */
+/** Deux réponses au même texte, de deux personnes : même position et même raison, « aucune » comprise (D-024, R4).
+ *  Une réponse avec une raison écrite n'est identique à aucune autre, même à la même position, même si sa phrase est
+ *  retirée ou masquée : la règle lit la marque, jamais la phrase (D-154 point 1). La même définition sert au tirage
+ *  (R4, cartes.ts), à l'échange (`redistribuer`), au jumeau (D-024) et au hasard d'une manche (D-041) ; ces deux
+ *  derniers passent par `justeSurLaCarte` (revelation.ts), où la carte de l'auteur lui-même se juge. */
 export function identiques(a: ReponseMoteur, b: ReponseMoteur): boolean {
-  return a.niveau === b.niveau && a.raison === b.raison;
+  return a.ecrite !== true && b.ecrite !== true && a.niveau === b.niveau && a.raison === b.raison;
 }
 
 /** Règle 17 : arbitrage net (w = 1), penchant (1/2), tiraillé (0), neutre (0). */

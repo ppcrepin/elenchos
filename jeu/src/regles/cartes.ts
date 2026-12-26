@@ -119,7 +119,9 @@ export function choisirCartes(entree: {
     if (troisieme !== null) places.push(troisieme);
   }
 
-  // R4 : deux réponses identiques ne sont pas servies ensemble si une autre réponse peut prendre la place.
+  // R4 : deux réponses identiques ne sont pas servies ensemble si une autre réponse peut prendre la place. Une réponse à
+  // raison écrite n'est identique à aucune autre (`identiques`, D-154 point 1) : elle n'est jamais écartée par R4, et
+  // peut être servie avec une réponse « aucune » de même position.
   const remplacements: { ecartee: IdMembre; place: number; remplacante: IdMembre }[] = [];
   for (;;) {
     const avecJumelle = places.filter((p) => places.some((o) => o !== p && identiques(rep(o), rep(p))));
@@ -136,7 +138,8 @@ export function choisirCartes(entree: {
 }
 
 /** Règle 9 : la carte « qui et pourquoi », tirée au sort parmi les cartes servies dont la raison n'est pas « aucune »
- *  (aucune si toutes sont « aucune ») ; les autres d'abord, dans un ordre tiré au sort ; elle en dernier. */
+ *  (aucune si toutes sont « aucune ») ; les autres d'abord, dans un ordre tiré au sort ; elle en dernier. Une réponse à
+ *  raison écrite a la raison « aucune » : elle n'est jamais cette carte (D-154 point 1). */
 export function ordonnerCartes(
   places: readonly IdMembre[],
   reponses: ReadonlyMap<IdMembre, ReponseDuJour>,

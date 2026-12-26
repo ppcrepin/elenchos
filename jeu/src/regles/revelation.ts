@@ -4,6 +4,9 @@
 // Écart avec l'essai 2 (`avisCercle`), D-134 l'emporte : le côté de l'avis se lit dans le mot sous le trait
 // (`phraseDuMot`) ; Très défavorable et Neutre au milieu donnent « rejeté », Neutre et Très favorable « adopté », où
 // l'essai disait « partagé » ; tous les autres milieux disent ce que disait l'essai.
+// La raison écrite (D-154 point 1), absente de l'essai : une carte à raison écrite n'a pas de jumeau et n'est jamais
+// échangée (`justeSurLaCarte`, `redistribuer`). Sans aucune marque, chaque résultat est celui d'avant
+// (tests/regles/raison-ecrite-invariance.test.ts).
 
 import { F, Fraction } from './fraction.ts';
 import type { EtatManche } from './manche.ts';
@@ -25,7 +28,8 @@ export type CarteRevelee = {
   readonly designe: IdMembre | null;
   readonly verdict: Verdict;
   readonly juste: boolean;
-  /** Le visage posé est un jumeau (même réponse, autre auteur) : « Paul avait répondu la même chose. » */
+  /** Le visage posé est un jumeau (même réponse, autre auteur) : « Paul avait répondu la même chose. » Jamais sur une
+   *  carte à raison écrite (D-154 point 1). */
   readonly jumeau: boolean;
   /** Carte « qui et pourquoi » : la personne et la raison sont justes (R5). */
   readonly raisonTrouvee: boolean;
@@ -52,7 +56,8 @@ export type MancheRevelee = {
 
 /**
  * Règles 10 et 11 : la manche se ferme telle qu'elle est ; un visage posé compte, une carte vide est passée.
- * `reponses` : les réponses au texte (toutes, retard compris) des membres actuels, pour le jumeau et le hasard.
+ * `reponses` : les réponses au texte (toutes, retard compris) des membres actuels, pour le jumeau et le hasard, avec
+ * leur marque « raison écrite » quand elles en ont une (D-154 point 1), que la phrase soit lue, retirée ou masquée.
  * `ordreArrivee` : les membres du cercle dans l'ordre d'arrivée (redistribution entre cartes identiques).
  */
 export function revelerManche(entree: {
@@ -75,8 +80,7 @@ export function revelerManche(entree: {
   );
   const revelees = cartes.map((c, i): CarteRevelee => {
     const designe = c.visage;
-    const rd = designe === null ? undefined : reponses.get(designe);
-    const juste = rd !== undefined && identiques(rd, c.reponse);
+    const juste = designe !== null && justeSurLaCarte(c, designe, reponses.get(designe));
     const auteur = comptes[i] as IdMembre;
     const jumeau = juste && designe !== auteur;
     const raisonTrouvee = c.cachee && juste && c.pourquoi !== null && c.pourquoi === c.reponse.raison;
@@ -84,10 +88,7 @@ export function revelerManche(entree: {
     if (designe === null) verdict = 'passe';
     else if (!juste) verdict = 'faux';
     else verdict = `${jumeau ? 'jumeau' : 'juste'}${raisonTrouvee ? '_et_raison' : ''}` as Verdict;
-    const bons = etat.visages.filter((v) => {
-      const r = reponses.get(v);
-      return r !== undefined && identiques(r, c.reponse);
-    }).length;
+    const bons = etat.visages.filter((v) => justeSurLaCarte(c, v, reponses.get(v))).length;
     const h = etat.visages.length === 0 ? Fraction.ZERO : F(bons, etat.visages.length);
     return {
       auteurServi: c.auteur,
@@ -112,8 +113,29 @@ export function revelerManche(entree: {
   };
 }
 
+/**
+ * Règle 11 et D-024 : poser `membre`, dont la réponse au texte est `reponse` (absente : il n'en a pas, ou il est
+ * parti), sur la carte est juste s'il a donné une réponse identique à celle de la carte : l'auteur lui-même, ou un
+ * jumeau. Une réponse avec une raison écrite n'est identique qu'à elle-même (D-154 point 1) : sur sa carte, seul son
+ * auteur est juste ; ailleurs, il ne l'est jamais. La règle lit la marque, pas la phrase : une phrase retirée ou masquée
+ * ne change aucun verdict. Le cas injuste est accepté par Game design : une phrase retirée ou masquée avant la devinette
+ * se lit comme la carte « aucune » d'un autre proche à la même position, et poser cet autre proche ne rapporte rien.
+ * Sert au verdict et au hasard de la manche (D-041). Sans aucune marque, c'est `identiques`, comme avant.
+ */
+export function justeSurLaCarte(
+  carte: { readonly auteur: IdMembre; readonly reponse: ReponseMoteur },
+  membre: IdMembre,
+  reponse: ReponseMoteur | undefined,
+): boolean {
+  if (reponse === undefined) return false;
+  if (carte.reponse.ecrite === true) return membre === carte.auteur;
+  return identiques(reponse, carte.reponse);
+}
+
 /** R4 et règle 11 : entre cartes identiques servies ensemble, chaque auteur désigné devient l'auteur de la carte où on
- *  l'a posé ; les autres vont aux cartes restantes dans l'ordre d'arrivée. Rend l'auteur compté de chaque carte. */
+ *  l'a posé ; les autres vont aux cartes restantes dans l'ordre d'arrivée. Rend l'auteur compté de chaque carte. Une
+ *  carte à raison écrite n'est identique à aucune autre (`identiques`) : elle reste seule, son auteur ne change jamais.
+ *  Sinon, la révélation écrirait le nom d'un proche sous la phrase d'un autre (D-153 point 1 ; D-154 point 1). */
 export function redistribuer(
   cartes: readonly { readonly auteur: IdMembre; readonly reponse: ReponseMoteur; readonly designe: IdMembre | null }[],
   ordreArrivee: readonly IdMembre[],
@@ -128,7 +150,7 @@ export function redistribuer(
     if (vus.has(i)) return;
     const groupe: number[] = [];
     cartes.forEach((d, k) => {
-      if (identiques(c.reponse, d.reponse)) groupe.push(k);
+      if (k === i || identiques(c.reponse, d.reponse)) groupe.push(k);
     });
     for (const k of groupe) vus.add(k);
     if (groupe.length < 2) return;
