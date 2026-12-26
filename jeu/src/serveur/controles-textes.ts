@@ -413,6 +413,17 @@ function chaines(v: unknown, ou: string, sortie: [string, string][]): void {
 
 const longueur = (s: string): number => [...s].length;
 
+/** C5 : les longueurs les plus grandes d'une fiche, en points de code. Exportées pour le calcul de la taille fixe des
+ *  réponses (tests/socle/taille-fixe-sans-base.test.ts ; DECISIONS-TECHNIQUES.md, 1.18) : une borne relevée ici
+ *  relève la plus grande réponse, et le test le voit. L'erratum n'en a pas encore (à fixer par Contenu). */
+export const LONGUEURS_MAX = {
+  titre: 60, ligne: 90, raison: 110, extrait: 600, nom: 60, groupe: 70,
+  /** Le libellé d'une commission autrice, affiché à la révélation. */
+  libelleAuteur: 320,
+  /** La commission saisie, jamais affichée, et le libellé de la liste `commissions`. */
+  commission: 400,
+} as const;
+
 function dateValide(s: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   try {
@@ -448,24 +459,24 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
 
   // C5 : longueurs.
   const trop = (s: string, n: number, ouCh: string, ctrl: Controle = 'C5') => { if (longueur(s) > n) c.ajouter(ctrl, 'bloquant', id, ouCh, 'trop long'); };
-  trop(t.titre, 60, 'titre');
-  t.lignes.forEach((l, i) => trop(l, 90, `lignes[${i}]`));
+  trop(t.titre, LONGUEURS_MAX.titre, 'titre');
+  t.lignes.forEach((l, i) => trop(l, LONGUEURS_MAX.ligne, `lignes[${i}]`));
   // La commission n'est jamais affichée au joueur : 400 points de code suffisent au libellé entier de l'organe
   // (arbitrage de l'équipe, 20 décembre 2026 ; les commissions spéciales ont des libellés très longs).
-  if (t.commission !== null) trop(t.commission, 400, 'commission');
+  if (t.commission !== null) trop(t.commission, LONGUEURS_MAX.commission, 'commission');
   if (t.auteur.type === 'depute' || t.auteur.type === 'senateur') {
-    trop(t.auteur.nom, 60, 'auteur.nom');
-    if (t.auteur.groupe !== null) trop(t.auteur.groupe, 70, 'auteur.groupe');
+    trop(t.auteur.nom, LONGUEURS_MAX.nom, 'auteur.nom');
+    if (t.auteur.groupe !== null) trop(t.auteur.groupe, LONGUEURS_MAX.groupe, 'auteur.groupe');
   }
   // Une commission autrice garde son libellé entier, celui de la liste `commissions` (C15) : 320 points de code
   // (demande de Contenu, 21 décembre 2026 ; trois fiches dépassaient 80 avec des libellés de la liste). Celui-ci est
   // affiché à la révélation (« Proposé par la … »), d'où une limite plus basse que pour `commission`.
-  if (t.auteur.type === 'commission') trop(t.auteur.libelle, 320, 'auteur.libelle');
+  if (t.auteur.type === 'commission') trop(t.auteur.libelle, LONGUEURS_MAX.libelleAuteur, 'auteur.libelle');
   t.raisons.forEach((r, i) => {
-    trop(r.texte, 110, `raisons[${i}].texte`);
-    trop(r.source.extrait, 600, `raisons[${i}].source.extrait`);
-    trop(r.depute.nom, 60, `raisons[${i}].depute.nom`);
-    if (r.depute.groupe !== null) trop(r.depute.groupe, 70, `raisons[${i}].depute.groupe`);
+    trop(r.texte, LONGUEURS_MAX.raison, `raisons[${i}].texte`);
+    trop(r.source.extrait, LONGUEURS_MAX.extrait, `raisons[${i}].source.extrait`);
+    trop(r.depute.nom, LONGUEURS_MAX.nom, `raisons[${i}].depute.nom`);
+    if (r.depute.groupe !== null) trop(r.depute.groupe, LONGUEURS_MAX.groupe, `raisons[${i}].depute.groupe`);
   });
 
   // C6 : titre sans « : » ; raison terminée par « . », « ? » ou « ! », sans guillemets autour.
@@ -713,7 +724,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (libelles.has(g.libelle)) c.ajouter('C15', 'bloquant', null, ouG, 'libellé en double');
     libelles.add(g.libelle);
     if (!employes.has(g.libelle)) c.ajouter('C15', 'bloquant', null, ouG, 'groupe inutilisé');
-    if (longueur(g.libelle) > 70) c.ajouter('C5', 'bloquant', null, `${ouG}.libelle`, 'trop long');
+    if (longueur(g.libelle) > LONGUEURS_MAX.groupe) c.ajouter('C5', 'bloquant', null, `${ouG}.libelle`, 'trop long');
     if (!/^PO[0-9]{1,10}$/.test(g.identifiant)) c.ajouter('C15', 'bloquant', null, `${ouG}.identifiant`, 'identifiant d’organe');
     if (g.chambre !== 'assemblee' && g.chambre !== 'senat') c.ajouter('C15', 'bloquant', null, `${ouG}.chambre`, 'chambre du groupe');
     else if ((g.chambre === 'assemblee') !== (g.legislature !== null)) c.ajouter('C15', 'bloquant', null, `${ouG}.legislature`, 'chambre du groupe');
@@ -732,7 +743,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (libellesCommissions.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'libellé en double');
     libellesCommissions.add(x.libelle);
     if (!commissionsEmployees.has(x.libelle)) c.ajouter('C15', 'bloquant', null, ouC, 'commission inutilisée');
-    if (longueur(x.libelle) > 400) c.ajouter('C5', 'bloquant', null, `${ouC}.libelle`, 'trop long');
+    if (longueur(x.libelle) > LONGUEURS_MAX.commission) c.ajouter('C5', 'bloquant', null, `${ouC}.libelle`, 'trop long');
     if (!x.libelle.startsWith('commission ')) c.ajouter('C15', 'bloquant', null, `${ouC}.libelle`, 'commission mal écrite');
     if (!/^PO[0-9]{1,10}$/.test(x.identifiant)) c.ajouter('C15', 'bloquant', null, `${ouC}.identifiant`, 'identifiant d’organe');
   });

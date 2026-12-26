@@ -34,17 +34,22 @@ import type {
   Etat, EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
   Parcours, Reponse, Revelation, TitresPasses, RevelationEntree, Routes, TemperamentAffiche, TexteARepondre, TexteCourt, TexteNomme, Visage,
 } from '../../src/contrat.ts';
-import { REGLES } from '../../src/regles/constantes.ts';
-import { phraseDuJour } from '../../src/regles/phrases.ts';
+import { PORTRAIT, REGLES } from '../../src/regles/constantes.ts';
+import { phraseDimanche, phraseDuJour, type PhraseDimanche } from '../../src/regles/phrases.ts';
+import { curseur as curseurDuPortrait, SOMMES_VIDES } from '../../src/regles/portrait.ts';
+import { Fraction } from '../../src/regles/fraction.ts';
 import { phraseDuMot } from '../../src/regles/revelation.ts';
-import { motPole, ORDRE_TENSIONS, sansArticle } from '../../src/regles/tensions.ts';
-import type { CodeTension, Niveau, RangRaison } from '../../src/regles/types.ts';
+import { ORDRE_TENSIONS } from '../../src/regles/tensions.ts';
+import type { CodeTension, Niveau, Pole, Portrait, RangRaison, ReponseDatee } from '../../src/regles/types.ts';
 import type { Route } from '../../src/serveur/journal.ts';
 import {
   dateCourte, deputeDeLaFiche, jourEnMots, proposePar, reveleLe, semaineDu, taRaison, typographier, voteAffiche, voteEtAuteursA,
 } from '../../src/serveur/phrases.ts';
-import { texteAnnonce } from '../../src/serveur/routes/cercles.ts';
+import { normaliserNom, texteAnnonce } from '../../src/serveur/routes/cercles.ts';
+import { ROUTES_PAR_MODULE } from '../../src/serveur/routes/index.ts';
 import { ligneErratum } from '../../src/serveur/routes/revelation.ts';
+import { pseudoAcceptable } from '../../src/serveur/config.ts';
+import { LONGUEURS_MAX } from '../../src/serveur/controles-textes.ts';
 import { bourrer, TAILLES_FIXES } from '../../src/serveur/serveur.ts';
 import { interfaceJs } from '../interface/aides.ts';
 
@@ -59,16 +64,21 @@ const signes = (n: number): string => SIGNE.repeat(n);
 const UUID = '00000000-0000-4000-8000-000000000000';
 const CERCLES = REGLES.cerclesMax;
 const MEMBRES = REGLES.membresMax;
-const CARTES = 3; // règle 8 (regles/constantes.ts : « trois cartes au plus par cercle »)
+const CARTES = REGLES.cartesMax;
 const TENSIONS = ORDRE_TENSIONS.length;
-const PSEUDO = signes(24);
-const NOM_CERCLE = signes(40);
-const TITRE = signes(60);
-const LIGNES: Lignes = [signes(90), signes(90), signes(90)];
-const RAISON = signes(110);
-const DEPUTE = { nom: signes(60), feminin: true, groupe: signes(70) };
-const COMMISSION = signes(320);
-const ERRATUM = signes(400);
+// Le pseudo et le nom d'un cercle : les bornes de la base (migration 0001), vérifiées plus bas contre les vraies
+// fonctions (`pseudoAcceptable`, `normaliserNom`). Celles d'une fiche : C5 (`LONGUEURS_MAX`, controles-textes.ts).
+const PSEUDO_MAX = 24;
+const NOM_CERCLE_MAX = 40;
+const PSEUDO = signes(PSEUDO_MAX);
+const NOM_CERCLE = signes(NOM_CERCLE_MAX);
+const TITRE = signes(LONGUEURS_MAX.titre);
+const LIGNES: Lignes = [signes(LONGUEURS_MAX.ligne), signes(LONGUEURS_MAX.ligne), signes(LONGUEURS_MAX.ligne)];
+const RAISON = signes(LONGUEURS_MAX.raison);
+const DEPUTE = { nom: signes(LONGUEURS_MAX.nom), feminin: true, groupe: signes(LONGUEURS_MAX.groupe) };
+const COMMISSION = signes(LONGUEURS_MAX.libelleAuteur);
+// L'erratum n'a pas encore de borne (à fixer par Contenu) : 400 signes, jusqu'à ce qu'elle entre dans `LONGUEURS_MAX`.
+const ERRATUM = signes((LONGUEURS_MAX as Readonly<Record<string, number | undefined>>).erratum ?? 400);
 
 const visage: Visage = { id: UUID, pseudo: PSEUDO, rond: 'Xx' };
 const cercleCourt: CercleCourt = { id: UUID, nom: NOM_CERCLE };
@@ -111,18 +121,33 @@ function phraseDuJourMax(): string {
   return plusLongue(phrases);
 }
 
-/** La phrase du dimanche : ses trois gabarits (regles/phrases.ts, `phraseDimanche`), chaque tension, chaque pôle. */
+/** La phrase du dimanche : la vraie `phraseDimanche` (regles/phrases.ts), dans chacun de ses quatre cas, pour chaque
+ *  tension et chaque pôle (les gabarits ne sont plus recopiés ici : revue de code, défaut 7). */
 function phraseDimancheMax(): string {
-  const entre = (t: CodeTension) => `${sansArticle(motPole(t, 0))} et ${sansArticle(motPole(t, 1))}`;
-  const phrases = ['Cette semaine, ton portrait est encore flou. Chaque réponse le précise.'];
+  const flou = curseurDuPortrait(SOMMES_VIDES);
+  const portraitFlou = Object.fromEntries(ORDRE_TENSIONS.map((t) => [t, flou])) as Portrait;
+  // Nette d'un côté : le seuil atteint (règle 17), toutes les réponses d'un même pôle.
+  const net = (pole: Pole) => curseurDuPortrait({ W: PORTRAIT.seuilNet, Swp: pole === 1 ? PORTRAIT.seuilNet : Fraction.ZERO });
+  // Un texte dont « favorable » sert le pôle 0 : « Très favorable » (5) penche vers 0, « Très défavorable » (1) vers 1.
+  const reponse = (t: CodeTension, niveau: Niveau, i: number): ReponseDatee => ({
+    texte: { id: `T${i}`, tension: t, sens: 0, raisons: [] }, reponse: { niveau, raison: 'aucune' }, entree: false, jour: 0, instant: i,
+  });
+  const phrases: string[] = [];
+  const dimanche = (cas: PhraseDimanche['cas'], portrait: Portrait, reponses: ReponseDatee[]) => {
+    const r = phraseDimanche({ portrait, annonceesAuparavant: [], reponsesSemaine: reponses });
+    assert.equal(r.cas, cas, `la phrase du dimanche : le cas ${cas}`);
+    phrases.push(typographier(r.phrase ?? ''));
+  };
+  dimanche('floue', portraitFlou, []);
   for (const t of ORDRE_TENSIONS) {
-    for (const p of [0, 1] as const) {
-      phrases.push(`Entre ${entre(t)}, tu choisis le plus souvent ${motPole(t, p)}.`);
-      phrases.push(`Cette semaine, entre ${entre(t)}, tu as le plus souvent choisi ${motPole(t, p)}.`);
+    for (const pole of [0, 1] as const) {
+      dimanche('nette', { ...portraitFlou, [t]: net(pole) }, []);
+      const niveau = pole === 0 ? 5 : 1;
+      dimanche('difference', portraitFlou, [reponse(t, niveau, 1), reponse(t, niveau, 2)]);
     }
-    phrases.push(`Cette semaine, entre ${entre(t)}, tu as penché autant d'un côté que de l'autre.`);
+    dimanche('egalite', portraitFlou, [reponse(t, 5, 1), reponse(t, 1, 2)]);
   }
-  return plusLongue(phrases.map(typographier));
+  return plusLongue(phrases);
 }
 
 /** Le vote (E4) : chaque objet, issue, étape, suite, et la date la plus longue. */
@@ -355,6 +380,11 @@ export const PLUS_GRANDES: Readonly<Record<string, number>> = {
 export const PAS_SEULS: Readonly<Record<string, number>> = { 'GET /api/reglages/donnees': 64 * 1024 };
 
 describe('la taille fixe des réponses : le calcul', () => {
+  test('les bornes du calcul sont celles du serveur', () => {
+    assert.ok(pseudoAcceptable(signes(PSEUDO_MAX)) && !pseudoAcceptable(signes(PSEUDO_MAX + 1)), 'le pseudo');
+    assert.ok(normaliserNom(signes(NOM_CERCLE_MAX)) !== null && normaliserNom(signes(NOM_CERCLE_MAX + 1)) === null, 'le nom d’un cercle');
+  });
+
   test('la liste fermée : exactement ces vingt-deux routes', () => {
     assert.deepEqual(Object.keys(TAILLES_FIXES).sort(), [...Object.keys(PLUS_GRANDES), ...Object.keys(PAS_SEULS)].sort());
     for (const [route, pas] of Object.entries(PAS_SEULS)) assert.equal(TAILLES_FIXES[route as Route], pas, route);
@@ -460,5 +490,107 @@ describe('la taille fixe des demandes : le calcul (public/client.js)', () => {
     assert.equal(client.corpsDeLaDemande('POST /api/fiche', { texte: 'T06' }), '{"texte":"T06"}');
     assert.equal(client.corpsDeLaDemande('POST /api/deconnexion', null), '{}');
     assert.equal(Buffer.byteLength(client.corpsDeLaDemande('POST /api/repondre', { texte: '\u{1D504}'.repeat(300) })), 2048);
+  });
+});
+
+// --- Chaque route décidée -------------------------------------------------------------------------------------------
+
+/** Les routes du contrat hors de la taille fixe des réponses, chacune avec sa raison en une ligne : la longueur de leur
+ *  réponse ne dit ni une réponse, ni une raison, ni un pari, ni un score. Liste fermée : une route ajoutée au contrat
+ *  fait échouer le test tant qu'on ne l'a mise ni ici ni dans `TAILLES_FIXES` (revue de code, défaut 4). */
+export const HORS_TAILLE_FIXE: Readonly<Record<string, string>> = {
+  'POST /api/creer': 'un jeton de session, toujours de la même longueur.',
+  'GET /api/accord': 'la carte d’accord, la même pour tous.',
+  'POST /api/accord': 'un jeton de session, ou null.',
+  'GET /api/compte': 'le but, les voies, l’invitant, le pseudo déjà accepté : ni réponse ni score.',
+  'POST /api/compte/pseudo': '« accepté », toujours.',
+  'POST /api/connexion/debut': 'un nonce pour Apple, une adresse pour Google : la voie, déjà choisie à l’écran.',
+  'POST /api/connexion/apple': 'un jeton de session, ou un refus de connexion.',
+  'POST /api/connexion/echanger': 'un jeton de session, ou un refus de connexion.',
+  'POST /api/compte/email': 'la durée du code, en minutes.',
+  'POST /api/compte/code': 'un jeton de session, ou un refus de connexion.',
+  'GET /api/rejoindre': 'l’invitant, le pseudo, un obstacle : ni réponse ni score.',
+  'POST /api/rejoindre': 'le cercle rejoint.',
+  'GET /api/cercles': 'les cercles du joueur, par leur nom.',
+  'POST /api/cercle': 'le cercle créé.',
+  'POST /api/inviter/voir': 'la phrase d’accord, le nombre de liens envoyés, l’état du cercle.',
+  'POST /api/inviter': 'un lien, toujours de la même longueur.',
+  'POST /api/cercle/quitter': '« quitté », toujours.',
+  'POST /api/geste': '« noté », toujours.',
+  'POST /api/repondre/ouvrir': '« noté », toujours.',
+  'POST /api/duree-raison': '« noté », toujours.',
+  'POST /api/revelation/etape': '« noté », toujours.',
+  'POST /api/vu': '« noté », toujours.',
+  'POST /api/compteur': '« noté », toujours.',
+  'GET /api/moi/historique': 'les positions en chiffres, un signe chacune : la longueur dit quels textes, jamais ce qui a été répondu.',
+  'GET /api/reglages': 'le pseudo, la voie, les cercles, deux interrupteurs : ni réponse ni score.',
+  'POST /api/message': 'l’interrupteur, tel qu’envoyé.',
+  'GET /api/droits': 'le nom et le contact du responsable, les mêmes pour tous.',
+  'POST /api/tout-effacer': 'la voie du compte, et si Apple a révoqué le lien.',
+  'POST /api/deconnexion': '« déconnecté », toujours.',
+  'POST /api/reglages/pseudo': 'le pseudo, tel qu’envoyé.',
+  'POST /api/reglages/mesures': 'l’interrupteur, tel qu’envoyé.',
+  'POST /api/abonnement': '« abonné », toujours.',
+  'POST /api/abonnement/web': '« abonné », toujours.',
+  'POST /dev/connexion': 'le développement local seulement : en ligne, une adresse inconnue.',
+  'POST /dev/horloge': 'le développement local seulement : en ligne, une adresse inconnue.',
+};
+
+/** Les `POST` dont le corps part nu, chacun avec sa raison en une ligne : il ne porte ni réponse, ni raison, ni pari, ni
+ *  visage deviné. Liste fermée, comme la précédente, contre `TAILLES_DES_DEMANDES` (public/client.js). */
+export const HORS_DEMANDES: Readonly<Record<string, string>> = {
+  'POST /api/lien': 'le jeton du lien.',
+  'POST /api/creer': 'sans corps.',
+  'POST /api/accord': 'la version et l’empreinte de la carte, le jeton du lien.',
+  'POST /api/compte/pseudo': 'le pseudo choisi.',
+  'POST /api/connexion/debut': 'la voie, le but, le défi de la connexion.',
+  'POST /api/connexion/apple': 'le jeton d’Apple et le vérificateur.',
+  'POST /api/connexion/echanger': 'le code de Google et le vérificateur.',
+  'POST /api/compte/email': 'l’adresse e-mail.',
+  'POST /api/compte/code': 'le code reçu et l’adresse.',
+  'POST /api/rejoindre': 'le pseudo, ou null.',
+  'POST /api/cercle': 'le nom du cercle.',
+  'POST /api/cercle/voir': 'un identifiant de cercle, de longueur fixe.',
+  'POST /api/cercle/titres': 'un identifiant de cercle, de longueur fixe.',
+  'POST /api/cercle/quitter': 'le cercle, et le mot « quitter ».',
+  'POST /api/proche': 'deux identifiants, de longueur fixe : le cercle et le proche regardé.',
+  'POST /api/inviter/voir': 'un identifiant de cercle, de longueur fixe.',
+  'POST /api/inviter': 'le cercle, et la version de l’accord.',
+  'POST /api/deviner/ouvrir': 'un identifiant de cercle, de longueur fixe.',
+  'POST /api/deviner/passer': 'la carte passée : aucun choix dans le corps.',
+  'POST /api/deviner/valider': 'un identifiant de cercle, de longueur fixe.',
+  'POST /api/repondre/ouvrir': 'le texte ouvert, avant toute réponse.',
+  'POST /api/revelation/etape': 'l’étape de la révélation : son identifiant en dit le type (revue de code, défaut 9 ; le commit du client).',
+  'POST /api/fiche': 'le texte de la fiche, public.',
+  'POST /api/vu': 'ce qui a été vu, et son cercle.',
+  'POST /api/message': 'un interrupteur.',
+  'POST /api/tout-effacer': 'la confirmation, et le code d’Apple.',
+  'POST /api/deconnexion': 'sans corps.',
+  'POST /api/reglages/pseudo': 'le pseudo choisi.',
+  'POST /api/reglages/mesures': 'un interrupteur.',
+  'POST /api/abonnement': 'le jeton de l’appareil.',
+  'POST /api/abonnement/web': 'l’abonnement du navigateur.',
+  'POST /api/geste': 'le seul geste compté.',
+  'POST /api/duree-raison': 'une durée en secondes, rangée sans le joueur ni le texte.',
+  'POST /api/compteur': 'le compteur, sans session.',
+  'POST /dev/connexion': 'le développement local seulement.',
+  'POST /dev/horloge': 'le développement local seulement.',
+};
+
+describe('la taille fixe : chaque route du contrat est décidée', () => {
+  const routes = Object.keys(ROUTES_PAR_MODULE);
+  const uneLigne = (raison: string) => raison.length > 0 && !raison.includes('\n') && raison.endsWith('.');
+
+  test('chaque route : dans `TAILLES_FIXES`, ou hors de la liste avec sa raison', () => {
+    for (const r of routes) assert.ok((r in TAILLES_FIXES) !== (r in HORS_TAILLE_FIXE), `${r} : dans une seule des deux listes`);
+    assert.deepEqual([...Object.keys(TAILLES_FIXES), ...Object.keys(HORS_TAILLE_FIXE)].filter((r) => !routes.includes(r)), [], 'aucune route hors du contrat');
+    for (const [r, raison] of Object.entries(HORS_TAILLE_FIXE)) assert.ok(uneLigne(raison), `${r} : une raison en une ligne`);
+  });
+
+  test('chaque `POST` : dans `TAILLES_DES_DEMANDES`, ou nu avec sa raison', () => {
+    const posts = routes.filter((r) => r.startsWith('POST '));
+    for (const r of posts) assert.ok((r in client.TAILLES_DES_DEMANDES) !== (r in HORS_DEMANDES), `${r} : dans une seule des deux listes`);
+    assert.deepEqual([...Object.keys(client.TAILLES_DES_DEMANDES), ...Object.keys(HORS_DEMANDES)].filter((r) => !posts.includes(r)), [], 'aucun POST hors du contrat');
+    for (const [r, raison] of Object.entries(HORS_DEMANDES)) assert.ok(uneLigne(raison), `${r} : une raison en une ligne`);
   });
 });
