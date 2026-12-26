@@ -162,7 +162,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await compter(x, 'SELECT 1 FROM regles_ecrite_acceptee'), 4);
     });
 
-    test('écrire : la marque, la phrase et la trace, avec la réponse du jour ; sinon un refus fixe, sans valeur, et rien d’écrit', async () => {
+    test('écrire : la phrase, la marque et la trace, avec la réponse du jour ; sinon un refus fixe, sans valeur, et rien d’écrit', async () => {
       const lundi = A_PARIS(J.lundi, 10);
       await ecrire(x, hugo, 'T04', lundi);
       assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1', [hugo.id]), 1);
@@ -190,19 +190,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await refus(x, ecrire(x, marie, 'T04', lundi, { trace: null }), temoins), 'EL069');
       // Directement dans les tables : personne (en mode « repli », les déclencheurs refusent avant la règle).
       for (const [sql, v, repli] of [
-        ["INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES ($1, 'T05', 1)", [hugo.id], 'EL062'],
+        ["INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES ($1, 'T05', 1)", [hugo.id], 'EL063'],
         ["INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre) VALUES ($1, 'T04', $2)", [hugo.id, Buffer.alloc(351)], 'EL063'],
         ['INSERT INTO trace_ecrite (numero, jour, chiffre) VALUES (gen_random_uuid(), $1, $2)', [J.lundi, Buffer.alloc(69)], '42501'],
       ] as const) {
         assert.equal(await refus(x, commeJoueur(x.base, hugo.id, (c) => c.query(sql, [...v]), undefined, lundi), temoins),
           mode === 'roles' ? '42501' : repli, sql);
       }
-      // En retard (18h00 à 18h10) : la phrase est gardée pour son auteur, sans trace (personne ne la lira).
+      // En retard (18h00 à 18h10) : la phrase est gardée pour son auteur, sans trace ni marque (personne ne la lira ; sa
+      // réponse compte comme une réponse sans phrase, D-169 point 2).
       await accepter(x.base, paul, 1, lundi);
       await ecrire(x, paul, 'T04', A_PARIS(J.lundi, 18, 5), { enRetard: true });
       await ecrire(x, marie, 'T04', A_PARIS(J.lundi, 11));
       assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite_texte'), 3);
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), 2, 'une trace par phrase montrée, aucune pour la réponse en retard');
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND jamais_montree", [paul.id]), 1);
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite WHERE joueur_id = $1', [paul.id]), 0, 'la réponse en retard : pas de marque');
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite'), 2);
     });
 
     test('sans point de sauvegarde : une réponse ou une phrase écrite dans un SAVEPOINT est refusée, avec son propre message', async () => {
@@ -228,9 +232,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(await phrasesLues(x, paul, A_PARIS(J.vendredi, 10)), ['Paul:T04'], 'l’auteur, toujours');
       assert.deepEqual(await phrasesLues(x, lea, A_PARIS(J.mardi, 10)), ['Hugo:T04'], 'Léa, d’un autre cercle de Hugo ; pas Marie');
       assert.deepEqual(await phrasesLues(x, noe, A_PARIS(J.mardi, 10)), [], 'sans cercle commun, rien');
-      // La marque : comme la réponse, dès la fermeture du texte, réponse en retard comprise.
+      // La marque : comme la réponse, dès la fermeture du texte ; la phrase en retard de Paul n'en a pas (D-169 point 2).
       assert.deepEqual(await phrasesLues(x, marie, A_PARIS(J.lundi, 17), 'raison_ecrite'), ['Marie:T04']);
-      assert.deepEqual(await phrasesLues(x, marie, A_PARIS(J.lundi, 18), 'raison_ecrite'), ['Hugo:T04', 'Marie:T04', 'Paul:T04']);
+      assert.deepEqual(await phrasesLues(x, marie, A_PARIS(J.lundi, 18), 'raison_ecrite'), ['Hugo:T04', 'Marie:T04']);
+      assert.deepEqual(await phrasesLues(x, paul, A_PARIS(J.lundi, 18), 'raison_ecrite'), ['Hugo:T04', 'Marie:T04']);
       // Les autres modules : rien.
       for (const m of ['comptes', 'envoi', 'mesures'] as const) {
         for (const t of ['raison_ecrite', 'raison_ecrite_texte', 'trace_ecrite', 'retrait_ecrite', 'ecrite_masquee']) {
@@ -410,7 +415,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       [ines.id])).rows.map((l: object) => ({ ...l })), [{ par: 'auteur_apres_revelation', vu: true, e: false }]);
     });
 
-    test('deux signalements autour de minuit, passés dans le désordre : le jour ne recule pas ; le cœur ne s’appelle que par ses portes ; une ligne qui diverge est refusée', async () => {
+    test('deux signalements autour de minuit, passés dans le désordre : le jour ne recule pas ; le cœur ne s’appelle que par ses portes ; un journal divergent ne bloque aucune des deux portes (D-169 point 4)', async () => {
       const [eve, max] = [await nouveauJoueur(x.base, 'Eve-E3', 'E'), await nouveauJoueur(x.base, 'Max-E3', 'X')];
       x.noms.set(eve.id, 'Eve'); x.noms.set(max.id, 'Max');
       const e = await creerCercle(x.base, max, 'Club-E3');
@@ -432,14 +437,51 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         WHERE joueur_id = $1 ORDER BY 1`, [eve.id])).rows.map((l: object) => ({ ...l })), [{ t: 'T05', le: J.jeudi, s: J.jeudi }, { t: 'T06', le: J.jeudi, s: J.jeudi }]);
       assert.deepEqual((await x.base.admin.query('SELECT jusqu_au::text AS j FROM ecriture_suspendue WHERE joueur_id = $1', [eve.id])).rows
         .map((l: object) => ({ ...l })), [{ j: '2026-11-21' }]);
-      // Une ligne du journal déjà là pour la phrase de jeudi, qui dit « son auteur » : le signalement est refusé (EL072),
-      // et la phrase reste.
+      // Une ligne du journal déjà là pour la phrase de jeudi, d'une autre origine (« son auteur ») : « Signaler » efface
+      // quand même la phrase, pour tout le monde ; la ligne n'est pas réécrite ; l'auteur a son annonce ; ce retrait
+      // compte dans le total de l'année, pas vers la suspension (avec un seuil de un, un retrait ordinaire la
+      // prolongerait) ; le motif est compté.
+      const totaux = async () => Object.fromEntries((await x.base.admin.query<{ s: string; n: number }>(
+        'SELECT sorte AS s, nombre AS n FROM total_retrait_ecrite WHERE annee = 2026')).rows.map((l) => [l.s, l.n]));
+      const avant = await totaux();
       await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T07', $2, 'auteur_apres_revelation')",
         [eve.id, J.vendredi]);
       const c7 = await uneManche(x.base, e, max, J.vendredi, 'T07', [eve]);
-      assert.equal(await refus(x, signaler(x, max, c7.get(eve.id), A_PARIS(J.vendredi, 10), regle), [eve.id]), 'EL072');
-      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T07'", [eve.id]), 1);
-      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_retiree WHERE joueur_id = $1 AND texte_id = 'T07'", [eve.id]), 0);
+      assert.equal(await signaler(x, max, c7.get(eve.id), A_PARIS(J.vendredi, 10), { ...regle, seuil: 1 }), 'retiree');
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T07'", [eve.id]), 0, 'la phrase est partie');
+      assert.deepEqual((await x.base.admin.query(`SELECT retiree_le::text AS le, retiree_par AS par, suspension_le AS s FROM retrait_ecrite
+        WHERE joueur_id = $1 AND texte_id = 'T07'`, [eve.id])).rows.map((l: object) => ({ ...l })),
+      [{ le: J.vendredi, par: 'auteur_apres_revelation', s: null }], 'la ligne déjà là, telle quelle');
+      assert.deepEqual((await x.base.admin.query(`SELECT retiree_par AS par, retrait_vu AS vu FROM raison_ecrite_retiree
+        WHERE joueur_id = $1 AND texte_id = 'T07'`, [eve.id])).rows.map((l: object) => ({ ...l })), [{ par: 'lecteur', vu: false }], 'l’annonce est due');
+      assert.deepEqual((await x.base.admin.query('SELECT jusqu_au::text AS j FROM ecriture_suspendue WHERE joueur_id = $1', [eve.id])).rows
+        .map((l: object) => ({ ...l })), [{ j: '2026-11-21' }], 'pas de suspension de plus');
+      const apresSignaler = await totaux();
+      assert.equal(apresSignaler.retrait_sur_signalement, (avant.retrait_sur_signalement ?? 0) + 1, 'compté dans le total de l’année');
+      assert.equal(apresSignaler.suspension, avant.suspension);
+      assert.equal(apresSignaler.journal_divergent, (avant.journal_divergent ?? 0) + 1, 'le motif');
+      // « Effacer ma phrase » de même, sur une ligne « un lecteur » déjà là : la phrase part, la ligne reste, rien ne
+      // compte, sauf le motif.
+      await accepter(x.base, max, 1, A_PARIS(J.jeudi, 9));
+      await ecrire(x, max, 'T07', A_PARIS(J.jeudi, 10));
+      await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T07', $2, 'lecteur')",
+        [max.id, J.jeudi]);
+      assert.equal(await effacerMaPhrase(x, max, 'T07', A_PARIS(J.vendredi, 11)), 'effacee');
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T07'", [max.id]), 0, 'sa phrase est partie');
+      assert.deepEqual((await x.base.admin.query(`SELECT t.retiree_par AS par, t.retrait_vu AS vu, e.effacee_avant_revelation AS e, j.retiree_par AS ligne
+        FROM raison_ecrite_retiree t JOIN raison_ecrite e USING (joueur_id, texte_id) JOIN retrait_ecrite j USING (joueur_id, texte_id)
+        WHERE t.joueur_id = $1 AND t.texte_id = 'T07'`, [max.id])).rows.map((l: object) => ({ ...l })),
+      [{ par: 'auteur_avant_revelation', vu: true, e: true, ligne: 'lecteur' }]);
+      assert.equal(await compter(x, 'SELECT 1 FROM ecriture_suspendue WHERE joueur_id = $1', [max.id]), 0);
+      const apresEffacer = await totaux();
+      assert.equal(apresEffacer.retrait_sur_signalement, apresSignaler.retrait_sur_signalement, 'un effacement n’est pas un retrait');
+      assert.equal(apresEffacer.suspension, apresSignaler.suspension);
+      assert.equal(apresEffacer.journal_divergent, (apresSignaler.journal_divergent ?? 0) + 1, 'le motif');
+      // Le total annuel : aucun module du jeu, ni le ménage, ne le lit ; le propriétaire, oui.
+      for (const m of ['jeu', 'menage'] as const) {
+        assert.equal(await issue(enTransaction(x.base.module(m), {}, (c) => c.query('SELECT * FROM total_retrait_ecrite'))), refuse, m);
+      }
+      assert.ok(Number(await issue(x.base.module('proprietaire').query('SELECT * FROM total_retrait_ecrite'))) >= 3);
     });
 
     test('le point de sauvegarde, sa détection : la ligne de la transaction, d’un point de sauvegarde, d’avant, un numéro très ancien, un numéro dans l’avenir', async () => {
@@ -527,11 +569,13 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
           [zoe.id, chiffrerLaPhrase(zoe.id, 'T05', PHRASE)])), [zoe.id]), mode === 'roles' && m === 'menage' ? '42501' : 'EL068', m);
       }
       // Remi, le relecteur, seul dans son cercle de démonstration : sa phrase n'a pas de ligne (l'exception vise le
-      // cercle, D-167) ; elle est marquée jamais montrée.
+      // cercle, D-167) ; elle est écrite jamais montrée, sans marque (D-169 point 2). Le joueur inventé a la sienne.
       await accepter(x.base, remi, 1, mardi);
       await ecrire(x, remi, 'T05', A_PARIS(J.mardi, 11));
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces, 'Remi, dans son cercle de démonstration : pas de ligne');
       assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T05' AND jamais_montree", [remi.id]), 1);
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T05'", [remi.id]), 0, 'pas de marque');
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T05'", [zoe.id]), 1, 'le joueur inventé : sa marque');
       assert.deepEqual(await phrasesLues(x, remi, A_PARIS(J.mercredi, 19)), ['Remi:T05', 'Zoe:T05']);
       const m = await uneManche(x.base, d, remi, J.mercredi, 'T05', [zoe]);
       assert.equal(await signaler(x, remi, m.get(zoe.id), A_PARIS(J.mercredi, 19), UN_JOUR), 'retiree');
@@ -546,12 +590,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await ecrire(x, remi, 'T06', A_PARIS(J.mercredi, 11));
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces + 1, 'Remi, dans un vrai cercle : une ligne');
       assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T06' AND NOT jamais_montree", [remi.id]), 1);
+      assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T06'", [remi.id]), 1, 'et sa marque');
       assert.deepEqual((await phrasesLues(x, tom, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Remi')), ['Remi:T06']);
+      assert.deepEqual((await phrasesLues(x, tom, A_PARIS(J.mercredi, 19), 'raison_ecrite')).filter((k) => k.startsWith('Remi')), ['Remi:T06'],
+        'Tom ne voit de marque que sur la phrase qu’il peut lire');
       assert.deepEqual((await phrasesLues(x, remi, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Remi')), ['Remi:T05', 'Remi:T06'],
         'l’auteur lit toujours les siennes');
     });
 
-    test('un relecteur écrit dans son cercle de démonstration, le quitte en gardant son compte, rejoint un vrai cercle avant la fermeture du texte : sa phrase n’y est jamais montrée, et n’a pas de ligne (D-167 point 3)', async () => {
+    test('un relecteur écrit dans son cercle de démonstration, le quitte en gardant son compte, rejoint un vrai cercle avant la fermeture du texte : sa phrase n’y est jamais montrée, n’a ni ligne ni marque, et le proche lit la même chose que pour une réponse sans phrase (D-167 point 3 ; D-169)', async () => {
       const [lou, ugo] = [await nouveauJoueur(x.base, 'Lou-E3', 'L'), await nouveauJoueur(x.base, 'Ugo-E3', 'U')];
       x.noms.set(lou.id, 'Lou'); x.noms.set(ugo.id, 'Ugo');
       const d = await creerCercle(x.base, lou, 'Essai-E3');
@@ -566,10 +613,25 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         undefined, A_PARIS(J.mercredi, 11))), 1);
       const v = await creerCercle(x.base, ugo, 'Voisins-U3');
       await entrer(x.base, v, await inviter(x.base, v, ugo), lou);
-      // Ugo voit sa réponse et sa marque, jamais sa phrase, même dans sa fenêtre ; « Signaler » ne la trouve pas.
+      // Ugo voit sa réponse, ni marque ni phrase, même dans sa fenêtre ; « Signaler » ne la trouve pas. Il lit pour Lou
+      // la même chose que pour Vic, du même cercle, qui a répondu sans phrase (une réponse « aucune » : sa raison est
+      // dans le chiffré de la réponse, que la base ne lit pas) : la réponse, sans marque, sans phrase (D-169 points 2
+      // et 7).
+      const vic = await nouveauJoueur(x.base, 'Vic-E3', 'V');
+      x.noms.set(vic.id, 'Vic');
+      await entrer(x.base, v, await inviter(x.base, v, ugo), vic);
+      await commeJoueur(x.base, vic.id, (c) => c.query(`INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id)
+        VALUES ($1, 'T06', 'jour', $2, $3)`, [vic.id, Buffer.alloc(31), vic.consentement]), undefined, A_PARIS(J.mercredi, 12));
       const soir = A_PARIS(J.mercredi, 19);
-      assert.equal(await issue(commeJoueur(x.base, ugo.id, (c) => c.query("SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T06'",
-        [lou.id]), undefined, soir)), 1);
+      const ceQueLit = (auteur: Joueur) => commeJoueur(x.base, ugo.id, async (c) => {
+        const compte = async (table: string) => (await c.query(`SELECT 1 FROM ${table} WHERE joueur_id = $1 AND texte_id = 'T06'`, [auteur.id])).rowCount;
+        const r = (await c.query<Record<string, unknown>>("SELECT * FROM reponse WHERE joueur_id = $1 AND texte_id = 'T06'", [auteur.id])).rows;
+        return { colonnes: r.map((l) => Object.keys(l).sort().join(',')), en_retard: r.map((l) => l.en_retard), moment: r.map((l) => l.moment),
+          marque: await compte('raison_ecrite'), phrase: await compte('raison_ecrite_texte'), retrait: await compte('raison_ecrite_retiree') };
+      }, undefined, soir);
+      const pourLou = await ceQueLit(lou);
+      assert.deepEqual(pourLou, await ceQueLit(vic));
+      assert.deepEqual({ reponses: pourLou.colonnes.length, marque: pourLou.marque, phrase: pourLou.phrase }, { reponses: 1, marque: 0, phrase: 0 });
       assert.deepEqual((await phrasesLues(x, ugo, soir)).filter((k) => k.startsWith('Lou')), []);
       const m = await uneManche(x.base, v, ugo, J.jeudi, 'T06', [lou]);
       assert.equal(await signaler(x, ugo, m.get(lou.id), A_PARIS(J.jeudi, 10)), 'introuvable');
@@ -577,7 +639,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces);
     });
 
-    test('aucun cercle : la phrase est écrite sans ligne, jamais montrée, et reste cachée au proche d’un cercle rejoint ensuite (D-167)', async () => {
+    test('aucun cercle : la phrase est écrite sans ligne ni marque, jamais montrée, et reste cachée au proche d’un cercle rejoint ensuite ; son auteur l’efface sans marque (D-167 ; D-169)', async () => {
       const [kim, ali] = [await nouveauJoueur(x.base, 'Kim-E3', 'K'), await nouveauJoueur(x.base, 'Ali-E3', 'A')];
       x.noms.set(kim.id, 'Kim'); x.noms.set(ali.id, 'Ali');
       await accepter(x.base, kim, 1, A_PARIS(J.mercredi, 9));
@@ -585,13 +647,36 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await ecrire(x, kim, 'T06', A_PARIS(J.mercredi, 10));
       assert.equal(await compter(x, 'SELECT 1 FROM trace_ecrite'), traces, 'aucun cercle : pas de ligne');
       assert.equal(await compter(x, "SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1 AND texte_id = 'T06' AND jamais_montree", [kim.id]), 1);
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite WHERE joueur_id = $1', [kim.id]), 0, 'pas de marque');
+      // La base refuse une marque sur une phrase jamais montrée, même écrite à la main dans la même transaction (EL073).
+      assert.equal(await refus(x, (async () => {
+        const c = await x.base.admin.connect();
+        try {
+          await c.query('BEGIN');
+          await c.query(`SELECT set_config('elenchos.instant', $1, true)`, [A_PARIS(J.jeudi, 10).toISOString()]);
+          await c.query(`INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T07', 'jour', $2, $3)`,
+            [kim.id, Buffer.alloc(31), kim.consentement]);
+          await c.query("INSERT INTO raison_ecrite_texte (joueur_id, texte_id, chiffre, jamais_montree) VALUES ($1, 'T07', $2, true)",
+            [kim.id, chiffrerLaPhrase(kim.id, 'T07', PHRASE)]);
+          await c.query("INSERT INTO raison_ecrite (joueur_id, texte_id, regles_version) VALUES ($1, 'T07', 1)", [kim.id]);
+        } finally {
+          await c.query('ROLLBACK');
+          c.release();
+        }
+      })(), [kim.id]), 'EL073');
       const v = await creerCercle(x.base, ali, 'Amis-A3');
       await entrer(x.base, v, await inviter(x.base, v, ali), kim);
       assert.deepEqual((await phrasesLues(x, ali, A_PARIS(J.mercredi, 19))).filter((k) => k.startsWith('Kim')), []);
       assert.deepEqual(await phrasesLues(x, kim, A_PARIS(J.mercredi, 19)), ['Kim:T06'], 'lui la lit toujours');
+      // Il l'efface : « Effacer ma phrase » ne passe pas par la marque ; son retrait le dit, pour lui seul.
+      assert.equal(await effacerMaPhrase(x, kim, 'T06', A_PARIS(J.jeudi, 10)), 'effacee');
+      assert.equal(await effacerMaPhrase(x, kim, 'T06', A_PARIS(J.jeudi, 11)), 'deja_retiree');
+      assert.deepEqual(await phrasesLues(x, kim, A_PARIS(J.jeudi, 12)), []);
+      assert.deepEqual(await phrasesLues(x, kim, A_PARIS(J.jeudi, 12), 'raison_ecrite_retiree'), ['Kim:T06']);
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite WHERE joueur_id = $1', [kim.id]), 0, 'toujours pas de marque');
     });
 
-    test('un vrai joueur entré de force dans un cercle de démonstration ne lit pas la phrase du relecteur : la règle ne dépend pas de la garde (D-167)', async () => {
+    test('un vrai joueur entré de force dans un cercle de démonstration ne lit pas la phrase du relecteur, et n’en voit pas la marque : la règle ne dépend pas de la garde (D-167 ; D-169)', async () => {
       const [rel, pia] = [await nouveauJoueur(x.base, 'Rel-E3', 'R'), await nouveauJoueur(x.base, 'Pia-E3', 'P')];
       x.noms.set(rel.id, 'Rel'); x.noms.set(pia.id, 'Pia');
       const d = await creerCercle(x.base, rel, 'Essai-R3');
@@ -603,9 +688,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await x.base.admin.query(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
         VALUES (gen_random_uuid(), $1, $2, 'P', false, now())`, [d.id, pia.id]);
       const soir = A_PARIS(J.mercredi, 19);
+      assert.equal(await issue(commeJoueur(x.base, pia.id, (c) => c.query("SELECT 1 FROM reponse WHERE joueur_id = $1 AND texte_id = 'T06'",
+        [rel.id]), undefined, soir)), 1, 'elle voit la réponse');
       assert.equal(await issue(commeJoueur(x.base, pia.id, (c) => c.query("SELECT 1 FROM raison_ecrite WHERE joueur_id = $1 AND texte_id = 'T06'",
-        [rel.id]), undefined, soir)), 1, 'elle voit la marque, comme la réponse');
+        [rel.id]), undefined, soir)), 0, 'pas de marque : la phrase a été écrite sans ligne (D-169 point 2)');
       assert.deepEqual((await phrasesLues(x, pia, soir)).filter((k) => k.startsWith('Rel')), [], 'jamais la phrase');
+      assert.deepEqual(await phrasesLues(x, rel, soir), ['Rel:T06'], 'le relecteur lit la sienne (D-154 point 7)');
     });
 
     test('la marque se lit partout où la réponse du jour se lit : masque, affichage coupé et retraits compris (revue du lot 1, verrou 3)', async () => {
@@ -703,7 +791,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
         assert.deepEqual(reels.rows.map((l) => `${l.t} ${l.r} ${l.p}`).sort(), attendus.sort());
         // Toutes les fonctions que le brouillon crée, lues dans son texte.
         const noms = [...brouillonDeLaRaisonEcrite().sql.matchAll(/^CREATE FUNCTION ([a-z_]+)\(/gm)].map((k) => k[1] ?? '');
-        assert.equal(noms.length, 17);
+        assert.equal(noms.length, 18);
         const fonctions = await x.base.admin.query<{ f: string; r: string | null; sans: boolean }>(
           `SELECT p.proname || '(' || oidvectortypes(p.proargtypes) || ')' AS f, r.rolname AS r, p.proacl IS NULL AS sans
              FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -850,7 +938,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
 
     test('rejoués deux jours plus tard : chaque retrait à sa date, la suspension remise, sans ligne pour ce que la copie n’a pas ; les choix remis ; une seconde fois, rien', async () => {
       const menage = x.base.module('menage');
-      assert.deepEqual(await rejouerLesRetraits(menage, lus, A_PARIS('2026-10-24', 10)), { refaits: 4 });
+      assert.deepEqual(await rejouerLesRetraits(menage, lus, A_PARIS('2026-10-24', 10)), { refaits: 4, divergents: 0 });
       assert.deepEqual(await rejouerLesChoixEcrits(menage, choix, A_PARIS('2026-10-24', 10)), { masques: 1, caches: 1, sansJoueur: 1 });
       const fin = await etat();
       const { masques, ...reste } = fin;
@@ -860,39 +948,56 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(masques, [...masquesAttendus, `${hugo.id}:${paul.id}`].sort());
       assert.deepEqual(await verifierLesRetraits(menage, lus), { ok: true, retraitsRevenus: 0 });
       assert.deepEqual(await verifierLesChoixEcritsRejoues(menage, choix), { ok: true, manquants: 0 });
-      assert.deepEqual(await rejouerLesRetraits(menage, lus, A_PARIS('2026-10-24', 11)), { refaits: 0 });
+      // Le total de l'année : la copie en avait deux retraits ; le rejeu remet celui de Hugo et sa suspension. Celui de
+      // Noé, né depuis la copie, manque : sa ligne n'est pas rejouée (limite écrite en tête du brouillon).
+      const total = async () => Object.fromEntries((await x.base.module('proprietaire').query<{ s: string; n: number }>(
+        'SELECT sorte AS s, nombre AS n FROM total_retrait_ecrite WHERE annee = 2026')).rows.map((l) => [l.s, l.n]));
+      assert.deepEqual(await total(), { retrait_sur_signalement: 3, suspension: 1 });
+      assert.deepEqual(await rejouerLesRetraits(menage, lus, A_PARIS('2026-10-24', 11)), { refaits: 0, divergents: 0 });
       assert.deepEqual(await rejouerLesChoixEcrits(menage, choix, A_PARIS('2026-10-24', 11)), { masques: 0, caches: 0, sansJoueur: 1 });
       assert.deepEqual(await etat(), fin);
+      assert.deepEqual(await total(), { retrait_sur_signalement: 3, suspension: 1 }, 'une seconde fois, rien');
     });
 
-    test('une ligne qui dit un autre « qui l’a fait partir » que la base : un refus fixe, et rien de la transaction ne s’écrit', async () => {
+    test('une ligne qui dit un autre « qui l’a fait partir » que la base : la phrase part quand même, et rien d’autre ne change (D-169 point 5)', async () => {
       const avant = await etat();
-      const rejouer = (joueur: string, texte: string, par: string) => refus(x, enTransaction(x.base.module('menage'), { instant: A_PARIS('2026-10-24', 12) },
-        (c) => c.query('SELECT cloison_rejouer_retrait($1, $2, $3, NULL, $4, 30)', [joueur, texte, J.mercredi, par])), [joueur, texte]);
-      assert.equal(await rejouer(paul.id, 'T05', 'lecteur'), 'EL072');
-      assert.equal(await rejouer(hugo.id, 'T04', 'auteur_apres_revelation'), 'EL072');
-      assert.equal(await rejouer(paul.id, 'T06', 'lecteur'), 'accepte', 'sans marque : rien, sans refus');
-      assert.equal(await rejouer(noe.id, 'T06', 'lecteur'), 'accepte', 'sans joueur : rien, sans refus');
+      const rejouer = async (joueur: string, texte: string, par: string) => (await enTransaction(x.base.module('menage'), { instant: A_PARIS('2026-10-24', 12) },
+        (c) => c.query<{ r: string }>('SELECT cloison_rejouer_retrait($1, $2, $3, NULL, $4, 30) AS r', [joueur, texte, J.mercredi, par]))).rows[0]?.r;
+      assert.equal(await rejouer(paul.id, 'T05', 'lecteur'), 'divergent');
+      assert.equal(await rejouer(hugo.id, 'T04', 'auteur_apres_revelation'), 'divergent');
+      assert.equal(await rejouer(paul.id, 'T06', 'lecteur'), 'inchange', 'sans réponse : rien');
+      assert.equal(await rejouer(noe.id, 'T06', 'lecteur'), 'inchange', 'sans joueur : rien');
       assert.deepEqual(await etat(), avant);
-      // Par le programme : le rang de la ligne, jamais ses identifiants. La base est retouchée pour l'essai, puis remise.
+      // Une phrase écrite depuis la restauration, et une ligne de la base d'une autre origine pour elle : le rejeu de la
+      // ligne du fichier efface la phrase, sans toucher ni à la ligne, ni au retrait, ni à la marque, ni à la suspension.
+      await accepter(x.base, marie, 1, A_PARIS('2026-10-24', 9));
+      await ecrire(x, marie, 'T06', A_PARIS('2026-10-24', 10));
+      await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T06', $2, 'auteur_apres_revelation')",
+        [marie.id, '2026-10-24']);
+      const ecrite = await etat();
+      assert.ok(ecrite.phrases.includes(`${marie.id}:T06`));
+      assert.equal(await rejouer(marie.id, 'T06', 'lecteur'), 'divergent');
+      const effacee = await etat();
+      assert.deepEqual(effacee, { ...ecrite, phrases: ecrite.phrases.filter((k) => k !== `${marie.id}:T06`) }, 'seule la phrase part');
+      assert.deepEqual(await verifierLesRetraits(x.base.module('menage'), lus), { ok: true, retraitsRevenus: 0 });
+      // Par le programme : la ligne divergente est comptée, par son nombre, et le rejeu continue. La base est retouchée
+      // pour l'essai (le retrait de Paul dit « un lecteur »), puis remise.
       await x.base.admin.query('ALTER TABLE raison_ecrite_retiree DISABLE TRIGGER raison_ecrite_retiree_sens_unique');
       await x.base.admin.query("UPDATE raison_ecrite_retiree SET retiree_par = 'lecteur' WHERE joueur_id = $1 AND texte_id = 'T05'", [paul.id]);
       const retouchee = await etat();
-      const rang = lus.lignes.findIndex((l) => l.joueur === paul.id && l.texte === 'T05') + 1;
-      assert.ok(rang > 0);
-      await assert.rejects(rejouerLesRetraits(x.base.module('menage'), lus, A_PARIS('2026-10-24', 12)), (e: Error) => {
-        assert.match(e.message, new RegExp(`à la ligne ${rang} sur 6 : rien n’est rejoué`));
-        for (const t of [paul.id, 'T05']) assert.ok(!e.message.includes(t));
-        return true;
-      });
-      assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
-      // Un refus EL067 donne aussi le rang : ici, la durée de suspension hors bornes, refusée dès la première ligne.
+      assert.deepEqual(await rejouerLesRetraits(x.base.module('menage'), lus, A_PARIS('2026-10-24', 12)), { refaits: 0, divergents: 1 });
+      assert.deepEqual(await etat(), retouchee, 'rien n’a changé : la phrase était déjà partie');
+      // Un refus EL067 donne le rang : ici, la durée de suspension hors bornes, refusée dès la première ligne.
       await assert.rejects(rejouerLesRetraits(x.base.module('menage'), lus, A_PARIS('2026-10-24', 12), { seuil: 3, fenetreJours: 90, suspensionJours: 999 }),
-        /la base refuse la ligne 1 sur 6 du journal des retraits/);
+        (e: Error) => {
+          assert.match(e.message, /la base refuse la ligne 1 sur 6 du journal des retraits/);
+          for (const t of [paul.id, hugo.id, 'T04']) assert.ok(!e.message.includes(t));
+          return true;
+        });
       assert.deepEqual(await etat(), retouchee, 'rien n’a changé');
       await x.base.admin.query("UPDATE raison_ecrite_retiree SET retiree_par = 'auteur_apres_revelation' WHERE joueur_id = $1 AND texte_id = 'T05'", [paul.id]);
       await x.base.admin.query('ALTER TABLE raison_ecrite_retiree ENABLE TRIGGER raison_ecrite_retiree_sens_unique');
-      assert.deepEqual(await etat(), avant);
+      assert.deepEqual(await etat(), effacee);
     });
   });
 }
@@ -934,10 +1039,10 @@ test('le journal de PostgreSQL ne garde ni la phrase, ni aucun chiffré de phras
 }, () => {
   const journal = readFileSync(process.env.JOURNAL_DE_POSTGRES ?? '', 'utf8');
   // D'abord, c'est bien le journal du serveur de ces tests, et de cette passe : le mot tiré au hasard au début de la
-  // suite y est, et les refus qu'elle a provoqués aussi.
+  // suite y est, et les refus et l'avertissement qu'elle a provoqués aussi.
   assert.ok(journal.includes(MOT_DU_JOURNAL), 'le journal donné n’a pas le témoin de cette passe : est-ce celui du serveur de ces tests ?');
   for (const refus of ['raison ecrite : sens unique', 'raison ecrite : sans point de sauvegarde (SAVEPOINT)',
-    'raison ecrite : le journal des retraits et la marque divergent']) {
+    'raison ecrite : journal des retraits divergent, phrase retiree quand meme']) {
     assert.ok(journal.includes(refus), `le journal donné n’a pas le refus « ${refus} » : est-ce celui du serveur de ces tests ?`);
   }
   assert.ok(CHIFFRES_ENVOYES.length > 0, 'les tests ont bien envoyé des chiffrés');

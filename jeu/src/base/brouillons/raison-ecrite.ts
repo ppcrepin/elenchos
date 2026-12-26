@@ -3,7 +3,8 @@
 // (tests/socle/raison-ecrite-base.test.ts). Il entre dans le code en service avec la migration, dans la version qui
 // met la raison écrite en service (D-153 point 1 ; D-157 ; D-161). À la fusion, chaque morceau va à sa place :
 // - `droitsDeLaRaisonEcrite` dans `DROITS` (roles.ts) ; le test des droits (droits.test.ts) les compare alors ;
-// - `CARTE_DE_LA_RAISON_ECRITE` dans `CARTE`, et `regles_ecrite` dans `TABLES_SANS_JOUEUR` (carte.ts) ; le commentaire de
+// - `CARTE_DE_LA_RAISON_ECRITE` dans `CARTE`, et `regles_ecrite` et `total_retrait_ecrite` dans `TABLES_SANS_JOUEUR`
+//   (carte.ts) ; le commentaire de
 //   la forme « chiffre » y nomme déjà la phrase (351 octets) et la trace (69 octets) : son renvoi à src/base/brouillons
 //   se réécrit ;
 // - `ecrite_masquee.auteur_id` dans `COLONNES_JOUEUR` (effacement.ts), qui ne prend aujourd'hui que `joueur_id`,
@@ -74,7 +75,7 @@ export function joursDuJournal(r: ReglagesDesRetraits): number {
   return Math.max(r.fenetreJours, r.suspensionJours, 35);
 }
 
-/** Qui a fait partir une phrase, au retrait de la marque (lu par l'auteur seul) et au journal (D-158 point 5) : un
+/** Qui a fait partir une phrase, à son retrait (lu par l'auteur seul) et au journal (D-158 point 5) : un
  *  lecteur, par « Signaler » ; son auteur, par « Effacer ma phrase », avant la révélation (18h le lendemain du texte)
  *  ou après. Effacée par lui avant la révélation, la marque le dit (`raison_ecrite.effacee_avant_revelation`, lue
  *  comme la réponse) : sa réponse compte comme une réponse sans phrase pour le jumeau, et sa carte n'est jamais
@@ -157,11 +158,11 @@ export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
     colonnes: { joueur_id: 'reference', version: 'entier', acceptee_le: 'date' },
   },
   raison_ecrite: {
-    usage: 1, duree: 'Comme la réponse, et lue comme elle : la marque « raison écrite », sans texte, pour que les verdicts ne changent pas ; et si son auteur a effacé la phrase avant la révélation (D-158 point 5)',
+    usage: 1, duree: 'Comme la réponse, et lue comme elle : la marque « raison écrite », sans texte, pour que les verdicts ne changent pas, posée seulement sur une phrase qu’une autre vraie personne peut lire (D-169 point 2) ; et si son auteur a effacé la phrase avant la révélation (D-158 point 5)',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', regles_version: 'entier', effacee_avant_revelation: 'booleen' },
   },
   raison_ecrite_retiree: {
-    usage: 1, duree: 'Comme la marque, lue par l’auteur seul : le jour où sa phrase est partie, qui l’a fait partir (un lecteur, sans dire lequel, ou lui, avant ou après la révélation), et s’il a vu l’annonce',
+    usage: 1, duree: 'Comme la réponse, lue par l’auteur seul : le jour où sa phrase est partie, qui l’a fait partir (un lecteur, sans dire lequel, ou lui, avant ou après la révélation), et s’il a vu l’annonce',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', retiree_le: 'date', retiree_par: 'liste', retrait_vu: 'booleen' },
   },
   raison_ecrite_texte: {
@@ -188,9 +189,13 @@ export const CARTE_DE_LA_RAISON_ECRITE: Record<string, Table> = {
     usage: 1, duree: 'La fenêtre du compte des retraits, la durée d’une suspension, et au moins la plus longue rotation des sauvegardes plus 5 jours (ménage) ; effacé avec le joueur par « Tout effacer » ; lu avant toute restauration ; ses lignes à lui, dans son fichier « Emporter mes données »',
     colonnes: { joueur_id: 'reference', texte_id: 'texte_id', retiree_le: 'date', suspension_le: 'date', retiree_par: 'liste' },
   },
+  total_retrait_ecrite: {
+    usage: 4, duree: 'Sans limite : anonyme (un total par année, sans personne : les retraits sur signalement, les suspensions, et les retraits faits sur un journal divergent ; D-158 point 3 ; D-169 point 4) ; lu par le propriétaire',
+    colonnes: { annee: 'entier', sorte: 'liste', nombre: 'entier' },
+  },
 };
 
-export const TABLES_SANS_JOUEUR_DE_LA_RAISON_ECRITE = ['regles_ecrite'];
+export const TABLES_SANS_JOUEUR_DE_LA_RAISON_ECRITE = ['regles_ecrite', 'total_retrait_ecrite'];
 
 // ---------------------------------------------------------------------------------------------------------------
 // L'effacement (pour effacement.ts).
@@ -309,51 +314,54 @@ export function verifierLeJournalDesRetraits(journal: unknown): JournalDesRetrai
 }
 
 /** Geste 3, après le rejeu des départs : chaque ligne du journal rejouée à sens unique, à sa date d'origine (la
- *  phrase effacée, le retrait de la marque écrit, la ligne remise, la suspension qui court encore remise). Un joueur
- *  effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une ligne dont la copie n'a pas la marque est
- *  passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`) arrête tout, et rien ne s'écrit. `menage` : le module du ménage. `instant` : l'heure du rejeu.
- *  Rend le nombre de lignes qui ont changé quelque chose. */
+ *  phrase effacée, son retrait écrit, la ligne remise, la suspension qui court encore remise, le total de l'année pour
+ *  ce qui est refait). Un joueur effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une ligne dont la
+ *  copie n'a pas la réponse est passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`) efface quand
+ *  même la phrase, et rien d'autre (D-169 point 5) : elle est comptée dans `divergents`, par son nombre seulement, et
+ *  s'examine avant toute nouvelle restauration (procédure : en tête du brouillon SQL). `menage` : le module du ménage.
+ *  `instant` : l'heure du rejeu. Rend le nombre de lignes qui ont changé quelque chose, et celui des lignes
+ *  divergentes. */
 export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRetraits, instant: Date,
-  reglages: ReglagesDesRetraits = RETRAITS_PAR_DEFAUT): Promise<{ refaits: number }> {
+  reglages: ReglagesDesRetraits = RETRAITS_PAR_DEFAUT): Promise<{ refaits: number; divergents: number }> {
   const j = verifierLeJournalDesRetraits(journal);
   return enTransaction(menage, { instant }, async (c) => {
     let refaits = 0;
+    let divergents = 0;
     for (const [i, l] of j.lignes.entries()) {
       try {
-        const r = await c.query<{ fait: boolean }>('SELECT cloison_rejouer_retrait($1, $2, $3, $4, $5, $6) AS fait',
+        const r = await c.query<{ issue: string }>('SELECT cloison_rejouer_retrait($1, $2, $3, $4, $5, $6) AS issue',
           [l.joueur, l.texte, l.le, l.suspension, l.par, reglages.suspensionJours]);
-        if (r.rows[0]?.fait === true) refaits += 1;
+        if (r.rows[0]?.issue === 'refait') refaits += 1;
+        if (r.rows[0]?.issue === 'divergent') divergents += 1;
       } catch (e) {
-        // Le rang de la ligne, jamais ses identifiants : la copie et le journal ne viennent pas de la même base, ou l'un
-        // des deux a été retouché (procédure : en tête du brouillon SQL).
-        const code = (e as { code?: string }).code;
-        if (code === 'EL072') {
-          throw new Error(`le journal des retraits et la base divergent à la ligne ${i + 1} sur ${j.lignes.length} : rien n’est rejoué ; vérifier les deux fichiers, sans forcer`);
-        }
-        if (code === 'EL067') {
+        // Le rang de la ligne, jamais ses identifiants.
+        if ((e as { code?: string }).code === 'EL067') {
           throw new Error(`la base refuse la ligne ${i + 1} sur ${j.lignes.length} du journal des retraits (illisible, sans son joueur ou son texte, ou durée de suspension hors bornes) : rien n’est rejoué`);
         }
         throw e;
       }
     }
-    return { refaits };
+    return { refaits, divergents };
   });
 }
 
-/** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur et une marque encore là (une ligne
- *  sans marque ne se remet pas : la copie n'a pas la réponse). Une ligne du journal dont la phrase est de nouveau en
- *  base, dont la marque n'a plus de retrait, ou dont la ligne manque. `ok` : aucun. Ne change rien. `menage` : le
- *  module du ménage. */
+/** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur et une réponse encore là (une ligne
+ *  sans réponse ne se remet pas : la copie ne l'a pas). Une ligne du journal dont la phrase est de nouveau en base, dont
+ *  la ligne manque, ou dont le retrait manque alors que la ligne de la base dit le même « qui l'a fait partir » (une
+ *  ligne divergente n'écrit pas de retrait : sa phrase seule part). `ok` : aucun. Ne change rien. `menage` : le module
+ *  du ménage. */
 export async function verifierLesRetraits(menage: pg.Pool, journal: JournalDesRetraits): Promise<{ ok: boolean; retraitsRevenus: number }> {
   const j = verifierLeJournalDesRetraits(journal);
   const retraitsRevenus = await enTransaction(menage, {}, async (c) => {
     let n = 0;
     for (const l of j.lignes) {
       const r = await c.query<{ revenu: boolean }>(
-        `SELECT EXISTS (SELECT 1 FROM raison_ecrite e WHERE e.joueur_id = $1 AND e.texte_id = $2) AND (
+        `SELECT EXISTS (SELECT 1 FROM reponse r WHERE r.joueur_id = $1 AND r.texte_id = $2) AND (
                   EXISTS (SELECT 1 FROM raison_ecrite_texte p WHERE p.joueur_id = $1 AND p.texte_id = $2)
-               OR NOT EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = $1 AND t.texte_id = $2)
-               OR NOT EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2)) AS revenu`, [l.joueur, l.texte]);
+               OR NOT EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2)
+               OR (NOT EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = $1 AND t.texte_id = $2)
+                   AND EXISTS (SELECT 1 FROM retrait_ecrite t WHERE t.joueur_id = $1 AND t.texte_id = $2 AND t.retiree_par = $3))) AS revenu`,
+        [l.joueur, l.texte, l.par]);
       if (r.rows[0]?.revenu === true) n += 1;
     }
     return n;
