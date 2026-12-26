@@ -1080,6 +1080,28 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       assert.deepEqual(trie(effacee), trie({ ...avecLia, phrases: avecLia.phrases.filter((k) => k !== `${lia.id}:T06`),
         retraits: [...avecLia.retraits, `${lia.id}:T06:${J.mercredi}:lecteur:false`] }), 'la ligne et la suspension ne changent pas');
       assert.deepEqual(await verifierLesRetraits(x.base.module('menage'), lus), { ok: true, retraitsRevenus: 0 });
+      // La copie a la réponse et un retrait d'une autre origine, sans ligne au journal ; le fichier porte une ligne
+      // « un lecteur ». Le rejeu écrit la ligne qui manque, comme le cœur, et la vérification passe (revue 5, N1). Le
+      // fichier est lu pendant que la ligne est posée à la main, puis la ligne est ôtée de la base.
+      const rob = await nouveauJoueur(x.base, 'Rob-R3', 'R');
+      await accepter(x.base, rob, 1, A_PARIS('2026-10-24', 9));
+      await ecrire(x, rob, 'T06', A_PARIS('2026-10-24', 10));
+      await x.base.admin.query(`INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
+        VALUES ($1, 'T06', '2026-10-24', 'auteur_apres_revelation', true)`, [rob.id]);
+      await x.base.admin.query("INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par) VALUES ($1, 'T06', $2, 'lecteur')",
+        [rob.id, J.mercredi]);
+      const avecRob = await lireLeJournalDesRetraits(x.base.module('proprietaire'));
+      await x.base.admin.query("DELETE FROM retrait_ecrite WHERE joueur_id = $1", [rob.id]);
+      const totalAvantRob = await total();
+      assert.deepEqual(await verifierLesRetraits(x.base.module('menage'), avecRob), { ok: false, retraitsRevenus: 1 }, 'avant le rejeu');
+      assert.equal(await rejouer(rob.id, 'T06', 'lecteur'), 'divergent');
+      assert.equal(await compter(x, 'SELECT 1 FROM raison_ecrite_texte WHERE joueur_id = $1', [rob.id]), 0, 'la phrase est partie');
+      assert.deepEqual((await x.base.admin.query(`SELECT j.retiree_le::text AS jle, j.suspension_le AS s, j.retiree_par AS jpar, t.retiree_par AS par
+        FROM retrait_ecrite j JOIN raison_ecrite_retiree t USING (joueur_id, texte_id) WHERE j.joueur_id = $1`, [rob.id])).rows
+        .map((l: object) => ({ ...l })), [{ jle: J.mercredi, s: null, jpar: 'lecteur', par: 'auteur_apres_revelation' }], 'la ligne écrite, le retrait tel quel');
+      assert.deepEqual(await total(), { ...totalAvantRob, journal_divergent: (totalAvantRob.journal_divergent ?? 0) + 1 }, 'le motif seul');
+      assert.deepEqual(await verifierLesRetraits(x.base.module('menage'), avecRob), { ok: true, retraitsRevenus: 0 });
+      effacee = await etat();
       // Par le programme : la ligne divergente est comptée, par son nombre, et le rejeu continue. La base est retouchée
       // pour l'essai (le retrait de Paul dit « un lecteur »), puis remise.
       await x.base.admin.query('ALTER TABLE raison_ecrite_retiree DISABLE TRIGGER raison_ecrite_retiree_sens_unique');

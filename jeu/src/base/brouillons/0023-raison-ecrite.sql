@@ -69,14 +69,15 @@
 --    LE COMPTE NE CROIT QU'UNE LIGNE CONFIRMÉE : une ligne « un lecteur » ne compte vers la suspension que si le
 --    retrait de sa phrase dit la même origine et le même jour. Une ligne que le retrait contredit (un autre « qui », un
 --    autre jour), ou qui n'a pas de retrait, ne compte jamais, ni maintenant ni plus tard. Deux cas restent hors de
---    cette règle, et elle ne s'en cache pas : (a) une ligne « un lecteur » datée du jour même où un lecteur signale la
---    phrase dit exactement ce que le cœur aurait écrit ; rien ne la distingue d'une vraie, et elle compte une fois,
---    comme ce signalement l'aurait fait ; (b) après la restauration d'une copie plus ancienne que le retrait, la ligne
---    revient seule, sans le retrait qui la contredisait ; le rejeu écrit un retrait qui lui ressemble, et elle compte.
---    Le cas (b) est l'une des raisons pour lesquelles l'anomalie se corrige avant toute nouvelle restauration. Couvrir
---    les deux demanderait que le journal et son fichier portent eux-mêmes une marque « ne compte pas » : une colonne à
---    sens unique, posée sur la ligne déjà là (une retouche de la ligne, que D-169 point 4 exclut aujourd'hui), avec le
---    format du fichier, le rejeu et sa vérification à reprendre.
+--    cette règle, et elle ne s'en cache pas : (a) une ligne « un lecteur » datée du jour que le cœur donne au retrait
+--    (le jour même où un lecteur signale la phrase, ou un jour à venir si c'est la dernière ligne de l'auteur), ou un
+--    retrait « un lecteur » de ce jour-là déjà là sans ligne, dit exactement ce que le cœur aurait écrit ; rien ne la
+--    distingue d'une vraie, et elle compte une fois, comme ce signalement l'aurait fait ; (b) après la restauration
+--    d'une copie plus ancienne que le retrait, la ligne revient seule, sans le retrait qui la contredisait ; le rejeu
+--    écrit un retrait qui lui ressemble, et elle compte. Le cas (b) est l'une des raisons pour lesquelles l'anomalie se
+--    corrige avant toute nouvelle restauration. Couvrir les deux demanderait que le journal et son fichier portent
+--    eux-mêmes une marque « ne compte pas » : une colonne à sens unique, posée sur la ligne déjà là (une retouche de la
+--    ligne, que D-169 point 4 exclut aujourd'hui), avec le format du fichier, le rejeu et sa vérification à reprendre.
 --    LE MOTIF : le cœur l'écrit, fixe, sans identifiant ni phrase, par deux canaux. Le total `journal_divergent` de
 --    l'année, que le porteur lit avec les autres totaux (D-052 point 3 : l'équipe l'apprend par son rapport). Et un
 --    avertissement de PostgreSQL (« raison ecrite : journal des retraits divergent, phrase retiree quand meme »), pour
@@ -88,8 +89,8 @@
 --    pas réécrit, et l'auteur peut ne rien recevoir de nouveau (pas de nouvelle annonce ; D-158 point 3, à poser aux
 --    avocats, D-158 point 9).
 -- 7. LE JOURNAL DES RETRAITS, rejoué après une restauration (`cloison_rejouer_retrait`) : à sens unique. Une ligne qui
---    diverge de la base (une autre origine, ou un autre jour) fait comme le cœur : la phrase part, le retrait s'écrit
---    s'il manque, et rien d'autre (D-169 point 5, ci-dessous).
+--    diverge de la base (une autre origine, ou un autre jour) fait comme le cœur : la phrase part, la ligne et le
+--    retrait s'écrivent s'ils manquent, et rien d'autre (D-169 point 5, ci-dessous).
 -- 8. LE CERCLE DE DÉMONSTRATION (`demonstration_ecrire`) : un joueur inventé écrit une phrase, sans trace ni suspension.
 --
 -- Ce qui n'y est pas, et pourquoi :
@@ -689,10 +690,10 @@ END $$;
 -- marque, s'il y en a une, le dit), la suspension remise si elle court encore (`p_suspension` : la durée réglée, en
 -- jours), le total de l'année pour ce qu'il refait. Rien pour un joueur effacé, ni pour une réponse que la copie n'a
 -- pas : sa ligne ne revient pas sans elle. Une ligne déjà là, ou un retrait, qui dit un autre `retiree_par` ou un
--- autre jour (D-169 point 5 ; revue 4, D2) : comme au cœur, la phrase est effacée quand même, le retrait s'écrit s'il
--- manque (avec la marque d'un effacement avant la révélation), et ni la ligne de la base ni la suspension ne changent
--- (le doute profite à l'auteur) ; le total de l'année compte le motif si quelque chose a changé. Rend `refait` si
--- quelque chose a changé, `inchange`, ou `divergent`.
+-- autre jour (D-169 point 5 ; revue 4, D2) : comme au cœur, la phrase part, la ligne et le retrait s'écrivent s'ils
+-- manquent (avec la marque d'un effacement avant la révélation), et rien d'autre : une ligne déjà là et la suspension
+-- ne changent pas (le doute profite à l'auteur) ; le total de l'année compte le motif si quelque chose a changé.
+-- Rend `refait` si quelque chose a changé, `inchange`, ou `divergent`.
 CREATE FUNCTION cloison_rejouer_retrait(p_joueur uuid, p_texte text, p_retiree_le date, p_suspension_le date,
   p_par text, p_suspension integer) RETURNS text
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path FROM CURRENT AS $$
@@ -721,10 +722,15 @@ BEGIN
                 AND (t.retiree_par <> p_par OR t.retiree_le <> p_retiree_le OR t.suspension_le <> p_suspension_le))
        OR EXISTS (SELECT 1 FROM raison_ecrite_retiree t WHERE t.joueur_id = p_joueur AND t.texte_id = p_texte
                    AND (t.retiree_par <> p_par OR t.retiree_le <> p_retiree_le)) THEN
-      -- Comme le cœur (revue 4, D4) : la phrase part, le retrait s'écrit s'il manque (l'auteur voit pourquoi sa phrase
-      -- manque), et la marque le dit pour un effacement avant la révélation ; ni la ligne, ni la suspension.
-      DELETE FROM raison_ecrite_texte p WHERE p.joueur_id = p_joueur AND p.texte_id = p_texte;
+      -- Comme le cœur (revue 4, D4) : la phrase part, la ligne et le retrait s'écrivent s'ils manquent (l'auteur voit
+      -- pourquoi sa phrase manque), et la marque le dit pour un effacement avant la révélation ; une ligne déjà là et
+      -- la suspension ne changent pas.
+      -- La ligne d'abord, si elle manque, comme le cœur : elle contredit le retrait déjà là, et ne compte donc jamais.
+      INSERT INTO retrait_ecrite (joueur_id, texte_id, retiree_le, retiree_par)
+        VALUES (p_joueur, p_texte, p_retiree_le, p_par) ON CONFLICT (joueur_id, texte_id) DO NOTHING;
       GET DIAGNOSTICS n = ROW_COUNT; fait := n > 0;
+      DELETE FROM raison_ecrite_texte p WHERE p.joueur_id = p_joueur AND p.texte_id = p_texte;
+      GET DIAGNOSTICS n = ROW_COUNT; fait := fait OR n > 0;
       INSERT INTO raison_ecrite_retiree (joueur_id, texte_id, retiree_le, retiree_par, retrait_vu)
         VALUES (p_joueur, p_texte, p_retiree_le, p_par, p_par <> 'lecteur') ON CONFLICT (joueur_id, texte_id) DO NOTHING;
       GET DIAGNOSTICS n = ROW_COUNT; v_nouvelle := n > 0; fait := fait OR n > 0;

@@ -317,11 +317,11 @@ export function verifierLeJournalDesRetraits(journal: unknown): JournalDesRetrai
  *  d'origine (la phrase effacée, son retrait écrit, la ligne remise, la suspension qui court encore remise, le total de
  *  l'année pour ce qui est refait). Un joueur effacé depuis est passé : le rejeu des effacements l'a déjà emporté. Une
  *  ligne dont la copie n'a pas la réponse est passée aussi. Une ligne qui diverge de la base (un autre `retiree_par`, ou
- *  un autre jour) fait comme le cœur : la phrase part, son retrait s'écrit s'il manque, et rien d'autre (D-169 point 5) ;
- *  elle est comptée dans `divergents`, par son nombre seulement, et s'examine avant toute nouvelle restauration
- *  (procédure : en tête du brouillon SQL). Un refus de la base arrête tout, et dit le rang de la ligne et le code du
- *  refus. `menage` : le module du ménage. `instant` : l'heure du rejeu. Rend le nombre de lignes qui ont changé
- *  quelque chose, et celui des lignes divergentes. */
+ *  un autre jour) fait comme le cœur : la phrase part, la ligne et le retrait s'écrivent s'ils manquent, et rien
+ *  d'autre (D-169 point 5) ; elle est comptée dans `divergents`, par son nombre seulement, et s'examine avant toute
+ *  nouvelle restauration (procédure : en tête du brouillon SQL). Un refus de la base arrête tout, et dit le rang de
+ *  la ligne et le code du refus. `menage` : le module du ménage. `instant` : l'heure du rejeu. Rend le nombre de lignes
+ *  qui ont changé quelque chose, et celui des lignes divergentes. */
 export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRetraits, instant: Date,
   reglages: ReglagesDesRetraits = RETRAITS_PAR_DEFAUT): Promise<{ refaits: number; divergents: number }> {
   const j = verifierLeJournalDesRetraits(journal);
@@ -353,7 +353,7 @@ export async function rejouerLesRetraits(menage: pg.Pool, journal: JournalDesRet
 
 /** Geste 4, pour ce journal : les retraits revenus avec la copie, pour un joueur et une réponse encore là (une ligne
  *  sans réponse ne se remet pas : la copie ne l'a pas). Une ligne du journal dont la phrase est de nouveau en base, dont
- *  la ligne manque, ou dont le retrait manque (une ligne divergente écrit aussi le sien, comme le cœur). `ok` : aucun.
+ *  la ligne manque, ou dont le retrait manque (une ligne divergente les écrit aussi, comme le cœur). `ok` : aucun.
  *  Ne change rien. `menage` : le module du ménage. */
 export async function verifierLesRetraits(menage: pg.Pool, journal: JournalDesRetraits): Promise<{ ok: boolean; retraitsRevenus: number }> {
   const j = verifierLeJournalDesRetraits(journal);
