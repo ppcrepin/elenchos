@@ -52,7 +52,7 @@ L'équipe a refait les quatre images de la fiche sur la nouvelle version du jeu.
 
 **Les légendes sont posées sur les images par l'équipe.** App Store Connect n'a pas de champ pour elles : vous ne tapez rien.
 
-L'équipe vous écrit quand les images sont prêtes, et comment les récupérer sur votre PC ▲.
+Les images sont prêtes. L'équipe vous écrit comment les récupérer sur votre PC ▲.
 1. Rangez-les dans un dossier de votre PC, par exemple `Elenchos captures`. Ce sont quatre fichiers, numérotés : `1-question-du-jour`, `2-deviner`, `3-revelation-18h`, `4-titres-du-dimanche`.
 2. Ouvrez chacune et regardez : **aucun nom ni visage de député, de candidat ou de parti** (`juridique.md`, « Pour vous »). Si vous en voyez un, écrivez-le-nous, et n'allez pas plus loin.
 

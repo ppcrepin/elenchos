@@ -7,7 +7,8 @@
 //   et l'autre donnent au texte un second nom, ailleurs, que rien dans le chemin ne relie au lot. Contre eux, seule la
 //   règle tient : ne passer à --textes que le fichier donné par Contenu.
 // - La garde des options : le dossier des options n'est ni dans le dossier des captures, qui part tel quel chez Apple,
-//   ni autour de lui ; ni dans le dossier du dépôt (docs/etape-6/sortie/captures/), ni autour.
+//   ni autour de lui ; ni dans le dossier du dépôt (docs/etape-6/sortie/captures/), ni autour, pour cet arbre ; dans
+//   un autre arbre, seulement jamais dedans (le dossier des options peut alors être autour de lui).
 // - La garde du dépôt : des captures aux textes inventés ne s'écrivent pas dans le dossier du dépôt, celui que le porteur
 //   envoie chez Apple (fiche-app-store-technique.md) ; tests/socle/legendes-app-store.test.ts le vérifie aussi.
 // Le dossier du dépôt est celui de cet arbre, et tout chemin réel qui passe par docs/etape-6/sortie/captures, quelle
