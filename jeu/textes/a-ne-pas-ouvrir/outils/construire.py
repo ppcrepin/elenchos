@@ -26,7 +26,8 @@ serveur et seulement lu ici, par outils/entrees.py, qui reprend le calcul du ser
   un texte entré (même rang, même clé de formes) n'est jamais rejugé ; un texte qui entre, ou qui a changé (rang,
   premier mot, objet, issue, phrase), est jugé pour chaque forme qu'il porte, dans l'ordre des rangs : pour chaque
   fenêtre de 28 jours complète qui contient son jour (D-170 point 2 : ses 28 rangs placés, du jour 1 au plus tard au
-  dernier jour écrit, ou au rang du texte jugé pour des textes qui entrent ensemble ; pour un texte qui entre à la fin du
+  dernier jour écrit ; pour des textes qui entrent ensemble, au plus tard au plus grand de deux rangs, le dernier des
+  textes qui n'entrent pas, rangs déjà occupés compris, et le sien ; pour un texte qui entre à la fin du
   lot, la seule fenêtre qui finit à son rang), avec lui moins de trois textes à la forme, rien n'est exigé ; avec lui au moins
   un tiers d'adoptés et un tiers de rejetés, la fenêtre passe ; sinon elle ne passe que si la part du côté qui manque est
   plus haute avec lui que sans lui (en entiers). Un texte rejugé est signalé en une ligne (D-164 point 2) ; une ligne
@@ -43,6 +44,12 @@ après la version du serveur, D-162 point 2) : seule la fenêtre complète qui f
 que les formes que la table connaît : son objet, et « Supprimer » avec la phrase pour une suppression. Le vieillissement
 (D-164 point 5, fenêtres de D-170 point 3) est mesuré pour les trois formes : l'écart des fenêtres complètes et de celles
 qui finissent dans les 7 jours après le dernier jour écrit, sans texte nouveau ; dès deux textes, retour à Game design.
+D-171 point 3 (outils/tirage.py) : un texte écrit qui prend la place d'une case de la table d'une autre issue est
+signalé (le remplaçant garde l'issue de la case quand un texte de cette issue tient toutes les règles, après la priorité
+des tensions ; sinon, la version de la table passe la mesure avant sa mise en ligne) ; avec --en-ligne R (le dernier jour
+en ligne), le côté est mesuré sur le lot écrit (fenêtres de D-170 point 3, tous les soirs, sauf un jour sauté) ; dès
+un écart de deux dans une fenêtre qui compte un soir pas encore en ligne, retour à Game design. Un nouvel ordre de la
+table passe la vérification de D-171 au tirage (planifier.py), pas ici.
 """
 import calendar
 import datetime
@@ -59,6 +66,9 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location('entrees', os.path.join(ICI, 'entrees.py'))
 E = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(E)
+_spec_t = importlib.util.spec_from_file_location('tirage', os.path.join(ICI, 'tirage.py'))
+T = importlib.util.module_from_spec(_spec_t)
+_spec_t.loader.exec_module(T)
 
 TENSIONS = ['S', 'EM', 'SR', 'P', 'T', 'SO', 'EP', 'L']
 # Les quatre grandes tensions du lot (D-074 point 5 ; couvrir-les-textes.md, B1), comme le serveur
@@ -619,8 +629,45 @@ def controles_formes_table(cases, sautes, pb, conf):
     conf.append(f'C21 (table entière, D-162) : {jugees} case(s) prévue(s) à forme jugée(s) à leur entrée')
 
 
+def issues_changees(table_cases, ecrits):
+    """D-171 point 3 : les cases du jour de la table dont le texte écrit au même rang n'a pas l'issue de la case.
+    `ecrits` : {(rôle, rang): case écrite}. Rend [(rang, issue de la case, issue du texte)]."""
+    sortie = []
+    for c in table_cases:
+        e = ecrits.get((c['role'], c['rang']))
+        if c['role'] == 'jour' and e is not None and c.get('issue') is not None and e['issue'] != c['issue']:
+            sortie.append((c['rang'], c['issue'], e['issue']))
+    return sorted(sortie)
+
+
+def jours_du_cote(cases, sautes):
+    """La suite que lit tirage.py : les cases du jour, par rang, avec leur côté (un jour sauté n'est pas un soir)."""
+    return [{'rang': c['rang'], 'adopte': c['issue'] == 'adopte', 'saute': c.get('id') in sautes, 'formes': []}
+            for c in sorted((c for c in cases if c['role'] == 'jour'), key=lambda c: c['rang'])]
+
+
+def controles_cote(cases_table, dernier_ecrit, sautes, en_ligne, conf):
+    """D-171 point 3 : la mesure du côté, sur le lot écrit (les jours jusqu'au dernier jour écrit). Rend les alertes."""
+    if en_ligne is None:
+        conf.append('Côté (D-171 point 3) : non mesuré (--en-ligne absent)')
+        return []
+    jours = jours_du_cote(cases_table, sautes)
+    alertes = []
+    for quoi, dernier in (('lot écrit', dernier_ecrit),):
+        pire, al, notes = T.mesurer_le_cote(jours, en_ligne, dernier)
+        alertes += [(quoi,) + a for a in al]
+        conf.append(f'Côté (D-171 point 3), {quoi}, jours 1 à {dernier}, en ligne jusqu\'au jour {en_ligne} : écart maximal '
+                    + ', '.join(f'indice {i} {e} (fenêtre {d}-{d + E.FENETRE - 1})' for i, (e, d) in sorted(pire.items()))
+                    + ' ; écart de deux ou plus avec un soir pas encore en ligne (retour à Game design) : '
+                    + (', '.join(f'indice {i} fenêtre {d}-{d + E.FENETRE - 1} écart {e}' for i, d, n, j, e in al) or 'aucun')
+                    + (' ; dans une fenêtre toute en ligne (noté) : '
+                       + ', '.join(f'indice {i} fenêtre {d}-{d + E.FENETRE - 1} écart {e}' for i, d, n, j, e in notes)
+                       if notes else ''))
+    return alertes
+
+
 def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=(), entrees=(),
-         chemin_entrees=None, jour_de_jeu=None):
+         chemin_entrees=None, jour_de_jeu=None, en_ligne=None):
     with open(chemin_source, encoding='utf-8') as f:
         src = simple(json.load(f))
     with open(chemin_table, encoding='utf-8') as f:
@@ -729,6 +776,17 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
         cases_table.append(ecrits.get((c['role'], c['rang'])) or c)
     conf += controles_lot(cases_table, pb, 'table entière', c21_fenetres=False)
     controles_formes_table(cases_table, sautes, pb, conf)
+    changees = issues_changees(table['cases'], ecrits)
+    for r, avant, apres in changees:
+        print(f'  D-171 point 3 : le texte écrit au jour {r} n\'a pas l\'issue de sa case dans la table')
+    conf.append('D-171 point 3, issue des cases : ' + (
+        '; '.join(f'le texte écrit au jour {r} n\'a pas l\'issue de sa case dans la table ({avant} → {apres}) : garder '
+                  'l\'issue de la case si un texte de cette issue tient toutes les règles, après la priorité des tensions '
+                  '(D-097 point 1) ; sinon, la version de la table passe la mesure du côté avant sa mise en ligne'
+                  for r, avant, apres in changees) or 'chaque texte écrit a l\'issue de sa case'))
+    dernier_ecrit = max(t['rang'] for t in textes if t['role'] == 'jour')
+    for quoi, i, d, n, j, e in controles_cote(cases_table, dernier_ecrit, sautes, en_ligne, conf):
+        print(f'  RETOUR À GAME DESIGN (D-171 point 3) : côté, {quoi}, indice {i}, fenêtre {d}-{d + E.FENETRE - 1}, écart {e}')
     if registre is not None:
         with open(os.path.join(os.path.dirname(os.path.abspath(chemin_source)), NOM_REGISTRE), 'w', encoding='utf-8') as f:
             json.dump(registre, f, ensure_ascii=False, indent=1)
@@ -771,14 +829,18 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
 if __name__ == '__main__':
     reste = sys.argv[6:]
-    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree', '--entrees', '--jour-de-jeu') for r in reste[::2]):
-        sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables), --entrees fichier et '
-                 '--jour-de-jeu AAAA-MM-JJ suivent les cinq chemins')
+    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree', '--entrees', '--jour-de-jeu', '--en-ligne')
+                             for r in reste[::2]):
+        sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables), --entrees fichier, '
+                 '--jour-de-jeu AAAA-MM-JJ et --en-ligne R (le dernier jour en ligne) suivent les cinq chemins')
     premiers = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--premier-jour']
     entrees = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--entree']
-    uniques = {o: [v for o2, v in zip(reste[::2], reste[1::2]) if o2 == o] for o in ('--entrees', '--jour-de-jeu')}
+    uniques = {o: [v for o2, v in zip(reste[::2], reste[1::2]) if o2 == o]
+               for o in ('--entrees', '--jour-de-jeu', '--en-ligne')}
     if any(len(v) > 1 for v in uniques.values()):
-        sys.exit('--entrees et --jour-de-jeu se donnent une fois au plus')
+        sys.exit('--entrees, --jour-de-jeu et --en-ligne se donnent une fois au plus')
+    if uniques['--en-ligne'] and not re.fullmatch(r'[0-9]+', uniques['--en-ligne'][0]):
+        sys.exit('--en-ligne : un rang (un entier) est attendu')
     for p in premiers + uniques['--jour-de-jeu']:
         if not E.date_valide(p):
             sys.exit(f'{p} : une date AAAA-MM-JJ est attendue')
@@ -786,4 +848,5 @@ if __name__ == '__main__':
         if not re.fullmatch(r'T\d\d', e):
             sys.exit(f'--entree {e} : un identifiant de texte (Tnn) est attendu')
     main(*sys.argv[1:6], premiers_jours=premiers, entrees=entrees, chemin_entrees=(uniques['--entrees'] or [None])[0],
-         jour_de_jeu=(uniques['--jour-de-jeu'] or [None])[0])
+         jour_de_jeu=(uniques['--jour-de-jeu'] or [None])[0],
+         en_ligne=int(uniques['--en-ligne'][0]) if uniques['--en-ligne'] else None)

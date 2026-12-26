@@ -16,21 +16,26 @@ ligne porte `saute` à son rang), servi (son jour est ouvert), entré (même ran
 pour chaque forme qu'il porte (aucune pour un rejet de procédure).
 
 Les fenêtres (D-170, qui précise D-155 point 1 et modifie D-159 point 2, D-164 point 5 et D-166 point 2) :
-- à l'entrée, les fenêtres de 28 jours complètes qui contiennent le jour du texte (`fenetres_refusees`) : ses 28 rangs
+- à l'entrée, les fenêtres de 28 jours complètes qui contiennent le jour du texte (`juger_les_entrees`, en rangs, comme
+  le serveur ; `fenetres_refusees`, en positions, pour la table et le planificateur) : ses 28 rangs
   sont placés, à partir du jour 1, et elle finit au plus tard au dernier jour écrit ; pour des textes qui entrent
-  ensemble, au plus tard au rang du texte jugé (lecture de Contenu, quand un texte du milieu du lot entre avec d'autres :
-  la fenêtre ne doit contenir aucun texte qui entre avec lui à un rang plus grand ; pour des textes qui entrent à la fin
-  du lot, c'est la seule fenêtre qui finit à son rang). Un jour sauté compte comme placé, et son texte n'entre dans
-  aucun compte ;
+  ensemble (D-170 point 2, précisé par Game design le 26 décembre : la lecture du constructeur), le dernier jour écrit
+  se compte, pour chacun, sans les textes du groupe d'un rang plus grand : c'est le plus grand de deux rangs, le dernier
+  rang des textes qui n'entrent pas (servis, entrés, sautés) et le sien ; un texte du groupe d'un rang plus grand, rejet
+  de procédure compris, n'entre dans aucun compte, et sous cette borne il compte comme placé, comme un jour sauté. Pour
+  des textes qui entrent à la fin du lot, c'est la seule fenêtre qui finit à son rang. Un jour sauté compte comme placé,
+  et son texte n'entre dans aucun compte ;
 - pour la mesure de l'écart (D-164 point 5), la condition du décalage (D-166 point 1) et la note du serveur (D-166
   point 2) : les fenêtres complètes, et celles qui finissent dans les 7 jours après le dernier jour écrit
-  (`mesure_du_vieillissement`) ;
+  (`mesure_du_vieillissement`, et `ecarts_maximaux`, qui est `ecartsMaximaux` : l'écart maximal de chaque forme, et la
+  note « écart de deux textes ou plus » du serveur) ;
 - pour l'échange où rien ne bouge (D-159 point 3) : toutes les fenêtres, finies ou non (`memes_comptes_des_formes`).
 
 Les minuscules du premier mot : le serveur prend `toLowerCase` (JavaScript), ces outils `lower()` (Python). Les deux
 diffèrent sur quelques lettres récentes d'Unicode (vérifié le 26 décembre 2026 : Node 22, Unicode 17, contre Python
 3.13, Unicode 15.1 : 55 lettres, toutes hors de l'alphabet latin). `premier_mot_sur` dit si un premier mot ne contient
-que des caractères où les deux s'accordent (latin, de U+0000 à U+024F et de U+1E00 à U+1EFF) ; sinon la clé de formes
+que des caractères où les deux s'accordent (latin, de U+0000 à U+024F et de U+1E00 à U+1EFF, et les
+diacritiques combinants, de U+0300 à U+036F) ; sinon la clé de formes
 calculée ici peut différer de celle du serveur, et construire.py le bloque.
 """
 import datetime
@@ -130,8 +135,10 @@ def premier_mot(titre):
 
 
 def premier_mot_sur(titre):
-    """Vrai si les minuscules du premier mot sont les mêmes en JavaScript et en Python (voir en tête du fichier)."""
-    return all(ord(c) < 0x250 or 0x1E00 <= ord(c) <= 0x1EFF for c in titre.split(' ')[0])
+    """Vrai si les minuscules du premier mot sont les mêmes en JavaScript et en Python (voir en tête du fichier) : latin,
+    et les diacritiques combinants (U+0300 à U+036F, sans casse, qu'un titre en NFD porte ; cas commun
+    « premier-mot-titre-en-nfd »)."""
+    return all(ord(c) < 0x250 or 0x300 <= ord(c) <= 0x36F or 0x1E00 <= ord(c) <= 0x1EFF for c in titre.split(' ')[0])
 
 
 def issue_comptee(t):
@@ -324,26 +331,46 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
         if e is not None and e['rang'] == t['rang'] and e['cle'] == cle_de_formes(t, phrase):
             comptes.add(t['id'])
             continue
-        if not formes[t['id']]:
-            continue
         if e is not None:
+            # Inscrit, pas encore servi, changé : rejugé et signalé, même devenu un rejet de procédure, qui n'a plus de
+            # forme à juger (D-166 point 2) ; ou bloqué, avec la lecture « bloquee », s'il porte une forme.
             ou = 'entrees:cle' if e['rang'] == t['rang'] else 'entrees:rang'
-            if lectures['entreeChangee'] == 'bloquee':
+            if lectures['entreeChangee'] == 'bloquee' and formes[t['id']]:
                 c.append(('bloquant', t['id'], ou, 'entrée changée'))
                 comptes.add(t['id'])
                 continue
             c.append(('note', t['id'], ou, 'entrée rejugée'))
+        if not formes[t['id']]:
+            continue
         entrants.append(t)
-    suite = [{'formes': formes[t['id']], 'adopte': issue_comptee(t) == 'adopte'} for t in jour]
-    position = {t['id']: i for i, t in enumerate(jour)}
-    # D-170 point 2 : une fenêtre complète pour un texte qui entre ne contient aucun texte qui entre avec lui à un rang
-    # plus grand (les entrants sont rangés par rang) ; sinon, elle finit au plus tard au dernier jour écrit.
-    rangs_entrants = [position[t['id']] for t in entrants]
-    for k, x in enumerate(entrants):
-        limite = rangs_entrants[k + 1] - 1 if k + 1 < len(entrants) else len(jour) - 1
-        for forme, debut in fenetres_refusees(suite, position[x['id']], formes[x['id']],
-                                              lambda q: jour[q]['id'] in comptes, issue_comptee(x) == 'adopte', limite):
-            c.append(('bloquant', x['id'], f'{sorte_de_forme(forme)}:fenetre:{debut + 1}', 'forme qui annonce le vote'))
+    # D-170 point 2, précisé (lecture du constructeur, confirmée par Game design) : pour chaque texte qui entre, la
+    # fenêtre [d, d + 27] (en rangs) est complète si d ≥ 1 et si elle finit au plus tard au plus grand de deux rangs :
+    # le dernier rang des textes qui n'entrent pas (servis, entrés, sautés) et le sien. Elle compte les textes servis et
+    # entrés, et ceux qui entrent avant lui ; jamais ceux qui entrent après lui (ils comptent comme placés, sans compter).
+    # Seconde revue du registre, D1 (principe de Game design) : un rang déjà occupé avant la passe reste placé, même si
+    # son texte est rejugé (il ne compte pas, comme un jour sauté) : les rangs des lignes du registre dont le texte est
+    # encore un texte du jour entrent aussi dans la borne.
+    place_avant = max([t['rang'] for t in jour if t['id'] in comptes or t['id'] in sautes]
+                      + [e['rang'] for e in registre['entrees'].values() if e['id'] in ids], default=0)
+    for x in entrants:
+        fin = max(place_avant, x['rang'])
+        adopte = issue_comptee(x) == 'adopte'
+        for forme in formes[x['id']]:
+            for debut in range(max(1, x['rang'] - FENETRE + 1), min(x['rang'], fin - FENETRE + 1) + 1):
+                a0 = r0 = 0
+                for t in jour:
+                    if t['rang'] < debut or t['rang'] >= debut + FENETRE:
+                        continue
+                    if t['id'] == x['id'] or t['id'] not in comptes or forme not in formes[t['id']]:
+                        continue
+                    if issue_comptee(t) == 'adopte':
+                        a0 += 1
+                    else:
+                        r0 += 1
+                if entree_passe(a0, r0, adopte):
+                    continue
+                c.append(('bloquant', x['id'], f'{sorte_de_forme(forme)}:fenetre:{debut}', 'forme qui annonce le vote'))
+                break
         comptes.add(x['id'])
     entrent = {t['id'] for t in entrants}
     vieillies = set()
@@ -352,6 +379,11 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
             continue
         vieillies.add(forme)
         c.append(('note', None, f'{sorte_de_forme(forme)}:fenetre:{fenetre}', 'forme vieillie'))
+    # L'écart de deux textes ou plus (D-164 point 5 ; D-166 point 2 ; D-170 point 3) : une note par forme, à la première
+    # fenêtre de son écart maximal, sans les textes sautés. Elle ne change pas le verdict.
+    for forme, (e, d) in ecarts_maximaux(jour, phrase, sautes).items():
+        if e >= ECART_GAME_DESIGN:
+            c.append(('note', None, f'{sorte_de_forme(forme)}:fenetre:{d}:ecart:{e}', 'écart de deux textes ou plus'))
     return c
 
 
@@ -424,9 +456,35 @@ def ecrire_entrees(r):
 # --- La mesure du vieillissement (D-164 point 5) ---------------------------------------------------------------------
 
 def ecart(a, n):
-    """L'écart d'une fenêtre pour une forme : le tiers de n arrondi au-dessus, moins le côté le moins nombreux ; 0 au
-    moins."""
+    """L'écart d'une fenêtre pour une forme (`ecartDeForme`, avec a adoptés sur n) : le tiers de n arrondi au-dessus,
+    moins le côté le moins nombreux ; 0 au moins, et 0 sous trois textes (rien n'est exigé)."""
+    if n < 3:
+        return 0
     return max(0, -(-n // 3) - min(a, n - a))
+
+
+def ecarts_maximaux(jour, phrase, exclus=frozenset()):
+    """`ecartsMaximaux` : {forme: (écart maximal, première fenêtre où il est atteint)}, sur les fenêtres de la mesure
+    (D-170 point 3 : [d, d + 27], d de 1 à dernier rang + 7 − 27, comptées sur les seuls rangs écrits ; le dernier rang
+    compte un texte sauté), sans les textes `exclus` (sautés). Moins de 21 jours écrits : vide. L'ordre des formes est
+    celui du serveur (fenêtre, puis ordre d'apparition), pour l'ordre des notes."""
+    jour = [t for t in jour if t['role'] == 'jour']
+    jusqua = max([t['rang'] for t in jour], default=0) + JOURS_APRES - FENETRE + 1
+    comptes = {}
+    for t in jour:
+        if t['id'] in exclus:
+            continue
+        cote = 0 if issue_comptee(t) == 'adopte' else 1
+        for f in formes_du_texte(t, phrase):
+            for debut in range(max(1, t['rang'] - FENETRE + 1), min(t['rang'], jusqua) + 1):
+                n = comptes.setdefault((debut, f), [0, 0])
+                n[cote] += 1
+    m = {}
+    for (d, f), (a, r) in sorted(comptes.items(), key=lambda x: x[0][0]):
+        e = ecart(a, a + r)
+        if f not in m or e > m[f][0]:
+            m[f] = (e, d)
+    return m
 
 
 def mesure_du_vieillissement(jour, formes_de):
