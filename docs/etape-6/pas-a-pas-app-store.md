@@ -1,6 +1,6 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
-*Mis à jour le 26 décembre pour la nouvelle version.*
+*Mis à jour le 26 décembre pour la nouvelle version ; le 27 décembre, pour la version envoyée, celle qui suit la 25.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 45 minutes pour les réglages cités en 1.9, avec leurs guides. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
@@ -14,14 +14,14 @@
 |---|---|---|
 | Avant le jour de l'envoi, quand vous voulez | 4.1 à 4.3 : les trois premières pages de la fiche | 25 min |
 | Avant le jour de l'envoi, après votre réponse sur la connexion par e-mail | 4.4 : la page « Confidentialité de l'app » | 15 min |
-| Avant le jour de l'envoi, dès le message de l'équipe | 1.3 : installer la nouvelle version depuis TestFlight, puis la jouer un soir : votre réponse avant 18h, puis la révélation | 15 min |
+| Avant l'envoi, dès le message de l'équipe, au plus tard avant midi le jour de l'envoi | 1.3 : installer la nouvelle version depuis TestFlight, puis la jouer un soir : votre réponse avant 18h, puis la révélation | 15 min |
 | Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur, s'il n'est pas déjà fait | 25 min |
 | Le jour de l'envoi, avant 17h | 3.1 à 3.3 : votre déconnexion, puis le parcours du relecteur, filmé | 30 min |
 | Le jour de l'envoi, à partir de 18h30 | 3.4 à 3.8 : la révélation filmée, « Quitter » puis « Tout effacer » avec le compte de la vidéo, filmés, l'iPad, le retour dans votre compte, les vidéos sur le PC | 45 min |
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
-**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. Si la nouvelle version est dans TestFlight le dimanche 27 et que vous la jouez ce soir-là, le jour de l'envoi est au plus tôt le lundi 28. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
+**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. La version envoyée est celle qui suit la 25 (1.3). Si elle est sur votre iPhone avant midi le lundi 28, et que vous avez joué la 25 le dimanche 27, vous la jouez le lundi, et l'envoi peut partir le soir même : le jour de l'envoi est au plus tôt le lundi 28. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
 
 **Quatre règles, pour tout ce qui suit.**
 1. **Une capture à l'équipe à la fin de chaque page d'App Store Connect**, comme d'habitude. Jamais une capture qui montre une clé, un mot de passe, un code, un QR code, l'onglet **Environment** de Scalingo, l'onglet **Logs** de Scalingo ou le lien du relecteur (partie 2). Pour les Logs, vous nous écrivez seulement les mots demandés. **Jamais une capture d'Elenchos qui montre une réponse**, la vôtre ou celle d'un proche : cette conversation est tenue par une IA, et le jeu promet qu'aucune réponse ne va à une IA.
@@ -59,9 +59,9 @@ Les images sont prêtes. L'équipe vous écrit comment les récupérer sur votre
 ### 1.3 Le numéro de la version que vous avez jouée (2 min, 0 €)
 Sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** : la version s'affiche sous la forme `1.0 (N)`, où N est un nombre ▲. Notez-le. C'est cette version-là, et aucune autre, que vous choisirez en 4.5 (fiche technique, partie 5). Si TestFlight en montre plusieurs, prenez celle qui est installée, et écrivez-nous son numéro.
 
-La version à jouer est la nouvelle, celle du jeu complet : l'équipe vous écrit quand elle est dans TestFlight, avec son numéro, sans doute `1.0 (25)`. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Dans Réglages, regardez sans toucher : la nouvelle version ajoute « Quitter » sur la ligne de votre cercle. Ne touchez ni « Quitter », ni « Tout effacer ». Une version plus ancienne, même installée, ne part pas.
+La version à jouer, puis à envoyer, est la version suivante, celle qui suit la 25 : l'équipe vous écrit quand elle est dans TestFlight, avec son numéro, sans doute `1.0 (26)`. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Dans Réglages, regardez sans toucher : la nouvelle version ajoute « Quitter » sur la ligne de votre cercle. Ne touchez ni « Quitter », ni « Tout effacer ». Une version plus ancienne, même installée, ne part pas. La 25, celle du dimanche 27, en fait partie : elle sert aux essais et à votre premier soir de jeu.
 
-**Le dimanche de son arrivée, ne répondez pas au texte du jour avant d'avoir installé la nouvelle version** : l'équipe vous écrit vers 17h. Si vous avez déjà répondu, dites-le-nous : le soir de jeu passe au lendemain.
+**Le jour de son arrivée, ne répondez pas au texte du jour avant de l'avoir installée** : l'équipe vous écrit dès qu'elle est dans TestFlight. Si elle n'est pas là à 17h30, répondez avec la version que vous avez. Dans ce cas, ou si vous aviez déjà répondu (dites-le-nous), le soir de jeu passe au lendemain. Le dimanche 27, la même consigne vaut pour la 25, avec notre message vers 17h.
 
 ### 1.4 La page de confidentialité (2 min, 0 €)
 Sur votre PC, ouvrez `https://elenchos.osc-fr1.scalingo.io/confidentialite` (avec le nom choisi en 3.4 du premier pas-à-pas, s'il est autre). Apple la lit, et la fiche y renvoie deux fois (4.4 et 4.5).
@@ -590,6 +590,8 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *26 décembre 2026, d'après Cohérence (`rapports/captures-finales-coherence.md`, écart 6) et le Vérificateur (`rapports/captures-finales-verificateur.md`, correction 1) : 1.2 dit que les images sont prêtes, et le geste 2 demande trois contrôles au porteur.*
 
+*27 décembre 2026, Back-end, d'après Cohérence (`rapports/annonce-lundi-28-coherence.md`, « Documents encore à aligner ») : la ligne d'en-tête ; le déroulé (1.3, au plus tard avant midi le jour de l'envoi) ; « Le jour de l'envoi » et 1.3 disent que la version jouée puis envoyée est celle qui suit la 25, sans doute `1.0 (26)`, et que la 25 ne part pas chez Apple ; la consigne du jour de son arrivée. Aucun autre geste ne change. À relire par Cohérence et par le Vérificateur.*
+
 ---
 
 ## Renvois
@@ -607,3 +609,4 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 - Les choix validés le 22 décembre : D-077 et D-079, ratifiés par D-083 point 1.
 - 3.5, l'encadré du danger, 3.6 et 4.5 i (l'essai d'avant l'envoi sur l'iPhone, avec Google, sans le retrait chez Apple ; les notes A et B et leurs conditions ; la pièce jointe) : D-143, qui modifie la lettre de D-117 point 4 ; les deux phrases des notes, mot pour mot : D-117 point 4 d ; ce que « Quitter » coûterait à votre compte : D-121 point 1 ; le compte de test laissé de côté : D-111.
 - 3.4 et 3.5 (à partir de 18h30) : une prudence de l'équipe ; D-102 point 2 et D-125 visent les gestes sur le serveur, pas ceux d'un joueur.
+- Le déroulé, « Le jour de l'envoi » et 1.3 (la version envoyée, celle qui suit la 25 ; l'envoi le soir même si elle est sur l'iPhone avant midi et qu'un soir a déjà été joué avec la 25 ; sinon le lendemain du soir de jeu) : D-163, précisé le 27 décembre (la 25 ne part pas chez Apple ; la règle du jour de l'envoi) ; `chemin-app-store.md`, 3.1 et partie 1, le repli. La règle « la version que vous avez jouée, et aucune autre » (1.3) tient.
