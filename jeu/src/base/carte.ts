@@ -55,7 +55,8 @@ export type Forme =
   | 'liste' // une valeur d'une liste fermée
   | 'texte_id' // « T01 »
   | 'date' | 'instant' | 'entier' | 'booleen'
-  | 'chiffre' // chiffré par le programme (P-02) : une réponse, 31 octets ; le « pourquoi » d'une carte, 30 octets
+  | 'chiffre' // chiffré par le programme (P-02) : une réponse, 31 octets ; le « pourquoi » d'une carte, 30 octets ;
+  //             avec la raison écrite (src/base/brouillons), une phrase, 351 octets, et une ligne de la trace, 69 octets
   | 'pseudo' | 'intitule' | 'rond' // texte court, saisi par le joueur, contraint
   | 'contenu_public' // jsonb, contenu de l'Assemblée
   | 'nom_migration'; // « 0001-tables.sql »
