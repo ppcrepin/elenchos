@@ -1,6 +1,6 @@
 <!-- Avis du lecteur à l'aveugle H (agent de type Explore, lancé sur le modèle de relecture, sans les instructions du projet ; sur les phrases publiques sans « Assemblée », première version, 27 décembre 2026), recopié mot pour mot par l'orchestrateur (27 décembre 2026). -->
 
-**Le brief, recopié tel qu'envoyé** (seuls les chemins sont abrégés ; le fichier lu est recopié en annexe du rapport de l'orchestrateur, D-180) :
+**Le brief, recopié tel qu'envoyé** (seuls les chemins sont abrégés ; le fichier lu : `mots-sans-assemblee-lecture-v1.md`) :
 
 > Tu es une personne ordinaire qui découvre une application de téléphone. Tu ne sais rien d'elle. N'ouvre aucun autre fichier que celui-ci, ne cherche rien d'autre, n'utilise aucune autre information : (scratchpad) sp-h/lecture.md. Il contient trois choses que tu lis, dans l'ordre : un message d'un proche avec l'aperçu de son lien, le premier écran de l'application, et sa page dans l'App Store.
 >

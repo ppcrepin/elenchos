@@ -356,7 +356,7 @@ Dans la colonne de gauche, **« 1.0 Préparer la soumission »** (1.0 Prepare fo
 
 **b. « Texte promotionnel »** (Promotional Text) ▲ :
 ```text
-Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça. Chaque jour, un vrai texte de l’Assemblée nationale. Révélation à 18h.
+Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça. Chaque jour, une vraie proposition politique. Révélation à 18h.
 ```
 
 **c. « Description »** (Description), tout le bloc, lignes vides comprises. C'est celle du jeu complet, copiée de la fiche : collez-la telle quelle.
@@ -364,11 +364,11 @@ Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pens�
 ```text
 Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça.
 
-Chaque jour, un vrai texte examiné à l’Assemblée nationale, résumé en trois lignes. Son auteur est masqué.
+Chaque jour, une vraie proposition politique, résumée en trois lignes. Son auteur est masqué.
 
 • Tu donnes ton avis, de « Très défavorable » à « Très favorable », et la raison qui a le plus pesé pour toi.
 • Le lendemain, tu devines qui, dans ton cercle, a donné chaque réponse.
-• À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vote de l’Assemblée et l’auteur du texte.
+• À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vrai vote des élus et l’auteur de la proposition.
 • Le dimanche, le cercle reçoit les titres de la semaine : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu à chaque texte.
 • Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur de grandes tensions, par exemple entre sécurité et liberté. Seul ton cercle le voit, sans aucun chiffre.
 
@@ -379,7 +379,7 @@ TES RÉPONSES RESTENT ENTRE VOUS
 Seuls ton cercle et les proches que tu invites voient tes réponses. Elles ne sont jamais vendues, ni confiées à une IA. Pas de publicité. Tu peux tout effacer, quand tu veux, depuis le jeu.
 
 BON À SAVOIR
-Les résumés et les raisons sont rédigés avec une IA, d’après le texte et les débats. Elenchos n’est pas lié à l’Assemblée nationale. Le jeu est gratuit, et fait pour l’iPhone.
+Les propositions et leurs votes viennent des données publiques de l’Assemblée nationale. Les résumés et les raisons sont rédigés avec une IA, d’après le texte et les débats. Elenchos n’est pas lié à l’Assemblée nationale. Le jeu est gratuit, et fait pour l’iPhone.
 ```
 
 **d. « Mots-clés »** (Keywords) ▲, tel quel, sans aucune espace :

@@ -52,7 +52,7 @@ Le nom ne dit rien à qui ne connaît pas le jeu : le sous-titre doit dire ce qu
 Il s'affiche au-dessus de la description, et se change à tout moment sans nouvelle version : c'est la place des annonces à venir (« Nouveau : … »).
 
 ```text
-Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça. Chaque jour, un vrai texte de l’Assemblée nationale. Révélation à 18h.
+Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça. Chaque jour, une vraie proposition politique. Révélation à 18h.
 ```
 
 ### Description
@@ -62,11 +62,11 @@ Une page courte : la promesse, le jeu en quatre lignes, le cercle, ce que devien
 ```text
 Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça.
 
-Chaque jour, un vrai texte examiné à l’Assemblée nationale, résumé en trois lignes. Son auteur est masqué.
+Chaque jour, une vraie proposition politique, résumée en trois lignes. Son auteur est masqué.
 
 • Tu donnes ton avis, de « Très défavorable » à « Très favorable », et la raison qui a le plus pesé pour toi.
 • Le lendemain, tu devines qui, dans ton cercle, a donné chaque réponse.
-• À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vote de l’Assemblée et l’auteur du texte.
+• À 18h (heure de Paris), tout le cercle découvre qui avait dit quoi, le vrai vote des élus et l’auteur de la proposition.
 • Le dimanche, le cercle reçoit les titres de la semaine : Le Devin, qui a le mieux deviné ; Le Mystère, qui a le plus surpris ; Le Fidèle, qui a répondu à chaque texte.
 • Peu à peu, tes réponses dessinent ton portrait : où tu te situes sur de grandes tensions, par exemple entre sécurité et liberté. Seul ton cercle le voit, sans aucun chiffre.
 
@@ -77,7 +77,7 @@ TES RÉPONSES RESTENT ENTRE VOUS
 Seuls ton cercle et les proches que tu invites voient tes réponses. Elles ne sont jamais vendues, ni confiées à une IA. Pas de publicité. Tu peux tout effacer, quand tu veux, depuis le jeu.
 
 BON À SAVOIR
-Les résumés et les raisons sont rédigés avec une IA, d’après le texte et les débats. Elenchos n’est pas lié à l’Assemblée nationale. Le jeu est gratuit, et fait pour l’iPhone.
+Les propositions et leurs votes viennent des données publiques de l’Assemblée nationale. Les résumés et les raisons sont rédigés avec une IA, d’après le texte et les débats. Elenchos n’est pas lié à l’Assemblée nationale. Le jeu est gratuit, et fait pour l’iPhone.
 ```
 
 Chaque phrase est tenue par la version 1.0 :
@@ -92,7 +92,7 @@ Chaque phrase est tenue par la version 1.0 :
 
 L'âge n'y est pas : l'App Store affiche lui-même 16+ (D-076, point 1).
 
-**Pourquoi une ligne sur le portrait** (Juridique, 26 décembre 2026). Le taire n'était pas inexact. Mais c'est la donnée la plus sensible du jeu : un profil tiré des opinions politiques, que les proches voient. Qui installe doit l'apprendre avant, pas en jouant. Les notes au relecteur le disent déjà (`sortie/juridique.md`, partie 5 : « What Elenchos is », étape 4, « Privacy and data »), avec le même exemple, sans nombre, et la même réserve : « on tensions such as security and freedom, without any number ». La ligne n'apprend donc rien de nouveau à Apple : elle met la page publique d'accord avec les notes et avec « Qui, durée, droits », dont elle reprend l'exemple et le mot « Seul ». Elle ne dit pas « politique » (`sortie/juridique.md`, partie 6, point 6) et ne promet aucun délai.
+**Pourquoi une ligne sur le portrait** (Juridique, 26 décembre 2026). Le taire n'était pas inexact. Mais c'est la donnée la plus sensible du jeu : un profil tiré des opinions politiques, que les proches voient. Qui installe doit l'apprendre avant, pas en jouant. Les notes au relecteur le disent déjà (`sortie/juridique.md`, partie 5 : « What Elenchos is », étape 4, « Privacy and data »), avec le même exemple, sans nombre, et la même réserve : « on tensions such as security and freedom, without any number ». La ligne n'apprend donc rien de nouveau à Apple : elle met la page publique d'accord avec les notes et avec « Qui, durée, droits », dont elle reprend l'exemple et le mot « Seul ». Elle ne dit pas « politique » : accolé à « où tu te situes », le mot se lirait comme une boussole électorale. Et elle ne promet aucun délai.
 
 ### Mots-clés
 
@@ -102,7 +102,7 @@ Séparés par des virgules, sans espace : Apple compte chaque espace. Aucun mot 
 jeu,quotidien,famille,amis,cercle,loi,assemblée,nationale,parlement,débat,quiz,devinette,défi
 ```
 
-« politique » attirerait des recherches, mais il n'y est pas : jusqu'au second tour, le jeu ne se présente pas par ce mot (`sortie/juridique.md`, partie 6, point 6). Il pourra s'ajouter après le 2 mai 2027, s'il reste de la place.
+« politique » n'est pas dans les mots-clés : jusqu'au second tour, le jeu ne cherche pas à faire venir des inconnus par ce mot (lancement discret, D-076 point 2). La description, elle, le dit : « une vraie proposition politique ». Il pourra s'ajouter aux mots-clés après le second tour, s'il reste de la place.
 
 ### Nouveautés de la version 1.0
 
@@ -122,7 +122,7 @@ Les quatre captures sont faites par `jeu/outils/captures-app-store.ts` (Front-en
 
 | Capture | Ligne forte | Ligne plus petite |
 |---|---|---|
-| `1-question-du-jour` (Répondre, l'écran du texte) | Chaque jour, un vrai texte de l’Assemblée. | Tu donnes ton avis. |
+| `1-question-du-jour` (Répondre, l'écran du texte) | Chaque jour, une vraie proposition politique. | Tu donnes ton avis. |
 | `2-deviner` (Deviner) | Qui, dans ton cercle, a pensé ça ? | Le lendemain, tu devines. |
 | `3-revelation-18h` (la révélation) | À 18h, le cercle découvre qui avait dit quoi. | aucune, tant que l'écran ne montre ni le vote ni l'auteur |
 | `4-titres-du-dimanche` (le premier titre du dimanche : « Le Devin : Camille ») | Entre proches, de 3 à 10. | Le dimanche, les titres de la semaine. |
@@ -146,13 +146,13 @@ Juridique ne choisit pas les textes. Contenu les propose ; Juridique vérifie ce
    - **la santé** : aucun texte dont le sujet est une maladie, un traitement, un médicament, un vaccin, un acte médical ou la fin de vie, et aucun conseil de santé ou de mode de vie (un régime, le sport, le sommeil). Un texte peut avoir pour cadre un service de santé (un hôpital, son parking, ses horaires, son financement), si rien de ce que montre l'image ne dit comment se soigner. Par exemple, un texte sur le prix du parking de l'hôpital passe ; un texte sur le remboursement d'un médicament ne passe pas. Cette liste va un peu plus loin que la lettre d'Apple, par choix.
 
    La vitrine ne met pas en avant ce que nous avons déclaré rare.
-6. **Un texte qui restera juste.** Aucun erratum, et aucune suite attendue qui changerait ses lignes (une promulgation, une saisine du Conseil constitutionnel) : de mémoire, une image ne se change qu'avec une nouvelle version. Les lignes sont celles du jeu, mot pour mot, sans retouche pour la vitrine, avec l'étiquette « Un vrai texte de l'Assemblée nationale » et, si l'écran la montre, la mention de l'IA sous le texte.
+6. **Un texte qui restera juste.** Aucun erratum, et aucune suite attendue qui changerait ses lignes (une promulgation, une saisine du Conseil constitutionnel) : de mémoire, une image ne se change qu'avec une nouvelle version. Les lignes sont celles du jeu, mot pour mot, sans retouche pour la vitrine, avec l'étiquette du jeu, telle qu'elle est à l'écran, et, si l'écran la montre, la mention de l'IA sous le texte.
 7. **Des proches inventés, toujours.** Les pseudos, les réponses, les points, les portraits et l'avis du cercle viennent des données de l'outil. Jamais de la vraie base, ni des réponses du porteur ou de son père, ni d'un nombre de la vraie base (D-120).
 
 ### 2.2 Le portrait ou Le Cercle en vitrine : l'avis de Juridique, puis le choix de la Direction artistique
 
 **Tranché le 26 décembre 2026 par la Direction artistique : ni le portrait ni Le Cercle dans les images de la version 1.0.** À revoir après le second tour de la présidentielle (2 mai 2027), avec une nouvelle version : le candidat sera alors le portrait de « Toi », aux conditions ci-dessous (`docs/etape-6/rapports/captures-jeu-complet-da.md`, partie 2). Les raisons :
-- **Le portrait** : de grandes tensions de valeurs sur une page publique, en pleine campagne, se liraient comme une boussole électorale. Cela vaut aussi pour le portrait de « Toi » : ses libellés, comme « la sécurité » et « la liberté », restent visibles même quand les curseurs sont flous. Une image en dirait plus que le mot « politique », que la page évite jusqu'au 2 mai 2027 (partie 1, les mots-clés).
+- **Le portrait** : de grandes tensions de valeurs sur une page publique, en pleine campagne, se liraient comme une boussole électorale. Cela vaut aussi pour le portrait de « Toi » : ses libellés, comme « la sécurité » et « la liberté », restent visibles même quand les curseurs sont flous. Une image en dirait plus que le mot « politique », que la page ne dit que d'une proposition, jamais d'une personne.
 - **Le Cercle**, pour des raisons visuelles et non juridiques : un écran aux deux tiers vide, des titres trop petits sur la page de l'App Store, et rien que la capture 4 ne dise déjà en plus grand. Une cinquième image plus faible affaiblirait la page.
 - **C'est exact** : la description présente le portrait (partie 1), et les notes au relecteur le disent. Taire en image ce que le texte dit ne trompe personne (avis ci-dessous, premier point).
 - **Pour une vitrine future** : sous un visage, « Le Mesuré » peut se lire « modéré », donc « centriste », en campagne. À tester avant de montrer Le Cercle.
@@ -173,6 +173,6 @@ Le choix est dit au porteur en une ligne, puisque les images partent à son nom 
 
 - **La catégorie** : Games, sous-catégories Trivia et Board (choix de l'équipe ; fiche technique, partie 1). Ce choix ne demande aucun texte.
 - **Les adresses de la fiche** (assistance, confidentialité) : `https://{adresse publique}/confidentialite` pour la confidentialité (`sortie/juridique.md`, 4.1). L'adresse d'assistance peut être la même page, qui donne le contact.
-- **Le jour où les questions de campagne arrivent** (D-142 point 3), « Chaque jour, un vrai texte examiné à l’Assemblée nationale » devient faux un jour par semaine. La description, le texte promotionnel et la légende de la capture 1 changent alors en même temps, et la fonction est décrite à Apple avant le premier texte de candidat (D-142 point 3). Rien à faire pour la version envoyée fin décembre.
+- **Le jour où les questions de campagne arrivent** (D-142 point 3), « Les propositions et leurs votes viennent des données publiques de l’Assemblée nationale » devient incomplet. « BON À SAVOIR » change alors, et la fonction est décrite à Apple avant le premier texte de candidat (D-142 point 3). Rien à faire pour la version envoyée fin décembre.
 - **Le guide** (`pas-a-pas-app-store.md`, 4.5 c) porte la même description, mot pour mot, depuis le 26 décembre : qui change l'une change l'autre.
 - **Le nombre de tensions.** La description ne dit pas « huit » : le choix entre sept et huit reste au porteur (D-081 point 5, D-097 point 4, D-104 point 4). S'il tranche, les deux lignes de « Qui, durée, droits » qui disent « huit » (« Qui voit quoi », et la ligne des totaux de « Pourquoi ») changent dans la même version de l'application. La description peut alors reprendre le nombre, dans la même version : de mémoire, elle ne change qu'avec une nouvelle version.
