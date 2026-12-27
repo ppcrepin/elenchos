@@ -462,7 +462,7 @@ Arbitrage de l'orchestrateur : on ne cite pas la règle 5.1.1 (ix). Les faits re
 
 - **Sa condition** : la migration 0022 (`0022-relecteurs.sql`, `rapports/relecteur-quitte-construit.md`) est dans la version en ligne avant l'envoi. Sans elle, la dernière phrase de l'étape 7 est fausse pour un relecteur qui a quitté. Elle est relue, et part dans la version du dimanche 27.
 - **Le contrôle** : le jour de l'envoi, Back-end constate que 0022 est dans la version d'où Scalingo installe (branche `mise-en-ligne`). Le message « tout est prêt pour l'envoi » (guide 1.9) dit A ou B.
-- **La taille** : 3 927 octets (3 907 signes), lien posé sur 96 signes et adresse posée une fois, sur 28 ; 3 945 si chaque saut de ligne compte double. La limite est de 4 000 octets (aide d'App Store Connect, « App Review information », lue le 25 décembre 2026). Marge : 73 octets, ou 55.
+- **La taille** : 3 917 octets (3 897 signes), lien posé sur 96 signes et adresse posée une fois, sur 28 ; 3 935 si chaque saut de ligne compte double (27 décembre : « or shared » retiré, Juridique, `etape-6/rapports/notes-relecteur-page-lundi-juridique.md`, C1 ; compte déduit, 10 octets de moins, à refaire par le script). La limite est de 4 000 octets (aide d'App Store Connect, « App Review information », lue le 25 décembre 2026). Marge : 83 octets, ou 65.
 
 ```text
 What Elenchos is
@@ -478,7 +478,7 @@ How to review
 7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. It erases the account, answers and guesses at once; it is not a deactivation. With Sign in with Apple, an Apple sheet first asks you to confirm; closing it still erases everything. An attached video shows steps 6 and 7, with a Google account. Review accounts and their demo circles are also erased automatically after 30 days.
 
 Privacy and data
-Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
+Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
 
 User-written content
 Players write only a nickname and a circle name, visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail.
@@ -490,7 +490,7 @@ Contact: {contact}
 
 **Valables sans la voie e-mail et sans la raison écrite ; à reprendre sinon.**
 
-Deux phrases changent. Le reste est celui de A, mot pour mot. **3 944 octets** (3 924 signes) ; 3 962 si chaque saut de ligne compte double. Marge : 56 octets, ou 38.
+Deux phrases changent. Le reste est celui de A, mot pour mot. **3 934 octets** (3 914 signes) ; 3 952 si chaque saut de ligne compte double. Marge : 66 octets, ou 48.
 
 - Étape 6, la dernière phrase devient :
   `Then please delete the account (step 7); to start again, reopen the link.`

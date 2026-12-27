@@ -4289,6 +4289,17 @@ Le porteur, mot pour mot : « Autre question pour plus tard : quel modèle de r�
 1. **Ce qui est déjà décidé** et lui a été rappelé : D-042 point 3 (le jeu est gratuit ; le porteur le finance jusqu'à l'ouverture au public ; puis une contribution libre, sans avantage dans le jeu ; les cinq règles de l'argent, `docs/produit.md` section 6) et D-042 point 2 (ni vente, ni exploitation des données, ni publicité, engagement écrit).
 2. **À faire après la sortie sur l'App Store** : une note d'options pour le long terme (ce que coûte le jeu, ce que peut rapporter la contribution libre, les autres sources compatibles avec les cinq règles, et celles qui demanderaient de changer D-042, dites comme telles), produite par Game design, Juridique et UX, relue par Cohérence et le Vérificateur. Toute option qui touche D-042 ou la promesse revient au porteur (D-102 point 3).
 
+### D-179 — Les notes au relecteur relues contre la page de lundi : « or shared » retiré, la fiche complétée · Décidé par délégation (D-102 point 1) · 27 décembre 2026, renversable
+
+La relecture que demande D-175 point 2, faite la veille de l'envoi par Juridique (`etape-6/rapports/notes-relecteur-page-lundi-juridique.md`) : rien de bloquant.
+
+1. **Les notes** : « Answers are never sold or shared » devient « Answers are never sold » (C1) : la page dit, depuis D-163, que la base s'ouvre aussi « si la loi nous y oblige. On ne donne alors que ce qui est demandé. » ; « never shared » sans réserve serait devenu inexact. Reporté dans les quatre copies alignées (`sortie/juridique.md` 5.1, `mots-jeu-entier.md`, `pas-a-pas-app-store.md`, `sortie/etape3-relecture-apple.md`, D-117 point 4 d). **Modifie D-143** pour ce mot. Tailles déduites, 10 octets de moins : A 3 917, B 3 934 ; à recompter par le script avant l'envoi. Option non retenue : « never sold, never shared with advertisers or data brokers » (Juridique, l'autre école).
+2. **La fiche technique** (C2, C3) : la page décrite avec ses lignes de D-163 et sa douzième partie ; un contrôle ajouté avant l'envoi, que D-163 prévoyait déjà (Scalingo, Settings › Public Routing, les journaux du routeur éteints). `etape3-relecture-apple.md` annoté (M1) : la page publique nomme Chrome et Google, jamais Android ; les notes n'en disent rien.
+3. **Ce qu'on répond à Apple** s'il interroge sur le navigateur, Chrome ou Google : trois réponses préparées par Juridique (A, B, C, en anglais), et la question au porteur (D-102 point 3, D-175 point 2), posée en QCM avec l'annonce du lundi. Recommandé par Juridique : répondre vrai, sans toucher aux notes. Les réponses sont des projets, à montrer aux avocats du porteur s'il le souhaite.
+4. **« Assemblée » dans les notes et la fiche** : relevé (partie 4 du rapport), rien changé ; rattaché à la question de D-173 point 4 et D-175 point 7.
+
+*Relu par Cohérence et le Vérificateur (rapports à venir) ; corrections appliquées.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.

@@ -180,7 +180,7 @@
 > 7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. It erases the account, answers and guesses at once; it is not a deactivation. With Sign in with Apple, an Apple sheet first asks you to confirm; closing it still erases everything. An attached video shows steps 6 and 7, with a Google account. Review accounts and their demo circles are also erased automatically after 30 days.
 >
 > Privacy and data
-> Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
+> Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
 >
 > User-written content
 > Players write only a nickname and a circle name, visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail.
@@ -216,7 +216,7 @@ Le texte exact est dans le message, texte C (partie 1). Il n'y en a qu'une copie
 | Le reste | Inchangé. | Rien d'autre n'y est faux (Juridique, même rapport, 1.3). Contrôlé de nouveau dans f383ba0 : nom du cercle de démonstration et ses quatre membres (`demonstration.ts`), dix membres au plus (`contrat.ts`, `cercle_complet`), pseudo de 24 signes (`config.ts`), nom de cercle de 40 (`routes/cercles.ts`). |
 
 **Ce qui n'y entre pas, à dessein.**
-- Rien sur TestFlight, les proches, Android ou la version navigateur : le texte doit resservir tel quel pour l'App Store, et D-094 point 2 interdit de nommer Android dans les mots de l'iPhone (règle 2.3.10 d'Apple).
+- Rien sur TestFlight, les proches, Android ou la version navigateur : le texte doit resservir tel quel pour l'App Store, et D-094 point 2 interdit de nommer Android dans les mots de l'iPhone (règle 2.3.10 d'Apple). (27 décembre : la page publique de confidentialité, elle, nomme le navigateur, Chrome et Google, jamais Android : D-175. Les notes n'en disent toujours rien.)
 - Aucune citation de la règle 5.1.1 (ix) (D-077 point 6).
 
 ---
@@ -331,7 +331,7 @@ La réponse 1 vaut accord écrit au sens de D-063 pour la commande du lien, ses 
 - **D-076 points 3 et 4** : le téléphone ne va qu'à Apple ; l'adresse de contact, déjà publique, sert de Feedback Email.
 - **D-077 point 2** : la phrase sur l'iPad sort des notes de cette relecture seulement, faute d'essai ; la décision tient. **D-077 point 6** : aucune citation de la règle 5.1.1 (ix).
 - **D-078 point 1 (ratifié le 23 décembre, D-101 point 1)** : la seule exception à la formule de 5.3 est une fuite de données ; la page qui l'explique a été remise au porteur le 23 décembre.
-- **D-082** : la forme du message. **D-094 point 2** : aucun mot d'Android ni du navigateur dans les textes pour Apple.
+- **D-082** : la forme du message. **D-094 point 2** : aucun mot d'Android ni du navigateur dans les textes pour Apple. (27 décembre : la page publique de confidentialité, elle, nomme le navigateur, Chrome et Google, jamais Android : D-175. Les notes n'en disent toujours rien.)
 - **D-048, D-052 point 3** : rien sur un joueur ne va à l'équipe ; la commande n'affiche que le lien.
 - **D-092 à D-096** : aucune mise en ligne ni fabrication n'est demandée ; la version relue est celle de D-096.
 - **La vidéo pour Apple** : ce guide n'en dit rien de plus que son existence. La variante qui n'efface pas le compte du porteur (`rapports/video-relecteur-compte-a-part-backend.md`) est retenue par délégation le 23 décembre au soir (D-102 point 1), sans question à part ; gestes : pas-à-pas App Store, partie 3 (`rapports/pere-plus-tot-video-sans-effacer.md`).

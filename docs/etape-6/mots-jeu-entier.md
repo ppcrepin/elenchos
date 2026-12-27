@@ -755,7 +755,7 @@ Sans l'e-mail, rien ne change dans la fiche ni dans les manifestes. Seule la des
 
 **Valables sans la voie e-mail et sans la raison écrite ; à reprendre sinon.**
 
-**Version A, la cible** : la réparation du relecteur qui quitte (migration 0022) est en ligne. 3 927 octets, lien et adresse posés.
+**Version A, la cible** : la réparation du relecteur qui quitte (migration 0022) est en ligne. 3 917 octets, lien et adresse posés (27 décembre : « or shared » retiré).
 
 ```text
 What Elenchos is
@@ -771,7 +771,7 @@ How to review
 7. Account deletion is in Moi › Réglages › Tout effacer ("Delete everything"). With no circle, Réglages is at the bottom of the "Nomme ton cercle" screen. It erases the account, answers and guesses at once; it is not a deactivation. With Sign in with Apple, an Apple sheet first asks you to confirm; closing it still erases everything. An attached video shows steps 6 and 7, with a Google account. Review accounts and their demo circles are also erased automatically after 30 days.
 
 Privacy and data
-Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold or shared, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
+Political opinions are the substance of the game. They are collected only after an explicit consent card, shown before the first answer. They are visible only inside the player's own circles; a player's first three answers are also shown to the people that player personally invites. Circle members also see each other's portrait and labels such as "often neutral". The app never links a player to a party or a candidate. Answers are never sold, never used for advertising, never sent to any AI service, and are stored encrypted in France. No ads, no in-app purchases, no tracking. Bill summaries are written with AI help from the official texts and debates; the app says so.
 
 User-written content
 Players write only a nickname and a circle name, visible only to members of the same private circle. There are no posts, comments, messages, images or public profiles. Abuse can be reported from Moi › Réglages › Signaler un problème ("Report a problem"), which opens an e-mail.
@@ -779,7 +779,7 @@ Players write only a nickname and a circle name, visible only to members of the 
 Contact: {contact}
 ```
 
-**Version B, le repli**, si la réparation n'est pas en ligne : deux phrases changent, le reste est identique. 3 944 octets.
+**Version B, le repli**, si la réparation n'est pas en ligne : deux phrases changent, le reste est identique. 3 934 octets.
 - Étape 6, la dernière phrase devient : `Then please delete the account (step 7); to start again, reopen the link.`
 - Étape 7, la dernière phrase devient : `Review accounts that stay in their demo circle are also erased automatically after 30 days.`
 
