@@ -207,7 +207,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       for (let i = 0; i < 4; i++) { await suivant(o.page); await suivant(o.page); }
       await attendreEcran(o.page, 'revelation_vote');
       let tout = await texte(o.page);
-      for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', 'Le 9 octobre 2024. Le Sénat devait encore voter.', 'Ton cercle, lui, l’aurait adopté.',
+      for (const mot of ['Et en vrai ?', 'Texte rejeté.', 'Le 9 octobre 2024. Le Sénat devait encore voter.', 'Ton cercle, lui, l’aurait adopté.',
         'le milieu du cercle']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       // Un graphique par cercle, nommé, dans l'ordre d'entrée, un écran chacun, le vote en tête de chacun (D-112 ;
       // l'étiquette s'écrit en capitales par le style).
@@ -231,7 +231,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       await suivant(o.page);
       await attendre(async () => ((await etiquettes(o.page)).join('')) === 'Amis · cercle 2 sur 2');
       tout = await texte(o.page);
-      for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', 'Ton cercle, lui, était partagé.']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
+      for (const mot of ['Et en vrai ?', 'Texte rejeté.', 'Ton cercle, lui, était partagé.']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       assert.ok(!tout.includes('l’aurait adopté'), tout);
       assert.equal(await graphe.count(), 1);
       // Toutes à parts égales : « À parts égales : … », dans l'ordre de la barre (la lettre d'UX ; D-130 point 5).

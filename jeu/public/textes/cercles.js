@@ -38,7 +38,7 @@ export const CERCLES = Object.freeze({
     titre: 'Invite un proche',
     ilFautTrois: 'Il faut être trois pour lancer le cercle.',
     /** Le message envoyé par la feuille de partage, avec le lien à la place de [lien] (maquettes 1.1 et 1.14). */
-    message: 'Tu crois me connaître ? J’ai répondu à 3 vraies questions de l’Assemblée. Devine ce que j’ai dit, 2 minutes.',
+    message: 'Tu crois me connaître ? J’ai voté sur 3 vraies propositions politiques. Devine mes votes, 2 minutes.',
     chaqueLien: 'Chaque lien ne sert qu’une fois.',
     envoyer: 'Envoyer une invitation',
     envoyerAutre: 'Envoyer une autre invitation',

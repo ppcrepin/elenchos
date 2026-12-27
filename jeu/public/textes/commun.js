@@ -24,7 +24,7 @@ export const COMMUN = Object.freeze({
   ligneReponse: '{position} · {raison}',
 
   /** Au-dessus du titre de chaque texte (1.2, 1.12, 2.3, 5.12). */
-  etiquetteTexte: 'Un vrai texte de l’Assemblée nationale · auteur masqué',
+  etiquetteTexte: 'Une vraie proposition · auteur masqué',
   /** N4, la mention IA, en petit sous les trois lignes de chaque texte et sur la fiche 5.4 (proposé par UX). */
   mentionIA: 'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.',
 

@@ -14,7 +14,7 @@ export const ACCUEIL = Object.freeze({
   titre: 'Elenchos',
   /** La promesse, formule figée (CLAUDE.md), mot pour mot. */
   promesse: 'Le jeu ne demande pas ce que tu penses. Il demande qui, dans ton cercle, a pensé ça.',
-  texte: 'Chaque jour, un vrai texte de l’Assemblée nationale. Tu donnes ton avis, puis tu devines ce qu’ont répondu tes proches. À 18h, ton cercle découvre qui avait dit quoi.',
+  texte: 'Chaque jour, tu votes sur une vraie proposition politique, puis tu devines ce qu’ont répondu tes proches. À 18h, ton cercle découvre qui avait dit quoi.',
   /** Le bouton principal : l'entrée du créateur (N16), sans lien. */
   creer: 'Créer mon cercle',
   /** Sous le bouton, en petit : ce qui attend le créateur (onboarding.md, parcours de Thomas). */

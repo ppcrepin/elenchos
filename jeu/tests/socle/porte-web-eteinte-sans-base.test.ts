@@ -24,6 +24,11 @@
 // de N6 changent (D-163, points 1 et 2 ; sortie/juridique.md, 2.1) : la base ouverte aussi si la loi l'exige, le limiteur,
 // le journal de l'hébergeur, et la ligne de Scalingo, devenue trois : relevée de nouveau ; la page d'avant, refaite avec
 // les quatre lignes d'avant, retrouve l'ancienne empreinte, et seuls ces paragraphes diffèrent (quatre deviennent six).
+// Puis, le 27 décembre 2026, la phrase de N1 et celle de l'aperçu ne nomment plus l'Assemblée (« tu votes sur une vraie
+// proposition politique, puis tu devines ce qu’ont répondu tes proches » ; mot-assemblee-inventaire-ux.md, n° 16 et
+// 17, mots de Juridique) : `/` et `/invitation` sont relevées de nouveau ; refaites avec les deux phrases d'avant de
+// textes/pages.js, et rien d'autre, elles retrouvent leurs anciennes empreintes (ecc91990…, 02ef59af…), et
+// `/confidentialite` ne change pas.
 //
 // Sans base : il tourne aussi dans `npm run build`, chez Scalingo, avant chaque installation. La partie qui demande une
 // base (les 62 routes, les en-têtes des échanges, le vrai démarrage) est dans porte-web-eteinte.test.ts.
@@ -70,7 +75,7 @@ const ETEINTS: readonly [string, Record<string, string | undefined>][] = [
 ];
 const MODES: readonly [string, Record<string, string | undefined>][] = [['local', {}], ['en ligne', { CONTAINER: '1' }]];
 
-// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf ; `/`, `/invitation` sur a5b30f0 ; `/confidentialite` le 26 décembre)
+// --- Ce qu'était le serveur avant la porte web (relevé sur ce64baf ; `/`, `/invitation` sur a5b30f0, puis le 27 décembre ; `/confidentialite` le 26 décembre)
 
 const COMMUNS = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', vary: 'Origin' };
 const CSP_ECHANGES = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
@@ -83,9 +88,9 @@ const fichier = (type: string) => ({ ...COMMUNS, 'content-security-policy': CSP_
 /** Chaque adresse servie avant : sa route au journal, son statut, ses en-têtes (sans ceux du transport ; en ligne,
  *  `Strict-Transport-Security` en plus), et l'empreinte SHA-256 de son corps, la même en local et en ligne. */
 const AVANT: readonly { chemin: string; route: string; statut: number; entetes: Record<string, string>; empreinte: string }[] = [
-  { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: 'ecc919905deee088985273914e42714ffec8f53415ea2bf9af91c98928b3b061' },
+  { chemin: '/', route: 'GET /', statut: 200, entetes: page(CSP_PAGE), empreinte: '013eda0bb28ba33f3a6fba8779ecbb708dbda800457633f71bd30de01038cfe6' },
   { chemin: '/confidentialite', route: 'GET /confidentialite', statut: 200, entetes: page(CSP_PAGE), empreinte: 'c380addd522ef4f4ed0511f933573d878f7ccbd10628d8809d6c553bf4ddf71d' },
-  { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: '02ef59af654be7f709b6e61088f0b93a760d981233341d4b57988791cdd915cd' },
+  { chemin: '/invitation', route: 'GET /invitation', statut: 200, entetes: page(CSP_INVITATION), empreinte: 'c754ce1800a628323a2ccba7e26e25df19858554fa546a00de8604633440f12b' },
   { chemin: '/pages/pages.css', route: 'GET (fichier)', statut: 200, entetes: fichier('text/css; charset=utf-8'), empreinte: 'a61d8d4f05967fa503c91b25fcbb62b05899cf0bb68c74908990a52bc5b553ce' },
   { chemin: '/pages/invitation.js', route: 'GET (fichier)', statut: 200, entetes: fichier('text/javascript; charset=utf-8'), empreinte: '552c0c512b15d0dc1b8b7142024adf0622014f4f45b719215693b416d39edbde' },
   { chemin: '/polices/alegreya-700.woff2', route: 'GET (fichier)', statut: 200, entetes: fichier('font/woff2'), empreinte: 'adfe23802afbc25a0122b1298b0d0c59ba1d14e991044286550d66b3910a475d' },

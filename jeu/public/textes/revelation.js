@@ -30,7 +30,7 @@ export const REVELATION = Object.freeze({
   pointsPluriel: '{n} points aujourd’hui · {semaine} cette semaine',
 
   /** 2.7d : le vote, et l'avis de chaque cercle (sa forme : mots-etape2.md, partie 15 ; D-025). */
-  etLAssemblee: 'Et l’Assemblée ?',
+  etLAssemblee: 'Et en vrai ?',
   /** Avec plusieurs cercles, un écran par cercle, sous le vote : « Famille · cercle 1 sur 2 » (UX, 23 décembre 2026,
    *  docs/etape-6/rapports/mots-dimanche-soir-ux.md, point 4 ; D-112). Espaces insécables dans « cercle 1 sur 2 », pour
    *  qu'il ne soit jamais coupé en fin de ligne. Le vote seulement : Deviner garde « Famille · 1 sur 2 »

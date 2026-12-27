@@ -576,7 +576,7 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   // 3. la phrase du jour, sans boîte ni étiquette, et « Voir mon portrait › » ;
   // 4. qui a déjà joué, en une phrase.
   // La question vient du serveur (`ceSoir`, la règle de ce qui se révèle, E1) : « Qui avait dit quoi ? » pour des
-  // cartes, « Qu'a voté l'Assemblée ? » pour le vote ; aucune pour les titres seuls, ni les soirs « Nouveau texte ».
+  // cartes, « Adopté ou rejeté ? » pour le vote ; aucune pour les titres seuls, ni les soirs « Nouveau texte ».
   // Sans le champ (un serveur d'avant le 24 décembre 2026), aucune : l'écran ne devine pas ce qu'il ne sait pas.
   const accroche = etape.ceSoir === 'cartes' ? R.attente.accroche.cartes : etape.ceSoir === 'vote' ? R.attente.accroche.vote : null;
   return ecran({

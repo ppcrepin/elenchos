@@ -135,7 +135,7 @@ export const WEB = Object.freeze({
    *    page est la politique de confidentialité que lit Apple, et aucun mot d'ici ne nomme Android (en tête ; D-094,
    *    point 2 ; règle 2.3.10 d'Apple). */
   pages: Object.freeze({
-    description: 'Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
+    description: 'Un jeu entre proches : chaque jour, tu votes sur une vraie proposition politique, puis tu devines ce qu’ont répondu tes proches.',
     ordinateur: Object.freeze({
       titre: 'Elenchos se joue sur un téléphone.',
       ouvrir: 'Ouvre ce lien sur le tien.',

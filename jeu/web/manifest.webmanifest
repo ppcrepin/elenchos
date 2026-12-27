@@ -1,7 +1,7 @@
 {
   "name": "Elenchos",
   "short_name": "Elenchos",
-  "description": "Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.",
+  "description": "Un jeu entre proches : chaque jour, tu votes sur une vraie proposition politique, puis tu devines ce qu’ont répondu tes proches.",
   "lang": "fr",
   "dir": "ltr",
   "id": "/jouer/",

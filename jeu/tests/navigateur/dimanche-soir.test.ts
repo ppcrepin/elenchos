@@ -177,7 +177,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
         await attendreEcran(o.page, 'revelation_vote');
         await attendre(async () => (await contenu(o.page)).includes(etiquette));
         const t = await texte(o.page);
-        for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', ligne]) assert.ok(t.includes(mot), `${i} : ${mot} dans « ${t} »`);
+        for (const mot of ['Et en vrai ?', 'Texte rejeté.', ligne]) assert.ok(t.includes(mot), `${i} : ${mot} dans « ${t} »`);
         assert.deepEqual(await etiquettes(o.page), [etiquette]);
         // « cercle 1 sur 2 » ne se coupe jamais : trois espaces insécables (mots-dimanche-soir-ux.md, point 4).
         const brut = await o.page.locator('.corps > .label').textContent();

@@ -128,7 +128,7 @@ describe('Répondre (2.3, 2.4), puis En attendant (2.5)', () => {
           assert.deepEqual(await verifierEcran(o.page), []);
           const t23 = await texte(o.page);
           // Le premier écran : le texte seul, d'un bloc, puis « Donner mon avis » (D-114, point 1).
-          for (const mot of ['Aujourd’hui · jeudi', 'Un vrai texte de l’Assemblée nationale · auteur masqué', TEXTE.titre, ...TEXTE.lignes,
+          for (const mot of ['Aujourd’hui · jeudi', 'Une vraie proposition · auteur masqué', TEXTE.titre, ...TEXTE.lignes,
             'Résumé et raisons rédigés avec une IA, d’après le texte et les débats.', 'Donner mon avis']) {
             assert.ok(dedans(t23, mot), `${mot} dans « ${t23} »`);
           }
