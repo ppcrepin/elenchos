@@ -1,72 +1,107 @@
-<!-- Brouillon d'UX, avant relecture (Cohérence, Vérificateur), recopié mot pour mot par l'orchestrateur (28 décembre 2026). -->
+<!-- Version corrigée par l'orchestrateur (nuit du 27 au 28 décembre 2026), d'après le brouillon d'UX et ses relectures. À envoyer après la sortie sur l'App Store, ou plus tôt si le porteur demande la vidéo ; le QCM suit son « j'ai lu ».
+
+Ce qui a changé, et qui l'a demandé :
+- Le moment : publier le jour où Apple accepte le jeu, avec le lien (Vérificateur ; Juridique s'y range). Le QCM passe de trois à quatre options ; « En public, dès maintenant » sort.
+- Le message dit au porteur qu'une publication pour ses contacts s'écarte de notre lecture « par messagerie, sans réseau social » (Cohérence, bloquant 1 ; Juridique le confirme : « Modifie la portée de D-103 point 3 »).
+- « C'est légal » et « aucun risque » disparaissent (Cohérence, bloquant 2 ; Vérificateur). La phrase sur l'avocat est celle de Juridique.
+- « Pour vos contacts » est défini (Juridique, réponse 2) ; LinkedIn et YouTube en sont exclus.
+- Rien n'est publié avant la réponse au QCM ; seules les preuves de la musique sont utiles dès maintenant (Cohérence, C1). Le porteur prévient le matin et attend notre « c'est bon » (Cohérence, C2 ; Vérificateur).
+- La règle des légendes reprend toutes les consignes de Juridique (Cohérence, C3 ; Vérificateur) ; « ne désignez personne » vaut pour tout envoi (Cohérence, C4).
+- La légende proposée est celle du Vérificateur, avec les mots du porteur, « vote sur une proposition politique ». Elle a été lue à l'aveugle par deux lecteurs : 7/10 chacun (rapports `publier-video-legende-lecteur-q.md` et `-r.md`).
+- L'origine de la police sort du message : elle ne demande rien au porteur (Vérificateur).
+
+Désaccords, et ce qui est retenu :
+- Une décision touchée ? Le Vérificateur : aucune. Cohérence : la lecture de D-103 point 3. Juridique donne raison à Cohérence sur la forme. Retenu : Cohérence.
+- Le test à l'aveugle des légendes. Cohérence : inutile, la légende accompagne une vidéo qui l'a passé. Le Vérificateur : à faire, ou à dire au porteur. Retenu : fait, sur la légende proposée.
+- LinkedIn. Cohérence : rester à la lettre de Juridique (« ne pas la présenter comme une activité de votre métier »). Le Vérificateur : « évitez », au conditionnel. Juridique range désormais LinkedIn hors de « pour vos contacts ». Retenu : la règle de Juridique.
+-->
 
 # Message au porteur : publier la vidéo
 
-Vous pouvez poster la vidéo « Pas de politique à table » sur vos comptes personnels et l'envoyer par messagerie. Évitez LinkedIn, où elle passerait pour un projet de votre métier.
+Vous pourrez publier la vidéo « Pas de politique à table », la version que vous avez validée le 27 décembre.
+Notre conseil : le jour où Apple accepte le jeu, pour vos contacts seulement, avec le lien.
 
-Elle ne peut pas aller sur la page du jeu dans l'App Store : Apple n'y accepte que des images filmées dans l'application.
+Pourquoi attendre : la vidéo finit sur « Fait pour l'iPhone. ».
+Aujourd'hui, personne ne pourrait installer le jeu.
+L'envoi à Apple est prévu au plus tard mercredi 30 décembre ; la date de sa réponse ne dépend pas de nous.
 
-Avant de poster, trois gestes vous reviennent :
+Pourquoi vos contacts : c'est encore du bouche-à-oreille, comme vous l'aviez choisi jusqu'au second tour.
+Jusqu'ici, nous le lisions comme « par messagerie seulement, sans réseau social ».
+Notre juriste juge qu'une publication réservée à vos contacts touche les mêmes personnes.
+C'est à vous de le dire : la question suit.
 
-1. **La musique, 5 minutes.** Sur Pixabay, enregistrez en PDF la page du morceau et sa licence, avec le certificat s'il y en a un, et gardez le fichier téléchargé. Puis mettez la vidéo en privé sur YouTube pour voir si une réclamation apparaît.
-2. **La légende, 1 minute.** Reprenez l'une de ces trois. Si vous la changez : aucun mot sur les élections, aucun mot-dièse, aucun proche identifié.
-   - Proposée : « J'ai créé ce jeu, à jouer entre proches. Chacun donne son avis, puis devine ce qu'ont répondu les autres. »
-   - Plus courte : « J'ai créé un jeu à jouer entre proches. Le principe, en moins d'une minute. »
-   - Avec l'heure : « J'ai créé ce jeu pour jouer entre proches : on devine ce qu'ont répondu les autres, et à 18h, on découvre qui avait dit quoi. »
-3. **Ne rien payer, une seconde.** Refusez « Booster » ou « Promouvoir » si le réseau vous le propose, et ne payez jamais pour lever une réclamation.
+« Pour vos contacts » veut dire : seules des personnes que vous avez acceptées peuvent la voir.
+Par exemple une publication réglée sur « Amis » sur Facebook, un statut WhatsApp réglé sur « Mes contacts », ou un compte Instagram privé.
+Si quelqu'un que vous n'avez pas accepté peut la voir, ce n'est pas pour vos contacts.
+LinkedIn et YouTube n'en font pas partie.
 
-Ne postez rien le samedi ni le dimanche de chaque tour de la présidentielle. Nous vous donnerons les dates quand elles seront officielles.
+Ne publiez rien avant d'avoir répondu à la question.
+L'envoi par messagerie à vos proches reste possible dès maintenant.
+En l'envoyant ou en la publiant, ne désignez personne : la réponse de Mamie se lit.
 
-De notre côté, nous vérifions trois choses : l'origine de la police d'écriture ; que les boutons de chaque réseau ne cachent pas la phrase du bas ; et, le jour où vous postez, qu'aucun parti ni aucune loi en préparation ne reprend l'exemple de la vidéo.
+Une seule chose est utile dès maintenant, quel que soit votre choix : **les preuves de la musique, dix minutes environ.**
+Sur Pixabay, ouvrez la page du morceau de guitare.
+Enregistrez en PDF cette page, puis celle de la licence.
+Téléchargez le certificat de licence s'il y en a un.
+Gardez le fichier du morceau tel que vous l'avez téléchargé.
+Ensuite, envoyez la vidéo sur YouTube en « privé » : YouTube signale en quelques minutes si quelqu'un réclame des droits d'auteur sur la musique.
+Écrivez-nous « fait », « pas de certificat » ou « réclamation ».
 
-Écrivez-nous « fait » pour la musique, avec « pas de certificat » ou « réclamation » si c'est le cas. Dites-nous aussi le jour où vous postez.
+Le jour où vous publiez :
+- Prévenez-nous le matin, et attendez notre « c'est bon ». Nous vérifions ce jour-là qu'aucun parti n'a repris l'exemple de la vidéo, les écrans à la cantine.
+- Choisissez une légende. Nous vous donnerons le lien à ajouter dessous.
+  - Proposée : « On croit connaître ses proches. J'ai créé un jeu pour le vérifier : chaque jour, chacun vote sur une proposition politique, puis devine ce qu'ont répondu les autres. »
+  - Plus courte : « J'ai créé un jeu à jouer entre proches. Le principe, en moins d'une minute. »
+  - Sans le mot « politique » : « J'ai créé ce jeu, à jouer entre proches. Chacun donne son avis, puis devine ce qu'ont répondu les autres. »
+  
+  Si vous écrivez la vôtre : gardez « J'ai créé » ; aucun mot sur les élections, les sondages ou un parti ; aucun hashtag.
+- Avant de valider, regardez l'aperçu : la petite phrase du bas, « Proposition, proches et réponses inventés. », doit se lire en entier.
+- Ne payez rien. Refusez « Booster » ou « Promouvoir », et ne payez jamais pour lever une réclamation sur la musique.
 
-Nous ne vous demandons rien d'autre : aucune dépense, aucun document à nous envoyer.
+Plus tard, un seul moment à éviter : le week-end de chaque tour de la présidentielle. Nous vous préviendrons avant.
 
-Dites-nous quand vous avez lu. Une seule question suivra : la publier pour vos contacts, en public, ou après le second tour.
+Tout ceci est l'avis de notre juriste, qui n'est pas avocat et cite les lois de mémoire.
+Pour vos contacts, il ne demande pas d'avocat.
+En public, il voudrait d'abord relire trois textes de loi à leur source.
+
+La vidéo ne peut pas aller sur la future page du jeu dans l'App Store : Apple n'y accepte que des images filmées dans l'application.
+
+Dites-nous quand vous avez lu. Une seule question suivra : quand la publier, et pour qui.
 
 ---
-*Renvois : la version finale de la vidéo (D-183 point 4) ; la publication revient au porteur (D-102 point 3, D-172 point 6) ; le lancement discret et le statut hors métier (D-076 points 2 et 3) ; aucune dépense (D-063) ; les mots exclus (D-180 point 4) ; les dates du scrutin attendues au décret (D-173 point 5) ; l'avis de Juridique, partie 3 (`docs/etape-6/rapports/retirer-remuneration-video-juridique.md`) ; la règle 2.3.4 d'Apple.*
+*Renvois : la version finale de la vidéo (D-183 point 4) et sa fin (D-086 point 1, D-177) ; la publication revient au porteur (D-102 point 3, D-152 point 9, D-172 point 6) ; l'envoi par messagerie et la consigne de ne désigner personne (D-172 point 5, D-173 point 5) ; le lancement discret et le statut hors métier (D-076 points 2 et 3) ; la lecture « sans réseau social » (D-103 point 3) ; aucune diffusion payée (D-076 point 2) et ne jamais payer une réclamation (D-063) ; les mots de la légende (D-173 point 4, D-180 points 1, 2 et 4) ; l'envoi à Apple (D-182 point 1) ; les dates du scrutin attendues au décret (D-173 point 5) ; les avis de Juridique (`docs/etape-6/rapports/retirer-remuneration-video-juridique.md`, partie 3 ; `docs/etape-6/rapports/publier-video-juridique-cinq-reponses.md`) ; la règle 2.3.4 d'Apple.*
 
 ---
 
 ## QCM (à poser quand le porteur a dit qu'il a lu)
 
-- **Question** : « Où et quand publier la vidéo ? »
+- **Question** : « Quand publier la vidéo, et pour qui ? »
 - **En-tête** : `Publication` (11 signes)
 - **Choix unique**
 - **Options** :
-  1. **Pour mes contacts (Recommandé)** : sur vos comptes, visible par vos amis et vos contacts seulement, une fois les gestes faits. C'est légal dès aujourd'hui et cela reste le bouche-à-oreille que vous aviez choisi jusqu'au second tour.
-  2. **En public, dès maintenant** : visible par tous, et les réseaux la montrent à des inconnus. C'est légal avec les mêmes gestes, mais cela va au-delà du bouche-à-oreille que vous aviez choisi.
-  3. **Après le second tour** : aucun risque, mais la vidéo attend environ quatre mois.
+  1. **Contacts, à la sortie (Recommandé)** : pour vos amis et contacts seulement, le jour où le jeu est sur l'App Store ; ils peuvent l'installer, et notre juriste n'y voit pas d'obstacle. C'est un pas de plus que la messagerie, notre limite jusqu'ici.
+  2. **Contacts, dès maintenant** : les mêmes personnes, sans attendre ; mais elles ne peuvent encore rien installer.
+  3. **En public, à la sortie** : visible par tous, et les réseaux la montrent à des inconnus ; notre juriste voudrait d'abord relire trois textes de loi, et cela sort du bouche-à-oreille que vous aviez choisi jusqu'au second tour.
+  4. **Après le second tour** : rien ne change à ce que vous aviez choisi ; la messagerie reste permise, et pour le reste la vidéo attend environ quatre mois.
 
 ---
 
 ## Décisions antérieures touchées
 
-- **Aucune n'est modifiée par le message ni par l'option recommandée.**
-- **D-076 point 2** : l'option 2 l'élargirait, comme le dit Juridique. L'option 1 reste dans sa lettre.
-- **D-173 point 5** : il est suivi. L'équipe attend le décret avant de donner les dates du scrutin au porteur. Le message ne reprend donc pas les dates d'avril que cite Juridique (partie 3, point 6).
-- **D-180 points 1 et 4** : ils sont appliqués aux légendes. Aucune ne contient « Assemblée », ni « vote » sans son objet, ni « politique ».
-- **D-076 point 3, D-180 point 4 et `sortie/juridique.md` partie 6 point 6** : le message les applique plus strictement que Juridique ne le demande, sur deux points :
-  - « évitez LinkedIn », là où Juridique dit seulement de ne pas présenter la vidéo comme une activité de votre métier ;
-  - « aucun mot-dièse », là où Juridique interdit seulement les mots-clés de campagne.
-  Une règle simple se suit mieux qu'une liste de mots interdits. On peut assouplir les deux si Juridique le préfère.
-- Hors du journal : la recommandation de Juridique change. Son avis vidéo d'avant (`video-fil3-juridique.md`) recommandait « Après le second tour ». Son avis de partie 3 recommande « Pour mes contacts ». Le QCM suit la partie 3.
+- **D-103 point 3** (lecture de D-076 point 2 : « envoi direct à des proches, sans réseau social […] ; pas de version publique jusqu'au second tour inclus ») : les options 1 et 2 s'en écartent pour cette vidéo. Juridique : cette lecture visait la vidéo des loyers, un vrai texte. Si le porteur choisit l'option 1 ou 2, l'entrée au journal écrit « Modifie la portée de D-103 point 3 (la vidéo des loyers seule) ». Le message le lui dit.
+- **D-076 point 2** : l'option 3 le modifie. Les options 1, 2 et 4 le tiennent.
+- **D-152 point 9, D-172 point 6, D-102 point 3** : la publication reste la décision du porteur.
+- **D-173 point 2** : la légende proposée a passé le test à l'aveugle sur le texte seul, auprès de deux lecteurs (7/10 chacun). Les deux autres légendes ne l'ont pas passé : elles n'expliquent pas le jeu, elles renvoient à la vidéo.
+- **D-173 point 5** (Game design et Mouvement redisent D-172 points 1 et 2 avant toute publication) : tenu pour clos par D-183 point 4, où le porteur a gardé le regard et le geste tels quels.
+- **D-173 point 4, D-180 points 1, 2 et 4** : appliqués aux légendes. La légende proposée reprend les mots du porteur et de l'accueil validé ; D-180 point 4 n'écarte « politique » que des mots-clés et de la ligne du portrait.
+- **Hors du journal** : la réserve de l'avocat de l'avis vidéo du 27 décembre (`video-fil3-juridique.md`) est levée pour « contacts » ; pour « public », elle se réduit à une relecture des textes à leur source (Juridique, réponse 3).
 
 ## Limites et doutes
 
-- **Le jeu n'est pas encore sur l'App Store.** L'envoi est prévu au plus tard le 30 décembre (D-182). Un proche qui voit la vidéo ne peut donc rien installer, et la légende ne contient ni lien ni « disponible ». Le meilleur moment pour poster est sans doute celui où il y aura un lien à donner. Juridique ne propose pas cette option, et je ne l'ai pas ajoutée. C'est à vous de voir s'il faut le dire au porteur.
-- **« Pour vos contacts » n'est pas défini par Juridique.** Je l'ai lu comme une publication réglée pour les amis et contacts, par exemple un statut de messagerie ou une publication réservée aux amis. Je n'ai pas compté une publication sur un compte public. Juridique doit confirmer.
-- **Une publication déjà en ligne pendant le week-end d'un tour.** Juridique ne dit pas s'il faut la masquer. C'est à lui demander avant le premier tour.
-- **Le nom Elenchos.** L'avis du conseil sur le nom n'est pas au journal (D-047). Une vidéo publique rend un changement de nom plus coûteux, ce qui pèse surtout sur l'option 2. Les légendes ne citent pas le nom. On peut dire ce point au porteur avec l'option 2, au prix d'une ligne de plus.
-- **La vérification de la phrase du bas.** Je suppose que l'équipe peut la faire seule, avec les zones que chaque réseau recouvre, sans rien poster. C'est une hypothèse. Le vrai contrôle se fait à taille réelle.
-- **Les temps des gestes.** Les 5 minutes de la musique viennent de Juridique. La minute et la seconde sont mes estimations.
-- **La longueur et un sigle.** Le message fait 14 lignes, pour 12 visées. Il garde « PDF », un sigle courant ; on peut le retirer si D-082 se lit à la lettre.
-- **À tester avec de vraies personnes :**
-  - les deux questions de Juridique : « As-tu cru reconnaître quelqu'un ? » et « Peux-tu lire la phrase du bas ? », sur chaque réseau ;
-  - pour les légendes : « Avant de lancer la vidéo, de quoi crois-tu qu'elle parle ? Est-ce que ça parle d'élections ? » ;
-  - après la vidéo : « Que ferais-tu maintenant ? », pour voir ce que coûte l'absence de lien.
-- **Lectures incomplètes.** Je n'ai lu en entier ni `docs/projet.md`, ni `docs/vision.md`, ni tout `docs/decisions.md`. J'ai lu les entrées du brief et leurs voisines, dans la limite de 20 minutes.
-
-Fichiers lus : `.claude/agents/ux.md` ; `CLAUDE.md` ; `docs/decisions.md` (D-063 ; D-076 à D-083 ; D-102 ; D-172 à D-184) ; `docs/etape-6/rapports/retirer-remuneration-video-juridique.md` (en entier) ; `docs/etape-6/rapports/video-fil3-juridique.md` (extraits, par recherche) ; `docs/etape-6/rapports/video-fil2-licences-juridique.md` (extraits, par recherche) ; `docs/etape-6/sortie/juridique.md` (partie 6 point 6, par recherche).
+- **Les lois sont citées de mémoire.** Les sites où les relire (EUR-Lex, Légifrance) ne sont pas joignables depuis notre réseau. Si le porteur choisit l'option 3, il faudra les autoriser, puis faire relire.
+- **« Fait pour l'iPhone. »** à la fin de la vidéo vient de D-086 point 1 et de l'avis de Juridique ; à confirmer sur la version finale avant l'envoi du message.
+- **Les noms des réglages** (« Amis », « Mes contacts ») sont cités de mémoire par Juridique ; ils se vérifient dans chaque application.
+- **Ce que les deux lecteurs se demandent** : leurs proches verront-ils leurs réponses, et devine-t-on chaque personne ou le groupe ? La vidéo y répond en partie. La légende ne peut pas tout dire.
+- **Le mot « vote »** fait penser un peu à un scrutin ou à un sondage chez l'un des deux lecteurs, pas à un parti ni à une campagne.
+- **Une publication encore en ligne le week-end d'un tour** : rien à masquer, d'après Juridique (de mémoire). À confirmer avant le premier tour.
+- **À tester avec de vraies personnes** : « En lisant « pour mes contacts », qui verra la vidéo ? » ; « Avant de lancer la vidéo, de quoi crois-tu qu'elle parle ? » ; après la vidéo, « Que ferais-tu maintenant ? ».
