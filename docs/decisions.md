@@ -4262,6 +4262,15 @@ Contexte : le porteur demande à partir de quand il pourra faire jouer d'autres 
 
 *Sources : `etape-6/rapports/partager-chrome-correction-constructeur.md`, `-juridique.md`, `-ux.md`, `-revue-de-code.md`, `-coherence.md` (compatible avec réserves), `-verificateur.md` (OK avec corrections mineures) ; `partager-chrome-corrections-2-constructeur.md` (499 tests sans base, 30 dans Chromium, 6 sur 6 de bout en bout avec une base jetable) et `partager-chrome-corrections-2-contre-revue.md` (corrigé, aucun défaut nouveau ; son mineur m2 appliqué dans `d7752b4a`). Cette entrée suit le contenu demandé par Cohérence (partie 9) et le Vérificateur (correction 3). Relue ensuite avec l'annonce du lundi par Cohérence (`etape-6/rapports/annonce-lundi-28-chrome-coherence.md`, compatible avec réserves) et le Vérificateur (`annonce-lundi-28-chrome-verificateur.md`, OK avec corrections mineures) ; corrections appliquées.*
 
+### D-176 — Vidéo « Pas de politique à table » : la version corrigée plaît ; un message à ajouter avant le logo, sur propositions · Demandé par le porteur (27 décembre 2026)
+
+Après l'envoi de la version corrigée (`motion-fil4`, D-173 point 5), le porteur, mot pour mot : « La vidéo est super ! » Puis : « J'ajouterais peut-être un petit message avant la dernière séquence finalement "Elenchos", du type : tu penses te connaître et connaître tes proches ? Découvre ton système de valeur et ce que pensent les autres". Reformule mieux que ça. Fais quelques proposions que je validerai avant de l'insérer dans la vidéo »
+
+1. **La version corrigée est reçue favorablement.** Les quatre choix faits sans lui (D-173 point 5 : « Contre » et « Pour », le titre du portrait, le portrait de la fille qui penche, la fin du logo raccourcie) lui ont été dits ; il n'en a renversé aucun. Ils restent renversables.
+2. **Un carton de texte, seul, entre le portrait et le logo**, est demandé. Des propositions lui sont faites, relues (Game design, UX, Mouvement, puis Cohérence et le Vérificateur) ; il choisit avant toute insertion. La demande reprend celle de D-084 point 4 (« découvrir son système de valeurs ») ; elle touche D-085 point 3 (« Il faut qu'il y en ait un seul ») et D-086 point 1 (un seul message à la fin) : les propositions le diront.
+3. **La question de la promesse dans la vidéo** (D-173 point 3, D-091), qui devait suivre son visionnage, est reprise dans ces propositions : la promesse y figure comme une option parmi d'autres.
+4. **Après son choix** : insertion, puis un nouveau test à l'aveugle (D-173 point 2 : toute retouche d'image demande de nouveaux spectateurs), puis l'envoi.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
