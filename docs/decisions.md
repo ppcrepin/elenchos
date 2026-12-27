@@ -4215,6 +4215,16 @@ Contexte : le porteur, le 27 décembre au matin, sur la vidéo entière envoyée
 
 *Relu par Cohérence (`etape-6/rapports/video-d173-coherence.md`, incompatible sur la promesse, compatible avec réserves sur le reste ; corrections appliquées) puis deux fois par le Vérificateur (`etape-6/rapports/video-d173-verificateur.md`, avant le point 4, et `video-d173-verificateur-2.md`, après : OK avec corrections mineures, appliquées ; sa correction « une proposition de loi » est dépassée par le point 4). Le point 4 n'est pas repassé par Cohérence : il cite le porteur.*
 
+### D-174 — Le créateur d'un cercle pourra en retirer un membre : à étudier après la sortie · Décidé (27 décembre 2026)
+
+Le porteur, après la réponse « Non, le jeu ne le permet pas : personne ne peut retirer un autre membre » : « je veux bien que […] le créateur du cercle puisse supprimer quelqu'un ». QCM « Retirer » : **« Oui, après la sortie (Recommandé) »** ; options non retenues : « Oui, avant la sortie » (l'envoi à Apple repoussé de plusieurs jours), « Non, finalement ».
+
+1. **Le principe est retenu** : le créateur d'un cercle pourra en retirer un membre. Aujourd'hui, seul le membre peut quitter (Moi › Réglages › Quitter) ; un membre qui ne répond plus est mis en pause après sept textes (règle 5).
+2. **Après la sortie.** Rien ne change dans la version envoyée à Apple. Game design, UX et Juridique étudient la forme (ce que voit le membre retiré, ce que deviennent ses réponses et ses titres, qui est « le créateur » quand il est parti, l'abus entre proches), puis la proposent au porteur : touche une règle du jeu (D-110 point 3).
+3. **Ne change pas** d'ici là : la règle 5, « Quitter un cercle » (D-115, D-121), D-111 (le compte de test reste dans le cercle du porteur).
+
+*Message relu avant l'envoi : la réponse au porteur reprenait la règle 5, D-111 point 3 et les écrans de « Quitter » ; le QCM a été posé après sa réponse. Pas de relecture de Cohérence pour cette entrée, qui enregistre un choix du porteur sans rien trancher.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
