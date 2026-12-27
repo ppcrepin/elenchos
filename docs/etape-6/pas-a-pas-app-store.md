@@ -594,7 +594,7 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *27 décembre 2026, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-coherence.md`, C1) et le Vérificateur (`rapports/preparatifs-envoi-apple-verificateur.md`, K) : 1.7 dit que le lien de coupure est retenu (D-146 point 2) et qu'il se fabrique lundi matin, avant l'envoi ; la phrase « Votre envoi à Apple ne l'attend pas », écrite avant D-146, est partie. Aucun autre passage ne change. À relire par Cohérence et par le Vérificateur.*
 
-*27 décembre 2026, au soir, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-corriges-coherence.md`, A8) et le Vérificateur (`rapports/preparatifs-envoi-apple-corriges-verificateur.md`, corrections 13 et 14) : le titre de 1.7 nomme le lien de coupure, et la page n'est plus « faite » : elle revient à jour lundi matin, à relire une fois ; 1.9 ne dit plus « si vous l'avez choisi ». 4.5 b et 4.5 c ne changent pas ce soir : après un non du porteur aux mots sans « l'Assemblée », ils reprennent leurs mots d'avant avant tout envoi du guide (Cohérence, A2 ; Vérificateur, correction 15).*
+*27 décembre 2026, au soir, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-corriges-coherence.md`, A8) et le Vérificateur (`rapports/preparatifs-envoi-apple-corriges-verificateur.md`, corrections 13 et 14) : le titre de 1.7 nomme le lien de coupure, et la page n'est plus « faite » : elle revient à jour lundi matin, à relire une fois ; 1.9 ne dit plus « si vous l'avez choisi ». 4.5 b et 4.5 c ne changent pas ce soir : après un non du porteur aux mots sans « l'Assemblée », ou si la version part sans ces mots, ils reprennent leurs mots d'avant avant tout envoi du guide (Cohérence, A2 ; Vérificateur, correction 15).*
 
 ---
 

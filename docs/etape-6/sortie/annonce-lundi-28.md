@@ -67,7 +67,7 @@ Tous trouvent aussi que la promesse, en tête de la fiche, contredit « Tu donne
 - Les échanges entre le jeu et l'appareil ont maintenant une taille fixe. Quelqu'un qui verrait passer un échange ne peut donc plus deviner la réponse à sa taille. C'est ce qui rend vraie la phrase « jamais ce qu'elle a répondu », à une condition : que l'hébergeur ne compresse pas ces échanges en route. Sa documentation le dit ; nous ne l'avons pas vérifié en ligne. Chrome le fait dès qu'on recharge la page ; l'iPhone, avec la nouvelle application.
 - Trois préparatifs partent sans rien faire. Un registre pour l'entrée des nouveaux textes : il est vide, et les textes sont jugés exactement comme avant. Le début de la raison écrite par le joueur, prévue après la sortie : aucun écran ne s'en sert. Et, pour elle, une ligne du calcul du portrait : sans raison écrite, elle donne exactement les mêmes résultats.
 - Un petit morceau de cette raison écrite est aussi dans la nouvelle application, donc dans celle envoyée à Apple. Il ne fait que compter des signes : il n'envoie rien et ne garde rien. Pour l'allumer, il faudra une nouvelle application, qui repassera chez Apple. Nous ne le signalons donc pas à Apple ; vous pouvez nous demander de le faire.
-- Le lot des textes gagne un texte, placé après tous les autres. Les textes déjà en ligne ne changent pas, et gardent leur ordre. Avec lui, l'envoi à Apple peut partir jusqu'au mercredi 30 décembre.
+- Le lot des textes gagne un texte, placé après tous les autres. Les textes déjà en ligne ne changent pas, et gardent leur ordre. Avec lui, l'envoi à Apple peut partir jusqu'au mercredi 30 décembre. Dimanche, nous vous avions écrit « jusqu'au jeudi 31 ». Le jeudi dépend du tout premier jour du jeu, que nous ne pouvons pas vérifier : nous retenons donc le mercredi.
 - Au démarrage, le serveur vérifie les mots propres à Chrome. S'il en manque un, il démarre sans la version Chrome ; l'iPhone n'est pas touché. Votre coup d'œil à Chrome et à la page publique le montrerait.
 - La base ne reçoit aucun changement, et cette version ne demande aucun réglage chez Scalingo. Le reste est pour l'équipe : des tests et des outils, sans effet sur le jeu.
 
@@ -91,7 +91,7 @@ Puis, tout de suite :
 
 Écrivez-nous alors « iPhone : normal. Chrome : la phrase y est. » Si l'un ne va pas, écrivez-nous seulement « iPhone » ou « Chrome ».
 
-Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé. Nous vous recommandons alors de n'envoyer à Apple qu'une fois la version du lundi remise ; d'ici là, les textes tiennent jusqu'au mercredi 30.
+Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé. Nous vous recommandons alors de n'envoyer à Apple qu'une fois la version du lundi remise ; d'ici là, par prudence, comptez que les textes tiennent jusqu'au mardi 29.
 
 Enfin, sur votre PC, ouvrez la page publique de confidentialité, à cette adresse :
 
