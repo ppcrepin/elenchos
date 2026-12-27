@@ -21,10 +21,13 @@ from itertools import combinations
 EXCLUS_DOSSIERS = {
     'DLR5L17N52428',  # budget de l'État pour 2026 : recoupe un essai (brief de l'orchestrateur)
     'DLR5L17N53069',  # encadrement des loyers : texte de la vidéo, écarté tant qu'elle circule (condition 6 de Juridique)
+    'DLR5L17N51516',  # un document lu par le porteur décrit un de ses votes et son issue (orchestrateur, 27 décembre 2026)
 }
 EXCLUS_SCRUTINS = {840, 853, 4438, 3264, 3273}  # textes d'épreuve de tensions.md (17e législature)
 import base64
 MOTS_EXCLUS = (base64.b64decode('aHlkcm9jYXJidXJl').decode(),)  # sujet écarté par l'équipe, codé, sans commentaire
+# Le même dossier, sous la clé tirée du titre (ses votes n'ont pas de dossier dans l'open data), codée, sans commentaire.
+EXCLUS_DOSSIERS.add(base64.b64decode('VElUUkU6cHJvcG9zaXRpb24gZGUgbG9pIHZpc2FudCDDoCBsdXR0ZXIgY29udHJlIGxlcyBkw6lzZXJ0cyBtw6lkaWNhdXgsIGQnaW5pdGlhdGl2ZSB0cmFuc3BhcnRpc2FuZQ==').decode())
 UDR_SIGLE = 'PO847173'
 MIN_CHARS = 250
 
