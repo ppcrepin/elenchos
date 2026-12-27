@@ -146,21 +146,38 @@ export async function lireLesMots(): Promise<MotsDesPages> {
 export const MOTS_DU_NAVIGATEUR = join(import.meta.dirname, '..', '..', 'web', 'textes-web.js');
 
 /** Les mots de la porte web pour les pages (`WEB.pages`, et les lignes de `WEB.n6.ajouts`), lus seulement réglage
- *  VOIE_WEB allumé, vérifiés comme les autres : un mot qui manque fait lever, et principal.ts démarre alors le jeu comme
- *  réglage éteint. */
+ *  VOIE_WEB allumé, vérifiés par `verifierLesMotsDuNavigateur` : un mot qui manque fait lever, et principal.ts démarre
+ *  alors le jeu comme réglage éteint. */
 export async function lireLesMotsDuNavigateur(): Promise<MotsDuNavigateur> {
-  const W = ((await import(pathToFileURL(MOTS_DU_NAVIGATEUR).href)) as { WEB?: { pages?: unknown; n6?: { ajouts?: unknown } } }).WEB;
-  const texte = (o: unknown, cle: string): boolean => typeof o === 'object' && o !== null && typeof (o as Record<string, unknown>)[cle] === 'string';
-  const w = W?.pages as { description?: unknown; ordinateur?: unknown; confidentialite?: unknown } | undefined;
-  const ajouts: unknown = W?.n6?.ajouts;
-  if (!texte(w, 'description') || !texte(w?.ordinateur, 'titre') || !texte(w?.ordinateur, 'ouvrir') || !texte(w?.confidentialite, 'titre')
-    || !Array.isArray(ajouts) || ajouts.length === 0 || !ajouts.every((a) => texte(a, 'ligne'))) {
-    throw new Error('pages : les mots de web/textes-web.js (WEB.pages, WEB.n6.ajouts) sont incomplets');
+  return verifierLesMotsDuNavigateur(((await import(pathToFileURL(MOTS_DU_NAVIGATEUR).href)) as { WEB?: unknown }).WEB);
+}
+
+/** Vérifie `WEB` (web/textes-web.js) et rend ce que les pages en lisent. Vérifie aussi ce que seul le navigateur en lit,
+ *  sans garde (`partiesDeN6`, public/ecrans/reglages.js ; revue de code du 27 décembre 2026, constat A1) : `n6.retirer`
+ *  (une liste ; vide, rien n'est retiré), `n6.remplacer`, chaque ajout. Sans cela, le serveur démarrerait porte allumée,
+ *  et dans Chrome « Qui, durée, droits » lèverait. Non vides : le titre (sinon un `<h2>` vide), chaque ligne ajoutée, et
+ *  chaque texte cherché dans une ligne (un début `''` irait à toutes les lignes de sa partie ; un `de` vide couperait
+ *  chaque ligne lettre par lettre). Ce que disent les mots, et où ils vont, est tenu par tests/interface/textes.test.ts. */
+export function verifierLesMotsDuNavigateur(W: unknown): MotsDuNavigateur {
+  const champ = (o: unknown, cle: string): unknown => typeof o === 'object' && o !== null ? (o as Record<string, unknown>)[cle] : undefined;
+  const texte = (o: unknown, cle: string): boolean => typeof champ(o, cle) === 'string';
+  const plein = (o: unknown, cle: string): boolean => texte(o, cle) && (champ(o, cle) as string).length > 0;
+  const pages = champ(W, 'pages');
+  const n6 = champ(W, 'n6');
+  const retirer = champ(n6, 'retirer');
+  const remplacer = champ(n6, 'remplacer');
+  const ajouts = champ(n6, 'ajouts');
+  if (!texte(pages, 'description') || !texte(champ(pages, 'ordinateur'), 'titre') || !texte(champ(pages, 'ordinateur'), 'ouvrir')
+    || !plein(champ(pages, 'confidentialite'), 'titre')
+    || !Array.isArray(retirer) || !retirer.every((r) => plein(r, 'partie') && plein(r, 'debut'))
+    || !plein(remplacer, 'de') || !texte(remplacer, 'par')
+    || !Array.isArray(ajouts) || ajouts.length === 0 || !ajouts.every((a) => plein(a, 'partie') && plein(a, 'apres') && plein(a, 'ligne'))) {
+    throw new Error('pages : les mots de web/textes-web.js (WEB.pages, WEB.n6) sont incomplets');
   }
-  const pages = w as Omit<MotsDuNavigateur, 'confidentialite'> & { confidentialite: { titre: string } };
+  const w = pages as Omit<MotsDuNavigateur, 'confidentialite'> & { confidentialite: { titre: string } };
   return {
-    description: pages.description, ordinateur: pages.ordinateur,
-    confidentialite: { titre: pages.confidentialite.titre, lignes: (ajouts as readonly { ligne: string }[]).map((a) => a.ligne) },
+    description: w.description, ordinateur: w.ordinateur,
+    confidentialite: { titre: w.confidentialite.titre, lignes: (ajouts as readonly { ligne: string }[]).map((a) => a.ligne) },
   };
 }
 

@@ -224,6 +224,9 @@ test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque 
   assert.equal(partiesDeN6(false), R.n6.sections);
   const web = partiesDeN6(true);
   assert.deepEqual(web.map((x) => x.titre), R.n6.sections.map((x) => x.titre));
+  // Aucune partie vidée : une ligne retirée de plus ne doit jamais laisser un titre seul (revue de code du 27 décembre
+  // 2026, constat M5).
+  for (const x of web) assert.ok(x.lignes.length >= 1, `« ${x.titre} » garde au moins une ligne dans le navigateur`);
   const avant = R.n6.sections.flatMap((x) => x.lignes);
   const apres = web.flatMap((x) => x.lignes);
   // Les trois lignes retirées : chacune repère une ligne et une seule, dans sa partie (si l'iPhone change la sienne, ce

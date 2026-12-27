@@ -128,9 +128,12 @@ export const WEB = Object.freeze({
    *  - `confidentialite` : le titre de la partie que `/confidentialite` gagne à la fin, sous les onze de `REGLAGES.n6`,
    *    avec les deux lignes de `n6.ajouts` (plus bas), mot pour mot (D-105, point 3 ; Juridique,
    *    docs/etape-6/rapports/partager-chrome-juridique.md, partie 2, geste 1). Ainsi « Ce texte est aussi publié sur le
-   *    site » est vrai pour qui joue dans un navigateur. Juridique proposait « Dans Chrome, sur Android » ; ce titre-ci
-   *    est de Front-end, à relire par Juridique et UX : cette page est la politique de confidentialité que lit Apple, et
-   *    aucun mot d'ici ne nomme Android (en tête ; D-094, point 2 ; règle 2.3.10 d'Apple). */
+   *    site » est vrai pour qui joue dans un navigateur. Le titre, « Si tu joues dans un navigateur », est retenu après
+   *    Juridique et UX (27 décembre ; docs/etape-6/rapports/partager-chrome-correction-juridique.md et
+   *    partager-chrome-correction-ux.md, partie 1 de chacun) : la page se lit elle-même dans un navigateur, et le « si »
+   *    dit à qui la partie s'adresse. « Dans Chrome, sur Android », la première forme de Juridique, est écartée : cette
+   *    page est la politique de confidentialité que lit Apple, et aucun mot d'ici ne nomme Android (en tête ; D-094,
+   *    point 2 ; règle 2.3.10 d'Apple). */
   pages: Object.freeze({
     description: 'Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
     ordinateur: Object.freeze({
@@ -138,7 +141,7 @@ export const WEB = Object.freeze({
       ouvrir: 'Ouvre ce lien sur le tien.',
     }),
     confidentialite: Object.freeze({
-      titre: 'Dans un navigateur',
+      titre: 'Si tu joues dans un navigateur',
     }),
   }),
 
