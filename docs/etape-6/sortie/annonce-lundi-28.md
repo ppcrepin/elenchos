@@ -37,7 +37,7 @@ La carte d'accord ne change pas : personne n'a à redonner son accord. Rien d'au
 
 Vous nous avez demandé de ne plus parler de l'Assemblée dans la vidéo, parce que les textes du jeu ne viendront pas tous d'elle. Nous avons préparé la même chose pour le jeu. Une des questions qui suivent vous demande si ces mots partent maintenant.
 
-Si vous dites oui, ils partent avec cette mise en ligne et avec la nouvelle application, donc chez Apple. À une condition : que tout soit relu et testé avant votre « Je suis prêt. » Deux lignes sont encore en cours d'écriture : le premier écran et la ligne du vote. Si ce n'est pas prêt, nous vous l'écrivons lundi matin. La mise en ligne part alors sans ces mots, et nous vous demandons si vous envoyez ainsi à Apple ou si vous attendez.
+Si vous dites oui, ils partent avec cette mise en ligne et avec la nouvelle application, donc chez Apple. À une condition : que tout soit relu et testé avant votre « Je suis prêt. » Le premier écran et la ligne du vote sont écrits et testés. Il reste une dernière relecture, et les images de la fiche à refaire. Si ce n'est pas prêt, nous vous l'écrivons lundi matin. La mise en ligne part alors sans ces mots, et nous vous demandons si vous envoyez ainsi à Apple ou si vous attendez.
 
 Si vous dites non, rien de cette partie ne change : ni le jeu, ni la fiche, ni votre message aux proches. Changer ces mots plus tard demandera une relecture d'Apple de plus. D'ici là, l'aperçu d'un lien dira encore « Assemblée » : aucun lien ne partira à un autre proche avant la correction.
 
