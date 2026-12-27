@@ -454,14 +454,19 @@ describe('N1 et « Retrouver ton compte »', () => {
           const fin = corps.getBoundingClientRect().top + corps.clientHeight - parseFloat(getComputedStyle(corps).paddingBottom);
           const dernier = corps.lastElementChild.getBoundingClientRect();
           const p = [...corps.querySelectorAll('p')].find((x) => x.textContent.startsWith('Chaque jour, tu votes'));
+          if (p === undefined) return { texte: false, defile: false, dernierVu: false, derniereLigne: '', lignes: 0 };
           const n = p.firstChild; const mots = []; const re = /\\S+/g; let m;
           while ((m = re.exec(n.textContent))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); mots.push([m[0], Math.round(r.getBoundingClientRect().top)]); }
           const haut = mots[mots.length - 1][1];
-          return { defile: corps.scrollHeight > corps.clientHeight, dernierVu: dernier.top >= 0 && dernier.bottom <= fin + 0.5,
+          return { texte: true, defile: corps.scrollHeight > corps.clientHeight, dernierVu: dernier.top >= 0 && dernier.bottom <= fin + 0.5,
             derniereLigne: mots.filter(([, y]) => y === haut).map(([w]) => w).join(' '), lignes: new Set(mots.map(([, y]) => y)).size };
-        })()`) as Promise<{ defile: boolean; dernierVu: boolean; derniereLigne: string; lignes: number }>;
+        })()`) as Promise<{ texte: boolean; defile: boolean; dernierVu: boolean; derniereLigne: string; lignes: number }>;
         const vide = await mesure();
+        assert.equal(vide.texte, true, `${ici} : le texte de l’accueil (« Chaque jour, tu votes… ») est dans le haut`);
         t.diagnostic(`${ici} : ${vide.lignes} lignes, la dernière « ${vide.derniereLigne} »`);
+        // En 375 × 667, sous Chromium (le navigateur de ces tests) : pas de mot seul sur la dernière ligne, ce que garde
+        // `text-wrap: pretty` (« quoi. » seul sans lui ; ligne-datee-18h-da.md, point 2).
+        if (ecran.width === 375) assert.ok(vide.derniereLigne.split(' ').length >= 2, `${ici} : dernière ligne « ${vide.derniereLigne} »`);
         assert.deepEqual({ defile: vide.defile, dernierVu: vide.dernierVu }, { defile: false, dernierVu: true }, `${ici}, avis vide`);
         await o.page.evaluate(`document.querySelector('[data-ecran="accueil"] .avis-ligne').textContent = 'Elenchos ne répond pas. Réessaie dans un moment.'`);
         const plein = await mesure();
