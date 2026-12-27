@@ -82,7 +82,7 @@ Faites les gestes 9, 10, 12 et 13 d'affilée, quand les quatre conditions du ges
 
 12. Dans une conversation privée avec ce proche, jamais dans un groupe (Messages, WhatsApp…), collez ce message, avec le lien du geste 10 à la place de [lien TestFlight] :
 
-> Je lance Elenchos, un jeu entre proches sur iPhone : chaque jour, un vrai texte de l'Assemblée. Tu donnes ton avis ; le lendemain, tu devines qui, dans le cercle, a répondu quoi. Il n'est pas encore sur l'App Store, mais tu peux déjà jouer avec moi grâce à TestFlight, l'appli d'essai d'Apple. Il faut un iPhone et avoir 15 ans ou plus.
+> Je lance Elenchos, un jeu entre proches sur iPhone : chaque jour, tu votes sur une vraie proposition politique ; le lendemain, tu devines qui, dans le cercle, a répondu quoi. Il n'est pas encore sur l'App Store, mais tu peux déjà jouer avec moi grâce à TestFlight, l'appli d'essai d'Apple. Il faut un iPhone et avoir 15 ans ou plus.
 > 1. Installe TestFlight depuis l'App Store (c'est gratuit).
 > 2. Sur ton iPhone, ouvre ce lien : [lien TestFlight]. Accepte, puis installe Elenchos. Écris-moi « c'est fait ».
 > 3. Ensuite seulement, touche l'invitation Elenchos que je t'envoie juste après : elle s'ouvre dans Elenchos.
