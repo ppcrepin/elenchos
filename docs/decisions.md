@@ -4389,7 +4389,7 @@ Sources : l'avis de Back-end (`etape-6/rapports/c21-registre-sans-premier-jour-b
    - **Une alerte au porteur « import des textes refusé »**, construite après la relecture d'Apple et avant le lot du jour 32 : même compte, même envoi et même marque d'un envoi par jour que l'alerte d'un jour sans ménage (D-125 point 2, D-126 point 8) ; un second texte fixe, sans motif ni valeur, écrit par UX ; une migration (une troisième valeur de la table des tâches du jour) ; jamais au premier démarrage d'une base neuve. **Étend à ce second motif l'exception de D-126 point 8** pour le seul compte du porteur : le code passe par la revue de code, Juridique et le circuit. Dit au porteur en une ligne.
 6. **Ce qui reste.** L'outil de Contenu doit lire `"premierJour": null`, et sa procédure ne plus citer `--premier-jour` (Contenu). La branche fusionne après la relecture d'Apple (D-181 point 6), et la version du serveur part avant le lot qui ajoute le jour 32 (D-162 point 2), jamais du jeudi 21 janvier 17h30 au vendredi 22 janvier 18h30.
 
-*Inscrit par l'orchestrateur. Le choix « registre lié au serveur » est celui de Back-end ; les bornes, la limite et l'alerte viennent de la revue de code (constats 1 à 5) ; l'alerte plutôt que la seule procédure est le choix de l'orchestrateur, que la revue lui laissait.*
+*Inscrit par l'orchestrateur. Le choix « registre lié au serveur » est celui de Back-end ; les bornes, la limite et l'alerte viennent de la revue de code (constats 1 à 5) ; l'alerte plutôt que la seule procédure est le choix de l'orchestrateur, que la revue lui laissait. Relectures de Cohérence et du Vérificateur en cours.*
 
 ### Points ouverts du §11 — toujours ouverts
 
