@@ -4282,6 +4282,13 @@ Message « trois propositions pour le message avant le logo » (`etape-6/rapport
 5. **La suite (D-176 point 4)** : insertion par le constructeur selon le plan de Mouvement (`video-fin-message-mouvement.md`, le carton à 37,80 s sur les visages du portrait, la mention du bas jusqu'à la fusion, D-152 point 8) ; relectures ; nouveau test à l'aveugle avec deux nouveaux spectateurs (D-173 point 2) ; envoi si le test réussit.
 6. **À vérifier avec de vraies personnes** (Game design, UX) : « Que veut dire « Et toi-même ? » ? » ; « Le portrait de la fin, c'est le portrait de qui ? » ; la fin paraît-elle longue ?
 
+### D-178 — Le modèle de rémunération à long terme : à étudier après la sortie · Demandé (27 décembre 2026)
+
+Le porteur, mot pour mot : « Autre question pour plus tard : quel modèle de rémunération créer pour ce jeu à long terme ? »
+
+1. **Ce qui est déjà décidé** et lui a été rappelé : D-042 point 3 (le jeu est gratuit ; le porteur le finance jusqu'à l'ouverture au public ; puis une contribution libre, sans avantage dans le jeu ; les cinq règles de l'argent, `docs/produit.md` section 6) et D-042 point 2 (ni vente, ni exploitation des données, ni publicité, engagement écrit).
+2. **À faire après la sortie sur l'App Store** : une note d'options pour le long terme (ce que coûte le jeu, ce que peut rapporter la contribution libre, les autres sources compatibles avec les cinq règles, et celles qui demanderaient de changer D-042, dites comme telles), produite par Game design, Juridique et UX, relue par Cohérence et le Vérificateur. Toute option qui touche D-042 ou la promesse revient au porteur (D-102 point 3).
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
