@@ -360,7 +360,7 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
         case 'GET /api/accord': return enveloppe({ version: '1', ...composerLaCarte('Prénom Nom') });
         case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: 'P'.repeat(43) });
         case 'POST /api/entree/repondre': return enveloppe({ rang: 1, pari: { position: 2, verdict: 'juste' },
-          reponseInvitant: { position: 2, raison: { rang: 1, texte: R110(1) } }, vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+          reponseInvitant: { position: 2, raison: { rang: 1, texte: R110(1) } }, vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.' },
           auteurTexte: 'Proposé par Marie-Charlotte Dupontel-Vandenberghe, députée, Groupe Gauche démocrate et républicaine.',
           taRaison: `Ta raison, «\u00a0${R110(2)}\u00a0», était l’argument de Jean-Baptiste Lefebvrier, député, Groupe Libertés, indépendants, outre-mer et territoires.` });
         default: return d.route.startsWith('POST') ? enveloppe({ note: true }) : erreur('introuvable', 404);

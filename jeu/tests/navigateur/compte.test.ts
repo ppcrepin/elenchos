@@ -434,6 +434,30 @@ describe('le serveur refuse l’écran du compte : sa phrase et « Réessayer »
 });
 
 describe('N1 et « Retrouver ton compte »', () => {
+  // L'accueil tient d'un bloc sur le plancher de D-112 (375 × 667, l'écran entier de l'iPhone SE), polices chargées :
+  // le haut ne défile pas, le bas se voit en entier, avec la ligne d'avis vide puis remplie (UX,
+  // docs/etape-6/rapports/accueil-le-lendemain-ux.md, partie 3, point 4 : aucun test ne le figeait).
+  test('N1 tient d’un bloc en 375 × 667 : le haut ne défile pas, le bas se voit, avec ou sans avis', async () => {
+    const api = (d: Demande) => d.route === 'GET /api/etat' ? enveloppe({ session: 'aucune', accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null,
+      voies: { apple: true, google: false, email: false }, message: { disponible: false }, finDuTest: null, parcours: { etape: 'dehors' } }) : erreur('introuvable', 404);
+    const o = await ouvrirPage({ taille: 'iphoneSE', ecran: { width: 375, height: 667 }, api });
+    try {
+      await attendreEcran(o.page, 'accueil');
+      const mesure = () => o.page.evaluate(`(async () => {
+        await document.fonts.ready;
+        const e = document.querySelector('[data-ecran="accueil"]');
+        const corps = e.querySelector('.corps'), b = e.querySelector('.bas').getBoundingClientRect();
+        return { defile: corps.scrollHeight > corps.clientHeight, basVisible: b.top >= 0 && b.bottom <= innerHeight,
+          texte: [...corps.querySelectorAll('p')].some((p) => p.textContent.startsWith('Chaque jour, tu votes')) };
+      })()`);
+      assert.deepEqual(await mesure(), { defile: false, basVisible: true, texte: true }, 'avis vide');
+      await o.page.evaluate(`document.querySelector('[data-ecran="accueil"] .avis-ligne').textContent = 'Elenchos ne répond pas. Réessaie dans un moment.'`);
+      assert.deepEqual(await mesure(), { defile: false, basVisible: true, texte: true }, 'avis rempli');
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('N1 : « J’ai déjà un compte » ouvre « Retrouver ton compte », Apple seule comme avec Google', async () => {
     const seul = serveur({ depart: 'dehors', voies: { apple: true, google: false, email: false } });
     const a = await ouvrirPage({ api: seul.repondre });

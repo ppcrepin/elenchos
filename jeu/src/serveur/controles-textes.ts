@@ -363,6 +363,15 @@ const CODES_TENSION = Object.keys(TENSIONS) as CodeTension[];
  *  `couvrir-les-textes.md`, point 11). Le même ensemble est dans `construire.py` (`GRANDES_TENSIONS`). */
 export const GRANDES_TENSIONS: ReadonlySet<CodeTension> = new Set<CodeTension>(['S', 'SR', 'SO', 'EP']);
 
+/** C7 : le seul lien de scrutin admis, un scrutin de l'Assemblée nationale ; tout autre lien est bloquant, et le lot
+ *  est refusé au chargement (textes.ts, `importerLot`). La ligne datée du vote (phrases.ts, `LIEU_DU_VOTE`) dit « à
+ *  l'Assemblée nationale » pour tout vote parce que ce contrôle n'admet que ce site : admettre ici une autre source,
+ *  c'est récrire d'abord cette ligne, pour qu'elle suive la source du vote (voie C ;
+ *  docs/etape-6/rapports/ligne-datee-18h-juridique.md, partie 1, point 2 à vérifier). */
+export function lienDuScrutin(s: { readonly legislature: number; readonly numero: number }): string {
+  return `https://www.assemblee-nationale.fr/dyn/${s.legislature}/scrutins/${s.numero}`;
+}
+
 /** C9 : les étapes permises pour chaque objet et chaque issue (docs/essai/simulation.md §7.9, simulation-2.md §7.10). */
 const ETAPES_PERMISES: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
   texte: { adopte: ['navette', 'definitif'], rejete: ['navette', 'aucune'] },
@@ -537,9 +546,9 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
     if (/^[«"“]/u.test(r.texte) && /[»"”][.?!]?$/u.test(r.texte)) c.ajouter('C6', 'bloquant', id, `raisons[${i}].texte`, 'guillemets autour');
   });
 
-  // C7 : les adresses.
-  const lien = `https://www.assemblee-nationale.fr/dyn/${t.scrutin.legislature}/scrutins/${t.scrutin.numero}`;
-  if (t.lienScrutin !== lien) c.ajouter('C7', 'bloquant', id, 'lienScrutin', 'lien du scrutin');
+  // C7 : les adresses. Le lien du scrutin est celui de l'Assemblée, et aucun autre (`lienDuScrutin`) : la ligne datée
+  // du vote en dépend (phrases.ts, `LIEU_DU_VOTE`).
+  if (t.lienScrutin !== lienDuScrutin(t.scrutin)) c.ajouter('C7', 'bloquant', id, 'lienScrutin', 'lien du scrutin');
   t.raisons.forEach((r, i) => {
     if (!/^https:\/\/www\.assemblee-nationale\.fr\/[A-Za-z0-9._~%/-]+(#[A-Za-z0-9._-]+)?$/.test(r.source.adresse)) {
       c.ajouter('C7', 'bloquant', id, `raisons[${i}].source.adresse`, 'adresse hors du site');

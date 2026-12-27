@@ -43,7 +43,7 @@ const JOUR = '2026-12-15';
 const S: CurseurAffiche = { tension: 'S', net: true, centre: 167, largeur: 250 };
 
 const VOTE: EtapeRevelation = {
-  id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024. Le Sénat devait encore voter.') },
+  id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.') },
   avis: [
     { cercle: FAMILLE, avis: { ligne: typographier("Ton cercle, lui, l'aurait adopté."), comptes: [0, 1, 0, 3, 1], milieu: [4] } },
     { cercle: AMIS, avis: { ligne: typographier('Ton cercle, lui, était partagé.'), comptes: [0, 1, 1, 1, 0], milieu: [3] } },
@@ -222,7 +222,7 @@ const PHRASE_LA_PLUS_LONGUE = ORDRE_TENSIONS.flatMap((t: CodeTension) => [
   `Entre ${entreDeux(t)}, tu choisis le plus souvent ${motPole(t, 1)}.`,
 ].map((phrase) => ({ phrase: typographier(phrase), tension: t }))).sort((a, b) => b.phrase.length - a.phrase.length)[0] as { phrase: string; tension: CodeTension };
 const VOTE_LONG: EtapeRevelation = {
-  id: 'vote', type: 'vote', vote: { titre: 'Texte adopté.', ligne: typographier('Le 9 octobre 2026. Le Sénat devait encore voter.') },
+  id: 'vote', type: 'vote', vote: { titre: 'Texte adopté.', ligne: typographier('Le 9 octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.') },
   avis: [CERCLE_LONG, { id: 'c-long-2', nom: 'Les amis du club de randonnée de Saint-Ét' }].map((cercle) =>
     ({ cercle, avis: { ligne: typographier('Ton cercle, lui, était partagé.'), comptes: [2, 2, 2, 2, 2], milieu: [3] } })),
 };

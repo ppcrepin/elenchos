@@ -48,7 +48,7 @@ const ETAPES: EtapeRevelation[] = [
   attribution('a-3', FAMILLE, 3, 3, carte({ position: 3, raison: R(3), pari: null, auteur: INES, verdict: 'passe' }), [1, 4]),
   attribution('a-4', AMIS, 1, 1, carte({ position: 4, raison: 'cachee', pari: { visage: PAUL, pourquoi: R(4) }, auteur: HUGO, verdict: 'jumeau', saRaison: R(1) }), [1, 1]),
   {
-    id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024. Le Sénat devait encore voter.') },
+    id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.') },
     avis: [
       { cercle: FAMILLE, avis: { ligne: typographier("Ton cercle, lui, l'aurait adopté."), comptes: [0, 1, 0, 3, 1], milieu: [4] } },
       { cercle: AMIS, avis: { ligne: typographier('Ton cercle, lui, était partagé.'), comptes: [0, 1, 1, 1, 0], milieu: [3] } },
@@ -67,7 +67,7 @@ const LIGNES = ['Le repas de midi serait gratuit dans toutes les écoles primair
 const FICHE_APRES: Fiche = {
   id: 'T04', titre: TEXTE.titre, lignes: LIGNES, taReponse: { position: 4, raison: R(1) },
   revelation: {
-    faite: true, quand: 'révélé jeudi', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024. Le Sénat devait encore voter.') },
+    faite: true, quand: 'révélé jeudi', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.') },
     auteurTexte: typographier('Proposé par Karim Benali, député, Groupe Exemple.'),
     raisons: [1, 2, 3, 4].map((k) => ({ texte: R(k as 1).texte, depute: `Député ${k}, Groupe Exemple` })),
     lienScrutin: 'https://www.assemblee-nationale.fr/dyn/99/scrutins/104', erratum: typographier('Corrigé le 12 novembre : le vote a eu lieu le 3 juin, pas le 3 mai.'),
@@ -207,7 +207,7 @@ describe('la révélation de 18h (2.7a à 2.7f, 3.3a à 3.3d)', () => {
       for (let i = 0; i < 4; i++) { await suivant(o.page); await suivant(o.page); }
       await attendreEcran(o.page, 'revelation_vote');
       let tout = await texte(o.page);
-      for (const mot of ['Et en vrai ?', 'Texte rejeté.', 'Le 9 octobre 2024. Le Sénat devait encore voter.', 'Ton cercle, lui, l’aurait adopté.',
+      for (const mot of ['Et en vrai ?', 'Texte rejeté.', 'Le 9 octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.', 'Ton cercle, lui, l’aurait adopté.',
         'le milieu du cercle']) assert.ok(tout.includes(mot), `${mot} dans « ${tout} »`);
       // Un graphique par cercle, nommé, dans l'ordre d'entrée, un écran chacun, le vote en tête de chacun (D-112 ;
       // l'étiquette s'écrit en capitales par le style).

@@ -44,7 +44,7 @@ const texteDe = (n: number): TexteARepondre => ({
 });
 const revelationDe = (rang: number): RevelationEntree => ({
   rang: rang as 1, pari: { position: 3, verdict: 'juste' }, reponseInvitant: { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
-  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.' },
   auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.', taRaison: null,
 });
 const BILAN: BilanEntree = { mode: 'invite', curseurs: (['S', 'EM', 'SR'] as const).map((tension) => ({ tension, net: false, centre: 500, largeur: 900 })),

@@ -30,7 +30,7 @@ const texteDe = (n: number): TexteARepondre => ({
 });
 const revelationDe = (rang: 1 | 2 | 3): RevelationEntree => ({
   rang, pari: { position: 2, verdict: 'juste' }, reponseInvitant: { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
-  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026.' }, auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026, à l’Assemblée nationale.' }, auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
   taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif.',
 });
 
