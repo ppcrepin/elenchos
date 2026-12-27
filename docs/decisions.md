@@ -4347,6 +4347,17 @@ Le lot s'arrête au jour 31 ; la trente-quatrième passe de Contenu n'a trouvé,
 
 *Proposé par Cohérence et le Vérificateur sur les préparatifs de l'envoi (A6, A7 ; corrections 8 et 11). Relu par Cohérence (`rapports/preparatifs-envoi-apple-corriges-2-coherence.md`, compatible avec réserves : A1, A2, M1 faits) et par le Vérificateur (`rapports/preparatifs-envoi-apple-corriges-2-verificateur.md`, OK avec corrections : 15 et 16 faites).*
 
+### D-183 — Lundi 28 : les mots sans « l'Assemblée » partent tels quels ; la mise en ligne le matin ; rien d'ajouté pour Apple ; la fin de la vidéo gardée · Décidé (27 décembre 2026)
+
+Le porteur a lu l'annonce du lundi (« J'ai lu l'annonce, merci ») et répondu au QCM, le 27 décembre vers 18h50. Il dit aussi de la vidéo : « c'est très bien ».
+
+1. **Les mots** : « Oui, tels quels ». Les mots sans « l'Assemblée » (D-180 point 2, et la ligne du vote qui gagne « , à l’Assemblée nationale », voie B de Juridique) partent avec la mise en ligne du lundi et avec la nouvelle application, donc chez Apple. D-180 passe de « préparé » à **décidé**. Le code (branche du constructeur, `8cb67aae`, relu deux fois, `rapports/ligne-datee-18h-revue-de-code.md` et `-2.md`) est fusionné dans la branche de travail avant le « Je suis prêt. » ; la capture 1 est refaite (seule à changer, `rapports/captures-d180-frontend.md`, `captures-d180-da.md`). Les branches « si non » des documents tombent ; la branche « oui, mais pas dans la version en ligne » reste jusqu'au contrôle de lundi (D-180 point 5).
+2. **Le moment** : « Lundi matin ». Vaut « allez-y » (D-102 point 2) pour la mise en ligne du lundi matin et pour la nouvelle application iPhone, avec tout le contenu de l'annonce (`sortie/annonce-lundi-28.md`) et les mots du point 1. La version part après le « Je suis prêt. » du porteur ; jamais de 17h30 à 18h30 ; personne dans Chrome. Lève, pour cette mise en ligne, la réserve de D-126 point 5 e telle que l'annonce l'a dite (une ligne du calcul, sans seuil ni constante, résultats identiques).
+3. **La page que lit Apple** : « Ne rien ajouter ». La page publique garde sa partie « Si tu joues dans un navigateur » ; rien n'est ajouté au texte en anglais pour la personne d'Apple ; si Apple pose la question, l'équipe répond vrai, avec les réponses préparées (D-179). L'option « Retirer la partie » tombe, et avec elle son code neuf.
+4. **La fin de la vidéo** : « Tout va, on garde ». Le regard de la jeune fille et le geste des proches restent tels quels ; la version r1 de `motion-fil5` est la version finale (D-177). Sa publication reste la décision du porteur (D-102 point 3).
+
+*Inscrit par l'orchestrateur. Le QCM : `(scratchpad) orch-qcm-lundi.md`, version du Vérificateur (`rapports/annonce-lundi-28-lecteurs-qcm-verificateur.md`, partie 3), l'option 3 de la page récrite d'après Juridique (`rapports/page-fuites-option-chrome-juridique.md`, partie 2) ; la question de la vidéo réunit les deux questions prévues (`rapports/video-fil5-r1-verificateur.md`).*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
