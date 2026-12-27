@@ -1,0 +1,108 @@
+{
+ "id": "T??",
+ "numero": 6183,
+ "role": "jour",
+ "rang": 0,
+ "titre": "Confier aux élus locaux les zones à faibles émissions",
+ "lignes": [
+  "Le texte d'accord entre députés et sénateurs supprimait les zones à faibles émissions.",
+  "Ces zones limitent la circulation des véhicules les plus polluants dans les villes.",
+  "Elles deviendraient facultatives : les élus locaux décideraient où, quand et comment."
+ ],
+ "tension": "L",
+ "sens": 0,
+ "commission": "commission spéciale chargée d'examiner le projet de loi de simplification de la vie économique",
+ "auteur": {
+  "type": "gouvernement",
+  "depot": "2026-04-14"
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-04-14",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Faire confiance aux élus locaux, c'est respecter la diversité des territoires.",
+   "depute": {
+    "nom": "Pierre Cazeneuve",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4063584",
+    "debut": "Ces réactions montrent que la proposition",
+    "fin": "en respectant leur diversité."
+   }
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "La pollution de l'air tue réellement, et ces zones ont fait leurs preuves ailleurs en Europe.",
+   "depute": {
+    "nom": "Gérard Leseul",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4063573",
+    "debut": "Le premier paragraphe ne fait qu'énoncer",
+    "fin": "partout où elles existent en Europe."
+   }
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Il faut une règle qui engage toutes les villes trop polluées, et un gouvernement qui s'engage.",
+   "depute": {
+    "nom": "Lisa Belluco",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4063561",
+    "debut": "Nous sommes pour un dispositif engageant",
+    "fin": "la santé de toutes et tous !"
+   }
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Ces zones empêchent les plus modestes d'aller travailler, se soigner ou conduire leurs enfants à l'école.",
+   "depute": {
+    "nom": "Pierre Meurin",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": "de"
+   },
+   "source": {
+    "para": "4063553",
+    "debut": "Les ZFE sont une mesure séparatiste",
+    "fin": "d'emmener leurs enfants à l'école."
+   }
+  }
+ ],
+ "_notes": {
+  "Choix": "Trente-sixième passe de Contenu (27 décembre 2026), par la voie 3 de D-181 point 4 : aucune case « décision locale ou décision nationale, sens 0 » de la sorte prévue (adopté) n'a de candidat après la voie 1 et les pistes ; ce vote est de l'autre sorte (rejeté). Il ne peut entrer qu'avec une version de la table qui change l'issue de la case (mesure de D-171 point 3, puis Game design ; relecture de la phrase du registre par Juridique). Rien n'est entré au lot.",
+  "Objet": "Amendement n° 8 rectifié du Gouvernement à l'article 15 ter A du projet de loi de simplification de la vie économique, texte de la commission mixte paritaire (dossier DLR5L16N49868), rejeté le 14 avril 2026 (149 pour, 192 contre). Le texte de la commission mixte paritaire a été adopté le même jour (scrutin 6184), puis par le Sénat le 15 avril ; décision du Conseil constitutionnel du 21 mai 2026 « partiellement conforme » ; promulgation le 26 mai 2026. L'amendement réécrivait l'article qui supprimait les ZFE : il retirait l'obligation (deuxième à dernier alinéas du I de l'article L. 2213-4-1 du code général des collectivités territoriales), ajoutait « le périmètre » aux modalités fixées localement et abrogeait les VI et VII (archive des amendements, `outils/amendement.py`).",
+  "Sort final": "À vérifier par la fidélité et Juridique (D-073 point 7) : une proposition de loi « abroger les zones à faibles émissions-mobilités » a été votée en octobre 2026 (scrutins 8613 à 8621), signe que la suppression de 2026 n'est sans doute pas entrée en vigueur (censure probable du Conseil constitutionnel ; décision non lue). Le rejet de l'amendement n'est pas renversé : le régime facultatif qu'il proposait n'a pas été adopté. La ligne 1 dit le texte au jour du vote ; si la vérification juge qu'elle laisse croire à une suppression effective, l'écrire « Le texte d'accord entre députés et sénateurs prévoyait de supprimer les zones à faibles émissions. ».",
+  "Dépôt": "Amendement n° 8 rectifié déposé le 14 avril 2026 (archive des amendements) ; auteur : le Gouvernement.",
+  "Lignes": "Ligne 1 : texte de la commission mixte paritaire (« Après un vote en commission et des tentatives de réintroduction en séance, vous voilà revenus aujourd'hui pour tenter de réintroduire les zones à faibles émissions », Sylvain Carrière, 4063566 ; « maintenir une base légale », le ministre, 4063408). Ligne 3 : exposé sommaire, « maintenir un cadre légal permettant aux collectivités volontaires de mettre en place des zones à faibles émissions, tout en leur laissant la latitude nécessaire pour en définir les contours, les calendriers et les modalités d'application ». Le ministre ajoute qu'elles ne seraient permises que dans les zones couvertes par un plan de protection de l'atmosphère et évaluées tous les trois ans (4063545, 4063549) : non dit, faute de place, et absent du dispositif lu.",
+  "Raisons": "Toutes dans le passage qui précède le vote (même séance, même discussion), en nom propre ; ni le ministre ni le rapporteur. Une inattendue de chaque côté (A.7, point 6). r1 : attendue « décision locale ». r2 : inattendue, pôle « aucun » (la santé, pas qui décide) ; Gérard Leseul critique longuement l'amendement (l'État « se défausse », 4063576), puis annonce le vote pour, « parce que c'est le seul qui met en réalité… » (4063580, 4063582, micro coupé) : question de fidélité à poser (« ce paragraphe est-il la raison de ce vote-là ? »). r3 : attendue « décision nationale » (une obligation pour toutes les collectivités qui dépassent les seuils) ; la même oratrice ajoute « un pis-aller qui revient à supprimer les ZFE, mais sans en assumer la responsabilité » (4063564). r4 : inattendue, pôle « aucun » (l'effet social des zones, pas qui décide). Autre attendue « décision nationale » possible : Sylvain Carrière (La France insoumise), « vous vous déchargez une nouvelle fois sur les élus locaux » (4063566).",
+  "Tension": "Lecture de Contenu : « décision locale ou décision nationale » (l'exposé : « décentralisation et subsidiarité » ; r1 et r3). Une lecture « précaution » (la santé publique) est possible pour qui lit les zones elles-mêmes ; l'annotation à l'aveugle tranchera.",
+  "Commission": "Commission spéciale de l'Assemblée (organe PO849474), saisie au fond en première lecture.",
+  "Groupes": "Quatre groupes différents : Ensemble pour la République, Socialistes et apparentés, Écologiste et Social, Rassemblement National. Aucun des quatre orateurs n'a de raison au lot."
+ }
+}
