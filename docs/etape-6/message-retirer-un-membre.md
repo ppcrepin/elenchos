@@ -1,51 +1,99 @@
-<!-- Brouillon écrit par UX (nuit du 27 au 28 décembre 2026), recopié mot pour mot par l'orchestrateur. Relectures à venir : Cohérence, Vérificateur. À envoyer après l'envoi à Apple. -->
+<!-- Version corrigée par l'orchestrateur (nuit du 27 au 28 décembre 2026), d'après le brouillon d'UX, la relecture de Cohérence (compatible avec réserves), le verdict du Vérificateur (OK avec corrections), les six réponses de Game design, les quatre réponses de Juridique et la lecture du code par Back-end. À envoyer après l'envoi à Apple ; le QCM suit le « j'ai lu ».
+
+Ce qui a changé, et qui l'a demandé :
+- La règle vient d'abord, en une phrase (Vérificateur C2). « Elle peut le deviner » (Vérificateur C3). « Ces choix sont les nôtres » (Cohérence C5). « Pour ce qu'il a répondu » (Cohérence C8).
+- Le droit qui passe quand le créateur n'est plus là sort des choix faits et devient une quatrième question (Cohérence B4 ; Game design retire sa suggestion d'en faire un choix fait).
+- Le moment : la forme selon l'ancienneté, proposée par le Vérificateur, passe en premier et devient la recommandation (Game design la recommande et retire son « au 18h pour tous » ; Juridique la préfère).
+- Une fuite fermée : retirer quelqu'un valide, telle qu'elle est, la partie du jour du créateur dans ce cercle, sinon il apprendrait une réponse avant 18h (Cohérence B2 ; parade de Game design). Seulement quand le départ est immédiat (Juridique ; lecture de l'orchestrateur, à confirmer par Game design).
+- Un retrait au plus par 24 heures, pour qu'on ne voie jamais plusieurs départs le soir d'une révélation (Game design ; Juridique sans objection).
+- « S'annule sans que rien ne se voie dans le jeu », et non « sans que personne le sache » : la demande figure dans le fichier « Emporter mes données » du membre visé (Juridique).
+- Les questions 2 et 3 reprennent les mots de Cohérence (C2, B3) : chaque option dit son coût, et la question 3 nomme ce qui est effacé dans tous les cas.
+- L'annulation d'une invitation pas encore utilisée entre dans les choix de l'équipe (point 6 de l'avis d'UX ; Game design et Juridique : utile et délégable, Cohérence doit confirmer).
+- « Rien n'est encore testé avec de vraies personnes » (Vérificateur C5).
+
+Désaccords, et ce qui est retenu :
+- Le moment. UX : tout de suite. Game design : d'abord au 18h pour tous, puis selon l'ancienneté. Juridique : d'abord « comme Quitter » sous réserve, puis selon l'ancienneté. Retenu : selon l'ancienneté, recommandée ; « tout de suite » reste la seconde option.
+- La validation de la partie dans la branche différée. Game design : dans les deux cas. Juridique : seulement si le départ est immédiat (dans la branche différée, le membre sort à la fermeture, il n'y a rien à protéger, et une demande annulée figerait la partie pour rien). Retenu : Juridique.
+- Le retour. Juridique : par toute invitation, sans liste. Game design : seulement par le créateur. Inchangé : le porteur choisit.
+
+Ce que la lecture du code ajoute (Back-end) : un départ en journée peut resservir la réponse du partant dans un autre cercle commun, à quelqu'un qui l'a déjà vue. Le défaut existe déjà pour « Quitter » ; la validation ne le ferme pas. Il est à corriger avant le retrait, et pour « Quitter » aussi (un test est en cours). La branche différée coûte plus cher à construire : elle demande un calcul à 18h pile, que le serveur évite aujourd'hui.
+-->
 
 # Message au porteur : retirer un membre
 
-Vous voulez que le créateur d'un cercle puisse en retirer quelqu'un, après la sortie. Voici ce que nous proposons.
+Vous voulez que le créateur d'un cercle puisse en retirer quelqu'un, après la sortie. C'est faisable. Voici la règle que nous proposons.
+
+**Le créateur peut retirer un membre. Ce membre sort du cercle comme s'il l'avait quitté, et lui seul en est prévenu.**
 
 Le geste est dans les Réglages, à côté de « Quitter ». Il n'est jamais près des réponses.
 Le créateur choisit la personne, puis confirme sur un écran qui dit ce qui va se passer.
 Pour le reste du cercle, c'est un départ ordinaire : un visage en moins, sans message.
 La personne retirée l'apprend en ouvrant le jeu, une seule fois, sans notification.
-On ne lui dit ni qui, ni pourquoi.
+On ne lui dit ni qui, ni pourquoi. Elle peut le deviner : une seule personne a ce droit.
 Elle garde son compte, ses réponses, son portrait et ses autres cercles.
-Si le créateur quitte le cercle, ce droit passe au membre arrivé le plus tôt.
-Ces choix sont faits. Vous pouvez revenir sur chacun.
+On ne peut retirer qu'une personne par 24 heures : le cercle ne voit jamais plusieurs départs le soir d'une révélation.
+Celui qui invite pourra aussi annuler son lien tant que personne n'est entré : c'est le meilleur moyen d'éviter qu'un inconnu entre.
+Ces choix sont les nôtres. Vous pouvez revenir sur chacun.
 
-Le risque principal : qu'on retire quelqu'un pour un avis.
+Le risque principal : qu'on retire quelqu'un pour ce qu'il a répondu.
 Chacun répondrait alors pour plaire.
 Nos choix éloignent ce risque, sans l'empêcher.
 
-Trois points vous reviennent : le moment du départ, le retour, ce que perd la personne retirée.
-Sur les deux premiers, nos spécialistes ne sont pas d'accord. Chaque question le dit.
-Rien ne sera mis en ligne avant vos réponses.
+Quatre points vous reviennent.
+Le moment : la personne sort tout de suite si elle est arrivée depuis moins d'une semaine, sinon le soir à 18h, avec le droit d'annuler jusque-là ; ou tout de suite dans tous les cas.
+Le retour : elle revient par n'importe quelle invitation, ou seulement si le créateur la réinvite.
+Les pertes : elle perd ce que perd celui qui quitte, ou moins, puisqu'elle n'a rien choisi.
+Le créateur parti : son droit passe au membre arrivé le plus tôt, ou plus personne ne l'a.
+Sur le retour, nos spécialistes ne sont pas d'accord. Chaque question dit qui propose quoi.
+
+Rien n'est encore testé avec de vraies personnes. Rien ne sera mis en ligne avant la sortie, ni avant vos réponses.
 
 Dites-nous quand vous aurez lu : les questions suivront.
 
-*Renvois : votre demande (D-174) ; ce qui vous revient (D-110 point 3, D-102 point 3) ; partir (règle 4) ; quitter un cercle (D-115, D-121) ; le détail et les désaccords : « Retirer un membre du cercle : la proposition commune ».*
-
-**QCM (à poser quand le porteur a dit qu'il a lu)**
-
-1. En-tête : **Départ**
-   Question : « Quand le créateur d'un cercle retire un membre, à quel moment ce membre en sort-il ? »
-   - **Tout de suite (Recommandé)** : comme quand on quitte soi-même, et un inconnu entré par erreur cesse aussitôt de voir les réponses ; c'est l'avis de deux de nos trois spécialistes.
-   - **À 18h, annulable** : la journée ne change pour personne et le créateur peut se raviser jusqu'au soir, mais l'inconnu reste jusque-là ; c'est la proposition du spécialiste du jeu.
-
-2. En-tête : **Retour**
-   Question : « Une personne retirée d'un cercle par son créateur peut-elle y revenir ? »
-   - **Par toute invitation (Recommandé)** : comme aujourd'hui, tout membre peut l'inviter et elle doit accepter, et le jeu ne garde aucune liste des personnes retirées ; c'est l'avis de notre juriste.
-   - **Seulement par le créateur** : personne ne peut défaire un retrait, mais le jeu garde la trace d'une brouille et seul le créateur (ou qui a repris son droit) peut la réinviter ; c'est la proposition du spécialiste du jeu.
-
-3. En-tête : **Pertes**
-   Question : « Quand le créateur d'un cercle retire un membre, que perd ce membre ? Ce qui part est effacé pour de bon, sans qu'il l'ait demandé. »
-   - **Comme s'il avait quitté (Recommandé)** : une seule règle pour tous les départs, celle que vous avez choisie pour « Quitter » ; son compte, ses réponses et son portrait restent.
-   - **Il garde ses titres** : ses titres de ce cercle restent dans son onglet Moi, ce qui est plus juste puisqu'il n'a rien choisi, mais le jeu doit garder un lien entre son compte et ce cercle.
-   - **Il garde aussi ses tempéraments** : il garde ses titres, et aussi les tempéraments qui ne dépendent d'aucun cercle, même sans autre cercle ; cela fait une seconde règle, à côté de celle de « Quitter ».
+*Renvois : votre demande (D-174) ; ce qui vous revient (D-110 point 3, D-102 point 3, D-174 point 2) ; partir (règle 4) ; quitter un cercle (D-115, D-121) ; rien ne se révèle avant 18h (D-010 point 1) ; le détail et les désaccords : `docs/etape-6/retirer-un-membre-proposition.md`.*
 
 ---
 
-Décisions antérieures touchées : celles listées dans le texte 1. Le message n'en touche aucune autre.
-Limites : celles du texte 1. Ni le message ni le QCM n'ont été relus par Cohérence ou par le Vérificateur.
+## QCM (à poser quand le porteur a dit qu'il a lu)
 
-Fichiers lus : .claude/agents/ux.md ; CLAUDE.md ; docs/decisions.md (D-082, D-102, D-110, D-111, D-115, D-117 en partie, D-121, D-163, D-174) ; docs/etape-6/rapports/retirer-un-membre-game-design.md ; docs/etape-6/rapports/retirer-et-contribution-ux.md ; docs/etape-6/rapports/retirer-remuneration-video-juridique.md ; docs/etape-6/regles.md (règles 1 à 5, 7 et 8) ; docs/projet.md (recherche : §3, §9) ; jeu/public/textes/reglages.js (« Quitter ») ; jeu/public/textes/cercles.js (`apresQuitter`).
+1. En-tête : **Départ**
+   Question : « Quand le créateur retire un membre, à quel moment ce membre sort-il du cercle ? Dans les deux cas, un seul retrait par 24 heures. Si le départ est immédiat et que le créateur a commencé sa partie du jour dans ce cercle, le retrait la valide telle qu'elle est, pour qu'il ne puisse pas s'en servir pour deviner. »
+   - **Selon l'ancienneté (Recommandé)** : arrivé depuis moins de 7 jours, il sort tout de suite ; sinon au 18h suivant, annulable jusque-là. L'inconnu sort aussitôt, et un geste regretté envers un proche s'annule sans que rien ne se voie dans le jeu ; mais il y a deux cas à construire, et le second coûte plus cher. Idée de notre relecteur, reprise par le spécialiste du jeu ; notre juriste la préfère.
+   - **Tout de suite** : comme quand on quitte soi-même ; l'inconnu sort aussitôt, mais un geste fait sous le coup d'une révélation ne se rattrape pas. C'est ce qu'avait dessiné le spécialiste des écrans ; notre juriste l'accepte aussi.
+
+2. En-tête : **Retour**
+   Question : « Une personne retirée d'un cercle par son créateur peut-elle y revenir ? »
+   - **Par toute invitation (Recommandé)** : comme aujourd'hui, tout membre peut l'inviter et elle doit accepter ; le jeu ne garde aucune liste des personnes retirées. Mais un autre membre peut défaire le retrait. C'est l'avis de notre juriste.
+   - **Seulement par le créateur** : aucun autre membre ne peut défaire le retrait, et le cercle ne voit pas d'aller-retour. Mais le jeu doit garder la liste des personnes retirées de ce cercle, et la règle « tout membre peut inviter » change pour ce cas. C'est la proposition du spécialiste du jeu.
+
+3. En-tête : **Pertes**
+   Question : « Quand le créateur retire un membre, que perd ce membre ? Dans tous les cas, ses badges liés à ce cercle sont effacés pour de bon (Le Pas de Côté, L'Original, Le Pont), sans qu'il l'ait demandé. Reste à choisir pour ses titres, et pour Le Mesuré et Le Tranché. »
+   - **Comme s'il avait quitté (Recommandé)** : la règle qui vaut déjà pour « Quitter ». Ses titres de ce cercle ne sont plus dans son onglet Moi ; si c'était son dernier cercle, Le Mesuré et Le Tranché sont effacés. Son compte, ses réponses et son portrait restent.
+   - **Il garde ses titres** : ses titres de ce cercle restent dans son onglet Moi, ce qui est plus juste puisqu'il n'a rien choisi ; mais le jeu doit garder un lien entre son compte et ce cercle, et la règle n'est plus celle de « Quitter ».
+   - **Titres, Mesuré et Tranché** : il garde ses titres, et aussi Le Mesuré et Le Tranché, même sans autre cercle ; la règle s'écarte de « Quitter » sur deux points.
+
+4. En-tête : **Qui retire**
+   Question : « Si le créateur n'est plus dans le cercle, qui peut encore en retirer un membre ? »
+   - **Le plus ancien membre (Recommandé)** : le droit passe, sans annonce, au membre arrivé le plus tôt ; sinon, ce cercle ne pourra plus jamais faire sortir un inconnu. Mais ce membre reçoit ce pouvoir sans l'avoir demandé ni en être prévenu. Proposition du spécialiste du jeu.
+   - **Plus personne** : seul celui qui a créé le cercle a ce droit, comme vous l'aviez dit ; un cercle sans son créateur ne peut plus retirer personne, et doit se recréer pour écarter un inconnu.
+
+---
+
+## Décisions antérieures touchées
+
+- **D-174 point 1** : étendu si la question 4 retient son option recommandée ; ce point revient au porteur (D-174 point 2, D-110 point 3).
+- **Règle 4** : étendue au retrait, en deux branches si la question 1 retient l'ancienneté ; la branche différée fait partir le membre à la fermeture, avant le compte (Game design). **D-067** ne joue alors que dans la branche immédiate.
+- **Règle 9 (Valider)** : précisée, un retrait immédiat valide la partie ouverte de celui qui retire, dans ce cercle. **D-010 point 1** tient grâce à elle, sous réserve du défaut relevé par Back-end, qui existe déjà pour « Quitter ».
+- **Règle 2** : précisée par l'annulation d'une invitation ; délégable à la lecture de Game design et de Juridique, à confirmer par Cohérence. L'option 2 de la question 2 la modifie, ainsi que le §3.
+- **D-102 point 3** : la question 3 nomme ce qui est effacé pour de bon.
+- **D-121 points 1 et 3** : le choix du porteur pour « Quitter » vaut pour les titres et pour Le Mesuré et Le Tranché ; L'Original, Le Pont (D-115 point 11 bis) et Le Pas de Côté (D-066 point 1) ne sont pas ses choix.
+- Les autres décisions touchées sont dans la proposition commune.
+
+## Limites
+
+- **Le défaut du départ en journée** (Back-end) : à confirmer par un test, puis à corriger avant le retrait. Il n'est pas dit au porteur dans ce message ; il le sera quand le test aura parlé.
+- **Le seuil de 7 jours** est un indice, pas une donnée (Game design).
+- **La validation dans la branche différée** : Juridique dit non, Game design n'a pas encore tranché.
+- **Les mots de la confirmation du créateur** (la ligne sur la partie validée, « Finir ma partie d'abord ») et des pages de données restent à écrire par UX et à mesurer (D-112).
+- **Les cinq points bloquants de Juridique** tiennent, et trois s'élargissent : le journal des départs, la restauration qui jette les demandes en attente, les pages et le fichier « Emporter mes données ».
+- **À tester avec de vraies personnes** : le créateur comprend-il pourquoi l'un sort tout de suite et l'autre ce soir ; le membre retiré devine-t-il qui ; savoir qu'on peut être retiré change-t-il les réponses ; après lecture de la question 3, « qu'est-ce qui est effacé dans tous les cas ? ».
