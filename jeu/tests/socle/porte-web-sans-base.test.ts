@@ -7,7 +7,9 @@
 //   déchiffre, 404 et 410 qui retirent, le délai de 15 secondes, pas de redirection ;
 // - les réglages : VOIE_WEB éteint ne lit ni ne signale rien ; allumé, les clés manquantes ou fausses sont nommées ;
 // - la page de C1, réécrite à partir de `public/index.html` ; les fichiers de C2 ; la marque de C10 sur la page
-//   d'invitation, et la page d'invitation identique octet pour octet réglage éteint.
+//   d'invitation, et la page d'invitation identique octet pour octet réglage éteint ; `/confidentialite` et sa partie du
+//   navigateur, réglage allumé seulement (D-105, point 3), échappée comme les autres ; les mots du navigateur, vérifiés au
+//   démarrage : un mot qui manque fait lever.
 // Joué aussi au moment de la construction chez Scalingo (`npm run build`) : ni base, ni réseau, ni navigateur.
 
 import assert from 'node:assert/strict';
@@ -26,7 +28,10 @@ import {
   cheminDuService, chiffrerMessage, clesDuNavigateur, completer32, creerEnvoyeurWeb, DUREE_DE_VIE_WEB_S, HOTE_WEB, lireClesVapid, messageWeb,
   TAILLE_MAX_CONTENU, tirerClesVapid,
 } from '../../src/serveur/message-web.ts';
-import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
+import {
+  creerPages, DOSSIER_PUBLIC, echapper, lireLesMots, lireLesMotsDuNavigateur, MARQUE_PORTE_WEB, pageConfidentialite, verifierLesMotsDuNavigateur,
+} from '../../src/serveur/pages.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import {
   creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, FICHIERS_INDISPENSABLES, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
   versionDeLaPorte,
@@ -567,9 +572,83 @@ test('C10 : la marque de la porte web sur la page d’invitation, réglage allum
   assert.deepEqual(script?.corps, readFileSync(join(JEU, 'pages', 'porte-web.js')));
   assert.equal(script?.type, 'text/javascript; charset=utf-8');
   assert.equal((await creerPages({ config, lienAppStore: null })).servir('GET', '/pages/porte-web.js'), null);
-  // Les autres pages ne changent pas.
-  for (const chemin of ['/', '/confidentialite', '/pages/invitation.js']) {
+  // Les autres pages ne changent pas (`/confidentialite` gagne une partie : test suivant).
+  for (const chemin of ['/', '/pages/invitation.js']) {
     assert.deepEqual((await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', chemin)?.corps,
       (await creerPages({ config, lienAppStore: null })).servir('GET', chemin)?.corps, chemin);
   }
+});
+
+test('`/confidentialite`, réglage allumé : la page d’avant, plus une partie à la fin, les deux lignes du navigateur mot pour mot ; éteint, la page d’avant, octet pour octet (D-105, point 3)', async () => {
+  type Ajout = { partie: string; apres: string; ligne: string };
+  const { WEB } = (await import(pathToFileURL(join(DOSSIER_WEB, 'textes-web.js')).href)) as {
+    WEB: { pages: { confidentialite: { titre: string } }; n6: { ajouts: readonly Ajout[] } };
+  };
+  const config = lireConfig(envDeTest());
+  const sans = (await creerPages({ config, lienAppStore: null })).servir('GET', '/confidentialite');
+  const eteinte = (await creerPages({ config, lienAppStore: null, porteWeb: false })).servir('GET', '/confidentialite');
+  const allumee = (await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', '/confidentialite');
+  assert.ok(sans && eteinte && allumee);
+  // Éteint, rien ne change (l'empreinte d'avant est tenue par porte-web-eteinte-sans-base.test.ts).
+  assert.deepEqual(eteinte.corps, sans.corps);
+  assert.deepEqual([allumee.statut, allumee.type, allumee.csp, allumee.route], [sans.statut, sans.type, sans.csp, sans.route]);
+  // Allumé : la page d'avant, et une seule différence, une douzième partie juste avant la fin, dessinée comme les onze.
+  const titre = WEB.pages.confidentialite.titre;
+  const partie = `<section class="partie">\n<h2>${echapper(typographier(titre))}</h2>\n${
+    WEB.n6.ajouts.map((a) => `<p>${echapper(typographier(a.ligne))}</p>`).join('\n')}\n</section>`;
+  const avant = sans.corps.toString('utf8');
+  assert.equal(avant.split('\n</main>').length, 2);
+  assert.equal(allumee.corps.toString('utf8'), avant.replace('\n</main>', () => `\n${partie}\n</main>`));
+  assert.equal(WEB.n6.ajouts.length, 2, 'les deux lignes de Juridique');
+  // Les mots de l'iPhone, tous là, dans leur ordre, avant la partie du navigateur : rien n'en est retiré ni changé.
+  const m = await lireLesMots();
+  assert.equal(allumee.corps.toString('utf8').split('<section class="partie">').length - 1, m.confidentialite.sections.length + 1);
+  assert.ok(avant.includes(echapper(typographier('Ce texte est aussi publié sur le site d’Elenchos : c’est la politique de confidentialité du jeu.'))));
+  // C'est la politique de confidentialité que lit Apple : la partie ne nomme pas Android (règle 2.3.10 ; D-094, point 2).
+  assert.ok(!/android/i.test(partie), partie);
+  // En ligne, sans les blancs de N6 : 503, allumé comme éteint.
+  const enLigne = await creerPages({ config: lireConfig(envDeTest({ CONTAINER: 'web-1' })), lienAppStore: null, porteWeb: true });
+  assert.deepEqual([enLigne.servir('GET', '/confidentialite')?.statut, enLigne.servir('GET', '/confidentialite')?.corps.toString('utf8')], [503, 'Service indisponible.\n']);
+});
+
+test('`/confidentialite`, la partie du navigateur : son titre et ses lignes entrent échappés, comme les onze (revue de code du 27 décembre 2026, constat M2)', async () => {
+  const page = pageConfidentialite(await lireLesMots(), { responsable: 'R', prenom: 'P', contact: 'C' }, { titre: '<b>&', lignes: ['<script>"'] })
+    .toString('utf8');
+  assert.ok(page.endsWith('<section class="partie">\n<h2>&lt;b&gt;&amp;</h2>\n<p>&lt;script&gt;&quot;</p>\n</section>\n</main>\n</body>\n</html>\n'), page.slice(-200));
+  assert.ok(!page.includes('<b>') && !page.includes('<script>'), 'rien en clair');
+});
+
+test('les mots du navigateur, vérifiés au démarrage : un mot qui manque fait lever, `n6.retirer` absent compris (revue de code du 27 décembre 2026, constat A1)', async () => {
+  type Objet = Record<string, unknown>;
+  const { WEB } = (await import(pathToFileURL(join(DOSSIER_WEB, 'textes-web.js')).href)) as {
+    WEB: Objet & { pages: Objet; n6: Objet & { ajouts: readonly Objet[] } };
+  };
+  // Les vrais mots passent, et ce sont eux que lit le démarrage (creerPages, porte allumée).
+  assert.deepEqual(await lireLesMotsDuNavigateur(), verifierLesMotsDuNavigateur(WEB));
+  const sansCle = (o: Objet, cle: string): Objet => Object.fromEntries(Object.entries(o).filter(([k]) => k !== cle));
+  const n6 = (change: Objet): Objet => ({ ...WEB, n6: { ...WEB.n6, ...change } });
+  const ajout0 = (change: (a: Objet) => Objet): Objet => n6({ ajouts: WEB.n6.ajouts.map((a, i) => (i === 0 ? change(a) : a)) });
+  const cas: readonly [string, unknown][] = [
+    ['n6.retirer absent', { ...WEB, n6: sansCle(WEB.n6, 'retirer') }],
+    ['n6.retirer, pas une liste', n6({ retirer: { partie: 'Ce qu’on compte', debut: 'Sur un Mac' } })],
+    ['une ligne à retirer sans partie', n6({ retirer: [{ debut: 'Sur un Mac' }] })],
+    ['une ligne à retirer dont le début est vide', n6({ retirer: [{ partie: 'Ce qu’on compte', debut: '' }] })],
+    ['une ligne à retirer qui n’est pas un objet', n6({ retirer: ['Sur un Mac'] })],
+    ['n6.remplacer absent', { ...WEB, n6: sansCle(WEB.n6, 'remplacer') }],
+    ['n6.remplacer.de vide', n6({ remplacer: { de: '', par: 'ton téléphone' } })],
+    ['n6.remplacer.par, pas un texte', n6({ remplacer: { de: 'ton iPhone' } })],
+    ['un ajout sans partie', ajout0((a) => sansCle(a, 'partie'))],
+    ['un ajout sans `apres`', ajout0((a) => sansCle(a, 'apres'))],
+    ['un ajout dont `apres` est vide', ajout0((a) => ({ ...a, apres: '' }))],
+    ['un ajout dont la ligne est vide', ajout0((a) => ({ ...a, ligne: '' }))],
+    ['aucun ajout', n6({ ajouts: [] })],
+    ['le titre de la partie vide', { ...WEB, pages: { ...WEB.pages, confidentialite: { titre: '' } } }],
+    ['n6 absent', sansCle(WEB, 'n6')],
+    ['WEB absent', undefined],
+  ];
+  for (const [nom, W] of cas) assert.throws(() => verifierLesMotsDuNavigateur(W), /WEB\.pages, WEB\.n6\) sont incomplets/, nom);
+  // Une liste vide à retirer reste permise : le navigateur n'en retire rien, sans lever.
+  assert.doesNotThrow(() => verifierLesMotsDuNavigateur(n6({ retirer: [] })));
+  // La levée suffit : creerPages, porte allumée, lève avec elle, et principal.ts démarre alors le jeu comme réglage
+  // éteint (son `try` ; le vrai démarrage avec des mots illisibles : tests/socle/porte-web-eteinte.test.ts, avec une base).
 });

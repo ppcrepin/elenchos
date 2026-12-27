@@ -90,7 +90,7 @@ async function ouvrirSE(o: { theme?: Theme; carte?: boolean; remplacer?: { fichi
   return p;
 }
 
-type MotsWeb = { n6: { remplacer: { de: string; par: string }; ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
+type MotsWeb = { n6: { retirer: readonly { partie: string; debut: string }[]; remplacer: { de: string; par: string }; ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
 const W6 = (WEB_PAGE as MotsWeb).n6;
 /** Les lignes du navigateur dans la forme en pages, sans la porte web (qui refuse les remplacements du harnais) : les mots
  *  de web/textes-web.js à la place du module vide de l'application, et `partiesDeN6(true)`. */
@@ -100,10 +100,12 @@ const LIGNES_DU_NAVIGATEUR = [
   { fichier: 'ecrans/droits-pages.js', de: 'const sections = partiesDeN6(web);', par: 'const sections = partiesDeN6(true);' },
   { fichier: 'ecrans/droits-pages.js', de: 'const s = partiesDeN6(web)[i];', par: 'const s = partiesDeN6(true)[i];' },
 ];
-/** Ce que le navigateur montre d'une partie (ecrans/reglages.js, `partiesDeN6`) : « ton téléphone », et ses deux lignes. */
+/** Ce que le navigateur montre d'une partie (ecrans/reglages.js, `partiesDeN6`) : sans les trois lignes du Mac, de l'App
+ *  Store et du relecteur d'Apple, « ton téléphone », et ses deux lignes. */
 const versLeNavigateur = (sections: readonly Partie[]): Partie[] => sections.map((x) => ({
   titre: x.titre,
   lignes: x.lignes.flatMap((l) => {
+    if (W6.retirer.some((r) => r.partie === x.titre && l.startsWith(r.debut))) return [];
     const ajout = W6.ajouts.find((a) => a.partie === x.titre && l.startsWith(a.apres));
     const ligne = l.split(W6.remplacer.de).join(W6.remplacer.par);
     return ajout ? [ligne, ajout.ligne] : [ligne];

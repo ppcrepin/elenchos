@@ -1059,15 +1059,17 @@ export function texteDeN6(d, niveau = 2, web = false) {
 }
 
 /** Les parties de N6. Dans l'application : `REGLAGES.n6.sections`, telles quelles. Dans un navigateur (porte web) : les
- *  mêmes, avec les changements de `WEB.n6` (textes/web.js) : « ton iPhone » remplacé, deux lignes ajoutées.
+ *  mêmes, avec les changements de `WEB.n6` (textes/web.js) : trois lignes retirées (le Mac, l'App Store, le relecteur
+ *  d'Apple), « ton iPhone » remplacé, deux lignes ajoutées.
  *  @param {boolean} web @returns {readonly { titre: string, lignes: readonly string[] }[]} */
 export function partiesDeN6(web) {
   const N = R.n6;
   if (!web) return N.sections;
-  const { remplacer, ajouts } = W.n6;
+  const { retirer, remplacer, ajouts } = W.n6;
   return N.sections.map((s) => ({
     titre: s.titre,
     lignes: s.lignes.flatMap((x) => {
+      if (retirer.some((r) => r.partie === s.titre && x.startsWith(r.debut))) return [];
       const ligne = x.split(remplacer.de).join(remplacer.par);
       const ajout = ajouts.find((a) => a.partie === s.titre && x.startsWith(a.apres));
       return ajout ? [ligne, ajout.ligne] : [ligne];

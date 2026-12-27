@@ -5,8 +5,8 @@
 // Où ils vivent : ici, dans `jeu/web/`, hors de ce que l'application embarque (D-094, point 2 ; revue de la fusion,
 // constat 6). L'interface les importe comme `./textes/web.js` (public/textes.js) : dans l'application, ce module-là est
 // vide ; dans la page de /jouer/, la table d'import du serveur (src/serveur/porte-web.ts, C1) le remplace par celui-ci.
-// Le serveur lit `pages` ici même (src/serveur/pages.ts). Ce fichier n'importe rien : servi à /jouer/textes-web.js, il
-// ne pourrait pas atteindre les autres mots par un chemin relatif.
+// Le serveur lit `pages` et les lignes de `n6.ajouts` ici même (src/serveur/pages.ts). Ce fichier n'importe rien :
+// servi à /jouer/textes-web.js, il ne pourrait pas atteindre les autres mots par un chemin relatif.
 //
 // Pourquoi une famille à part : les mots de l'application iPhone ne changent pas (cahier, règle 0). Chaque mot d'ici
 // remplace un mot d'une autre famille, sur la porte web seulement (`g.web` présent, ecrans/type.js) ; la clé dit lequel.
@@ -124,24 +124,46 @@ export const WEB = Object.freeze({
    *    sur quel téléphone il s'affiche : un iPhone le voit aussi. La page publique (`GET /`) garde ses mots : on n'entre
    *    dans le navigateur que par une invitation (C11), et elle dit toujours d'installer Elenchos depuis l'App Store ;
    *  - `ordinateur` remplace `PAGES.horsIphone` sur un ordinateur, sans sa dernière ligne (sur Android, la page mène au
-   *    jeu, pages/porte-web.js ; sur un iPhone ou un iPad, elle montre les gestes de l'App Store, comme avant). */
+   *    jeu, pages/porte-web.js ; sur un iPhone ou un iPad, elle montre les gestes de l'App Store, comme avant) ;
+   *  - `confidentialite` : le titre de la partie que `/confidentialite` gagne à la fin, sous les onze de `REGLAGES.n6`,
+   *    avec les deux lignes de `n6.ajouts` (plus bas), mot pour mot (D-105, point 3 ; Juridique,
+   *    docs/etape-6/rapports/partager-chrome-juridique.md, partie 2, geste 1). Ainsi « Ce texte est aussi publié sur le
+   *    site » est vrai pour qui joue dans un navigateur. Le titre, « Si tu joues dans un navigateur », est retenu après
+   *    Juridique et UX (27 décembre ; docs/etape-6/rapports/partager-chrome-correction-juridique.md et
+   *    partager-chrome-correction-ux.md, partie 1 de chacun) : la page se lit elle-même dans un navigateur, et le « si »
+   *    dit à qui la partie s'adresse. « Dans Chrome, sur Android », la première forme de Juridique, est écartée : cette
+   *    page est la politique de confidentialité que lit Apple, et aucun mot d'ici ne nomme Android (en tête ; D-094,
+   *    point 2 ; règle 2.3.10 d'Apple). */
   pages: Object.freeze({
     description: 'Un jeu entre proches : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
     ordinateur: Object.freeze({
       titre: 'Elenchos se joue sur un téléphone.',
       ouvrir: 'Ouvre ce lien sur le tien.',
     }),
+    confidentialite: Object.freeze({
+      titre: 'Si tu joues dans un navigateur',
+    }),
   }),
 
   /** « Qui, durée, droits » (N6) dans un navigateur : le texte de l'application (`REGLAGES.n6`), avec les changements que
    *  Juridique demande avant l'essai d'un proche (docs/etape-6/rapports/android-juridique.md, « Ce qui bloque », point
-   *  1 ; ecrans/reglages.js, `texteDeN6`). Dans l'application iPhone, et à /confidentialite, le texte ne change pas.
+   *  1 ; ecrans/reglages.js, `partiesDeN6`). Dans l'application iPhone, le texte ne change pas. À /confidentialite, il ne
+   *  change pas non plus ; réglage VOIE_WEB allumé, la page gagne à la fin une partie, `pages.confidentialite`, faite des
+   *  deux lignes de `ajouts` (src/serveur/pages.ts).
+   *  - `retirer` : trois lignes qui ne concernent pas qui joue dans un navigateur, chacune repérée par sa partie et par son
+   *    début : le Mac, l'App Store, le relecteur d'Apple (Juridique, docs/etape-6/rapports/partager-chrome-juridique.md,
+   *    partie 2, geste 2 ; D-105, point 3). Une ligne retirée ici reste dans l'application et à /confidentialite ;
    *  - `remplacer` : « ton iPhone » devient « ton téléphone », dans les deux lignes qui le disent ;
    *  - `ajouts` : deux lignes, chacune après la ligne de sa partie qui commence par `apres`. Les deux sont les mots de
    *    Juridique, mot pour mot (docs/etape-6/rapports/porte-web-juridique-pere.md, 23 décembre 2026) : celle du jeton dit
    *    tout ce que le navigateur garde (le jeton, les deux marques, de quoi finir une connexion avec Google), sans genre
    *    (D-011) ; celle du message nomme Google, seul service accepté (D-099). La carte d'accord ne change pas. */
   n6: Object.freeze({
+    retirer: Object.freeze([
+      Object.freeze({ partie: 'Ce qu’on compte', debut: 'Sur un Mac, où le jeu ne s’ouvre pas' }),
+      Object.freeze({ partie: 'Où, et chez qui', debut: 'Elenchos s’installe depuis l’App Store.' }),
+      Object.freeze({ partie: 'Où, et chez qui', debut: 'Quand Apple vérifie une version du jeu' }),
+    ]),
     remplacer: Object.freeze({ de: 'ton iPhone', par: 'ton téléphone' }),
     ajouts: Object.freeze([
       Object.freeze({

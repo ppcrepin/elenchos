@@ -320,6 +320,8 @@ describe('la porte web contre le vrai serveur (VOIE_WEB=oui)', () => {
           RESPONSABLE,
         ]);
         assert.ok(!droits.includes('ton iphone'));
+        // Ni le Mac, ni l'App Store, ni le relecteur d'Apple (WEB.n6.retirer ; D-105, point 3).
+        for (const x of ['sur un mac', 'app store', 'quand apple vérifie']) assert.ok(!droits.includes(x), x);
         await page.getByRole('button', { name: '← Tes données' }).click();
         await verifie(page, 'tes_donnees');
         await page.getByRole('button', { name: '← Réglages' }).click();
