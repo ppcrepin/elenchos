@@ -7,7 +7,8 @@
 //   déchiffre, 404 et 410 qui retirent, le délai de 15 secondes, pas de redirection ;
 // - les réglages : VOIE_WEB éteint ne lit ni ne signale rien ; allumé, les clés manquantes ou fausses sont nommées ;
 // - la page de C1, réécrite à partir de `public/index.html` ; les fichiers de C2 ; la marque de C10 sur la page
-//   d'invitation, et la page d'invitation identique octet pour octet réglage éteint.
+//   d'invitation, et la page d'invitation identique octet pour octet réglage éteint ; `/confidentialite` et sa partie du
+//   navigateur, réglage allumé seulement (D-105, point 3).
 // Joué aussi au moment de la construction chez Scalingo (`npm run build`) : ni base, ni réseau, ni navigateur.
 
 import assert from 'node:assert/strict';
@@ -26,7 +27,8 @@ import {
   cheminDuService, chiffrerMessage, clesDuNavigateur, completer32, creerEnvoyeurWeb, DUREE_DE_VIE_WEB_S, HOTE_WEB, lireClesVapid, messageWeb,
   TAILLE_MAX_CONTENU, tirerClesVapid,
 } from '../../src/serveur/message-web.ts';
-import { creerPages, DOSSIER_PUBLIC, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
+import { creerPages, DOSSIER_PUBLIC, echapper, lireLesMots, MARQUE_PORTE_WEB } from '../../src/serveur/pages.ts';
+import { typographier } from '../../src/serveur/phrases.ts';
 import {
   creerPorteWeb, CSP_SERVICE_WORKER, DOSSIER_WEB, FICHIERS_INDISPENSABLES, MARQUE_ADRESSE, pageDeLaPorteWeb, PorteWebImpossible, TABLE_D_IMPORT,
   versionDeLaPorte,
@@ -567,9 +569,41 @@ test('C10 : la marque de la porte web sur la page d’invitation, réglage allum
   assert.deepEqual(script?.corps, readFileSync(join(JEU, 'pages', 'porte-web.js')));
   assert.equal(script?.type, 'text/javascript; charset=utf-8');
   assert.equal((await creerPages({ config, lienAppStore: null })).servir('GET', '/pages/porte-web.js'), null);
-  // Les autres pages ne changent pas.
-  for (const chemin of ['/', '/confidentialite', '/pages/invitation.js']) {
+  // Les autres pages ne changent pas (`/confidentialite` gagne une partie : test suivant).
+  for (const chemin of ['/', '/pages/invitation.js']) {
     assert.deepEqual((await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', chemin)?.corps,
       (await creerPages({ config, lienAppStore: null })).servir('GET', chemin)?.corps, chemin);
   }
+});
+
+test('`/confidentialite`, réglage allumé : la page d’avant, plus une partie à la fin, les deux lignes du navigateur mot pour mot ; éteint, la page d’avant, octet pour octet (D-105, point 3)', async () => {
+  type Ajout = { partie: string; apres: string; ligne: string };
+  const { WEB } = (await import(pathToFileURL(join(DOSSIER_WEB, 'textes-web.js')).href)) as {
+    WEB: { pages: { confidentialite: { titre: string } }; n6: { ajouts: readonly Ajout[] } };
+  };
+  const config = lireConfig(envDeTest());
+  const sans = (await creerPages({ config, lienAppStore: null })).servir('GET', '/confidentialite');
+  const eteinte = (await creerPages({ config, lienAppStore: null, porteWeb: false })).servir('GET', '/confidentialite');
+  const allumee = (await creerPages({ config, lienAppStore: null, porteWeb: true })).servir('GET', '/confidentialite');
+  assert.ok(sans && eteinte && allumee);
+  // Éteint, rien ne change (l'empreinte d'avant est tenue par porte-web-eteinte-sans-base.test.ts).
+  assert.deepEqual(eteinte.corps, sans.corps);
+  assert.deepEqual([allumee.statut, allumee.type, allumee.csp, allumee.route], [sans.statut, sans.type, sans.csp, sans.route]);
+  // Allumé : la page d'avant, et une seule différence, une douzième partie juste avant la fin, dessinée comme les onze.
+  const titre = WEB.pages.confidentialite.titre;
+  const partie = `<section class="partie">\n<h2>${echapper(typographier(titre))}</h2>\n${
+    WEB.n6.ajouts.map((a) => `<p>${echapper(typographier(a.ligne))}</p>`).join('\n')}\n</section>`;
+  const avant = sans.corps.toString('utf8');
+  assert.equal(avant.split('\n</main>').length, 2);
+  assert.equal(allumee.corps.toString('utf8'), avant.replace('\n</main>', `\n${partie}\n</main>`));
+  assert.equal(WEB.n6.ajouts.length, 2, 'les deux lignes de Juridique');
+  // Les mots de l'iPhone, tous là, dans leur ordre, avant la partie du navigateur : rien n'en est retiré ni changé.
+  const m = await lireLesMots();
+  assert.equal(allumee.corps.toString('utf8').split('<section class="partie">').length - 1, m.confidentialite.sections.length + 1);
+  assert.ok(avant.includes(echapper(typographier('Ce texte est aussi publié sur le site d’Elenchos : c’est la politique de confidentialité du jeu.'))));
+  // C'est la politique de confidentialité que lit Apple : la partie ne nomme pas Android (règle 2.3.10 ; D-094, point 2).
+  assert.ok(!/android/i.test(partie), partie);
+  // En ligne, sans les blancs de N6 : 503, allumé comme éteint.
+  const enLigne = await creerPages({ config: lireConfig(envDeTest({ CONTAINER: 'web-1' })), lienAppStore: null, porteWeb: true });
+  assert.deepEqual([enLigne.servir('GET', '/confidentialite')?.statut, enLigne.servir('GET', '/confidentialite')?.corps.toString('utf8')], [503, 'Service indisponible.\n']);
 });

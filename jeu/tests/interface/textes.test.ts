@@ -212,20 +212,38 @@ test('« Qui, durée, droits » en pages ne s’allume qu’avec ses onze partie
   }
 });
 
-test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1) : « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {
+test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque », point 1 ; partager-chrome-juridique.md, partie 2) : trois lignes partent (le Mac, l’App Store, le relecteur d’Apple), « ton iPhone » devient « ton téléphone » à deux endroits, deux lignes s’ajoutent, l’application garde son texte', async () => {
   type Partie = { titre: string; lignes: readonly string[] };
   const { partiesDeN6 } = await interfaceJs<{ partiesDeN6(web: boolean): readonly Partie[] }>('ecrans/reglages.js');
   const R = TEXTES.reglages as { n6: { sections: readonly Partie[] }; deconnexion: { lien: string }; toutEffacer: string };
-  const W = TEXTES.web as { n6: { ajouts: readonly { partie: string; apres: string; ligne: string }[] } };
+  const W = TEXTES.web as {
+    n6: { retirer: readonly { partie: string; debut: string }[]; ajouts: readonly { partie: string; apres: string; ligne: string }[] };
+    pages: { confidentialite: { titre: string } };
+  };
   // Dans l'application : le texte de REGLAGES.n6, le même objet (rien n'est recopié).
   assert.equal(partiesDeN6(false), R.n6.sections);
   const web = partiesDeN6(true);
   assert.deepEqual(web.map((x) => x.titre), R.n6.sections.map((x) => x.titre));
   const avant = R.n6.sections.flatMap((x) => x.lignes);
   const apres = web.flatMap((x) => x.lignes);
-  assert.equal(apres.length, avant.length + 2);
+  // Les trois lignes retirées : chacune repère une ligne et une seule, dans sa partie (si l'iPhone change la sienne, ce
+  // test le dit, au lieu d'une ligne qui ne partirait plus sans bruit), et ce sont celles que Juridique nomme.
+  assert.equal(W.n6.retirer.length, 3);
+  const retirees = W.n6.retirer.map((r) => {
+    const lignes = R.n6.sections.find((x) => x.titre === r.partie)?.lignes ?? [];
+    const trouvees = lignes.filter((l) => l.startsWith(r.debut));
+    assert.equal(trouvees.length, 1, `une seule ligne de « ${r.partie} » commence par « ${r.debut} »`);
+    assert.equal(avant.filter((l) => l.startsWith(r.debut)).length, 1, `une seule ligne de N6 commence par « ${r.debut} »`);
+    return trouvees[0] as string;
+  });
+  assert.ok(retirees[0]?.startsWith('Sur un Mac,'), retirees[0]);
+  assert.ok(retirees[1]?.includes('s’installe depuis l’App Store'), retirees[1]);
+  assert.ok(retirees[2]?.includes('la personne de chez Apple joue dans un cercle inventé'), retirees[2]);
+  for (const l of retirees) assert.ok(!apres.includes(l), l);
+  assert.ok(!apres.some((l) => /App Store|\bMac\b|Quand Apple vérifie/.test(l)), 'plus rien du Mac, de l’App Store ni du relecteur');
+  assert.equal(apres.length, avant.length - 3 + 2);
   // Deux lignes changent, et seulement « ton iPhone ».
-  const changees = avant.filter((l) => !apres.includes(l));
+  const changees = avant.filter((l) => !apres.includes(l) && !retirees.includes(l));
   assert.equal(changees.length, 2, changees.join('\n'));
   for (const l of changees) assert.ok(apres.includes(l.replace('ton iPhone', 'ton téléphone')), l);
   assert.ok(!apres.some((l) => l.includes('ton iPhone')));
@@ -242,6 +260,10 @@ test('N6 dans un navigateur (porte web ; android-juridique.md, « Ce qui bloque 
   assert.ok(apres.some((l) => l.includes('le message de 18h passe par Google, qui achemine les messages de Chrome. Ce qui t’arrive ainsi est chiffré : Google ne peut pas le lire.')));
   const jeton = W.n6.ajouts.find((a) => a.partie === 'Ce qui est gardé')?.ligne ?? '';
   assert.ok(jeton.includes(`« ${R.deconnexion.lien} »`) && jeton.includes(`« ${R.toutEffacer} »`), jeton);
+  // « Ce texte est aussi publié sur le site » reste, dans le navigateur aussi : `/confidentialite` porte ces deux lignes,
+  // réglage allumé, sous un titre qui ne nomme pas Android (tests/socle/porte-web-sans-base.test.ts).
+  assert.ok(apres.some((l) => l.startsWith('Ce texte est aussi publié sur le site d’Elenchos')));
+  assert.ok(W.pages.confidentialite.titre.length > 0 && !/android/i.test(W.pages.confidentialite.titre), W.pages.confidentialite.titre);
 });
 
 test('la porte web : aucun mot affiché ne nomme Android', () => {

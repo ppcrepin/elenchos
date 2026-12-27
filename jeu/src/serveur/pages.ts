@@ -32,7 +32,11 @@
 //   `invitation.js` ne change pas, et ne lit toujours jamais l'adresse (P-29) ;
 // - les mots de la porte web (`WEB.pages`, web/textes-web.js, mots d'UX) : l'aperçu du lien sans « sur iPhone », et
 //   N2 d'un ordinateur, « Elenchos se joue sur un téléphone. » Le reste de la page ne change pas.
-// Réglage éteint, la page est exactement celle d'avant, octet pour octet, et `/pages/porte-web.js` n'existe pas.
+// Et sur `/confidentialite` (D-105, point 3 ; Juridique, docs/etape-6/rapports/partager-chrome-juridique.md, partie 2) :
+// après les onze parties de `REGLAGES.n6`, inchangées, une douzième, `WEB.pages.confidentialite` pour son titre et les
+// deux lignes de `WEB.n6.ajouts`, mot pour mot, celles que le joueur lit dans le navigateur. Ainsi la ligne « Ce texte
+// est aussi publié sur le site d'Elenchos » est vraie pour lui aussi.
+// Réglage éteint, chaque page est exactement celle d'avant, octet pour octet, et `/pages/porte-web.js` n'existe pas.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -107,11 +111,14 @@ export type MotsDesPages = {
     readonly titre: string; readonly enBref: readonly string[]; readonly sections: readonly Section[]; readonly miseEnFormeUX: string;
   };
 };
-/** Les mots des pages sur la porte web (`WEB.pages`, web/textes-web.js), réglage VOIE_WEB allumé seulement :
- *  `description` remplace celle de l'aperçu de la page d'invitation, `ordinateur` remplace N2 sur un ordinateur. */
+/** Les mots des pages sur la porte web (web/textes-web.js), réglage VOIE_WEB allumé seulement : `description` remplace
+ *  celle de l'aperçu de la page d'invitation, `ordinateur` remplace N2 sur un ordinateur (`WEB.pages`) ;
+ *  `confidentialite`, la partie que `/confidentialite` gagne à la fin : son titre (`WEB.pages.confidentialite`) et ses
+ *  lignes, celles que le navigateur ajoute à N6 (`WEB.n6.ajouts`, dans leur ordre). */
 export type MotsDuNavigateur = {
   readonly description: string;
   readonly ordinateur: { readonly titre: string; readonly ouvrir: string };
+  readonly confidentialite: Section;
 };
 
 /** Les mots, lus des modules de l'interface tels qu'ils sont (le serveur n'a pas les types du navigateur : chargés,
@@ -138,16 +145,23 @@ export async function lireLesMots(): Promise<MotsDesPages> {
 /** Les mots du navigateur (D-094, point 2 : hors de ce que l'application embarque ; web/textes-web.js). */
 export const MOTS_DU_NAVIGATEUR = join(import.meta.dirname, '..', '..', 'web', 'textes-web.js');
 
-/** Les mots de la porte web pour les pages (`WEB.pages`), lus seulement réglage VOIE_WEB allumé, vérifiés comme les
- *  autres : un mot qui manque fait lever, et principal.ts démarre alors le jeu comme réglage éteint. */
+/** Les mots de la porte web pour les pages (`WEB.pages`, et les lignes de `WEB.n6.ajouts`), lus seulement réglage
+ *  VOIE_WEB allumé, vérifiés comme les autres : un mot qui manque fait lever, et principal.ts démarre alors le jeu comme
+ *  réglage éteint. */
 export async function lireLesMotsDuNavigateur(): Promise<MotsDuNavigateur> {
-  const w = ((await import(pathToFileURL(MOTS_DU_NAVIGATEUR).href)) as { WEB?: { pages?: unknown } }).WEB?.pages;
+  const W = ((await import(pathToFileURL(MOTS_DU_NAVIGATEUR).href)) as { WEB?: { pages?: unknown; n6?: { ajouts?: unknown } } }).WEB;
   const texte = (o: unknown, cle: string): boolean => typeof o === 'object' && o !== null && typeof (o as Record<string, unknown>)[cle] === 'string';
-  const o = w as { ordinateur?: unknown } | undefined;
-  if (!texte(w, 'description') || !texte(o?.ordinateur, 'titre') || !texte(o?.ordinateur, 'ouvrir')) {
-    throw new Error('pages : les mots de web/textes-web.js (WEB.pages) sont incomplets');
+  const w = W?.pages as { description?: unknown; ordinateur?: unknown; confidentialite?: unknown } | undefined;
+  const ajouts: unknown = W?.n6?.ajouts;
+  if (!texte(w, 'description') || !texte(w?.ordinateur, 'titre') || !texte(w?.ordinateur, 'ouvrir') || !texte(w?.confidentialite, 'titre')
+    || !Array.isArray(ajouts) || ajouts.length === 0 || !ajouts.every((a) => texte(a, 'ligne'))) {
+    throw new Error('pages : les mots de web/textes-web.js (WEB.pages, WEB.n6.ajouts) sont incomplets');
   }
-  return w as MotsDuNavigateur;
+  const pages = w as Omit<MotsDuNavigateur, 'confidentialite'> & { confidentialite: { titre: string } };
+  return {
+    description: pages.description, ordinateur: pages.ordinateur,
+    confidentialite: { titre: pages.confidentialite.titre, lignes: (ajouts as readonly { ligne: string }[]).map((a) => a.ligne) },
+  };
 }
 
 // --- Le HTML ---------------------------------------------------------------------------------------------------------
@@ -212,11 +226,14 @@ export function pagePublique(m: MotsDesPages, o: { contact?: string | null; appS
   });
 }
 
-/** « Qui, durée, droits » (N6), avec ses blancs. */
-export function pageConfidentialite(m: MotsDesPages, blancs: { responsable: string; prenom: string; contact: string }): Buffer {
+/** « Qui, durée, droits » (N6), avec ses blancs. `web` : la partie du navigateur (`MotsDuNavigateur.confidentialite`),
+ *  réglage VOIE_WEB allumé seulement, après les onze de `REGLAGES.n6`, dessinée comme elles (en tête) ; null, la page
+ *  d'avant, octet pour octet. */
+export function pageConfidentialite(m: MotsDesPages, blancs: { responsable: string; prenom: string; contact: string },
+  web: Section | null = null): Buffer {
   const n6 = m.confidentialite;
   const enBref = n6.enBref.map((x) => `<p>${remplir(x, blancs)}</p>`).join('\n');
-  const sections = n6.sections.map((s) =>
+  const sections = [...n6.sections, ...(web === null ? [] : [web])].map((s) =>
     `<section class="partie">\n<h2>${mot(s.titre)}</h2>\n${s.lignes.map((x) => `<p>${remplir(x, blancs)}</p>`).join('\n')}\n</section>`).join('\n');
   return document({
     titre: n6.titre,
@@ -293,7 +310,7 @@ export function blancsDeN6Manquants(c: Pick<Config, 'enLigne' | 'responsable' | 
 /** Les pages, faites une fois, au démarrage. `config` : en ligne, sans les trois blancs de N6, `/confidentialite`
  *  répond 503, comme `GET /api/droits` répond `indisponible` ; en local, des blancs visibles les remplacent.
  *  `porteWeb` : vrai seulement réglage VOIE_WEB allumé (C10 : la page d'invitation avec son script et ses mots, et
- *  `/pages/porte-web.js`). */
+ *  `/pages/porte-web.js` ; `/confidentialite` avec la partie du navigateur). */
 export async function creerPages(o: {
   readonly config: Pick<Config, 'enLigne' | 'responsable' | 'prenom' | 'contact'>; readonly lienAppStore: LienAppStore | null;
   readonly mots?: MotsDesPages; readonly porteWeb?: boolean;
@@ -309,7 +326,7 @@ export async function creerPages(o: {
     ['/', { route: 'GET /', statut: 200, type: html, csp: CSP_PAGE, corps: pagePublique(m, { contact: c.contact ?? (c.enLigne ? null : BLANCS_LOCAUX.contact), appStore: o.lienAppStore }) }],
     ['/confidentialite', blancs === null
       ? { route: 'GET /confidentialite', statut: 503, type: 'text/plain; charset=utf-8', csp: CSP_FICHIER, corps: Buffer.from(CORPS_INDISPONIBLE) }
-      : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs) }],
+      : { route: 'GET /confidentialite', statut: 200, type: html, csp: CSP_PAGE, corps: pageConfidentialite(m, blancs, web?.confidentialite ?? null) }],
     ['/invitation', { route: 'GET /invitation', statut: 200, type: html, csp: CSP_INVITATION, corps: pageInvitation(m, o.lienAppStore, web) }],
   ]);
   // Lus une fois : un fichier manquant arrête le démarrage, au lieu d'une page sans style.
