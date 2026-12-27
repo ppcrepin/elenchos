@@ -132,3 +132,7 @@ Depuis `jeu/`, dans cet ordre.
 - Je n'ai pas pu vérifier `entrees.py` (dossier `a-ne-pas-ouvrir`).
 - J'ai relu D-048, D-052, D-070, D-102, D-155, D-162 à D-164, D-166, D-181 à D-184, et la partie 7 de `FORMAT.md` ; ni `docs/decisions.md` ni `docs/projet.md` en entier.
 - Rien ici ne demande un essai avec de vraies personnes.
+
+---
+
+**Note de l'orchestrateur (28 décembre 2026, nuit).** La base de test s'était arrêtée seule ; l'orchestrateur l'a relancée, puis a passé les tests avec base sur la branche (`4599b405`), avec `IGNORER_HORAIRES=oui npm run -s test:socle` : 1 471 tests, 1 470 réussis, 0 échec, 0 annulé, 1 sauté (le même qu'avant), en 268 secondes. Les deux nouveaux tests du registre lié au serveur passent. La revue de code de la branche est en cours.
