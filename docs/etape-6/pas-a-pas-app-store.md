@@ -75,10 +75,10 @@ Vous avez répondu « Oui, tout valider » le 22 décembre. Rien à faire.
 ### 1.6 Google est réglé (rien à faire)
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google changerait un de vos choix : c'est vous qui tranchez, par un QCM.
 
-### 1.7 La page « si les données fuient » (rien à faire)
-L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. C'est fait.
+### 1.7 La page « si les données fuient », et le lien de coupure (5 min, lundi matin)
+L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. Elle vous revient à jour lundi matin, avec le guide du lien de coupure : relisez-la une fois avant l'envoi.
 
-L'essai d'arrêt du jeu ne se fera pas à la main : vous l'avez demandé. À sa place, un lien de coupure est construit et relu. Il vous sera proposé en une question, avec son coût. S'il est retenu, il se fabrique avant l'envoi, jamais pendant la relecture d'Apple. Votre envoi à Apple ne l'attend pas : sans lui, sa fabrication attend la réponse d'Apple.
+L'essai d'arrêt du jeu ne se fera pas à la main : vous l'avez demandé. À sa place, un lien de coupure est construit et relu. Vous l'avez retenu le 26 décembre, avec son coût. Il se fabrique lundi matin, avant l'envoi, jamais pendant la relecture d'Apple.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
 Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense.
@@ -87,7 +87,7 @@ Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien 
 Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique, partie 5), notamment :
 - que le serveur répond, et qu'il sert le fichier qui fait ouvrir l'application par un lien (vous le voyez vous-même en 3.3) ;
 - **qu'il reste au moins 21 jours de textes devant le jeu** : sinon, le relecteur pourrait tomber sur un soir sans texte ;
-- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure si vous l'avez choisi. L'alerte et la version minimale se posent avec le même guide, celui de l'alerte du nettoyage ; le lien de coupure a le sien.
+- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure. L'alerte et la version minimale se posent avec le même guide, celui de l'alerte du nettoyage ; le lien de coupure a le sien.
 
 Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i). Si la description de 4.5 c a changé depuis ce guide, il vous donne la nouvelle ; sinon, collez celle de 4.5 c.
 
@@ -592,6 +592,10 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *27 décembre 2026, Back-end, d'après Cohérence (`rapports/annonce-lundi-28-coherence.md`, « Documents encore à aligner ») : la ligne d'en-tête ; le déroulé (1.3, au plus tard avant midi le jour de l'envoi) ; « Le jour de l'envoi » et 1.3 disent que la version jouée puis envoyée est celle qui suit la 25, sans doute `1.0 (26)`, et que la 25 ne part pas chez Apple ; la consigne du jour de son arrivée. Aucun autre geste ne change. À relire par Cohérence et par le Vérificateur.*
 
+*27 décembre 2026, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-coherence.md`, C1) et le Vérificateur (`rapports/preparatifs-envoi-apple-verificateur.md`, K) : 1.7 dit que le lien de coupure est retenu (D-146 point 2) et qu'il se fabrique lundi matin, avant l'envoi ; la phrase « Votre envoi à Apple ne l'attend pas », écrite avant D-146, est partie. Aucun autre passage ne change. À relire par Cohérence et par le Vérificateur.*
+
+*27 décembre 2026, au soir, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-corriges-coherence.md`, A8) et le Vérificateur (`rapports/preparatifs-envoi-apple-corriges-verificateur.md`, corrections 13 et 14) : le titre de 1.7 nomme le lien de coupure, et la page n'est plus « faite » : elle revient à jour lundi matin, à relire une fois ; 1.9 ne dit plus « si vous l'avez choisi ». 4.5 b et 4.5 c ne changent pas ce soir : après un non du porteur aux mots sans « l'Assemblée », ils reprennent leurs mots d'avant avant tout envoi du guide (Cohérence, A2 ; Vérificateur, correction 15).*
+
 ---
 
 ## Renvois
@@ -600,6 +604,7 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 - « Quatre règles », règle 2, et 1.9 (un « allez-y » écrit du jour, un nouveau pour chaque envoi) : D-075 point 2 ; D-102 point 3.
 - 1.6 (sortir sans Google) : D-075 point 1, remplacé pour la suite par D-110 point 1.
+- 1.7 (le lien de coupure, retenu le 26 décembre, fabriqué lundi matin avant l'envoi) : D-146 point 2 (« Oui, avant l'envoi » ; un matin avant l'envoi, le lundi 28 si le calendrier tient).
 - 3.6 (le jeu n'a jamais tourné sur iPad) : D-077 point 2.
 - 4.1 (la catégorie) : D-079 point 1 ; (dès 15 ans) : D-076 point 1.
 - 4.2 (pas commerçant) : D-076 point 3.
