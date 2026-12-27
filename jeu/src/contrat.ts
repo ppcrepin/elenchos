@@ -116,7 +116,8 @@ export type ReponseAffichee = {
 };
 
 /** Le vote, après 18h seulement. Les deux lignes sont faites par le serveur (E4 : le jeu garde les faits et en tire
- *  la phrase). Exemple : titre « Texte adopté. », ligne « Le 9 octobre 2024. Le Sénat devait encore voter. » */
+ *  la phrase). Exemple : titre « Texte adopté. », ligne « Le 9 octobre 2024, à l'Assemblée nationale. Le Sénat devait
+ *  encore voter. » */
 export type VoteAffiche = {
   readonly titre: string;
   readonly ligne: string;

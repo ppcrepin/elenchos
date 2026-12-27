@@ -93,8 +93,15 @@ test('C7 bloque : un lien de scrutin hors de l’Assemblée fait refuser le lot 
     return copie as FichierTextes;
   };
   const c7 = (l: FichierTextes) => controlerLot(l, { premierJour: P }).constats.filter((x) => x.controle === 'C7');
-  // Le lot tel quel : aucun constat C7.
+  const entree = (l: FichierTextes) => ({
+    octets: Buffer.from(JSON.stringify(l)), confirmations: new Set<string>(), premierJour: P,
+    maintenant: new Date('2027-02-10T09:00:00Z'), enLigne: false,
+  });
+  /** Une base qui ne répond à rien : y toucher, c'est avoir passé les contrôles. */
+  const baseAtteinte = new Proxy({}, { get: () => { throw new Error('base atteinte'); } }) as never;
+  // Le lot tel quel : aucun constat C7, et l'import passe les contrôles (il va jusqu'à la base).
   assert.deepEqual(c7(lot).map(ligneDuConstat), []);
+  await assert.rejects(importerLot(baseAtteinte, entree(lot)), /base atteinte/, 'le lot intact passe les contrôles');
   for (const autre of [
     (l: string) => l.replace('https://www.assemblee-nationale.fr/', 'https://www.senat.fr/'),
     (l: string) => l.replace('https://www.assemblee-nationale.fr/', 'https://exemple.invalid/'),
@@ -105,11 +112,9 @@ test('C7 bloque : un lien de scrutin hors de l’Assemblée fait refuser le lot 
     assert.equal(constats.length, 1, SUIVRE);
     assert.ok(constats.every(estBloquant) && constats[0]?.sorte === 'bloquant', `${SUIVRE} : C7 doit rester bloquant`);
     // Au chargement : refusé, la base n'est pas touchée (le refus vient avant toute demande à la base).
-    const r = await importerLot(null as never, {
-      octets: Buffer.from(JSON.stringify(mauvais)), confirmations: new Set(), premierJour: P,
-      maintenant: new Date('2027-02-10T09:00:00Z'), enLigne: false,
-    });
+    const r = await importerLot(baseAtteinte, entree(mauvais));
     assert.equal(r.issue, 'refuse', SUIVRE);
+    assert.ok(r.issue === 'refuse' && r.controle === 'C7', `${SUIVRE} : le refus doit venir de C7`);
     assert.ok(r.issue === 'refuse' && r.verdict?.constats.some((x) => x.controle === 'C7' && x.sorte === 'bloquant'), SUIVRE);
   }
 });

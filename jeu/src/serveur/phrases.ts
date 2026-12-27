@@ -9,8 +9,8 @@
 //   ordinaires : l'appliquer deux fois ne change rien. L'interface a la même (`public/typo.js`) pour ses mots fixes ;
 //   un test vérifie que les deux rendent la même chose ;
 // - `de` : « de Hugo », « d'Inès » (élision devant une voyelle seulement, comme les maquettes : « de Hugo ») ;
-// - le vote (E4) : « Texte adopté. » et sa ligne datée, avec l'étape (« Le 9 octobre 2024. Le Sénat devait encore
-//   voter. ») ; les voix ne figurent pas (E4 reste ouvert) ;
+// - le vote (E4) : « Texte adopté. » et sa ligne datée, avec le lieu et l'étape (« Le 9 octobre 2024, à l'Assemblée
+//   nationale. Le Sénat devait encore voter. ») ; les voix ne figurent pas (E4 reste ouvert) ;
 // - les auteurs (E5) : « Proposé par …, députée, Groupe Exemple. », « Ta raison, « … », était l'argument de …, … » ;
 //   un député de la fiche (« Nadia Ferrand, Groupe Exemple ») ;
 // - les dates écrites : le jour en mots (« jeudi »), « 9 octobre 2024 », « Jeudi 3 avril », « révélé jeudi »,

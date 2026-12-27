@@ -45,9 +45,10 @@ const SPORT = { titre: 'Une heure de sport de plus au collège', vote: vote('tex
 const DIMANCHE = { titre: 'Les magasins ouverts tous les dimanches', vote: vote('texte', 'adopte', 'navette', '2025-11-20') };
 const TITRE_LONG = 'Les trains régionaux gratuits pour les moins de vingt-six ans le week-end et pendant les vacances';
 const LONG = { titre: TITRE_LONG, vote: vote('amendement', 'rejete', 'navette', '2025-11-20', 'texte_tombe') };
-/** Le vote long sans sa suite : depuis que la ligne datée nomme l'Assemblée (27 décembre 2026, voie B de Juridique), sa
- *  ligne a la longueur qu'avait celle de `LONG` avant (une ligne de moins que `LONG`, à un mot près). */
-const MOYEN = { titre: TITRE_LONG, vote: vote('amendement', 'rejete', 'navette', '2025-11-20') };
+/** Le vote long sans sa suite, sous une forme que C9 permet (un amendement adopté, le Sénat encore à voter) : depuis que
+ *  la ligne datée nomme l'Assemblée (27 décembre 2026, voie B de Juridique), sa ligne fait 150 signes, 23 de moins que
+ *  celle de `LONG` avant ce changement (173), et 48 de moins que `LONG` aujourd'hui (198). */
+const MOYEN = { titre: TITRE_LONG, vote: vote('amendement', 'adopte', 'navette', '2025-11-20') };
 
 type Cercle = { readonly nom: string; readonly niveaux: readonly Position[] };
 type Scenario = { readonly texte: { titre: string; vote: VoteDuTexte }; readonly cercles: readonly Cercle[]; readonly sansAvis?: readonly string[] };
