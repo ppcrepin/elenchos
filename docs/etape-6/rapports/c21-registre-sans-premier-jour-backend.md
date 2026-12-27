@@ -15,7 +15,7 @@
 **Pourquoi l'outil n'a pas besoin du premier jour.** Il ne lui sert qu'à savoir quels textes sont déjà servis.
 - Au socle, il ne sert à rien : sans registre, C21 suit la règle d'avant, et le premier jour était seulement recopié dans le fichier.
 - Ensuite, sans premier jour, l'outil ne tient aucun texte pour servi. Il juge donc tout texte qui entre ou qui change. Il juge plus, jamais moins : aucune entrée ne peut passer sans jugement.
-- À l'import, le serveur compte ce qui est servi avec son propre premier jour. Il ne juge jamais un texte servi (D-164 point 1).
+- À l'import, le serveur compte ce qui est servi avec son propre premier jour. Il ne rejuge pas un texte servi (D-164 point 1), mais il refuse tout lot dont le registre est en retard (« registre des entrées en retard »). *(Phrase corrigée après la revue de code, constat 2.)*
 
 **Pourquoi refuser le premier jour tapé, au lieu de l'ignorer.** Un premier jour trop tôt ferait passer pour servis, donc dispenser de jugement, des textes que le serveur n'a pas servis. Le serveur ferait confiance à leurs lignes, et rien ne le refuserait. Une valeur fausse passerait sans refus. Le refus de l'outil ferme cette porte.
 
@@ -119,7 +119,7 @@ Depuis `jeu/`, dans cet ordre.
 ## Limites
 
 - Les tests avec base n'ont pas tourné.
-- **Le cas limite d'une correction de la règle 20.** Une correction d'un texte déjà servi peut changer une de ses formes (le premier mot du titre, l'objet ou l'issue du vote, la phrase). Si elle ne passe pas le jugement, l'outil la bloque, de façon visible : il ne sait pas que le texte est servi. Le serveur, lui, l'aurait laissée passer. C'est rare, et sans effet sur le passage du 31 au 32. Mais « pour qu'une correction de la règle 20 parte toujours » ne tient pas dans ce cas. La suite que je propose, non construite :
+- **Le cas limite d'une correction de la règle 20.** Une correction d'un texte déjà servi peut changer une de ses formes (le premier mot du titre, l'objet ou l'issue du vote, la phrase). Si elle ne passe pas le jugement, l'outil la bloque, de façon visible : il ne sait pas que le texte est servi. Le serveur la refuse aussi : la ligne du texte garde son ancienne clé, et l'import refuse le lot (« registre des entrées en retard »). *(Phrase corrigée après la revue de code, constat 2.)* C'est rare, et sans effet sur le passage du 31 au 32. Mais « pour qu'une correction de la règle 20 parte toujours » ne tient pas dans ce cas. La suite que je propose, non construite :
   - Contenu déclare le texte servi (`--servis`), en jugeant avec la date la plus tardive ;
   - la ligne en garde la marque ;
   - l'import refuse le lot si ce texte n'est pas ouvert.
