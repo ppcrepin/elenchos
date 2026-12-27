@@ -9,8 +9,8 @@
 //   ordinaires : l'appliquer deux fois ne change rien. L'interface a la même (`public/typo.js`) pour ses mots fixes ;
 //   un test vérifie que les deux rendent la même chose ;
 // - `de` : « de Hugo », « d'Inès » (élision devant une voyelle seulement, comme les maquettes : « de Hugo ») ;
-// - le vote (E4) : « Texte adopté. » et sa ligne datée, avec l'étape (« Le 9 octobre 2024. Le Sénat devait encore
-//   voter. ») ; les voix ne figurent pas (E4 reste ouvert) ;
+// - le vote (E4) : « Texte adopté. » et sa ligne datée, avec le lieu et l'étape (« Le 9 octobre 2024, à l'Assemblée
+//   nationale. Le Sénat devait encore voter. ») ; les voix ne figurent pas (E4 reste ouvert) ;
 // - les auteurs (E5) : « Proposé par …, députée, Groupe Exemple. », « Ta raison, « … », était l'argument de …, … » ;
 //   un député de la fiche (« Nadia Ferrand, Groupe Exemple ») ;
 // - les dates écrites : le jour en mots (« jeudi »), « 9 octobre 2024 », « Jeudi 3 avril », « révélé jeudi »,
@@ -200,16 +200,23 @@ const SUITE = { texte_tombe: "Avec lui, l'Assemblée a rejeté le texte entier."
 
 const joindre = (morceaux: readonly string[]): string => morceaux.filter((x) => x !== '').join(' ');
 
+/** Où le vote a eu lieu, dit après la date, pour tout vote (D-180 point 2 ; voie B de Juridique,
+ *  docs/etape-6/rapports/ligne-datee-18h-juridique.md, partie 1). Une phrase fixe, sans champ du lot : elle n'est exacte
+ *  que parce que le contrôle C7 (controles-textes.ts, `lienDuScrutin`) refuse, au chargement, tout texte dont le lien
+ *  n'est pas un scrutin de l'Assemblée. Le jour où C7 admet une autre source (D-142 point 3), cette ligne doit suivre la
+ *  source du vote (voie C) ; tests/socle/phrases-sans-base.test.ts casse avant. */
+const LIEU_DU_VOTE = "à l'Assemblée nationale";
+
 /** Le vote, à la révélation (2.7d), à l'entrée (1.6) et sur la fiche (5.4), jamais avant 18h. Exemples : « Texte
- *  adopté. » / « Le 9 octobre 2024. Le Sénat devait encore voter. » ; une motion : « Texte rejeté. » / « Le 3 juin 2025,
- *  avant même l'examen de ses articles. » ; un amendement : « … C'était un amendement, une modification d'un texte en
- *  discussion. » */
+ *  adopté. » / « Le 9 octobre 2024, à l'Assemblée nationale. Le Sénat devait encore voter. » ; une motion : « Texte
+ *  rejeté. » / « Le 3 juin 2025, à l'Assemblée nationale, avant même l'examen de ses articles. » ; un amendement : « …
+ *  C'était un amendement, une modification d'un texte en discussion. » */
 export function voteAffiche(v: VoteDuTexte): VoteAffiche {
   const date = dateLongue(v.date);
   let ligne: string;
-  if (v.objet === 'motion') ligne = `Le ${date}, avant même l'examen de ses articles.`;
-  else if (v.objet === 'texte') ligne = joindre([`Le ${date}.`, ETAPE[v.etape]]);
-  else ligne = joindre([`Le ${date}.`, OBJET[v.objet], ETAPE_TEXTE[v.etape], v.suite === null ? '' : SUITE[v.suite]]);
+  if (v.objet === 'motion') ligne = `Le ${date}, ${LIEU_DU_VOTE}, avant même l'examen de ses articles.`;
+  else if (v.objet === 'texte') ligne = joindre([`Le ${date}, ${LIEU_DU_VOTE}.`, ETAPE[v.etape]]);
+  else ligne = joindre([`Le ${date}, ${LIEU_DU_VOTE}.`, OBJET[v.objet], ETAPE_TEXTE[v.etape], v.suite === null ? '' : SUITE[v.suite]]);
   return { titre: typographier(ISSUE[v.issue]), ligne: typographier(ligne) };
 }
 

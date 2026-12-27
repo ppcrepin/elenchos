@@ -45,6 +45,10 @@ const SPORT = { titre: 'Une heure de sport de plus au collège', vote: vote('tex
 const DIMANCHE = { titre: 'Les magasins ouverts tous les dimanches', vote: vote('texte', 'adopte', 'navette', '2025-11-20') };
 const TITRE_LONG = 'Les trains régionaux gratuits pour les moins de vingt-six ans le week-end et pendant les vacances';
 const LONG = { titre: TITRE_LONG, vote: vote('amendement', 'rejete', 'navette', '2025-11-20', 'texte_tombe') };
+/** Le vote long sans sa suite, sous une forme que C9 permet (un amendement adopté, le Sénat encore à voter) : depuis que
+ *  la ligne datée nomme l'Assemblée (27 décembre 2026, voie B de Juridique), sa ligne fait 150 signes, 23 de moins que
+ *  celle de `LONG` avant ce changement (173), et 48 de moins que `LONG` aujourd'hui (198). */
+const MOYEN = { titre: TITRE_LONG, vote: vote('amendement', 'adopte', 'navette', '2025-11-20') };
 
 type Cercle = { readonly nom: string; readonly niveaux: readonly Position[] };
 type Scenario = { readonly texte: { titre: string; vote: VoteDuTexte }; readonly cercles: readonly Cercle[]; readonly sansAvis?: readonly string[] };
@@ -73,8 +77,10 @@ const SC = {
   pire: { texte: LONG, cercles: [...LONGS, { nom: 'Les collègues du bureau de Lyon-Part-Dieu', niveaux: BUREAU.niveaux }] },
   // Un soir à deux cercles : l'un garde 112 px, l'autre (un nom de 40 signes sur deux lignes, cinq réponses) non. Le
   // titre long et le vote long (l'amendement) : depuis le resserrement du lot A, avec un vote court, les deux écrans
-  // gardaient 112 px (intégration 3 ; avant, le titre long et le vote du vélo).
-  mixte: { texte: LONG, cercles: [BUREAU, { nom: 'Les cousins de Montmorency-sur-Garonne W', niveaux: [4, 1, 2, 3, 5] }] },
+  // gardaient 112 px (intégration 3 ; avant, le titre long et le vote du vélo). Depuis que la ligne datée nomme
+  // l'Assemblée (27 décembre 2026), le vote long lui coûte une ligne de plus, et les deux écrans manquaient de place
+  // (103,1 et 65 px) : le vote long sans sa suite (`MOYEN`) rend au premier sa place d'avant.
+  mixte: { texte: MOYEN, cercles: [BUREAU, { nom: 'Les cousins de Montmorency-sur-Garonne W', niveaux: [4, 1, 2, 3, 5] }] },
   // Sous le seuil (règle 10) : aucun avis ; puis deux cercles, dont un seul a l'avis.
   aucun: { texte: VELO, cercles: [], sansAvis: ['Famille'] },
   unSurDeux: { texte: VELO, cercles: [FAMILLE], sansAvis: ['Amis'] },

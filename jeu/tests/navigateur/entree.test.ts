@@ -51,7 +51,7 @@ const revelationDe = (rang: 1 | 2 | 3, pari: number | null): RevelationEntree =>
   rang,
   pari: pari === null ? null : { position: pari as 1, verdict: rang === 2 ? 'faux' : 'juste' },
   reponseInvitant: pari === null ? null : { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
-  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.' },
   auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
   taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
 });
@@ -243,7 +243,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
           const page = o.page;
           await verifie(page, 'entree_texte');
           let tout = await texte(page);
-          for (const mot of ['Défi de Thomas · Texte 1 sur 3', 'Réponds, puis devine ce qu’a dit Thomas.', 'Un vrai texte de l’Assemblée nationale',
+          for (const mot of ['Défi de Thomas · Texte 1 sur 3', 'Réponds, puis devine ce qu’a dit Thomas.', 'Une vraie proposition',
             'Bancs de l’essai numéro 1', 'Résumé et raisons rédigés avec une IA', 'Donner mon avis']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
           // Le texte seul : la question et les positions sont sur l'écran suivant (D-114, points 1 et 6).
           assert.ok(!tout.includes(m('Ton avis ?')), tout);
@@ -290,7 +290,7 @@ describe('l’invité : le lien, la carte, les trois textes, le bilan (1.2 à 1.
             await page.getByRole('button', { name: 'Voir sa réponse' }).click();
             await verifie(page, 'entree_revele');
             tout = await texte(page);
-            for (const mot of [n === 2 ? 'Ça alors !' : 'Tu connais ton monde.', 'Ton pari : Défavorable.', 'Thomas : Défavorable', 'L’Assemblée',
+            for (const mot of [n === 2 ? 'Ça alors !' : 'Tu connais ton monde.', 'Ton pari : Défavorable.', 'Thomas : Défavorable', 'En vrai',
               'Texte adopté.', 'Proposé par Alice Exemple', 'Ta raison']) assert.ok(tout.includes(m(mot)), `${mot} dans « ${tout} »`);
             await page.getByRole('button', { name: n < 3 ? 'Texte suivant' : 'Continuer' }).click();
           }

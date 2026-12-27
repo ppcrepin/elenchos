@@ -327,7 +327,7 @@ describe('Deviner (2.1, 2.2, 5.8)', () => {
       await o.page.getByRole('button', { name: 'Relire' }).click();
       await o.page.waitForSelector('.feuille');
       const f = (await o.page.locator('.feuille').textContent() ?? '').replace(/\s+/g, ' ');
-      for (const mot of ['Cantine gratuite en primaire', 'La cantine serait gratuite en primaire.', 'Un vrai texte de l’Assemblée nationale']) assert.ok(f.includes(mot), mot);
+      for (const mot of ['Cantine gratuite en primaire', 'La cantine serait gratuite en primaire.', 'Une vraie proposition']) assert.ok(f.includes(mot), mot);
       // Feuille ouverte : seuls la feuille et son voile se lisent, le reste de l'écran est inerte (revue de code du
       // quatrième tour du lot A, constat 3) ; partie, plus rien d'inerte.
       assert.deepEqual(await verifierLaFeuilleModale(o.page, { nom: 'Cantine gratuite en primaire', voile: 'Fermer' }), ['Fermer']);

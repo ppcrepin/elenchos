@@ -3,7 +3,7 @@
 // docs/etape-6/sortie/fiche-app-store-textes.md, partie 2).
 //
 // Par défaut, des textes inventés (TEXTES_INVENTES, ci-dessous) : ces captures-là ne partent pas chez Apple. Les
-// captures 1 à 3 montrent un titre, ses trois lignes ou ses raisons sous « Un vrai texte de l'Assemblée nationale » ;
+// captures 1 à 3 montrent un titre, ses trois lignes ou ses raisons sous « Une vraie proposition · auteur masqué » ;
 // l'App Store exige des métadonnées exactes (règle 2.3.7 d'Apple).
 //
 // Les vrais textes viennent de Contenu, vus par Juridique (aucun mot qui penche : docs/etape-6/sortie/juridique.md,

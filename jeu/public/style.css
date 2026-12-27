@@ -547,12 +547,18 @@ button.listrow { cursor: pointer; min-height: 44px; }
   .hd > .entete-arrivee { line-height: calc(1.15rem * 1.25); }
   .station .verbe { font-size: 0.85rem; }
   .soiree { padding-top: 12px; padding-bottom: 10px; }
+  /* 1.6, l'entrée révélée : 4 px pris à l'air sous le dernier paragraphe, la seule place non dessinée de l'écran. Depuis
+     que la ligne datée nomme l'Assemblée, le pire cas débordait de 1 px en 360 × 640 (ligne-datee-18h-da.md, point 1). */
+  [data-ecran="entree_revele"] .corps { padding-bottom: 4px; }
 }
 /* Répondre en trois écrans (D-114, point 1 ; aujourdhui-revu-ux-da-2.md, partie 1.5) : le texte seul, d'un bloc ; sur
    l'avis, le titre en rappel sur une ligne ; sur la raison, l'avis en rappel et « Changer » sur une rangée, les raisons
    un peu plus petites */
 .texte-du-jour { display: grid; gap: 8px; }
 .texte-du-jour .ttl { margin: 0; }
+/* L'accueil : le texte, sous la promesse, sans mot seul sur sa dernière ligne (« quoi. » en 375 × 667 ; ligne-datee-18h-da.md,
+   point 2). La promesse, formule figée, garde sa coupe ; la ligne d'avis n'est pas un `.p`. */
+[data-ecran="accueil"] .corps > .p + .p { text-wrap: pretty; }
 /* le texte du jour, sur Répondre et sur le premier écran du défi : une carte, le dessin de celles de Deviner (fond,
    double filet caramel, coins de 14 px, ombre légère), au milieu de la place libre entre la frise (ou l'en-tête du
    défi) et le bouton. Les marges automatiques ne prennent que la place libre : avec le texte le plus long, elles
@@ -641,10 +647,13 @@ button.listrow { cursor: pointer; min-height: 44px; }
 /* Aujourd'hui sur l'iPhone SE (667 px de haut) : 1.13 avec « Revoir la révélation » et le défi d'un autre cercle
    dépassait de 8 px, Deviner avec neuf visages et des raisons de 110 signes davantage ; les écarts des écrans
    d'Aujourd'hui prennent les valeurs des très petites hauteurs (lot A), et le défi d'entrée, qui suit le chemin de
-   Répondre, les mêmes. En fin de fichier : ces règles l'emportent sur celles des écrans, plus haut. */
+   Répondre, les mêmes. En fin de fichier : ces règles l'emportent sur celles des écrans, plus haut. L'entrée révélée
+   (1.6) les prend aussi depuis que la ligne datée nomme l'Assemblée : avec la plus longue ligne du lot (un amendement
+   retiré le jour même), elle débordait en 375 × 667 (ligne-datee-18h-da.md, réserve du point 1). */
 @media (max-height: 700px) {
   :is([data-ecran="en_attendant"], [data-ecran="deviner"], [data-ecran="repondre"], [data-ecran="avis"], [data-ecran="raison"],
-    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"], [data-ecran="entree_raison"]) .corps { gap: 6px; }
+    [data-ecran="entree_texte"], [data-ecran="entree_avis"], [data-ecran="entree_reprise"], [data-ecran="entree_raison"],
+    [data-ecran="entree_revele"]) .corps { gap: 6px; }
   .texte-du-jour { gap: 6px; }
   /* le repli du point 3 (repondre-deviner-construits-ux-da.md) : sous 700 px de haut, le texte du jour perd son cadre.
      En 375 × 667, le cadre coûtait 43 px (le filet, la marge intérieure, et l'étiquette sur deux lignes dans 323 px de

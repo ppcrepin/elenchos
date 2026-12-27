@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, EtapeDeviner, Etat, LienOuvert, ReponseAffichee, TexteARepondre, Visage } from '../../src/contrat.ts';
 import { composerLaCarte } from '../../src/serveur/accord.ts';
+import { voteAffiche } from '../../src/serveur/phrases.ts';
 import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Repondeur } from './harnais.ts';
 
 after(fermerLesNavigateurs);
@@ -348,7 +349,8 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
 
   // Le défi : la raison, le pari, la révélation ; et la réponse reprise d'un joueur déjà inscrit.
   const JB = v('m-jb', 'Jean-Baptiste', 'JB');
-  const defi = (reprise: ReponseAffichee | null) => {
+  const LIGNE_COURTE = 'Le 9\u00a0octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.';
+  const defi = (reprise: ReponseAffichee | null, ligne: string = LIGNE_COURTE) => {
     const lien: Extract<LienOuvert, { etat: 'ouvert' }> = { etat: 'ouvert', mode: 'invite', invitant: JB, dejaInscrit: reprise !== null, premierTexte: PIRE, reprise };
     let session: 'aucune' | 'provisoire' | 'compte' = reprise !== null ? 'compte' : 'aucune';
     return (d: Demande) => {
@@ -360,7 +362,7 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
         case 'GET /api/accord': return enveloppe({ version: '1', ...composerLaCarte('Prénom Nom') });
         case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: 'P'.repeat(43) });
         case 'POST /api/entree/repondre': return enveloppe({ rang: 1, pari: { position: 2, verdict: 'juste' },
-          reponseInvitant: { position: 2, raison: { rang: 1, texte: R110(1) } }, vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+          reponseInvitant: { position: 2, raison: { rang: 1, texte: R110(1) } }, vote: { titre: 'Texte adopté.', ligne },
           auteurTexte: 'Proposé par Marie-Charlotte Dupontel-Vandenberghe, députée, Groupe Gauche démocrate et républicaine.',
           taRaison: `Ta raison, «\u00a0${R110(2)}\u00a0», était l’argument de Jean-Baptiste Lefebvrier, député, Groupe Libertés, indépendants, outre-mer et territoires.` });
         default: return d.route.startsWith('POST') ? enveloppe({ note: true }) : erreur('introuvable', 404);
@@ -452,4 +454,46 @@ describe('sur les écrans de passage, le message du réseau s’écrit dans la l
       }
     });
   }
+
+  // 1.6 avec les plus longues lignes datées du lot servi (Contenu, 27 décembre 2026 : la plus longue fait 154 signes, un
+  // amendement retiré le jour même ; puis les amendements adoptés, le Sénat encore à voter, de 146 à 150), par la vraie
+  // fonction, à la date la plus longue (« 30 septembre 2025 » : 156 et 151 signes), les autres champs au pire cas.
+  // Elles tiennent en 375 × 667 depuis que 1.6 prend les écarts des écrans du défi sous 700 px de haut (style.css ;
+  // ligne-datee-18h-da.md). En 360 × 640 et en 320 × 568, elles débordent encore : chiffres dans le rapport du
+  // constructeur (ligne-datee-18h, après revue), à trancher ; elles ne sont donc pas ici.
+  test('iPhone SE 375 × 667 : l’entrée révélée, avec les plus longues lignes datées du lot, ne défile pas', async () => {
+    const V = (etape: 'navette' | 'aucune', suite: 'texte_retire' | null) =>
+      voteAffiche({ objet: 'amendement', issue: 'adopte', etape, date: '2025-09-30', suite, rejetDeProcedure: false }).ligne;
+    for (const ligne of [V('aucune', 'texte_retire'), V('navette', null)]) {
+      const lien = `#lien=${'L'.repeat(43)}`;
+      const o = await ouvrir(SE, defi(null, ligne), { ouvrir: `/jouer/${lien}` }, { adresseAuLancement: `${ADRESSE}/invitation${lien}` });
+      try {
+        await attendreEcran(o.page, 'entree_texte');
+        await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+        await attendreEcran(o.page, 'entree_avis');
+        await o.page.getByRole('button', { name: 'Très favorable' }).click();
+        await attendreEcran(o.page, 'entree_carte');
+        await o.page.getByRole('button', { name: 'J’ai 15 ans ou plus, j’accepte' }).click();
+        await attendreEcran(o.page, 'entree_avis');
+        await o.page.getByRole('button', { name: 'Suivant' }).click();
+        await attendreEcran(o.page, 'entree_raison');
+        await o.page.locator('section.ecran .opt').nth(1).click();
+        await o.page.getByRole('button', { name: 'Valider' }).click();
+        await attendreEcran(o.page, 'entree_pari');
+        await o.page.locator('section.ecran .opt').nth(1).click();
+        await o.page.getByRole('button', { name: 'Voir sa réponse' }).click();
+        await attendreEcran(o.page, 'entree_revele');
+        await o.page.waitForSelector('section.ecran[data-ecran="entree_revele"] :is(h1, h2)');
+        await posee(o.page);
+        const tout = (await o.page.locator('section.ecran').innerText()).replace(/\s+/g, ' ');
+        assert.ok(tout.includes(ligne.replace(/\s+/g, ' ')), `la ligne datée à l’écran : « ${tout} »`);
+        const l = await lire(o.page);
+        assert.ok(l.libre >= 0, `${[...ligne].length} signes : ${l.libre} px`);
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
 });

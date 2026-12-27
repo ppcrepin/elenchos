@@ -26,7 +26,7 @@ export const PAGES = Object.freeze({
    *  web, où l'on ne joue plus (D-062) : il n'y est pas ; le lien vers « Qui, durée, droits » le remplace. */
   publique: Object.freeze({
     titre: 'Elenchos',
-    texte: 'Un jeu entre proches, sur iPhone : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
+    texte: 'Un jeu entre proches, sur iPhone : chaque jour, tu votes sur une vraie proposition politique, puis tu devines ce qu’ont répondu tes proches.',
     invitation: 'Elenchos s’installe depuis l’App Store. Dans l’application, crée ton cercle, ou touche le lien d’invitation qu’un proche t’a envoyé.',
     // Sans LIEN_APP_STORE (facultative pour le serveur), à la place d'`invitation` : les deux premières phrases de
     // `sansApplication.chercher`, puis, mot pour mot, la seconde d'`invitation` ; rien sur les 7 jours, ce visiteur n'a
@@ -77,6 +77,6 @@ export const PAGES = Object.freeze({
   /** Les balises d'aperçu du lien (1.1 : fixes, sans pseudo ; CONTRAT.md, 2.14). Les mots de N1, repris tels quels. */
   apercu: Object.freeze({
     titre: 'Elenchos',
-    description: 'Un jeu entre proches, sur iPhone : chaque jour, un vrai texte de l’Assemblée. Tu donnes ton avis, puis tu devines celui de tes proches.',
+    description: 'Un jeu entre proches, sur iPhone : chaque jour, tu votes sur une vraie proposition politique, puis tu devines ce qu’ont répondu tes proches.',
   }),
 });

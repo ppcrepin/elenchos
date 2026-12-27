@@ -150,7 +150,7 @@ describe('l’attente de 18h, revue (partie 1.4)', () => {
   const VARIANTES: { cas: string; etape: Partial<EtapeEnAttendant>; sansChamp?: true; repere?: Aujourdhui['repere']; question: string | null; rebours: string; soir: string }[] = [
     { cas: 'des cartes', etape: { ceSoir: 'cartes' }, question: 'Qui avait dit quoi ?', rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
     { cas: 'le vote seul', etape: { ceSoir: 'vote' }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },
-      question: 'Qu’a voté l’Assemblée ?', rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
+      question: 'Adopté ou rejeté ?', rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
     { cas: 'les titres seuls', etape: { ceSoir: 'titres' }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },
       question: null, rebours: 'Révélation à 18h, dans 8 h 00', soir: 'Révélation' },
     { cas: 'rien ne se révèle', etape: { compteARebours: 'nouveau_texte', ceSoir: null }, repere: { deviner: 'rien', repondre: 'fait', cercles: [] },

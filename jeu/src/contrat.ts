@@ -116,7 +116,8 @@ export type ReponseAffichee = {
 };
 
 /** Le vote, après 18h seulement. Les deux lignes sont faites par le serveur (E4 : le jeu garde les faits et en tire
- *  la phrase). Exemple : titre « Texte adopté. », ligne « Le 9 octobre 2024. Le Sénat devait encore voter. » */
+ *  la phrase). Exemple : titre « Texte adopté. », ligne « Le 9 octobre 2024, à l'Assemblée nationale. Le Sénat devait
+ *  encore voter. » */
 export type VoteAffiche = {
   readonly titre: string;
   readonly ligne: string;
@@ -702,7 +703,7 @@ export type EtapeEnAttendant = {
   /** Ce qui se révèle ce soir-là, par la même règle (E1) et dans l'ordre du message de 18h : `cartes` (des cartes dans
    *  un de ses cercles), sinon `vote` (sa réponse au texte qui se révèle), sinon `titres` (le dimanche) ; null quand rien
    *  ne se révèle, exactement quand `compteARebours` vaut `nouveau_texte`. L'écran en tire la question de la carte du
-   *  soir (2.5) : « Qui avait dit quoi ? », « Qu'a voté l'Assemblée ? », ou aucune (ajout du 24 décembre 2026, lot A).
+   *  soir (2.5) : « Qui avait dit quoi ? », « Adopté ou rejeté ? », ou aucune (ajout du 24 décembre 2026, lot A).
    *  Optionnel : une fabrication plus ancienne l'ignore ; sans lui, l'écran ne pose pas de question. */
   readonly ceSoir?: 'cartes' | 'vote' | 'titres' | null;
   /** Vrai quand aucun de ses cercles n'a trois membres, comptés tous, actifs ou non : la règle même de Répondre
@@ -1069,10 +1070,10 @@ export type MessageApns = {
 /** Les textes possibles du message de 18h (E1, D-014). Liste fermée : un texte nouveau ne part pas sans son test (P-05). */
 export const MESSAGES_18H = [
   '18h. Qui avait dit quoi ? La révélation d’hier t’attend, et la question d’aujourd’hui.',
-  '18h. Le vote de l’Assemblée t’attend, et la question d’aujourd’hui.',
+  '18h. Adopté ou rejeté ? La réponse t’attend, et la question d’aujourd’hui.',
   '18h. La question d’aujourd’hui t’attend.',
   '18h. Qui avait dit quoi ? La révélation d’hier t’attend, et la question d’aujourd’hui. Ce soir, aussi : les titres de la semaine.',
-  '18h. Le vote de l’Assemblée t’attend, et la question d’aujourd’hui. Ce soir, aussi : les titres de la semaine.',
+  '18h. Adopté ou rejeté ? La réponse t’attend, et la question d’aujourd’hui. Ce soir, aussi : les titres de la semaine.',
   '18h. La question d’aujourd’hui t’attend. Ce soir, aussi : les titres de la semaine.',
 ] as const;
 export type Message18h = (typeof MESSAGES_18H)[number];

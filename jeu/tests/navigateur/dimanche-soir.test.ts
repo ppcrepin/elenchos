@@ -43,7 +43,7 @@ const JOUR = '2026-12-15';
 const S: CurseurAffiche = { tension: 'S', net: true, centre: 167, largeur: 250 };
 
 const VOTE: EtapeRevelation = {
-  id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024. Le Sénat devait encore voter.') },
+  id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: typographier('Le 9 octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.') },
   avis: [
     { cercle: FAMILLE, avis: { ligne: typographier("Ton cercle, lui, l'aurait adopté."), comptes: [0, 1, 0, 3, 1], milieu: [4] } },
     { cercle: AMIS, avis: { ligne: typographier('Ton cercle, lui, était partagé.'), comptes: [0, 1, 1, 1, 0], milieu: [3] } },
@@ -177,7 +177,7 @@ describe('le dimanche soir : les badges rares et la phrase de la semaine (3.2, 3
         await attendreEcran(o.page, 'revelation_vote');
         await attendre(async () => (await contenu(o.page)).includes(etiquette));
         const t = await texte(o.page);
-        for (const mot of ['Et l’Assemblée ?', 'Texte rejeté.', ligne]) assert.ok(t.includes(mot), `${i} : ${mot} dans « ${t} »`);
+        for (const mot of ['Et en vrai ?', 'Texte rejeté.', ligne]) assert.ok(t.includes(mot), `${i} : ${mot} dans « ${t} »`);
         assert.deepEqual(await etiquettes(o.page), [etiquette]);
         // « cercle 1 sur 2 » ne se coupe jamais : trois espaces insécables (mots-dimanche-soir-ux.md, point 4).
         const brut = await o.page.locator('.corps > .label').textContent();
@@ -222,7 +222,7 @@ const PHRASE_LA_PLUS_LONGUE = ORDRE_TENSIONS.flatMap((t: CodeTension) => [
   `Entre ${entreDeux(t)}, tu choisis le plus souvent ${motPole(t, 1)}.`,
 ].map((phrase) => ({ phrase: typographier(phrase), tension: t }))).sort((a, b) => b.phrase.length - a.phrase.length)[0] as { phrase: string; tension: CodeTension };
 const VOTE_LONG: EtapeRevelation = {
-  id: 'vote', type: 'vote', vote: { titre: 'Texte adopté.', ligne: typographier('Le 9 octobre 2026. Le Sénat devait encore voter.') },
+  id: 'vote', type: 'vote', vote: { titre: 'Texte adopté.', ligne: typographier('Le 9 octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.') },
   avis: [CERCLE_LONG, { id: 'c-long-2', nom: 'Les amis du club de randonnée de Saint-Ét' }].map((cercle) =>
     ({ cercle, avis: { ligne: typographier('Ton cercle, lui, était partagé.'), comptes: [2, 2, 2, 2, 2], milieu: [3] } })),
 };

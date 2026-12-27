@@ -31,7 +31,7 @@
 // 1. Répondre. Depuis le 24 décembre 2026, Répondre se fait en trois écrans (D-114, point 1) : le texte, l'avis, la
 //    raison. Aucun ne montre seul ce que montrait l'ancien écran unique (l'étiquette, le texte, les cinq positions, les
 //    raisons). `ECRAN_DE_LA_CAPTURE_1` dit lequel est pris ; le choix revient à UX et à la Direction artistique. Par
-//    défaut, le texte : c'est le seul où se lit l'étiquette « Un vrai texte de l'Assemblée nationale », que la fiche
+//    défaut, le texte : c'est le seul où se lit l'étiquette « Une vraie proposition · auteur masqué », que la fiche
 //    garde à l'écran.
 // 2. Deviner, la manche en cours : deux visages posés, la carte « qui et pourquoi » encore à attribuer.
 // 3. La révélation de 18h : la première carte, retournée.

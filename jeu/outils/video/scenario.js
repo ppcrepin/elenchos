@@ -79,8 +79,9 @@
     // rapports/video-loyers-coherence.md, corrections 2, 7 et 8). La source du vote, sur les plans du texte, en deux
     // lignes ; elle dit l'issue (« Adopté définitivement le… »), parce que le plan du vote, où Juridique la plaçait, n'est
     // plus dans la vidéo depuis la version 2. La mention « Vrai texte de l'Assemblée, résumé par Elenchos, avec une IA »
-    // n'est pas reprise : les deux lignes de l'application en tiennent lieu (« Un vrai texte de l'Assemblée nationale ·
-    // auteur masqué » ; « Résumé et raisons rédigés avec une IA… »). « Proches et réponses inventés. » : dans
+    // n'est pas reprise : les deux lignes de l'application en tiennent lieu (« Une vraie proposition · auteur masqué » ;
+    // « Résumé et raisons rédigés avec une IA… » ; la vidéo date d'avant D-180, où l'étiquette nommait encore
+    // l'Assemblée). « Proches et réponses inventés. » : dans
     // l'étiquette, à la place de « Texte inventé pour l'exemple », qui ne vaut plus pour un vrai texte.
     scrutin: VIDEO.mentions.scrutin.join(' / '),
     etiquette: VIDEO.mentions.proches.replace(/ (\S+)$/, ' / $1'),

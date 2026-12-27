@@ -68,7 +68,7 @@ export const ENTREE = Object.freeze({
     faux: 'Ça alors !',
     tonPari: 'Ton pari : {position}.',
     saReponse: '{pseudo} : {position}',
-    lAssemblee: 'L’Assemblée',
+    lAssemblee: 'En vrai',
     texteSuivant: 'Texte suivant',
   }),
 

@@ -40,12 +40,12 @@ export const REPONDRE = Object.freeze({
      *  15 : tout invité devine d'abord les trois réponses d'entrée de qui l'invite (premier-jour-ux.md, partie 2). */
     inviterRaison: 'Invite un proche : il essaiera de deviner tes 3 premières réponses.',
     /** La question en tête de la carte du soir : ce que 18h apporte, sans rien dévoiler. Les mots du message de 18h
-     *  (`MESSAGES_18H`, formes « cartes » et « vote ») et de la révélation (« Et l'Assemblée ? »). Choisie par le serveur
+     *  (`MESSAGES_18H`, formes « cartes » et « vote ») et de la révélation (« Et en vrai ? »). Choisie par le serveur
      *  (`EtapeEnAttendant.ceSoir`, E1) : `cartes`, puis `vote` ; pas de question pour les titres seuls, ni les soirs
      *  « Nouveau texte ». */
     accroche: Object.freeze({
       cartes: 'Qui avait dit quoi ?',
-      vote: 'Qu’a voté l’Assemblée ?',
+      vote: 'Adopté ou rejeté ?',
     }),
     /** Le compte à rebours dit l'heure du rendez-vous et ce qu'il reste (« Nouveau texte » les soirs sans révélation, E1). */
     revelationA: 'Révélation à 18h, dans {h} h {mm}',

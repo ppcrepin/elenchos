@@ -19,7 +19,7 @@ test('le texte du message de 18h : un des six, selon ce qui attend (E1) ; à l�
         const t = texteDuMessage18h({ avaitDesCartes: cartes, avaitReponduAuTexteRevele: vote, titresCeSoir: titres });
         assert.ok((MESSAGES_18H as readonly string[]).includes(t));
         assert.equal(t.includes('Qui avait dit quoi'), cartes);
-        assert.equal(t.includes('Le vote'), !cartes && vote);
+        assert.equal(t.includes('Adopté ou rejeté ?'), !cartes && vote);
         assert.equal(t.endsWith('les titres de la semaine.'), titres);
         vus.add(t);
       }

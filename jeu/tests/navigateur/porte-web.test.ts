@@ -87,7 +87,7 @@ const CARTE: CarteAccord = {
 const OUVERT: LienOuvert = { etat: 'ouvert', mode: 'invite', invitant: THOMAS, dejaInscrit: false, premierTexte: texteDe(1), reprise: null };
 const revelationDe = (rang: 1 | 2 | 3): RevelationEntree => ({
   rang, pari: { position: 2, verdict: rang === 2 ? 'faux' : 'juste' }, reponseInvitant: { position: 2, raison: { rang: 1, texte: `Argument numéro 1 du texte ${rang}.` } },
-  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026. Le Sénat devait encore voter.' },
+  vote: { titre: 'Texte adopté.', ligne: 'Le 9\u00a0octobre 2026, à l’Assemblée nationale. Le Sénat devait encore voter.' },
   auteurTexte: 'Proposé par Alice Exemple, députée, Groupe inventé des Aulnes.',
   taRaison: 'Ta raison, «\u00a0Argument numéro 2\u00a0», était l’argument de Bruno Fictif, député, Groupe inventé des Bouleaux.',
 });
@@ -121,7 +121,7 @@ const REVELATION: Revelation = {
   etapes: [
     { id: 'a-1', type: 'attribution', cercle: FAMILLE, rang: 1, total: 1, points: { aujourdhui: 1, semaine: 1 },
       carte: { position: 4, raison: { rang: 1, texte: 'Aucun enfant ne devrait sauter le déjeuner.' }, pari: { visage: HUGO, pourquoi: null }, auteur: HUGO, verdict: 'juste', saRaison: null } },
-    { id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 9\u00a0octobre 2024. Le Sénat devait encore voter.' },
+    { id: 'vote', type: 'vote', vote: { titre: 'Texte rejeté.', ligne: 'Le 9\u00a0octobre 2024, à l’Assemblée nationale. Le Sénat devait encore voter.' },
       avis: [{ cercle: FAMILLE, avis: { ligne: 'Ton cercle, lui, l’aurait adopté.', comptes: [0, 1, 0, 3, 1], milieu: [4] } }] },
   ],
   reprise: null, jour: '2026-12-15',
