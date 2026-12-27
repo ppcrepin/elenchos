@@ -4271,6 +4271,17 @@ Après l'envoi de la version corrigée (`motion-fil4`, D-173 point 5), le porteu
 3. **La question de la promesse dans la vidéo** (D-173 point 3, D-091), qui devait suivre son visionnage, est reprise dans ces propositions : la promesse y figure comme une option parmi d'autres.
 4. **Après son choix** : insertion, puis un nouveau test à l'aveugle (D-173 point 2 : toute retouche d'image demande de nouveaux spectateurs), puis l'envoi.
 
+### D-177 — Vidéo : « Tu crois connaître tes proches ? Et toi-même ? » avant le logo · Décidé (27 décembre 2026)
+
+Message « trois propositions pour le message avant le logo » (`etape-6/rapports/video-fin-message-*.md` : Game design, UX, Mouvement ; Cohérence, compatible avec réserves ; le Vérificateur, OK avec corrections mineures ; corrections faites), lu par le porteur (« J'ai lu »). Question « Message » (QCM), réponse : « Proches, et toi-même (Recommandé) ».
+
+1. **Le carton** : « Tu crois connaître tes proches ? Et toi-même ? », seul, entre le portrait et le logo ; « Et toi-même ? » entre un peu après, sur sa ligne. La proposition est née chez Game design et chez UX, chacun de son côté ; Mouvement, qui ne l'avait pas vue, préférait « Tu crois connaître tes proches ? » seul, plus court. Options non retenues : cette phrase seule ; « Tu crois te connaître ? Et connaître tes proches ? » ; la promesse.
+2. **Un seul message à la fin** : la question du carton, puis sa réponse, « Mettre à l'épreuve ce qu'on croit savoir. ». C'est la lecture de l'équipe, que le message lui rendait (« à vous de dire si la fin garde un seul message ») ; il a choisi après l'avoir lue. **Complète D-086 point 1** (le nom et son sens tiennent, une question les précède) ; D-085 point 3 tient dans cette lecture. Répond à D-084 point 4 et à D-176.
+3. **La durée : environ 46,5 s.** Le message disait : « la choisir, c'est accepter ce dépassement ». **Lève, pour cette vidéo, la limite de 45 s** de D-160 point 3 et de D-173 point 3. Deux mesures de musique de plus ; la couture de 38,4 s disparaît (Mouvement) ; le chiffre exact est celui du rendu.
+4. **La promesse reste hors de la vidéo** : elle était la quatrième option, non choisie. **Confirme D-091** et clôt la question de D-173 point 3 et de D-176 point 3.
+5. **La suite (D-176 point 4)** : insertion par le constructeur selon le plan de Mouvement (`video-fin-message-mouvement.md`, le carton à 37,80 s sur les visages du portrait, la mention du bas jusqu'à la fusion, D-152 point 8) ; relectures ; nouveau test à l'aveugle avec deux nouveaux spectateurs (D-173 point 2) ; envoi si le test réussit.
+6. **À vérifier avec de vraies personnes** (Game design, UX) : « Que veut dire « Et toi-même ? » ? » ; « Le portrait de la fin, c'est le portrait de qui ? » ; la fin paraît-elle longue ?
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
