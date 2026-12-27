@@ -637,6 +637,7 @@ test('les mots du navigateur, vérifiés au démarrage : un mot qui manque fait 
     ['n6.remplacer absent', { ...WEB, n6: sansCle(WEB.n6, 'remplacer') }],
     ['n6.remplacer.de vide', n6({ remplacer: { de: '', par: 'ton téléphone' } })],
     ['n6.remplacer.par, pas un texte', n6({ remplacer: { de: 'ton iPhone' } })],
+    ['n6.remplacer.par vide', n6({ remplacer: { de: 'ton iPhone', par: '' } })],
     ['un ajout sans partie', ajout0((a) => sansCle(a, 'partie'))],
     ['un ajout sans `apres`', ajout0((a) => sansCle(a, 'apres'))],
     ['un ajout dont `apres` est vide', ajout0((a) => ({ ...a, apres: '' }))],

@@ -170,7 +170,7 @@ export function verifierLesMotsDuNavigateur(W: unknown): MotsDuNavigateur {
   if (!texte(pages, 'description') || !texte(champ(pages, 'ordinateur'), 'titre') || !texte(champ(pages, 'ordinateur'), 'ouvrir')
     || !plein(champ(pages, 'confidentialite'), 'titre')
     || !Array.isArray(retirer) || !retirer.every((r) => plein(r, 'partie') && plein(r, 'debut'))
-    || !plein(remplacer, 'de') || !texte(remplacer, 'par')
+    || !plein(remplacer, 'de') || !plein(remplacer, 'par')
     || !Array.isArray(ajouts) || ajouts.length === 0 || !ajouts.every((a) => plein(a, 'partie') && plein(a, 'apres') && plein(a, 'ligne'))) {
     throw new Error('pages : les mots de web/textes-web.js (WEB.pages, WEB.n6) sont incomplets');
   }
