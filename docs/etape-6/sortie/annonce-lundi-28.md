@@ -8,7 +8,7 @@ Votre « allez-y », donné dans la question qui suit, vaudra pour les deux. Lun
 
 1. Le matin, installez-vous devant votre PC, votre iPhone à portée de main, et écrivez-nous « Je suis prêt. » Nous lançons alors la mise en ligne. Ne répondez pas encore au texte du jour.
 2. Nous vous écrivons quand la version est partie. Cinq minutes après, faites le contrôle chez Scalingo, décrit plus bas. Écrivez-nous « Les quatre mots y sont. »
-3. Tout de suite après, jetez un coup d'œil à l'iPhone, à Chrome et à la page publique, comme décrit plus bas. Écrivez-nous « iPhone : normal. Chrome : la phrase y est. » puis « La page : la partie y est. »
+3. Tout de suite après, jetez un coup d'œil à l'iPhone et à Chrome, puis à la page publique de confidentialité, comme décrit plus bas. Écrivez-nous « iPhone : normal. Chrome : la phrase y est. » Puis, après la page : « La page : la partie y est. »
 4. Ensuite seulement, faites vos deux réglages chez Scalingo, l'alerte du nettoyage et la version minimale, avec leur guide. Le serveur redémarre alors une seconde fois : c'est attendu, et le guide a son propre contrôle.
 5. Nous vous écrivons quand la nouvelle application est dans TestFlight. Elle devrait arriver moins d'une heure après la mise en ligne : c'est une estimation, sans garantie. Installez-la, puis écrivez-nous son numéro, sans doute `1.0 (26)`.
 6. Répondez au texte du jour avec elle : avant 18h, et avant 17h si vous envoyez le soir même, pour la vidéo.
@@ -27,7 +27,7 @@ Dans « Qui, durée, droits », ces passages changent :
 
 Dans Chrome, ces phrases paraissent quand on recharge la page. La page publique de confidentialité les montre tout de suite. Sur l'iPhone, elles arrivent avec la nouvelle application : la version 25, celle de dimanche, garde les anciennes.
 
-Deux autres changements, pour ceux qui jouent dans Chrome. Dans Chrome, « Qui, durée, droits » perd trois lignes qui ne parlent que de l'iPhone : le Mac, l'App Store et la relecture d'Apple. Et la page publique de confidentialité gagne une courte partie à la fin, « Si tu joues dans un navigateur ». Elle reprend les deux lignes sur Chrome que votre père lit déjà dans le jeu. Apple lira cette page. Sur l'iPhone, rien ne change.
+Deux autres changements viennent de Chrome. Dans Chrome, « Qui, durée, droits » perd trois lignes qui ne concernent que l'application iPhone : le Mac, l'App Store et la relecture d'Apple. La page publique de confidentialité, elle, gagne une courte partie à la fin : « Si tu joues dans un navigateur ». Elle reprend les deux lignes sur Chrome que votre père lit déjà dans le jeu. Apple lira cette page. Ces deux changements ne touchent pas l'application iPhone.
 
 La carte d'accord ne change pas : personne n'a à redonner son accord. Rien d'autre ne change à l'écran. Les quatre images de la fiche de l'App Store ne changent pas : nous avons relancé l'outil qui les fabrique, et les images sont identiques.
 
@@ -59,7 +59,13 @@ Puis, tout de suite :
 
 Écrivez-nous alors « iPhone : normal. Chrome : la phrase y est. » Si l'un ne va pas, écrivez-nous seulement « iPhone » ou « Chrome ».
 
-Enfin, sur votre PC, ouvrez la page publique des données : https://elenchos.osc-fr1.scalingo.io/confidentialite. Descendez tout en bas. La dernière partie doit s'appeler « Si tu joues dans un navigateur ». Écrivez-nous « La page : la partie y est. », ou « La page » si elle n'y est pas. Nous ne pouvons pas ouvrir cette page nous-mêmes. Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé. Nous vous recommandons alors de n'envoyer à Apple qu'une fois la version du lundi remise ; d'ici là, les textes tiennent jusqu'au mercredi 30.
+Si l'iPhone n'affiche rien, nous vous guidons pour remettre la version du dimanche, jamais de 17h30 à 18h30 : rien n'est perdu, la base n'a pas changé. Nous vous recommandons alors de n'envoyer à Apple qu'une fois la version du lundi remise ; d'ici là, les textes tiennent jusqu'au mercredi 30.
+
+Enfin, sur votre PC, ouvrez la page publique de confidentialité, à cette adresse :
+
+`https://elenchos.osc-fr1.scalingo.io/confidentialite`
+
+Rechargez-la (touche F5), puis descendez tout en bas. La dernière partie, après « Mentions légales », doit s'appeler « Si tu joues dans un navigateur ». Écrivez-nous « La page : la partie y est. », ou « La page » si elle n'y est pas. Nous vous le demandons parce que nous ne pouvons pas ouvrir cette page nous-mêmes. Si elle n'y est pas, nous cherchons pourquoi, et l'envoi à Apple attend notre réponse.
 
 Chez votre père, rien à faire pour cette mise en ligne : sa page continue de marcher. Pour vos deux réglages, le guide dit ce qu'elle peut montrer après leur redémarrage.
 
@@ -91,7 +97,7 @@ Le corps est récrit par l'orchestrateur, d'après :
 - **La revue de code des deux commits** (`rapports/annonce-lundi-28-revue-de-code.md`) : aucun constat bloquant. À corriger après : la panne de la lecture de session part à la taille fixe sans qu'aucun seau la compte (`serveur.ts:414`) ; deux remarques (plafond du 401, le test du 429 sur un seul chemin) ; `FORMAT.md` partie 7 déjà alignée par Contenu (`22624ce0`).
 - **Relu ensuite** par le Vérificateur (`rapports/annonce-lundi-28-verificateur.md`, OK avec corrections) : appliqué 4 (le retour et l'envoi qui attend), 5 (« au plus tôt »), 8 (le tiret du dimanche non joué), 9 (« Je suis prêt. » distinct de l'« allez-y », les deux réglages nommés, « avant 17h » pour la vidéo, le point 7, la phrase des heures) ; dans les autres fichiers : 1 (note), 2 (pas-à-pas), 3, 6, 10 (chemin), 7 et 7 bis (journal), 11 (annonce du dimanche), 12 (guide de l'alerte). Cohérence est repassée sur l'alignement (`rapports/annonce-lundi-28-coherence-2.md`, compatible avec réserves) : appliqué A (la condition (b) : « avec la 25 ou une version plus récente », le porteur jouant sur son iPhone depuis le 23 décembre), la parenthèse du dimanche non joué (déjà corrigée après le Vérificateur), « envoi le mardi 29 » dans « Le trou d'UX », « Si la version du dimanche est remise », le renvoi « Le contrôle », le statut de la ligne aux joueurs ; au journal, la case à pourvoir sans objet, le jeudi 31 avec sa condition, la version d'avant seule après le lundi, la branche qui ne recule pas. Le cas d'un message aux joueurs déjà parti puis d'une version retirée : à demander à Juridique s'il se présente (la page dirait alors moins que le message).
 
-**Ajouté le 27 décembre, après-midi** (orchestrateur) : la correction de Chrome (D-175), fusionnée après Juridique, UX, deux revues de code, Cohérence et le Vérificateur (`rapports/partager-chrome-correction-verificateur.md`, OK avec corrections mineures ; ses corrections 1 et 2 sont ici, la 2 à confirmer par UX et Juridique). Les tests sont refaits sur la tête (`rapports/version-lundi-tests-tete.md`). Le geste de la page publique s'ajoute à la liste bornée de ce que le porteur nous écrit (D-175). Ces ajouts repassent par Cohérence et le Vérificateur.
+**Ajouté le 27 décembre, après-midi** (orchestrateur) : la correction de Chrome (D-175), fusionnée après Juridique, UX, deux revues de code, Cohérence et le Vérificateur (`rapports/partager-chrome-correction-verificateur.md`, OK avec corrections mineures ; ses corrections 1 et 2 sont ici, la 2 à confirmer par UX et Juridique). Les tests sont refaits sur la tête (`rapports/version-lundi-tests-tete.md`). Le geste de la page publique s'ajoute à la liste bornée de ce que le porteur nous écrit (D-175). UX (`rapports/annonce-lundi-28-chrome-ux.md`) : un seul nom pour la page, le paragraphe des deux changements récrit, le paragraphe du retour remis à sa place, l'adresse seule sur sa ligne, F5 et le repère « après Mentions légales », ce qui suit « La page » (sans « le jeu marche quand même », qu'aucune source ne garantit). Juridique (`rapports/partager-chrome-points-renvoyes-juridique.md`) confirme « est seulement plus précise qu'avant », et que le geste de la page vaut sa condition 5. Ces ajouts repassent par Cohérence et le Vérificateur.
 
 ### D'où vient chaque paragraphe
 

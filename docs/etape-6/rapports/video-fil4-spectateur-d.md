@@ -1,4 +1,27 @@
-<!-- Spectateur D à l'aveugle (modèle de relecture, sans instructions du projet), recopié mot pour mot par l'orchestrateur (27 décembre 2026). -->
+<!-- Avis du spectateur à l'aveugle D (agent de type Explore, lancé sur le modèle de relecture, sans les instructions du projet ; sur trois planches d'images, une par seconde, de la vidéo corrigée « motion-fil4 » du 27 décembre ; nouveau spectateur, D-173 point 2), recopié mot pour mot par l'orchestrateur (27 décembre 2026). -->
+
+**Le brief, recopié tel qu'envoyé** (D-173 point 2 ; seuls les chemins sont abrégés) :
+
+> Tu es un spectateur qui découvre une courte vidéo publicitaire pour une application de téléphone. Tu ne sais rien de cette application. N'ouvre aucun fichier autre que les trois images ci-dessous, ne cherche rien d'autre, n'utilise aucune autre information.
+>
+> Les trois images sont des planches : chacune montre jusqu'à 16 images de la vidéo, une par seconde, de gauche à droite puis de haut en bas, avec l'heure dans la vidéo en haut à gauche. La vidéo dure 42 secondes ; il y a de la musique, sans voix.
+> - (scratchpad) sp-d/1.png (0 à 15 s)
+> - (scratchpad) sp-d/2.png (16 à 31 s)
+> - (scratchpad) sp-d/3.png (32 à 41 s)
+>
+> Regarde-les dans l'ordre, puis réponds franchement, en français, comme un spectateur ordinaire, AVEC TES PROPRES MOTS (ne recopie pas les phrases écrites dans la vidéo) :
+> 1. En deux phrases : que fait cette application ? Que fait celui qui l'utilise ?
+> 2. Dans l'histoire montrée, qui devine quoi, et que se passe-t-il à la fin ?
+> 3. Raconte l'histoire de la vidéo, seconde par seconde en gros, telle que tu la comprends.
+> 4. À quel moment as-tu compris ce que fait l'application ? Si jamais, dis-le.
+> 5. Ce que tu n'as pas compris, ou ce qui t'a perdu, avec la seconde.
+> 6. Une note de 0 à 10 : « après la vidéo, je saurais expliquer l'application à un ami ».
+> Ne devine pas pour faire plaisir : si tu ne comprends pas, dis-le.
+>
+> Commence ta réponse par la ligne « # Avis du spectateur D ».
+
+---
+
 
 # Avis du spectateur D
 
