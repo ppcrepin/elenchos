@@ -229,7 +229,7 @@
 - Au « Je commence. », constater que le porteur a vu la révélation de lundi avec la version 28 (D-188 point 11) ; sinon, le titre de 8.2 change.
 - Aucun morceau ne part de 17h30 à 18h30.
 - Le morceau 6.1 part à 16h au plus tard. Si la tâche 5 n'est pas finie à 16h, 6.1 part quand même : seule la tâche 6 a une heure ferme. La tâche 5 reprend après 18h30, et « Tout est prêt » attend sa phrase de fin (seul cas où l'ordre de D-190 point 1 se déplace).
-- Après « Le lien ouvre Safari. » : la conduite de Back-end (`rapports/si-le-lien-ouvre-safari-backend.md`, en cours) ; « Tout est prêt » attend.
+- Après « Le lien ouvre Safari. » : la partie « Si le lien ouvre Safari », plus bas, et son aiguillage ; « Tout est prêt » attend.
 - « Tout est prêt pour l'envoi » et 8.1 ne partent qu'après « Les vidéos sont sur mon PC. », une fois lues les captures de la tâche 5, et sans signal en attente (« Le lien ouvre Safari. », « Portrait de Camille : pas vu. », un défaut sur l'iPad, « Ce n'est pas le Cercle de démonstration. », « Je ne retrouve pas mon cercle. »). Ce message garde une ligne sur les notes (D-143 point 3, pas-à-pas 1.9, D-190 point 6 ter) : le texte vient prêt à coller, et dit si la phrase de l'iPad en est retirée.
 - Le morceau 9 ne part qu'après lecture des captures de 8.1 et de 8.2.
 - Après « À 17h, ce n'est pas fini » : le porteur est hors de son compte. Lui envoyer à 18h30 les gestes 1 à 3 de 7.4 ; le jour de l'envoi redevient son choix (D-163, D-102 point 3).
@@ -396,7 +396,7 @@
 > **Si ça bloque**
 > - L'écran dit que le lien ne marche pas : vous êtes sans doute encore connecté. Arrêtez l'enregistrement. Refaites les gestes 7 et 8 du morceau précédent, puis reprenez ici au geste 1.
 > - Le lien ouvre Safari : arrêtez l'enregistrement, et écrivez-nous seulement « Le lien ouvre Safari. »
-> - À 17h, ce n'est pas fini : arrêtez-vous là, sans rien effacer, et écrivez-le-nous.
+> - À 17h, ce n'est pas fini : arrêtez-vous là, sans rien effacer. Écrivez-nous seulement : « À 17h, ce n'est pas fini. »
 >
 > Écrivez-nous seulement : « Enregistrement arrêté, avant Google. »
 >
@@ -416,7 +416,7 @@
 >
 > **Si ça bloque**
 > - Vous avez touché « Continuer avec Apple » : vous êtes dans votre vrai compte, et rien n'y est perdu. Ne touchez pas « Tout effacer ». Écrivez-le-nous : nous vous dirons où reprendre.
-> - À 17h, ce n'est pas fini : arrêtez l'enregistrement, ne touchez plus à rien, et écrivez-le-nous.
+> - À 17h, ce n'est pas fini : arrêtez l'enregistrement, ne touchez plus à rien. Écrivez-nous seulement : « À 17h, ce n'est pas fini. »
 >
 > Jamais les vidéos, ni une capture d'Elenchos : elles montrent des réponses.
 >
@@ -426,6 +426,133 @@
 > Si le portrait de Camille ne s'est pas ouvert, ou s'il était vide, ajoutez : « Portrait de Camille : pas vu. »
 >
 > ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans le lien, sans votre adresse Gmail, et sans aucune réponse du jeu.
+
+### Si le lien ouvre Safari (secours de la tâche 6)
+
+*Pour l'équipe : écrits par UX (`rapports/si-le-lien-ouvre-safari-ux.md`) d'après Back-end (`rapports/si-le-lien-ouvre-safari-backend.md`), relus par Cohérence (`rapports/si-le-lien-ouvre-safari-coherence.md`, compatible avec réserves) et le Vérificateur (`rapports/si-le-lien-ouvre-safari-verificateur.md`, OK avec corrections) ; corrections des deux appliquées par l'orchestrateur, dont le geste de recopie sorti en morceau à part, l'heure limite à 16h30, les mots de lundi (« Serveur », « Apple ») et la question du report écrite d'avance.*
+
+**Aiguillage si le lien ouvre Safari** (pour l'équipe, à ne pas coller)
+- Après « Le lien ouvre Safari. » : envoyer 6.2 bis. « Tout est prêt » attend.
+- Après la phrase de 6.2 bis :
+  - « Lien : autre début. » : envoyer 6.2 bis-r (recopier le lien), avant 16h30 seulement. Après 16h30 : la question du report.
+  - « Lien : conforme. » avec « Message de 18h : arrive. » (ou « arrivé » lundi), et la tâche 3 a dit « Ancienne version remise : non. » : envoyer 6.2 quater. Lundi 28 vers 15h43, le porteur a écrit « Serveur oui, Apple oui » (D-191 point 6).
+  - Tous les autres cas (un message de 18h pas sûr, une ancienne version remise) : envoyer 6.2 ter.
+- Après la phrase de 6.2 bis-r :
+  - « Lien : recopié. Enregistrement arrêté, avant Google. » : on passe à 6.3 comme d'habitude. En tête de 8.4, mettre : « Au geste 2, ne prenez pas « Copier l'adresse du lien ». Sélectionnez le lien avec la souris, puis faites Ctrl+C. »
+  - « Lien recopié : Safari. » : comme « Lien : conforme. » ci-dessus (6.2 quater ou 6.2 ter).
+  - « Lien : pas recopié. » ou « Lien : coupé. » : la cause demeure ; ni 6.2 ter ni 6.2 quater ne partent. Un morceau adapté à sa messagerie est à écrire, ou la question du report est posée.
+- Après la phrase de 6.2 ter :
+  - « Serveur : oui. Apple : oui. », sans « Équipe : différente. » : envoyer 6.2 quater.
+  - « Serveur : non. » ou « Équipe : différente. » : c'est la cause 1 de Back-end (un réglage chez Scalingo, geste du porteur, jamais de 17h à 18h30 ; puis attendre qu'Apple relise).
+  - « Apple : non. » : c'est la cause 2 (attendre qu'Apple relise).
+  - « Serveur : téléchargé. » ou « Apple : rien de lisible. » : le geste ne conclut pas ; 6.2 quater ne part pas sans l'avis de Back-end.
+  - Dans ces quatre derniers cas, 6.2 quater ne part pas : la question du report.
+- 6.2 quater ne part pas après 16h30 : il faut environ 7 minutes pour réinstaller, puis 20 pour filmer, avant 17h. Passé 16h30, la question du report. S'il choisit le mercredi, la réinstallation se fait ce jour-là, après 6.1.
+- Après « Après réinstallation : Safari. » : aucune cause connue ; on s'arrête, et la question du report est posée.
+- Après « TestFlight : » suivi d'un numéro, ou « À 17h, ce n'est pas fini. » pendant 6.2 quater : demander d'abord si Elenchos est sur l'iPhone. S'il n'y est pas, il se réinstalle avant les gestes 1 à 3 de 7.4, hors de 17h30 à 18h30. Un autre numéro que `1.0 (28)` ne s'installe pas sans l'équipe (D-163).
+- Si 6.2 quater a été fait, mettre en tête de 7.4 : « Au geste 3, « Recevoir le message de 18h » sera sans doute éteint, à cause de la réinstallation. Touchez-le. L'iPhone demande alors d'autoriser les notifications ▲ : touchez **Autoriser** ▲. »
+- Si la vidéo ne s'est pas faite : envoyer à 18h30 les gestes 1 à 3 de 7.4, une fois Elenchos `1.0 (28)` sur l'iPhone. Le compte de la vidéo n'a pas encore été créé : il n'y a rien à effacer.
+- **La question du report** : chaque fois que le lien n'a pas ouvert Elenchos à temps, l'équipe ne décide pas. Elle envoie le message du report, seul ; au « J'ai lu », le QCM (D-102 point 3, D-163, D-082).
+
+**Morceau 6.2 bis, après « Le lien ouvre Safari. »**
+
+> **Si le lien ouvre Safari** (3 minutes, sur votre iPhone)
+>
+> Le lien aurait dû ouvrir Elenchos. Ces coups d'œil nous disent pourquoi il ne l'a pas fait. Vous ne changez rien, et vous n'ouvrez pas Elenchos vous-même. Votre compte ne risque rien : vous y revenez ce soir, à partir de 18h30, quoi qu'il arrive.
+>
+> **Notre recommandation.** Ne pas envoyer tant que le lien ouvre Safari : c'est par ce lien que la personne d'Apple entre dans le cercle de démonstration. Si le lien n'ouvre pas Elenchos à temps, nous vous recommanderons de passer l'envoi au mercredi 30. Ce sera votre décision : nous vous poserons la question.
+>
+> 1. Dans Safari, fermez l'onglet ouvert par le lien ▲. Ne touchez rien sur la page : ni « Installer », ni « Jouer ».
+> 2. Ouvrez **Notes**, puis la note du lien. Ne touchez pas le lien. Lisez seulement son début : commence-t-il exactement par `https://elenchos.osc-fr1.scalingo.io/invitation#lien=` ? Sinon, il commence peut-être par une adresse de Google ou de Microsoft.
+> 3. Une question, sans rien ouvrir. D'habitude, le message de 18h d'Elenchos arrive-t-il sur cet iPhone ?
+>
+> Copiez cette phrase. Changez seulement ce qui n'est pas vrai pour vous :
+> « Lien : conforme. Message de 18h : arrive. »
+> Si le début du lien est autre, « conforme » devient « autre début ». « arrive » peut devenir « n'arrive pas » ou « je ne sais pas ».
+>
+> Ne nous envoyez jamais le lien, ni une capture de la note.
+>
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans le lien.
+
+**Morceau 6.2 bis-r, seulement après « Lien : autre début. », avant 16h30**
+
+> **Recopier le lien** (5 minutes, sur votre iPhone)
+>
+> Votre messagerie a sans doute remplacé le lien par une adresse à elle. Vous recopiez l'adresse telle qu'elle s'affiche.
+>
+> 1. Ouvrez l'e-mail « Elenchos : lien du relecteur ». Sélectionnez l'adresse telle qu'elle s'affiche, comme un texte ordinaire ▲. Prenez-la en entier, jusqu'à son dernier signe. Ne prenez pas « Copier le lien ». Touchez **Copier** ▲.
+> 2. Dans la note, effacez l'ancien lien, puis collez le nouveau. Il doit maintenant commencer par `https://elenchos.osc-fr1.scalingo.io/invitation#lien=`.
+> 3. Reprenez le morceau « Filmer l'arrivée de la personne d'Apple » au geste 1.
+>
+> - Elenchos s'ouvre sur l'invitation de Camille : suivez ce morceau jusqu'au bout. Écrivez-nous alors seulement : « Lien : recopié. Enregistrement arrêté, avant Google. »
+> - Elenchos s'ouvre, mais dit que le lien ne marche pas : le lien est sans doute coupé. Arrêtez l'enregistrement. Écrivez-nous seulement : « Lien : coupé. »
+> - Safari s'ouvre encore : arrêtez l'enregistrement, et fermez l'onglet sans rien y toucher. Écrivez-nous seulement : « Lien recopié : Safari. »
+> - Vous n'arrivez pas à sélectionner l'adresse : écrivez-nous seulement : « Lien : pas recopié. »
+>
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans le lien.
+
+**Morceau 6.2 ter, après la phrase de 6.2 bis ou de 6.2 bis-r, sauf si l'aiguillage envoie 6.2 quater**
+
+> **Deux pages à regarder sur le PC** (5 minutes, 10 avec le geste 5, sur votre PC personnel)
+>
+> Pour que le lien ouvre Elenchos, notre serveur publie un petit fichier, et Apple en garde une copie. Vous ouvrez ces deux pages pour les regarder. Vous ne changez rien.
+>
+> Ne nous envoyez ni capture ni copie de ces pages. Maintenant, ou après 18h30. Jamais de 17h30 à 18h30.
+>
+> 1. Copiez cette adresse, collez-la dans la barre d'adresse de Chrome, puis appuyez sur Entrée :
+>    `https://elenchos.osc-fr1.scalingo.io/.well-known/apple-app-site-association`
+>    Une ou quelques lignes de texte s'affichent ▲. Le mot `applinks` doit être au début. Si Chrome propose une case à cocher au-dessus du texte, ne la cochez pas.
+> 2. Faites Ctrl+F. Collez `io.github.ppcrepin.elenchos`, puis appuyez sur Entrée. La barre de recherche ne doit pas afficher `0/0` ▲.
+>    - Les deux sont vrais : gardez cet onglet ouvert, et passez au geste 3.
+>    - Un fichier se télécharge au lieu de s'afficher : ne l'ouvrez pas. Arrêtez-vous là. Écrivez-nous seulement : « Serveur : téléchargé. »
+>    - Sinon (une page d'erreur, un autre texte, ou `0/0`) : arrêtez-vous là. Écrivez-nous seulement : « Serveur : non. »
+> 3. Ouvrez un nouvel onglet avec Ctrl+T. Copiez cette adresse, collez-la, puis appuyez sur Entrée :
+>    `https://app-site-association.cdn-apple.com/a/v1/elenchos.osc-fr1.scalingo.io`
+>    C'est la copie d'Apple ▲.
+> 4. Faites Ctrl+F avec `io.github.ppcrepin.elenchos`. Puis comparez les 10 lettres et chiffres juste avant `.io.github` à ceux du premier onglet.
+>    - Vous le trouvez, et les 10 signes sont les mêmes : « Apple : oui. »
+>    - `0/0`, une page d'erreur, ou 10 signes différents, relus une seconde fois : « Apple : non. »
+>    - Une page blanche, ou un fichier qui se télécharge : « Apple : rien de lisible. »
+> 5. **Seulement si vous avez écrit « n'arrive pas » ou « je ne sais pas » pour le message de 18h.** Copiez `https://developer.apple.com/account`, collez-la dans un nouvel onglet, puis appuyez sur Entrée. Connectez-vous : Apple envoie un code sur votre iPhone ▲. Ouvrez **Membership** ▲. Comparez l'identifiant d'équipe (Team ID) ▲ aux 10 signes du premier onglet. Ne nous l'écrivez jamais.
+>
+> Copiez cette phrase. Changez seulement ce qui n'est pas vrai pour vous :
+> « Serveur : oui. Apple : oui. »
+> Après « Apple », « oui » peut devenir « non » ou « rien de lisible ». Si vous avez fait le geste 5, ajoutez « Équipe : identique. » ou « Équipe : différente. »
+>
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans recopier ces pages.
+
+**Morceau 6.2 quater, seulement si l'aiguillage l'envoie ; jamais après 16h30**
+
+> **Réinstaller Elenchos, puis rouvrir le lien** (7 minutes, puis la suite du film ; sur votre iPhone)
+>
+> Le fichier est en place, chez nous et chez Apple. Il reste une cause probable : en installant la version 28, l'iPhone n'a pas pris ce fichier en compte. D'après ce que nous savons de l'iPhone, une réinstallation corrige cela. Nous n'en sommes pas sûrs.
+>
+> **Ce que vous perdez.** Presque rien. Vous êtes déjà déconnecté, et votre compte, votre cercle et vos réponses sont sur notre serveur, pas dans l'application. L'iPhone oubliera sans doute que vous aviez autorisé le message de 18h. Ce soir, vous le rallumerez d'un toucher : nous vous dirons où. Nous l'avons lu dans le code, pas essayé sur un iPhone.
+>
+> **Quand.** Avant 17h, jamais après. S'il est plus de 17h quand vous lisez ce message, ne supprimez rien. Écrivez-nous seulement : « À 17h, ce n'est pas fini. »
+>
+> 1. Sur l'écran d'accueil, touchez longuement l'icône d'Elenchos, puis **Supprimer l'app** ▲. Confirmez la suppression ▲. Ne choisissez pas la ligne qui parle de l'écran d'accueil ▲ : l'application resterait installée.
+> 2. Ouvrez **TestFlight**. Sous Elenchos, lisez le numéro : il doit être `1.0 (28)` ▲. Alors seulement, touchez **Installer** ▲. S'il est autre, ou si TestFlight en propose plusieurs, arrêtez-vous. Écrivez-nous « TestFlight : », suivi du numéro.
+> 3. Vérifiez que l'iPhone est en Wi-Fi. Attendez deux minutes, sans ouvrir Elenchos.
+> 4. Reprenez le morceau « Filmer l'arrivée de la personne d'Apple » au geste 1 : relancez l'enregistrement, puis ouvrez le lien de la note comme au geste 2, par le menu ou d'un coup bref. À la première ouverture, TestFlight peut montrer un ou deux écrans d'explication ▲ : touchez **Suivant**, puis **Commencer à tester** ▲. Pendant le film, Elenchos peut vous proposer de recevoir le message de 18h, après votre réponse ▲ : n'y touchez pas.
+>    - Elenchos s'ouvre sur l'invitation de Camille : suivez ce morceau jusqu'au bout. Sa phrase de fin ne change pas.
+>    - Safari s'ouvre encore : arrêtez l'enregistrement, puis fermez l'onglet sans rien y toucher. Écrivez-nous seulement : « Après réinstallation : Safari. »
+>
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans le lien.
+
+**Le message du report, seul, quand le lien n'a pas ouvert Elenchos à temps** (puis, au « J'ai lu », le QCM ci-dessous)
+
+> **Le lien ouvre encore Safari**
+>
+> Nous n'avons pas trouvé à temps pourquoi le lien ouvre Safari. Or c'est par ce lien que la personne d'Apple entre dans le jeu.
+>
+> Si vous envoyez ce soir, elle risque de ne pas entrer. Les notes en anglais seraient aussi à réécrire et à faire relire : nous ne pensons pas y arriver ce soir.
+>
+> Mercredi, les textes d'avance suffisent encore. Nous chercherons la cause d'ici là.
+>
+> Dites-nous quand vous avez lu : nous vous poserons la question.
+
+*Le QCM (pour l'équipe) : question « Le lien ouvre encore Safari. Que décidez-vous pour l'envoi ? » ; en-tête « Envoi » ; options « Reporter au mercredi 30 (Recommandé) » — la personne d'Apple entre par ce lien, et mercredi les textes d'avance suffisent encore ; « Envoyer ce soir » — elle risque de ne pas entrer, et les notes seraient à réécrire et à faire relire. Adapter la première phrase du message si la cause est connue (un réglage chez Scalingo, ou la copie d'Apple à attendre).*
 
 ### Tâche 7 : la seconde vidéo, à partir de 18h30
 
@@ -517,6 +644,27 @@
 
 ### Tâche 8 : la page de la version
 
+**Le message « Tout est prêt pour l'envoi », après « Les vidéos sont sur mon PC. », si aucun signal n'attend** (voir l'aiguillage des tâches 5 à 9). *Pour l'équipe : écrit par UX, relu avec les morceaux de secours ; il ne part pas s'il y a un signal en attente, un défaut (iPad, portrait de Camille), « À 17h, ce n'est pas fini. », si la tâche 5 n'est pas finie, ni après « Les journaux du routeur sont allumés. », « Je ne trouve pas l'option. » ou « Ancienne version remise : oui. ». Variantes : [A] vide en temps normal ; « , après la réinstallation » ou « , après avoir recopié le lien » après le secours. [B] toujours là : « iPad : essayé. » venu seul donne « Vous avez essayé l'iPad : la phrase sur l'iPad reste. » ; « iPad : pas essayé. » donne « Vous n'avez pas essayé l'iPad : la phrase sur l'iPad est retirée. » [C] « par le menu » : retirer la puce ; « par un toucher bref » : « Chez vous, le menu de l'appui long ne proposait pas « Ouvrir dans Elenchos ». La phrase qui conseille ce menu est retirée. » « Au moins trois semaines » reprend la marge de 21 jours du chemin (partie 2) et du pas-à-pas 1.9 ; vrai le 29 comme le 30, seulement avec la version de lundi en ligne. Si le message part mercredi, ajuster « de la journée ».*
+
+> **Tout est prêt pour l'envoi** (1 minute de lecture)
+>
+> Nous avons lu vos phrases et vos captures de la journée, et fait nos propres vérifications. Tout est en ordre pour envoyer ce soir :
+> - le jeu en ligne est la version de lundi, avec au moins trois semaines de textes d'avance ;
+> - le lien de coupure est fait, et les deux réglages regardés chez Scalingo sont comme il faut. L'alerte du nettoyage reste pour après la réponse d'Apple ;
+> - le lien de la personne d'Apple ouvre bien le jeu : vous l'avez vu en filmant[A].
+>
+> **Les notes pour la personne d'Apple.** Ce texte en anglais lui explique le jeu. Selon vos réponses de la journée :
+> - [B]
+> - [C]
+>
+> Rien d'autre n'y change, sauf si une vidéo ne peut pas être jointe tout à l'heure : nous vous le dirions alors. Le texte vous viendra prêt à coller, à la fin de la page de la version. Vous n'aurez rien à couper.
+>
+> **Ce soir, il reste deux choses.**
+> 1. La page de la version, dans App Store Connect : environ 30 minutes, en quatre morceaux. Le premier suit ce message.
+> 2. L'envoi, qui est votre geste. Vous nous écrirez d'abord « Allez-y pour l'envoi à Apple. », puis vous cliquerez.
+>
+> Rien à nous écrire pour ce message.
+
 **Morceau 8.1, avec le message « Tout est prêt pour l'envoi »**. *Note d'équipe : si ce message donne une nouvelle description (pas-à-pas 1.9), elle remplace le bloc du geste 4.*
 
 > **La page de la version : les images et les textes** (8 minutes, sur votre PC personnel)
@@ -605,7 +753,7 @@
 >
 > ▲ : un mot d'écran non vérifié. App Store Connect peut être en anglais : le mot anglais est entre parenthèses. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans votre téléphone ni votre adresse.
 
-**Morceau 8.4, après la phrase de 8.3.** *Note d'équipe : à la place du repère, mettre un seul bloc, celui des « Notes à coller » ci-dessous, qui dépend de trois faits : l'iPad (7.3), l'ouverture du lien (6.3) et la vidéo jointe (8.3). Le porteur n'a rien à couper lui-même. La variante 1 ne vaut que si « iPad : essayé. » est venu seul : la phrase de l'iPad suppose un essai sans défaut (`sortie/juridique.md` 5.4). Si le porteur a ajouté un défaut, ou écrit « Portrait de Camille : pas vu. » (l'étape 4 des notes promet ce portrait), « Tout est prêt » ne part pas : l'équipe juge d'abord, et l'envoi avec un défaut connu est posé au porteur (D-188 point 4, D-102 point 3). Chaque retrait est dit au porteur en une ligne, en tête de ce morceau (D-102 point 1), puis reporté dans les quatre copies (D-117 point 4 d, D-190 point 6 ter).*
+**Morceau 8.4, après la phrase de 8.3.** *Note d'équipe : à la place du repère, mettre un seul bloc, celui des « Notes à coller » ci-dessous, qui dépend de trois faits : l'iPad (7.3), l'ouverture du lien (6.3) et la vidéo jointe (8.3). Le porteur n'a rien à couper lui-même. La variante 1 ne vaut que si « iPad : essayé. » est venu seul : la phrase de l'iPad suppose un essai sans défaut (`sortie/juridique.md` 5.4). Si le porteur a ajouté un défaut, ou écrit « Portrait de Camille : pas vu. » (l'étape 4 des notes promet ce portrait), « Tout est prêt » ne part pas : l'équipe juge d'abord, et l'envoi avec un défaut connu est posé au porteur (D-188 point 4, D-102 point 3). L'iPad et « Open in Elenchos » sont dits dans « Tout est prêt » ; la vidéo non jointe, en tête de ce morceau : « La vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe : la phrase qui l'annonce est retirée. » Chaque retrait est reporté dans les quatre copies (D-117 point 4 d, D-190 point 6 ter).*
 
 > **Les notes pour la personne d'Apple, puis le dernier coup d'œil** (8 minutes, sur votre PC personnel)
 >
