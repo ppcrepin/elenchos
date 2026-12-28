@@ -69,3 +69,15 @@ Inscrit par l'orchestrateur vers 8h50 (`depart-en-journee-critere-pret-verificat
 - **La perte remesurée** (C, D-187 sans délai et le code d'avant, sur les mêmes mondes) ne conditionne pas le chiffre ; elle conditionne toute question au porteur.
 - **Le double refus de la base** : hors de la borne, confirmé par le Vérificateur (« Ma borne ne joue pas »).
 - Les articles 4, 5, 6 et 13 ne bougent pas.
+
+## Quatrième ajout du 28 décembre, avant le premier chiffre (Vérificateur)
+
+Inscrit par l'orchestrateur vers 9h55 (`depart-en-journee-critere-lancer-verificateur.md`), sur les contrôles de Back-end (`depart-en-journee-critere-controles.md`). Les quatre conditions du troisième ajout sont remplies. Aucun chiffre de C n'existe.
+
+- **Le sixième cas** : sa définition est signée par Game design et inscrite ici avant le lancement de C (le Vérificateur approuve celle de Back-end ; si Game design en propose une autre, c'est la sienne qui s'inscrit, et le Vérificateur la relit). « Le premier refus seulement » est nommé comme limite, pas étendu.
+- **« Ne peut qu'ajouter »** : les paires du premier chiffre restent comptées même si le sixième cas les défait ; le complément n'ajoute que les paires nouvelles. Si une certitude du premier chiffre se révèle née des secondes rondes, le critère ne bouge pas : le cas est classé et revient au Vérificateur (article 13).
+- **Témoin du chemin des refus** : avant C, Back-end lit une seule chose dans la somme de V1 sur les 150 familles, déjà jouée : le chiffre 1 est-il non nul ? S'il est nul, le lanceur a un défaut sur le chemin des refus, et C ne se lance pas. S'il est non nul, on écrit « V1 prise sur les 150 familles ».
+- **La somme de C, deux vérifications de plus** : sur les mondes sans réponse en vol ni tardive, elle rend exactement 356 802 journées (le compte du test d'égalité), pas seulement un plancher ; et « le rejeu de C est attendu entre 18 678 336 et 40 millions de journées (V1 : 30 213 972). Hors de cette fourchette, Back-end explique l'écart avant de lire un chiffre du critère. » La fourchette sert à faire expliquer un écart, pas à bloquer.
+- **L'ordre de lecture du résultat** : « 1. La somme passe ou échoue. Si elle échoue, rien n'est lu. Un morceau arrêté par la limite de temps se rejoue seul, après suppression de son fichier ; un morceau fini ne se rejoue jamais. 2. Back-end donne les journées et les écrans vides par version. 3. Il donne ensuite, en une fois, les quatre chiffres, les deux comptes de l'article 9 et les genres, sur les deux univers. Aucun chiffre n'est lu morceau par morceau. 4. Le fichier de la somme est gardé tel quel. 5. Le rapport va à Game design, à Cohérence et au Vérificateur. L'article 13 s'applique sans exception. »
+- **Pas requis avant C** : la perte remesurée (due avant toute question au porteur ; pour D-187 sans délai sur tous les mondes, environ huit fois le coût de C) ; V2 sur les 150 familles ; la construction du sixième cas.
+- Les articles 4, 5, 6 et 13 ne bougent pas.
