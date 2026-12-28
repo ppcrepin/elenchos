@@ -167,17 +167,15 @@
 
 **Morceau 3.1 bis, seulement après « Je ne trouve pas l'option. »**
 
-> **Les journaux du routeur, encore un coup d'œil** (1 minute, sur votre PC)
+> **Les journaux du routeur, encore un coup d'œil** (1 minute, sur votre PC personnel)
 >
-> Sur la même page, regardez l'option **Router logs** ▲, sans y toucher.
+> Chez Scalingo, dans **Settings** ▲ › **Public Routing** ▲, regardez l'option **Router logs** ▲. N'y touchez pas, et ne nous envoyez pas de capture.
 >
-> - Un interrupteur gris, poussé à gauche ▲ : elle est éteinte. Écrivez-nous seulement : « Journaux du routeur : éteints. »
-> - Un interrupteur en couleur, poussé à droite ▲ : elle est allumée. Écrivez-nous seulement : « Les journaux du routeur sont allumés. »
-> - Vous ne trouvez rien de ce nom, ou vous ne savez toujours pas dire : écrivez-nous seulement « Je ne trouve toujours pas l'option. »
+> - Un interrupteur gris, poussé à gauche ▲ : elle est éteinte. Reprenez le morceau « Un coup d'œil chez Scalingo » au geste 4, et finissez-le. Sa phrase de fin commence bien par « Journaux du routeur : éteints. »
+> - Un interrupteur en couleur, poussé à droite ▲ : elle est allumée. Arrêtez-vous. Écrivez-nous seulement : « Les journaux du routeur sont allumés. » Nous vous guiderons.
+> - Vous ne la trouvez pas, vous voyez autre chose, ou vous ne savez toujours pas dire : arrêtez-vous. Écrivez-nous seulement : « Je ne trouve toujours pas l'option. » Nous vous guiderons.
 >
-> Ne nous envoyez pas de capture de cette page.
->
-> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans recopier de valeur.
+> ▲ : un mot ou un détail d'écran non vérifié. S'il ne ressemble pas à votre écran, écrivez-nous seulement : « Je ne trouve toujours pas l'option. »
 
 **Morceau 3.2, seulement après « COMPTE_PORTEUR : présent »**
 
@@ -425,9 +423,9 @@
 >
 > 1. Touchez **Continuer avec Google**. Jamais « Continuer avec Apple » : il vous ramènerait dans votre vrai compte.
 > 2. Tapez votre adresse Gmail et votre mot de passe. Si Google demande une confirmation ou un code, donnez-le à Google, sur l'iPhone. À nous, jamais. Puis touchez **Continuer** ▲.
-> 3. En haut de l'écran, Elenchos doit afficher « Tu as rejoint Cercle de démonstration. ». S'il affiche autre chose, votre cercle par exemple, arrêtez-vous. Ne touchez pas « Tout effacer », et écrivez-nous seulement : « Ce n'est pas le Cercle de démonstration. »
+> 3. Touchez l'onglet **Le Cercle**. Regardez le titre, en haut, sans y toucher : il doit afficher « Cercle de démonstration ». S'il affiche autre chose, votre cercle par exemple, arrêtez-vous. Ne touchez pas « Tout effacer », et écrivez-nous seulement : « Ce n'est pas le Cercle de démonstration. »
 > 4. Relancez l'enregistrement.
-> 5. Dans l'onglet **Aujourd'hui** ▲, jouez Deviner : ce sont les réponses d'hier de Camille, Sacha, Alex et Morgan. Puis Répondre : le texte du jour, l'avis, puis la raison.
+> 5. Touchez l'onglet **Aujourd'hui**, et jouez Deviner : ce sont les réponses d'hier de Camille, Sacha, Alex et Morgan. Puis Répondre : le texte du jour, l'avis, puis la raison.
 > 6. Dans **Le Cercle**, touchez le visage de Camille. Son portrait s'ouvre à côté du vôtre. Revenez en arrière. Si le portrait ne s'ouvre pas, ou s'il est vide, continuez, et dites-le dans votre phrase de fin.
 > 7. Arrêtez l'enregistrement. Deux vidéos sont maintenant dans **Photos**. Vous pouvez couper « Ne pas déranger » jusqu'au soir.
 >
