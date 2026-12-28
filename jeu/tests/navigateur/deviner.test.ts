@@ -458,6 +458,68 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     }
   });
 
+  test('refusée (`etape_incorrecte`), Aujourd’hui relu la présentant encore : rien ne repart au redessin ; elle repart, une fois, à chaque chargement suivant, et la manche s’ouvre', async () => {
+    // Le serveur refuse les deux premières ouvertures, et Aujourd'hui relu présente toujours la même manche, pas encore
+    // ouverte : une étape qui a changé, puis est revenue, entre deux lectures (premières secondes après 18h).
+    const srv = serveur({ avant: FERMEE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n <= 2 ? erreur('etape_incorrecte', 409) : undefined) });
+    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
+    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'deviner');
+      const avant = await texte(o.page);
+      // Le refus fait relire l'état et Aujourd'hui, une fois ; ni cette relecture ni le redessin ne la renvoient : pas
+      // de boucle. L'écran ne change pas : aucun mot, aucun bouton.
+      await attendre(async () => ouvertures() === 1 && aujourdhuis() >= 2);
+      await o.page.waitForTimeout(600);
+      assert.equal(ouvertures(), 1);
+      assert.equal(aujourdhuis(), 2);
+      assert.equal(await ligne(o.page), '');
+      assert.equal(await texte(o.page), avant);
+      // Le retour au premier plan recharge Aujourd'hui : elle repart, une fois ; refusée de nouveau, elle attend le
+      // chargement suivant.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => aujourdhuis() >= 3);
+      await attendre(async () => ouvertures() === 2);
+      await o.page.waitForTimeout(600);
+      assert.equal(ouvertures(), 2);
+      assert.equal(await ligne(o.page), '');
+      assert.equal(await texte(o.page), avant);
+      // Au chargement suivant, le serveur l'accepte : la manche s'ouvre.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.equal(ouvertures(), 3);
+      assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }, { cercle: FAMILLE.id }, { cercle: FAMILLE.id }]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('refusée (`etape_incorrecte`), Aujourd’hui relu passé à autre chose, puis la manche revient, pas encore ouverte : elle repart', async () => {
+    // L'étape change entre la lecture et l'ouverture (En attendant), puis revient à la même manche, au chargement suivant.
+    let rendre = (_a: Aujourdhui) => {};
+    const srv = serveur({ avant: FERMEE, geste: (n, route) => {
+      if (route !== 'POST /api/deviner/ouvrir' || n > 1) return undefined;
+      rendre(fini);
+      return erreur('etape_incorrecte', 409);
+    } });
+    rendre = srv.remettre;
+    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      assert.equal(ouvertures(), 1);
+      srv.remettre(FERMEE);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.equal(ouvertures(), 2);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
     let bascule = '2026-12-17T17:00:00.000Z';
     const srv = serveur({ avant: FERMEE, bascule: () => bascule });

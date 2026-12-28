@@ -63,9 +63,10 @@ const memoire = {
   /** Les manches dont l'ouverture est partie (une fois par manche et par écran), sous « jour du serveur:cercle ».
    *  @type {Set<string>} */
   ouvertures: new Set(),
-  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, ou une erreur affichée) : le cercle, et l'heure de
-   *  l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un nouveau chargement (le réseau revenu,
-   *  le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui montre l'échec : pas de boucle.
+  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, une erreur affichée, ou un refus qui fait relire
+   *  l'état) : le cercle, et l'heure de l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un
+   *  nouveau chargement (le réseau revenu, le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui
+   *  montre l'échec : pas de boucle.
    *  @type {null | { cercle: string, recuA: number }} */
   ouvertureRatee: null,
   /** 18h est passé pendant un geste : le refus, montré jusqu'à « Continuer ». */
@@ -285,6 +286,11 @@ async function envoyer(g, route, envoi, renvoi = false) {
       memoire.rendu = null;
       memoire.feuille = null;
       await g.actualiser();
+      // Une ouverture refusée ainsi a échoué, comme une ouverture sans réponse : après cette relecture, et pas avant, elle
+      // sort des ouvertures parties. Si Aujourd'hui présente encore la manche, elle repart une fois au premier dessin qui
+      // suit le chargement d'après, jamais au redessin de cette relecture-ci : pas de boucle. Sans cela, l'écran restait
+      // vide, sans mot ni geste, jusqu'à la fermeture de l'application (depart-en-journee-18h-pile-frontend.md, 2 b).
+      if (route === 'POST /api/deviner/ouvrir' && pour === generation) ouvertureRatee(envoi.cercle);
       return;
     }
     memoire.avis = g.messageErreur(code);
