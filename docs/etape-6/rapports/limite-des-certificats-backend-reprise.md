@@ -6,6 +6,8 @@
 - un journal réel a été lu ;
 - le porteur a donné son accord permanent.
 
+*Ajout de l'orchestrateur, d'après le Vérificateur (`rapports/limite-des-certificats-reprise-verificateur.md`, correction 2) :* le mode observer ne répare rien : il regarde. Avec deux certificats en place aujourd'hui, la prochaine fabrication envoyée passe ; la suivante sera refusée par Apple, comme le 28 décembre. C'est sur cette exécution refusée que le journal écrira « révoquerait ». Les états des versions, eux, se lisent dès la première exécution.
+
 ## Les corrections du Vérificateur, une par une
 
 **1. Le rang ne protège que des fabrications arrivées chez Apple. Fait.**
@@ -61,7 +63,7 @@ Le mode observer les montre au journal avant toute révocation.
 
 **9. Le QCM au porteur.** Il revient à UX, pas à moi. Je ne propose qu'un changement de moment : la question se pose après lecture du journal réel, pas avant.
 
-**10. Le chemin des correctifs.** Je n'écris rien hors de mon worktree. Les correctifs sont dans le dossier de travail (ci-dessous). À l'orchestrateur de les copier dans `docs/etape-6/attente/limite-des-certificats/`.
+**10. Le chemin des correctifs.** Je n'écris rien hors de mon worktree. L'orchestrateur les a copiés dans `docs/etape-6/attente/limite-des-certificats/`.
 
 **11. Le message du refus 409. Fait.** Il dit maintenant « (guide à mettre à jour avant de le renvoyer : docs/etape-6/sortie/retirer-un-certificat.md ; ne jamais toucher aux certificats gardés écrits plus haut) ». En mode observer, il le précise aussi. Le guide est à récrire le jour où il resservira, avec les numéros et les dates du moment.
 
@@ -83,8 +85,8 @@ Depuis `jeu/` du worktree :
 ## Le commit
 
 - Commit `9e04e5f0862c1c607db71b982548ee6ce1411a81`, sur la branche `worktree-agent-ab013d78c0462b690`, au-dessus de `4d4cec58`. Base : `cbe60f11`. Rien n'est poussé.
-- Correctif de la reprise : `(scratchpad) backend-certificats-v2/0001-Certificat-du-jour-la-limite-des-certificats-reprise.patch`
-- Les deux commits ensemble, à appliquer avec `git am` : `(scratchpad) backend-certificats-v2/cumul.patch`
+- Correctif de la reprise : `docs/etape-6/attente/limite-des-certificats/0001-Certificat-du-jour-la-limite-des-certificats-reprise.patch`
+- Les deux commits ensemble, à appliquer avec `git am` : `docs/etape-6/attente/limite-des-certificats/cumul.patch`
 - Fichiers changés :
   - `jeu/outils/fabrication/certificat-du-jour.ts`
   - `jeu/tests/socle/certificat-du-jour-sans-base.test.ts`
@@ -95,7 +97,7 @@ Depuis `jeu/` du worktree :
 
 - **Toutes les lectures de l'API viennent de ma mémoire.** Cela couvre les filtres, `relationships/certificates`, `/builds`, `include=build`, les noms des états et l'état `ACTIVE` des profils. Le Vérificateur les partage. Seul le journal réel du mode observer tranche, à commencer par le sens de `READY_FOR_DISTRIBUTION`. Je n'ai jamais rien vérifié contre Apple.
 - **Une fabrication pas encore listée.** Si elle est plus ancienne que la dernière arrivée, son certificat passe pour révocable en premier. Il faudrait un dépôt « muet » suivi d'un envoi qui arrive avant lui : c'est improbable, mais non exclu.
-- **Les cas qui bloquent, exprès.** Une fabrication rattachée à une version en cours, hors des deux dernières arrivées, bloque. Un certificat incertain occupe aussi une place. Dans les deux cas, rien n'est révoqué et la création est refusée. Le guide manuel, à récrire, prend le relais.
+- **Les cas qui bloquent, exprès.** Une fabrication rattachée à une version en cours, hors des deux dernières arrivées, bloque. Un certificat incertain occupe aussi une place. Dans les deux cas, rien n'est révoqué et la création est refusée. Le guide manuel, à récrire, prend le relais. *Ajout de l'orchestrateur (Vérificateur, correction 5) :* une exécution relancée garde son numéro ; si ses deux tentatives laissent chacune un certificat, les deux sont gardés tant que ce numéro est dans les deux derniers arrivés : avec un troisième certificat, la création est refusée. Un certificat de l'outil dont les profils ont été retirés mais dont la révocation a échoué n'est plus reconnu : il n'est jamais révoqué, et il occupe une place chez Apple.
 - **Un profil de l'outil retouché à la main** sur le portail pour désigner un autre certificat « Distribution » ferait passer ce certificat pour un de l'outil. C'est le seul chemin vers un certificat étranger. Il est dit, pas corrigé.
 - **L'effet réel d'une révocation** sur TestFlight ou sur une relecture reste inconnu. Les protections sont prudentes, pas prouvées nécessaires.
 - **Pas de relecture neuve.** Cohérence, puis le Vérificateur et une revue de code, doivent passer sur cette reprise.
