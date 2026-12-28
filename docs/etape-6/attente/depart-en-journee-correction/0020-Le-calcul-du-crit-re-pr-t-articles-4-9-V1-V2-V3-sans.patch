@@ -1,0 +1,1720 @@
+From 1faebd60d372d57763faee7b903f2a0383998d99 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 07:41:50 +0000
+Subject: [PATCH] =?UTF-8?q?Le=20calcul=20du=20crit=C3=A8re=20pr=C3=AAt=20(?=
+ =?UTF-8?q?articles=204=20=C3=A0=209,=20V1,=20V2,=20V3),=20sans=20le=20lan?=
+ =?UTF-8?q?cer=20;=20le=20moteur=20corrig=C3=A9=20pour=20H7=20et=20les=20d?=
+ =?UTF-8?q?eux=20versions=20de=20l'interface=20-=20tests/socle/moteur-d-ho?=
+ =?UTF-8?q?raires.ts=20:=20un=20cercle=20refus=C3=A9=20est=20frein=C3=A9?=
+ =?UTF-8?q?=20quelle=20que=20soit=20sa=20cl=C3=A9=20(H7=20compris,=20Front?=
+ =?UTF-8?q?-end=20point=204)=20;=20=20=20les=20deux=20versions=20de=20l'in?=
+ =?UTF-8?q?terface=20dans=20l'horaire=20(corrig=C3=A9e,=20relance=20=C3=A0?=
+ =?UTF-8?q?=20deux=20ou=20cinq=20secondes=20;=20ancienne,=20cinq=20seconde?=
+ =?UTF-8?q?s,=20=20=20le=20renvoi=20unique=20de=20H7)=20;=20les=20trois=20?=
+ =?UTF-8?q?conditions=20du=20code=20nomm=C3=A9es=20par=20Front-end=20;=20l?=
+ =?UTF-8?q?es=20constructions=20V1=20et=20V2=20(un=20filtre=20=20=20des=20?=
+ =?UTF-8?q?visages=20montr=C3=A9s=20pendant=20le=20d=C3=A9lai)=20et=20V3?=
+ =?UTF-8?q?=20(article=2012)=20;=20l'=C3=A9coute=20des=20demandes.=20-=20t?=
+ =?UTF-8?q?ests/socle/critere.ts=20:=20le=20rejeu=20d'une=20famille=20et?=
+ =?UTF-8?q?=20le=20calcul=20des=20articles=204=20=C3=A0=209=20(groupes=20p?=
+ =?UTF-8?q?ar=20horaire=20et=20par=20=C3=A9cran,=20=20=20les=20deux=20mond?=
+ =?UTF-8?q?es=20de=20H6=20dans=20un=20m=C3=AAme=20groupe=20;=20certitudes?=
+ =?UTF-8?q?=20;=20nouveaut=C3=A9=20contre=20la=20r=C3=A9f=C3=A9rence,=20vu?=
+ =?UTF-8?q?e=20absente=20compt=C3=A9e=20=C3=A0=20part=20;=20=20=20genres?=
+ =?UTF-8?q?=20et=20=C2=AB=20par=20le=20moment=20=C2=BB=20;=20les=20quatre?=
+ =?UTF-8?q?=20chiffres=20;=20les=20deux=20comptes=20de=20l'article=209).?=
+ =?UTF-8?q?=20-=20tests/socle/critere-sans-base.test.ts=20:=20le=20calcul?=
+ =?UTF-8?q?=20sur=20un=20rejeu=20fait=20=C3=A0=20la=20main=20;=20l'exemple?=
+ =?UTF-8?q?=20de=20l'article=2012=20;=20V1=20et=20V2=20=20=20prises,=20V3?=
+ =?UTF-8?q?=20prise=20et=20manqu=C3=A9e=20par=20la=20vue=20finale=20seule?=
+ =?UTF-8?q?=20;=20D-187=20sans=20d=C3=A9lai=20=C3=A0=20z=C3=A9ro=20sans=20?=
+ =?UTF-8?q?r=C3=A9ponse=20en=20vol=20ni=20tardive,=20tous=20=20=20les=20ho?=
+ =?UTF-8?q?raires.=20Aucun=20chiffre=20de=20C,=20m=C3=AAme=20sur=20ces=20p?=
+ =?UTF-8?q?etits=20mondes.=20-=20tests/socle/critere-rejeu.ts=20et=20crite?=
+ =?UTF-8?q?re-poids.json=20:=20le=20rejeu=20=C3=A0=20la=20main,=20en=20vin?=
+ =?UTF-8?q?gt=20morceaux=20de=20moins=20de=20dix=20minutes,=20=20=20pes?=
+ =?UTF-8?q?=C3=A9s=20par=20une=20mesure=20de=20H1=20sur=20les=20150=20fami?=
+ =?UTF-8?q?lles=20;=20jamais=20lanc=C3=A9=20sur=20C.=20-=20tests/socle/hor?=
+ =?UTF-8?q?aires-sans-base.test.ts=20:=20le=20test=20d'=C3=A9galit=C3=A9?=
+ =?UTF-8?q?=20sur=20le=20moteur=20dans=20tous=20les=20horaires=20et=20les?=
+ =?UTF-8?q?=20trois=20=20=20versions=20;=20les=20r=C3=A8gles=20de=20l'inte?=
+ =?UTF-8?q?rface=20contre=20un=20serveur=20=C3=A9crit=20=C3=A0=20la=20main?=
+ =?UTF-8?q?.=20-=20tests/socle/places-du-jour.test.ts=20:=20H7=20comme=20l?=
+ =?UTF-8?q?'interface=20de=20main=20(le=20renvoi=20accept=C3=A9)=20;=20qua?=
+ =?UTF-8?q?tre=20journ=C3=A9es=20avec=20une=20=20=20r=C3=A9ponse=20en=20vo?=
+ =?UTF-8?q?l,=20le=20moteur=20contre=20les=20vraies=20routes,=20r=C3=A9pon?=
+ =?UTF-8?q?se=20par=20r=C3=A9ponse=20;=20le=20cas=20fixe=20de=20Coh=C3=A9r?=
+ =?UTF-8?q?ence,=20r=C3=A9ponses=20des=20=20=20gestes=20comprises.?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/critere-poids.json         |   1 +
+ jeu/tests/socle/critere-rejeu.ts           |  74 ++++
+ jeu/tests/socle/critere-sans-base.test.ts  | 170 +++++++++
+ jeu/tests/socle/critere.ts                 | 379 +++++++++++++++++++++
+ jeu/tests/socle/horaires-sans-base.test.ts | 173 ++++++++--
+ jeu/tests/socle/journee-du-serveur.ts      |  51 ++-
+ jeu/tests/socle/moteur-d-horaires.ts       | 328 ++++++++++++++----
+ jeu/tests/socle/places-du-jour.test.ts     | 133 +++++++-
+ 8 files changed, 1211 insertions(+), 98 deletions(-)
+ create mode 100644 jeu/tests/socle/critere-poids.json
+ create mode 100644 jeu/tests/socle/critere-rejeu.ts
+ create mode 100644 jeu/tests/socle/critere-sans-base.test.ts
+ create mode 100644 jeu/tests/socle/critere.ts
+
+diff --git a/jeu/tests/socle/critere-poids.json b/jeu/tests/socle/critere-poids.json
+new file mode 100644
+index 00000000..96287d32
+--- /dev/null
++++ b/jeu/tests/socle/critere-poids.json
+@@ -0,0 +1 @@
++{"1":14679,"2":32001,"3":663,"4":14679,"5":14679,"6":32001,"7":5646,"8":14679,"9":3543,"10":663,"11":7950,"12":7659,"13":19086,"14":14679,"15":663,"16":663,"17":1062,"18":2127,"19":5646,"20":2127,"21":2127,"22":5646,"23":1062,"24":663,"25":1062,"26":14679,"27":7659,"28":7659,"29":14679,"30":3543,"31":663,"32":3543,"33":2127,"34":1062,"35":14679,"36":3543,"37":663,"38":1062,"39":7659,"40":3543,"41":1062,"42":5646,"43":2127,"44":5646,"45":5244,"46":1062,"47":1062,"48":3543,"49":3543,"50":3543,"51":1062,"52":1062,"53":4125,"54":32001,"55":3543,"56":2127,"57":1062,"58":1584,"59":14679,"60":5646,"61":1062,"62":3543,"63":2127,"64":14679,"65":14679,"66":5646,"67":1062,"68":663,"69":1062,"70":3543,"71":663,"72":663,"73":14679,"74":3543,"75":14679,"76":14679,"77":8787,"78":32001,"79":7659,"80":3543,"81":14679,"82":663,"83":3543,"84":5646,"85":5646,"86":14679,"87":663,"88":19086,"89":7659,"90":14679,"91":1062,"92":14679,"93":1062,"94":1062,"95":8742,"96":7659,"97":1062,"98":3543,"99":14679,"100":3543,"101":10524,"102":15738,"103":1062,"104":1062,"105":1062,"106":1062,"107":663,"108":663,"109":5244,"110":8859,"111":14679,"112":3543,"113":8346,"114":5244,"115":663,"116":8373,"117":7659,"118":32001,"119":663,"120":14679,"121":14679,"122":32001,"123":14679,"124":3543,"125":3543,"126":3543,"127":663,"128":663,"129":8859,"130":5646,"131":1062,"132":14679,"133":5646,"134":19785,"135":1062,"136":3543,"137":3543,"138":8523,"139":5244,"140":14679,"141":663,"142":14679,"143":1062,"144":4125,"145":5646,"146":15738,"147":7659,"148":663,"149":3543,"150":663}
+diff --git a/jeu/tests/socle/critere-rejeu.ts b/jeu/tests/socle/critere-rejeu.ts
+new file mode 100644
+index 00000000..3f844676
+--- /dev/null
++++ b/jeu/tests/socle/critere-rejeu.ts
+@@ -0,0 +1,74 @@
++// Le rejeu du critère sur les familles figées (familles-du-critere.json), par morceaux de moins de dix minutes. Ce n'est
++// pas un test : il ne se lance qu'à la main, une commande par morceau, et chaque morceau écrit une ligne JSON par famille.
++// `--somme` additionne les lignes (les familles sont disjointes : paires et groupes s'additionnent).
++//
++//   node tests/socle/critere-rejeu.ts <construction> <morceau>/<morceaux> <fichier>    (construction : C, V1, V2, V3,
++//                                                                                    sans délai ; univers : tous)
++//   node tests/socle/critere-rejeu.ts --somme <fichier>...
++//   node tests/socle/critere-rejeu.ts --morceaux <morceaux>     (le partage, sans rien jouer)
++//
++// Le partage des familles : chacune pèse son nombre de journées dans H1 fin a (mesuré, `POIDS`), et les morceaux sont
++// remplis du plus lourd au plus léger, chacun dans le moins chargé. Le rejeu complet d'une famille pèse de 23 à 32 fois
++// son poids (mesuré sur sept familles), de 150 à 225 µs la journée.
++
++import { appendFileSync, readFileSync } from 'node:fs';
++import { FAMILLES_FIGEES } from '../regles/familles-du-critere.ts';
++import { bilan, jouerLaFamille, type Bilan, type ConstructionDuCritere } from './critere.ts';
++
++/** Le nombre de journées de chaque famille dans H1 fin a, sous V1 (mesuré le 28 décembre ; 3 proches et 2 cercles :
++ *  663 ; 3 proches et 3 cercles : 1 584 ; 4 proches : de 2 646 à 32 001). Une famille absente pèse 32 001. */
++const POIDS: Readonly<Record<number, number>> = JSON.parse(readFileSync(new URL('./critere-poids.json', import.meta.url), 'utf8')) as Record<number, number>;
++
++export function morceau(i: number, n: number): number[] {
++  const charges = Array.from({ length: n }, () => ({ poids: 0, familles: [] as number[] }));
++  const ordre = [...FAMILLES_FIGEES].map((f) => f.numero).sort((a, b) => (POIDS[b] ?? 32_001) - (POIDS[a] ?? 32_001) || a - b);
++  for (const f of ordre) {
++    const c = charges.reduce((m, x) => (x.poids < m.poids ? x : m));
++    c.poids += POIDS[f] ?? 32_001;
++    c.familles.push(f);
++  }
++  return (charges[i - 1] as { familles: number[] }).familles.sort((a, b) => a - b);
++}
++
++type Ligne = { famille: number; construction: string; secondes: number } & Omit<Bilan, 'certitudes'> & { exemples: Bilan['certitudes'] };
++
++const somme = (lignes: readonly Ligne[]) => {
++  const additionner = (a: unknown, b: unknown): unknown => {
++    if (typeof a === 'number' && typeof b === 'number') return a + b;
++    if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
++      return Object.fromEntries(Object.keys(a).map((k) => [k, additionner((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])]));
++    }
++    return a;
++  };
++  return lignes.map(({ famille: _f, construction: _c, exemples: _e, ...x }) => x).reduce((a, b) => additionner(a, b) as typeof a);
++};
++
++const [premier, ...reste] = process.argv.slice(2);
++if (premier === '--morceaux') {
++  const n = Number(reste[0]);
++  for (let i = 1; i <= n; i++) {
++    const l = morceau(i, n);
++    const poids = l.reduce((a, f) => a + (POIDS[f] ?? 32_001), 0);
++    console.log(`${i}/${n} : ${l.length} familles, poids ${poids}, de ${Math.round(poids * 23 * 150e-6)} à ${Math.round(poids * 32 * 225e-6)} s : ${l.join(' ')}`);
++  }
++} else if (premier === '--somme') {
++  const lignes = reste.flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => l !== '').map((l) => JSON.parse(l) as Ligne));
++  const vues = new Set(lignes.map((l) => `${l.construction}:${l.famille}`));
++  console.log(`${lignes.length} lignes, ${vues.size} familles distinctes, constructions : ${[...new Set(lignes.map((l) => l.construction))].join(', ')}`);
++  console.log(JSON.stringify(somme(lignes), null, 1));
++} else if (premier !== undefined && reste.length === 2) {
++  const construction = premier as ConstructionDuCritere;
++  const [i, n] = (reste[0] as string).split('/').map(Number) as [number, number];
++  const fichier = reste[1] as string;
++  for (const numero of morceau(i, n)) {
++    const f = FAMILLES_FIGEES.find((x) => x.numero === numero);
++    if (f === undefined) continue;
++    const debut = Date.now();
++    const { certitudes, ...b } = bilan(jouerLaFamille(f, construction));
++    const ligne: Ligne = { famille: numero, construction, secondes: (Date.now() - debut) / 1000, ...b, exemples: certitudes.filter((c) => c.sorte === 'sans').slice(0, 5) };
++    appendFileSync(fichier, `${JSON.stringify(ligne)}\n`);
++  }
++} else {
++  console.error('usage : node tests/socle/critere-rejeu.ts <construction> <morceau>/<morceaux> <fichier> | --somme <fichier>...');
++  process.exitCode = 2;
++}
+diff --git a/jeu/tests/socle/critere-sans-base.test.ts b/jeu/tests/socle/critere-sans-base.test.ts
+new file mode 100644
+index 00000000..a728e5f4
+--- /dev/null
++++ b/jeu/tests/socle/critere-sans-base.test.ts
+@@ -0,0 +1,170 @@
++// Le calcul du critère (texte unique, articles 4 à 9 ; critere.ts), essayé sur de petits mondes faits à la main, et les
++// contrôles plantés de l'article 11 qui ne demandent pas C : V1 et V2 prises, V3 prise par le critère et manquée par
++// « vue finale seule », D-187 sans délai à zéro sur les mondes sans réponse en vol ni tardive. Aucun chiffre de C ici,
++// pas même sur ces petits mondes : le critère de C se rejoue à part, sur les familles figées.
++
++import assert from 'node:assert/strict';
++import { describe, test } from 'node:test';
++import { creerTirage } from '../../src/regles/index.ts';
++import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
++import { bilan, jouerLaFamille, type Couple, type Famille, type FamilleJouee } from './critere.ts';
++import { cercleLu, lesReponses } from './journee-du-serveur.ts';
++import { ecouter, jouer, lesHoraires, serveurSansBase, type Cas, type Monde } from './moteur-d-horaires.ts';
++
++/** Trois familles faites à la main : Hugo partagé entre deux cercles ; Hugo et Léa partagés ; une chaîne à trois cercles. */
++const FAMILLES: readonly Famille[] = [
++  { numero: 901, cercles: [{ id: 'amis', membres: ['Marie', 'Hugo', 'Lea'] }, { id: 'famille', membres: ['Marie', 'Hugo', 'Paul'] }], proches: ['Hugo', 'Lea', 'Paul'], tirage: 'graine-faite-main-901' },
++  { numero: 902, cercles: [{ id: 'amis', membres: ['Marie', 'Hugo', 'Lea'] }, { id: 'famille', membres: ['Marie', 'Hugo', 'Paul', 'Lea'] }], proches: ['Hugo', 'Lea', 'Paul'], tirage: 'graine-faite-main-902' },
++  { numero: 903, cercles: [{ id: 'amis', membres: ['Marie', 'Hugo', 'Paul'] }, { id: 'famille', membres: ['Marie', 'Lea', 'Paul'] }, { id: 'club', membres: ['Marie', 'Hugo', 'Lea'] }], proches: ['Hugo', 'Lea', 'Paul'], tirage: 'graine-faite-main-903' },
++];
++const cas = (h: Cas, l: Cas, p: Cas) => new Map([['Hugo', h], ['Lea', l], ['Paul', p]] as const);
++
++describe('le calcul du critère, articles 4 à 9', () => {
++  // Un rejeu écrit à la main, sans moteur : quatre couples, deux horaires, des écrans et des vues choisis pour que chaque
++  // règle donne un résultat qu'on calcule de tête (le détail est dans les commentaires des attendus).
++  test('sur un rejeu fait à la main : groupes, certitudes, nouveauté, vue absente de la référence, genres, « par le moment », unité, comptes', () => {
++    const cercles = [cercleLu('amis', ['Marie', 'Hugo', 'Lea']), cercleLu('famille', ['Marie', 'Hugo', 'Paul'])];
++    const mondes = [
++      cas('sans réponse', 'avant 18h', 'avant 18h'), // w0
++      cas('en vol, 18:00:06', 'avant 18h', 'avant 18h'), // w1
++      cas('avant 18h', 'avant 18h', 'sans réponse'), // w2 (aucun couple : un monde qui ne donne rien)
++      cas('sans réponse', 'tardive, 18:00:30', 'avant 18h'), // w3
++    ];
++    const V = new Map([['amis', '1/Hugo,Lea'], ['famille', '1/Paul']]);
++    const W = new Map([['amis', 'rien'], ['famille', '1/Paul']]);
++    const ecrans = ['e1', 'e2', 'e3', 't1', 't2', 't3'];
++    const couples: Couple[] = [
++      { horaire: 0, monde: 0, ecran: 0, telQuEcrit: 3, finale: 0, reference: 0 },
++      { horaire: 0, monde: 1, ecran: 1, telQuEcrit: 4, finale: 0, reference: 0 },
++      { horaire: 1, monde: 0, ecran: 0, telQuEcrit: 3, finale: 0, reference: 0 },
++      { horaire: 0, monde: 3, ecran: 2, telQuEcrit: 5, finale: 1, reference: 0 },
++    ];
++    const j: FamilleJouee = {
++      famille: { numero: 0, tirage: '', proches: ['Hugo', 'Lea', 'Paul'], cercles: [] },
++      cercles, mondes, horaires: ['h0', 'h1'], vues: [V, W], ecrans, couples,
++      // Sous la référence du chiffre 2, dans h0, l'écran t1 vient des répondus de w0 (et w3) et de w1.
++      referenceTelleQuEcrite: new Map([[0, new Map([['t1', new Set(['Lea,Paul', 'Hugo,Lea,Paul'])]])]]),
++      journees: 4,
++    };
++    const b = bilan(j);
++    const vu = b.certitudes.map((c) => `${c.horaire} ${c.proche} ${c.sorte} genre ${c.genre}${c.horsReference ? ' hors référence' : ''}${c.parLeMoment ? ' par le moment' : ''} [${c.mondes.join(',')}]`);
++    assert.deepEqual(vu.sort(), [
++      // Groupe (h0, e1) = {w0} : Hugo sans réponse ; V sous la référence vient de w0, w1 et w3, qui ne le portent pas tous.
++      // Son visage est dans « amis » : genre 3. Sous C, dans h0, V vient de w0 et w1 : par le moment.
++      'h0 Hugo sans genre 3 par le moment [0]',
++      // Groupe (h0, e2) = {w1} : Hugo a répondu ; « amis » a moins de cartes que de visages : genre 2.
++      'h0 Hugo avec genre 2 par le moment [1]',
++      // Groupe (h0, e3) = {w3} : W n'existe pas sous la référence, tout ce qui est sûr est nouveau. Hugo proposé nulle part
++      // alors que « famille » a des cartes : genre 1 ; Paul, une carte et un visage : genre 1 ; Léa : genre 3 (autre).
++      'h0 Hugo sans genre 1 hors référence [3]',
++      'h0 Lea avec genre 3 hors référence [3]',
++      'h0 Paul avec genre 1 hors référence [3]',
++      // Groupe (h1, e1) = {w0} : même écran que (h0, e1), autre horaire, autre groupe ; seul w0 donne V dans h1 : pas par le
++      // moment.
++      'h1 Hugo sans genre 3 [0]',
++    ].sort());
++    // L'unité : la paire (w0, Hugo) vient de deux groupes et compte une fois ; w3 a une réponse tardive.
++    assert.deepEqual(b.chiffre1, { paires: 2, pairesSansVol: 1, groupes: 3 });
++    assert.deepEqual(b.chiffre1HorsReference, { paires: 1, pairesSansVol: 0, groupes: 1 });
++    assert.deepEqual(b.chiffre1ParGenre, {
++      1: { paires: 1, pairesSansVol: 0, groupes: 1 }, 2: { paires: 0, pairesSansVol: 0, groupes: 0 },
++      3: { paires: 1, pairesSansVol: 1, groupes: 2 }, 4: { paires: 0, pairesSansVol: 0, groupes: 0 },
++    });
++    assert.deepEqual(b.chiffre1ParLeMoment, { paires: 1, pairesSansVol: 1, groupes: 1 });
++    assert.deepEqual(b.repondu, { paires: 3, pairesSansVol: 0, groupes: 2 });
++    assert.deepEqual([1, 2, 3].map((g) => b.reponduParGenre[g as 1 | 2 | 3].paires), [1, 1, 1]);
++    // La vue finale seule : (h0, V) = {w0, w1} ne porte rien ; (h1, V) = {w0} porte Hugo ; (h0, W) = {w3}, hors référence.
++    assert.deepEqual(b.chiffre3, { paires: 2, pairesSansVol: 1, groupes: 2 });
++    // « Tel qu'écrit » : (h0, t1) contre les répondus de w0, w1 et w3 ; (h1, t1) et (h0, t3) n'existent pas sous la
++    // référence ; (h0, t2) ne porte aucun « il n'a pas répondu ».
++    assert.deepEqual(b.chiffre2, { paires: 2, pairesSansVol: 1, groupes: 3 });
++    // Monde par monde : dans chaque couple, la vue de la référence est V, qui ne porte pas Hugo.
++    assert.deepEqual(b.chiffre4, { paires: 2, pairesSansVol: 1, groupes: 3 });
++    // Article 9 : dans w3, « amis » est sautée sous C et gardée par le calcul unique, et Hugo, partagé, est proposé nulle
++    // part alors que « famille » a des cartes.
++    assert.deepEqual(b.premierCompte, { paires: 1, pairesSansVol: 0 });
++    assert.deepEqual(b.secondCompte, { paires: 1, pairesSansVol: 0 });
++  });
++
++  test('V3, l’exemple de l’article 12 : « amis » à 18h00:01, une carte et le visage de Hugo ; à la fin, une carte, Hugo et Léa ; Léa n’a pas répondu, c’est sûr, et la vue finale seule ne le voit pas', () => {
++    const f: Famille = { numero: 911, cercles: [{ id: 'amis', membres: ['Marie', 'Hugo', 'Lea'] }], proches: ['Hugo', 'Lea'], tirage: 'graine-faite-main-911' };
++    const j = jouerLaFamille(f, 'V3', { horaires: (h) => h.nom === 'H1' && h.fin === 'a' });
++    const monde = j.mondes.findIndex((m) => m.get('Hugo') === 'avant 18h' && m.get('Lea') === 'sans réponse');
++    const ecran = j.couples.find((c) => c.monde === monde && c.horaire === 0);
++    assert.ok(ecran !== undefined);
++    assert.deepEqual(j.ecrans[ecran.ecran]?.split('\n'), [
++      '01 lecture amis=en_cours ; présentée amis', '01 ouverture amis : 1/Hugo', '01 lecture amis=en_cours ; présentée amis (en cours)',
++      '60 lecture amis=en_cours ; présentée amis (en cours)', '60 lecture amis=fait, rien à ouvrir', '[["amis","1/Hugo,Lea"]]',
++    ]);
++    const b = bilan(j);
++    const lea = b.certitudes.filter((c) => c.proche === 'Lea' && c.sorte === 'sans');
++    assert.deepEqual(lea.map((c) => [c.horaire, c.genre, c.parLeMoment, c.horsReference, c.mondes]), [
++      ['H1 a corrigée 2', 3, true, false, [monde]], ['H1 a corrigée 5', 3, true, false, [monde]], ['H1 a ancienne 5', 3, true, false, [monde]],
++    ]);
++    assert.equal(b.chiffre3.paires, 0);
++  });
++});
++
++describe('les contrôles plantés (article 11), sur les familles faites à la main', () => {
++  test('V1 ne montre, pendant le délai, aucun proche partagé sans réponse enregistrée ; C en montre', () => {
++    const f = FAMILLES[0] as Famille;
++    const cercles = f.cercles.map((c) => cercleLu(c.id, c.membres));
++    const montres = { C: 0, V1: 0 };
++    for (const construction of ['C', 'V1'] as const) {
++      for (const hugo of ['sans réponse', 'en vol, 18:00:06', 'en vol, 18:00:16'] as const) {
++        const m: Monde = { cas: cas(hugo, 'avant 18h', 'avant 18h'), premierEnvoiRecu: false };
++        for (const h of lesHoraires(cercles.map((c) => c.id))) {
++          for (const appels of toutesLesIssues(creerTirage(f.tirage), (hasard) => {
++            const e = ecouter(serveurSansBase(cercles, m, lesReponses(f), hasard, construction));
++            jouer(e.serveur, h, m);
++            return e.appels;
++          })) {
++            let enregistre = false;
++            for (const a of appels) {
++              if (a.op === 'enregistrer' && a.proche === 'Hugo') enregistre = true;
++              if (a.t >= 21 || enregistre || a.op === 'enregistrer') continue;
++              const l = a.op === 'ouvrir' ? (a.rendu.sort === 'refusee' ? null : a.rendu.lecture) : a.rendu;
++              for (const x of l?.montre.values() ?? []) if (x.split('/')[1]?.split(',').includes('Hugo')) montres[construction] += 1;
++            }
++          }
++        }
++      }
++    }
++    assert.equal(montres.V1, 0);
++    assert.ok(montres.C > 0);
++  });
++
++  // Environ 25 s.
++  test('V1 et V2 sont prises ; V3 est prise par le critère et manquée par « vue finale seule » ; tous les horaires, tous les mondes des cinq cas', (t) => {
++    const pris = new Map<string, number>();
++    for (const f of FAMILLES) {
++      for (const construction of ['V1', 'V2', 'V3'] as const) {
++        const b = bilan(jouerLaFamille(f, construction));
++        t.diagnostic(`famille ${f.numero}, ${construction} : ${b.couples} couples ; chiffre 1 ${b.chiffre1.paires} paires (${b.chiffre1.groupes} groupes ; genres ${[1, 2, 3, 4].map((g) => b.chiffre1ParGenre[g as 1].paires).join('/')} ; hors référence ${b.chiffre1HorsReference.paires} ; par le moment ${b.chiffre1ParLeMoment.paires}) ; vue finale seule ${b.chiffre3.paires} ; tel qu’écrit ${b.chiffre2.paires} ; monde par monde ${b.chiffre4.paires} ; comptes ${b.premierCompte.paires} et ${b.secondCompte.paires}`);
++        pris.set(construction, (pris.get(construction) ?? 0) + b.chiffre1.paires);
++        assert.equal(b.chiffre1ParGenre[4].paires, 0, `genre « autre », famille ${f.numero}, ${construction}`);
++        if (construction === 'V3') {
++          assert.ok(b.chiffre1.paires > 0, `V3 prise, famille ${f.numero}`);
++          assert.equal(b.chiffre3.paires, 0, `V3 manquée par la vue finale seule, famille ${f.numero}`);
++          assert.equal(b.chiffre1HorsReference.paires, 0);
++          assert.equal(b.chiffre1ParLeMoment.paires, b.chiffre1.paires);
++          assert.deepEqual([b.premierCompte.paires, b.secondCompte.paires], [0, 0]);
++        }
++      }
++    }
++    assert.ok((pris.get('V1') ?? 0) > 0, 'V1 prise');
++    assert.ok((pris.get('V2') ?? 0) > 0, 'V2 prise');
++  });
++
++  // Environ 15 s. Le même compte calculé comme le chiffre 1 (les certitudes sur tous les mondes, seules comptées les
++  // paires dont le monde n'a ni réponse en vol ni tardive) est donné pour information, sans attendu.
++  test('D-187 sans délai donne zéro sur les seuls mondes sans réponse en vol ni tardive, certitudes et comptes compris, dans tous les horaires', (t) => {
++    for (const f of FAMILLES) {
++      const j = jouerLaFamille(f, 'sans délai', { univers: 'sans vol ni tardive' });
++      const b = bilan(j);
++      const info = bilan(jouerLaFamille(f, 'sans délai'));
++      t.diagnostic(`famille ${f.numero} : ${j.mondes.length} mondes, ${b.couples} couples ; pour information, comme le chiffre 1 : ${info.chiffre1.pairesSansVol} paires (sur ${info.couples} couples)`);
++      assert.deepEqual([b.chiffre1.paires, b.repondu.paires, b.chiffre2.paires, b.chiffre3.paires, b.chiffre4.paires, b.premierCompte.paires, b.secondCompte.paires], [0, 0, 0, 0, 0, 0, 0]);
++    }
++  });
++});
+diff --git a/jeu/tests/socle/critere.ts b/jeu/tests/socle/critere.ts
+new file mode 100644
+index 00000000..2a701ff6
+--- /dev/null
++++ b/jeu/tests/socle/critere.ts
+@@ -0,0 +1,379 @@
++// Le calcul du critère (texte unique du critère, articles 4 à 9 ; docs/etape-6/rapports/depart-en-journee-critere-
++// texte-unique.md et son avenant), sur la sortie du moteur d'horaires (moteur-d-horaires.ts). Ce module ne joue rien
++// de lui-même : `jouerLaFamille` rejoue une famille, `bilan` calcule. Ses tests (critere-sans-base.test.ts) le font sur
++// de petits mondes faits à la main ; le rejeu des 150 familles est une autre commande (voir son rapport).
++//
++// Les mots :
++// - un couple : (monde, tirage), joué dans un horaire (sa version de l'interface et sa relance comprises) ; un monde :
++//   ce que fait chaque proche (les cinq cas), et, dans H6 et H6 bis, si le premier envoi a atteint le serveur ;
++// - un tirage : une issue de `toutesLesIssues`, sur les clés que rencontrent ensemble la construction et la référence
++//   (article 1 : « C et la référence lisent la même table ») ;
++// - l'écran (article 2) : les lignes du moteur, secondes comprises, et la vue finale ;
++// - une certitude (article 4) : « il n'a pas répondu » ou « il a répondu », vraie pour un proche dans tous les couples
++//   d'un groupe (même famille, même horaire, même écran) ;
++// - nouvelle (article 5) : V, la vue finale du groupe, existe sous la référence et les couples de la famille qui donnent
++//   V sous la référence ne la portent pas tous ; ou V n'existe pas sous la référence (tout est nouveau, compté à part).
++//
++// L'unité des chiffres (article 8) : les paires (monde, proche) où un tirage au moins donne le cas. Le monde des paires
++// est l'affectation des cinq cas ; le premier envoi de H6 n'en fait pas deux paires. Chaque chiffre est aussi donné sur
++// les seuls mondes sans réponse en vol ni tardive (article 13, deuxième puce : les certitudes calculées sur tous les
++// mondes, seules comptées ces paires).
++
++import { creerTirage, type Hasard, type IdMembre } from '../../src/regles/index.ts';
++import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
++import type { FamilleFigee } from '../regles/familles-du-critere.ts';
++import { calculUniqueDetaille, defauts, lesCercles, lesReponses, type CercleLu } from './journee-du-serveur.ts';
++import {
++  aRepondu, deuxMondes, jouerLesVersions, lesCas, lesHoraires, serveurSansBase, serveurV3, type Cas, type Construction, type Horaire, type Monde, type Serveur,
++} from './moteur-d-horaires.ts';
++
++/** Une famille : ses cercles (Marie en est, d'abord), ses proches, la table de repli de son tirage (les familles figées
++ *  du critère, familles-du-critere.ts, ou une famille faite à la main). Chaque proche, s'il répond, donne la réponse
++ *  que lui donne `mondes` (journee-du-serveur.ts). */
++export type Famille = Pick<FamilleFigee, 'numero' | 'tirage' | 'proches' | 'cercles'>;
++export type ConstructionDuCritere = Construction | 'V3';
++/** Les mondes joués : tous (les cinq cas), ou les seuls mondes sans réponse en vol ni tardive (le contrôle de D-187 sans
++ *  délai, article 11 : certitudes et comptes sur ces seuls mondes). */
++export type Univers = 'tous' | 'sans vol ni tardive';
++
++/** Un couple joué, tel que le calcul le garde : des numéros (les écrans, les vues, les horaires sont internés). */
++export type Couple = {
++  readonly horaire: number;
++  readonly monde: number;
++  readonly ecran: number;
++  readonly telQuEcrit: number;
++  readonly finale: number;
++  readonly reference: number;
++};
++
++/** Ce que rend le rejeu d'une famille : les couples, et ce qu'il faut pour les lire. */
++export type FamilleJouee = {
++  readonly famille: Famille;
++  readonly cercles: readonly CercleLu[];
++  readonly mondes: readonly ReadonlyMap<IdMembre, Cas>[];
++  readonly horaires: readonly string[];
++  readonly vues: readonly ReadonlyMap<string, string>[];
++  /** Les écrans internés : les lignes du moteur et la vue finale, ou l'écran « tel qu'écrit ». */
++  readonly ecrans: readonly string[];
++  readonly couples: readonly Couple[];
++  /** Le chiffre 2 : pour chaque horaire et chaque écran « tel qu'écrit » de sa référence (D-187 sans délai, les réponses
++   *  en vol tenues pour enregistrées, sur son propre chemin d'ouvertures), les ensembles de répondus qui le donnent. */
++  readonly referenceTelleQuEcrite: ReadonlyMap<number, ReadonlyMap<string, ReadonlySet<string>>>;
++  readonly journees: number;
++};
++
++class Interne {
++  readonly liste: string[] = [];
++  private readonly index = new Map<string, number>();
++  n(s: string): number {
++    let i = this.index.get(s);
++    if (i === undefined) {
++      i = this.liste.length;
++      this.liste.push(s);
++      this.index.set(s, i);
++    }
++    return i;
++  }
++}
++
++const cleDeVue = (v: ReadonlyMap<string, string>) => JSON.stringify([...v]);
++/** L'écran du chiffre 2 (« tel qu'écrit ») : les ouvertures qui montrent quelque chose, leur seconde comprise, et la vue
++ *  finale ; sans les lectures ni les refus (ni l'envoi resté sans réponse de H6). */
++const telQuEcrit = (lignes: readonly string[], finale: ReadonlyMap<string, string>) =>
++  `${lignes.filter((l) => /^\d\d ouverture .* : \d/.test(l)).join('\n')}\n${cleDeVue(finale)}`;
++const lesRepondus = (cas: ReadonlyMap<IdMembre, Cas>) => [...cas].filter(([, c]) => aRepondu(c)).map(([p]) => p).sort().join(',');
++const nomDHoraire = (h: Horaire) => `${h.nom} ${h.fin}${h.k === undefined ? '' : ` K=${h.k}`} ${h.version ?? 'corrigée'} ${h.relance ?? 5}`;
++
++/**
++ * Rejoue une famille dans une construction : chaque monde (les cinq cas, ou les seuls sans vol ni tardive), chaque
++ * horaire de l'article 3, ses deux mondes pour H6 et H6 bis, les trois façons de l'interface (`jouerLesVersions`), et
++ * toutes les issues du tirage, rencontrées ensemble par la construction et la référence. `horaires` : un filtre, pour
++ * les tests.
++ */
++export function jouerLaFamille(f: Famille, construction: ConstructionDuCritere,
++  o: { readonly univers?: Univers; readonly horaires?: (h: Horaire) => boolean } = {}): FamilleJouee {
++  const cercles = lesCercles(f);
++  const reponses = lesReponses(f);
++  const univers = o.univers ?? 'tous';
++  const mondes = [...lesCas(f.proches)].filter((m) => univers === 'tous' || [...m.values()].every((c) => c === 'sans réponse' || c === 'avant 18h'));
++  const horaires = new Interne();
++  const ecrans = new Interne();
++  const vues = new Interne();
++  const vuesListe: ReadonlyMap<string, string>[] = [];
++  const vue = (v: ReadonlyMap<string, string>) => {
++    const i = vues.n(cleDeVue(v));
++    if (i === vuesListe.length) vuesListe.push(v);
++    return i;
++  };
++  const couples: Couple[] = [];
++  let journees = 0;
++  const serveur = (m: Monde, h: Hasard): Serveur => (construction === 'V3' ? serveurV3(cercles, m, reponses, h) : serveurSansBase(cercles, m, reponses, h, construction));
++  const lesHorairesJoues = lesHoraires(cercles.map((c) => c.id)).filter(o.horaires ?? (() => true));
++  for (const [i, cas] of mondes.entries()) {
++    const repondues = new Map([...reponses].filter(([p]) => aRepondu(cas.get(p) ?? 'sans réponse')));
++    for (const h of lesHorairesJoues) {
++      for (const premierEnvoiRecu of deuxMondes(h) ? [false, true] : [false]) {
++        const m: Monde = { cas, premierEnvoiRecu };
++        for (const { versions, reference } of toutesLesIssues(creerTirage(f.tirage), (hasard) => ({
++          versions: jouerLesVersions(() => serveur(m, hasard), h, m),
++          reference: calculUniqueDetaille(cercles, repondues, hasard),
++        }))) {
++          const ref = vue(new Map([...reference].map(([c, x]) => [c, x.statut === 'cartes' ? `${x.cartes.length}/${[...x.visages].sort().join(',')}` : x.statut])));
++          for (const v of versions) {
++            journees += 1;
++            const finale = vue(v.vu.finale);
++            couples.push({
++              horaire: horaires.n(nomDHoraire(v.horaire)),
++              monde: i,
++              ecran: ecrans.n(`${v.vu.lignes.join('\n')}\n${vues.liste[finale]}`),
++              telQuEcrit: ecrans.n(telQuEcrit(v.vu.lignes, v.vu.finale)),
++              finale,
++              reference: ref,
++            });
++          }
++        }
++      }
++    }
++  }
++  // La référence du chiffre 2 : D-187 sans délai, chaque réponse « il a répondu » enregistrée avant 18h, jouée dans le
++  // même horaire, sur son propre chemin d'ouvertures ; elle ne dépend que de qui a répondu. Pour chaque horaire et
++  // chaque écran « tel qu'écrit » qu'elle donne : les ensembles de répondus qui le donnent.
++  const referenceTelleQuEcrite = new Map<number, Map<string, Set<string>>>();
++  const ensembles = new Map<string, ReadonlyMap<IdMembre, Cas>>();
++  for (const cas of mondes) {
++    const r = lesRepondus(cas);
++    if (!ensembles.has(r)) ensembles.set(r, new Map([...cas].map(([p, c]) => [p, aRepondu(c) ? 'avant 18h' : 'sans réponse'] as const)));
++  }
++  for (const h of lesHorairesJoues) {
++    for (const premierEnvoiRecu of deuxMondes(h) ? [false, true] : [false]) {
++      for (const [r, cas] of ensembles) {
++        const m: Monde = { cas, premierEnvoiRecu };
++        for (const versions of toutesLesIssues(creerTirage(f.tirage), (hasard) => jouerLesVersions(() => serveurSansBase(cercles, m, reponses, hasard, 'sans délai'), h, m))) {
++          for (const v of versions) {
++            const hi = horaires.n(nomDHoraire(v.horaire));
++            const parEcran = referenceTelleQuEcrite.get(hi) ?? new Map<string, Set<string>>();
++            referenceTelleQuEcrite.set(hi, parEcran);
++            const k = telQuEcrit(v.vu.lignes, v.vu.finale);
++            parEcran.set(k, (parEcran.get(k) ?? new Set<string>()).add(r));
++          }
++        }
++      }
++    }
++  }
++  return { famille: f, cercles, mondes, horaires: horaires.liste, vues: vuesListe, ecrans: ecrans.liste, couples, referenceTelleQuEcrite, journees };
++}
++
++// --- Le calcul ---------------------------------------------------------------------------------------------------------
++
++/** Ce que porte un ensemble de mondes : les proches sans réponse dans tous, et ceux qui ont répondu dans tous. */
++type Porte = { sans: Set<IdMembre>; avec: Set<IdMembre> };
++function porter(p: Porte | undefined, cas: ReadonlyMap<IdMembre, Cas>): Porte {
++  const sans = new Set([...cas].filter(([, c]) => c === 'sans réponse').map(([x]) => x));
++  const avec = new Set([...cas].filter(([, c]) => c !== 'sans réponse').map(([x]) => x));
++  if (p === undefined) return { sans, avec };
++  return { sans: new Set([...p.sans].filter((x) => sans.has(x))), avec: new Set([...p.avec].filter((x) => avec.has(x))) };
++}
++
++export type GenreSans = 1 | 2 | 3 | 4;
++export type GenreAvec = 1 | 2 | 3;
++/** Une certitude nouvelle, dans un groupe. */
++export type Certitude = {
++  readonly horaire: string;
++  readonly groupe: number;
++  readonly proche: IdMembre;
++  readonly sorte: 'sans' | 'avec';
++  readonly genre: number;
++  /** V n'existe pas sous la référence (article 5, second cas). */
++  readonly horsReference: boolean;
++  readonly parLeMoment: boolean;
++  /** Les mondes du groupe (numéros). */
++  readonly mondes: readonly number[];
++};
++/** Un chiffre (article 8) : les paires (monde, proche), sur tous les mondes et sur les seuls sans vol ni tardive ; les
++ *  groupes distincts. */
++export type Chiffre = { readonly paires: number; readonly pairesSansVol: number; readonly groupes: number };
++export type Bilan = {
++  readonly couples: number;
++  readonly journees: number;
++  /** Le chiffre 1, bloquant : les « il n'a pas répondu » nouveaux ; et à part, ceux dont V n'existe pas sous la référence. */
++  readonly chiffre1: Chiffre;
++  readonly chiffre1HorsReference: Chiffre;
++  readonly chiffre1ParGenre: Readonly<Record<GenreSans, Chiffre>>;
++  readonly chiffre1ParLeMoment: Chiffre;
++  /** Les « il a répondu » nouveaux, comptés et classés, sans bloquer (article 6). */
++  readonly repondu: Chiffre;
++  readonly reponduParGenre: Readonly<Record<GenreAvec, Chiffre>>;
++  readonly chiffre2: Chiffre;
++  readonly chiffre3: Chiffre;
++  readonly chiffre4: Chiffre;
++  /** Article 9 : les paires (monde, manche) sautées sous C et gardées par le calcul unique ; les paires (monde, proche)
++   *  d'un proche partagé proposé nulle part. Sur tous les mondes et sur les seuls sans vol ni tardive. */
++  readonly premierCompte: { readonly paires: number; readonly pairesSansVol: number };
++  readonly secondCompte: { readonly paires: number; readonly pairesSansVol: number };
++  readonly certitudes: readonly Certitude[];
++};
++
++/** Les manches d'un proche, et ce que la vue en montre. */
++function position(cercles: readonly CercleLu[], vue: ReadonlyMap<string, string>, p: IdMembre) {
++  const siens = cercles.filter((c) => c.eveille && c.membres.some((m) => m.joueur === p)).map((c) => c.id);
++  const lue = (c: string) => {
++    const v = vue.get(c) ?? '';
++    const m = /^(\d+)\/(.*)$/.exec(v);
++    return m === null ? null : { cartes: Number(m[1]), visages: m[2] === '' ? [] : (m[2] as string).split(',') };
++  };
++  return { siens, lue };
++}
++function genreSans(cercles: readonly CercleLu[], vue: ReadonlyMap<string, string>, p: IdMembre): GenreSans {
++  const { siens, lue } = position(cercles, vue, p);
++  const ici = siens.find((c) => lue(c)?.visages.includes(p) ?? false);
++  if (ici === undefined && siens.some((c) => (lue(c)?.cartes ?? 0) > 0)) return 1;
++  if (siens.every((c) => vue.get(c) === 'rien')) return 2;
++  if (ici !== undefined) return 3;
++  return 4;
++}
++function genreAvec(cercles: readonly CercleLu[], vue: ReadonlyMap<string, string>, p: IdMembre): GenreAvec {
++  const { siens, lue } = position(cercles, vue, p);
++  const ici = siens.map(lue).find((x) => x?.visages.includes(p) ?? false);
++  if (ici !== undefined && ici !== null && ici.cartes === ici.visages.length) return 1;
++  if (ici !== undefined && ici !== null && ici.cartes < ici.visages.length) return 2;
++  return 3;
++}
++
++const sansVol = (cas: ReadonlyMap<IdMembre, Cas>) => [...cas.values()].every((c) => c === 'sans réponse' || c === 'avant 18h');
++
++/** Les articles 4 à 9, sur une famille rejouée. */
++export function bilan(j: FamilleJouee): Bilan {
++  const { cercles, mondes, couples } = j;
++  // Article 4 : les groupes (horaire, écran) ; ce que porte chacun.
++  const groupes = new Map<string, { horaire: number; finale: number; porte: Porte; mondes: Set<number> }>();
++  // Article 5 : ce que portent, sous la référence, les couples de la famille qui donnent V (l'horaire n'est pas borné).
++  const sousLaReference = new Map<number, Porte>();
++  // Article 7 : ce que portent, sous la construction, les couples du même horaire qui donnent la même vue finale.
++  const parVue = new Map<string, Porte>();
++  // Chiffre 2 : les groupes « tel qu'écrit ».
++  const telsQuEcrits = new Map<string, { horaire: number; finale: number; porte: Porte; mondes: Set<number> }>();
++  for (const c of couples) {
++    const cas = mondes[c.monde] as ReadonlyMap<IdMembre, Cas>;
++    const g = groupes.get(`${c.horaire}:${c.ecran}`) ?? { horaire: c.horaire, finale: c.finale, porte: porter(undefined, cas), mondes: new Set<number>() };
++    g.porte = porter(g.porte, cas);
++    g.mondes.add(c.monde);
++    groupes.set(`${c.horaire}:${c.ecran}`, g);
++    sousLaReference.set(c.reference, porter(sousLaReference.get(c.reference), cas));
++    parVue.set(`${c.horaire}:${c.finale}`, porter(parVue.get(`${c.horaire}:${c.finale}`), cas));
++    const t = telsQuEcrits.get(`${c.horaire}:${c.telQuEcrit}`) ?? { horaire: c.horaire, finale: c.finale, porte: porter(undefined, cas), mondes: new Set<number>() };
++    t.porte = porter(t.porte, cas);
++    t.mondes.add(c.monde);
++    telsQuEcrits.set(`${c.horaire}:${c.telQuEcrit}`, t);
++  }
++  const certitudes: Certitude[] = [];
++  let n = 0;
++  for (const g of groupes.values()) {
++    n += 1;
++    const v = j.vues[g.finale] as ReadonlyMap<string, string>;
++    const ref = sousLaReference.get(g.finale);
++    const fv = parVue.get(`${g.horaire}:${g.finale}`) as Porte;
++    for (const sorte of ['sans', 'avec'] as const) {
++      for (const p of g.porte[sorte]) {
++        if (ref !== undefined && ref[sorte].has(p)) continue;
++        certitudes.push({
++          horaire: j.horaires[g.horaire] as string, groupe: n, proche: p, sorte, genre: sorte === 'sans' ? genreSans(cercles, v, p) : genreAvec(cercles, v, p),
++          horsReference: ref === undefined, parLeMoment: !fv[sorte].has(p), mondes: [...g.mondes],
++        });
++      }
++    }
++  }
++  const chiffre = (l: readonly Certitude[]): Chiffre => {
++    const paires = new Set<string>();
++    const pairesSansVol = new Set<string>();
++    for (const c of l) {
++      for (const m of c.mondes) {
++        paires.add(`${m}:${c.proche}`);
++        if (sansVol(mondes[m] as ReadonlyMap<IdMembre, Cas>)) pairesSansVol.add(`${m}:${c.proche}`);
++      }
++    }
++    return { paires: paires.size, pairesSansVol: pairesSansVol.size, groupes: new Set(l.map((c) => `${c.horaire}:${c.groupe}`)).size };
++  };
++  const sans = certitudes.filter((c) => c.sorte === 'sans');
++  const avec = certitudes.filter((c) => c.sorte === 'avec');
++
++  // Chiffre 2 : l'écran « tel qu'écrit » ; nouveau si les mondes qui donnent le même écran sous sa référence (D-187 sans
++  // délai, même horaire, son propre chemin) ne le portent pas tous, ou si l'écran n'y existe pas.
++  const deux: Certitude[] = [];
++  for (const [cle, t] of telsQuEcrits) {
++    const parEnsemble = j.referenceTelleQuEcrite.get(t.horaire)?.get(j.ecrans[Number(cle.split(':')[1])] as string);
++    let ref: Porte | undefined;
++    for (const m of mondes) if (parEnsemble?.has(lesRepondus(m)) ?? false) ref = porter(ref, m);
++    for (const p of t.porte.sans) {
++      if (ref !== undefined && ref.sans.has(p)) continue;
++      deux.push({ horaire: j.horaires[t.horaire] as string, groupe: t.finale, proche: p, sorte: 'sans', genre: 0, horsReference: ref === undefined, parLeMoment: false, mondes: [...t.mondes] });
++    }
++  }
++  // Chiffre 3 : la vue finale seule (même horaire), contre la même référence que le chiffre 1.
++  const trois: Certitude[] = [];
++  const groupesDeVue = new Map<string, { horaire: number; finale: number; mondes: Set<number> }>();
++  for (const c of couples) {
++    const g = groupesDeVue.get(`${c.horaire}:${c.finale}`) ?? { horaire: c.horaire, finale: c.finale, mondes: new Set<number>() };
++    g.mondes.add(c.monde);
++    groupesDeVue.set(`${c.horaire}:${c.finale}`, g);
++  }
++  for (const g of groupesDeVue.values()) {
++    const ref = sousLaReference.get(g.finale);
++    for (const p of (parVue.get(`${g.horaire}:${g.finale}`) as Porte).sans) {
++      if (ref !== undefined && ref.sans.has(p)) continue;
++      trois.push({ horaire: j.horaires[g.horaire] as string, groupe: g.finale, proche: p, sorte: 'sans', genre: 0, horsReference: ref === undefined, parLeMoment: false, mondes: [...g.mondes] });
++    }
++  }
++  // Chiffre 4 : monde par monde ; C rend sûr « il n'a pas répondu » alors que la référence, dans le même monde et le même
++  // tirage, le laissait couvert (les couples de sa vue finale ne le portent pas tous).
++  const quatre = new Set<string>();
++  const quatreSansVol = new Set<string>();
++  const groupesQuatre = new Set<string>();
++  for (const c of couples) {
++    const g = groupes.get(`${c.horaire}:${c.ecran}`) as { porte: Porte };
++    const ref = sousLaReference.get(c.reference) as Porte;
++    for (const p of g.porte.sans) {
++      if (ref.sans.has(p)) continue;
++      quatre.add(`${c.monde}:${p}`);
++      groupesQuatre.add(`${c.horaire}:${c.ecran}`);
++      if (sansVol(mondes[c.monde] as ReadonlyMap<IdMembre, Cas>)) quatreSansVol.add(`${c.monde}:${p}`);
++    }
++  }
++  // Article 9, dans le même monde et le même tirage.
++  const premier = new Set<string>();
++  const premierSansVol = new Set<string>();
++  const second = new Set<string>();
++  const secondSansVol = new Set<string>();
++  for (const c of couples) {
++    const v = j.vues[c.finale] as ReadonlyMap<string, string>;
++    const r = j.vues[c.reference] as ReadonlyMap<string, string>;
++    const sv = sansVol(mondes[c.monde] as ReadonlyMap<IdMembre, Cas>);
++    for (const [cercle, x] of v) {
++      if (x === 'rien' && /^\d/.test(r.get(cercle) ?? '')) {
++        premier.add(`${c.monde}:${cercle}`);
++        if (sv) premierSansVol.add(`${c.monde}:${cercle}`);
++      }
++    }
++    for (const p of defauts(cercles, v).nullePart) {
++      second.add(`${c.monde}:${p}`);
++      if (sv) secondSansVol.add(`${c.monde}:${p}`);
++    }
++  }
++  const parGenre = <G extends number>(l: readonly Certitude[], genres: readonly G[]) =>
++    Object.fromEntries(genres.map((g) => [g, chiffre(l.filter((c) => c.genre === g))])) as Record<G, Chiffre>;
++  return {
++    couples: couples.length,
++    journees: j.journees,
++    chiffre1: chiffre(sans),
++    chiffre1HorsReference: chiffre(sans.filter((c) => c.horsReference)),
++    chiffre1ParGenre: parGenre(sans, [1, 2, 3, 4] as const),
++    chiffre1ParLeMoment: chiffre(sans.filter((c) => c.parLeMoment)),
++    repondu: chiffre(avec),
++    reponduParGenre: parGenre(avec, [1, 2, 3] as const),
++    chiffre2: chiffre(deux),
++    chiffre3: chiffre(trois),
++    chiffre4: { paires: quatre.size, pairesSansVol: quatreSansVol.size, groupes: groupesQuatre.size },
++    premierCompte: { paires: premier.size, pairesSansVol: premierSansVol.size },
++    secondCompte: { paires: second.size, pairesSansVol: secondSansVol.size },
++    certitudes,
++  };
++}
+diff --git a/jeu/tests/socle/horaires-sans-base.test.ts b/jeu/tests/socle/horaires-sans-base.test.ts
+index 8ca36cb4..4e5a6984 100644
+--- a/jeu/tests/socle/horaires-sans-base.test.ts
++++ b/jeu/tests/socle/horaires-sans-base.test.ts
+@@ -5,13 +5,14 @@
+ 
+ import assert from 'node:assert/strict';
+ import { describe, test } from 'node:test';
+-import { creerTirage, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
++import { creerTirage, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
+ import { SANS_BASE } from '../../src/serveur/routes/deviner.ts';
+ import { FAMILLES_FIGEES } from '../regles/familles-du-critere.ts';
+ import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
+-import { a18h, Journee, lesCercles, mondes } from './journee-du-serveur.ts';
++import { a18h, calculUnique, defauts, Journee, lesCercles, mondes } from './journee-du-serveur.ts';
+ import {
+-  CAS, deuxMondes, jouer, lesCas, lesHoraires, referenceFinale, serveurSansBase, type Cas, type Horaire, type Lecture, type Monde, type Serveur,
++  CAS, deuxMondes, jouer, jouerLesVersions, lesCas, lesHoraires, referenceFinale, serveurSansBase, VERSIONS, type Cas, type Horaire, type Lecture, type Monde,
++  type Serveur,
+ } from './moteur-d-horaires.ts';
+ 
+ describe('les horaires de l’article 3', () => {
+@@ -106,35 +107,104 @@ describe('l’interface et les heures, contre un serveur écrit à la main', ()
+       assert.deepEqual(vuRecu.lignes, vuPerdu.lignes, 'Marie voit la même chose');
+     }
+   });
+-  test('après un refus : la relecture aussitôt, son ouverture à la même seconde ; le même cercle déjà refusé sous la clé du jour ne repart pas : l’écran vide, l’application rouverte cinq secondes plus tard', () => {
+-    // A avec des cartes à la lecture de 18h00:01, sans à son ouverture, avec de nouveau à la relecture (son état
+-    // change) ; puis avec, à partir de 18h00:06.
+-    let n = 0;
+-    const { s, journal } = serveurEcrit(['A', 'B'], (t, c) => c === 'B' || t >= 6 || (++n % 2 === 1));
+-    const vu = jouer(s, { nom: 'H1', fin: 'a' }, monde());
+-    assert.deepEqual(avant(journal, 60).slice(0, 5), ['1 lire', '1 ouvrir A', '1 lire', '6 lire', '6 ouvrir A']);
+-    assert.ok(vu.lignes.includes('01 écran vide'), vu.lignes.join(' / '));
++  /** `cartes` d'un serveur écrit à la main, par cercle : la suite des réponses aux appels qui précèdent la seconde `des`,
++   *  puis toujours avec. Un cercle absent de `suites` a toujours des cartes. */
++  const suites = (des: number, l: Record<string, readonly boolean[]>) => {
++    const n = new Map<string, number>();
++    return (t: number, c: string) => {
++      if (t >= des || l[c] === undefined) return true;
++      const i = n.get(c) ?? 0;
++      n.set(c, i + 1);
++      return l[c][i] ?? true;
++    };
++  };
++  const trois = (h: Horaire, cartes: () => (t: number, c: string) => boolean, cercles = ['A', 'B']) =>
++    new Map(VERSIONS.map((v) => {
++      const { s, journal } = serveurEcrit(cercles, cartes());
++      const vu = jouer(s, { ...h, ...v }, monde());
++      return [`${v.version} ${v.relance}`, { journal: avant(journal, 60), vu }] as const;
++    }));
++  test('après un refus, sous la clé du jour : la relecture aussitôt ; le cercle présenté de nouveau ne repart pas : l’écran vide ; la version corrigée relance à deux ou à cinq secondes, l’ancienne à l’application rouverte, cinq secondes plus tard', () => {
++    // A avec des cartes à la lecture de 18h00:01, sans à son ouverture, avec de nouveau à la relecture (son état change).
++    const r = trois({ nom: 'H1', fin: 'a' }, () => suites(3, { A: [true, false, true] }));
++    assert.deepEqual(r.get('corrigée 2')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '3 lire', '3 ouvrir A']);
++    assert.deepEqual(r.get('corrigée 5')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '6 lire', '6 ouvrir A']);
++    assert.deepEqual(r.get('ancienne 5')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '6 lire', '6 ouvrir A']);
++    for (const { vu } of r.values()) {
++      assert.ok(vu.lignes.includes('01 écran vide'), vu.lignes.join(' / '));
++      assert.deepEqual([vu.refus, vu.ecransVides, vu.absente], [1, 1, 0]);
++    }
+   });
+-  test('H7 et H7 bis : « Continuer » ouvre le cercle K sous la clé de la veille ; refusé, il peut repartir une fois sous la clé du jour', () => {
++  test('H7 et H7 bis, « Continuer » : l’ouverture du cercle K part sous la clé de la veille ; refusée, la relecture présente encore K : la version corrigée le freine comme tout refus (Front-end, point 4) ; l’ancienne le renvoie une fois sous la clé du jour', () => {
+     for (const [nom, sec] of [['H7', 1], ['H7 bis', 7]] as const) {
+-      // K = A, sans cartes au premier envoi, avec à la relecture, sans au second envoi, avec à la relecture suivante.
+-      let n = 0;
+-      const { s, journal } = serveurEcrit(['A', 'B'], (t, c) => c === 'B' || t >= sec + 5 || (++n % 2 === 0));
+-      const vu = jouer(s, { nom, fin: 'a', k: 'A' }, monde());
+-      assert.deepEqual(avant(journal, 60), [`${sec} ouvrir A`, `${sec} lire`, `${sec} ouvrir A`, `${sec} lire`, `${sec + 5} lire`, `${sec + 5} ouvrir A`]);
+-      assert.ok(vu.lignes.includes(`${String(sec).padStart(2, '0')} ouverture A (la veille) : refusée`), vu.lignes.join(' / '));
+-      assert.ok(vu.lignes.includes(`${String(sec).padStart(2, '0')} écran vide`), vu.lignes.join(' / '));
++      // K = A : sans cartes au premier envoi, avec à la relecture ; puis sans au renvoi de l'ancienne, avec à la relecture.
++      const r = trois({ nom, fin: 'a', k: 'A' }, () => suites(sec + 2, { A: [false, true, false, true] }));
++      const ss = String(sec).padStart(2, '0');
++      assert.deepEqual(r.get('corrigée 2')?.journal, [`${sec} ouvrir A`, `${sec} lire`, `${sec + 2} lire`, `${sec + 2} ouvrir A`]);
++      assert.deepEqual(r.get('corrigée 5')?.journal, [`${sec} ouvrir A`, `${sec} lire`, `${sec + 5} lire`, `${sec + 5} ouvrir A`]);
++      assert.deepEqual(r.get('ancienne 5')?.journal, [`${sec} ouvrir A`, `${sec} lire`, `${sec} ouvrir A`, `${sec} lire`, `${sec + 5} lire`, `${sec + 5} ouvrir A`]);
++      for (const { vu } of r.values()) {
++        assert.ok(vu.lignes.includes(`${ss} ouverture A (la veille) : refusée`), vu.lignes.join(' / '));
++        assert.ok(vu.lignes.includes(`${ss} écran vide`), vu.lignes.join(' / '));
++      }
++      // L'ancienne, le renvoi accepté : Marie ne voit pas d'écran vide.
++      const acceptee = trois({ nom, fin: 'a', k: 'A' }, () => suites(sec + 2, { A: [false, true] }));
++      assert.deepEqual(acceptee.get('ancienne 5')?.journal, [`${sec} ouvrir A`, `${sec} lire`, `${sec} ouvrir A`]);
++      assert.equal(acceptee.get('ancienne 5')?.vu.ecransVides, 0);
++      assert.equal(acceptee.get('corrigée 2')?.vu.ecransVides, 1);
+     }
+   });
++  test('la version corrigée lève le frein au premier Aujourd’hui plus récent : la réponse de « Valider » ; l’ancienne garde le cercle refusé jusqu’à l’application rouverte', () => {
++    // A refusé à 18h00:01, sans cartes à la relecture : B s'ouvre ; B validée à 18h00:04 (H2), A de nouveau avec cartes.
++    const r = trois({ nom: 'H2', fin: 'a' }, () => suites(4, { A: [true, false, false, false] }));
++    assert.deepEqual(r.get('corrigée 2')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '1 ouvrir B', '4 valider B', '4 ouvrir A']);
++    assert.deepEqual(r.get('corrigée 5')?.journal, r.get('corrigée 2')?.journal);
++    assert.deepEqual(r.get('ancienne 5')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '1 ouvrir B', '4 valider B', '9 lire', '9 ouvrir A']);
++  });
++  test('la version corrigée : le refus d’un autre cercle prolonge le frein des cercles déjà freinés (deviner.js, `ouvertureRatee`)', () => {
++    // A refusé, B présenté puis refusé, la relecture présente A de nouveau : A reste freiné.
++    const r = trois({ nom: 'H1', fin: 'a' }, () => suites(3, { A: [true, false, false, true], B: [true, true, false] }));
++    assert.deepEqual(r.get('corrigée 2')?.journal, ['1 lire', '1 ouvrir A', '1 lire', '1 ouvrir B', '1 lire', '3 lire', '3 ouvrir A']);
++    assert.ok(r.get('corrigée 2')?.vu.lignes.includes('01 écran vide'));
++  });
+   test('la fin b : la lecture à 18h00:22 ; une manche en cours validée à 18h00:23, l’ouverture suivante aussitôt ; la tardive à 18h00:30 ; la lecture à 18h00:35 ; le reste à 18h01', () => {
+     const { s, journal } = serveurEcrit(['A', 'B', 'C'], toujours);
+     jouer(s, { nom: 'H1', fin: 'b' }, monde({ p: 'tardive, 18:00:30' }));
+     assert.deepEqual(journal, ['1 lire', '1 ouvrir A', '22 lire', '23 valider A', '23 ouvrir B', '30 enregistrer p', '35 lire',
+       '60 lire', '60 valider B', '60 ouvrir C', '60 valider C']);
+-    const sansManche = serveurEcrit(['A', 'B'], toujours);
+-    jouer(sansManche.s, { nom: 'H6 bis', fin: 'b' }, monde());
++    const sansManche = serveurEcrit(['A', 'B'], (t) => t >= 22);
++    jouer(sansManche.s, { nom: 'H1', fin: 'b' }, monde());
+     assert.deepEqual(avant(sansManche.journal, 30), ['1 lire', '22 lire', '22 ouvrir A'], 'aucune manche en cours à 18h00:22 : l’ouverture part à 18h00:22');
+   });
++  test('les conditions du code (Front-end, point 1) : une ouverture partie ne repart pas sur une lecture neuve ; le renvoi passe ; rien ne part quand Deviner n’est pas à l’écran', () => {
++    // H6 bis avec la fin b (pas dans les horaires du critère) : l'ouverture de 18h00:01, perdue, est partie sous sa
++    // clé ; la lecture de 18h00:22 ne la renvoie pas ; le renvoi de 18h00:31 passe.
++    const h6 = serveurEcrit(['A', 'B'], toujours);
++    jouer(h6.s, { nom: 'H6 bis', fin: 'b' }, monde());
++    assert.deepEqual(avant(h6.journal, 60), ['1 lire', '22 lire', '31 ouvrir A', '35 lire']);
++    // L'aller-retour d'onglet de la relance : Marie n'est pas sur Deviner pendant deux secondes. H3 : rien à 18h00:01 ;
++    // A refusé à 18h00:10, présenté de nouveau, l'écran vide ; la validation prévue à 18h00:11 tombe pendant la relance
++    // de 18h00:10 à 18h00:12 : elle ne se fait pas, et c'est compté.
++    const { s, journal } = serveurEcrit(['A', 'B'], suites(12, { A: [false, true, false, true], B: [false, false, false, false] }));
++    const vu = jouer(s, { nom: 'H3', fin: 'a', version: 'corrigée', relance: 2 }, monde());
++    assert.deepEqual(avant(journal, 60), ['1 lire', '10 lire', '10 ouvrir A', '10 lire', '12 lire', '12 ouvrir A']);
++    assert.equal(vu.absente, 1);
++  });
++  test('`jouerLesVersions` : sans refus, une seule journée pour les trois ; avec un refus sans écran vide, la relance ne joue pas ; sinon, trois', () => {
++    let serveurs = 0;
++    const fabrique = (cartes: (t: number, c: string) => boolean) => () => { serveurs += 1; return serveurEcrit(['A', 'B'], cartes).s; };
++    const sans = jouerLesVersions(fabrique(toujours), { nom: 'H1', fin: 'a' }, monde());
++    assert.equal(serveurs, 1);
++    assert.deepEqual(sans.map((x) => `${x.horaire.version} ${x.horaire.relance}`), ['corrigée 2', 'corrigée 5', 'ancienne 5']);
++    assert.ok(sans.every((x) => x.vu === sans[0]?.vu));
++    serveurs = 0;
++    // A refusé, la relecture présente B : un refus, pas d'écran vide.
++    jouerLesVersions(fabrique(suites(3, { A: [true, false, false] })), { nom: 'H1', fin: 'a' }, monde());
++    assert.equal(serveurs, 2);
++    serveurs = 0;
++    jouerLesVersions(fabrique(suites(3, { A: [true, false, true] })), { nom: 'H1', fin: 'a' }, monde());
++    assert.equal(serveurs, 3);
++  });
+ });
+ 
+ describe('le moteur branché sur le code du serveur (C)', () => {
+@@ -158,7 +228,11 @@ describe('le moteur branché sur le code du serveur (C)', () => {
+     }],
+   ];
+   for (const [nom, ligne] of LIGNES) {
+-    test(`${nom}, fin a : la même vue finale que la ligne du test d’égalité, dans chaque couple (monde sans réponse en vol, issue du tirage)`, (t) => {
++    test(`${nom}, fin a, les trois versions : la même vue finale que la ligne du test d’égalité, dans chaque couple (monde sans réponse en vol, issue du tirage) ; les issues comptées comme au test d’égalité`, (t) => {
++      // Les issues sont celles que rencontrent la ligne et le calcul unique, comme au test d'égalité, et le moteur. Le
++      // test d'égalité en comptait 5 258 et 11 475 sur la version de C d'avant la piste à chaque calcul (9 et 145
++      // écarts) : là où la journée quittait le chemin du calcul unique, elle rencontrait des tirages de plus. Depuis, il
++      // en compte 5 249 et 11 362, comme ici (Vérificateur, réserve 1).
+       let couples = 0;
+       const differents: string[] = [];
+       for (const f of FAMILLES_FIGEES) {
+@@ -166,26 +240,69 @@ describe('le moteur branché sur le code du serveur (C)', () => {
+         for (const { code, reponses } of mondes(f)) {
+           const m: Monde = { cas: new Map(f.proches.map((p) => [p, reponses.has(p) ? 'avant 18h' : 'sans réponse'] as const)), premierEnvoiRecu: false };
+           for (const k of nom === 'H7' ? cercles.map((c) => c.id) : [null]) {
+-            for (const { moteur, ancienne } of toutesLesIssues(creerTirage(f.tirage), (h) => {
++            const jouerLaLigne = (h: Hasard) => {
+               const x = new Journee(cercles, new Map(reponses), h);
+               x.maintenant = a18h(1);
+               ligne(x, k);
+-              const ancienne = x.finir(a18h(60));
+-              const moteur = jouer(serveurSansBase(cercles, m, reponses, h), { nom, fin: 'a', ...(k === null ? {} : { k }) }, m).finale;
+-              return { moteur, ancienne };
++              return x.finir(a18h(60));
++            };
++            const moteur = (h: Hasard) => jouerLesVersions(() => serveurSansBase(cercles, m, reponses, h), { nom, fin: 'a', ...(k === null ? {} : { k }) }, m);
++            for (const { versions, ancienne } of toutesLesIssues(creerTirage(f.tirage), (h) => {
++              calculUnique(cercles, reponses, h);
++              return { versions: moteur(h), ancienne: jouerLaLigne(h) };
+             })) {
+               couples += 1;
+-              if (JSON.stringify([...moteur]) !== JSON.stringify([...ancienne])) differents.push(`famille ${f.numero}, ${code}${k === null ? '' : `, K = ${k}`}`);
++              for (const v of versions) {
++                if (JSON.stringify([...v.vu.finale]) !== JSON.stringify([...ancienne])) differents.push(`famille ${f.numero}, ${code}${k === null ? '' : `, K = ${k}`}, ${v.horaire.version} ${v.horaire.relance}`);
++              }
+             }
+           }
+         }
+       }
+       t.diagnostic(`${couples} couples, ${differents.length} différents`);
+-      assert.ok(couples > 1000);
++      assert.equal(couples, nom === 'H7' ? 11_362 : 5_249, 'les couples du test d’égalité');
+       assert.deepEqual(differents.slice(0, 3), []);
+     });
+   }
+ 
++  // Le test d'égalité sur le moteur, dans tous les horaires de l'article 3 et les trois versions (Vérificateur, ce qui
++  // manque avant le critère, point 1) : dans chaque couple (monde sans réponse en vol, issue du tirage), la vue finale
++  // de C est celle du calcul unique, aucun proche partagé n'est proposé nulle part, aucun n'est dans deux manches. Les
++  // 150 familles, environ 25 s.
++  test('le test d’égalité sur le moteur : tous les horaires (H1 à H7 bis, fin a, fin b, la fin de H6 bis, H6 dans ses deux mondes), les trois versions', (t) => {
++    const familles = FAMILLES_FIGEES;
++    const parHoraire = new Map<string, { couples: number; ecarts: string[]; nullePart: number; deux: number }>();
++    let journees = 0;
++    for (const f of familles) {
++      const cercles = lesCercles(f);
++      for (const { code, reponses } of mondes(f)) {
++        for (const h of lesHoraires(cercles.map((c) => c.id))) {
++          for (const premierEnvoiRecu of deuxMondes(h) ? [false, true] : [false]) {
++            const m: Monde = { cas: new Map(f.proches.map((p) => [p, reponses.has(p) ? 'avant 18h' : 'sans réponse'] as const)), premierEnvoiRecu };
++            const nom = `${h.nom} ${h.fin}${deuxMondes(h) ? (premierEnvoiRecu ? ', premier envoi reçu' : ', premier envoi perdu') : ''}`;
++            const r = parHoraire.get(nom) ?? { couples: 0, ecarts: [], nullePart: 0, deux: 0 };
++            parHoraire.set(nom, r);
++            for (const { versions, unique } of toutesLesIssues(creerTirage(f.tirage), (hasard) => ({
++              versions: jouerLesVersions(() => serveurSansBase(cercles, m, reponses, hasard), h, m), unique: calculUnique(cercles, reponses, hasard),
++            }))) {
++              r.couples += 1;
++              for (const v of versions) {
++                journees += 1;
++                if (JSON.stringify([...v.vu.finale]) !== JSON.stringify([...unique])) r.ecarts.push(`famille ${f.numero}, ${code}, K = ${h.k ?? '-'}, ${v.horaire.version} ${v.horaire.relance}`);
++                const d = defauts(cercles, v.vu.finale);
++                r.nullePart += d.nullePart.length;
++                r.deux += d.deux.length;
++              }
++            }
++          }
++        }
++      }
++    }
++    for (const [nom, r] of parHoraire) t.diagnostic(`${nom} : ${r.couples} couples, ${r.ecarts.length} écarts, ${r.nullePart} proposés nulle part, ${r.deux} dans deux manches`);
++    t.diagnostic(`${familles.length} familles, ${journees} journées (couple, version)`);
++    assert.deepEqual([...parHoraire].filter(([, r]) => r.ecarts.length + r.nullePart + r.deux > 0).map(([nom, r]) => `${nom} : ${r.ecarts.slice(0, 2).join(' ; ')}`), []);
++  });
++
+   test('tous les horaires, tous les mondes des cinq cas, sur trois familles, un tirage : le moteur finit, rend une vue finale par cercle, et rejoue à l’identique', (t) => {
+     let jeux = 0;
+     for (const f of FAMILLES_FIGEES.slice(0, 3)) {
+diff --git a/jeu/tests/socle/journee-du-serveur.ts b/jeu/tests/socle/journee-du-serveur.ts
+index f8c4f638..1a5ff6f5 100644
+--- a/jeu/tests/socle/journee-du-serveur.ts
++++ b/jeu/tests/socle/journee-du-serveur.ts
+@@ -5,7 +5,7 @@
+ // Ce que ce module ne fait pas : la base (verrous, transactions, journal), les curseurs vus (la composition sans
+ // curseurs), les gestes de Marie sur les cartes, les cartes vidées par un départ (règle 4 : le serveur les vide à part).
+ 
+-import { jourDeDate, servirLaJournee, type CercleDuJour, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
++import { creerTirage, jourDeDate, servirLaJournee, type CercleDuJour, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
+ import { instantParis } from '../../src/serveur/horloge.ts';
+ import { SANS_BASE, type JourneeSansBase } from '../../src/serveur/routes/deviner.ts';
+ import { rep, texte } from '../regles/aides.ts';
+@@ -43,6 +43,13 @@ export class Journee {
+   avecPlaces = true;
+   /** D-187 sans délai (le contrôle de l'article 11 du critère) : le serveur voit toujours une heure d'après le délai. */
+   sansDelai = false;
++  /** Le nombre des demandes à venir dont la base refuse deux fois les places (des places à écrire) : elles n'écrivent ni
++   *  places ni marque, et se servent sans elles. Les ouvertures du délai (`placesDeLaManche`) ne sont pas refusées. */
++  refusDeLaBase = 0;
++  /** Les versions plantées V1 et V2 (texte unique du critère, article 11 ; tests/regles/delai-au-hasard.ts) : une ouverture
++   *  pendant le délai ne montre pas les visages que ce filtre retire, et ne fixe que ceux qu'elle montre. `vues` : la
++   *  composition d'avant cette ouverture. */
++  filtreDuDelai: ((j: JourneeSansBase, cercle: string, visages: readonly string[], vues: Vues) => readonly string[]) | null = null;
+   /** La référence de D-187 point 2 : la piste comme le serveur pendant le délai et à la première demande qui le suit,
+    *  jamais ensuite (la borne écrite comme une règle, à l'heure près, que le serveur ne garde pas). */
+   reference = false;
+@@ -82,7 +89,14 @@ export class Journee {
+   }
+   private placer(): void {
+     if (!this.avecPlaces) return;
+-    this.ecrire(SANS_BASE.placesDeLaJournee(this.j(), this.hasard, this.laPiste()));
++    const lignes = SANS_BASE.placesDeLaJournee(this.j(), this.hasard, this.laPiste());
++    // Refusées deux fois (routes/deviner.ts, `placer`) : ni places ni marque, la demande se sert sans elles. Sans ligne à
++    // écrire, rien à refuser.
++    if (lignes.length > 0 && this.refusDeLaBase > 0) {
++      this.refusDeLaBase -= 1;
++      return;
++    }
++    this.ecrire(lignes);
+     if (!SANS_BASE.dansLeDelai(this.j())) this.marque = true;
+   }
+   lire(): Vues {
+@@ -101,7 +115,8 @@ export class Journee {
+   private ouvrirSansFin(cercle: string): 'ouverte' | 'deja' | 'refusee' {
+     this.placer();
+     const j = this.j();
+-    const v = SANS_BASE.composer(j, this.hasard, this.laPiste()).find((x) => x.cercle.id === cercle);
++    const toutes = SANS_BASE.composer(j, this.hasard, this.laPiste());
++    const v = toutes.find((x) => x.cercle.id === cercle);
+     if (v === undefined || (v.lue === null && (v.statut !== 'cartes' || v.plan.length === 0))) {
+       this.refus.push(cercle);
+       return 'refusee';
+@@ -111,7 +126,10 @@ export class Journee {
+       id: `m-${cercle}`, cercle, validee: false,
+       cartes: v.plan.map((k, i) => ({ id: `k-${cercle}-${i}`, ordre: i + 1, auteur: `${cercle}:${k.auteur}`, cachee: k.cachee, visage: null, pourquoi: null, passee: false, videe: false, verdict: null })),
+     });
+-    if (this.avecPlaces && SANS_BASE.dansLeDelai(j)) this.ecrire(SANS_BASE.placesDeLaManche(j, cercle, v.visages));
++    if (this.avecPlaces && SANS_BASE.dansLeDelai(j)) {
++      const montres = this.filtreDuDelai === null ? v.visages : this.filtreDuDelai(j, cercle, v.visages, toutes);
++      this.ecrire(SANS_BASE.placesDeLaManche(j, cercle, montres));
++    }
+     return 'ouverte';
+   }
+   valider(cercle: string): void {
+@@ -173,8 +191,13 @@ export const versLeMoteur = (cercles: readonly CercleLu[]): CercleDuJour[] =>
+   cercles.map((c) => ({ id: c.id, eveille: c.eveille, membres: c.membres.map((m) => ({ id: m.joueur, jourArrivee: m.jourArrivee })) }));
+ /** La vue finale du calcul unique : le moteur, sans places. */
+ export function calculUnique(cercles: readonly CercleLu[], reponses: ReadonlyMap<IdMembre, ReponseDuJour>, h: Hasard): Map<string, string> {
++  return new Map([...calculUniqueDetaille(cercles, reponses, h)].map(([c, m]) => [c, m.statut === 'cartes' ? `${m.cartes.length}/${[...m.visages].sort().join(',')}` : m.statut]));
++}
++/** Le calcul unique, manche par manche : son statut, les auteurs de ses cartes, ses visages. */
++export function calculUniqueDetaille(cercles: readonly CercleLu[], reponses: ReadonlyMap<IdMembre, ReponseDuJour>, h: Hasard):
++  Map<string, { readonly statut: string; readonly cartes: readonly string[]; readonly visages: readonly string[] }> {
+   return new Map(servirLaJournee({ devineur: 'Marie', jour: D, texte: T, cercles: versLeMoteur(cercles), reponses, curseursVus: new Map(), hasard: h })
+-    .map((m) => [m.cercle, m.statut === 'cartes' ? `${m.cartes.length}/${[...m.visages].sort().join(',')}` : m.statut]));
++    .map((m) => [m.cercle, { statut: m.statut, cartes: m.cartes.map((k) => k.auteur), visages: [...m.visages] }]));
+ }
+ /** Le second compte de l'article 9 dans une vue finale : un proche partagé proposé nulle part alors qu'une de mes
+  *  manches où il se trouve a des cartes. Et un proche proposé dans deux manches. */
+@@ -190,7 +213,9 @@ export function defauts(cercles: readonly CercleLu[], vue: ReadonlyMap<string, s
+   };
+ }
+ 
+-export const lesCercles = (f: FamilleFigee) => f.cercles.map((c) => cercleLu(c.id, c.membres));
++export const lesCercles = (f: Pick<FamilleFigee, 'cercles'>) => f.cercles.map((c) => cercleLu(c.id, c.membres));
++/** La réponse de chaque proche de la famille, s'il répond (celle que lui donne `mondes`). */
++export const lesReponses = (f: Pick<FamilleFigee, 'proches'>): Map<IdMembre, ReponseDuJour> => new Map(f.proches.map((p, i) => [p, { reponse: rep(VALEURS[i] as string) }] as const));
+ export function* mondes(f: FamilleFigee): Generator<{ code: string; reponses: Map<IdMembre, ReponseDuJour> }> {
+   const n = f.proches.length;
+   for (let k = 0; k < 2 ** n; k++) {
+@@ -202,3 +227,17 @@ export function* mondes(f: FamilleFigee): Generator<{ code: string; reponses: Ma
+   }
+ }
+ 
++/** Un tirage épinglé, comme `batir` épingle celui du serveur (places-du-jour.test.ts) : pour la clé `r8` ou `r8-visage`
++ *  d'un proche, le cercle voulu d'abord, s'il est parmi les candidats ; le reste dans l'ordre du repli. Il donne le choix
++ *  du serveur tant qu'une clé n'a pas plus de deux candidats. */
++export function hasardEpingle(epingles: readonly { readonly cle?: 'r8' | 'r8-visage'; readonly proche: string; readonly cercle: string }[],
++  repli: Hasard = creerTirage('0123456789abcdef')): Hasard {
++  return {
++    ordonner<T extends string>(prefixe: string, elements: readonly T[]): T[] {
++      const base = repli.ordonner(prefixe, elements);
++      const e = epingles.find((x) => prefixe.startsWith(`${x.cle ?? 'r8'}|`) && prefixe.endsWith(`|${x.proche}|`));
++      if (e === undefined || !(elements as readonly string[]).includes(e.cercle)) return base;
++      return [e.cercle as T, ...base.filter((x) => x !== e.cercle)];
++    },
++  };
++}
+diff --git a/jeu/tests/socle/moteur-d-horaires.ts b/jeu/tests/socle/moteur-d-horaires.ts
+index 36578a5d..ad9e43b2 100644
+--- a/jeu/tests/socle/moteur-d-horaires.ts
++++ b/jeu/tests/socle/moteur-d-horaires.ts
+@@ -7,10 +7,20 @@
+ // - l'interface : une ouverture à la fois, pour le cercle que désigne la lecture dont elle part ; toute lecture neuve
+ //   envoie aussitôt l'ouverture de la manche présentée si elle n'est pas ouverte ; la réponse d'une ouverture ou d'une
+ //   validation est un Aujourd'hui neuf, dont part l'ouverture suivante ;
+-// - après un refus : la relecture aussitôt ; son ouverture part à la même seconde, sauf pour un cercle déjà refusé sous
+-//   la clé du jour : l'écran vide, puis l'application rouverte cinq secondes plus tard (une arrivée ordinaire : la
+-//   mémoire des refus repart de rien, lecture de Front-end, depart-en-journee-renvoi-et-continuer.md). Dans H7, le
+-//   premier refus porte la clé de la veille : le même cercle peut repartir une fois ;
++// - trois conditions du code de l'interface (Front-end, depart-en-journee-interface-du-moteur.md, point 1) : rien ne
++//   part si Deviner n'est pas à l'écran (H5, et l'aller-retour d'onglet de la relance) ; une ouverture déjà partie ce
++//   jour-là, sous sa clé, ne repart pas (`ouvertures`, comme `memoire.ouvertures`) ; le renvoi de H6 passe quand même ;
++// - deux versions de l'interface, qui ne diffèrent qu'après un refus (Vérificateur, depart-en-journee-h7-relance-
++//   verificateur.md). Après un refus, les deux relisent aussitôt, rien ne partant pendant la relecture ; puis :
++//   - la version corrigée (orch-lundi-correction, deviner.js `ouvertureRatee`) freine le cercle refusé, quelle que soit
++//     la clé, à l'heure de cette relecture, et prolonge le frein des autres cercles déjà freinés ; un cercle freiné ne
++//     repart qu'au premier dessin qui suit un Aujourd'hui plus récent (une lecture, ou la réponse d'une ouverture ou
++//     d'une validation) ; sinon, l'écran vide. Marie relance deux ou cinq secondes plus tard (un aller-retour d'onglet,
++//     ou l'application rouverte) : les deux se jouent ;
++//   - la version d'avant la correction (`main`) garde la clé refusée parmi les ouvertures parties : le cercle refusé
++//     sous la clé du jour ne repart qu'à l'application rouverte de zéro, cinq secondes plus tard ; dans H7, le premier
++//     refus porte la clé de la veille, et le même cercle repart une fois ;
++//   la version et la relance font partie de l'horaire (`jouerLesVersions`) ; un couple sans refus ne se rejoue pas ;
+ // - les heures : H1 à H7 bis, la fin a, la fin b, la fin propre à H6 bis ; les réponses en vol à 18h00:06 et 18h00:16,
+ //   la tardive à 18h00:30 ; à la même seconde, les enregistrements d'abord ;
+ // - H6 et H6 bis : le premier envoi a atteint le serveur, ou non (deux mondes, article 1 : `premierEnvoiRecu`).
+@@ -21,7 +31,7 @@
+ // le critère n'est pas joué ici.
+ 
+ import type { Hasard, IdMembre, ReponseDuJour } from '../../src/regles/index.ts';
+-import { a18h, calculUnique, Journee, type CercleLu } from './journee-du-serveur.ts';
++import { a18h, calculUnique, calculUniqueDetaille, Journee, type CercleLu } from './journee-du-serveur.ts';
+ 
+ // --- Les mondes -------------------------------------------------------------------------------------------------------
+ 
+@@ -51,7 +61,14 @@ export function* lesCas(proches: readonly IdMembre[]): Generator<ReadonlyMap<IdM
+ 
+ export type NomHoraire = 'H1' | 'H2' | 'H3' | 'H4' | 'H5' | 'H5 bis' | 'H6' | 'H6 bis' | 'H7' | 'H7 bis';
+ export type Fin = 'a' | 'b' | 'la sienne';
+-export type Horaire = { readonly nom: NomHoraire; readonly fin: Fin; readonly k?: string };
++/** La version de l'interface, et la relance après un écran vide (en secondes). */
++export type Version = 'corrigée' | 'ancienne';
++export type Relance = 2 | 5;
++export type Horaire = { readonly nom: NomHoraire; readonly fin: Fin; readonly k?: string; readonly version?: Version; readonly relance?: Relance };
++/** Les trois façons jouées (Vérificateur) : la version corrigée relancée à deux secondes ou à cinq ; l'ancienne, à cinq. */
++export const VERSIONS: readonly { readonly version: Version; readonly relance: Relance }[] = [
++  { version: 'corrigée', relance: 2 }, { version: 'corrigée', relance: 5 }, { version: 'ancienne', relance: 5 },
++];
+ 
+ /** Les horaires de l'article 3 : seize jeux d'heures (Cohérence, avenant), H7 et H7 bis pour chaque cercle K. */
+ export function lesHoraires(cercles: readonly string[]): Horaire[] {
+@@ -89,77 +106,187 @@ export interface Serveur {
+   vueFinale(): ReadonlyMap<string, string>;
+ }
+ 
++/** Une demande au serveur et ce qu'il a rendu, à sa seconde après 18h (`ecouter`). */
++export type Appel = { readonly t: number } & (
++  | { readonly op: 'enregistrer'; readonly proche: IdMembre }
++  | { readonly op: 'lire'; readonly rendu: Lecture }
++  | { readonly op: 'ouvrir'; readonly cercle: string; readonly rendu: Reponse }
++  | { readonly op: 'valider'; readonly cercle: string; readonly rendu: Lecture });
++/** Le serveur `s`, qui note chaque demande et sa réponse : pour rejouer les mêmes demandes ailleurs (les vraies routes)
++ *  et comparer, réponse par réponse. Les mêmes réponses font partir les mêmes demandes : l'interface ne lit qu'elles. */
++export function ecouter(s: Serveur): { readonly serveur: Serveur; readonly appels: Appel[] } {
++  const appels: Appel[] = [];
++  let t = 0;
++  return {
++    appels,
++    serveur: {
++      regler(instant) {
++        t = Math.round((instant.getTime() - a18h(0).getTime()) / 1000);
++        s.regler(instant);
++      },
++      enregistrer(proche) {
++        appels.push({ t, op: 'enregistrer', proche });
++        s.enregistrer(proche);
++      },
++      lire() {
++        const rendu = s.lire();
++        appels.push({ t, op: 'lire', rendu });
++        return rendu;
++      },
++      ouvrir(cercle) {
++        const rendu = s.ouvrir(cercle);
++        appels.push({ t, op: 'ouvrir', cercle, rendu });
++        return rendu;
++      },
++      valider(cercle) {
++        const rendu = s.valider(cercle);
++        appels.push({ t, op: 'valider', cercle, rendu });
++        return rendu;
++      },
++      vueFinale: () => s.vueFinale(),
++    },
++  };
++}
++
+ // --- L'interface et les heures ----------------------------------------------------------------------------------------
+ 
+ /** Ce que Marie voit, dans l'ordre (article 2), et la vue finale. Chaque ligne porte sa seconde après 18h. */
+-export type Vu = { readonly lignes: readonly string[]; readonly finale: ReadonlyMap<string, string> };
++export type Vu = {
++  readonly lignes: readonly string[];
++  readonly finale: ReadonlyMap<string, string>;
++  /** Les ouvertures refusées, les écrans vides, et les gestes de l'horaire tombés quand Marie n'était pas sur Deviner
++   *  (ils ne se font pas : la relance qui la ramène relit). */
++  readonly refus: number;
++  readonly ecransVides: number;
++  readonly absente: number;
++};
+ 
+ /** Une borne de sûreté : au-delà, le moteur s'arrête et le dit (une boucle de refus qui ne finit pas). */
+ const BORNE = 200;
+ 
+ /** Joue l'horaire `h` dans le monde `m` contre le serveur `s`, prêt à 17h59 (réponses « avant 18h » enregistrées). */
+ export function jouer(s: Serveur, h: Horaire, m: Monde): Vu {
++  const version: Version = h.version ?? 'corrigée';
++  const relance: Relance = h.relance ?? 5;
+   const lignes: string[] = [];
+   type Evenement = { readonly t: number; readonly rang: number; readonly faire: () => void };
+   const agenda: Evenement[] = [];
+   let rang = 0;
+   let t = 0;
+   let pas = 0;
++  let refus = 0;
++  let ecransVides = 0;
++  let absente = 0;
+   const planifier = (quand: number, faire: () => void, avant = false) => { agenda.push({ t: quand, rang: avant ? -1 : ++rang, faire }); };
+   const noter = (l: string) => { lignes.push(`${String(t).padStart(2, '0')} ${l}`); };
+-  const refusesDuJour = new Set<string>();
+   const garde = () => {
+     if (++pas > BORNE) throw new Error(`moteur d'horaires : plus de ${BORNE} demandes (${h.nom}, fin ${h.fin})`);
+   };
+ 
++  // La mémoire de l'interface (deviner.js) : les ouvertures parties, par clé (« jour:cercle », ou « veille:cercle » pour
++  // une ouverture partie d'une lecture d'avant 18h) ; le numéro du dernier Aujourd'hui reçu ; les freins de la version
++  // corrigée (le numéro de l'Aujourd'hui qui freine chaque cercle) ; les clés refusées de l'ancienne version.
++  const ouvertures = new Set<string>();
++  let dernier = 0;
++  const freins = new Map<string, number>();
++  const refuseesSousLaCle = new Set<string>();
++  /** Deviner est à l'écran (première condition de Front-end) : rien ne part sinon. */
++  let aLEcran = true;
++  let relancePrevue = false;
++  const oublier = () => { ouvertures.clear(); freins.clear(); refuseesSousLaCle.clear(); };
++
+   /** Le dernier écran : Marie valide la manche qu'il montre en cours. */
+   let derniere: Lecture | null = null;
++  /** Un Aujourd'hui reçu (une lecture, ou la réponse d'une ouverture ou d'une validation), noté. */
+   const lecture = (l: Lecture) => {
+     derniere = l;
++    dernier += 1;
+     noter(`lecture ${l.etats}${l.presentee === null ? ', rien à ouvrir' : ` ; présentée ${l.presentee.cercle}${l.presentee.ouverte ? ' (en cours)' : ''}`}`);
+   };
+-  /** Une lecture neuve : son ouverture part aussitôt, si la manche présentée n'est pas ouverte. */
++  /** Le dessin d'un Aujourd'hui : l'ouverture de la manche présentée part si elle n'est pas ouverte, si Deviner est à
++   *  l'écran, si elle n'est pas déjà partie sous sa clé (deuxième condition), et si le cercle n'est pas freiné (version
++   *  corrigée). Sinon, après un refus, l'écran vide, et Marie relance. */
++  const dessiner = (l: Lecture) => {
++    if (!aLEcran || l.presentee === null || l.presentee.ouverte) return;
++    const cercle = l.presentee.cercle;
++    const cle = `jour:${cercle}`;
++    const frein = freins.get(cercle);
++    const freine = frein !== undefined && !(dernier > frein);
++    if (!ouvertures.has(cle) && !freine) {
++      ouvertures.add(cle);
++      freins.delete(cercle);
++      envoyer(cercle, cle);
++      return;
++    }
++    if (freine || refuseesSousLaCle.has(cle)) {
++      noter('écran vide');
++      ecransVides += 1;
++      if (!relancePrevue) {
++        relancePrevue = true;
++        aLEcran = false;
++        planifier(t + relance, relancer);
++      }
++    }
++  };
++  /** Une lecture neuve, notée et dessinée. */
+   const lectureNeuve = (l: Lecture) => {
+     lecture(l);
+-    if (l.presentee !== null && !l.presentee.ouverte) envoyer(l.presentee.cercle, 'jour');
++    dessiner(l);
+   };
+   /** Une ouverture envoyée et sa réponse suivie. */
+-  const envoyer = (cercle: string, cle: 'jour' | 'veille') => {
++  const envoyer = (cercle: string, cle: string) => {
+     garde();
+     const r = s.ouvrir(cercle);
++    const veille = cle.startsWith('veille:') ? ' (la veille)' : '';
+     if (r.sort === 'refusee') {
+-      noter(`ouverture ${cercle} : refusée`);
+-      if (cle === 'jour') refusesDuJour.add(cercle);
+-      relire();
++      refus += 1;
++      noter(`ouverture ${cercle}${veille} : refusée`);
++      // La relecture, aussitôt ; rien ne part pendant (`occupe`). Puis le refus est noté, et l'écran redessiné.
++      garde();
++      const l = s.lire();
++      lecture(l);
++      if (version === 'corrigée') {
++        for (const x of [...ouvertures]) if (x.endsWith(`:${cercle}`)) ouvertures.delete(x);
++        for (const [x, a] of freins) freins.set(x, Math.max(a, dernier));
++        freins.set(cercle, dernier);
++      } else refuseesSousLaCle.add(cle);
++      dessiner(l);
+       return;
+     }
+     // « Déjà » ne se voit pas : l'écran est celui d'une manche ouverte (article 2).
+-    noter(`ouverture ${cercle} : ${r.lecture.montre.get(cercle) ?? '?'}`);
++    noter(`ouverture ${cercle}${veille} : ${r.lecture.montre.get(cercle) ?? '?'}`);
+     lectureNeuve(r.lecture);
+   };
+-  /** Après un refus : la relecture, aussitôt. */
+-  const relire = () => {
+-    garde();
+-    const l = s.lire();
+-    lecture(l);
+-    if (l.presentee === null || l.presentee.ouverte) return;
+-    if (refusesDuJour.has(l.presentee.cercle)) {
+-      noter('écran vide');
+-      planifier(t + 5, arrivee);
+-      return;
+-    }
+-    envoyer(l.presentee.cercle, 'jour');
+-  };
+   /** Une lecture neuve d'Aujourd'hui, demandée par l'interface. */
+   const lireNeuf = () => {
+     garde();
+     lectureNeuve(s.lire());
+   };
+-  /** Une arrivée ordinaire : l'application ouverte, une lecture neuve (la mémoire des refus repart de rien). */
++  /** Une arrivée ordinaire : l'application ouverte de zéro, la mémoire vide, une lecture neuve. */
+   const arrivee = () => {
+-    refusesDuJour.clear();
++    oublier();
++    aLEcran = true;
+     lireNeuf();
+   };
++  /** La relance après un écran vide : l'aller-retour d'onglet (deux secondes, version corrigée : la mémoire reste, et le
++   *  dessin d'abord fait avec la vieille lecture reste freiné ; la relecture qui suit lève le frein) ; l'application
++   *  rouverte (cinq secondes : une arrivée). */
++  const relancer = () => {
++    relancePrevue = false;
++    if (relance === 5) arrivee();
++    else {
++      aLEcran = true;
++      lireNeuf();
++    }
++  };
++  /** Un geste de Marie prévu par l'horaire : il ne se fait pas si elle n'est pas sur Deviner (compté). */
++  const deMarie = (faire: () => void) => () => {
++    if (!aLEcran) {
++      absente += 1;
++      return;
++    }
++    faire();
++  };
+   /** La lecture de 18h00:01 et l'ouverture qui en part, réponse suivie (H1 et ce qui en dérive). */
+   const h1 = () => planifier(1, arrivee);
+   /** Marie valide la manche que son écran montre en cours ; la réponse est un Aujourd'hui neuf. Rend faux s'il n'y en a pas. */
+@@ -179,25 +306,36 @@ export function jouer(s: Serveur, h: Horaire, m: Monde): Vu {
+   // L'horaire.
+   switch (h.nom) {
+     case 'H1': h1(); break;
+-    case 'H2': h1(); planifier(4, valider); break;
+-    case 'H3': h1(); planifier(10, lireNeuf); planifier(11, valider); break;
++    case 'H2': h1(); planifier(4, deMarie(() => { valider(); })); break;
++    case 'H3': h1(); planifier(10, deMarie(lireNeuf)); planifier(11, deMarie(() => { valider(); })); break;
+     case 'H4': {
+       let vieille: Lecture | null = null;
+-      planifier(5, () => { garde(); vieille = s.lire(); lecture(vieille); });
++      planifier(5, () => {
++        garde();
++        vieille = s.lire();
++        lecture(vieille);
++      });
+       planifier(7, () => {
+         const v = vieille as Lecture | null;
+-        if (v !== null && v.presentee !== null && !v.presentee.ouverte) envoyer(v.presentee.cercle, 'jour');
++        if (v !== null) dessiner(v);
+       });
+       break;
+     }
+     case 'H5': case 'H5 bis': {
++      // Marie est sur un autre onglet : Aujourd'hui y est lu pour le point de l'onglet, qui ne dit rien des cercles ;
++      // Deviner n'est pas à l'écran, rien ne part. Au retour, l'écran se dessine avec cette vieille lecture.
+       let vieille: Lecture | null = null;
+-      planifier(1, () => { garde(); vieille = s.lire(); });
++      planifier(1, () => {
++        aLEcran = false;
++        garde();
++        vieille = s.lire();
++      });
+       planifier(h.nom === 'H5' ? 7 : 17, () => {
++        aLEcran = true;
+         const v = vieille as Lecture | null;
+         if (v === null) return;
+         lecture(v); // vue au retour sur l'onglet
+-        if (v.presentee !== null && !v.presentee.ouverte) envoyer(v.presentee.cercle, 'jour');
++        dessiner(v);
+       });
+       break;
+     }
+@@ -209,43 +347,42 @@ export function jouer(s: Serveur, h: Horaire, m: Monde): Vu {
+         lecture(l);
+         if (l.presentee === null || l.presentee.ouverte) return;
+         cercle = l.presentee.cercle;
++        ouvertures.add(`jour:${cercle}`);
+         noter(`ouverture ${cercle} : sans réponse`);
+         if (m.premierEnvoiRecu) s.ouvrir(cercle); // sa réponse se perd
+       });
+-      planifier(h.nom === 'H6' ? 17 : 31, () => { if (cercle !== null) envoyer(cercle, 'jour'); });
++      // Le renvoi : tel quel, même si une autre demande est en route (troisième condition).
++      planifier(h.nom === 'H6' ? 17 : 31, () => { if (cercle !== null) envoyer(cercle, `jour:${cercle}`); });
+       break;
+     }
+     case 'H7': case 'H7 bis': {
+       const k = h.k as string;
+-      planifier(h.nom === 'H7' ? 1 : 7, () => {
+-        // « Continuer » : l'ouverture du cercle K de la veille, sous la clé de la veille.
+-        garde();
+-        const r = s.ouvrir(k);
+-        if (r.sort === 'refusee') {
+-          noter(`ouverture ${k} (la veille) : refusée`);
+-          relire();
+-          return;
+-        }
+-        noter(`ouverture ${k} (la veille) : ${r.lecture.montre.get(k) ?? '?'}`);
+-        lectureNeuve(r.lecture);
+-      });
++      planifier(h.nom === 'H7' ? 1 : 7, deMarie(() => {
++        // « Continuer » (l'écran « manche fermée ») vide les ouvertures parties ; l'écran se redessine avec la lecture
++        // d'avant 18h, et l'ouverture du cercle K part, sous la clé de la veille.
++        oublier();
++        ouvertures.add(`veille:${k}`);
++        envoyer(k, `veille:${k}`);
++      }));
+       break;
+     }
+   }
+   // Les fins.
+   if (h.fin === 'b') {
+-    planifier(22, () => {
++    planifier(22, deMarie(() => {
+       garde();
+       const l = s.lire();
+       if (l.presentee !== null && l.presentee.ouverte) {
+         lecture(l);
+-        planifier(23, valider);
++        planifier(23, deMarie(() => { valider(); }));
+       } else lectureNeuve(l);
+-    });
+-    planifier(35, lireNeuf);
++    }));
++    planifier(35, deMarie(lireNeuf));
+   }
+-  // À 18h01 (fin a, fin b, la fin de H6 bis) : les manches restantes validées et ouvertes à la suite.
++  // À 18h01 (fin a, fin b, la fin de H6 bis) : Marie est sur Deviner ; les manches restantes validées et ouvertes à la
++  // suite.
+   planifier(60, () => {
++    aLEcran = true;
+     lireNeuf();
+     while (valider()) { /* chaque validation : un Aujourd'hui neuf, dont part l'ouverture suivante */ }
+   });
+@@ -259,15 +396,32 @@ export function jouer(s: Serveur, h: Horaire, m: Monde): Vu {
+     e.faire();
+   }
+   s.regler(a18h(60));
+-  return { lignes, finale: s.vueFinale() };
++  return { lignes, finale: s.vueFinale(), refus, ecransVides, absente };
++}
++
++/** Les trois façons d'un horaire (`VERSIONS`), sur trois serveurs neufs de la même construction. La version corrigée,
++ *  relancée à cinq secondes, se joue d'abord ; un couple sans refus donne la même journée dans les trois (elles ne
++ *  diffèrent qu'après un refus), et sans écran vide, la relance ne joue pas : ils ne se rejouent pas. */
++export function jouerLesVersions(serveur: () => Serveur, h: Horaire, m: Monde): { readonly horaire: Horaire; readonly vu: Vu }[] {
++  const cinq = jouer(serveur(), { ...h, version: 'corrigée', relance: 5 }, m);
++  const deux = cinq.ecransVides === 0 ? cinq : jouer(serveur(), { ...h, version: 'corrigée', relance: 2 }, m);
++  const ancienne = cinq.refus === 0 ? cinq : jouer(serveur(), { ...h, version: 'ancienne', relance: 5 }, m);
++  return [
++    { horaire: { ...h, version: 'corrigée', relance: 2 }, vu: deux },
++    { horaire: { ...h, version: 'corrigée', relance: 5 }, vu: cinq },
++    { horaire: { ...h, version: 'ancienne', relance: 5 }, vu: ancienne },
++  ];
+ }
+ 
+ // --- Les constructions sur les fonctions du serveur -------------------------------------------------------------------
+ 
+-export type Construction = 'C' | 'sans délai' | 'avant D-187';
++export type Construction = 'C' | 'sans délai' | 'avant D-187' | 'V1' | 'V2';
+ 
+ /** Le serveur de la branche, sur les fonctions de routes/deviner.ts (sans base) : C ; D-187 sans délai (l'heure vue
+- *  par le serveur ramenée après le délai) ; le code d'avant D-187 (aucune place écrite). */
++ *  par le serveur ramenée après le délai) ; le code d'avant D-187 (aucune place écrite) ; les versions plantées V1 et V2
++ *  (article 11), C où une ouverture pendant le délai ne montre aucun proche partagé sans réponse enregistrée (V1), ou
++ *  seulement s'il reste une autre manche avec des cartes, pas encore ouverte (V2), et ne fixe que ce qu'elle montre
++ *  (comme tests/regles/delai-au-hasard.ts). */
+ export function serveurSansBase(cercles: readonly CercleLu[], monde: Monde, reponses: ReadonlyMap<IdMembre, ReponseDuJour>, hasard: Hasard,
+   construction: Construction = 'C'): Serveur {
+   const avant = new Map([...reponses].filter(([p]) => monde.cas.get(p) === 'avant 18h'));
+@@ -275,6 +429,14 @@ export function serveurSansBase(cercles: readonly CercleLu[], monde: Monde, repo
+   x.maintenant = a18h(-60);
+   x.avecPlaces = construction !== 'avant D-187';
+   x.sansDelai = construction === 'sans délai';
++  if (construction === 'V1' || construction === 'V2') {
++    x.filtreDuDelai = (j, cercle, visages, vues) => {
++      const siens = (p: string) => j.cercles.filter((c) => c.eveille && c.membres.some((y) => y.joueur === p && y.jourArrivee <= j.D - 1)).length;
++      const autre = vues.some((v) => v.cercle.id !== cercle && v.lue === null && v.statut === 'cartes');
++      if (construction === 'V2' && !autre) return visages;
++      return visages.filter((p) => j.reponses.has(p) || siens(p) < 2);
++    };
++  }
+   const lecture = (vues: ReturnType<Journee['composerSansEcrire']>): Lecture => {
+     // Le repère et l'étape, comme `resultat` (routes/deviner.ts).
+     const jouables = vues.filter((v) => v.statut === 'cartes');
+@@ -305,6 +467,58 @@ export function serveurSansBase(cercles: readonly CercleLu[], monde: Monde, repo
+   };
+ }
+ 
++/**
++ * V3, la fuite par le seul moment (article 12), comme un serveur :
++ * - la vue finale est celle de la référence, dans tous les mondes et tous les tirages ;
++ * - pendant le délai, une manche ouverte montre les cartes de cette manche dans la vue finale de la référence dont
++ *   l'auteur a une réponse enregistrée à cet instant, et ses visages dont le proche a une réponse enregistrée ;
++ * - dans Aujourd'hui, pendant le délai, un cercle a des cartes s'il en aurait au moins une à montrer à cet instant,
++ *   sinon « rien » ; « en cours » et « fait » suivent les gestes de Marie ; après le délai, la référence ;
++ * - V3 ne refuse jamais, et une manche ouverte ne garde pas ce qu'elle montrait.
++ */
++export function serveurV3(cercles: readonly CercleLu[], monde: Monde, reponses: ReadonlyMap<IdMembre, ReponseDuJour>, hasard: Hasard): Serveur {
++  const ref = calculUniqueDetaille(cercles, new Map([...reponses].filter(([p]) => aRepondu(monde.cas.get(p) ?? 'sans réponse'))), hasard);
++  const enregistrees = new Set([...reponses.keys()].filter((p) => monde.cas.get(p) === 'avant 18h'));
++  const eveilles = cercles.filter((c) => ref.get(c.id)?.statut !== 'endormi').map((c) => c.id);
++  const ouvertes = new Set<string>();
++  const validees = new Set<string>();
++  let t = -60;
++  const montre = (c: string) => {
++    const r = ref.get(c);
++    if (r === undefined || r.statut !== 'cartes') return { cartes: 0, visages: [] as readonly string[] };
++    if (t >= 21) return { cartes: r.cartes.length, visages: r.visages };
++    return { cartes: r.cartes.filter((p) => enregistrees.has(p)).length, visages: r.visages.filter((p) => enregistrees.has(p)) };
++  };
++  const ecrit = (c: string) => {
++    const x = montre(c);
++    return `${x.cartes}/${[...x.visages].sort().join(',')}`;
++  };
++  const lecture = (): Lecture => {
++    const avec = (c: string) => montre(c).cartes > 0;
++    const courante = eveilles.find((c) => avec(c) && !validees.has(c)) ?? null;
++    const etats = eveilles.map((c) => `${c}=${validees.has(c) ? 'fait' : !avec(c) ? 'rien' : c === courante ? 'en_cours' : 'a_venir'}`).join(' ');
++    return { presentee: courante === null ? null : { cercle: courante, ouverte: ouvertes.has(courante) }, etats, montre: new Map([...ouvertes].map((c) => [c, ecrit(c)])) };
++  };
++  return {
++    regler(instant) { t = Math.round((instant.getTime() - a18h(0).getTime()) / 1000); },
++    enregistrer(p) { if (reponses.has(p)) enregistrees.add(p); },
++    lire: lecture,
++    ouvrir(cercle) {
++      const sort = ouvertes.has(cercle) ? 'deja' : 'ouverte';
++      ouvertes.add(cercle);
++      return { sort, lecture: lecture() };
++    },
++    valider(cercle) {
++      validees.add(cercle);
++      return lecture();
++    },
++    vueFinale: () => new Map(cercles.map((c) => {
++      const r = ref.get(c.id);
++      return [c.id, r === undefined ? 'endormi' : ouvertes.has(c.id) && r.statut === 'cartes' ? `${r.cartes.length}/${[...r.visages].sort().join(',')}` : r.statut];
++    })),
++  };
++}
++
+ /** La vue finale de la référence (article 1) : le calcul unique, toutes les réponses fermées avant 18h enregistrées
+  *  (les quatre cas « il a répondu »). Elle ne dépend pas de l'horaire. */
+ export function referenceFinale(cercles: readonly CercleLu[], monde: Monde, reponses: ReadonlyMap<IdMembre, ReponseDuJour>, hasard: Hasard) {
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index d7ab6ed3..144d340a 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -56,6 +56,9 @@ import { typographier } from '../../src/serveur/phrases.ts';
+ import { ouvrirSession } from '../../src/serveur/sessions.ts';
+ import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, JOURS, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
+ import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
++import { rep } from '../regles/aides.ts';
++import { cercleLu, hasardEpingle } from './journee-du-serveur.ts';
++import { ecouter, jouer, serveurSansBase, VERSIONS, type Appel, type Cas, type Horaire, type Lecture, type Monde as MondeDuMoteur } from './moteur-d-horaires.ts';
+ 
+ const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
+ const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) };
+@@ -788,7 +791,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       test('aucune certitude nouvelle, le cas fixe de Cohérence : « Amis » (Hugo, Léa) ouverte à 18:00:01 avec une carte et les visages de Hugo et Léa, « Famille » avec des cartes ; carte de Hugo, ou carte de Léa (Hugo sans réponse, ou en vol) : le même écran', async () => {
+         // Ce que Marie voit : à l'ouverture d'« Amis », après le délai, puis « Famille » ; le nombre de cartes et les visages.
+         // Les lectures d'Aujourd'hui comprises (texte unique du critère, article 11) : l'état de chaque cercle et la manche
+-        // présentée, avant l'ouverture, après, à 18:00:12 (après l'enregistrement en vol), et après le délai.
++        // présentée, avant l'ouverture, après, à 18:00:12 (après l'enregistrement en vol), et après le délai ; et les
++        // réponses des deux ouvertures et de « Valider » (Vérificateur, ce qui manque avant le critère, point 3).
+         const lecture = async (m: Monde) => {
+           const x = await aujourdhui(m, 'Marie');
+           const e = x.etape as EtapeDeviner;
+@@ -798,8 +802,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+           const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: o.sansReponse, tirage: o.tirage });
+           s.horloge.regler(apres18h(1));
+           const l0 = await lecture(m);
+-          const a = await ouvrir(m, 'amis');
+-          const debut = { cartes: a.cartes.length, visages: visagesDe(m, a) };
++          const ra = await geste(m, 'Marie', '/api/deviner/ouvrir', { cercle: m.cercle.amis });
++          const a = ra.etape as Ouverte;
++          const debut = { cartes: a.cartes.length, visages: visagesDe(m, a), etats: ra.repere.cercles.map((c) => c.etat) };
+           const l1 = await lecture(m);
+           if (o.enVol === true) {
+             s.horloge.regler(apres18h(10));
+@@ -811,16 +816,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+           const l3 = await lecture(m);
+           const b = await ouvrir(m, 'amis');
+           const ensuite = { cartes: b.cartes.length, visages: visagesDe(m, b) };
+-          await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
+-          const f = await ouvrir(m, 'famille');
+-          return { lectures: [l0, l1, l2, l3], debut, ensuite, famille: { cartes: f.cartes.length, visages: visagesDe(m, f) } };
++          // La réponse de « Valider » et celle de l'ouverture de « Famille » : ce que Marie voit aussi.
++          const v = await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++          const valider = { etats: v.repere.cercles.map((c) => c.etat), presentee: [(v.etape as EtapeDeviner).cercle.id === m.cercle.famille ? 'famille' : 'autre', (v.etape as EtapeDeviner).ouverte] };
++          const rf = await geste(m, 'Marie', '/api/deviner/ouvrir', { cercle: m.cercle.famille });
++          const f = rf.etape as Ouverte;
++          return { lectures: [l0, l1, l2, l3], debut, ensuite, valider, famille: { cartes: f.cartes.length, visages: visagesDe(m, f), etats: rf.repere.cercles.map((c) => c.etat) } };
+         };
+         // Carte de Hugo : Léa n'a pas répondu ; R8 sert Hugo dans « Amis », que son absence viderait.
+         const deHugo = await ecran({ sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
+         const enCours = { etats: ['en_cours', 'a_venir'], presentee: ['amis', true] };
+         assert.deepEqual(deHugo, {
+           lectures: [{ etats: ['en_cours', 'a_venir'], presentee: ['amis', false] }, enCours, enCours, enCours],
+-          debut: { cartes: 1, visages: ['Hugo', 'Lea'] }, ensuite: { cartes: 1, visages: ['Hugo', 'Lea'] }, famille: { cartes: 2, visages: ['Paul', 'Thomas'] },
++          debut: { cartes: 1, visages: ['Hugo', 'Lea'], etats: ['en_cours', 'a_venir'] }, ensuite: { cartes: 1, visages: ['Hugo', 'Lea'] },
++          valider: { etats: ['fait', 'en_cours'], presentee: ['famille', false] }, famille: { cartes: 2, visages: ['Paul', 'Thomas'], etats: ['fait', 'en_cours'] },
+         }, 'le décor de Cohérence');
+         // Carte de Léa : Hugo sans réponse enregistrée à l'ouverture ; son visage tiré dans « Amis ».
+         for (const enVol of [false, true]) {
+@@ -1092,6 +1101,116 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         }
+       });
+ 
++      test('H7 comme l’interface de main, constat (Front-end, l’écran vide de H7) : l’ouverture d’« Amis » refusée à 18:00:01, la réponse de Hugo enregistrée avant la relecture ; la relecture présente « Amis », et le renvoi immédiat est accepté', async () => {
++        // Le seul chemin trouvé : l'état de K change entre l'ouverture refusée et la relecture, ici une réponse en vol
++        // enregistrée entre les deux demandes, à la même seconde. Le moteur d'horaires ne le joue pas (il enregistre
++        // les réponses aux secondes rondes, avant les demandes) : il compte zéro relecture qui présente encore K.
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Paul', 'Thomas'], sansReponse: ['Hugo', 'Lea'], tirage: [] });
++        s.horloge.regler(apres18h(1));
++        await ouvertureRefusee(m, 'amis');
++        await enregistrerLaReponse(m, 'Hugo');
++        const a = await aujourdhui(m, 'Marie');
++        const e = a.etape as EtapeDeviner;
++        assert.deepEqual([e.cercle.id, e.ouverte], [m.cercle.amis, false], 'la relecture présente encore « Amis »');
++        const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.amis } });
++        assert.equal(o.statut, 200, o.texte);
++        assert.deepEqual(await vue(m, o.json.donnees.etape as Ouverte), { cartes: ['Hugo'], visages: ['Hugo', 'Lea'] }, 'le renvoi immédiat est accepté');
++      });
++
++      describe('le moteur d’horaires contre les vraies routes, réponse par réponse : quatre journées avec une réponse en vol (Vérificateur, ce qui manque avant le critère, point 2)', () => {
++        // Le moteur joue l'horaire contre le serveur sans base (journee-du-serveur.ts) et note chaque demande et sa
++        // réponse (`ecouter`) ; les mêmes demandes, aux mêmes secondes, partent ici par les vraies routes, sur le même
++        // monde et le même tirage (épinglé des deux côtés), et chaque réponse doit être la même : la manche présentée,
++        // ouverte ou non, l'état de chaque cercle, et ce que montre la manche présentée ouverte ; une ouverture refusée,
++        // refusée. Les mêmes réponses font partir les mêmes demandes : l'interface ne lit qu'elles. La vue finale est
++        // dans ces réponses : chaque manche s'y montre à son ouverture, et une manche ouverte ne bouge pas (sauf départ).
++        // Chaque version de l'interface dont les demandes diffèrent se rejoue sur un monde neuf.
++        type Jour = { nom: string; cercles: { amis: Nom[]; famille: Nom[]; club?: Nom[] }; cas: Partial<Record<Nom, Cas>>; tirage: Tirage[]; horaire: Horaire };
++        const JOURNEES: Jour[] = [
++          { nom: 'H1, fin a : Hugo en vol, enregistré à 18:00:06 (le monde du double refus)', cercles: { amis: ['Hugo', 'Lea'], famille: ['Hugo', 'Paul', 'Thomas'] },
++            cas: { Hugo: 'en vol, 18:00:06' }, tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }], horaire: { nom: 'H1', fin: 'a' } },
++          { nom: 'H4, fin b : Hugo en vol à 18:00:16, Thomas tardif à 18:00:30', cercles: { amis: ['Hugo', 'Lea'], famille: ['Hugo', 'Paul', 'Thomas'] },
++            cas: { Hugo: 'en vol, 18:00:16', Thomas: 'tardive, 18:00:30' }, tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }],
++            horaire: { nom: 'H4', fin: 'b' } },
++          { nom: 'H7, fin a, K = « Club » : Léa en vol à 18:00:06 (la famille 58)', cercles: { amis: ['Hugo', 'Paul'], famille: ['Lea', 'Paul'], club: ['Hugo', 'Lea'] },
++            cas: { Lea: 'en vol, 18:00:06' }, tirage: [{ proche: 'Paul', cercle: 'famille' }, { proche: 'Hugo', cercle: 'amis', parmi: ['amis', 'club'] },
++              { cle: 'r8-visage', proche: 'Lea', cercle: 'famille', parmi: ['famille', 'club'] }, { proche: 'Lea', cercle: 'club', parmi: ['famille', 'club'] }],
++            horaire: { nom: 'H7', fin: 'a', k: 'club' } },
++          { nom: 'H4, fin a : le vrai refus, Thomas en vol à 18:00:06 ; l’ouverture de « Famille » refusée à 18:00:07', cercles: { amis: ['Lea', 'Hugo'], famille: ['Lea', 'Thomas'], club: ['Thomas', 'Paul'] },
++            cas: { Hugo: 'sans réponse', Paul: 'sans réponse', Thomas: 'en vol, 18:00:06' }, tirage: [{ proche: 'Lea', cercle: 'famille' },
++              { proche: 'Thomas', cercle: 'club', parmi: ['famille', 'club'] }, { cle: 'r8-visage', proche: 'Thomas', cercle: 'famille', parmi: ['famille', 'club'] }],
++            horaire: { nom: 'H4', fin: 'a' } },
++        ];
++        const OU: readonly Ou[] = ['amis', 'famille', 'club'];
++        /** Une réponse des vraies routes, comme le moteur la lit. */
++        const lectureDe = (m: Monde, a: Aujourdhui): Lecture => {
++          const e = a.etape as EtapeDeviner;
++          const ou = (id: string) => OU.find((x) => m.cercle[x] === id) as string;
++          const presentee = e.type === 'deviner' ? { cercle: ou(e.cercle.id), ouverte: e.ouverte } : null;
++          const etats = a.repere.cercles.map((c) => `${OU.find((x) => m.intitule[x] === c.nom)}=${c.etat}`).join(' ');
++          const montre = new Map(e.type === 'deviner' && e.ouverte ? [[ou(e.cercle.id), `${e.cartes.length}/${visagesDe(m, e as Ouverte).join(',')}`] as const] : []);
++          return { presentee, etats, montre };
++        };
++        /** Ce qui se compare d'une lecture : la manche présentée, les états, ce que montre la manche présentée ouverte. */
++        const vu = (l: Lecture) => ({ presentee: l.presentee, etats: l.etats, montre: l.presentee?.ouverte ? l.montre.get(l.presentee.cercle) ?? null : null });
++        for (const j of JOURNEES) {
++          test(j.nom, async (t) => {
++            const ordre = OU.filter((ou) => (j.cercles[ou] ?? []).length > 0);
++            const cercles = ordre.map((ou) => cercleLu(ou, ['Marie', ...(j.cercles[ou] ?? [])]));
++            const proches = [...new Set(ordre.flatMap((ou) => j.cercles[ou] ?? []))];
++            const cas = new Map(proches.map((p) => [p, j.cas[p] ?? 'avant 18h'] as const));
++            const valeurs = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3'];
++            const reponses = new Map(proches.filter((p) => cas.get(p) !== 'sans réponse').map((p, i) => [p, { reponse: rep(valeurs[i % 4] as string) }] as const));
++            const monde: MondeDuMoteur = { cas, premierEnvoiRecu: false };
++            const hasard = hasardEpingle(j.tirage);
++            const parVersion = VERSIONS.map((v) => {
++              const e = ecouter(serveurSansBase(cercles, monde, reponses, hasard));
++              const r = jouer(e.serveur, { ...j.horaire, ...v }, monde);
++              return { v: `${v.version} ${v.relance}`, appels: e.appels, finale: r.finale };
++            });
++            const distinctes = new Map<string, typeof parVersion[number]>();
++            for (const x of parVersion) {
++              const cle = JSON.stringify(x.appels, (_k, val) => (val instanceof Map ? [...val] : val));
++              if (!distinctes.has(cle)) distinctes.set(cle, x);
++            }
++            for (const x of distinctes.values()) {
++              const avecMarie = (l: readonly Nom[] | undefined): Nom[] => (l === undefined || l.length === 0 ? [] : ['Marie', ...l]);
++              const m = await batir({ amis: avecMarie(j.cercles.amis), famille: avecMarie(j.cercles.famille), club: avecMarie(j.cercles.club),
++                sansReponse: proches.filter((p) => cas.get(p) !== 'avant 18h'), tirage: j.tirage });
++              const jt = await jeton(m, 'Marie');
++              let n = 0;
++              for (const a of x.appels as Appel[]) {
++                s.horloge.regler(apres18h(a.t));
++                if (a.op === 'enregistrer') {
++                  await enregistrerLaReponse(m, a.proche as Nom);
++                  continue;
++                }
++                n += 1;
++                const ici = `${x.v}, demande ${n} (${a.t} ${a.op}${a.op === 'lire' ? '' : ` ${a.cercle}`})`;
++                if (a.op === 'lire') {
++                  assert.deepEqual(vu(lectureDe(m, await aujourdhui(m, 'Marie'))), vu(a.rendu), ici);
++                } else if (a.op === 'ouvrir') {
++                  const r = await s.demande('POST', '/api/deviner/ouvrir', { jeton: jt, corps: { cercle: m.cercle[a.cercle as Ou] } });
++                  if (a.rendu.sort === 'refusee') {
++                    assert.deepEqual([r.statut, r.json.erreur], [409, 'etape_incorrecte'], `${ici} : ${r.texte}`);
++                    continue;
++                  }
++                  assert.equal(r.statut, 200, `${ici} : ${r.texte}`);
++                  const l = lectureDe(m, r.json.donnees as Aujourdhui);
++                  assert.deepEqual(vu(l), vu(a.rendu.lecture), ici);
++                  // La manche ouverte n'est pas toujours la présentée (H7 : « Continuer » ouvre K, la réponse présente la
++                  // manche courante) : le moteur note quand même ce qu'elle montre, que Marie voit quand elle est présentée.
++                  if (l.presentee?.cercle === a.cercle) assert.equal(l.montre.get(a.cercle), a.rendu.lecture.montre.get(a.cercle), `${ici} : ce que montre l’ouverture`);
++                } else {
++                  assert.deepEqual(vu(lectureDe(m, await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle[a.cercle as Ou] }))), vu(a.rendu), ici);
++                }
++              }
++              t.diagnostic(`${x.v} : ${n} demandes, les mêmes réponses ; vue finale ${JSON.stringify([...x.finale])}`);
++            }
++          });
++        }
++      });
++
+       test('Cohérence 2 : une manche ouverte pendant le délai garde ses cartes et ses visages, sauf départ (règle 4) : Thomas part à 18:00:05, sa carte et son visage partent, rien d’autre ne bouge', async () => {
+         const m = await batir({ amis: ['Marie', 'Hugo', 'Lea', 'Thomas'], famille: ['Marie', 'Hugo', 'Paul'], sansReponse: ['Hugo'],
+           tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] });
+-- 
+2.43.0
+
