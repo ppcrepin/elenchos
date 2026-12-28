@@ -1,0 +1,462 @@
+From 46b139082f8e7a5ee48bb857036f7fd6031c32df Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:30:58 +0000
+Subject: [PATCH 6/7] D-187, revue de code (A1, A2, A3, A5, M6) : seconde
+ tentative, journal, tests du partant et de l'ouverture
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+A3. Un ajout de places refusé par la base (23503, 42501 : une course avec
+un départ ou un effacement, ou une règle d'ajout fautive) se retente une
+fois, après une nouvelle lecture de la journée (`placer`, routes/deviner.ts).
+Chaque refus écrit une ligne sobre au journal : événement « erreur », détail
+« places du jour refusees », le code et l'essai (1 ou 2), jamais un joueur,
+un proche, un cercle ni un jour (journal.ts). Refusé deux fois, la demande
+se sert comme avant D-187 pour ces proches, et la suivante recommence.
+
+Tests du socle, dans les deux modes (tests/socle/places-du-jour.test.ts) :
+- A1, par la vraie route : Marie quitte « Amis » après sa première lecture
+  (« Famille » ne sert ni ne propose Hugo) ; Marie y revient le même jour
+  (rien ne revient) ; Hugo quitte « Amis » puis y revient (Game design,
+  premier test) ;
+- A2 : une ouverture comme toute première demande du jour, puis un départ,
+  puis l'autre manche ; un geste qui écrit les places manquantes (une manche
+  ouverte avant la mise en service) ;
+- A3 : un refus, puis la seconde tentative qui passe ; deux refus ; la ligne
+  du journal ;
+- M6 : un jour futur refusé par la règle d'ajout ; l'effet c (un visage)
+  par la vraie route.
+Chaque test tombe quand on retire ce qu'il garde (sept mutations jouées une
+fois, hors commit : la ligne d'une place disparue ignorée, les places à
+l'ouverture, au geste, le `catch`, la seconde tentative, la borne haute,
+le filtre des visages).
+
+A5. La phrase d'en-tête d'« Emporter mes données » : mots de Juridique,
+retouchés par UX, confirmés par Juridique (« a prévu de te proposer », « le
+cercle prévu pour lui »). Le test e, ajusté par Juridique : sans départ, le
+compte égale le nombre de visages proposés ; après le départ d'un proche, le
+compte de son cercle ne baisse pas jusqu'à 18h.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/serveur/emporter.ts            |   8 +-
+ jeu/src/serveur/journal.ts             |   4 +
+ jeu/src/serveur/routes/deviner.ts      |  45 +++--
+ jeu/tests/socle/places-du-jour.test.ts | 225 +++++++++++++++++++++++--
+ 4 files changed, 250 insertions(+), 32 deletions(-)
+
+diff --git a/jeu/src/serveur/emporter.ts b/jeu/src/serveur/emporter.ts
+index 7b6b692b..87170448 100644
+--- a/jeu/src/serveur/emporter.ts
++++ b/jeu/src/serveur/emporter.ts
+@@ -87,9 +87,11 @@ const ENTETE = [
+   '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+   '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+   '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
+-  // La place du jour (D-187), mots de Juridique, mot pour mot (docs/etape-6/rapports/depart-en-journee-juridique.md,
+-  // partie 3) ; à relire par UX avant la mise en ligne.
+-  '« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu te propose dans chacun de tes cercles (« nulle part » : dans aucun), sans leur nom. Le jeu le note dès que tu ouvres le jeu ce jour-là, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces notes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
++  // La place du jour (D-187) : mots de Juridique, retouchés par UX, confirmés par Juridique, 28 décembre 2026
++  // (docs/etape-6/rapports/depart-en-journee-emporter-juridique-2.md ; depart-en-journee-emporter-ux-2.md, « La phrase
++  // corrigée, mot pour mot »). « A prévu » : le compte vient de la journée fixée à la première ouverture ; après le
++  // départ d'un proche, sa ligne reste jusqu'à 18h, et il reste compté.
++  '« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu a prévu de te proposer quand tu devines, dans chacun de tes cercles (« nulle part » : dans aucun), sans dire lesquels. Le jeu garde une ligne par proche : ce proche, et ta place dans le cercle prévu pour lui, notés sous des identifiants que ce fichier ne recopie pas. Il les écrit dès la première fois que tu ouvres le jeu à partir de 18h la veille, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces lignes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+ ].map(typographier);
+ /** Une place du jour vide, ou que le joueur n'a plus (mots de Juridique). */
+ const NULLE_PART = 'nulle part';
+diff --git a/jeu/src/serveur/journal.ts b/jeu/src/serveur/journal.ts
+index 71989d66..58bc4f03 100644
+--- a/jeu/src/serveur/journal.ts
++++ b/jeu/src/serveur/journal.ts
+@@ -109,6 +109,10 @@ const DETAILS = [
+   // en place (`nombre` : 1 en ligne, 0 sans garde, en local) ; une fois par jour, la ligne du jour en place, notée par ce
+   // serveur (planificateur.ts). Jamais le jour lui-même.
+   'garde des badges', 'jour des badges note',
++  // La place du jour (D-187 ; routes/deviner.ts, `placer`) : un ajout refusé par la base (une course avec un départ ou
++  // un effacement, ou une règle d'ajout fautive), le code dans `erreur`, l'essai (1 ou 2) dans `nombre`. Jamais un
++  // joueur, un proche, un cercle ni un jour (revue de code du départ en journée, A3).
++  'places du jour refusees',
+ ] as const;
+ export type Detail = (typeof DETAILS)[number];
+ 
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index 084a46e6..875c8dbe 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -102,6 +102,7 @@ import {
+ import { chiffrerPourquoi, dechiffrerPourquoi, dechiffrerReponse, deriverCle } from '../crypto.ts';
+ import { eveilsDuJour, figerAvantDepart, figerLesEveils } from '../eveil.ts';
+ import { ajouterJours, dimancheDeLaSemaine, jourDeDateISO, jourDeJeu } from '../horloge.ts';
++import type { Journal } from '../journal.ts';
+ import { portraitsVus } from '../portrait-du-joueur.ts';
+ import { champsExacts, PasEncoreConstruit, type Contexte } from '../routeur.ts';
+ import { raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
+@@ -362,15 +363,17 @@ function placesAAjouter(j: Journee, hasard: Hasard): { proche: string; place: st
+     .sort((a, b) => (a.proche < b.proche ? -1 : a.proche > b.proche ? 1 : 0));
+ }
+ 
+-/** Écrit les places du jour qui manquent (`placesAAjouter`), dans une transaction d'écriture du joueur. Rend vrai s'il
+- *  en manquait : l'appelant relit alors la journée, avec ses places telles que la base les garde (deux appareils en même
+- *  temps : la première écriture gagne, `ON CONFLICT DO NOTHING`, et la seconde relit). Les lignes s'écrivent dans
++/** Le sort d'un ajout : rien à ajouter ; écrites (ou déjà là : deux appareils) ; refusées par la base, avec son code. */
++type Ajout = { readonly sort: 'rien' } | { readonly sort: 'ecrites' } | { readonly sort: 'refusees'; readonly code: string };
++
++/** Écrit les places du jour qui manquent (`placesAAjouter`), dans une transaction d'écriture du joueur. Deux appareils en
++ *  même temps : la première écriture gagne (`ON CONFLICT DO NOTHING`), et la seconde relit. Les lignes s'écrivent dans
+  *  l'ordre des proches : deux transactions du même joueur ne s'interbloquent pas. Si un proche part ou efface son compte
+- *  entre la lecture et l'écriture, la base refuse sa ligne (règle d'ajout, clé étrangère) : rien n'est écrit cette
+- *  fois, et la lecture suivante recommence. */
+-async function ajouterLesPlaces(c: pg.ClientBase, j: Journee, hasard: Hasard): Promise<boolean> {
++ *  entre la lecture et l'écriture, la base refuse sa ligne (règle d'ajout : 42501 ; clé étrangère : 23503), et l'ajout
++ *  entier est retiré (point de reprise) : `placer` relit et recommence. Toute autre erreur remonte. */
++async function ajouterLesPlaces(c: pg.ClientBase, j: Journee, hasard: Hasard): Promise<Ajout> {
+   const lignes = placesAAjouter(j, hasard);
+-  if (lignes.length === 0) return false;
++  if (lignes.length === 0) return { sort: 'rien' };
+   await c.query('SAVEPOINT places_du_jour');
+   try {
+     await c.query(
+@@ -383,8 +386,26 @@ async function ajouterLesPlaces(c: pg.ClientBase, j: Journee, hasard: Hasard): P
+     await c.query('ROLLBACK TO SAVEPOINT places_du_jour');
+     const code = (e as { code?: string }).code;
+     if (code !== '23503' && code !== '42501') throw e;
++    return { sort: 'refusees', code };
+   }
+-  return true;
++  return { sort: 'ecrites' };
++}
++
++/** Lit la journée (`lire`) et y ajoute les places qui manquent, puis la relit telle que la base la garde. Un ajout
++ *  refusé (`ajouterLesPlaces`) se retente une fois, après une nouvelle lecture : la journée relue voit le départ ou
++ *  l'effacement qui l'a fait refuser, et l'ajout passe (revue de code du départ en journée, A3). Chaque refus écrit une
++ *  ligne sobre au journal : l'événement, le code, l'essai, rien d'autre. Refusé deux fois (une règle d'ajout fautive),
++ *  la demande se sert comme avant D-187, sans places pour ces proches, et la suivante recommence : le journal le dit. */
++async function placer(c: pg.ClientBase, journal: Journal, lire: () => Promise<Journee>, hasard: Hasard): Promise<Journee> {
++  let j = await lire();
++  for (const essai of [1, 2]) {
++    const a = await ajouterLesPlaces(c, j, hasard);
++    if (a.sort === 'rien') return j;
++    if (a.sort === 'refusees') journal.ecrire({ evenement: 'erreur', detail: 'places du jour refusees', erreur: a.code, nombre: essai });
++    j = await lire();
++    if (a.sort === 'ecrites') return j;
++  }
++  return j;
+ }
+ 
+ // --- L'apport d'une manche aux comptes de la semaine ---------------------------------------------------------------
+@@ -724,13 +745,11 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+   };
+ 
+   /** La journée lue dans une transaction d'écriture, ses places du jour ajoutées s'il en manque (D-187). */
+-  async function lireEtPlacer(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<Journee> {
+-    const j = await lireJournee(c, cle(), joueur, maintenant);
+-    return (await ajouterLesPlaces(c, j, hasard())) ? lireJournee(c, cle(), joueur, maintenant) : j;
+-  }
++  const lireEtPlacer = (c: pg.ClientBase, joueur: string, maintenant: Date): Promise<Journee> =>
++    placer(c, d.journal, () => lireJournee(c, cle(), joueur, maintenant), hasard());
+ 
+   const places: FigerLesPlaces = async (c, ctx) => {
+-    await ajouterLesPlaces(c, await lireJournee(c, null, ctx.session.joueur, ctx.maintenant), hasard());
++    await placer(c, d.journal, () => lireJournee(c, null, ctx.session.joueur, ctx.maintenant), hasard());
+   };
+ 
+   /** Ouvre la manche d'un cercle (R10) : tire ses cartes, une fois, avec les curseurs vus, et les écrit. Sans effet si
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 5e8cc94d..bd31f562 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -2,7 +2,11 @@
+ // qu'une fois par jour »), par le vrai serveur HTTP, sur une base d'essai, dans les deux modes de la base. Le défaut
+ // lui-même (effets a et b) est dans tests/socle/depart-en-journee.test.ts ; ce fichier teste ce que la correction
+ // ajoute :
+-// - quand les places s'écrivent (la première lecture d'Aujourd'hui), ce qu'elles valent, et qu'elles ne changent plus ;
++// - quand les places s'écrivent (la première lecture d'Aujourd'hui ; une ouverture de manche ou un geste, quand rien ne
++//   les a écrites avant), ce qu'elles valent, et qu'elles ne changent plus ;
++// - le partant : Marie quitte un cercle, puis y revient le même jour ; Hugo quitte un cercle, puis y revient (revue de
++//   code, A1 ; le second est le premier test de Game design) ; l'effet c (un visage), par la vraie route (M6) ;
++// - un ajout refusé par la base : une seconde tentative, et une ligne sobre au journal (revue de code, A3) ;
+ // - écart a (Back-end, conception, point 3) : un départ AVANT la première lecture du jour n'est pas un départ en
+ //   journée ; le proche est placé là où il est encore, et servi ;
+ // - un membre arrivé dans la journée n'est pas encore un proche du jour (il ne l'est que s'il est arrivé la veille au
+@@ -10,18 +14,20 @@
+ // - le jour d'une entrée dans un nouveau cercle : les proches qu'on y trouve reçoivent leur place à la lecture
+ //   suivante, et l'option recommandée, « Rien ce jour-là » (D-187 point 8 : elle attend la réponse du porteur) ;
+ // - deux appareils qui lisent en même temps : les mêmes places, aucune erreur ;
+-// - le cloisonnement : chacun ne lit et n'écrit que ses lignes, du jour en cours, pour ses proches et ses places ;
++// - le cloisonnement : chacun ne lit et n'écrit que ses lignes, du jour en cours (ni passé ni futur), pour ses proches et
++//   ses places ;
+ // - les cinq tests de Juridique (docs/etape-6/rapports/depart-en-journee-juridique.md, point 5 c) : « Emporter mes
+ //   données » et « Tout effacer ».
+-// Le ménage des places à 18h est dans tests/socle/menage.test.ts. Les deux tests de Game design (un proche parti puis
+-// revenu le même jour ; la carte « qui et pourquoi » d'une manche pas encore ouverte) sont dans le moteur
+-// (tests/regles/places-du-jour.test.ts) : un retour par un lien, par la vraie route, demanderait tout le défi d'entrée.
++// Le ménage des places est dans tests/socle/menage.test.ts. Le second test de Game design (la carte « qui et pourquoi »
++// d'une manche pas encore ouverte) est dans le moteur (tests/regles/places-du-jour.test.ts) : le choix de la carte
++// cachée est un tirage que ce décor ne règle pas.
+ //
+ // Le décor reprend celui de depart-en-journee.test.ts : le mercredi 21 octobre 2026, Marie devine les réponses au
+ // texte du mardi (T05) ; elle est entrée dans « Amis » avant « Famille ». Le tirage de R8 est relu avec la graine du
+-// serveur, et chaque monde nomme « Amis » le cercle que le tirage donne au proche voulu. Une entrée dans un cercle
+-// s'écrit ici directement en base (une ligne de `membre`, à son heure) : le serveur relit les cercles à chaque demande,
+-// et la route d'entrée est testée ailleurs.
++// serveur, et chaque monde nomme « Amis » le cercle que le tirage (des réponses, `r8`, ou des visages, `r8-visage`)
++// donne au proche voulu. Un départ passe par la vraie route (`POST /api/cercle/quitter`). Une entrée dans un cercle, ou
++// un retour, s'écrit ici directement en base (une ligne de `membre`, à son heure) : le serveur relit les cercles à
++// chaque demande, et la route d'entrée est testée ailleurs.
+ // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
+ 
+ import assert from 'node:assert/strict';
+@@ -140,13 +146,15 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+ 
+     /** Un monde neuf (comme depart-en-journee.test.ts) ; Marie n'est que dans les cercles où on la nomme. `ailleurs` : des
+      *  joueurs qui ont répondu, dans aucun des deux cercles. */
+-    async function batir(o: { amis: Nom[]; famille: Nom[]; ailleurs?: Nom[]; sansReponse?: Nom[]; tirage: { proche: Nom; cercle: Ou } }): Promise<Monde> {
++    async function batir(o: { amis: Nom[]; famille: Nom[]; ailleurs?: Nom[]; sansReponse?: Nom[];
++      tirage: { proche: Nom; cercle: Ou; cle?: 'r8' | 'r8-visage' } }): Promise<Monde> {
+       const suffixe = `P${++n}`;
+       const J: Record<string, Joueur> = {};
+       for (const nom of new Set<Nom>(['Marie', ...o.amis, ...o.famille, ...(o.ailleurs ?? [])])) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
+       const graine = deriverCle(s.config.secretSession as Buffer, 'tirage').toString('hex');
+       const [x, y] = [randomUUID(), randomUUID()];
+-      const tire = choisir(creerTirage(graine), `r8|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[o.tirage.proche] as Joueur).id}|`, [x, y]) as string;
++      const tire = choisir(creerTirage(graine), `${o.tirage.cle ?? 'r8'}|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[o.tirage.proche] as Joueur).id}|`,
++        [x, y]) as string;
+       const autre = tire === x ? y : x;
+       const [amis, famille] = o.tirage.cercle === 'amis' ? [tire, autre] : [autre, tire];
+       const m: Monde = {
+@@ -268,7 +276,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       const placeDeMarieAmis = m.membres.get(`${m.cercle.amis}:Marie`) as string;
+       // Au nom de Marie : une ligne de Hugo ; un autre jour ; un inconnu ; la place d'un autre.
+       await assert.rejects(ajout(marie, [hugo.id, MERCREDI, paul.id, placeDeHugoAmis]), refuse, 'une ligne d’un autre joueur');
+-      await assert.rejects(ajout(marie, [marie.id, JOURS.mardi, paul.id, null]), refuse, 'un autre jour');
++      await assert.rejects(ajout(marie, [marie.id, JOURS.mardi, paul.id, null]), refuse, 'un jour passé');
++      await assert.rejects(ajout(marie, [marie.id, '2026-10-22', paul.id, null]), refuse, 'un jour futur (la borne haute de la règle d’ajout)');
+       const inconnu = await nouveauJoueur(base, `Inconnu-${n}`, 'I');
+       await assert.rejects(ajout(marie, [marie.id, MERCREDI, inconnu.id, null]), refuse, 'un joueur hors de ses cercles');
+       await assert.rejects(ajout(marie, [marie.id, MERCREDI, paul.id, placeDeHugoAmis]), refuse, 'la place d’un autre');
+@@ -284,6 +293,178 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       assert.ok(placeDeMarieAmis);
+     });
+ 
++    describe('le partant et le retour, par la vraie route (revue de code, A1)', () => {
++      test('Marie quitte « Amis » après sa première lecture : « Famille » ne lui sert ni ne lui propose Hugo, placé dans « Amis »', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const a = await ouvrir(m, 'amis');
++        assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea'], 'précondition : Marie a vu la réponse de Hugo');
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Marie', 'amis');
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        // Sa place dans « Amis » n'existe plus : la ligne de Hugo vaut « nulle part », et ne se réécrit pas ailleurs.
++        const e = (await aujourdhui(m, 'Marie')).etape as EtapeDeviner;
++        assert.equal(e.cercle.id, m.cercle.famille);
++        assert.equal((await placesEnBase(m)).Hugo, 'amis', 'la ligne de Hugo n’a pas bougé : la place que Marie a quittée');
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
++        assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas']);
++      });
++
++      test('Marie quitte « Amis » puis y revient le même jour : rien n’y revient, ni ailleurs', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        await ouvrir(m, 'amis');
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Marie', 'amis');
++        await entrer(m, 'amis', 'Marie', A_PARIS(MERCREDI, 11, 30));
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        const a = await aujourdhui(m, 'Marie');
++        // Ses anciennes places valent « nulle part » : Hugo et Léa ne sont servis ni proposés nulle part ; « Amis »
++        // n'a rien ce jour-là, « Famille » a Paul et Thomas.
++        const e = a.etape as EtapeDeviner;
++        assert.equal(e.type, 'deviner', JSON.stringify(e));
++        assert.equal(e.cercle.id, m.cercle.famille, '« Amis » n’a plus rien à deviner ce jour-là');
++        // « Amis » ne s'ouvre pas : il n'y a rien à y deviner ce jour-là.
++        const r = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.amis } });
++        assert.deepEqual([r.statut, r.json.erreur], [409, 'etape_incorrecte'], r.texte);
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
++        assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas']);
++      });
++
++      test('Hugo quitte « Amis » puis y revient le même jour (Game design, premier test) : il ne réapparaît pas, ni dans « Amis » ni dans « Famille »', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const a = await ouvrir(m, 'amis');
++        assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea'], 'précondition');
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Hugo', 'amis');
++        await entrer(m, 'amis', 'Hugo', A_PARIS(MERCREDI, 11, 30));
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        const amis = await ouvrir(m, 'amis');
++        assert.deepEqual(await auteursDe(m, amis.cartes), ['Lea'], 'sa carte ne revient pas dans « Amis »');
++        assert.deepEqual(visagesDe(m, amis), ['Lea'], 'son visage ne revient pas dans « Amis »');
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
++        assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas']);
++      });
++
++      test('effet c, par la vraie route (M6) : Léa, sans réponse, proposée dans « Amis » ; Hugo quitte « Amis » ; son visage ne passe pas dans « Famille »', async () => {
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Lea', 'Paul', 'Thomas'], sansReponse: ['Lea'],
++          tirage: { cle: 'r8-visage', proche: 'Lea', cercle: 'amis' } });
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const a = await ouvrir(m, 'amis');
++        assert.deepEqual([await auteursDe(m, a.cartes), visagesDe(m, a)], [['Hugo'], ['Hugo', 'Lea']], 'précondition : Léa proposée dans « Amis »');
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Hugo', 'amis');
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas'], 'le visage de Léa n’est pas proposé dans « Famille »');
++      });
++    });
++
++    describe('une ouverture ou un geste écrit les places, sans lecture d’Aujourd’hui avant (revue de code, A2)', () => {
++      test('l’ouverture d’« Amis » est la toute première demande du jour ; Hugo part ; « Famille » ne le sert ni ne le propose', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const a = await ouvrir(m, 'amis');
++        assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea']);
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' }, 'écrites à l’ouverture');
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Hugo', 'amis');
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        // Jamais de lecture d'Aujourd'hui : Marie valide « Amis » (l'écran ne passe à « Famille » qu'ensuite), puis ouvre
++        // « Famille ». Les places lues sont celles de la première ouverture (vérifiées plus haut, avant le départ).
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
++        assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas']);
++      });
++
++      test('un geste écrit les places qui manquent (une manche ouverte avant la mise en service des places) ; Hugo part ; « Famille » ne le sert pas', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const a = await ouvrir(m, 'amis');
++        // Le jour de la mise en service : la manche est ouverte, ses cartes écrites, et Marie n'a aucune place.
++        await base.admin.query('DELETE FROM place_du_jour WHERE joueur_id = $1', [(m.J.Marie as Joueur).id]);
++        assert.deepEqual(await placesEnBase(m), {});
++        s.horloge.regler(A_PARIS(MERCREDI, 10, 5));
++        await geste(m, 'Marie', '/api/deviner/poser', { carte: a.cartes[0]?.id, visage: a.proposes[0]?.id });
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' }, 'écrites au geste');
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Hugo', 'amis');
++        s.horloge.regler(A_PARIS(MERCREDI, 12));
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        const f = await ouvrir(m, 'famille');
++        assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
++      });
++    });
++
++    describe('un ajout refusé par la base (revue de code, A3)', () => {
++      // Le refus est provoqué par un déclencheur d'essai, posé par l'administrateur de la base d'essai sur la seule table
++      // des places : il refuse les `reste` premiers ajouts qui suivent (un compteur hors transaction, une séquence, que
++      // le retour au point de reprise n'annule pas), avec le code demandé (23503, comme une clé étrangère ; 42501,
++      // comme la règle d'ajout), puis laisse passer. Il est retiré après chaque test.
++      const refuser = async (reste: number, codeSql: '23503' | '42501') => {
++        const sc = base.schema;
++        await base.admin.query(`CREATE SEQUENCE ${sc}.essai_refus_seq`);
++        await base.admin.query(`CREATE FUNCTION ${sc}.essai_refuser_une_place() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $f$
++          BEGIN
++            IF nextval('${sc}.essai_refus_seq') <= ${reste} THEN RAISE EXCEPTION 'refus d''essai' USING ERRCODE = '${codeSql}'; END IF;
++            RETURN NEW;
++          END $f$`);
++        await base.admin.query(`CREATE TRIGGER essai_refus BEFORE INSERT ON ${sc}.place_du_jour FOR EACH ROW EXECUTE FUNCTION ${sc}.essai_refuser_une_place()`);
++      };
++      const lever = async () => {
++        const sc = base.schema;
++        await base.admin.query(`DROP TRIGGER IF EXISTS essai_refus ON ${sc}.place_du_jour`);
++        await base.admin.query(`DROP FUNCTION IF EXISTS ${sc}.essai_refuser_une_place()`);
++        await base.admin.query(`DROP SEQUENCE IF EXISTS ${sc}.essai_refus_seq`);
++      };
++      const lignesDuJournal = (depuis: number) => s.journal.slice(depuis).filter((l) => l.includes('places du jour refusees'));
++
++      test('refusé une fois : la seconde tentative, après relecture, écrit les places ; une ligne sobre au journal ; la demande aboutit', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const depuis = s.journal.length;
++        await refuser(1, '23503');
++        try {
++          await aujourdhui(m, 'Marie');
++        } finally {
++          await lever();
++        }
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++        const lignes = lignesDuJournal(depuis);
++        assert.deepEqual(lignes.map((l) => JSON.parse(l)), [{ evenement: 'erreur', erreur: '23503', detail: 'places du jour refusees', nombre: 1 }]);
++        assert.ok(lignes.every((l) => !UUID.test(l) && !l.includes(MERCREDI)), 'ni identifiant ni jour');
++      });
++
++      test('refusé deux fois : la manche s’ouvre quand même, sans places ; deux lignes au journal ; la lecture suivante les écrit', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const depuis = s.journal.length;
++        await refuser(2, '42501');
++        let a: Ouverte;
++        try {
++          a = await ouvrir(m, 'amis');
++        } finally {
++          await lever();
++        }
++        assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea'], 'servie comme avant D-187');
++        assert.deepEqual(await placesEnBase(m), {});
++        assert.deepEqual(lignesDuJournal(depuis).map((l) => JSON.parse(l).nombre), [1, 2]);
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++      });
++    });
++
+     describe('les cinq tests de Juridique (point 5 c)', () => {
+       test('le fichier de Marie : un compte par cercle, sans aucun identifiant de la base, ni celui de Hugo ; la phrase de l’en-tête, mot pour mot', async () => {
+         const m = await decorDeBase();
+@@ -296,7 +477,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         ]);
+         assert.ok(!UUID.test(texte), `aucun identifiant de la base : ${texte.match(UUID)?.[0]}`);
+         for (const id of [(m.J.Hugo as Joueur).id, ...[...m.membres.values()], m.cercle.amis, m.cercle.famille]) assert.ok(!texte.includes(id), id);
+-        assert.ok(f.lire_ce_fichier.includes(typographier('« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu te propose dans chacun de tes cercles (« nulle part » : dans aucun), sans leur nom. Le jeu le note dès que tu ouvres le jeu ce jour-là, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces notes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.')));
++        // Mots de Juridique, retouchés par UX, confirmés par Juridique, 28 décembre 2026 (depart-en-journee-emporter-ux-2.md).
++        assert.ok(f.lire_ce_fichier.includes(typographier('« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu a prévu de te proposer quand tu devines, dans chacun de tes cercles (« nulle part » : dans aucun), sans dire lesquels. Le jeu garde une ligne par proche : ce proche, et ta place dans le cercle prévu pour lui, notés sous des identifiants que ce fichier ne recopie pas. Il les écrit dès la première fois que tu ouvres le jeu à partir de 18h la veille, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces lignes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.')));
+         // Une place que Marie n'a plus s'écrit « nulle part ».
+         s.horloge.regler(A_PARIS(MERCREDI, 11));
+         await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.famille, confirmation: 'quitter' } });
+@@ -345,16 +527,27 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         assert.deepEqual((await fichier(m, 'Marie')).f.en_cours.places_du_jour, avant);
+       });
+ 
+-      test('test e : avant 18h, pour chaque manche ouverte, le compte du fichier égale le nombre de visages proposés', async () => {
++      // Le test e, ajusté par Juridique après la revue de code (depart-en-journee-emporter-juridique-2.md, « Un test à
++      // ajuster ») : sans départ, le compte égale le nombre de visages proposés ; après un départ, il peut être plus
++      // grand jusqu'à 18h, jamais plus petit.
++      test('test e : avant 18h et sans départ, pour chaque manche ouverte, le compte du fichier égale le nombre de visages proposés ; après le départ d’un proche, le compte de son cercle ne baisse pas', async () => {
+         const m = await decorDeBase();
+         s.horloge.regler(A_PARIS(MERCREDI, 10));
+         await aujourdhui(m, 'Marie');
+         const a = await ouvrir(m, 'amis');
+         await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
+         const f = await ouvrir(m, 'famille');
+-        const lignes = (await fichier(m, 'Marie')).f.en_cours.places_du_jour;
+-        const compte = (ou: Ou) => lignes.find((l) => l.cercle === typographier(m.intitule[ou]))?.proches;
+-        assert.deepEqual([compte('amis'), compte('famille')], [a.proposes.length, f.proposes.length]);
++        const compteDe = async (ou: Ou) =>
++          (await fichier(m, 'Marie')).f.en_cours.places_du_jour.find((l) => l.cercle === typographier(m.intitule[ou]))?.proches;
++        assert.deepEqual([await compteDe('amis'), await compteDe('famille')], [a.proposes.length, f.proposes.length]);
++        // Paul quitte « Famille » à 11h : sa ligne reste jusqu'à 18h ; le compte de « Famille » ne baisse pas, et dépasse
++        // maintenant les visages proposés.
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await quitter(m, 'Paul', 'famille');
++        const apres = await ouvrir(m, 'famille');
++        assert.deepEqual(visagesDe(m, apres), ['Thomas']);
++        assert.deepEqual([await compteDe('amis'), await compteDe('famille')], [a.proposes.length, f.proposes.length]);
++        assert.ok((await compteDe('famille') as number) > apres.proposes.length);
+       });
+     });
+   });
+-- 
+2.43.0
+
