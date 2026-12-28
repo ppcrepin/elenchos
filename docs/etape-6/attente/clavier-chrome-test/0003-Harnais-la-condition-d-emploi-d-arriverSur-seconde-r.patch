@@ -1,0 +1,30 @@
+From 00c8ed3b30fcc6c30c4207aebfdf379fe8356abe Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:45:04 +0000
+Subject: [PATCH] Harnais : la condition d'emploi d'arriverSur (seconde revue,
+ constat E)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/navigateur/harnais.ts | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/jeu/tests/navigateur/harnais.ts b/jeu/tests/navigateur/harnais.ts
+index 807c3195..a61ea971 100644
+--- a/jeu/tests/navigateur/harnais.ts
++++ b/jeu/tests/navigateur/harnais.ts
+@@ -327,7 +327,9 @@ export async function attendreEcran(page: Page, nom: string): Promise<void> {
+  * de 9 à 14 ms plus tard dans nos mesures. Aucun joueur ne presse une touche aussi vite ; un test, si. Un `click()` de
+  * Playwright attend deux images avant de toucher, mais `focus()` et le clavier n'attendent rien : un geste au clavier
+  * fait aussitôt après le dessin pouvait passer avant cette prise de main, et le titre la reprenait ensuite, même après
+- * la touche (l'échec intermittent de repondre.test.ts, 28 décembre 2026). À appeler avant un tel geste.
++ * la touche (l'échec intermittent de repondre.test.ts, 28 décembre 2026). À appeler avant un tel geste, et seulement
++ * pour une arrivée où le jeu donne la main au titre : ailleurs (une feuille, cercles.js, droits-pages.js), il attendrait
++ * le délai puis tomberait à tort.
+  * Seul le délai dépassé dit « le titre n'a pas pris la main » ; toute autre erreur (une page fermée) sort telle quelle.
+  * La condition est relue par `page.evaluate` : `page.waitForFunction` l'évaluerait dans la page, ce que la politique de
+  * sécurité de la page interdit (`script-src 'self'`).
+-- 
+2.43.0
+
