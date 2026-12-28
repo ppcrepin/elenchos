@@ -1,5 +1,7 @@
 # Envoyer Elenchos à Apple pour l'App Store : votre pas-à-pas
 
+**Pour le mardi 29 décembre, le plan court `sortie/annonce-mardi-29.md` remplace ce document** (D-190). L'alerte du nettoyage et son essai sont reportés à après la réponse d'Apple (D-189) : ce qui en est dit ici ne vaut pas pour mardi.
+
 *Mis à jour le 26 décembre pour la nouvelle version ; le 27 décembre, pour la version envoyée, celle qui suit la 25.*
 
 **En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 45 minutes pour les réglages cités en 1.9, avec leurs guides. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
