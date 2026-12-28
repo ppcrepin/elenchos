@@ -1,0 +1,7 @@
+# Une ouverture de manche refusée : en attente
+
+*28 décembre 2026. Correction de l'interface (`public/ecrans/deviner.js`, une ligne) et deux tests du navigateur, sur une branche locale non poussée ; gardés ici, **sans être appliqués** : le changement ne part qu'avec une nouvelle fabrication de l'application, après la relecture d'Apple. Rapport : `rapports/ouverture-refusee-defaut-et-correction.md`.*
+
+- Base : `e942694d`. Commit : `43d3d28c`.
+- Défaut du jeu en ligne : une ouverture refusée (`etape_incorrecte`) laisse Deviner vide pour la journée si la manche revient. Un troisième cas, côté serveur (Aujourd'hui calcule sans les curseurs des auteurs, l'ouverture avec), reste à Back-end.
+- Pour l'appliquer plus tard : `git am docs/etape-6/attente/ouverture-refusee/*.patch`, sur une branche à part, puis `node --test --test-concurrency=1 tests/navigateur/deviner.test.ts`.

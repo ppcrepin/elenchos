@@ -1,0 +1,139 @@
+From 43d3d28cad64af76cbbb16b03c6d0a8d09e1bf72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:22:34 +0000
+Subject: [PATCH] =?UTF-8?q?Deviner=20:=20une=20ouverture=20de=20manche=20r?=
+ =?UTF-8?q?efus=C3=A9e=20repart=20au=20chargement=20suivant=20(d=C3=A9faut?=
+ =?UTF-8?q?=20ant=C3=A9rieur,=20D-187=20point=209)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Le défaut (depart-en-journee-18h-pile-frontend.md, partie 2 b), prouvé dans Chromium : si POST /api/deviner/ouvrir
+est refusé par une erreur qui fait relire l'état (etape_incorrecte), la marque « ouverture partie » restait. Si
+Aujourd'hui présentait encore la même manche, pas encore ouverte (tout de suite, ou plus tard dans la journée),
+l'ouverture ne repartait plus : Deviner restait vide, sans mot ni bouton, même au retour au premier plan, jusqu'à
+la fermeture de l'application ou au 18h suivant.
+
+La correction, dans public/ seulement : après la relecture, l'ouverture refusée est traitée comme une ouverture
+ratée (ouvertureRatee). Elle repart une fois au premier dessin qui suit le chargement d'après, jamais au redessin
+de la relecture elle-même : pas de boucle. Rien ne part si la session a changé pendant la relecture. Aucun mot à
+l'écran ne change.
+
+Deux tests du navigateur, rouges sans la correction : la manche toujours présentée (deux refus, un renvoi par
+chargement, puis l'ouverture) ; la manche présentée de nouveau après une autre étape.
+
+Ce changement touche l'application : il ne partira qu'avec une nouvelle fabrication, après la relecture d'Apple.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/public/ecrans/deviner.js         | 12 ++++--
+ jeu/tests/navigateur/deviner.test.ts | 62 ++++++++++++++++++++++++++++
+ 2 files changed, 71 insertions(+), 3 deletions(-)
+
+diff --git a/jeu/public/ecrans/deviner.js b/jeu/public/ecrans/deviner.js
+index bdaef926..a7cb81b6 100644
+--- a/jeu/public/ecrans/deviner.js
++++ b/jeu/public/ecrans/deviner.js
+@@ -63,9 +63,10 @@ const memoire = {
+   /** Les manches dont l'ouverture est partie (une fois par manche et par écran), sous « jour du serveur:cercle ».
+    *  @type {Set<string>} */
+   ouvertures: new Set(),
+-  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, ou une erreur affichée) : le cercle, et l'heure de
+-   *  l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un nouveau chargement (le réseau revenu,
+-   *  le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui montre l'échec : pas de boucle.
++  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, une erreur affichée, ou un refus qui fait relire
++   *  l'état) : le cercle, et l'heure de l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un
++   *  nouveau chargement (le réseau revenu, le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui
++   *  montre l'échec : pas de boucle.
+    *  @type {null | { cercle: string, recuA: number }} */
+   ouvertureRatee: null,
+   /** 18h est passé pendant un geste : le refus, montré jusqu'à « Continuer ». */
+@@ -285,6 +286,11 @@ async function envoyer(g, route, envoi, renvoi = false) {
+       memoire.rendu = null;
+       memoire.feuille = null;
+       await g.actualiser();
++      // Une ouverture refusée ainsi a échoué, comme une ouverture sans réponse : après cette relecture, et pas avant, elle
++      // sort des ouvertures parties. Si Aujourd'hui présente encore la manche, elle repart une fois au premier dessin qui
++      // suit le chargement d'après, jamais au redessin de cette relecture-ci : pas de boucle. Sans cela, l'écran restait
++      // vide, sans mot ni geste, jusqu'à la fermeture de l'application (depart-en-journee-18h-pile-frontend.md, 2 b).
++      if (route === 'POST /api/deviner/ouvrir' && pour === generation) ouvertureRatee(envoi.cercle);
+       return;
+     }
+     memoire.avis = g.messageErreur(code);
+diff --git a/jeu/tests/navigateur/deviner.test.ts b/jeu/tests/navigateur/deviner.test.ts
+index e59240ee..79b7b360 100644
+--- a/jeu/tests/navigateur/deviner.test.ts
++++ b/jeu/tests/navigateur/deviner.test.ts
+@@ -458,6 +458,68 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
+     }
+   });
+ 
++  test('refusée (`etape_incorrecte`), Aujourd’hui relu la présentant encore : rien ne repart au redessin ; elle repart, une fois, à chaque chargement suivant, et la manche s’ouvre', async () => {
++    // Le serveur refuse les deux premières ouvertures, et Aujourd'hui relu présente toujours la même manche, pas encore
++    // ouverte : une étape qui a changé, puis est revenue, entre deux lectures (premières secondes après 18h).
++    const srv = serveur({ avant: FERMEE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n <= 2 ? erreur('etape_incorrecte', 409) : undefined) });
++    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
++    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
++    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
++    try {
++      await attendreEcran(o.page, 'deviner');
++      const avant = await texte(o.page);
++      // Le refus fait relire l'état et Aujourd'hui, une fois ; ni cette relecture ni le redessin ne la renvoient : pas
++      // de boucle. L'écran ne change pas : aucun mot, aucun bouton.
++      await attendre(async () => ouvertures() === 1 && aujourdhuis() >= 2);
++      await o.page.waitForTimeout(600);
++      assert.equal(ouvertures(), 1);
++      assert.equal(aujourdhuis(), 2);
++      assert.equal(await ligne(o.page), '');
++      assert.equal(await texte(o.page), avant);
++      // Le retour au premier plan recharge Aujourd'hui : elle repart, une fois ; refusée de nouveau, elle attend le
++      // chargement suivant.
++      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
++      await attendre(async () => aujourdhuis() >= 3);
++      await attendre(async () => ouvertures() === 2);
++      await o.page.waitForTimeout(600);
++      assert.equal(ouvertures(), 2);
++      assert.equal(await ligne(o.page), '');
++      assert.equal(await texte(o.page), avant);
++      // Au chargement suivant, le serveur l'accepte : la manche s'ouvre.
++      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
++      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
++      assert.equal(ouvertures(), 3);
++      assert.deepEqual(srv.corpsDe('POST /api/deviner/ouvrir'), [{ cercle: FAMILLE.id }, { cercle: FAMILLE.id }, { cercle: FAMILLE.id }]);
++      assert.deepEqual(o.erreurs, []);
++    } finally {
++      await o.fermer();
++    }
++  });
++
++  test('refusée (`etape_incorrecte`), Aujourd’hui relu passé à autre chose, puis la manche revient, pas encore ouverte : elle repart', async () => {
++    // L'étape change entre la lecture et l'ouverture (En attendant), puis revient à la même manche, au chargement suivant.
++    let rendre = (_a: Aujourdhui) => {};
++    const srv = serveur({ avant: FERMEE, geste: (n, route) => {
++      if (route !== 'POST /api/deviner/ouvrir' || n > 1) return undefined;
++      rendre(fini);
++      return erreur('etape_incorrecte', 409);
++    } });
++    rendre = srv.remettre;
++    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
++    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
++    try {
++      await attendreEcran(o.page, 'en_attendant');
++      assert.equal(ouvertures(), 1);
++      srv.remettre(FERMEE);
++      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
++      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
++      assert.equal(ouvertures(), 2);
++      assert.deepEqual(o.erreurs, []);
++    } finally {
++      await o.fermer();
++    }
++  });
++
+   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
+     let bascule = '2026-12-17T17:00:00.000Z';
+     const srv = serveur({ avant: FERMEE, bascule: () => bascule });
+-- 
+2.43.0
+
