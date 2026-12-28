@@ -2,6 +2,7 @@
 En-tête pour l'équipe, que le porteur ne lit pas :
 - Base : la ligne du Vérificateur (`rapports/d187-verificateur.md`, C12), adaptée à la question du jour d'une entrée (D-187 point 8) ; QCM de Cohérence (`rapports/d187-coherence.md`, partie 1).
 - Mots : version d'UX (`rapports/depart-en-journee-message-ux.md`), avec les corrections M1 à M4 de la seconde passe du Vérificateur (`rapports/d187-verificateur-2.md`) : Marie a déjà ouvert le jeu ; le cercle existe déjà (« y invitent », pas « créent ») ; l'agent juridique n'est pas avocat ; « au moins cinq jours » ; l'autre voie demande une donnée que l'agent juridique n'a pas examinée.
+- Dernier coup d'œil du Vérificateur (`rapports/d187-verificateur-3.md`) : une phrase adoucie, appliquée. Message prêt.
 - À confirmer par Back-end avant l'envoi : le ménage tourne chaque nuit (« s'efface dans la nuit qui suit »). -->
 
 # Un départ en cours de journée : un défaut, sa correction, une question
@@ -15,7 +16,7 @@ Un test le confirme.
 
 Nous avons choisi la correction. Vous pouvez revenir sur ce choix.
 Chaque jour, quand un joueur ouvre le jeu pour la première fois à partir de 18h, le jeu fixe dans quel cercle il verra chacun de ses proches.
-Rien ne bouge ensuite jusqu'au 18h suivant.
+Ensuite, aucun proche ne change de cercle jusqu'au 18h suivant.
 Un départ ne fera plus qu'enlever, dans le cercle quitté, la réponse de celui qui part et son visage parmi les choix.
 Le prix : le jour d'un départ, il arrive qu'un joueur ait une réponse de moins à deviner.
 
