@@ -1,0 +1,456 @@
+From d49319923a4120d32f83a67f146ec7e5ded3236b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:01:03 +0000
+Subject: [PATCH 2/5] =?UTF-8?q?D-187,=20le=20moteur=20:=20la=20place=20du?=
+ =?UTF-8?q?=20jour=20en=20entr=C3=A9e=20de=20la=20r=C3=A9partition=20(r?=
+ =?UTF-8?q?=C3=A8gle=203)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+regles/cartes.ts : `servirLaJournee` reçoit, en option, les places du jour
+déjà fixées (proche → cercle, ou nulle part). Un proche qui a sa place n'est
+servi et proposé que là ; un proche sans place (apparu dans la journée) est
+placé par la règle 3, comme avant. La répartition sans le choix des cartes
+devient `repartirLaJournee` (elle ne lit que qui a répondu à temps, jamais
+une réponse) ; `placesDeLaRepartition` en tire les places. `repartirProches`
+et `repartirVisages` ne changent pas : ils reçoivent des listes déjà
+filtrées par les places.
+
+Premier test : sans places, la journée d'avant ; avec les places qu'elle
+fixe, la même journée (journées de regles.md, à chaque appel de
+`servirMarie` ; 400 mondes tirés au hasard). Puis les cas : effets a, b, c,
+le partant, un cercle quitté puis rejoint, un proche parti puis revenu et la
+carte « qui et pourquoi » d'une manche pas encore ouverte (Game design),
+l'entrée dans un nouveau cercle, une place « nulle part », un cercle
+réveillé dans la journée.
+
+Le jour d'une entrée dans un nouveau cercle, le moteur fait l'option
+recommandée (« Rien ce jour-là » : un proche qui a déjà sa place n'y est ni
+servi ni proposé). Elle attend la réponse du porteur (D-187 point 8).
+
+Le calcul du portrait n'est pas touché.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/regles/cartes.ts                | 117 ++++++++++---
+ jeu/tests/regles/journees.test.ts       |   8 +
+ jeu/tests/regles/places-du-jour.test.ts | 213 ++++++++++++++++++++++++
+ 3 files changed, 314 insertions(+), 24 deletions(-)
+ create mode 100644 jeu/tests/regles/places-du-jour.test.ts
+
+diff --git a/jeu/src/regles/cartes.ts b/jeu/src/regles/cartes.ts
+index ac3beb08..32b1af2d 100644
+--- a/jeu/src/regles/cartes.ts
++++ b/jeu/src/regles/cartes.ts
+@@ -2,8 +2,22 @@
+ // de mes cercles (R8), le choix des cartes (les plus inattendues, R3 ; jamais deux identiques quand une autre peut
+ // prendre la place, R4), la carte « qui et pourquoi » et l'ordre d'affichage (D-038), les visages proposés (D-011,
+ // et ses trois exceptions ; la troisième, D-065 point 1 : un proche présent dans plusieurs de mes cercles n'est
+-// proposé que dans une seule de mes manches, qu'il ait répondu ou non). Tout se tire à 18h, parmi les réponses déjà
+-// fermées.
++// proposé que dans une seule de mes manches, qu'il ait répondu ou non). Les cartes se tirent parmi les réponses fermées
++// à 18h (règle 6).
++//
++// LA PLACE DU JOUR (D-187 ; règle 3, « Ma journée ne se refait pas »). Ma journée se fixe la première fois que j'ouvre
++// le jeu à partir de 18h : pour chacun de mes proches, le cercle où sa réponse peut m'être servie et son visage proposé,
++// ou nulle part. Le serveur l'écrit à ma première lecture et la relit ensuite (routes/deviner.ts) ; le moteur la reçoit
++// en entrée (`places`) et reste une fonction pure :
++// - un proche qui a sa place n'est servi et proposé que là ; si cette place n'est plus un de mes cercles, ou s'il n'en
++//   est plus membre, il ne l'est nulle part. Ainsi un départ ne fait qu'enlever ; aucun proche ne passe d'un de mes
++//   cercles à un autre ; et le jour où j'entre dans un nouveau cercle, un proche qui a déjà sa place n'y est ni servi
++//   ni proposé (option recommandée, en attente de la réponse du porteur : D-187 point 8) ;
++// - un proche sans place (apparu dans la journée : un cercle rejoint, un cercle réveillé de 18h00 à 18h11) est placé
++//   par la règle 3, comme avant, parmi les cercles où il peut l'être, en comptant ceux qui y ont déjà leur place ;
++// - le choix des trois cartes d'un cercle ne change pas : il porte sur ceux qui y ont leur place ;
++// - sans places (aucune encore écrite), le résultat est exactement celui d'avant D-187 ; avec les places que fixe une
++//   répartition, la même répartition revient (tests/regles/places-du-jour.test.ts).
+ //
+ // Écarts avec l'essai 2 (`calculerManche`), regles.md l'emporte :
+ // - la carte « qui et pourquoi » est tirée au sort parmi les cartes servies dont la raison n'est pas « aucune » (règle 9,
+@@ -22,6 +36,13 @@ import { REGLES } from './constantes.ts';
+ 
+ export type ReponseDuJour = { readonly reponse: ReponseMoteur; readonly tardive?: boolean };
+ 
++/** Ce que la répartition lit d'une réponse : seulement qu'elle existe, et si elle est en retard (jamais son contenu). */
++export type Repondu = { readonly tardive?: boolean };
++
++/** La place du jour de chaque proche qui en a une (en-tête) : le cercle où il m'est servi et proposé, ou null (nulle
++ *  part). Un proche absent de la liste n'a pas encore de place. */
++export type PlacesDuJour = ReadonlyMap<IdMembre, IdCercle | null>;
++
+ export type CercleDuJour = {
+   readonly id: IdCercle;
+   /** Les membres actuels, dans l'ordre d'arrivée, en pause compris. */
+@@ -165,7 +186,7 @@ export function possiblesDuCercle(
+   cercle: CercleDuJour,
+   devineur: IdMembre,
+   jour: Jour,
+-  reponses: ReadonlyMap<IdMembre, ReponseDuJour>,
++  reponses: ReadonlyMap<IdMembre, Repondu>,
+ ): IdMembre[] {
+   return cercle.membres
+     .filter((m) => m.id !== devineur && m.jourArrivee <= jour - 1)
+@@ -256,24 +277,40 @@ export function repartirVisages(
+   return ou;
+ }
+ 
+-/**
+- * La journée d'un joueur qui devine : une manche par cercle, dans l'ordre où il est entré dans ces cercles (règle 3).
+- * `texte` : le texte de la veille (jour − 1). `reponses` : les réponses des personnes à ce texte (une réponse vaut pour
+- * tous les cercles). `curseursVus` : le curseur de chaque auteur sur la tension du texte, vu pendant ce jour (règle 19).
+- */
+-export function servirLaJournee(entree: {
++/** Un proche peut être servi ou proposé dans ce cercle : il n'a pas de place, ou c'est sa place (en-tête). */
++function aSaPlaceIci(places: PlacesDuJour | undefined, proche: IdMembre, cercle: IdCercle): boolean {
++  return places === undefined || !places.has(proche) || places.get(proche) === cercle;
++}
++
++/** La répartition de la journée (règle 3, R8 ; D-065 point 1 ; D-187), sans le choix des cartes : par cercle éveillé où
++ *  je suis, les réponses qui peuvent y être servies et les visages proposés. Elle ne lit des réponses que leur
++ *  existence et leur retard (`Repondu`) : le serveur la calcule sans rien déchiffrer pour écrire les places. */
++export type RepartitionDuJour = {
++  /** Mes cercles éveillés, dans l'ordre où j'y suis entré. */
++  readonly ordreCercles: readonly IdCercle[];
++  /** Par cercle éveillé : les réponses possibles qui y sont servies, dans l'ordre d'arrivée. */
++  readonly servis: ReadonlyMap<IdCercle, readonly IdMembre[]>;
++  /** Par cercle éveillé : les visages proposés, dans l'ordre d'arrivée. */
++  readonly visages: ReadonlyMap<IdCercle, readonly IdMembre[]>;
++  /** Mes proches : les membres de mes cercles éveillés qui l'étaient à la fermeture du texte, dans l'ordre où ils
++   *  apparaissent (ceux qui ont une place du jour compris). */
++  readonly proches: readonly IdMembre[];
++};
++
++export function repartirLaJournee(entree: {
+   readonly devineur: IdMembre;
+   readonly jour: Jour;
+-  readonly texte: TexteMoteur;
+   readonly cercles: readonly CercleDuJour[];
+-  readonly reponses: ReadonlyMap<IdMembre, ReponseDuJour>;
+-  readonly curseursVus: ReadonlyMap<IdMembre, Curseur>;
++  readonly reponses: ReadonlyMap<IdMembre, Repondu>;
+   readonly hasard: Hasard;
+-}): MancheServie[] {
+-  const { devineur, jour, texte, cercles, reponses, curseursVus, hasard } = entree;
++  readonly places?: PlacesDuJour;
++}): RepartitionDuJour {
++  const { devineur, jour, cercles, reponses, hasard, places } = entree;
+   const eveilles = cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === devineur));
+   const ordreCercles = eveilles.map((c) => c.id);
+-  const possibles = new Map(eveilles.map((c) => [c.id, possiblesDuCercle(c, devineur, jour, reponses)]));
++  const proches: IdMembre[] = [];
++  for (const c of eveilles) for (const m of proposablesDuCercle(c, devineur, jour)) if (!proches.includes(m)) proches.push(m);
++  const possibles = new Map(eveilles.map((c) => [c.id, possiblesDuCercle(c, devineur, jour, reponses).filter((m) => aSaPlaceIci(places, m, c.id))]));
+   const placement = repartirProches(devineur, jour, possibles, ordreCercles, hasard);
+   const servis = new Map(
+     eveilles.map((c) => [
+@@ -284,18 +321,50 @@ export function servirLaJournee(entree: {
+       }),
+     ]),
+   );
+-  const proposables = new Map(eveilles.map((c) => [c.id, proposablesDuCercle(c, devineur, jour)]));
++  const proposables = new Map(eveilles.map((c) => [c.id, proposablesDuCercle(c, devineur, jour).filter((m) => aSaPlaceIci(places, m, c.id))]));
+   const avecCartes = new Set(ordreCercles.filter((c) => (servis.get(c) ?? []).length > 0));
+   const proposeDans = repartirVisages(devineur, jour, proposables, ordreCercles, placement, avecCartes, hasard);
++  const visages = new Map(
++    eveilles.map((c) => [
++      c.id,
++      (proposables.get(c.id) ?? []).filter((m) => {
++        const ou = proposeDans.get(m);
++        return ou === undefined || ou === c.id;
++      }),
++    ]),
++  );
++  return { ordreCercles, servis, visages, proches };
++}
++
++/** Les places que fixe une répartition (D-187) : pour chacun de mes proches, le cercle où son visage est proposé (celui
++ *  où sa réponse peut m'être servie, s'il a répondu à temps), ou null. Un proche n'est proposé que dans un cercle au plus
++ *  (R8 ; D-065 point 1). */
++export function placesDeLaRepartition(r: RepartitionDuJour): Map<IdMembre, IdCercle | null> {
++  return new Map(r.proches.map((p) => [p, r.ordreCercles.find((c) => (r.visages.get(c) ?? []).includes(p)) ?? null]));
++}
++
++/**
++ * La journée d'un joueur qui devine : une manche par cercle, dans l'ordre où il est entré dans ces cercles (règle 3).
++ * `texte` : le texte de la veille (jour − 1). `reponses` : les réponses des personnes à ce texte (une réponse vaut pour
++ * tous les cercles). `curseursVus` : le curseur de chaque auteur sur la tension du texte, vu pendant ce jour (règle 19).
++ * `places` : les places du jour déjà fixées (D-187 ; en-tête) ; absentes, la journée se répartit comme avant.
++ */
++export function servirLaJournee(entree: {
++  readonly devineur: IdMembre;
++  readonly jour: Jour;
++  readonly texte: TexteMoteur;
++  readonly cercles: readonly CercleDuJour[];
++  readonly reponses: ReadonlyMap<IdMembre, ReponseDuJour>;
++  readonly curseursVus: ReadonlyMap<IdMembre, Curseur>;
++  readonly hasard: Hasard;
++  readonly places?: PlacesDuJour;
++}): MancheServie[] {
++  const { devineur, jour, texte, cercles, reponses, curseursVus, hasard } = entree;
++  const r = repartirLaJournee({ devineur, jour, cercles, reponses, hasard, ...(entree.places === undefined ? {} : { places: entree.places }) });
+   return cercles.map((c): MancheServie => {
+-    if (!c.eveille || !c.membres.some((m) => m.id === devineur)) {
+-      return { cercle: c.id, statut: 'endormi', cartes: [], visages: [], detail: null };
+-    }
+-    const ici = servis.get(c.id) ?? [];
+-    const visages = (proposables.get(c.id) ?? []).filter((m) => {
+-      const ou = proposeDans.get(m);
+-      return ou === undefined || ou === c.id;
+-    });
++    const ici = r.servis.get(c.id);
++    if (ici === undefined) return { cercle: c.id, statut: 'endormi', cartes: [], visages: [], detail: null };
++    const visages = r.visages.get(c.id) ?? [];
+     if (ici.length === 0) return { cercle: c.id, statut: 'rien', cartes: [], visages, detail: null };
+     const cles = clesChoix(c.id, devineur, jour);
+     const detail = choisirCartes({ texte, possibles: ici, reponses, curseursVus, hasard, cles });
+diff --git a/jeu/tests/regles/journees.test.ts b/jeu/tests/regles/journees.test.ts
+index 180bacb4..d616b997 100644
+--- a/jeu/tests/regles/journees.test.ts
++++ b/jeu/tests/regles/journees.test.ts
+@@ -23,7 +23,9 @@ import {
+   pasDeCoteALaRevelation,
+   phraseDimanche,
+   phraseDuJour,
++  placesDeLaRepartition,
+   portrait,
++  repartirLaJournee,
+   reponseAcceptee,
+   retraitPermis,
+   revelerManche,
+@@ -140,6 +142,12 @@ function servirMarie(jour: Jour, t: string, script: Record<string, string[]>, cu
+   });
+   // Chaque tirage donné par regles.md a bien servi.
+   for (const k of Object.keys(script)) if (!hasard.utilisees.has(k)) throw new Error(`tirage écrit non utilisé : ${k}`);
++  // La place du jour (D-187) : sans places écrites, ou avec les places que fixe cette journée, le moteur rend la même
++  // journée (tests/regles/places-du-jour.test.ts).
++  const entree = { devineur: 'Marie', jour, texte: TEXTES[t] as TexteMoteur, cercles: [famille(), amis(jour)], reponses: reponsesDuJour(t), curseursVus, hasard };
++  assert.deepEqual(servirLaJournee({ ...entree, places: new Map() }), r, 'sans places écrites, la même journée');
++  const places = placesDeLaRepartition(repartirLaJournee({ ...entree }));
++  assert.deepEqual(servirLaJournee({ ...entree, places }), r, 'avec ses places du jour, la même journée');
+   return r;
+ }
+ 
+diff --git a/jeu/tests/regles/places-du-jour.test.ts b/jeu/tests/regles/places-du-jour.test.ts
+new file mode 100644
+index 00000000..473e1b8c
+--- /dev/null
++++ b/jeu/tests/regles/places-du-jour.test.ts
+@@ -0,0 +1,213 @@
++// La place du jour (D-187 ; règle 3, « Ma journée ne se refait pas »), dans le moteur, sans base. Le premier test est
++// celui que demande la conception de Back-end (docs/etape-6/rapports/depart-en-journee-construction-backend.md, 3,
++// test 1) : sans places écrites, le moteur rend exactement la journée d'avant D-187 ; avec les places que fixe une
++// répartition, la même journée revient. Les journées de docs/etape-6/regles.md le vérifient à chaque appel
++// (journees.test.ts, `servirMarie`) ; ici, sur des mondes tirés au hasard (monde-au-hasard.ts). Puis les cas un par un :
++// les effets a, b et c, le partant, l'entrée dans un nouveau cercle, une place « nulle part », un cercle quitté puis
++// rejoint, un proche parti puis revenu (Game design), la carte « qui et pourquoi » d'une manche pas encore ouverte
++// (Game design), un cercle réveillé dans la journée. Prénoms et cercles inventés, comme dans le test du défaut.
++
++import assert from 'node:assert/strict';
++import { describe, test } from 'node:test';
++import {
++  creerTirage, jourDeDate, placesDeLaRepartition, repartirLaJournee, servirLaJournee, type CercleDuJour, type IdMembre,
++  type Jour, type MancheServie, type PlacesDuJour, type ReponseDuJour,
++} from '../../src/regles/index.ts';
++import { alea, hasardEcrit, rep, texte } from './aides.ts';
++import { DIMANCHE, mondeAuHasard } from './monde-au-hasard.ts';
++
++const MERCREDI = jourDeDate('2026-10-21');
++const AVANT = MERCREDI - 16; // tous arrivés le 5 octobre
++const T = texte('T05', 'S', 0, 'p0 pa c1 c0');
++const hasard = creerTirage('0123456789abcdef');
++
++const cercle = (id: string, noms: readonly string[], o: { eveille?: boolean; arrivees?: Record<string, Jour> } = {}): CercleDuJour => ({
++  id, eveille: o.eveille ?? true, membres: noms.map((n) => ({ id: n, jourArrivee: o.arrivees?.[n] ?? AVANT })),
++});
++/** Des réponses toutes différentes, toutes avec une raison, sauf celles des absents. */
++function reponses(noms: readonly string[], sans: readonly string[] = []): Map<IdMembre, ReponseDuJour> {
++  const toutes = ['TD · R1', 'D · R2', 'N · R3', 'F · R4', 'TF · R1', 'TD · R3', 'D · R4', 'F · R2'];
++  return new Map(noms.filter((n) => !sans.includes(n)).map((n, i) => [n, { reponse: rep(toutes[i % toutes.length] as string) }]));
++}
++const NOMS = ['Marie', 'Hugo', 'Lea', 'Paul', 'Thomas', 'Zoe', 'Yann', 'Ines'];
++
++type Entree = Parameters<typeof servirLaJournee>[0];
++const journee = (cercles: readonly CercleDuJour[], o: { sans?: readonly string[]; places?: PlacesDuJour; script?: Record<string, string[]> } = {}): Entree => ({
++  devineur: 'Marie', jour: MERCREDI, texte: T, cercles, reponses: reponses(NOMS, o.sans), curseursVus: new Map(),
++  hasard: o.script === undefined ? hasard : hasardEcrit(o.script),
++  ...(o.places === undefined ? {} : { places: o.places }),
++});
++const placesDe = (e: Entree) => placesDeLaRepartition(repartirLaJournee(e));
++/** Ce qu'une manche montre de chacun : ses cartes et ses visages, par cercle. */
++const vue = (m: readonly MancheServie[]) => Object.fromEntries(m.map((x) => [x.cercle, { statut: x.statut, cartes: x.cartes.map((k) => k.auteur).sort(), visages: [...x.visages] }]));
++const ou = (m: readonly MancheServie[], p: string) => ({
++  cartes: m.filter((x) => x.cartes.some((k) => k.auteur === p)).map((x) => x.cercle),
++  visages: m.filter((x) => x.visages.includes(p)).map((x) => x.cercle),
++});
++
++describe('La place du jour, sans base (D-187) : le premier test, sans places la journée d’avant', () => {
++  test('sur 400 mondes tirés au hasard, chaque joueur, chaque jour : sans places, avec une liste vide, ou avec ses places, la même journée', () => {
++    let journees = 0;
++    let placees = 0;
++    for (let g = 1; g <= 400; g++) {
++      const r = alea(g);
++      const monde = mondeAuHasard(r, 0);
++      const h = creerTirage(`places-du-jour-graine-${g}`);
++      for (let d = DIMANCHE - 6; d <= DIMANCHE; d++) {
++        const e = { jour: d, texte: monde.textes.get(d - 1) as typeof T, cercles: monde.cercles, reponses: monde.reponses.get(d - 1) as Map<IdMembre, ReponseDuJour>, curseursVus: new Map(), hasard: h };
++        for (const devineur of monde.personnes) {
++          const sans = servirLaJournee({ ...e, devineur });
++          assert.deepEqual(servirLaJournee({ ...e, devineur, places: new Map() }), sans);
++          const places = placesDeLaRepartition(repartirLaJournee({ ...e, devineur }));
++          assert.deepEqual(servirLaJournee({ ...e, devineur, places }), sans, `monde ${g}, jour ${d}, ${devineur}`);
++          // Chaque proche placé est proposé là, et seulement là ; un proche « nulle part » ne l'est nulle part.
++          for (const [p, c] of places) assert.deepEqual(sans.filter((m) => m.visages.includes(p)).map((m) => m.cercle), c === null ? [] : [c]);
++          journees += 1;
++          placees += places.size;
++        }
++      }
++    }
++    assert.ok(journees > 10_000 && placees > 10_000, `${journees} journées, ${placees} places`);
++  });
++
++  test('les places : chaque proche de mes cercles éveillés, une seule fois ; pas ceux d’un cercle endormi, ni ceux arrivés après la fermeture', () => {
++    const e = journee([cercle('Amis', ['Marie', 'Hugo', 'Lea']), cercle('Famille', ['Marie', 'Hugo', 'Paul', 'Thomas', 'Ines'], { arrivees: { Ines: MERCREDI } }),
++      cercle('Club', ['Marie', 'Zoe', 'Yann'], { eveille: false })]);
++    const places = placesDe(e);
++    assert.deepEqual([...places.keys()].sort(), ['Hugo', 'Lea', 'Paul', 'Thomas']);
++    assert.equal(places.get('Lea'), 'Amis');
++    assert.equal(places.get('Paul'), 'Famille');
++  });
++});
++
++describe('La place du jour : les cas un par un (D-187 ; rapport de Back-end, partie 3 ; Game design)', () => {
++  // « Amis » : Marie, Hugo, Léa ; « Famille » : Marie, Hugo, Paul, Thomas. Hugo est servi dans « Amis » (le tirage de R8
++  // écrit d'avance).
++  const AMIS = ['Marie', 'Hugo', 'Lea'];
++  const FAMILLE = ['Marie', 'Hugo', 'Paul', 'Thomas'];
++  const hugoDansAmis = { [`r8|Marie|${MERCREDI}|Hugo|`]: ['Amis'] };
++
++  test('effet a : Hugo quitte « Amis » ; avec ses places, Marie ne le voit pas dans « Famille » (sans elles, si : le défaut)', () => {
++    const avant = journee([cercle('Amis', AMIS), cercle('Famille', FAMILLE)], { script: hugoDansAmis });
++    assert.deepEqual(ou(servirLaJournee(avant), 'Hugo'), { cartes: ['Amis'], visages: ['Amis'] });
++    const places = placesDe(avant);
++    const apres = [cercle('Amis', ['Marie', 'Lea']), cercle('Famille', FAMILLE)];
++    assert.deepEqual(ou(servirLaJournee(journee(apres, { script: hugoDansAmis, places })), 'Hugo'), { cartes: [], visages: [] });
++    assert.deepEqual(ou(servirLaJournee(journee(apres, { script: hugoDansAmis })), 'Hugo'), { cartes: ['Famille'], visages: ['Famille'] }, 'sans places : le défaut');
++  });
++
++  test('effet a, son absence viderait « Amis » (Léa n’a pas répondu) : même chose', () => {
++    const avant = journee([cercle('Amis', AMIS), cercle('Famille', FAMILLE)], { sans: ['Lea'] });
++    assert.deepEqual(ou(servirLaJournee(avant), 'Hugo').cartes, ['Amis']);
++    const apres = journee([cercle('Amis', ['Marie', 'Lea']), cercle('Famille', FAMILLE)], { sans: ['Lea'], places: placesDe(avant) });
++    assert.deepEqual(ou(servirLaJournee(apres), 'Hugo'), { cartes: [], visages: [] });
++  });
++
++  test('effet b : Paul, placé dans « Famille », y reste servi quand Hugo, seule carte de « Amis », en part', () => {
++    const script = { [`r8|Marie|${MERCREDI}|Paul|`]: ['Famille'] };
++    const avant = journee([cercle('Amis', ['Marie', 'Hugo', 'Paul']), cercle('Famille', ['Marie', 'Paul', 'Thomas'])], { script });
++    assert.deepEqual(vue(servirLaJournee(avant)).Amis?.cartes, ['Hugo']);
++    const apres = journee([cercle('Amis', ['Marie', 'Paul']), cercle('Famille', ['Marie', 'Paul', 'Thomas'])], { script, places: placesDe(avant) });
++    const m = servirLaJournee(apres);
++    assert.deepEqual(ou(m, 'Paul'), { cartes: ['Famille'], visages: ['Famille'] });
++    assert.equal(vue(m).Amis?.statut, 'rien', '« Amis » n’a plus rien à deviner : Paul n’y passe pas');
++  });
++
++  test('effet c : un visage ne passe pas d’un cercle à un autre (Léa, sans réponse, proposée dans « Amis »)', () => {
++    // Léa est dans les deux cercles, sans réponse : son visage est proposé dans un seul, ici « Amis » (tirage écrit).
++    const script = { [`r8-visage|Marie|${MERCREDI}|Lea|`]: ['Amis'] };
++    const decor = [cercle('Amis', ['Marie', 'Hugo', 'Lea', 'Zoe']), cercle('Famille', ['Marie', 'Lea', 'Paul', 'Thomas'])];
++    const avant = journee(decor, { sans: ['Lea'], script });
++    assert.deepEqual(ou(servirLaJournee(avant), 'Lea').visages, ['Amis']);
++    // Hugo et Zoé quittent « Amis » : il n'y a plus de cartes ; sans places, le visage de Léa passerait dans « Famille ».
++    const apres = [cercle('Amis', ['Marie', 'Lea']), cercle('Famille', ['Marie', 'Lea', 'Paul', 'Thomas'])];
++    assert.deepEqual(ou(servirLaJournee(journee(apres, { sans: ['Lea'], script })), 'Lea').visages, ['Famille'], 'sans places : il passe');
++    assert.deepEqual(ou(servirLaJournee(journee(apres, { sans: ['Lea'], script, places: placesDe(avant) })), 'Lea').visages, ['Amis']);
++  });
++
++  test('le partant : Marie quitte « Amis » ; Hugo, placé dans « Amis », ne lui est servi ni proposé dans « Famille »', () => {
++    const avant = journee([cercle('Amis', AMIS), cercle('Famille', FAMILLE)], { script: hugoDansAmis });
++    const places = placesDe(avant);
++    // Le serveur lit « nulle part » pour une place que Marie n'a plus ; le moteur rend la même chose avec le cercle quitté.
++    for (const p of [places, new Map([...places].map(([k, v]) => [k, v === 'Amis' ? null : v]))]) {
++      const m = servirLaJournee(journee([cercle('Amis', ['Hugo', 'Lea']), cercle('Famille', FAMILLE)], { script: hugoDansAmis, places: p }));
++      assert.deepEqual(ou(m, 'Hugo'), { cartes: [], visages: [] });
++      assert.deepEqual(ou(m, 'Lea'), { cartes: [], visages: [] });
++      assert.deepEqual(vue(m).Famille?.cartes, ['Paul', 'Thomas']);
++    }
++  });
++
++  test('un cercle quitté puis rejoint par Marie le même jour : ses anciennes places valent « nulle part », rien n’y revient', () => {
++    const avant = journee([cercle('Amis', AMIS), cercle('Famille', FAMILLE)], { script: hugoDansAmis });
++    const places = new Map([...placesDe(avant)].map(([k, v]) => [k, v === 'Amis' ? null : v]));
++    const m = servirLaJournee(journee([cercle('Famille', FAMILLE), cercle('Amis', [...AMIS.slice(1), 'Marie'], { arrivees: { Marie: MERCREDI } })], { script: hugoDansAmis, places }));
++    assert.deepEqual(vue(m).Amis, { statut: 'rien', cartes: [], visages: [] });
++    assert.deepEqual(ou(m, 'Hugo'), { cartes: [], visages: [] });
++  });
++
++  test('Game design, test 1 : Hugo quitte « Amis » puis y revient le même jour ; il ne réapparaît pas, ni en carte ni en visage', () => {
++    const avant = journee([cercle('Amis', AMIS), cercle('Famille', FAMILLE)], { script: hugoDansAmis });
++    const places = placesDe(avant);
++    const m = servirLaJournee(journee([cercle('Amis', ['Marie', 'Lea', 'Hugo'], { arrivees: { Hugo: MERCREDI } }), cercle('Famille', FAMILLE)], { script: hugoDansAmis, places }));
++    assert.deepEqual(ou(m, 'Hugo'), { cartes: [], visages: [] });
++  });
++
++  test('Game design, test 2 : la carte « qui et pourquoi » d’une manche pas encore ouverte se tire parmi ceux qui restent', () => {
++    // « Amis » : Marie et cinq autres qui ont répondu. Le tirage (écrit) sert Hugo, et fait de sa carte la carte « qui et
++    // pourquoi ».
++    const decor = ['Marie', 'Hugo', 'Lea', 'Zoe', 'Yann', 'Ines'];
++    const script = { [`surprise|Amis|Marie|${MERCREDI}|`]: ['Hugo'], [`cachee|Amis|Marie|${MERCREDI}|`]: ['Hugo'] };
++    const avant = journee([cercle('Amis', decor)], { script });
++    const servie = servirLaJournee(avant)[0] as MancheServie;
++    assert.equal(servie.cartes.find((k) => k.cachee)?.auteur, 'Hugo', 'précondition : la carte de Hugo est la carte « qui et pourquoi »');
++    // Hugo part avant que Marie ouvre « Amis » ; la manche se tire sans lui.
++    const apres = servirLaJournee(journee([cercle('Amis', decor.filter((n) => n !== 'Hugo'))], { places: placesDe(avant) }))[0] as MancheServie;
++    assert.equal(apres.cartes.length, 3, 'trois cartes, tirées parmi les quatre qui restent');
++    assert.ok(!apres.cartes.some((k) => k.auteur === 'Hugo'));
++    assert.equal(apres.cartes.filter((k) => k.cachee).length, 1, 'une carte « qui et pourquoi », parmi ceux qui restent');
++  });
++
++  test('l’entrée dans un nouveau cercle (« Rien ce jour-là », en attente du porteur) : un proche qui a sa place n’y est ni servi ni proposé', () => {
++    const avant = journee([cercle('Famille', FAMILLE)]);
++    const places = placesDe(avant);
++    // Hugo, Paul et Thomas invitent Marie dans « Cousins » : ils ont déjà leur place dans « Famille ».
++    const m = servirLaJournee(journee([cercle('Famille', FAMILLE), cercle('Cousins', ['Hugo', 'Paul', 'Thomas', 'Marie'], { arrivees: { Marie: MERCREDI } })], { places }));
++    assert.deepEqual(vue(m).Cousins, { statut: 'rien', cartes: [], visages: [] });
++    assert.deepEqual(vue(m).Famille?.cartes, ['Hugo', 'Paul', 'Thomas']);
++    // Zoé, que Marie ne connaissait pas, y prend sa place : une carte et un visage.
++    const avecZoe = journee([cercle('Famille', FAMILLE), cercle('Cousins', ['Hugo', 'Paul', 'Thomas', 'Zoe', 'Marie'], { arrivees: { Marie: MERCREDI } })], { places });
++    assert.deepEqual(vue(servirLaJournee(avecZoe)).Cousins, { statut: 'cartes', cartes: ['Zoe'], visages: ['Zoe'] });
++    assert.equal(placesDe(avecZoe).get('Zoe'), 'Cousins', 'sa place s’ajoute');
++  });
++
++  test('l’entrée : le visage d’un proche sans réponse reste dans la manche où il était proposé (le défaut voisin de Back-end)', () => {
++    // Léa, sans réponse, est proposée dans « Famille ». Marie entre dans « Cousins », avec Léa et Zoé.
++    const avant = journee([cercle('Famille', ['Marie', 'Lea', 'Paul', 'Thomas'])], { sans: ['Lea'] });
++    const places = placesDe(avant);
++    assert.equal(places.get('Lea'), 'Famille');
++    const m = servirLaJournee(journee([cercle('Famille', ['Marie', 'Lea', 'Paul', 'Thomas']), cercle('Cousins', ['Lea', 'Zoe', 'Yann', 'Marie'], { arrivees: { Marie: MERCREDI } })], { sans: ['Lea'], places }));
++    assert.deepEqual(ou(m, 'Lea').visages, ['Famille']);
++    assert.deepEqual(vue(m).Cousins?.visages, ['Zoe', 'Yann']);
++  });
++
++  test('une place « nulle part » le reste : Léa, sans réponse, partagée, sans cercle à cartes, n’apparaît pas quand un cercle en a', () => {
++    const decor = [cercle('Amis', ['Marie', 'Lea', 'Hugo']), cercle('Famille', ['Marie', 'Lea', 'Paul'])];
++    const avant = journee(decor, { sans: ['Lea', 'Hugo', 'Paul'] });
++    const places = placesDe(avant);
++    assert.equal(places.get('Lea'), null, 'précondition : aucune manche n’a de cartes, Léa n’est proposée nulle part');
++    // Marie entre dans « Club », où Zoé a répondu : Léa, qui y est aussi, n'y est pas proposée.
++    const m = servirLaJournee(journee([...decor, cercle('Club', ['Lea', 'Zoe', 'Yann', 'Marie'], { arrivees: { Marie: MERCREDI } })], { sans: ['Lea', 'Hugo', 'Paul'], places }));
++    assert.deepEqual(ou(m, 'Lea').visages, []);
++    assert.deepEqual(vue(m).Club?.cartes, ['Yann', 'Zoe']);
++  });
++
++  test('un cercle réveillé dans la journée (18h00 à 18h11) : ses proches sans place y prennent la leur ; un proche placé ailleurs n’y vient pas', () => {
++    const endormi = journee([cercle('Famille', FAMILLE), cercle('Club', ['Marie', 'Hugo', 'Zoe', 'Yann'], { eveille: false })]);
++    const places = placesDe(endormi);
++    assert.ok(!places.has('Zoe'));
++    const reveille = journee([cercle('Famille', FAMILLE), cercle('Club', ['Marie', 'Hugo', 'Zoe', 'Yann'])], { places });
++    const m = servirLaJournee(reveille);
++    assert.deepEqual(vue(m).Club, { statut: 'cartes', cartes: ['Yann', 'Zoe'], visages: ['Zoe', 'Yann'] });
++    assert.deepEqual(ou(m, 'Hugo'), { cartes: ['Famille'], visages: ['Famille'] });
++  });
++});
+-- 
+2.43.0
+

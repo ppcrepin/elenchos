@@ -1,0 +1,499 @@
+From 773e5e63cfb0659bb9068d2755040608cc96ace0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:08:35 +0000
+Subject: [PATCH 5/5] D-187, les quatre points de Juridique, et les tests du
+ socle
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+« Emporter mes données » (serveur/emporter.ts) : la clé `places_du_jour`
+dans `en_cours`, un compte de proches par jour et par cercle, « nulle part »
+pour une place vide ou que le joueur n'a plus ; jamais un proche ni un
+identifiant, jamais les lignes où il est le proche des autres. La phrase de
+l'en-tête, mot pour mot (Juridique, partie 3) : mots à relire par UX avant la
+mise en ligne. Carte des données (docs/etape-6/donnees.md, partie 4) : la
+ligne de Juridique, mot pour mot. (La ligne de base/carte.ts et l'effacement
+immédiat par clé étrangère sont au commit de la base.)
+
+tests/socle/places-du-jour.test.ts, dans les deux modes : quand les places
+s'écrivent et qu'elles ne changent plus ; un départ avant la première
+lecture ; un membre arrivé dans la journée ; l'entrée dans un nouveau cercle
+(« Rien ce jour-là », qui attend la réponse du porteur, D-187 point 8 ; le
+test échoue sans les places) ; deux appareils ; le cloisonnement ; les cinq
+tests de Juridique (point 5 c).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ docs/etape-6/donnees.md                |   1 +
+ jeu/src/serveur/emporter.ts            |  34 ++-
+ jeu/tests/socle/places-du-jour.test.ts | 361 +++++++++++++++++++++++++
+ 3 files changed, 394 insertions(+), 2 deletions(-)
+ create mode 100644 jeu/tests/socle/places-du-jour.test.ts
+
+diff --git a/docs/etape-6/donnees.md b/docs/etape-6/donnees.md
+index e83c5875..eff2e3c3 100644
+--- a/docs/etape-6/donnees.md
++++ b/docs/etape-6/donnees.md
+@@ -432,6 +432,7 @@ Première version, à compléter au travail 5 avec le modèle de données, puis
+ | Texte : « retiré des portraits le … » | 1 | Scalingo | Tant que le texte est gardé | Proposé (règle 20 de `docs/etape-6/regles.md`, P-04 a) |
+ | Note « écran Répondre affiché » (texte, heure) | 1 | Scalingo | Jusqu'à 18h10 le jour où le texte se ferme (règle 6) | Règle 6 de `docs/etape-6/regles.md` ; R10 |
+ | Étape vue de la révélation | 1 | Scalingo | Du 18h au 18h suivant | E3 |
++| Place du jour : pour chaque jour de jeu, la place du joueur dans le cercle où chacun de ses proches lui est servi, ou « nulle part » ; des identifiants tirés au hasard, sans réponse, raison, pseudo, nom de cercle ni heure | 1 | Scalingo | Jusqu'au 18h qui finit le jour de jeu ; reste au départ d'un cercle ; effacée par « Tout effacer », celles du joueur et celles où il est le proche | Juridique, 28 décembre 2026 ; Back-end, départ en journée, 1.2 |
+ | « Déjà vu » (révélation, arrivée, cercle lancé, annonces, barre pleine), sans heure | 1 | Scalingo | Révélation : jusqu'au 18h suivant. Objets d'un cercle : jusqu'au départ de ce cercle. Barre pleine : tant que le compte existe | `jeu/CONTRAT.md`, 2.9 ; D-066, point 4 ; proposé |
+ | Éveil du cercle par jour ; titres calculés | 1 (et 3 si la mesure « cercles encore actifs à deux mois » en est tirée) | Scalingo | Tant que le cercle existe | Proposé |
+ | Comptes d'attributions par texte et par cercle (surprise de la semaine) | 1 | Scalingo | Jusqu'au lundi 18h qui suit sa semaine (la surprise de la semaine est alors figée dans les titres) ; restent au départ d'un auteur | Juridique, proposé |
+diff --git a/jeu/src/serveur/emporter.ts b/jeu/src/serveur/emporter.ts
+index 16eb5d85..7b6b692b 100644
+--- a/jeu/src/serveur/emporter.ts
++++ b/jeu/src/serveur/emporter.ts
+@@ -6,10 +6,15 @@
+ // la clé des réponses), ses devinettes, ses titres, ses tempéraments, les tensions que sa phrase de la semaine a déjà annoncées, son portrait recalculé (une
+ // donnée tirée de ses réponses : article 15 seulement), ses comptes de la semaine, les liens qu'il a envoyés, son défi en
+ // cours, ses « déjà vu », ses réglages (message, refus des mesures), ses appareils et leurs envois du message encore
+-// gardés, ses verrous de mesure encore gardés, ses départs encore au journal des départs (35 jours ; lot 7).
++// gardés, ses verrous de mesure encore gardés, ses départs encore au journal des départs (35 jours ; lot 7), ses places
++// du jour encore gardées (D-187), en un compte par cercle.
+ // Un départ s'écrit sans le numéro ni le nom du cercle (Juridique : le nom a pu disparaître, et dire si le cercle existe
+ // encore apprendrait le départ des autres), ni le numéro de la place quittée : son jour, et deux phrases qui disent ce
+ // que le journal garde (le cercle, la place ; Juridique, docs/etape-6/rapports/heure-du-depart-juridique.md).
++// Les places du jour (D-187 ; Juridique, docs/etape-6/rapports/depart-en-journee-juridique.md, partie 3) : un compte de
++// proches par jour et par cercle, sans les proches ni aucun identifiant (P-26, P-36) ; une place qu'il n'a plus s'écrit
++// « nulle part », comme une place vide. Jamais, dans son fichier, les lignes où il est le proche des autres (art. 15.4) :
++// elles diraient si un proche a ouvert le jeu, et où il le voit. La règle de lecture ne les lui montre pas.
+ //
+ // Ce qu'il ne contient jamais (P-36, P-27, P-26) :
+ // - rien d'un autre joueur : ni sa réponse, ni son pseudo, ni l'auteur d'une carte. Une devinette dit ce que le joueur a
+@@ -82,7 +87,12 @@ const ENTETE = [
+   '« defi_en_cours » : dans le défi que tu relèves pour entrer dans un cercle, combien de textes tu as déjà devinés. Il sert à reprendre où tu en étais. Il est effacé quand tu rejoins ce cercle. Sinon, 7 jours après ta première réponse au défi, tu ne peux plus le reprendre, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+   '« score_de_ton_defi » : combien de réponses de la personne qui t’invite tu as trouvées pendant ton défi. Il sert à te montrer ton résultat à la fin, puis, si tu rejoins son cercle, à lui annoncer ton arrivée. Il est effacé dès qu’elle a vu cette annonce. Sinon, 7 jours après ta première réponse au défi, elle ne peut plus le voir, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+   '« miroir » : dans un cercle que tu as créé, quand tu devines à ton tour les trois premières réponses de la personne que tu as invitée, combien tu en as devinées (« textes_devines ») et combien tu en as trouvées (« trouvees »). Il ne sert qu’à reprendre où tu en étais, puis à te montrer ton résultat. Il est effacé quand tu reviens au cercle, après ton résultat. Sinon, 7 jours après sa première réponse à ton défi, tu ne peux plus la deviner, et il est effacé au nettoyage suivant, chaque jour à partir de 4h, heure de Paris. Il est aussi effacé si l’un de vous deux quitte le cercle.',
++  // La place du jour (D-187), mots de Juridique, mot pour mot (docs/etape-6/rapports/depart-en-journee-juridique.md,
++  // partie 3) ; à relire par UX avant la mise en ligne.
++  '« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu te propose dans chacun de tes cercles (« nulle part » : dans aucun), sans leur nom. Le jeu le note dès que tu ouvres le jeu ce jour-là, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces notes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
+ ].map(typographier);
++/** Une place du jour vide, ou que le joueur n'a plus (mots de Juridique). */
++const NULLE_PART = 'nulle part';
+ /** Un départ du journal, dans le fichier : le cercle et la place décrits, jamais donnés (mots de Juridique). */
+ const CERCLE_QUITTE = 'un cercle que tu as quitté, noté sous un identifiant, sans son nom';
+ const PLACE_QUITTEE = 'ta place dans ce cercle, notée sous un identifiant';
+@@ -256,13 +266,18 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+     const verrous = await q<{ periode: string; sorte: string }>('SELECT periode::text AS periode, sorte FROM cloison_mes_verrous()', []);
+     // Ses départs encore au journal (lot 7) : la règle de lecture ne montre que les siens ; la condition le redit.
+     const departs = await q<{ jour: string }>('SELECT parti_le::text AS jour FROM depart WHERE joueur_id = $1 ORDER BY parti_le');
++    // Ses places du jour (D-187) : la règle de lecture ne montre que les siennes, jamais celles où il est le proche ; la
++    // condition le redit. Comptées par place, sans les proches.
++    const placesDuJour = await q<{ jour: string; place: string | null; proches: number }>(
++      `SELECT jour::text AS jour, place_id AS place, count(*)::int AS proches FROM place_du_jour WHERE joueur_id = $1
++        GROUP BY jour, place_id ORDER BY jour`);
+     const ids = [...new Set([...reponses.map((r) => r.texte), ...manches.map((m) => m.texte), ...titres.flatMap((t) => (t.texte ? [t.texte] : [])),
+       ...ouverts.map((o) => o.texte)])];
+     const textes = await lireTextes(c, ids);
+     const jours = new Map((await c.query<{ texte: string; jour: string }>(
+       'SELECT texte_id AS texte, jour::text AS jour FROM calendrier WHERE texte_id = ANY ($1)', [ids])).rows.map((l) => [l.texte, l.jour]));
+     return { moi, accords, places, reponses, manches, cartes, titres, temperaments, nettes, semaines, liens, scores, defi, miroirs, vus,
+-      ouverts, reprises, coupe, refus, abonnements, verrous, departs, textes, jours };
++      ouverts, reprises, coupe, refus, abonnements, verrous, departs, placesDuJour, textes, jours };
+   });
+ 
+   const comptes = await s.lire(s.pools.comptes, async (c) => ({
+@@ -332,6 +347,20 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+     tensions_annoncees_avant_ce_dimanche: jeu.nettes.avant === null ? null : tensionsDes(jeu.nettes.avant),
+   };
+   const abonnees = new Set(jeu.abonnements.map((a) => a.session));
++  // Les places du jour, par jour puis dans l'ordre de ses cercles, « nulle part » en dernier : une place est une de ses
++  // lignes de `membre` ; vide, ou une place qu'il n'a plus, elle s'écrit « nulle part ».
++  const rangDeLaPlace = new Map(jeu.places.map((pl, i) => [pl.membre, i]));
++  const parPlace = new Map<string, { jour: string; cercle: string; proches: number; rang: number }>();
++  for (const l of jeu.placesDuJour) {
++    const rang = l.place === null ? undefined : rangDeLaPlace.get(l.place);
++    const nom = rang === undefined ? NULLE_PART : typographier(jeu.places[rang]?.nom ?? '');
++    const cleDeLaLigne = `${l.jour}|${rang ?? 'nulle'}`;
++    const x = parPlace.get(cleDeLaLigne) ?? { jour: l.jour, cercle: nom, proches: 0, rang: rang ?? jeu.places.length };
++    x.proches += l.proches;
++    parPlace.set(cleDeLaLigne, x);
++  }
++  const placesDuJour = [...parPlace.values()].sort((a, b) => (a.jour < b.jour ? -1 : a.jour > b.jour ? 1 : a.rang - b.rang))
++    .map(({ jour, cercle: nom, proches }) => ({ jour, cercle: nom, proches }));
+   const dateDuFichier = partiesParis(maintenant).dateISO;
+ 
+   const fichier = {
+@@ -369,6 +398,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+     en_cours: {
+       ecrans_repondre_ouverts: jeu.ouverts.map((o) => ({ texte: titreDu(o.texte), le: iso(o.le) })),
+       revelations_a_reprendre: jeu.reprises.map((r) => r.jour),
++      places_du_jour: placesDuJour,
+     },
+     reglages: { message_de_18h: !jeu.coupe, compter_mes_gestes: !jeu.refus },
+     appareils: comptes.sessions.map((se) => ({ session_valable_jusqu_au: iso(se.expire), message_de_18h_abonne: abonnees.has(se.id) })),
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+new file mode 100644
+index 00000000..5e8cc94d
+--- /dev/null
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -0,0 +1,361 @@
++// La place du jour (D-187 ; migration 0023 ; règle 3, R8 : « un proche présent dans deux de mes cercles ne m'est servi
++// qu'une fois par jour »), par le vrai serveur HTTP, sur une base d'essai, dans les deux modes de la base. Le défaut
++// lui-même (effets a et b) est dans tests/socle/depart-en-journee.test.ts ; ce fichier teste ce que la correction
++// ajoute :
++// - quand les places s'écrivent (la première lecture d'Aujourd'hui), ce qu'elles valent, et qu'elles ne changent plus ;
++// - écart a (Back-end, conception, point 3) : un départ AVANT la première lecture du jour n'est pas un départ en
++//   journée ; le proche est placé là où il est encore, et servi ;
++// - un membre arrivé dans la journée n'est pas encore un proche du jour (il ne l'est que s'il est arrivé la veille au
++//   plus) : il ne reçoit pas de place ;
++// - le jour d'une entrée dans un nouveau cercle : les proches qu'on y trouve reçoivent leur place à la lecture
++//   suivante, et l'option recommandée, « Rien ce jour-là » (D-187 point 8 : elle attend la réponse du porteur) ;
++// - deux appareils qui lisent en même temps : les mêmes places, aucune erreur ;
++// - le cloisonnement : chacun ne lit et n'écrit que ses lignes, du jour en cours, pour ses proches et ses places ;
++// - les cinq tests de Juridique (docs/etape-6/rapports/depart-en-journee-juridique.md, point 5 c) : « Emporter mes
++//   données » et « Tout effacer ».
++// Le ménage des places à 18h est dans tests/socle/menage.test.ts. Les deux tests de Game design (un proche parti puis
++// revenu le même jour ; la carte « qui et pourquoi » d'une manche pas encore ouverte) sont dans le moteur
++// (tests/regles/places-du-jour.test.ts) : un retour par un lien, par la vraie route, demanderait tout le défi d'entrée.
++//
++// Le décor reprend celui de depart-en-journee.test.ts : le mercredi 21 octobre 2026, Marie devine les réponses au
++// texte du mardi (T05) ; elle est entrée dans « Amis » avant « Famille ». Le tirage de R8 est relu avec la graine du
++// serveur, et chaque monde nomme « Amis » le cercle que le tirage donne au proche voulu. Une entrée dans un cercle
++// s'écrit ici directement en base (une ligne de `membre`, à son heure) : le serveur relit les cercles à chaque demande,
++// et la route d'entrée est testée ailleurs.
++// Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
++
++import assert from 'node:assert/strict';
++import { randomUUID } from 'node:crypto';
++import { after, before, describe, test } from 'node:test';
++import { enTransaction } from '../../src/base/connexion.ts';
++import { restesDuJoueur, toutEffacer } from '../../src/base/effacement.ts';
++import type { Aujourdhui, EtapeDeviner } from '../../src/contrat.ts';
++import { choisir, creerTirage, jourDeDate } from '../../src/regles/index.ts';
++import type { ModeRoles } from '../../src/serveur/config.ts';
++import { b64url, chiffrerReponse, deriverCle } from '../../src/serveur/crypto.ts';
++import { instantParis } from '../../src/serveur/horloge.ts';
++import { typographier } from '../../src/serveur/phrases.ts';
++import { ouvrirSession } from '../../src/serveur/sessions.ts';
++import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, commeJoueur, contenuPublic, JOURS, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
++import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
++
++const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
++const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) };
++const MERCREDI = JOURS.mercredi;
++const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
++
++type Nom = 'Marie' | 'Hugo' | 'Paul' | 'Thomas' | 'Lea';
++type Ou = 'amis' | 'famille';
++type Ouverte = Extract<EtapeDeviner, { ouverte: true }>;
++const REPONSES: Record<Nom, { position: 1 | 2 | 3 | 4 | 5; raison: 1 | 2 | 3 | 4 }> = {
++  Marie: { position: 3, raison: 2 }, Hugo: { position: 2, raison: 3 }, Paul: { position: 4, raison: 1 },
++  Thomas: { position: 5, raison: 4 }, Lea: { position: 1, raison: 2 },
++};
++type LigneDuFichier = { jour: string; cercle: string; proches: number };
++type Fichier = { lire_ce_fichier: string[]; en_cours: { places_du_jour: LigneDuFichier[] } };
++
++type Monde = {
++  readonly J: Record<string, Joueur>;
++  readonly cercle: Record<Ou, string>;
++  readonly intitule: Record<Ou, string>;
++  /** « cercle:nom » → membre, et membre → nom. */
++  readonly membres: Map<string, string>;
++  readonly nomDe: Map<string, string>;
++  readonly jetons: Map<string, string>;
++};
++
++for (const mode of ['roles', 'repli'] as ModeRoles[]) {
++  describe(`La place du jour (D-187, migration 0023), mode « ${mode} »`, () => {
++    let base: BaseDeTest;
++    let s: ServeurDeTest;
++    let n = 0;
++
++    const nouveauJeton = (m: Monde, nom: Nom) => enTransaction(base.module('comptes'), {}, (c) =>
++      ouvrirSession(c, s.config.secretSession as Buffer, (m.J[nom] as Joueur).id, new Date('2027-03-01T00:00:00Z')));
++    const jeton = async (m: Monde, nom: Nom) => {
++      const deja = m.jetons.get(nom);
++      if (deja) return deja;
++      const j = await nouveauJeton(m, nom);
++      m.jetons.set(nom, j);
++      return j;
++    };
++    const aujourdhui = async (m: Monde, nom: Nom, j?: string) => {
++      const r = await s.demande('GET', '/api/aujourdhui', { jeton: j ?? await jeton(m, nom) });
++      assert.equal(r.statut, 200, r.texte);
++      return r.json.donnees as Aujourdhui;
++    };
++    const geste = async (m: Monde, nom: Nom, chemin: string, corps: unknown) => {
++      const r = await s.demande('POST', chemin, { jeton: await jeton(m, nom), corps });
++      assert.equal(r.statut, 200, `${chemin} : ${r.texte}`);
++      return r.json.donnees as Aujourdhui;
++    };
++    const ouvrir = async (m: Monde, ou: Ou): Promise<Ouverte> => {
++      const e = (await geste(m, 'Marie', '/api/deviner/ouvrir', { cercle: m.cercle[ou] })).etape as EtapeDeviner;
++      assert.equal(e.type, 'deviner', JSON.stringify(e));
++      assert.equal(e.ouverte, true, JSON.stringify(e));
++      assert.equal(e.cercle.id, m.cercle[ou]);
++      return e as Ouverte;
++    };
++    const fichier = async (m: Monde, nom: Nom): Promise<{ texte: string; f: Fichier }> => {
++      const r = await s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(m, nom) });
++      assert.equal(r.statut, 200, r.texte);
++      const texte = r.json.donnees.contenu as string;
++      return { texte, f: JSON.parse(texte) as Fichier };
++    };
++    /** Les places de `qui` en base (lues par l'administrateur), « proche → amis | famille | nulle part », triées. */
++    const placesEnBase = async (m: Monde, qui: Nom = 'Marie') => {
++      const r = await base.admin.query<{ proche: string; place: string | null }>(
++        'SELECT proche_id AS proche, place_id AS place FROM place_du_jour WHERE joueur_id = $1 AND jour = $2 ORDER BY proche_id',
++        [(m.J[qui] as Joueur).id, MERCREDI]);
++      const nomDuJoueur = new Map(Object.entries(m.J).map(([nom, j]) => [j.id, nom]));
++      const ouEst = (place: string | null): string => {
++        if (place === null) return 'nulle part';
++        for (const ou of ['amis', 'famille'] as Ou[]) if (m.membres.get(`${m.cercle[ou]}:${qui}`) === place) return ou;
++        return `inconnue (${place})`;
++      };
++      return Object.fromEntries(r.rows.map((l) => [nomDuJoueur.get(l.proche) ?? l.proche, ouEst(l.place)]).sort(([a], [b]) => (a as string).localeCompare(b as string)));
++    };
++    /** Le nom d'auteur de chaque carte, lu en base. */
++    const auteursDe = async (m: Monde, cartes: readonly { id: string }[]) => {
++      const r = await base.admin.query<{ id: string; auteur: string }>('SELECT id, auteur_membre_id AS auteur FROM carte WHERE id = ANY ($1::uuid[])',
++        [cartes.map((k) => k.id)]);
++      const a = new Map(r.rows.map((l) => [l.id, m.nomDe.get(l.auteur) as string]));
++      return cartes.filter((k) => a.has(k.id)).map((k) => a.get(k.id) as string).sort();
++    };
++    const visagesDe = (m: Monde, o: Ouverte) => o.proposes.map((v) => m.nomDe.get(v.id) as string).sort();
++
++    /** Un membre de plus, à l'heure dite (une entrée dans la journée, ou au décor). */
++    const entrer = async (m: Monde, ou: Ou, nom: Nom, arrive: Date, createur = false) => {
++      const j = m.J[nom] as Joueur;
++      const r = await base.admin.query<{ id: string }>(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
++        VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id`, [m.cercle[ou], j.id, j.rond, createur, arrive]);
++      const id = (r.rows[0] as { id: string }).id;
++      m.membres.set(`${m.cercle[ou]}:${nom}`, id);
++      m.nomDe.set(id, nom);
++    };
++    const quitter = async (m: Monde, nom: Nom, ou: Ou) => {
++      const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(m, nom), corps: { cercle: m.cercle[ou], confirmation: 'quitter' } });
++      assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
++    };
++
++    /** Un monde neuf (comme depart-en-journee.test.ts) ; Marie n'est que dans les cercles où on la nomme. `ailleurs` : des
++     *  joueurs qui ont répondu, dans aucun des deux cercles. */
++    async function batir(o: { amis: Nom[]; famille: Nom[]; ailleurs?: Nom[]; sansReponse?: Nom[]; tirage: { proche: Nom; cercle: Ou } }): Promise<Monde> {
++      const suffixe = `P${++n}`;
++      const J: Record<string, Joueur> = {};
++      for (const nom of new Set<Nom>(['Marie', ...o.amis, ...o.famille, ...(o.ailleurs ?? [])])) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
++      const graine = deriverCle(s.config.secretSession as Buffer, 'tirage').toString('hex');
++      const [x, y] = [randomUUID(), randomUUID()];
++      const tire = choisir(creerTirage(graine), `r8|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[o.tirage.proche] as Joueur).id}|`, [x, y]) as string;
++      const autre = tire === x ? y : x;
++      const [amis, famille] = o.tirage.cercle === 'amis' ? [tire, autre] : [autre, tire];
++      const m: Monde = {
++        J, cercle: { amis, famille }, intitule: { amis: `Amis-${suffixe}`, famille: `Famille-${suffixe}` }, membres: new Map(), nomDe: new Map(),
++        jetons: new Map(),
++      };
++      for (const [ou, noms, heure] of [['amis', o.amis, 8], ['famille', o.famille, 9]] as const) {
++        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [m.cercle[ou], m.intitule[ou]]);
++        for (const [i, nom] of noms.entries()) await entrer(m, ou, nom, new Date(Date.UTC(2026, 9, 5, heure, 0, i)), i === 0);
++      }
++      for (const nom of Object.keys(J) as Nom[]) {
++        if (o.sansReponse?.includes(nom)) continue;
++        const j = J[nom] as Joueur;
++        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T05', 'jour', $2, $3)",
++          [j.id, chiffrerReponse(CLE_REPONSES_TEST, j.id, 'T05', REPONSES[nom]), j.consentement]);
++      }
++      return m;
++    }
++    const decorDeBase = () => batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++    const code = (e: unknown) => (e as { code?: string }).code;
++
++    before(async () => {
++      base = await baseDeTest(mode);
++      await contenuPublic(base);
++      s = await serveurDeTest(base, A_PARIS(MERCREDI, 10), CLES);
++    });
++    after(async () => {
++      await s?.fin();
++      await base?.fin();
++    });
++
++    test('la première lecture d’Aujourd’hui écrit une place par proche ; les lectures et l’ouverture suivantes n’y changent rien', async () => {
++      const m = await decorDeBase();
++      s.horloge.regler(A_PARIS(MERCREDI, 9, 59));
++      assert.deepEqual(await placesEnBase(m), {}, 'rien avant la première lecture');
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      await aujourdhui(m, 'Marie');
++      const places = { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' };
++      assert.deepEqual(await placesEnBase(m), places);
++      await aujourdhui(m, 'Marie');
++      const a = await ouvrir(m, 'amis');
++      assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea']);
++      assert.deepEqual(visagesDe(m, a), ['Hugo', 'Lea']);
++      assert.deepEqual(await placesEnBase(m), places);
++      // Personne d'autre n'a de place : Hugo n'a pas ouvert le jeu.
++      assert.deepEqual(await placesEnBase(m, 'Hugo'), {});
++    });
++
++    test('écart a : Hugo quitte « Amis » à 9h, avant la première lecture de Marie ; il est placé dans « Famille », et servi', async () => {
++      const m = await decorDeBase();
++      s.horloge.regler(A_PARIS(MERCREDI, 9));
++      await quitter(m, 'Hugo', 'amis');
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      await aujourdhui(m, 'Marie');
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'famille', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++      await ouvrir(m, 'amis');
++      await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++      const f = await ouvrir(m, 'famille');
++      assert.ok((await auteursDe(m, f.cartes)).includes('Hugo'), 'la carte de Hugo est servie dans « Famille »');
++      assert.ok(visagesDe(m, f).includes('Hugo'));
++    });
++
++    test('un membre arrivé dans la journée n’est pas un proche de ce jour (arrivé la veille au plus) : ni place, ni carte ; les autres places ne bougent pas', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Thomas', 'Hugo'], ailleurs: ['Paul'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++      // Paul, qui a répondu, n'est encore dans aucun cercle de Marie.
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      await aujourdhui(m, 'Marie');
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Thomas: 'famille' });
++      await entrer(m, 'amis', 'Paul', A_PARIS(MERCREDI, 11));
++      s.horloge.regler(A_PARIS(MERCREDI, 12));
++      await aujourdhui(m, 'Marie');
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Thomas: 'famille' });
++      assert.deepEqual(await auteursDe(m, (await ouvrir(m, 'amis')).cartes), ['Hugo', 'Lea']);
++    });
++
++    test('entrée dans un nouveau cercle à 11h (« Rien ce jour-là », en attente du porteur) : Hugo, déjà placé dans « Amis », n’est ni servi ni proposé dans « Famille »', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Thomas', 'Hugo', 'Paul'], tirage: { proche: 'Hugo', cercle: 'famille' } });
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      await aujourdhui(m, 'Marie');
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis' }, 'Marie n’a qu’« Amis » à 10h');
++      // Marie n'ouvre rien avant d'entrer dans « Famille » : aucune carte n'est écrite. Sans les places, le tirage de R8
++      // (réglé sur « Famille ») y servirait Hugo.
++      await entrer(m, 'famille', 'Marie', A_PARIS(MERCREDI, 11));
++      s.horloge.regler(A_PARIS(MERCREDI, 12));
++      const a = await aujourdhui(m, 'Marie');
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' },
++        'la place de Hugo ne change pas ; Paul et Thomas reçoivent la leur');
++      const e = a.etape as EtapeDeviner;
++      assert.equal(e.type, 'deviner', JSON.stringify(e));
++      assert.equal(e.cercle.id, m.cercle.amis, '« Amis » reste la première manche');
++      assert.deepEqual(await auteursDe(m, (await ouvrir(m, 'amis')).cartes), ['Hugo', 'Lea']);
++      await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++      const f = await ouvrir(m, 'famille');
++      assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas'], 'la carte de Hugo n’est pas servie dans « Famille »');
++      assert.deepEqual(visagesDe(m, f), ['Paul', 'Thomas'], 'le visage de Hugo n’est pas proposé dans « Famille »');
++    });
++
++    test('deux appareils lisent Aujourd’hui en même temps : les mêmes places, une fois, sans erreur', async () => {
++      const m = await decorDeBase();
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      const [j1, j2] = [await nouveauJeton(m, 'Marie'), await nouveauJeton(m, 'Marie')];
++      const [a1, a2] = await Promise.all([aujourdhui(m, 'Marie', j1), aujourdhui(m, 'Marie', j2)]);
++      assert.deepEqual(a1.etape, a2.etape);
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++    });
++
++    test('cloisonnement : chacun ne lit que ses lignes, n’ajoute que les siennes (jour en cours, ses proches, ses places), et n’en change ni n’en retire aucune', async () => {
++      const m = await decorDeBase();
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      await aujourdhui(m, 'Marie');
++      const [marie, hugo, paul] = [m.J.Marie as Joueur, m.J.Hugo as Joueur, m.J.Paul as Joueur];
++      const instant = A_PARIS(MERCREDI, 10, 5);
++      const vus = await commeJoueur(base, hugo.id, async (c) => (await c.query('SELECT * FROM place_du_jour')).rowCount, undefined, instant);
++      assert.equal(vus, 0, 'Hugo ne lit aucune ligne de Marie, même celles où il est le proche');
++      const ajout = (qui: Joueur, ligne: [string, string, string, string | null]) => commeJoueur(base, qui.id, (c) =>
++        c.query('INSERT INTO place_du_jour (joueur_id, jour, proche_id, place_id) VALUES ($1, $2, $3, $4)', ligne), undefined, instant);
++      const refuse = (e: unknown) => code(e) === '42501';
++      const placeDeHugoAmis = m.membres.get(`${m.cercle.amis}:Hugo`) as string;
++      const placeDeMarieAmis = m.membres.get(`${m.cercle.amis}:Marie`) as string;
++      // Au nom de Marie : une ligne de Hugo ; un autre jour ; un inconnu ; la place d'un autre.
++      await assert.rejects(ajout(marie, [hugo.id, MERCREDI, paul.id, placeDeHugoAmis]), refuse, 'une ligne d’un autre joueur');
++      await assert.rejects(ajout(marie, [marie.id, JOURS.mardi, paul.id, null]), refuse, 'un autre jour');
++      const inconnu = await nouveauJoueur(base, `Inconnu-${n}`, 'I');
++      await assert.rejects(ajout(marie, [marie.id, MERCREDI, inconnu.id, null]), refuse, 'un joueur hors de ses cercles');
++      await assert.rejects(ajout(marie, [marie.id, MERCREDI, paul.id, placeDeHugoAmis]), refuse, 'la place d’un autre');
++      // Ni changer ni retirer : en mode « roles », le droit manque (42501) ; en mode « repli », aucune règle ne laisse passer.
++      for (const sql of ['UPDATE place_du_jour SET place_id = NULL', 'DELETE FROM place_du_jour']) {
++        const r = await commeJoueur(base, marie.id, (c) => c.query(sql), undefined, instant).catch((e: unknown) => {
++          if (mode === 'roles' && refuse(e)) return { rowCount: 0 };
++          throw e;
++        });
++        assert.equal(r.rowCount, 0, sql);
++      }
++      assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++      assert.ok(placeDeMarieAmis);
++    });
++
++    describe('les cinq tests de Juridique (point 5 c)', () => {
++      test('le fichier de Marie : un compte par cercle, sans aucun identifiant de la base, ni celui de Hugo ; la phrase de l’en-tête, mot pour mot', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const { texte, f } = await fichier(m, 'Marie');
++        assert.deepEqual(f.en_cours.places_du_jour, [
++          { jour: MERCREDI, cercle: typographier(m.intitule.amis), proches: 2 },
++          { jour: MERCREDI, cercle: typographier(m.intitule.famille), proches: 2 },
++        ]);
++        assert.ok(!UUID.test(texte), `aucun identifiant de la base : ${texte.match(UUID)?.[0]}`);
++        for (const id of [(m.J.Hugo as Joueur).id, ...[...m.membres.values()], m.cercle.amis, m.cercle.famille]) assert.ok(!texte.includes(id), id);
++        assert.ok(f.lire_ce_fichier.includes(typographier('« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu te propose dans chacun de tes cercles (« nulle part » : dans aucun), sans leur nom. Le jeu le note dès que tu ouvres le jeu ce jour-là, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces notes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.')));
++        // Une place que Marie n'a plus s'écrit « nulle part ».
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.famille, confirmation: 'quitter' } });
++        assert.deepEqual((await fichier(m, 'Marie')).f.en_cours.places_du_jour, [
++          { jour: MERCREDI, cercle: typographier(m.intitule.amis), proches: 2 },
++          { jour: MERCREDI, cercle: 'nulle part', proches: 2 },
++        ]);
++      });
++
++      test('le fichier de Hugo ne contient aucune ligne de Marie, même celles où il est le proche', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual((await fichier(m, 'Hugo')).f.en_cours.places_du_jour, [], 'Hugo n’a pas ouvert le jeu');
++        await aujourdhui(m, 'Hugo');
++        const siennes = (await base.admin.query('SELECT 1 FROM place_du_jour WHERE joueur_id = $1', [(m.J.Hugo as Joueur).id])).rowCount;
++        const total = (await fichier(m, 'Hugo')).f.en_cours.places_du_jour.reduce((t, l) => t + l.proches, 0);
++        assert.equal(total, siennes, 'ses seules lignes');
++      });
++
++      test('après « Tout effacer » de Hugo, les lignes de Marie sur Hugo ont disparu, dans la même transaction (clé étrangère en cascade)', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        await aujourdhui(m, 'Hugo');
++        const hugo = (m.J.Hugo as Joueur).id;
++        assert.equal((await base.admin.query('SELECT 1 FROM place_du_jour WHERE proche_id = $1', [hugo])).rowCount, 1, 'précondition');
++        const fk = await base.admin.query<{ colonne: string; action: string }>(
++          `SELECT a.attname AS colonne, c.confdeltype AS action FROM pg_constraint c
++             JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
++            WHERE c.conrelid = 'place_du_jour'::regclass AND c.contype = 'f' AND c.confrelid = 'joueur'::regclass ORDER BY 1`);
++        assert.deepEqual(fk.rows, [{ colonne: 'joueur_id', action: 'c' }, { colonne: 'proche_id', action: 'c' }]);
++        assert.equal((await toutEffacer(base.module('menage'), hugo, A_PARIS(MERCREDI, 10, 30))).joueurEfface, true);
++        assert.equal((await base.admin.query('SELECT 1 FROM place_du_jour WHERE proche_id = $1 OR joueur_id = $1', [hugo])).rowCount, 0);
++        assert.deepEqual(await restesDuJoueur(base.admin, hugo), []);
++        assert.deepEqual(await placesEnBase(m), { Lea: 'amis', Paul: 'famille', Thomas: 'famille' }, 'les autres places de Marie restent');
++      });
++
++      test('poser un visage ne change pas « places_du_jour » : le fichier ne sert pas à deviner', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const a = await ouvrir(m, 'amis');
++        const avant = (await fichier(m, 'Marie')).f.en_cours.places_du_jour;
++        for (const [i, k] of a.cartes.entries()) await geste(m, 'Marie', '/api/deviner/poser', { carte: k.id, visage: a.proposes[i]?.id });
++        assert.deepEqual((await fichier(m, 'Marie')).f.en_cours.places_du_jour, avant);
++      });
++
++      test('test e : avant 18h, pour chaque manche ouverte, le compte du fichier égale le nombre de visages proposés', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        const a = await ouvrir(m, 'amis');
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        const f = await ouvrir(m, 'famille');
++        const lignes = (await fichier(m, 'Marie')).f.en_cours.places_du_jour;
++        const compte = (ou: Ou) => lignes.find((l) => l.cercle === typographier(m.intitule[ou]))?.proches;
++        assert.deepEqual([compte('amis'), compte('famille')], [a.proposes.length, f.proposes.length]);
++      });
++    });
++  });
++}
+-- 
+2.43.0
+

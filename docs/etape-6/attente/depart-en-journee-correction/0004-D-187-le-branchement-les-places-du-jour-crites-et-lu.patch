@@ -1,0 +1,536 @@
+From 6d9b0ab31f1e8045244d33d151c6fe6a2e267b65 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:08:35 +0000
+Subject: [PATCH 4/5] =?UTF-8?q?D-187,=20le=20branchement=20:=20les=20place?=
+ =?UTF-8?q?s=20du=20jour=20=C3=A9crites=20et=20lues=20par=20Deviner=20et?=
+ =?UTF-8?q?=20Aujourd'hui?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+routes/deviner.ts : la journée lit les places du joueur (`place_du_jour`) et
+les passe au moteur. Les places manquantes s'écrivent, sans ouvrir aucune
+réponse, à la première lecture d'Aujourd'hui du jour de jeu (dès 18h00 :
+`places`, appelée par aujourdhui.ts dans sa transaction d'avant lecture), à
+l'ouverture d'une manche (après le verrou du cercle et l'éveil figé) et à
+chaque geste. Le serveur ne fait qu'ajouter (ON CONFLICT DO NOTHING) ; une
+course avec un départ ou un effacement (23503, 42501) est ignorée sous un
+point de reprise. Un proche qui apparaît dans la journée (un cercle rejoint,
+un cercle réveillé) reçoit sa place à la lecture suivante. La garde d'avant
+(une carte déjà écrite) reste, pour le jour de la mise en service.
+
+Le test rouge du premier commit passe (10 sur 10, deux modes), sans qu'une
+ligne en change hors de son en-tête.
+
+Le jour d'une entrée dans un nouveau cercle : « Rien ce jour-là », l'option
+recommandée, attend la réponse du porteur (D-187 point 8).
+
+Textes : en-tête de routes/deviner.ts réécrit (« le plan se recalcule à
+chaque demande » ne vaut plus qu'à partir des places) ; CONTRAT.md partie 3
+(« rien ne se calcule à 18h pile » tient ; la place du jour ajoutée) et 2.12
+(le fichier) ; DECISIONS-TECHNIQUES.md 6.4 (un ancien serveur qui redémarre).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/CONTRAT.md                                |   3 +-
+ jeu/DECISIONS-TECHNIQUES.md                   |   1 +
+ .../base/migrations/0023-places-du-jour.sql   |   4 +-
+ jeu/src/serveur/routes.ts                     |   1 +
+ jeu/src/serveur/routes/aujourdhui.ts          |  24 ++-
+ jeu/src/serveur/routes/deviner.ts             | 188 ++++++++++++++----
+ jeu/tests/socle/depart-en-journee.test.ts     |  13 +-
+ jeu/tests/socle/deviner.test.ts               |   1 +
+ jeu/tests/socle/repondre.test.ts              |   2 +-
+ 9 files changed, 179 insertions(+), 58 deletions(-)
+
+diff --git a/jeu/CONTRAT.md b/jeu/CONTRAT.md
+index 8e59567e..d8f40324 100644
+--- a/jeu/CONTRAT.md
++++ b/jeu/CONTRAT.md
+@@ -492,7 +492,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
+ - `POST /api/deconnexion` → `{ deconnecte: true }` : la session de cet appareil et son abonnement au message sont révoqués ; l'application efface le jeton du trousseau et de sa mémoire. Les Réglages demandent d'abord une confirmation (mots d'UX).
+ - **« Changer de pseudo »** : `POST /api/reglages/pseudo { pseudo }` → `{ pseudo }`, le pseudo tel qu'il est gardé (forme NFC, espaces resserrés). Il vaut pour tous ses cercles (P-03 a) ; la base le refuse s'il est pris dans l'un d'eux (E7 : sans majuscules, accents ni lettres qui imitent). Le rond ne change pas. **Erreurs** : `pseudo_pris`, `pseudo_invalide`, `etape_incorrecte` (joueur provisoire).
+ - **Refuser qu'on compte ses gestes** (droit d'opposition, promis par « Qui, durée, droits » ; D-066, point 3) : `POST /api/reglages/mesures { compter }` → `{ compter }`. La base garde le refus (`mesures_refusees`, une ligne tant qu'il dure) et n'ajoute plus rien aux totaux pour ce joueur, quel que soit le module qui écrit (migration 0003 ; testé). Ce qui était déjà compté reste : un total anonyme ne se décompte pas (P-23). **Erreur** : `etape_incorrecte` (joueur provisoire).
+-- **« Emporter mes données »** (droits d'accès et de portabilité, RGPD art. 15 et 20 ; P-36) : `GET /api/reglages/donnees` → `FichierDonnees` (`nom`, `contenu`), un fichier JSON lisible, aux clés en français, fait par le serveur sous la seule session du joueur, sans que personne d'autre n'ouvre la base (P-42). Il contient tout ce que la base garde sous son identifiant (compte, accords, cercles, réponses ouvertes, devinettes, titres, tempéraments, portrait recalculé, tensions déjà annoncées par la phrase de la semaine (`phrase_de_la_semaine` : `dimanche`, `tensions_deja_annoncees`, `tensions_annoncees_avant_ce_dimanche`, copiées telles quelles de `portrait_dimanche`, 2.9 ; Juridique, 24 décembre 2026, D-126 point 5 c), comptes de la semaine, liens envoyés, défi en cours, « déjà vu », réglages, appareils, envois du message, verrous de mesure : migration 0010). Jamais rien d'un autre joueur (ni réponse, ni pseudo, ni auteur d'une carte), aucun verdict avant 18h (P-26), aucune empreinte ni identifiant de la base. L'application le demande à l'ouverture de sa feuille, pour que le toucher sur « Préparer le fichier » ouvre tout de suite la feuille de partage. **Erreur** : `etape_incorrecte` (joueur provisoire).
++- **« Emporter mes données »** (droits d'accès et de portabilité, RGPD art. 15 et 20 ; P-36) : `GET /api/reglages/donnees` → `FichierDonnees` (`nom`, `contenu`), un fichier JSON lisible, aux clés en français, fait par le serveur sous la seule session du joueur, sans que personne d'autre n'ouvre la base (P-42). Il contient tout ce que la base garde sous son identifiant (compte, accords, cercles, réponses ouvertes, devinettes, titres, tempéraments, portrait recalculé, tensions déjà annoncées par la phrase de la semaine (`phrase_de_la_semaine` : `dimanche`, `tensions_deja_annoncees`, `tensions_annoncees_avant_ce_dimanche`, copiées telles quelles de `portrait_dimanche`, 2.9 ; Juridique, 24 décembre 2026, D-126 point 5 c), comptes de la semaine, liens envoyés, défi en cours, « déjà vu », réglages, appareils, envois du message, verrous de mesure : migration 0010 ; places du jour, un compte de proches par jour et par cercle, sans eux : migration 0023, Juridique, 28 décembre 2026). Jamais rien d'un autre joueur (ni réponse, ni pseudo, ni auteur d'une carte), aucun verdict avant 18h (P-26), aucune empreinte ni identifiant de la base. L'application le demande à l'ouverture de sa feuille, pour que le toucher sur « Préparer le fichier » ouvre tout de suite la feuille de partage. **Erreur** : `etape_incorrecte` (joueur provisoire).
+ - **L'écran d'arrêt « Elenchos s'arrête le … »** : `Etat.finDuTest`, « mercredi 31 mars », pour un compte, pendant le mois qui précède l'arrêt (du jour `FIN_DU_TEST` − 31 au dernier jour, heure de Paris, `JOURS_AVANT_LA_FIN` ; jamais sans ce réglage, D-075), tant que `POST /api/vu { objet: 'fin_du_test', cercle: null }` n'a pas été fait. L'écran vient après la révélation à ouvrir (E3), avant le reste ; il propose « Tout effacer dès maintenant » (N14) et « Compris ». La promesse de N6 et de D-077 (point 7), « au moins un mois avant », ne tient que si `FIN_DU_TEST` est posé au moins 31 jours avant la date : le serveur ne le vérifie pas, puisqu'un redémarrage pendant ce mois est normal.
+ 
+ ### 2.13 Le message de 18h : `POST /api/abonnement`, le contenu, `POST /api/recu`
+@@ -632,6 +632,7 @@ Ce qu'on voit « avant 18h » ou « après 18h » n'est donc qu'une question de
+ 
+ **Rien ne se calcule à 18h pile** (D-043). À 18h, le serveur ne fait que comparer l'heure et envoyer le message.
+ - **Les cartes** : chaque carte est jugée au moment du geste. Les cartes se tirent à l'ouverture de Deviner, parmi les réponses enregistrées avant 18h00 : une réponse en retard n'est jamais servie (règle 6).
++- **La place du jour** (D-187 ; migration 0023 ; règle 3) : pour chaque proche, le cercle où sa réponse peut être servie au joueur et son visage proposé, ce jour de jeu-là, ou nulle part. Elle s'écrit à la première lecture d'Aujourd'hui à partir de 18h, à l'ouverture d'une manche et à chaque geste, pour les seuls proches qui n'en ont pas encore, puis ne change plus jusqu'au 18h suivant : un départ en journée ne fait qu'enlever la carte et le visage de qui part, dans le cercle qu'il quitte, et ne déplace personne d'un cercle à un autre. Le jour d'une entrée dans un nouveau cercle, un proche qui a déjà sa place n'y est ni servi ni proposé (« Rien ce jour-là » : l'option recommandée, qui attend la réponse du porteur, D-187 point 8). Rien ne s'en calcule à 18h pile ; un joueur qui n'ouvre pas le jeu n'en a aucune. Le ménage l'efface au 18h qui finit son jour (vers 4h le lendemain matin) ; « Tout effacer » emporte celles du joueur et celles où il est le proche (`src/serveur/routes/deviner.ts`, en tête).
+ - **L'avis du cercle n'est jamais gardé en base** : le serveur le calcule à chaque lecture de la révélation. Il part des réponses déchiffrées des membres actuels du cercle qui en étaient déjà membres à la fermeture du texte, à 18h00, réponses en retard comprises (règle 10). C'est le critère de la règle 8 pour les cartes et les visages : un texte se répond, se devine et se révèle entre les mêmes personnes. Un membre arrivé après la fermeture n'y entre donc pas, même s'il a répondu au texte dans un autre de ses cercles. Exemple : Hugo répond au texte dans « Famille », puis entre dans « Amis » avant la révélation ; sa réponse compte dans l'avis de « Famille », pas dans celui d'« Amis ». De même, un membre parti puis revenu entre comme un nouveau membre (règle 4) : ses réponses d'avant ne reviennent pas. Une arrivée ne change donc jamais l'avis d'un texte déjà fermé ; seul un départ peut encore le changer (règle 4). Arbitrage de l'équipe (D-062, point 5), qui précise « les membres actuels » de la règle 10. Dix réponses au plus : le calcul est immédiat, et il n'existe aucune donnée dérivée de plus à protéger ni à recalculer. Tests à écrire : le cas de Hugo ; un membre parti puis revenu avant la révélation.
+ - **La pause** se juge à 18h, sur les 7 derniers textes ; une réponse, même en retard, en sort. **Le sommeil** se juge à 18h, sur les membres hors pause ; le cercle se réveille au 18h suivant (règle 5).
+ - **Les titres, la surprise et les badges du dimanche** se calculent à la première lecture après 18h, avec un départage gardé (R6). **Les tempéraments** se calculent le dimanche, sur les réponses déjà révélées (lecture confirmée par Game design, partie 8). **Le Pas de Côté** se juge sur le curseur tel qu'il était juste avant la réponse, et s'annonce à la révélation de ce texte (règle 14).
+diff --git a/jeu/DECISIONS-TECHNIQUES.md b/jeu/DECISIONS-TECHNIQUES.md
+index 08d5ce0c..0863a683 100644
+--- a/jeu/DECISIONS-TECHNIQUES.md
++++ b/jeu/DECISIONS-TECHNIQUES.md
+@@ -610,6 +610,7 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
+     - le ménage en échec, tous les quarts d'heure, de 4h à 17h30 (`{"evenement":"menage","erreur":"42501"}`, sans ses lignes habituelles).
+   - **Pour la table des versions des textes** (lot 3, `texte_version`), le texte de Back-end (avis du 24 décembre 2026, voie (a), recopié de l'en-tête de la migration des versions) : en mode « roles », un serveur d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au jeu le droit de lire `texte_version`. Toutes les lectures de textes du serveur récent échouent alors (42501) : Répondre, Deviner, la révélation, Moi, l'entrée. Rien n'est écrit de faux. Remède : redémarrer tout serveur plus récent encore en service. En mode « repli », rien ne casse. Pour cette table, « un appel du nouveau échoue sur ces tables » (plus bas, « Après un retour arrière ») veut donc dire : toute lecture de texte échoue.
+   - **Pour la marque du relecteur** (`demonstration_relecteur`, migration 0022) : en mode « roles », un serveur d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au ménage son droit de la lire. Le module du matin du plus récent (l'effacement à 30 jours) et l'outil `--effacer` échouent alors (42501), sans rien effacer à moitié : une transaction. La naissance d'un cercle de démonstration, elle, marque toujours (un déclencheur de la base). Remède : redémarrer tout serveur plus récent encore en service. En mode « repli », rien ne casse.
++  - **Pour la place du jour** (`place_du_jour`, migration 0023 ; D-187) : en mode « roles », un serveur d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au jeu et au ménage leurs droits sur elle. Le plus récent la lit et l'écrit à chaque lecture d'Aujourd'hui, à l'ouverture d'une manche, à chaque geste de Deviner et dans « Emporter mes données » : tous échouent alors (42501), sans rien écrire à moitié (une transaction), et son ménage aussi, jusqu'à ce qu'il redémarre. En mode « repli », rien ne casse. Après un retour arrière, l'ancien code, seul, ne la lit ni ne l'écrit : il refait la répartition de la règle 3 à chaque demande, et le défaut d'un départ en journée revient (D-187 point 1) ; « Tout effacer » emporte quand même les lignes (clés étrangères), et le ménage du nouveau, revenu, efface les lignes échues.
+   - **Pour la table des jours des badges** (`jour_des_badges`, la migration des jours des badges ; 1.5) : en mode « roles », un serveur d'avant cette migration qui démarre pendant qu'un serveur plus récent tourne retire au jeu et au ménage leurs droits sur elle. Le plus récent la lit pour toute révélation d'un jour d'avant son démarrage : celle qu'on rouvre avant 18h le jour où il a démarré, et chaque calcul de Le Cercle, de l'écran d'un proche et des titres passés qui en dépend ; ces lectures échouent (42501, erreur 500). Le rattrapage du matin échoue de même, et la note du jour, après 18h, aussi : ce jour-là perd ses badges, s'il n'est pas redémarré avant. Rien n'est écrit de faux. Remède : redémarrer tout serveur plus récent encore en service. En mode « repli », rien ne casse.
+   - **Sans danger.** À chaque installation, Scalingo fait se chevaucher l'ancien conteneur et le nouveau : l'ancien tourne encore, mais c'est le nouveau qui démarre en dernier. Deux conteneurs du même code donnent les mêmes droits, l'un après l'autre, sous le même verrou.
+   - **Le danger.** L'ancien conteneur redémarre pendant ce chevauchement, quelle qu'en soit la cause. Le remède : redémarrer ensuite le nouveau, qui rétablit ses droits.
+diff --git a/jeu/src/base/migrations/0023-places-du-jour.sql b/jeu/src/base/migrations/0023-places-du-jour.sql
+index 32375077..f92ad7d5 100644
+--- a/jeu/src/base/migrations/0023-places-du-jour.sql
++++ b/jeu/src/base/migrations/0023-places-du-jour.sql
+@@ -29,8 +29,8 @@
+ -- - `place_id` n'a pas de clé étrangère : la ligne survit à la place (le départ du joueur, son retour par un lien).
+ --
+ -- Une table nouvelle : un ancien serveur qui redémarre pendant que le nouveau tourne retire aux modules leurs droits sur
+--- elle (DECISIONS-TECHNIQUES.md, 6.4). Le nouveau ne lit plus Aujourd'hui, ni n'ouvre de manche, ni ne fait son
+--- ménage, jusqu'à son propre redémarrage. Un ancien serveur qui tourne seul ne la lit ni ne l'écrit : il sert la journée
++-- elle (DECISIONS-TECHNIQUES.md, 6.4). Le nouveau ne lit plus Aujourd'hui, n'ouvre plus de manche, ne fait plus ni
++-- le fichier « Emporter mes données » ni son ménage, jusqu'à son propre redémarrage. Un ancien serveur qui tourne seul ne la lit ni ne l'écrit : il sert la journée
+ -- comme avant D-187.
+ 
+ CREATE TABLE place_du_jour (
+diff --git a/jeu/src/serveur/routes.ts b/jeu/src/serveur/routes.ts
+index f0cada99..25ce21ee 100644
+--- a/jeu/src/serveur/routes.ts
++++ b/jeu/src/serveur/routes.ts
+@@ -90,6 +90,7 @@ export function creerRoutes(d: DependancesRoutes): {
+   });
+   const aujourdhui = creerAujourdhui(d, {
+     deviner: deviner.partie,
++    places: deviner.places,
+     repondre: repondre.partie,
+     enAttendant: repondre.enAttendant,
+     journee: cercles.journee,
+diff --git a/jeu/src/serveur/routes/aujourdhui.ts b/jeu/src/serveur/routes/aujourdhui.ts
+index b9ec1c0a..9e3d1eb4 100644
+--- a/jeu/src/serveur/routes/aujourdhui.ts
++++ b/jeu/src/serveur/routes/aujourdhui.ts
+@@ -16,9 +16,10 @@
+ //   UX tranche le jour écrit entre 18h et minuit (CONTRAT.md, partie 9, point 9), et seul `jourAffiche` changera.
+ // Tant qu'une partie n'est pas construite (`partieAConstruire`, commun.ts), la route n'est pas montée et répond
+ // `introuvable`, avec ou sans session : jamais un écran à moitié faux. Une lecture : la transaction est en lecture
+-// seule (transaction.ts). Une seule écriture la précède, dans une courte transaction à part qui le dit
+-// (`figerUnCalcul`) : à partir de 18h11, l'éveil du jour de chacun de ses cercles, s'il n'est pas encore figé (règle 5 ;
+-// ../eveil.ts, lot 2 du jeu entier). Rejouée, la lecture ne change rien.
++// seule (transaction.ts). Une seule transaction d'écriture la précède, courte, à part, qui le dit (`figerUnCalcul`) :
++// à partir de 18h11, l'éveil du jour de chacun de ses cercles, s'il n'est pas encore figé (règle 5 ; ../eveil.ts, lot 2
++// du jeu entier) ; et, dès 18h00, les places du jour de ses proches qui n'en ont pas encore (D-187 ; deviner.ts). Rejouée,
++// la lecture ne change rien : les places ne font que s'ajouter, et ne bougent plus jusqu'au 18h suivant.
+ 
+ import type pg from 'pg';
+ import type { Aujourdhui, EtapeDeviner, EtapeEnAttendant, EtapeRepondre, Repere } from '../../contrat.ts';
+@@ -43,9 +44,13 @@ export type PartieDeviner = (c: pg.PoolClient, ctx: ContexteAvecSession) => Prom
+ export type PartieRepondre = (c: pg.PoolClient, ctx: ContexteAvecSession, deviner: ResultatDeviner) => Promise<EtapeRepondre | null>;
+ export type PartieEnAttendant = (c: pg.PoolClient, ctx: ContexteAvecSession) => Promise<EtapeEnAttendant>;
+ export type PartieRevoir = (c: pg.PoolClient, ctx: ContexteAvecSession) => Promise<Aujourdhui['revoirRevelation']>;
++/** Les places du jour de Deviner (deviner.ts ; D-187), écrites avant la lecture, dans sa courte transaction d'écriture. */
++export type FigerLesPlaces = (c: pg.PoolClient, ctx: ContexteAvecSession) => Promise<void>;
+ 
+ export type PartiesAujourdhui = {
+   deviner: PartieDeviner;
++  /** Les places du jour (D-187), écrites dans la transaction d'écriture qui précède la lecture. */
++  places: FigerLesPlaces;
+   repondre: PartieRepondre;
+   enAttendant: PartieEnAttendant;
+   journee: PartieJournee;
+@@ -107,11 +112,14 @@ export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui
+       async traiter(ctx) {
+         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
+         if (ctx.session.etat !== 'compte') return { erreur: 'etape_incorrecte' };
+-        // L'éveil du jour (règle 5) se fige à la première lecture à partir de 18h11, dans une courte transaction à part
+-        // qui le dit (`figerUnCalcul`) : la lecture elle-même reste en lecture seule (../eveil.ts ; CONTRAT.md, partie 3).
+-        if (eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant)) {
+-          await commeLeJoueur(d.pools.jeu, ctx, (c) => figerLesEveils(c, ctx.session.joueur, ctx.maintenant), { figerUnCalcul: true });
+-        }
++        // Avant la lecture, une courte transaction à part qui le dit (`figerUnCalcul`) : la lecture elle-même reste en
++        // lecture seule (CONTRAT.md, partie 3). L'éveil du jour (règle 5) s'y fige à la première lecture à partir de
++        // 18h11 (../eveil.ts) ; la place du jour de chaque proche (D-187 ; deviner.ts), dès 18h00, à la première lecture,
++        // puis celle des proches apparus dans la journée. L'éveil d'abord : les places le lisent.
++        await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
++          if (eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant)) await figerLesEveils(c, ctx.session.joueur, ctx.maintenant);
++          await parties.places(c, ctx);
++        }, { figerUnCalcul: true });
+         const r = await commeLeJoueur(d.pools.jeu, ctx, (c) => lireAujourdhui(c, ctx));
+         return r === null ? { erreur: 'etape_incorrecte' } : { donnees: r };
+       },
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index 1452bfaf..084a46e6 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -19,12 +19,26 @@
+ //   servi, et proposé, qu'une fois par jour), R3 (dès quatre réponses possibles, deux parmi les plus inattendues, et une
+ //   au hasard), R4 (jamais deux réponses identiques ensemble si une autre peut prendre la place), la carte « qui et
+ //   pourquoi » tirée au sort parmi celles qui ont une raison, et toujours en dernier (règle 9, D-038), un membre arrivé
+-//   après la fermeture du texte jamais proposé (D-052). Le plan se recalcule à chaque demande, avec le même tirage : il
+-//   ne dépend que de la graine (un secret du serveur, P-26) et de clés faites des identifiants (tirage.ts) ;
++//   après la fermeture du texte jamais proposé (D-052). Le plan se recalcule à chaque demande, avec le même tirage (il
++//   ne dépend que de la graine, un secret du serveur, P-26, et de clés faites des identifiants : tirage.ts), à partir
++//   des places du jour (ci-dessous) ;
++// - LA PLACE DU JOUR (D-187 ; migration 0023 ; règle 3, « Ma journée ne se refait pas ») : à la première lecture
++//   d'Aujourd'hui du jour de jeu (dès 18h, `places`, appelée par aujourdhui.ts), à l'ouverture d'une manche et à chaque
++//   geste, le serveur écrit, pour chaque proche qui n'a pas encore la sienne, la place du joueur dans le cercle où ce
++//   proche lui est servi et proposé, ou « nulle part » (`place_du_jour`, une ligne par proche, sans heure). Il ne fait
++//   qu'ajouter : une place écrite ne change plus de la journée. Le moteur sert et propose chaque proche placé là
++//   seulement ; un proche sans place (un cercle rejoint, un cercle réveillé) est placé par la règle 3, comme avant, puis
++//   sa place s'écrit. Un départ en journée ne déplace donc plus personne : la réponse du partant n'est pas resservie
++//   ailleurs (effet a), et une carte prévue dans un cercle n'est pas perdue parce qu'un autre se vide (effet b ;
++//   docs/etape-6/rapports/depart-en-journee-construction-backend.md). Le jour d'une entrée dans un nouveau cercle, un
++//   proche qui a déjà sa place n'y est ni servi ni proposé : l'option recommandée, « Rien ce jour-là », qui attend la
++//   réponse du porteur (D-187 point 8). Les places se calculent sans ouvrir aucune réponse (qui a répondu à temps, le
++//   tirage) ; « Tout effacer » les emporte, celles du joueur et celles où il est le proche (clés étrangères), et le
++//   ménage les efface au 18h qui finit leur jour ;
+ // - une manche n'existe qu'à l'ouverture de son écran (`POST /api/deviner/ouvrir`, R10) : ses cartes sont alors tirées,
+ //   avec les curseurs des auteurs tels que le joueur peut les voir (règle 19, lecture A), et écrites une fois pour
+-//   toutes, chacune avec un numéro tiré au hasard (P-26). Les visages proposés ne sont pas gardés : ils se recalculent
+-//   (un départ retire un visage, règle 4) ;
++//   toutes, chacune avec un numéro tiré au hasard (P-26). Les visages proposés ne sont pas gardés : ils se recalculent,
++//   parmi les proches qui ont leur place du jour dans ce cercle (un départ retire un visage, règle 4) ;
+ // - chaque geste est jugé tout de suite, comme le dit CONTRAT.md (partie 3 : « rien ne se calcule à 18h pile ») : le
+ //   verdict de chaque carte de la manche est écrit, et les comptes de la semaine (`compte_semaine`) et du texte
+ //   (`compte_texte_cercle`) suivent, dans la même transaction, par différence entre l'apport de la manche avant le geste
+@@ -56,9 +70,11 @@
+ //   trois membres dans la journée ;
+ // - une manche ouverte dont un départ a retiré toutes les cartes n'a plus rien à jouer : elle est sautée (« rien »), ou
+ //   « fait » si elle était validée ;
+-// - si les cercles du joueur changent dans la journée (il rejoint un cercle, un proche en quitte un), le plan peut
+-//   changer : un proche dont une carte est déjà écrite dans une manche ouverte n'est ni servi ni proposé ailleurs ce
+-//   jour-là, et il reste proposé dans la manche de sa carte (« une fois par jour », R8) ;
++// - si les cercles du joueur changent dans la journée (il rejoint un cercle, un proche en quitte un), les places du jour
++//   tiennent le plan (ci-dessus). La garde d'avant elles reste, pour le jour de la mise en service (des manches ouvertes
++//   avant que les places n'existent) : un proche dont une carte est déjà écrite dans une manche ouverte n'est ni servi
++//   ni proposé ailleurs ce jour-là, et il reste proposé dans la manche de sa carte (« une fois par jour », R8 ;
++//   `ceQuiEstEcrit`) ;
+ // - `POST /api/deviner/ouvrir` prend le verrou du cercle avant de lire la journée, comme « Quitter » et l'entrée
+ //   (lot 7, constat 5) : une manche ne se tire jamais avec un proche en train de partir. Les autres gestes tiennent la
+ //   manche (`FOR UPDATE`), que le départ prend aussi. « Tout effacer » prend lui aussi le verrou de chacun de ses
+@@ -78,10 +94,10 @@ import {
+ } from '../../contrat.ts';
+ import { ajouterCompteur } from '../../base/totaux.ts';
+ import {
+-  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, redistribuer, revelerManche,
+-  servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur, type EtatManche, type Geste,
+-  type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste, type ReponseDuJour,
+-  type ReponseMoteur, type TexteMoteur, type Verdict,
++  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, placesDeLaRepartition, redistribuer,
++  repartirLaJournee, revelerManche, servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur,
++  type EtatManche, type Geste, type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste,
++  type Repondu, type ReponseDuJour, type ReponseMoteur, type TexteMoteur, type Verdict,
+ } from '../../regles/index.ts';
+ import { chiffrerPourquoi, dechiffrerPourquoi, dechiffrerReponse, deriverCle } from '../crypto.ts';
+ import { eveilsDuJour, figerAvantDepart, figerLesEveils } from '../eveil.ts';
+@@ -90,7 +106,7 @@ import { portraitsVus } from '../portrait-du-joueur.ts';
+ import { champsExacts, PasEncoreConstruit, type Contexte } from '../routeur.ts';
+ import { raisonsAffichees, texteCourt, texteDuJour, texteMoteur, type TexteGarde } from '../textes.ts';
+ import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
+-import type { LireAujourdhui, PartieDeviner, ResultatDeviner } from './aujourdhui.ts';
++import type { FigerLesPlaces, LireAujourdhui, PartieDeviner, ResultatDeviner } from './aujourdhui.ts';
+ import type { DependancesRoutes } from './commun.ts';
+ import type { TableDuModule } from './index.ts';
+ 
+@@ -136,9 +152,14 @@ type Journee = {
+   readonly texte: TexteGarde | null; // le texte de la veille
+   readonly moteur: TexteMoteur | null;
+   readonly cercles: readonly CercleLu[]; // ordre d'entrée
+-  /** Les réponses des personnes de mes cercles au texte de la veille (retard compris), par joueur. */
++  /** Qui, parmi les personnes de mes cercles, a répondu au texte de la veille, et si c'était en retard, par joueur. */
++  readonly repondu: ReadonlyMap<string, Repondu>;
++  /** Leurs réponses, déchiffrées (retard compris), par joueur ; vide si la journée est lue sans rien déchiffrer. */
+   readonly reponses: ReadonlyMap<string, ReponseDuJour>;
+   readonly manches: ReadonlyMap<string, MancheLue>; // par cercle, les manches ouvertes aujourd'hui
++  /** Mes places du jour déjà écrites (D-187), par proche : le cercle où il m'est servi et proposé, ou null (nulle part,
++   *  ou une place que je n'ai plus). Un proche absent n'a pas encore de place. */
++  readonly places: ReadonlyMap<string, string | null>;
+ };
+ 
+ function reponseMoteur(position: number, raison: number): ReponseMoteur {
+@@ -147,7 +168,9 @@ function reponseMoteur(position: number, raison: number): ReponseMoteur {
+ 
+ const jourMoteurDe = (instant: Date): Jour => jourDuMoteur(instant.getTime());
+ 
+-async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, maintenant: Date): Promise<Journee> {
++/** La journée du joueur, lue dans sa transaction. `cle` : la clé des réponses ; null, rien n'est déchiffré (l'écriture
++ *  des places du jour n'a besoin que de savoir qui a répondu à temps). */
++async function lireJournee(c: pg.ClientBase, cle: Buffer | null, joueur: string, maintenant: Date): Promise<Journee> {
+   const jour = jourDeJeu(maintenant);
+   const D = jourDeDateISO(jour);
+   const hier = ajouterJours(jour, -1);
+@@ -169,14 +192,18 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
+   });
+ 
+   const texte = await texteDuJour(c, hier);
++  const repondu = new Map<string, Repondu>();
+   const reponses = new Map<string, ReponseDuJour>();
+   if (texte !== null) {
+     const personnes = [...new Set(membres.map((m) => m.joueur))];
+-    const lignes = (await c.query<{ joueur: string; chiffre: Buffer; en_retard: boolean }>(
+-      'SELECT joueur_id AS joueur, chiffre, en_retard FROM reponse WHERE texte_id = $1 AND joueur_id = ANY ($2::uuid[])',
++    const lignes = (await c.query<{ joueur: string; chiffre: Buffer | null; en_retard: boolean }>(
++      `SELECT joueur_id AS joueur, ${cle === null ? 'NULL::bytea' : 'chiffre'} AS chiffre, en_retard FROM reponse
++        WHERE texte_id = $1 AND joueur_id = ANY ($2::uuid[])`,
+       [texte.id, personnes])).rows;
+     for (const l of lignes) {
+-      const r = dechiffrerReponse(cle, l.joueur, texte.id, l.chiffre);
++      repondu.set(l.joueur, { tardive: l.en_retard });
++      if (cle === null) continue;
++      const r = dechiffrerReponse(cle, l.joueur, texte.id, l.chiffre as Buffer);
+       if (r === null) throw new Error('deviner : une réponse ne s’ouvre pas');
+       reponses.set(l.joueur, { reponse: reponseMoteur(r.position, r.raison), tardive: l.en_retard });
+     }
+@@ -200,11 +227,20 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer, joueur: string, mainte
+     for (const m of lues) {
+       manches.set(m.cercle, {
+         id: m.id, cercle: m.cercle, validee: m.validee,
+-        cartes: cartes.filter((k) => k.manche === m.id && reponses.has(joueurDe.get(k.auteur) ?? '')),
++        cartes: cartes.filter((k) => k.manche === m.id && repondu.has(joueurDe.get(k.auteur) ?? '')),
+       });
+     }
+   }
+-  return { maintenant, jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, reponses, manches };
++  // Mes places du jour (D-187) : la place notée est une de mes lignes de `membre` ; si je ne l'ai plus (j'ai quitté ce
++  // cercle, j'y suis peut-être revenu par un lien), elle vaut « nulle part ».
++  const cercleDeMaPlace = new Map(places.map((p) => [p.membre, p.cercle]));
++  const lignesDesPlaces = (await c.query<{ proche: string; place: string | null }>(
++    'SELECT proche_id AS proche, place_id AS place FROM place_du_jour WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rows;
++  const placesDuJour = new Map(lignesDesPlaces.map((l) => [l.proche, l.place === null ? null : (cercleDeMaPlace.get(l.place) ?? null)]));
++  return {
++    maintenant, jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, repondu, reponses, manches,
++    places: placesDuJour,
++  };
+ }
+ 
+ /** Les curseurs des auteurs possibles sur la tension du texte, tels que le joueur qui devine les voit pendant le jour D
+@@ -249,21 +285,19 @@ function joueurDuMembre(cercle: CercleLu, membre: string): string | null {
+   return cercle.membres.find((x) => x.membre === membre)?.joueur ?? null;
+ }
+ 
+-/** Le plan du moteur (`servirLaJournee`), puis ce qui est déjà écrit : les cartes d'une manche ouverte sont les siennes,
+- *  et un proche dont une carte est déjà écrite n'est ni servi ni proposé dans un autre cercle ce jour-là. */
+-function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, Curseur> = new Map()): VueManche[] {
+-  if (j.moteur === null) {
+-    return j.cercles.map((cercle) => ({ cercle, statut: cercle.eveille ? 'rien' : 'endormi', plan: [], visages: [], lue: j.manches.get(cercle.id) ?? null, possibles: [] }));
+-  }
+-  const cerclesMoteur: CercleDuJour[] = j.cercles.map((c) => ({
+-    id: c.id, membres: c.membres.map((m) => ({ id: m.joueur, jourArrivee: m.jourArrivee })),
+-    // Une manche déjà ouverte reste jouable (lecture tranchée en tête de fichier).
+-    eveille: c.eveille || j.manches.has(c.id),
++/** Mes cercles pour le moteur (identifiants : les joueurs). Une manche déjà ouverte reste jouable (lecture tranchée en
++ *  tête de fichier). */
++function cerclesDuMoteur(j: Journee): CercleDuJour[] {
++  return j.cercles.map((c) => ({
++    id: c.id, membres: c.membres.map((m) => ({ id: m.joueur, jourArrivee: m.jourArrivee })), eveille: c.eveille || j.manches.has(c.id),
+   }));
+-  const plan: MancheServie[] = servirLaJournee({
+-    devineur: j.moi, jour: j.D, texte: j.moteur, cercles: cerclesMoteur, reponses: j.reponses, curseursVus, hasard,
+-  });
+-  // Les auteurs déjà écrits, par joueur : le cercle de leur carte.
++}
++
++/** Ce qui est déjà écrit : un proche dont une carte est déjà écrite dans une manche ouverte n'est ni servi ni proposé
++ *  dans un autre cercle ce jour-là ; il reste proposé dans la manche de sa carte. C'est un garde-fou de plus, depuis
++ *  les places du jour (D-187), et le seul pour un joueur qui avait ouvert une manche avant leur mise en ligne. Rend,
++ *  pour un cercle, les visages proposés d'après ceux du moteur (`duMoteur`). */
++function ceQuiEstEcrit(j: Journee): { visages: (cercle: CercleLu, duMoteur: readonly string[]) => string[]; ailleurs: (p: string, cercle: string) => boolean } {
+   const ecrits = new Map<string, string>();
+   for (const c of j.cercles) {
+     const m = j.manches.get(c.id);
+@@ -276,13 +310,30 @@ function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, C
+     const ou = ecrits.get(p);
+     return ou !== undefined && ou !== cercle;
+   };
+-  return j.cercles.map((cercle, i): VueManche => {
+-    const s = plan[i] as MancheServie;
++  const visages = (cercle: CercleLu, duMoteur: readonly string[]): string[] => {
+     const lue = j.manches.get(cercle.id) ?? null;
+     const proposables = new Set(cercle.membres.filter((m) => m.joueur !== j.moi && m.jourArrivee <= j.D - 1).map((m) => m.joueur));
+     const auteursIci = (lue?.cartes ?? []).map((k) => joueurDuMembre(cercle, k.auteur)).filter((p): p is string => p !== null);
+-    const visages = cercle.membres.map((m) => m.joueur)
+-      .filter((p) => (s.visages.includes(p) || (auteursIci.includes(p) && proposables.has(p))) && !ailleurs(p, cercle.id));
++    return cercle.membres.map((m) => m.joueur)
++      .filter((p) => (duMoteur.includes(p) || (auteursIci.includes(p) && proposables.has(p))) && !ailleurs(p, cercle.id));
++  };
++  return { visages, ailleurs };
++}
++
++/** Le plan du moteur (`servirLaJournee`, avec mes places du jour), puis ce qui est déjà écrit : les cartes d'une manche
++ *  ouverte sont les siennes (`ceQuiEstEcrit`). */
++function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, Curseur> = new Map()): VueManche[] {
++  if (j.moteur === null) {
++    return j.cercles.map((cercle) => ({ cercle, statut: cercle.eveille ? 'rien' : 'endormi', plan: [], visages: [], lue: j.manches.get(cercle.id) ?? null, possibles: [] }));
++  }
++  const plan: MancheServie[] = servirLaJournee({
++    devineur: j.moi, jour: j.D, texte: j.moteur, cercles: cerclesDuMoteur(j), reponses: j.reponses, curseursVus, hasard, places: j.places,
++  });
++  const { visages: visagesVus, ailleurs } = ceQuiEstEcrit(j);
++  return j.cercles.map((cercle, i): VueManche => {
++    const s = plan[i] as MancheServie;
++    const lue = j.manches.get(cercle.id) ?? null;
++    const visages = visagesVus(cercle, s.visages);
+     const possibles = [...(s.detail?.possibles.keys() ?? [])].filter((p) => !ailleurs(p, cercle.id));
+     if (lue !== null) {
+       return { cercle, statut: lue.cartes.length > 0 ? 'cartes' : 'rien', plan: [], visages, lue, possibles };
+@@ -293,6 +344,49 @@ function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, C
+   });
+ }
+ 
++// --- La place du jour (D-187) ---------------------------------------------------------------------------------------
++
++/** Les places du jour à ajouter : celles de mes proches qui n'en ont pas encore (tous, à ma première lecture du jour ;
++ *  ensuite, ceux apparus dans la journée). Chacune est le cercle où le proche m'est proposé dans le plan composé (celui
++ *  que je vois), donc où sa réponse peut m'être servie ; ma place dans ce cercle, ou null (nulle part). Rien sans texte
++ *  la veille : il n'y a rien à deviner. Sans rien déchiffrer : la répartition ne lit que qui a répondu à temps. */
++function placesAAjouter(j: Journee, hasard: Hasard): { proche: string; place: string | null }[] {
++  if (j.moteur === null) return [];
++  const r = repartirLaJournee({ devineur: j.moi, jour: j.D, cercles: cerclesDuMoteur(j), reponses: j.repondu, hasard, places: j.places });
++  const { visages } = ceQuiEstEcrit(j);
++  const vus = { ...r, visages: new Map(j.cercles.filter((c) => r.visages.has(c.id)).map((c) => [c.id, visages(c, r.visages.get(c.id) ?? [])])) };
++  const moiDans = new Map(j.cercles.map((c) => [c.id, c.moi]));
++  return [...placesDeLaRepartition(vus)]
++    .filter(([p]) => !j.places.has(p))
++    .map(([proche, cercle]) => ({ proche, place: cercle === null ? null : (moiDans.get(cercle) ?? null) }))
++    .sort((a, b) => (a.proche < b.proche ? -1 : a.proche > b.proche ? 1 : 0));
++}
++
++/** Écrit les places du jour qui manquent (`placesAAjouter`), dans une transaction d'écriture du joueur. Rend vrai s'il
++ *  en manquait : l'appelant relit alors la journée, avec ses places telles que la base les garde (deux appareils en même
++ *  temps : la première écriture gagne, `ON CONFLICT DO NOTHING`, et la seconde relit). Les lignes s'écrivent dans
++ *  l'ordre des proches : deux transactions du même joueur ne s'interbloquent pas. Si un proche part ou efface son compte
++ *  entre la lecture et l'écriture, la base refuse sa ligne (règle d'ajout, clé étrangère) : rien n'est écrit cette
++ *  fois, et la lecture suivante recommence. */
++async function ajouterLesPlaces(c: pg.ClientBase, j: Journee, hasard: Hasard): Promise<boolean> {
++  const lignes = placesAAjouter(j, hasard);
++  if (lignes.length === 0) return false;
++  await c.query('SAVEPOINT places_du_jour');
++  try {
++    await c.query(
++      `INSERT INTO place_du_jour (joueur_id, jour, proche_id, place_id)
++       SELECT $1, $2, l.proche, l.place FROM unnest($3::uuid[], $4::uuid[]) WITH ORDINALITY AS l (proche, place, rang)
++        ORDER BY l.rang ON CONFLICT (joueur_id, jour, proche_id) DO NOTHING`,
++      [j.moi, j.jour, lignes.map((l) => l.proche), lignes.map((l) => l.place)]);
++    await c.query('RELEASE SAVEPOINT places_du_jour');
++  } catch (e) {
++    await c.query('ROLLBACK TO SAVEPOINT places_du_jour');
++    const code = (e as { code?: string }).code;
++    if (code !== '23503' && code !== '42501') throw e;
++  }
++  return true;
++}
++
+ // --- L'apport d'une manche aux comptes de la semaine ---------------------------------------------------------------
+ 
+ /** Une carte telle que les comptes la lisent : son auteur servi, sa réponse, le visage posé, son verdict. */
+@@ -604,6 +698,9 @@ export type OptionsDeviner = {
+ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+   table: TableDuModule<'deviner'>;
+   partie: PartieDeviner;
++  /** Les places du jour, à la lecture d'Aujourd'hui (D-187) : dans la courte transaction d'écriture qui la précède
++   *  (aujourdhui.ts), les places des proches qui n'en ont pas encore. Sans rien déchiffrer. */
++  places: FigerLesPlaces;
+   /** L'accroche des départs : à appeler AVANT d'effacer la place (ou les places) du partant, dans la même transaction. */
+   avantDepart(c: pg.ClientBase, joueur: string, maintenant: Date, cercles?: readonly string[]): Promise<void>;
+ } {
+@@ -626,6 +723,16 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+     return resultat(cle(), j, composer(j, hasard()));
+   };
+ 
++  /** La journée lue dans une transaction d'écriture, ses places du jour ajoutées s'il en manque (D-187). */
++  async function lireEtPlacer(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<Journee> {
++    const j = await lireJournee(c, cle(), joueur, maintenant);
++    return (await ajouterLesPlaces(c, j, hasard())) ? lireJournee(c, cle(), joueur, maintenant) : j;
++  }
++
++  const places: FigerLesPlaces = async (c, ctx) => {
++    await ajouterLesPlaces(c, await lireJournee(c, null, ctx.session.joueur, ctx.maintenant), hasard());
++  };
++
+   /** Ouvre la manche d'un cercle (R10) : tire ses cartes, une fois, avec les curseurs vus, et les écrit. Sans effet si
+    *  elle existe déjà. */
+   async function ouvrir(c: pg.PoolClient, j: Journee, cercle: string): Promise<'ouverte' | 'deja'> {
+@@ -686,7 +793,7 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+     if (manche.jour !== jour) throw new Refus('manche_fermee');
+     // Deux appareils en même temps : un geste à la fois par manche.
+     await c.query('SELECT id FROM manche WHERE id = $1 FOR UPDATE', [manche.id]);
+-    const j = await lireJournee(c, cle(), ctx.session.joueur, maintenant);
++    const j = await lireEtPlacer(c, ctx.session.joueur, maintenant);
+     const v = composer(j, hasard()).find((x) => x.cercle.id === manche.cercle);
+     if (v === undefined || v.lue === null) throw new Refus('carte_inconnue');
+     const avant = etatDeLaManche(cle(), j, v);
+@@ -756,7 +863,8 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+           // Après le verrou, jamais avant (intégration 3) : un départ de ce cercle prend le verrou, puis écrit la même
+           // ligne de l'éveil (`figerAvantDepart`) ; écrite ici avant le verrou, chacun attendrait l'autre.
+           await figerLesEveils(c, x.session.joueur, x.maintenant);
+-          const j = await lireJournee(c, cle(), x.session.joueur, x.maintenant);
++          // Les places du jour d'abord (D-187) : la manche se tire parmi ceux qui y ont leur place.
++          const j = await lireEtPlacer(c, x.session.joueur, x.maintenant);
+           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');
+           // Deux appareils qui ouvrent ensemble : la base n'écrit la manche qu'une fois (ON CONFLICT), et le second relit.
+           await ouvrir(c, j, e.cercle);
+@@ -895,6 +1003,6 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+   }
+ 
+   return {
+-    table, partie, avantDepart,
++    table, partie, places, avantDepart,
+   };
+ }
+diff --git a/jeu/tests/socle/depart-en-journee.test.ts b/jeu/tests/socle/depart-en-journee.test.ts
+index 73b5298d..14732303 100644
+--- a/jeu/tests/socle/depart-en-journee.test.ts
++++ b/jeu/tests/socle/depart-en-journee.test.ts
+@@ -1,8 +1,8 @@
+ // Un départ en journée et la règle 3 (R8 : « un proche présent dans deux de mes cercles ne m'est servi qu'une fois par
+ // jour » ; « dans l'autre manche, son visage n'est pas proposé » ; D-065 point 1), par le vrai serveur HTTP, sur une base
+ // d'essai, dans les deux modes de la base. Ce fichier teste un défaut relevé par Back-end à la seule lecture du code
+-// (docs/etape-6/rapports/retirer-un-membre-backend-code.md, réponse 1, effets a et b) : il ne le corrige pas. Chaque
+-// test affirme la règle ; il échoue tant que le défaut existe.
++// (docs/etape-6/rapports/retirer-un-membre-backend-code.md, réponse 1, effets a et b). Chaque test affirme la règle ;
++// il échouait tant que le défaut existait.
+ //
+ // Le décor : le mercredi 21 octobre 2026, Marie devine les réponses au texte du mardi (T05). Elle est entrée dans
+ // « Amis » avant « Famille » : « Amis » est sa première manche (règle 3, l'ordre d'entrée), « Famille » la seconde.
+@@ -26,10 +26,11 @@
+ // un cercle, toutes sont servies (R3, R4). Chaque test vérifie aussi, sur les cartes écrites, que le plan d'avant le
+ // départ est bien celui qu'il croit.
+ //
+-// État au 28 décembre 2026, code non corrigé : les deux témoins passent ; les trois tests du départ échouent sur la
+-// règle, dans les deux modes (« Famille » sert la carte de Hugo et propose son visage ; la carte de Paul n'est servie
+-// nulle part). `npm run test:socle` est donc rouge tant que le défaut n'est pas corrigé ; le build (tests sans base) ne
+-// lance pas ce fichier.
++// État au 28 décembre 2026 : écrit avant la correction, ce fichier y échouait (les deux témoins passaient ; les trois
++// tests du départ échouaient sur la règle, dans les deux modes : « Famille » servait la carte de Hugo et proposait son
++// visage ; la carte de Paul n'était servie nulle part). Avec la place du jour (D-187, migration 0023 ;
++// src/serveur/routes/deviner.ts, en tête), les cinq passent, sans qu'une ligne en soit changée hors de cet en-tête. Ce
++// que la correction ajoute est testé dans tests/socle/places-du-jour.test.ts et tests/regles/places-du-jour.test.ts.
+ // Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
+ 
+ import assert from 'node:assert/strict';
+diff --git a/jeu/tests/socle/deviner.test.ts b/jeu/tests/socle/deviner.test.ts
+index 6df16b7e..19708fc2 100644
+--- a/jeu/tests/socle/deviner.test.ts
++++ b/jeu/tests/socle/deviner.test.ts
+@@ -136,6 +136,7 @@ async function serveurDeviner(base: BaseDeTest, depart: Date, hasard: Hasard, o:
+   const cercles = avecSaRevelation(creerCercles, d);
+   const aujourdhui = creerAujourdhui(d, {
+     deviner: deviner.partie,
++    places: deviner.places,
+     repondre: async () => null,
+     enAttendant: async () => ({ type: 'en_attendant', phraseDuJour: null, compteARebours: 'revelation', dejaJoue: [] }),
+     journee: cercles.journee,
+diff --git a/jeu/tests/socle/repondre.test.ts b/jeu/tests/socle/repondre.test.ts
+index 9846955c..e899ea33 100644
+--- a/jeu/tests/socle/repondre.test.ts
++++ b/jeu/tests/socle/repondre.test.ts
+@@ -176,7 +176,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
+     const rep = creerRepondre(d, { aujourdhui: (c, ctx) => lire(c, ctx) });
+     const cercles = avecSaRevelation(creerCercles, d);
+     const auj = creerAujourdhui(d, {
+-      deviner: async (_c, ctx) => deviner(ctx.session.joueur), repondre: rep.partie, enAttendant: rep.enAttendant,
++      deviner: async (_c, ctx) => deviner(ctx.session.joueur), places: async () => {}, repondre: rep.partie, enAttendant: rep.enAttendant,
+       journee: cercles.journee, revoir: async () => null,
+     });
+     lire = auj.lireAujourdhui;
+-- 
+2.43.0
+

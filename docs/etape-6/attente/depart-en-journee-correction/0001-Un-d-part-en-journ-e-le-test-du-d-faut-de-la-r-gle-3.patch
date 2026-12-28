@@ -1,0 +1,297 @@
+From 080fdb57433fbc6c27e7cd26126139d931a99024 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:52:09 +0000
+Subject: [PATCH 1/5] =?UTF-8?q?Un=20d=C3=A9part=20en=20journ=C3=A9e=20:=20?=
+ =?UTF-8?q?le=20test=20du=20d=C3=A9faut=20de=20la=20r=C3=A8gle=203=20(R8),?=
+ =?UTF-8?q?=20sans=20correction?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Nouveau test avec base, par le vrai serveur HTTP, dans les deux modes :
+tests/socle/depart-en-journee.test.ts. Il joue le scénario du rapport de
+Back-end (retirer-un-membre-backend-code.md, réponse 1, effets a et b) et
+affirme la règle. Deux témoins sans départ passent ; les trois tests du
+départ échouent, le défaut existe :
+- effet a : Hugo, servi à Marie dans « Amis » (par le tirage, ou parce que
+  son absence viderait la manche), quitte « Amis » à 11h ; à midi,
+  « Famille » sert sa carte (même réponse) et propose son visage ;
+- effet b : Paul, prévu dans « Famille » par le tirage, n'est plus servi
+  nulle part après le départ de Hugo, seule carte de « Amis ».
+npm run test:socle est rouge tant que le défaut n'est pas corrigé ; le
+build (tests sans base) ne lance pas ce fichier. Aucun code changé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/depart-en-journee.test.ts | 258 ++++++++++++++++++++++
+ 1 file changed, 258 insertions(+)
+ create mode 100644 jeu/tests/socle/depart-en-journee.test.ts
+
+diff --git a/jeu/tests/socle/depart-en-journee.test.ts b/jeu/tests/socle/depart-en-journee.test.ts
+new file mode 100644
+index 00000000..73b5298d
+--- /dev/null
++++ b/jeu/tests/socle/depart-en-journee.test.ts
+@@ -0,0 +1,258 @@
++// Un départ en journée et la règle 3 (R8 : « un proche présent dans deux de mes cercles ne m'est servi qu'une fois par
++// jour » ; « dans l'autre manche, son visage n'est pas proposé » ; D-065 point 1), par le vrai serveur HTTP, sur une base
++// d'essai, dans les deux modes de la base. Ce fichier teste un défaut relevé par Back-end à la seule lecture du code
++// (docs/etape-6/rapports/retirer-un-membre-backend-code.md, réponse 1, effets a et b) : il ne le corrige pas. Chaque
++// test affirme la règle ; il échoue tant que le défaut existe.
++//
++// Le décor : le mercredi 21 octobre 2026, Marie devine les réponses au texte du mardi (T05). Elle est entrée dans
++// « Amis » avant « Famille » : « Amis » est sa première manche (règle 3, l'ordre d'entrée), « Famille » la seconde.
++// - Effet a (la réponse du partant resservie ailleurs). Hugo est dans les deux cercles. La répartition (R8) le sert à
++//   Marie dans « Amis ». Marie ouvre « Amis », voit la carte de Hugo, y pose son visage, valide. À 11h, Hugo quitte
++//   « Amis » par la vraie route (`POST /api/cercle/quitter`) : sa carte y disparaît. À midi, Marie ouvre « Famille ».
++//   La règle : elle n'y revoit pas la réponse de Hugo, et son visage n'y est pas proposé. Deux façons d'avoir Hugo
++//   dans « Amis » : par le tirage invisible (son absence ne viderait aucune manche ; Léa a répondu), et parce que son
++//   absence viderait « Amis » (Léa n'a pas répondu, comme dans J4 de regles.md). Un témoin joue la première sans le
++//   départ : « Famille » ne sert pas Hugo, le départ seul fait la différence.
++// - Effet b (une carte perdue pour la journée). Paul est dans les deux cercles ; « Amis » : Marie, Hugo, Paul ;
++//   « Famille » : Marie, Paul, Thomas. Le tirage invisible sert Paul dans « Famille » ; « Amis » n'a que la carte de
++//   Hugo. Marie ouvre « Amis », valide ; Hugo quitte « Amis » ; Marie ouvre « Famille ». La lecture affirmée ici : la
++//   carte de Paul, prévue dans « Famille » et jamais montrée, y reste servie. Un témoin, sans le départ, montre qu'elle y
++//   est bien prévue.
++//
++// Le tirage est celui du serveur (graine tirée du secret de session : routes/deviner.ts, `hasard`), relu ici avec la
++// même fonction (`creerTirage`, `deriverCle`). La clé de R8 est `r8|joueur|jour|proche|`, et le tirage ordonne les
++// numéros des cercles : chaque monde tire ses deux numéros, puis appelle « Amis » celui que le tirage donne au proche
++// voulu (ou « Famille », pour l'effet b). Le reste ne dépend d'aucun tirage : avec trois réponses possibles au plus dans
++// un cercle, toutes sont servies (R3, R4). Chaque test vérifie aussi, sur les cartes écrites, que le plan d'avant le
++// départ est bien celui qu'il croit.
++//
++// État au 28 décembre 2026, code non corrigé : les deux témoins passent ; les trois tests du départ échouent sur la
++// règle, dans les deux modes (« Famille » sert la carte de Hugo et propose son visage ; la carte de Paul n'est servie
++// nulle part). `npm run test:socle` est donc rouge tant que le défaut n'est pas corrigé ; le build (tests sans base) ne
++// lance pas ce fichier.
++// Textes, joueurs et réponses inventés (lot inventé, jamais le vrai lot).
++
++import assert from 'node:assert/strict';
++import { randomUUID } from 'node:crypto';
++import { after, before, describe, test } from 'node:test';
++import { enTransaction } from '../../src/base/connexion.ts';
++import type { Aujourdhui, CarteADeviner, EtapeDeviner } from '../../src/contrat.ts';
++import { choisir, creerTirage, jourDeDate } from '../../src/regles/index.ts';
++import type { ModeRoles } from '../../src/serveur/config.ts';
++import { b64url, chiffrerReponse, deriverCle } from '../../src/serveur/crypto.ts';
++import { instantParis } from '../../src/serveur/horloge.ts';
++import { ouvrirSession } from '../../src/serveur/sessions.ts';
++import { baseDeTest, CLE_IDENTITES_TEST, CLE_REPONSES_TEST, contenuPublic, JOURS, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
++import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
++
++const A_PARIS = (jour: string, h: number, m = 0) => instantParis(jour, h, m);
++const CLES = { CLE_REPONSES: b64url(CLE_REPONSES_TEST), CLE_IDENTITES: b64url(CLE_IDENTITES_TEST) };
++const MERCREDI = JOURS.mercredi;
++
++type Nom = 'Marie' | 'Hugo' | 'Paul' | 'Thomas' | 'Lea';
++type Ouverte = Extract<EtapeDeviner, { ouverte: true }>;
++/** Les réponses au texte du mardi (T05) : toutes différentes, toutes avec une raison. */
++const REPONSES: Record<Nom, { position: 1 | 2 | 3 | 4 | 5; raison: 1 | 2 | 3 | 4 }> = {
++  Marie: { position: 3, raison: 2 }, Hugo: { position: 2, raison: 3 }, Paul: { position: 4, raison: 1 },
++  Thomas: { position: 5, raison: 4 }, Lea: { position: 1, raison: 2 },
++};
++
++type Monde = {
++  readonly J: Record<string, Joueur>;
++  readonly AMIS: string;
++  readonly FAMILLE: string;
++  /** « cercle:nom » → membre, et membre → nom. */
++  readonly membres: Map<string, string>;
++  readonly nomDe: Map<string, string>;
++  readonly jetons: Map<string, string>;
++};
++
++/** Ce que Marie a vu ce mercredi : ses deux manches, et ce que dit Aujourd'hui entre les deux. */
++type Journee = {
++  readonly amis: { readonly auteurs: string[]; readonly visages: string[]; readonly cartes: readonly CarteADeviner[] };
++  /** Les cartes de « Amis » encore en base après le départ (ou sans départ), par auteur. */
++  readonly amisApres: string[];
++  readonly etapeAvantFamille: EtapeDeviner | null;
++  readonly famille: { readonly auteurs: string[]; readonly visages: string[]; readonly cartes: readonly CarteADeviner[] };
++};
++
++for (const mode of ['roles', 'repli'] as ModeRoles[]) {
++  describe(`Un départ en journée et la règle 3 (R8 ; rapport de Back-end, effets a et b), mode « ${mode} »`, () => {
++    let base: BaseDeTest;
++    let s: ServeurDeTest;
++    let n = 0;
++
++    const jeton = async (m: Monde, nom: Nom) => {
++      const deja = m.jetons.get(nom);
++      if (deja) return deja;
++      const j = await enTransaction(base.module('comptes'), {}, (c) =>
++        ouvrirSession(c, s.config.secretSession as Buffer, (m.J[nom] as Joueur).id, new Date('2027-03-01T00:00:00Z')));
++      m.jetons.set(nom, j);
++      return j;
++    };
++    const geste = async (m: Monde, nom: Nom, chemin: string, corps: unknown) => {
++      const r = await s.demande('POST', chemin, { jeton: await jeton(m, nom), corps });
++      assert.equal(r.statut, 200, `${chemin} : ${r.texte}`);
++      return r.json.donnees as Aujourdhui;
++    };
++    const aujourdhui = async (m: Monde, nom: Nom) => {
++      const r = await s.demande('GET', '/api/aujourdhui', { jeton: await jeton(m, nom) });
++      assert.equal(r.statut, 200, r.texte);
++      return r.json.donnees as Aujourdhui;
++    };
++    const ouverte = (a: Aujourdhui, cercle: string): Ouverte => {
++      const e = a.etape as EtapeDeviner;
++      assert.equal(e.type, 'deviner', JSON.stringify(a.etape));
++      assert.equal(e.ouverte, true, JSON.stringify(a.etape));
++      assert.equal(e.cercle.id, cercle, 'l’étape est la manche ouverte');
++      return e as Ouverte;
++    };
++    /** L'auteur de chaque carte, lu en base (l'application ne le reçoit jamais). */
++    const auteursDe = async (m: Monde, cartes: readonly { id: string }[]) => {
++      const r = await base.admin.query<{ id: string; auteur: string }>('SELECT id, auteur_membre_id AS auteur FROM carte WHERE id = ANY ($1::uuid[])',
++        [cartes.map((k) => k.id)]);
++      const a = new Map(r.rows.map((l) => [l.id, m.nomDe.get(l.auteur) as string]));
++      return cartes.filter((k) => a.has(k.id)).map((k) => a.get(k.id) as string);
++    };
++
++    /** Un monde neuf : ses joueurs, ses deux cercles, les réponses au texte du mardi. `tirage` : le proche partagé dont
++     *  le tirage de R8 doit tomber sur ce cercle-là (les numéros des cercles sont échangés s'il le faut). */
++    async function batir(o: { amis: Nom[]; famille: Nom[]; sansReponse?: Nom[]; tirage: { proche: Nom; cercle: 'amis' | 'famille' } }): Promise<Monde> {
++      const suffixe = `D${++n}`;
++      const J: Record<string, Joueur> = {};
++      for (const nom of new Set([...o.amis, ...o.famille])) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
++      const graine = deriverCle(s.config.secretSession as Buffer, 'tirage').toString('hex');
++      const [x, y] = [randomUUID(), randomUUID()];
++      const cle = `r8|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[o.tirage.proche] as Joueur).id}|`;
++      const tire = choisir(creerTirage(graine), cle, [x, y]) as string;
++      const autre = tire === x ? y : x;
++      const [AMIS, FAMILLE] = o.tirage.cercle === 'amis' ? [tire, autre] : [autre, tire];
++      const membres = new Map<string, string>();
++      const nomDe = new Map<string, string>();
++      // Marie entre dans « Amis » à 8h, dans « Famille » à 9h (le 5 octobre) : « Amis » est sa première manche.
++      for (const [cercle, intitule, noms, heure] of [[AMIS, `Amis-${suffixe}`, o.amis, 8], [FAMILLE, `Famille-${suffixe}`, o.famille, 9]] as const) {
++        await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle, intitule]);
++        for (const [i, nom] of noms.entries()) {
++          const j = J[nom] as Joueur;
++          const r = await base.admin.query<{ id: string }>(`INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le)
++            VALUES (gen_random_uuid(), $1, $2, $3, $4, $5) RETURNING id`, [cercle, j.id, j.rond, i === 0, new Date(Date.UTC(2026, 9, 5, heure, 0, i))]);
++          membres.set(`${cercle}:${nom}`, (r.rows[0] as { id: string }).id);
++          nomDe.set((r.rows[0] as { id: string }).id, nom);
++        }
++      }
++      for (const nom of Object.keys(J) as Nom[]) {
++        if (o.sansReponse?.includes(nom)) continue;
++        const j = J[nom] as Joueur;
++        await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T05', 'jour', $2, $3)",
++          [j.id, chiffrerReponse(CLE_REPONSES_TEST, j.id, 'T05', REPONSES[nom]), j.consentement]);
++      }
++      return { J, AMIS, FAMILLE, membres, nomDe, jetons: new Map() };
++    }
++
++    /** La journée de Marie : à 10h, « Amis » (elle pose sur chaque carte le visage de son auteur, puis valide) ; à 11h,
++     *  le départ s'il y en a un, par la vraie route ; à midi, Aujourd'hui, puis « Famille ». */
++    async function journeeDeMarie(m: Monde, depart: { qui: Nom } | null): Promise<Journee> {
++      s.horloge.regler(A_PARIS(MERCREDI, 10));
++      const avant = await aujourdhui(m, 'Marie');
++      assert.deepEqual(avant.etape, { type: 'deviner', ouverte: false, cercle: { id: m.AMIS, nom: (await intitule(m.AMIS)) }, rang: 1, total: 2 },
++        '« Amis » est la première manche de Marie');
++      const a = ouverte(await geste(m, 'Marie', '/api/deviner/ouvrir', { cercle: m.AMIS }), m.AMIS);
++      const auteursAmis = await auteursDe(m, a.cartes);
++      for (const [i, k] of a.cartes.entries()) {
++        await geste(m, 'Marie', '/api/deviner/poser', { carte: k.id, visage: m.membres.get(`${m.AMIS}:${auteursAmis[i]}`) });
++      }
++      await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.AMIS });
++      if (depart !== null) {
++        s.horloge.regler(A_PARIS(MERCREDI, 11));
++        const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(m, depart.qui), corps: { cercle: m.AMIS, confirmation: 'quitter' } });
++        assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
++      }
++      s.horloge.regler(A_PARIS(MERCREDI, 12));
++      const amisApres = await auteursDe(m, a.cartes);
++      const entre = await aujourdhui(m, 'Marie');
++      const f = ouverte(await geste(m, 'Marie', '/api/deviner/ouvrir', { cercle: m.FAMILLE }), m.FAMILLE);
++      return {
++        amis: { auteurs: auteursAmis, visages: a.proposes.map((v) => m.nomDe.get(v.id) as string), cartes: a.cartes },
++        amisApres,
++        etapeAvantFamille: entre.etape as EtapeDeviner | null,
++        famille: { auteurs: await auteursDe(m, f.cartes), visages: f.proposes.map((v) => m.nomDe.get(v.id) as string), cartes: f.cartes },
++      };
++    }
++    const intitule = async (cercle: string) =>
++      ((await base.admin.query<{ intitule: string }>('SELECT intitule FROM cercle WHERE id = $1', [cercle])).rows[0] as { intitule: string }).intitule;
++    /** Ce que la manche de « Famille » dit de Hugo (ou d'un autre) : sa carte, la même réponse, son visage. */
++    const ceQueFamilleMontreDe = (j: Journee, nom: Nom) => {
++      const i = j.famille.auteurs.indexOf(nom);
++      return { carte: i >= 0, visage: j.famille.visages.includes(nom), position: i >= 0 ? j.famille.cartes[i]?.position ?? null : null };
++    };
++    const lisible = (j: Journee) =>
++      `« Amis » : cartes de ${j.amis.auteurs.join(', ')} (visages ${j.amis.visages.join(', ')}), après : ${j.amisApres.join(', ') || 'aucune'} ; `
++      + `« Famille » : cartes de ${j.famille.auteurs.join(', ') || 'personne'} (visages ${j.famille.visages.join(', ')})`;
++
++    before(async () => {
++      base = await baseDeTest(mode);
++      await contenuPublic(base);
++      s = await serveurDeTest(base, A_PARIS(MERCREDI, 10), CLES);
++    });
++    after(async () => {
++      await s?.fin();
++      await base?.fin();
++    });
++
++    test('témoin, sans départ : Hugo, servi dans « Amis » par le tirage, n’est ni servi ni proposé dans « Famille »', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++      const j = await journeeDeMarie(m, null);
++      assert.deepEqual([...j.amis.auteurs].sort(), ['Hugo', 'Lea'], lisible(j));
++      assert.deepEqual(ceQueFamilleMontreDe(j, 'Hugo'), { carte: false, visage: false, position: null }, lisible(j));
++      assert.deepEqual([...j.famille.auteurs].sort(), ['Paul', 'Thomas'], lisible(j));
++    });
++
++    test('effet a, par le tirage : Hugo quitte « Amis » à 11h ; à midi, Marie ne revoit pas sa réponse dans « Famille »', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++      const j = await journeeDeMarie(m, { qui: 'Hugo' });
++      // Le plan d'avant le départ : Hugo servi dans « Amis » (R8, par le tirage), avec Léa.
++      assert.deepEqual([...j.amis.auteurs].sort(), ['Hugo', 'Lea'], `précondition : ${lisible(j)}`);
++      // Le départ : sa carte quitte « Amis » (clé étrangère) ; l'écran passe à « Famille », pas encore ouverte.
++      assert.deepEqual(j.amisApres, ['Lea'], `précondition : ${lisible(j)}`);
++      assert.deepEqual(j.etapeAvantFamille, { type: 'deviner', ouverte: false, cercle: { id: m.FAMILLE, nom: await intitule(m.FAMILLE) }, rang: 2, total: 2 });
++      // La règle 3 : servi une fois par jour ; dans l'autre manche, son visage n'est pas proposé.
++      assert.deepEqual(ceQueFamilleMontreDe(j, 'Hugo'), { carte: false, visage: false, position: null },
++        `Marie revoit-elle la réponse de Hugo (position ${j.amis.cartes[j.amis.auteurs.indexOf('Hugo')]?.position} dans « Amis ») ? ${lisible(j)}`);
++    });
++
++    test('effet a, son absence viderait « Amis » (Léa n’a pas répondu) : Hugo part à 11h ; Marie ne revoit pas sa réponse dans « Famille »', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: ['Lea'],
++        tirage: { proche: 'Hugo', cercle: 'amis' } });
++      const j = await journeeDeMarie(m, { qui: 'Hugo' });
++      assert.deepEqual(j.amis.auteurs, ['Hugo'], `précondition : ${lisible(j)}`);
++      assert.deepEqual(j.amisApres, [], `précondition : ${lisible(j)}`);
++      assert.deepEqual(j.etapeAvantFamille, { type: 'deviner', ouverte: false, cercle: { id: m.FAMILLE, nom: await intitule(m.FAMILLE) }, rang: 1, total: 1 });
++      assert.deepEqual(ceQueFamilleMontreDe(j, 'Hugo'), { carte: false, visage: false, position: null },
++        `Marie revoit-elle la réponse de Hugo (position ${j.amis.cartes[0]?.position} dans « Amis ») ? ${lisible(j)}`);
++    });
++
++    test('effet b, témoin sans départ : Paul, partagé, est servi dans « Famille » par le tirage ; « Amis » n’a que la carte de Hugo', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Paul'], famille: ['Marie', 'Paul', 'Thomas'], tirage: { proche: 'Paul', cercle: 'famille' } });
++      const j = await journeeDeMarie(m, null);
++      assert.deepEqual(j.amis.auteurs, ['Hugo'], lisible(j));
++      assert.deepEqual([...j.famille.auteurs].sort(), ['Paul', 'Thomas'], lisible(j));
++    });
++
++    test('effet b : Hugo, seule carte de « Amis », en part à 11h ; à midi, la carte de Paul, prévue dans « Famille », y est toujours', async () => {
++      const m = await batir({ amis: ['Marie', 'Hugo', 'Paul'], famille: ['Marie', 'Paul', 'Thomas'], tirage: { proche: 'Paul', cercle: 'famille' } });
++      const j = await journeeDeMarie(m, { qui: 'Hugo' });
++      // Le plan d'avant le départ : Paul a répondu et il est dans « Amis », mais n'y est pas servi : R8 l'a mis dans « Famille ».
++      assert.deepEqual(j.amis.auteurs, ['Hugo'], `précondition : ${lisible(j)}`);
++      assert.deepEqual(j.amisApres, [], `précondition : ${lisible(j)}`);
++      // Paul n'a de carte nulle part ailleurs ce jour-là : ni dans « Amis » (vidée, déjà ouverte), ni en base.
++      const sesCartes = (await base.admin.query(
++        `SELECT 1 FROM carte k JOIN manche ma ON ma.id = k.manche_id WHERE ma.jour = $1 AND ma.devineur_membre_id = ANY ($2::uuid[])
++            AND k.auteur_membre_id = ANY ($3::uuid[])`,
++        [MERCREDI, [m.membres.get(`${m.AMIS}:Marie`), m.membres.get(`${m.FAMILLE}:Marie`)],
++          [m.membres.get(`${m.AMIS}:Paul`), m.membres.get(`${m.FAMILLE}:Paul`)]])).rowCount;
++      const paul = ceQueFamilleMontreDe(j, 'Paul');
++      assert.deepEqual({ carte: paul.carte, visage: paul.visage, cartesDePaulCeJour: sesCartes }, { carte: true, visage: true, cartesDePaulCeJour: 1 },
++        `la carte de Paul est-elle perdue pour la journée ? ${lisible(j)}`);
++    });
++  });
++}
+-- 
+2.43.0
+
