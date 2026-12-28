@@ -1,6 +1,6 @@
 # Message au porteur : un défaut du jeu, l'écran vide après 18h
 
-*Deux versions. Une seule part : la version A au réveil si les sept conditions de D-188 sont vertes à 7h00 ; sinon la version B, en fin de matinée, après la version 26 et avant 17h30. Le message part seul ; la question suit son « J'ai lu » (D-082). Ce qui est en italique ne part pas.*
+*Deux versions. Une seule part : la version A au réveil si les six conditions de D-188 (point 3) sont vertes à 7h00 ; sinon la version B, en fin de matinée, après la version 26 et avant 17h30. Le message part seul ; la question suit son « J'ai lu » (D-082). Après sa réponse, quelle qu'elle soit, il reçoit « Pour vos proches » (en bas). Version B : « ce soir » suppose qu'il a joué dimanche soir avec la version 25 et que la version 26 est sur son iPhone avant midi ; sinon, « ce soir » devient « mardi 29 » dans le message et dans la question, et l'option 2 se récrit. Ce qui est en italique ne part pas.*
 
 ---
 
@@ -12,11 +12,11 @@ Nous avons trouvé un défaut dans le jeu. Il est déjà dans Chrome et dans la 
 
 Après 18h, l'écran Aujourd'hui peut rester vide : en haut, le titre et le nom du cercle ; au milieu, ni carte, ni bouton, ni message. Le joueur ne peut alors ni deviner, ni répondre au texte du jour. Aller sur Le Cercle puis revenir, ou sortir du jeu un instant, n'y change rien. Il faut quitter le jeu pour de bon, ou recharger la page dans Chrome. Sans ce geste, il peut perdre sa réponse du jour.
 
-Nous avons essayé ces deux gestes sur un ordinateur, pas sur un vrai iPhone.
+Nous avons essayé de recharger la page, sur un ordinateur. Quitter le jeu pour de bon, nous l'avons seulement imité sur un ordinateur : nous ne l'avons pas fait sur un vrai iPhone.
 
 Nous l'avons reproduit dans un essai, avec un joueur inventé : trois cercles qui ont des proches en commun, le jeu ouvert à 18h, et des proches qui répondent juste avant 18h. Nous ne savons pas à quelle fréquence cela arrive à de vrais joueurs.
 
-La correction est écrite, testée sur ordinateur, et relue trois fois cette nuit. Avec elle, aller sur Le Cercle puis revenir suffit. L'écran, lui, ne dit toujours rien. D'après nos relectures, le jeu ne change pas tant qu'il marche normalement. La correction ne change ni les mots à l'écran, ni la base, ni vos gestes de ce matin, ni la date de l'envoi.
+La correction est écrite et testée sur ordinateur. Nous l'avons relue trois fois cette nuit : les deux premières relectures ont chacune trouvé un défaut, corrigé depuis ; la troisième n'a rien trouvé. Avec elle, aller sur Le Cercle puis revenir suffit. L'écran, lui, ne dit toujours rien. D'après nos relectures, le jeu ne change pas tant qu'il marche normalement. La correction ne change ni les mots à l'écran, ni la base, ni vos gestes de ce matin, ni la date de l'envoi.
 
 Une limite : personne ne l'aura vue sur un iPhone, car nous ne savons pas y provoquer cette panne. Sur le vôtre, vous ne verrez que le jeu habituel.
 
@@ -31,7 +31,7 @@ Quand vous aurez lu, une question suivra. C'est votre réponse qui décide de l'
   1. **L'ajouter ce matin (Recommandé)** : l'application part corrigée, à la même date ; d'après nos relectures, le jeu normal ne change pas.
   2. **Garder la version annoncée** : rien de neuf ce matin ; l'application et Chrome gardent le défaut jusqu'à une mise à jour après Apple.
 
-*S'il choisit la seconde option, la phrase prête de la version B lui est donnée ensuite, avec le conseil de la garder en réserve.*
+*Après sa réponse, quelle qu'elle soit : « Pour vos proches » (en bas). Même corrigée, une page Chrome déjà ouverte garde l'ancien code jusqu'à son rechargement, et son iPhone la version 25 jusqu'à la 26.*
 
 ---
 
@@ -45,9 +45,9 @@ Après 18h, l'écran Aujourd'hui peut rester vide : en haut, le titre et le nom 
 
 Ce qui débloque : sur iPhone, quitter le jeu pour de bon (le balayer vers le haut dans la liste des applications ouvertes), puis le rouvrir. Dans Chrome, recharger la page. Sans ce geste, le joueur peut rester bloqué jusqu'au lendemain à 18h, et perdre sa réponse du jour.
 
-Nous avons essayé ces deux gestes sur un ordinateur, pas sur un vrai iPhone.
+Nous avons essayé de recharger la page, sur un ordinateur. Quitter le jeu pour de bon, nous l'avons seulement imité sur un ordinateur : nous ne l'avons pas fait sur un vrai iPhone.
 
-Nous l'avons reproduit dans un essai, avec un joueur inventé : trois cercles qui ont des proches en commun, le jeu ouvert à 18h, et des proches qui répondent juste avant 18h. Nous ne savons pas à quelle fréquence cela arrive à de vrais joueurs. La personne d'Apple ne joue que dans un cercle de démonstration : la situation de notre essai ne s'y présente pas.
+Nous l'avons reproduit dans un essai, avec un joueur inventé : trois cercles qui ont des proches en commun, le jeu ouvert à 18h, et des proches qui répondent juste avant 18h. Nous ne savons pas à quelle fréquence cela arrive à de vrais joueurs.
 
 La correction est écrite, mais elle n'a pas passé toutes ses vérifications à temps. Nous ne l'avons donc pas mise dans la version 26.
 
@@ -55,29 +55,33 @@ Nous recommandons d'envoyer ce soir, comme prévu. Sur l'App Store, l'applicatio
 
 Vous pouvez aussi attendre la correction. L'envoi passerait au mardi 29 au plus tôt, après une nouvelle annonce et votre accord. Le mercredi 30 reste la dernière date prudente.
 
-Vos proches : nous vous conseillons de ne pas les prévenir d'avance, pour ne pas inquiéter tout le monde. Le revers : un proche bloqué qui ne vous dit rien peut perdre sa réponse du jour. Si l'un d'eux vous parle d'un écran vide, voici une phrase prête :
-
-> Si, après 18h, l'écran Aujourd'hui reste vide : ferme complètement le jeu, puis rouvre-le. Dans Chrome, recharge la page du jeu. Tu pourras de nouveau deviner et répondre.
-
 Quand vous aurez lu, une question suivra : envoyer ce soir, ou attendre la correction.
 
 ### La question (après son « J'ai lu »)
 
 - **En-tête** : Envoi Apple
 - **Question** : Ce soir, envoyez-vous l'application à Apple avec le défaut de l'écran vide après 18h ?
-  1. **Envoyer ce soir (Recommandé)** : un geste débloque le joueur ; la correction suit dans la première mise à jour, une fois vérifiée.
+  1. **Envoyer ce soir (Recommandé)** : un geste devrait débloquer le joueur ; la correction suit dans la première mise à jour, une fois vérifiée.
   2. **Attendre la correction** : l'application part corrigée, mardi 29 au plus tôt, après une nouvelle annonce ; le mercredi 30 reste la dernière date prudente.
+
+---
+
+## Pour vos proches (après sa réponse, dans les deux versions)
+
+Vos proches : nous vous conseillons de ne pas les prévenir d'avance, pour ne pas inquiéter tout le monde. Le revers : un proche bloqué qui ne vous dit rien peut perdre sa réponse du jour. Si l'un d'eux vous parle d'un écran vide, voici une phrase prête :
+
+> Si, après 18h, l'écran Aujourd'hui reste vide : ferme complètement le jeu, puis rouvre-le. Dans Chrome, recharge la page du jeu. Tu pourras de nouveau deviner et répondre.
 
 ---
 
 ## La puce pour l'annonce du lundi (version A seulement)
 
-*À placer dans « Ce qui change sans se voir » de `sortie/annonce-lundi-28.md`, avant la dernière puce (« La base ne reçoit aucun changement… »), seulement si le porteur choisit « L'ajouter ce matin ».*
+*À placer dans « Ce qui change sans se voir » de `sortie/annonce-lundi-28.md`, avant la dernière puce (« La base ne reçoit aucun changement… »), seulement si le porteur choisit « L'ajouter ce matin ». Elle met le fichier à jour pour la trace, sans nouvel envoi : le message de ce matin est l'annonce de ce contenu (D-102 point 2). Un renvoi s'ajoute en bas de l'annonce.*
 
 - Une correction, ajoutée sur votre réponse de ce matin. Après 18h, l'écran Aujourd'hui pouvait rester vide : le joueur ne pouvait plus ni deviner, ni répondre, tant qu'il ne quittait pas le jeu pour de bon ou ne rechargeait pas la page. Avec elle, aller sur Le Cercle puis revenir suffit. L'écran ne dit toujours rien. Elle ne change ni les mots, ni la base, ni votre contrôle. Chrome la reçoit quand on recharge la page ; l'iPhone, avec la nouvelle application, celle qui part chez Apple.
 
 ---
 
-*Renvois. D-188 ; D-082, D-102 points 2 et 3, D-110 point 3, D-182 point 1, D-183 point 2. Rapports : `rapports/ouverture-refusee-defaut-et-correction.md`, `-repondre-accessible.md`, `-geste-et-seconde-correction.md`, `-revue-de-code.md`, `-revue-de-code-2.md`, `-revue-de-code-3.md`, `plan-de-lundi-defaut-repondre-verificateur.md` et `-2.md`. Mots : UX (`rapports/defaut-ecran-vide-message-ux.md`). Le cercle unique de la personne d'Apple : D-117 (l'étape 6 de son parcours lui fait quitter « le cercle de démonstration, son seul cercle »). « Trois fois » suppose la troisième revue sans correction ; sinon la version A ne part pas.*
+*Renvois. D-188 ; D-082, D-102 points 2 et 3, D-110 point 3, D-182 point 1, D-183 point 2. Rapports : `rapports/ouverture-refusee-defaut-et-correction.md`, `-repondre-accessible.md`, `-geste-et-seconde-correction.md`, `-revue-de-code.md`, `-revue-de-code-2.md`, `-revue-de-code-3.md`, `plan-de-lundi-defaut-repondre-verificateur.md` et `-2.md`. Mots : UX (`rapports/defaut-ecran-vide-message-ux.md`) ; relu par Cohérence (`rapports/defaut-ecran-vide-message-coherence.md`). La version A modifie D-188 points 3 et 4 (posé ce matin, pas en fin de matinée) ; « Pour vos proches » suit sa réponse dans les deux versions (D-188 point 5). « Trois fois » : les trois revues de code, sur trois états successifs ; la troisième, sur l'état final, ne laisse rien à corriger et confirme que le parcours sans refus est celui de `main` à l'identique ; c'est d'elle que vient « le jeu ne change pas tant qu'il marche normalement ». La phrase sur la personne d'Apple est retirée : non vérifiée (Cohérence, correction 4).*
 
-*Écrit le 28 décembre 2026, la nuit. Mots d'UX ; choisis et complétés par l'orchestrateur (les deux gestes essayés dans le navigateur, le nombre de relectures, la phrase sur la personne d'Apple). Relu par Cohérence, puis par le Vérificateur : à venir.*
+*Écrit le 28 décembre 2026, la nuit. Mots d'UX ; choisis et complétés par l'orchestrateur. Relu par Cohérence (compatible avec réserves ; corrections 1 à 9 appliquées) ; par le Vérificateur : à venir.*
