@@ -31,3 +31,11 @@ Ajout au point 1 (Vérificateur, Limites) : Back-end dit en une ligne si un memb
 ## Compte des horaires (Cohérence)
 
 Seize jeux d'heures avant de multiplier H7 et H7 bis par le nombre de cercles, et non « dix-huit environ ».
+
+## Ajout du 28 décembre, avant le premier chiffre (Game design, Vérificateur, Cohérence)
+
+Inscrit par l'orchestrateur, avant tout chiffre du critère (`depart-en-journee-double-refus-game-design.md`, partie 2 ; `depart-en-journee-moteur-verificateur.md`, partie 3 ; `depart-en-journee-fin-a-coherence.md`).
+
+- Ligne ajoutée à la table des sens : « Fin a : la relance après un écran vide a lieu même après 18h00:21 | Article 3 | Moteur d'horaires ; Game design ; Vérificateur | **Durcit** ; tranche entre deux phrases de l'article 3 qui se contredisaient (la relance « dans tous les horaires » et « aucune demande entre 18h00:21 et 18h01 ») ; **la fin a sans relance n'est plus jouée dans ces mondes** (un retrait, jugé sans objet : sans relance, l'écran reste vide et les manches ne peuvent pas être ouvertes à 18h01) ».
+- Les articles 4, 5, 6 et 13 ne bougent pas.
+- Le bloc « jour d'une entrée » de l'article 10 reste écrit sous réserve de la réponse du porteur (D-187 point 8). Game design propose d'y remplacer « le second compte vaut zéro » par « égal à la référence » ; le Vérificateur le lit comme un cinquième allègement s'il est retenu ; Cohérence ne propose pas de réécrire le texte unique. **Non retenu à ce jour** : le compte (1 448 paires sur toutes les issues, toutes déjà sûres avant l'entrée) est rapporté, et ne bloque pas C.
