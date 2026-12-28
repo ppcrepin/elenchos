@@ -4570,7 +4570,7 @@ Sources : le test du défaut (`etape-6/rapports/depart-en-journee-test-defaut.md
      - Les mots « rien ne se voit à l'écran » ne s'emploient plus (621 paires « par le moment »).
    - **Tant que le porteur n'a pas tranché, la correction du départ ne part pas** (point 9, « Quand »). Le défaut du point 1 reste donc en ligne pour « Quitter », contre la règle 3 et D-010 point 1. D-174, le retrait d'un membre, attend aussi. Les points 2, 3, 5 et 6 restent hors des fichiers, et la migration 0023 en attente. Cohérence retire sa position d'avant le chiffre, « Cohérence maintient la délégation ».
    - **La suite, déléguée** (Vérificateur, partie « La suite recommandée »). Ce sont des tests seuls, sur une branche, sans dépense ; rien ne part.
-     1. Back-end corrige le tableau de sa réponse 4 et confirme en une ligne la cause du genre 4.
+     1. Back-end corrige le tableau de sa réponse 4 et confirme en une ligne la cause du genre 4. *Fait* (`rapports/depart-en-journee-premier-chiffre-c-tableau-corrige.md`) : l'erreur venait d'une ligne regroupée (13 familles et 15 174, non 15 et 14 174) ; les totaux tenaient (106 familles, 27 337, 2 761) ; le genre 4 est un effet de l'heure de lecture du moteur, qui s'arrête à 18h01 avant la relance à cinq secondes, pas un écran que Marie garde.
      2. Game design signe d'avance la définition de la perte et la liste des relevés, et confirme sa recommandation en une ligne.
      3. Back-end étalonne le code d'avant, puis donne le coût.
      4. Le passage entier se fait sous quatre gardes :
