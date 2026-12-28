@@ -23,7 +23,7 @@
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
-**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). Ce soir peut être celui de l'envoi. La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. La version envoyée est la 28. Elle est sur votre iPhone depuis le lundi 28 vers 14h20, et vous y avez répondu ce jour-là : le jour de l'envoi est au plus tôt le mardi 29. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
+**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). Ce soir peut être celui de l'envoi. La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. La version à envoyer est la 28. Elle est sur votre iPhone depuis le lundi 28 vers 14h20, et vous y avez répondu ce jour-là : le jour de l'envoi est au plus tôt le mardi 29. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
 
 **Quatre règles, pour tout ce qui suit.**
 1. **Une capture à l'équipe à la fin de chaque page d'App Store Connect**, comme d'habitude. Jamais une capture qui montre une clé, un mot de passe, un code, un QR code, l'onglet **Environment** de Scalingo, l'onglet **Logs** de Scalingo ou le lien du relecteur (partie 2). Pour les Logs, vous nous écrivez seulement les mots demandés. **Jamais une capture d'Elenchos qui montre une réponse**, la vôtre ou celle d'un proche : cette conversation est tenue par une IA, et le jeu promet qu'aucune réponse ne va à une IA.
@@ -78,7 +78,7 @@ Vous avez répondu « Oui, tout valider » le 22 décembre. Rien à faire.
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google changerait un de vos choix : c'est vous qui tranchez, par un QCM.
 
 ### 1.7 La page « si les données fuient », et le lien de coupure (5 min, avant l'envoi)
-L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. Elle vous revient à jour avec le morceau du lien de coupure : relisez-la une fois, puis écrivez-nous « Page des fuites relue. »
+L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. Elle vous revient à jour avec le morceau du lien de coupure : relisez-la une fois, puis écrivez-nous « Lien de coupure fait. Page des fuites relue. », ou « Page des fuites relue. » seul si le lien était déjà fait.
 
 L'essai d'arrêt du jeu ne se fera pas à la main : vous l'avez demandé. À sa place, un lien de coupure est construit et relu. Vous l'avez retenu le 26 décembre, avec son coût. Il se fabrique avant l'envoi, jamais de 17h30 à 18h30, jamais pendant la relecture d'Apple : le lundi 28 après 18h30, ou le mardi 29 au matin.
 
@@ -405,7 +405,7 @@ jeu,quotidien,famille,amis,cercle,loi,assemblée,nationale,parlement,débat,quiz
 **i. « Informations pour la vérification de l'app »** (App Review Information) ▲.
 - **« Connexion requise »** (Sign-in required) ▲ : **décochez**. Il n'y a pas de compte de démonstration à donner : le relecteur crée le sien avec Apple, et les notes l'expliquent (fiche technique, partie 4).
 - **« Coordonnées »** (Contact Information) ▲ : vos prénom et nom ; votre téléphone, avec l'indicatif +33 ▲ ; en e-mail, votre adresse de contact (celle de `RESPONSABLE_CONTACT`). Seul Apple les voit.
-- **« Notes »** (Notes) : collez le bloc que l'équipe vous envoie, en anglais, pour le relecteur. Le texte ci-dessous est la référence, pas ce que vous collez. Puis, dans le bloc collé, remplacez vous-même :
+- **« Notes »** (Notes) : faites d'abord « Pièce jointe », plus bas, et dites-nous si la vidéo de 3.5 est jointe. L'équipe vous envoie alors le bloc, en anglais, pour le relecteur : collez-le. Le texte ci-dessous est la référence, pas ce que vous collez. Puis, dans le bloc collé, remplacez vous-même :
   - `{REVIEW_LINK}` → le lien de 2.3, copié dans votre e-mail ;
   - `{contact}`, une fois, à la dernière ligne → votre adresse de contact (celle de `RESPONSABLE_CONTACT`).
 
@@ -445,8 +445,8 @@ Contact: {contact}
   C'est l'équipe qui fait ces retraits dans le bloc qu'elle vous envoie. Vous n'avez rien à couper vous-même.
 
   Le champ accepte 4 000 octets, d'après l'aide d'Apple : un octet par lettre simple, deux ou trois pour quelques signes, comme « é » ou « › ». Le texte A en fait un peu plus de 3 900 une fois le lien et l'adresse posés, moins après un retrait. Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ. Si Apple dit que le texte est trop long, n'en coupez rien : écrivez-nous.
-- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, écrivez-le-nous : l'équipe retire du bloc la phrase « An attached video… ». Puis enregistrez.
-  **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien, et écrivez-le-nous : l'équipe retire du bloc la phrase « An attached video… ». Puis enregistrez.
+- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, écrivez-le-nous avant de coller les notes : le bloc que l'équipe vous envoie n'aura pas la phrase « An attached video… ». Puis enregistrez.
+  **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien, et écrivez-le-nous avant de coller les notes : le bloc que l'équipe vous envoie n'aura pas la phrase « An attached video… ». Puis enregistrez.
 
 **j. « Publication de la version »** (Version Release) ▲ : **« Publier manuellement cette version »** (Manually release this version) ▲. Une fois acceptée, la version attendra votre geste (6.1).
 
