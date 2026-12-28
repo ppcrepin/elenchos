@@ -1,0 +1,1205 @@
+From 9e04e5f0862c1c607db71b982548ee6ce1411a81 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:28:32 +0000
+Subject: [PATCH] =?UTF-8?q?Certificat=20du=20jour,=20la=20limite=20des=20c?=
+ =?UTF-8?q?ertificats=20:=20reprise=20apr=C3=A8s=20le=20V=C3=A9rificateur?=
+ =?UTF-8?q?=20(mode=20observer=20par=20d=C3=A9faut)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Le rang ne protège que des fabrications arrivées chez Apple (/builds,
+  supposé de mémoire) : un certificat sans fabrication plus récent que la
+  dernière arrivée est incertain, jamais révoqué ; un plus ancien part d'abord.
+- Doutes, rien n'est révoqué : aucune version ou aucune fabrication lue, une
+  liste sans tableau data, un lien de version sans data, un lien null hors
+  préparation, une fabrication illisible.
+- Une version n'est sans risque que si chacun de ses états présents le dit
+  (appVersionState, appStoreState) ; aucun état : protégée.
+- REVOCATION_DES_ANCIENS=observer par défaut (workflow) : l'outil écrit les
+  versions, les fabrications et « révoquerait : fabrication N », sans aucun
+  DELETE ; « revoquer » seulement après lecture d'un journal réel et l'accord
+  du porteur.
+- Message du 409 : le guide est à mettre à jour avant de le renvoyer.
+- Essais : 15 (chemin A, versions vides, lien null, deux états, DELETE refusé,
+  versions en plusieurs pages, dates « +0000 », mode observer).
+
+Migration : non.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ .github/workflows/app-testflight.yml          |  15 +-
+ jeu/DECISIONS-TECHNIQUES.md                   |   2 +-
+ jeu/outils/fabrication/certificat-du-jour.ts  | 236 ++++++---
+ .../certificat-du-jour-sans-base.test.ts      | 498 ++++++++++++------
+ 4 files changed, 515 insertions(+), 236 deletions(-)
+
+diff --git a/.github/workflows/app-testflight.yml b/.github/workflows/app-testflight.yml
+index 18559efb..e34597bb 100644
+--- a/.github/workflows/app-testflight.yml
++++ b/.github/workflows/app-testflight.yml
+@@ -61,9 +61,13 @@
+ #                  retirés à la fin ; si une fabrication est partie, ils restent (l'aide d'Apple : une fabrication déposée
+ #                  mais pas encore soumise à la relecture peut devenir invalide si son certificat est révoqué).
+ #                  Apple limite ces certificats (refus « HTTP 409 », exécution 27, avec trois en place) : avant de créer
+-#                  celui du jour, l'outil révoque les plus anciens des siens, reconnus à leurs profils, pour n'en laisser
+-#                  que deux ; jamais les deux plus récents, jamais celui d'une fabrication rattachée à une version de
+-#                  l'App Store en cours, jamais un autre certificat ; dans le doute, rien (en-tête de certificat-du-jour.ts).
++#                  celui du jour, l'outil lit ses certificats, les fabrications arrivées chez Apple et les versions de
++#                  l'App Store, l'écrit au journal, et choisit les plus anciens des siens à révoquer pour n'en laisser que
++#                  deux ; jamais ceux des deux dernières fabrications arrivées, d'une version en cours, ni un certificat
++#                  incertain ou d'un autre type ; dans le doute, rien (en-tête de certificat-du-jour.ts). Tant que
++#                  REVOCATION_DES_ANCIENS vaut « observer » (étape « Certificat et profils du jour »), il écrit
++#                  « révoquerait » et ne révoque rien : « revoquer » ne s'y écrit qu'après lecture d'un journal réel, avec
++#                  l'accord du porteur.
+ #     nuage        l'ancien chemin : l'export signé par Apple, dans le nuage (refusé trois fois le 22 décembre 2026).
+ #
+ # Numéro de fabrication : celui de l'exécution de ce workflow (github.run_number), qui ne fait que monter ; Apple demande
+@@ -322,6 +326,9 @@ jobs:
+           ASC_CLE_ID: ${{ secrets.ASC_CLE_ID }}
+           ASC_EMETTEUR_ID: ${{ secrets.ASC_EMETTEUR_ID }}
+           APPLE_ID_EQUIPE: ${{ secrets.APPLE_ID_EQUIPE }}
++          # « observer » : les anciens certificats ne sont jamais révoqués, l'outil écrit ce qu'il révoquerait. « revoquer »
++          # seulement après lecture d'un journal réel en mode observer, et avec l'accord du porteur (en-tête).
++          REVOCATION_DES_ANCIENS: observer
+         run: |
+           umask 077
+           d="$RUNNER_TEMP/cles/du-jour"
+@@ -333,7 +340,7 @@ jobs:
+           /usr/bin/openssl req -new -key "$d/cle.pem" -subj "/CN=Elenchos/C=FR" -out "$d/demande.pem" > /dev/null 2>&1 || { echo "échoué : demande de certificat"; exit 1; }
+           # etat.json, écrit à chaque pièce créée, sert au retrait de la fin (étape « Effacer… »), même après un échec ici.
+           ASC_CLE_P8_CHEMIN="$RUNNER_TEMP/cles/cle-asc.p8" node outils/fabrication/certificat-du-jour.ts creer "$d/demande.pem" "$d" > "$d/api.log" 2>&1 || {
+-            masquer < "$d/api.log" | tail -20 || true
++            masquer < "$d/api.log" | tail -60 || true
+             echo "échoué : certificat du jour ; ce qui a déjà été créé est retiré à la fin"
+             exit 1
+           }
+diff --git a/jeu/DECISIONS-TECHNIQUES.md b/jeu/DECISIONS-TECHNIQUES.md
+index 32e51d7a..9a855400 100644
+--- a/jeu/DECISIONS-TECHNIQUES.md
++++ b/jeu/DECISIONS-TECHNIQUES.md
+@@ -321,7 +321,7 @@ jeu/
+ - **Les testeurs** : le porteur, testeur interne, sans relecture, dès l'étape 1 **sous réserve de la réponse du porteur à la question de D-064** ; si elle est « à l'étape 4 », le compte du porteur, `COMPTE_PORTEUR` et les trois soirs de vérification passent à l'étape 4 (D-068). Ses amis, testeurs externes, par le lien public, après la relecture d'Apple (plan de D-064).
+ 
+ - **Le certificat du jour (22 décembre 2026 au soir, après le troisième refus)** : nouvelle option `signature_export` d'`app-testflight.yml`, par défaut `certificat-du-jour` ; l'ancien chemin reste sous `nuage`. La clé d'API crée, pour l'exécution, un certificat Apple Distribution (clé privée née sur la machine, jamais sortie) et deux profils App Store (`jeu/outils/fabrication/certificat-du-jour.ts`) ; l'export est signé sur la machine ; `altool --validate-app` valide sans rien déposer (deux fois au plus) ; si Apple refuse la signature, chaque binaire est signé de nouveau avec une exigence qui ne cite que l'identifiant et l'équipe ; l'envoi part par altool, deux tentatives au plus. Le certificat est révoqué si rien n'est parti, ou si Apple a écrit son refus ; il est gardé si l'envoi a commencé ou si son sort est incertain. Le journal ne dit pas si le nom du titulaire a des lettres accentuées, ni sous quelle forme ; il dit seulement, par oui ou non, si ce nom est écrit pareil dans la signature et dans le certificat. **Premier essai, le 23 décembre 2026 (exécution 51312187752, f383ba0) : envoi accepté par Apple, fabrication 18.** La signature de l'export a suffi : le fichier n'a pas eu à être signé de nouveau. Défaut à corriger à la prochaine modification de l'outil : la validation d'Apple répond désormais « VERIFY SUCCEEDED », et `juger` ne reconnaît pas encore cette formule. Le cas est tenu pour passé, ce qui est sans danger. Diagnostic : `docs/etape-6/rapports/refus-apple-3-diagnostic.md` ; relecture du code : `docs/etape-6/rapports/certificat-du-jour-revue.md` (OK avec corrections, appliquées). Jamais essayé sur un Mac avant le premier envoi. Le plan B (`app-testflight-manuelle.yml`) passe au rang suivant.
+-- **La limite des certificats (28 décembre 2026, après l'exécution 27 ; à mettre en ligne après la réponse d'Apple, avec l'accord du porteur)** : chaque fabrication envoyée garde son certificat, et Apple refuse le suivant (« HTTP 409 […] You already have a current Distribution certificate », trois certificats de l'outil en place ; avec deux, l'exécution 25 avait pu créer le sien). Avant de créer le certificat du jour, `certificat-du-jour.ts` (`faireDeLaPlace`) compte les certificats `DISTRIBUTION` de l'outil, reconnus à leurs profils « Elenchos <numéro> <exécution>-<tentative> … » (l'API ne dit pas qui a créé un certificat) ; s'ils sont plus de deux, il révoque les plus anciens (par numéro de fabrication) jusqu'à deux. Jamais révoqués : les deux plus récents ; celui de toute fabrication rattachée à une version de l'App Store ni en vente ni remplacée ; tout certificat d'un autre type ou sans profil de l'outil (« iOS Distribution » du plan B, « Distribution Managed »). Rien n'est révoqué si une lecture échoue ou si les protégés ne laissent pas la place : la création est alors tentée comme avant, et un refus d'Apple arrête l'exécution avant toute fabrication, avec le renvoi au guide `docs/etape-6/sortie/retirer-un-certificat.md`. Essais sans Apple : `tests/socle/certificat-du-jour-sans-base.test.ts` (un faux App Store Connect).
++- **La limite des certificats (28 décembre 2026, après l'exécution 27 ; à mettre en ligne après la réponse d'Apple, avec l'accord du porteur ; en mode observer jusqu'à la lecture d'un journal réel)** : chaque fabrication envoyée garde son certificat, et Apple refuse le suivant (« HTTP 409 […] You already have a current Distribution certificate », trois certificats de l'outil en place ; avec deux, l'exécution 25 avait pu créer le sien). Avant de créer le certificat du jour, `certificat-du-jour.ts` (`faireDeLaPlace`) lit les certificats `DISTRIBUTION` de l'outil, reconnus à leurs profils valables « Elenchos <numéro> <exécution>-<tentative> … » (l'API ne dit pas qui a créé un certificat), les fabrications arrivées chez Apple (`/builds?filter[app]=…`) et les versions de l'App Store (`appStoreVersions?include=build`), toutes lectures supposées de mémoire, et l'écrit au journal (états, fabrications, sort de chaque certificat). S'ils sont plus de deux, il choisit les plus anciens à révoquer jusqu'à deux. Jamais choisis : ceux des deux dernières fabrications arrivées ; celui d'une fabrication rattachée à une version qui n'est pas sans risque (en vente ou remplacée, selon chacun de ses états présents) ; un certificat sans fabrication arrivée plus récent que la dernière arrivée (incertain) ; tout certificat d'un autre type ou sans profil valable de l'outil (« iOS Distribution » du plan B, « Distribution Managed »). Rien n'est choisi si une lecture échoue ou se lit mal (aucune version, aucune fabrication, une liste sans tableau, un lien de version sans `data`, une version sans fabrication hors préparation), ni si les protégés ne laissent pas la place ; la création est alors tentée comme avant, et un refus d'Apple arrête l'exécution avant toute fabrication. Le réglage `REVOCATION_DES_ANCIENS` (étape « Certificat et profils du jour » d'`app-testflight.yml`) vaut `observer` : l'outil écrit « révoquerait : fabrication N » et ne révoque rien ; `revoquer` ne s'y écrit qu'après lecture d'un journal réel et l'accord permanent du porteur (D-102 point 3). Modifie D-096 point 1 (« il est gardé sinon ») une fois allumé. Essais sans Apple : `tests/socle/certificat-du-jour-sans-base.test.ts` (un faux App Store Connect).
+ 
+ ### 1.16 Le cercle de démonstration, pour le relecteur d'Apple
+ 
+diff --git a/jeu/outils/fabrication/certificat-du-jour.ts b/jeu/outils/fabrication/certificat-du-jour.ts
+index 4e8441fd..2b156296 100644
+--- a/jeu/outils/fabrication/certificat-du-jour.ts
++++ b/jeu/outils/fabrication/certificat-du-jour.ts
+@@ -14,21 +14,34 @@
+ //
+ // La place (faireDeLaPlace, avant toute création). Chaque fabrication envoyée garde son certificat : ils s'accumulent,
+ // et Apple refuse le suivant (exécution 27, 28 décembre 2026 : « HTTP 409 […] You already have a current Distribution
+-// certificate », avec trois certificats de la clé en place ; deux en place, l'exécution 25 avait pu en créer un).
+-// Avant de créer, on compte donc les certificats « Distribution » de cet outil, reconnus à leurs profils, dont le nom
+-// porte le numéro de la fabrication (« Elenchos 28 <exécution>-<tentative> application ») : l'API ne dit pas qui a
+-// créé un certificat. S'ils sont plus de GARDES, on révoque les plus anciens, jusqu'à GARDES. Jamais révoqués :
+-//   - les GARDES plus récents (par numéro de fabrication) : la dernière fabrication envoyée et celle d'avant ;
+-//   - celui de toute fabrication rattachée à une version de l'App Store qui n'est ni en vente ni remplacée (en
+-//     préparation, en attente de relecture, en relecture, refusée, acceptée et pas encore publiée…) ;
+-//   - tout autre certificat : d'un autre type (« iOS Distribution » du plan B, par exemple), sans profil de cet outil
+-//     (« Distribution Managed », un certificat fait à la main), ou dont les profils ne sont plus valables.
+-// Si la liste des versions ne se lit pas, ou si les certificats protégés suffisent à remplir la place, rien n'est
+-// révoqué : la création est tentée quand même, et un refus d'Apple arrête l'exécution avant toute fabrication.
++// certificate », avec trois certificats de l'outil en place ; deux en place, l'exécution 25 avait pu en créer un).
++// Avant de créer, l'outil lit (rien que des lectures) :
++//   - les certificats « Distribution » qu'il a faits, reconnus à leurs profils valables, dont le nom porte le numéro de
++//     la fabrication (« Elenchos 28 <exécution>-<tentative> application ») : l'API ne dit pas qui a créé un certificat ;
++//   - les fabrications arrivées chez Apple (leur numéro) et les versions de l'App Store (leurs états, leur fabrication).
++// Il écrit toujours ce qu'il a lu : chaque version (états, fabrication, protégée ou non), chaque certificat de l'outil
++// (arrivée chez Apple ou non, et son sort). S'il y a plus de GARDES certificats de l'outil, il choisit les plus anciens
++// à révoquer, jusqu'à GARDES. Ce que le code garantit, quel que soit le réglage :
++//   - jamais révoqué : un certificat d'une des GARDES fabrications arrivées chez Apple les plus récentes (par numéro) ;
++//     un certificat d'une fabrication rattachée à une version de l'App Store qui n'est pas sans risque (en vente ou
++//     remplacée, et seulement si chaque état présent le dit) ; un certificat sans fabrication arrivée, plus récent que
++//     la dernière fabrication arrivée de l'outil (incertain : sa fabrication est peut-être en route) ; tout certificat
++//     d'un autre type (« iOS Distribution » du plan B), sans profil valable de l'outil (« Distribution Managed », un
++//     certificat fait à la main) ;
++//   - partent d'abord les certificats sans fabrication arrivée plus anciens que la dernière arrivée, puis les plus
++//     anciens des autres ;
++//   - rien n'est choisi si une lecture échoue ou se lit mal (aucune version, aucune fabrication, une liste sans
++//     tableau, un lien de version sans data, une fabrication de version illisible, une version sans fabrication hors
++//     préparation), ni si les protégés ne laissent pas la place d'en révoquer assez ; la création est alors tentée
++//     comme avant, et un refus d'Apple arrête l'exécution avant toute fabrication.
++// Le réglage REVOCATION_DES_ANCIENS : « observer » par défaut (et pour toute autre valeur) : l'outil écrit
++// « révoquerait : fabrication N » et ne révoque rien. « revoquer » seulement : il révoque. Les noms des états et la
++// forme des réponses viennent de mémoire, jamais vus contre Apple : la révocation ne s'allume qu'après lecture d'un
++// journal réel en mode observer, et avec l'accord du porteur.
+ //
+-// Ce qui est écrit : « juste », « réussi », « à voir » ou « échoué », et des numéros de fabrication, jamais un nom ni
+-// le contenu d'un certificat ; le workflow fait encore passer cette sortie par masquer.pl. etat.json est réécrit à
+-// chaque pièce créée : un échec au milieu laisse de quoi tout retirer.
++// Ce qui est écrit : « juste », « réussi », « à voir » ou « échoué », des numéros de fabrication et des états d'Apple,
++// jamais un nom ni le contenu d'un certificat ; le workflow fait encore passer cette sortie par masquer.pl. etat.json
++// est réécrit à chaque pièce créée : un échec au milieu laisse de quoi tout retirer.
+ 
+ import { createPrivateKey, sign } from 'node:crypto';
+ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+@@ -43,9 +56,19 @@ export const GARDES = 2;
+ /** Le nom des profils que fait cet outil (creer, plus bas) : le numéro de fabrication, puis l'exécution. */
+ export const NOM_DE_NOS_PROFILS = /^Elenchos (\d+) \d+-\d+ (application|extension)$/;
+ 
+-/** Les états d'une version de l'App Store où sa fabrication ne craint plus la révocation : en vente, ou remplacée. */
++/**
++ * Les états d'une version de l'App Store où sa fabrication ne craint plus la révocation : en vente, ou remplacée. De
++ * mémoire : READY_FOR_SALE (appStoreState) et READY_FOR_DISTRIBUTION (appVersionState) disent « en vente ». Une version
++ * n'est sans risque que si chacun de ses états présents est dans cette liste.
++ */
+ export const VERSIONS_SANS_RISQUE = new Set(['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION']);
+ 
++/** La seule version qui peut n'avoir aucune fabrication rattachée. */
++export const EN_PREPARATION = 'PREPARE_FOR_SUBMISSION';
++
++/** Le réglage qui allume la révocation ; toute autre valeur, ou aucune, ne fait qu'observer. */
++export const REGLAGE = 'REVOCATION_DES_ANCIENS';
++
+ interface Etat {
+   certificat: string;
+   profils: string[];
+@@ -53,18 +76,23 @@ interface Etat {
+ 
+ export interface CertificatDeLOutil {
+   id: string;
+-  /** Le plus grand numéro de fabrication écrit dans le nom de ses profils. */
++  /** Le plus grand numéro de fabrication écrit dans le nom de ses profils valables. */
+   numero: number;
+   /** expirationDate, telle qu'Apple la donne. */
+   expiration: string;
++  /** Une fabrication de ce numéro est arrivée chez Apple. */
++  arrivee: boolean;
+ }
+ 
++export type Sort = 'rang' | 'version' | 'incertain' | 'revoquer' | 'reste';
++
+ export interface Plan {
+-  /** Du plus récent au plus ancien. */
+-  gardes: CertificatDeLOutil[];
+-  /** Du plus ancien au plus récent. */
++  /** Le sort de chaque certificat (par identifiant) : protégé par le rang, par une version, incertain, à révoquer, ou
++   * révocable mais pas nécessaire. */
++  sorts: Map<string, Sort>;
++  /** Dans l'ordre où ils partent. */
+   revoquer: CertificatDeLOutil[];
+-  /** Les places qui manqueraient encore : les certificats protégés sont trop nombreux, et rien n'est révoqué. */
++  /** Les places qui manqueraient encore : les protégés sont trop nombreux, et rien n'est révoqué. */
+   manque: number;
+ }
+ 
+@@ -106,7 +134,7 @@ async function appel(methode: string, chemin: string, corps?: object): Promise<a
+   return texte ? JSON.parse(texte) : {};
+ }
+ 
+-/** Toutes les pages d'une liste (links.next), vingt au plus. */
++/** Toutes les pages d'une liste (links.next), vingt au plus. Une réponse sans tableau data est une erreur. */
+ async function lister(chemin: string): Promise<{ data: any[]; included: any[] }> {
+   const data: any[] = [];
+   const included: any[] = [];
+@@ -114,7 +142,8 @@ async function lister(chemin: string): Promise<{ data: any[]; included: any[] }>
+   for (let page = 0; suivant !== undefined; page += 1) {
+     if (page === 20) throw new Error(`GET ${chemin.split('?')[0]} : plus de vingt pages`);
+     const r = await appel('GET', suivant);
+-    data.push(...(Array.isArray(r.data) ? r.data : []));
++    if (!Array.isArray(r?.data)) throw new Error(`GET ${chemin.split('?')[0]} : réponse sans liste`);
++    data.push(...r.data);
+     included.push(...(Array.isArray(r.included) ? r.included : []));
+     suivant = typeof r.links?.next === 'string' ? r.links.next : undefined;
+   }
+@@ -122,19 +151,35 @@ async function lister(chemin: string): Promise<{ data: any[]; included: any[] }>
+ }
+ 
+ /**
+- * Ce qu'il faut révoquer pour qu'il ne reste que GARDES certificats de l'outil. Protégés : les GARDES plus récents
+- * (numéro de fabrication, puis expiration), et ceux dont le numéro est dans enVersion. Rien n'est révoqué si les
+- * certificats non protégés ne suffisent pas à faire toute la place : une révocation qui ne suffit pas ne sert à rien.
++ * Le choix, sans Apple. Protégés : les certificats des GARDES plus grands numéros arrivés chez Apple (tous ceux de ces
++ * numéros) ; ceux dont le numéro est dans enVersion ; ceux sans fabrication arrivée et plus récents que la dernière
++ * arrivée (incertains). Partent d'abord les sans-fabrication plus anciens, puis les arrivés, du plus ancien au plus
++ * récent. Rien n'est révoqué si cela ne suffit pas à revenir à GARDES : une révocation qui ne suffit pas ne sert à rien.
+  */
+ export function planDeRevocation(certificats: readonly CertificatDeLOutil[], enVersion: ReadonlySet<number>): Plan {
+   const instant = (c: CertificatDeLOutil): number => Date.parse(c.expiration) || 0;
+-  const recents = [...certificats].sort((a, b) => b.numero - a.numero || instant(b) - instant(a));
+-  const exces = recents.length - GARDES;
+-  if (exces <= 0) return { gardes: recents, revoquer: [], manque: 0 };
+-  const candidats = recents.slice(GARDES).filter((c) => !enVersion.has(c.numero)).reverse();
+-  if (candidats.length < exces) return { gardes: recents, revoquer: [], manque: exces - candidats.length };
++  const anciens = [...certificats].sort((a, b) => a.numero - b.numero || instant(a) - instant(b));
++  const arrives = [...new Set(anciens.filter((c) => c.arrivee).map((c) => c.numero))].sort((a, b) => b - a);
++  const parLeRang = new Set(arrives.slice(0, GARDES));
++  // Sans aucune fabrication arrivée, tout certificat sans fabrication est incertain.
++  const derniere = arrives[0] ?? Number.NEGATIVE_INFINITY;
++  const sorts = new Map<string, Sort>();
++  for (const c of anciens) {
++    if (c.arrivee && parLeRang.has(c.numero)) sorts.set(c.id, 'rang');
++    else if (enVersion.has(c.numero)) sorts.set(c.id, 'version');
++    else if (!c.arrivee && c.numero >= derniere) sorts.set(c.id, 'incertain');
++    else sorts.set(c.id, 'reste');
++  }
++  const exces = anciens.length - GARDES;
++  if (exces <= 0) return { sorts, revoquer: [], manque: 0 };
++  const candidats = [
++    ...anciens.filter((c) => sorts.get(c.id) === 'reste' && !c.arrivee),
++    ...anciens.filter((c) => sorts.get(c.id) === 'reste' && c.arrivee),
++  ];
++  if (candidats.length < exces) return { sorts, revoquer: [], manque: exces - candidats.length };
+   const revoquer = candidats.slice(0, exces);
+-  return { gardes: recents.filter((c) => !revoquer.includes(c)), revoquer, manque: 0 };
++  for (const c of revoquer) sorts.set(c.id, 'revoquer');
++  return { sorts, revoquer, manque: 0 };
+ }
+ 
+ /**
+@@ -143,7 +188,7 @@ export function planDeRevocation(certificats: readonly CertificatDeLOutil[], enV
+  * donc jamais compté. Un certificat qu'on ne reconnaît pas n'est jamais révoqué, et ne fait monter aucun autre dans
+  * l'ordre : ne pas le reconnaître ne peut que protéger davantage.
+  */
+-async function certificatsDeLOutil(): Promise<{ deLOutil: CertificatDeLOutil[]; autres: number }> {
++async function certificatsDeLOutil(): Promise<{ deLOutil: Omit<CertificatDeLOutil, 'arrivee'>[]; autres: number }> {
+   const distribution = (await lister('/certificates?filter[certificateType]=DISTRIBUTION&limit=200')).data.filter(
+     (c) => c?.type === 'certificates' && c.attributes?.certificateType === 'DISTRIBUTION',
+   );
+@@ -158,7 +203,7 @@ async function certificatsDeLOutil(): Promise<{ deLOutil: CertificatDeLOutil[];
+       numeros.set(id, Math.max(numeros.get(id) ?? 0, numero));
+     }
+   }
+-  const deLOutil: CertificatDeLOutil[] = [];
++  const deLOutil: Omit<CertificatDeLOutil, 'arrivee'>[] = [];
+   for (const c of distribution) {
+     const numero = numeros.get(String(c.id));
+     if (numero !== undefined) deLOutil.push({ id: String(c.id), numero, expiration: String(c.attributes?.expirationDate ?? '') });
+@@ -166,81 +211,131 @@ async function certificatsDeLOutil(): Promise<{ deLOutil: CertificatDeLOutil[];
+   return { deLOutil, autres: distribution.length - deLOutil.length };
+ }
+ 
++interface LuChezApple {
++  /** Les numéros des fabrications arrivées chez Apple. */
++  arrivees: Set<number>;
++  /** Les numéros des fabrications rattachées à une version qui n'est pas sans risque. */
++  enVersion: Set<number>;
++  /** Une ligne par version lue, pour le journal. */
++  lignes: string[];
++}
++
+ /**
+- * Les numéros des fabrications rattachées à une version de l'App Store qui n'est ni en vente ni remplacée ; une phrase
+- * si cela ne se lit pas sûrement (alors rien ne sera révoqué).
++ * Les fabrications et les versions de l'application, lues de mémoire de l'API (jamais vues contre Apple) :
++ * GET /apps?filter[bundleId]=…, GET /builds?filter[app]=… (attributes.version : le numéro de fabrication),
++ * GET /apps/{id}/appStoreVersions?include=build (attributes.appVersionState et appStoreState ;
++ * relationships.build.data : null si aucune fabrication n'est rattachée ; la fabrication dans included). Une phrase,
++ * au lieu du résultat, si quelque chose se lit mal : alors rien ne sera révoqué.
+  */
+-async function fabricationsEnVersion(application: string): Promise<Set<number> | string> {
++async function lireChezApple(application: string): Promise<LuChezApple | string> {
+   const apps = (await lister(`/apps?filter[bundleId]=${encodeURIComponent(application)}&limit=200`)).data.filter(
+     (a) => a?.attributes?.bundleId === application,
+   );
+   const app = apps.length === 1 ? apps[0] : undefined;
+   if (!app) return `l'application est ${apps.length} fois dans App Store Connect (attendu : une)`;
+-  const { data, included } = await lister(`/apps/${encodeURIComponent(String(app.id))}/appStoreVersions?include=build&limit=200`);
++  const idApp = encodeURIComponent(String(app.id));
++  const arrivees = new Set<number>();
++  for (const b of (await lister(`/builds?filter[app]=${idApp}&limit=200`)).data) {
++    const version = String(b?.attributes?.version ?? '');
++    if (b?.type === 'builds' && /^\d+$/.test(version)) arrivees.add(Number(version));
++  }
++  if (arrivees.size === 0) return 'aucune fabrication arrivée chez Apple lue (attendu : au moins une)';
++  const { data, included } = await lister(`/apps/${idApp}/appStoreVersions?include=build&limit=200`);
++  if (data.length === 0) return "aucune version de l'App Store lue (attendu : au moins une)";
+   const fabrications = new Map<string, string>();
+   for (const i of included) if (i?.type === 'builds') fabrications.set(String(i.id), String(i.attributes?.version ?? ''));
+-  const numeros = new Set<number>();
++  const enVersion = new Set<number>();
++  const lignes: string[] = [];
+   for (const v of data) {
+-    const etat = String(v?.attributes?.appVersionState ?? v?.attributes?.appStoreState ?? '');
+-    if (VERSIONS_SANS_RISQUE.has(etat)) continue;
++    const etats = ['appVersionState', 'appStoreState']
++      .map((cle) => [cle, v?.attributes?.[cle]] as const)
++      .filter((e): e is readonly [string, string] => typeof e[1] === 'string' && e[1] !== '');
++    const nom = `version ${String(v?.attributes?.versionString ?? '?')} (${etats.length === 0 ? 'aucun état' : etats.map(([cle, e]) => `${cle} ${e}`).join(', ')})`;
+     const lien = v?.relationships?.build?.data;
+-    if (lien === null) continue; // aucune fabrication rattachée à cette version
++    // Sans data, même pour une version en vente : la fabrication n'a pas été demandée (include ignoré ?) ; la lecture
++    // ne ressemble pas à ce qu'on attend, c'est un doute.
++    if (lien === undefined) return `${nom} : le lien vers sa fabrication manque (include=build ignoré ?)`;
+     const numero = lien?.type === 'builds' ? fabrications.get(String(lien.id)) : undefined;
+-    if (numero === undefined || !/^\d+$/.test(numero)) return 'la fabrication rattachée à une version ne se lit pas';
+-    numeros.add(Number(numero));
++    const fabrication = numero !== undefined && /^\d+$/.test(numero) ? Number(numero) : undefined;
++    const quelle = fabrication === undefined ? (lien === null ? 'aucune fabrication' : 'fabrication illisible') : `fabrication ${fabrication}`;
++    if (etats.length > 0 && etats.every(([, e]) => VERSIONS_SANS_RISQUE.has(e))) {
++      lignes.push(`${nom}, ${quelle} : sans risque, ne protège rien`);
++      continue;
++    }
++    if (lien === null && etats.length > 0 && etats.every(([, e]) => e === EN_PREPARATION)) {
++      lignes.push(`${nom}, ${quelle} : en préparation, ne protège rien`);
++      continue;
++    }
++    if (fabrication === undefined) return `${nom}, ${quelle} : la fabrication de cette version ne se lit pas`;
++    enVersion.add(fabrication);
++    lignes.push(`${nom}, ${quelle} : protégée`);
+   }
+-  return numeros;
++  return { arrivees, enVersion, lignes };
+ }
+ 
+-const liste = (certificats: readonly CertificatDeLOutil[]): string =>
+-  certificats.length === 0 ? 'aucune' : certificats.map((c) => String(c.numero)).join(', ');
++const SORTS: Record<Sort, string> = {
++  rang: `gardé (une des ${GARDES} dernières fabrications arrivées)`,
++  version: "gardé (rattaché à une version de l'App Store en cours)",
++  incertain: 'gardé (incertain : sa fabrication est peut-être en route)',
++  revoquer: 'à révoquer',
++  reste: 'révocable, pas nécessaire',
++};
++
++const erreur = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+ 
+ /**
+- * Avant la création : révoque les plus anciens certificats de l'outil, s'il le faut et si c'est sans danger. Ne lève
+- * jamais d'erreur : une lecture qui échoue ne révoque rien, et la création est tentée comme avant.
++ * Avant la création : lit tout, écrit ce qu'il a lu, puis révoque les plus anciens certificats de l'outil s'il le faut,
++ * si c'est sans danger, et seulement si REVOCATION_DES_ANCIENS vaut « revoquer » (sinon il écrit ce qu'il révoquerait).
++ * Ne lève jamais d'erreur : une lecture qui échoue ne révoque rien, et la création est tentée comme avant.
+  */
+ export async function faireDeLaPlace(application: string): Promise<void> {
+-  let deLOutil: CertificatDeLOutil[];
+-  let autres: number;
++  const revoquer = process.env[REGLAGE] === 'revoquer';
++  const refus = revoquer ? "aucun n'est révoqué" : "rien n'aurait été révoqué (mode observer)";
++  let lus: Awaited<ReturnType<typeof certificatsDeLOutil>>;
+   try {
+-    ({ deLOutil, autres } = await certificatsDeLOutil());
++    lus = await certificatsDeLOutil();
+   } catch (e) {
+-    console.log(`à voir : les certificats en place ne se lisent pas (${e instanceof Error ? e.message : String(e)}) ; aucun n'est révoqué`);
++    console.log(`à voir : les certificats en place ne se lisent pas (${erreur(e)}) ; ${refus}`);
+     return;
+   }
+-  if (autres > 0) {
+-    console.log(`à voir : ${autres} autre(s) certificat(s) Distribution sans profil de cet outil dans le compte ; aucun n'est touché`);
++  if (lus.autres > 0) console.log(`à voir : ${lus.autres} autre(s) certificat(s) Distribution sans profil de cet outil dans le compte ; aucun n'est touché`);
++  let chezApple: LuChezApple | string;
++  try {
++    chezApple = await lireChezApple(application);
++  } catch (e) {
++    chezApple = erreur(e);
+   }
+-  if (deLOutil.length <= GARDES) {
+-    console.log(`juste : ${deLOutil.length} certificat(s) Distribution de cet outil en place (fabrications : ${liste(planDeRevocation(deLOutil, new Set()).gardes)}) ; aucun n'est révoqué`);
++  if (typeof chezApple === 'string') {
++    console.log(`à voir : ${lus.deLOutil.length} certificat(s) Distribution de cet outil en place, mais les fabrications ou les versions de l'App Store ne se lisent pas (${chezApple}) ; ${refus}`);
+     return;
+   }
+-  let enVersion: Set<number> | string;
+-  try {
+-    enVersion = await fabricationsEnVersion(application);
+-  } catch (e) {
+-    enVersion = e instanceof Error ? e.message : String(e);
++  for (const l of chezApple.lignes) console.log(`juste : lu : ${l}`);
++  const arrivees = chezApple.arrivees;
++  const deLOutil = lus.deLOutil.map((c) => ({ ...c, arrivee: arrivees.has(c.numero) }));
++  const plan = planDeRevocation(deLOutil, chezApple.enVersion);
++  for (const c of [...deLOutil].sort((a, b) => b.numero - a.numero)) {
++    console.log(`juste : lu : certificat de la fabrication ${c.numero} (${c.arrivee ? 'arrivée chez Apple' : 'pas arrivée chez Apple'}) : ${SORTS[plan.sorts.get(c.id) ?? 'reste']}`);
+   }
+-  if (typeof enVersion === 'string') {
+-    console.log(`à voir : ${deLOutil.length} certificats Distribution de cet outil en place, mais les versions de l'App Store ne se lisent pas (${enVersion}) ; aucun n'est révoqué`);
++  if (deLOutil.length <= GARDES) {
++    console.log(`juste : ${deLOutil.length} certificat(s) Distribution de cet outil en place, ${GARDES} au plus : aucun n'est à révoquer`);
+     return;
+   }
+-  const plan = planDeRevocation(deLOutil, enVersion);
+   if (plan.revoquer.length === 0) {
+-    console.log(
+-      `à voir : ${deLOutil.length} certificats Distribution de cet outil en place (fabrications : ${liste(plan.gardes)}) ; les protégés (les ${GARDES} plus récents, et ceux d'une version de l'App Store en cours) ne laissent pas la place d'en révoquer assez : aucun n'est révoqué`,
+-    );
++    console.log(`à voir : ${deLOutil.length} certificats Distribution de cet outil en place ; les protégés ne laissent pas la place d'en révoquer assez (il en manque ${plan.manque}) : ${refus}`);
+     return;
+   }
+   for (const c of plan.revoquer) {
++    if (!revoquer) {
++      console.log(`à voir : révoquerait : fabrication ${c.numero} (mode observer : rien n'est révoqué ; ${REGLAGE}=revoquer l'allume)`);
++      continue;
++    }
+     try {
+       await appel('DELETE', `/certificates/${encodeURIComponent(c.id)}`);
+       console.log(`réussi : ancien certificat révoqué (fabrication ${c.numero})`);
+     } catch (e) {
+-      console.log(`à voir : l'ancien certificat de la fabrication ${c.numero} n'a pas pu être révoqué (${e instanceof Error ? e.message : String(e)})`);
++      console.log(`à voir : l'ancien certificat de la fabrication ${c.numero} n'a pas pu être révoqué (${erreur(e)})`);
+     }
+   }
+-  console.log(`juste : certificats gardés (fabrications : ${liste(plan.gardes)})`);
+ }
+ 
+ async function idPaquet(identifiant: string): Promise<string> {
+@@ -271,8 +366,9 @@ export async function creer(demande: string, dossier: string): Promise<void> {
+   } catch (e) {
+     const message = e instanceof Error ? e.message : String(e);
+     if (!message.includes('HTTP 409')) throw e;
++    const fait = process.env[REGLAGE] === 'revoquer' ? "aucun certificat protégé n'a été révoqué" : "mode observer, aucun certificat n'a été révoqué";
+     throw new Error(
+-      `${message} ; la limite des certificats Distribution est atteinte, et aucun certificat protégé n'a été révoqué : rien n'est créé (guide : docs/etape-6/sortie/retirer-un-certificat.md, sans toucher aux ${GARDES} plus récents)`,
++      `${message} ; la limite des certificats Distribution est atteinte, et ${fait} : rien n'est créé (guide à mettre à jour avant de le renvoyer : docs/etape-6/sortie/retirer-un-certificat.md ; ne jamais toucher aux certificats gardés écrits plus haut)`,
+     );
+   }
+   etat.certificat = String(c.data.id);
+diff --git a/jeu/tests/socle/certificat-du-jour-sans-base.test.ts b/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
+index bc70f10b..f1f16060 100644
+--- a/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
++++ b/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
+@@ -1,9 +1,10 @@
+ // Le certificat du jour (outils/fabrication/certificat-du-jour.ts), sans base et sans Apple : un faux App Store
+-// Connect, à la place de fetch, garde les certificats, les profils et les versions d'un compte, et refuse un certificat
+-// de trop comme Apple l'a fait le 28 décembre 2026 (exécution 27 : HTTP 409 avec trois certificats de l'outil en place).
+-// Ce qui est vérifié : avant de créer, l'outil ne révoque que les plus anciens de ses propres certificats, jamais les
+-// deux plus récents, jamais celui d'une fabrication rattachée à une version en cours chez Apple, jamais un autre type
+-// ni un certificat sans profil de l'outil ; dans le doute, il ne révoque rien et la création est tentée comme avant.
++// Connect, à la place de fetch, garde les certificats, les profils, les fabrications arrivées et les versions d'un
++// compte, et refuse un certificat de trop comme Apple l'a fait le 28 décembre 2026 (exécution 27 : HTTP 409 avec trois
++// certificats de l'outil en place). Ce qui est vérifié : par défaut, l'outil n'observe que (« révoquerait ») ; allumé,
++// il ne révoque que les plus anciens de ses propres certificats, jamais ceux des deux dernières fabrications arrivées
++// chez Apple, d'une version en cours, ni un certificat incertain, d'un autre type ou sans profil de l'outil ; dans le
++// doute, il ne révoque rien et la création est tentée comme avant.
+ 
+ import assert from 'node:assert/strict';
+ import { generateKeyPairSync, verify } from 'node:crypto';
+@@ -17,6 +18,7 @@ import {
+   faireDeLaPlace,
+   GARDES,
+   planDeRevocation,
++  REGLAGE,
+   retirer,
+   type CertificatDeLOutil,
+ } from '../../outils/fabrication/certificat-du-jour.ts';
+@@ -30,20 +32,26 @@ const fetchDOrigine = globalThis.fetch;
+ 
+ type Certificat = { id: string; type: string; expiration: string; compte: boolean; revoque?: boolean };
+ type Profil = { id: string; nom: string; certificats: string[]; etat?: 'ACTIVE' | 'INVALID' };
+-type Version = { id: string; etat: string; fabrication: string | null };
++type Etats = { appVersionState?: string; appStoreState?: string };
++/** fabrication : son numéro, null (aucune rattachée), ou « illisible » (rattachée, sans numéro lisible). */
++type Version = { id: string; chaine: string; etats: Etats; fabrication: number | null | 'illisible' };
+ 
+ interface Compte {
+   certificats: Certificat[];
+   profils: Profil[];
+   versions: Version[];
+-  /** identifiant de fabrication → numéro (attributes.version) */
+-  fabrications: Record<string, string>;
++  /** Les numéros des fabrications arrivées chez Apple. */
++  arrivees: Set<number>;
+   /** Apple refuse un certificat Distribution de plus quand ceux qui comptent sont déjà ce nombre (constaté : 3). */
+   limite: number;
+-  /** Taille des pages des listes de certificats (pour suivre links.next). */
++  /** Taille des pages des listes (pour suivre links.next). */
+   page: number;
+   /** Chemins (sans la requête) qui répondent une erreur, et laquelle. */
+   pannes: Record<string, number>;
++  /** Chemins qui répondent 200 sans tableau data. */
++  sansListe: Set<string>;
++  /** Certificats dont la révocation est refusée. */
++  refusDeRevoquer: Set<string>;
+   /** Une page suivante qui mène hors de l'API. */
+   suivantAilleurs: boolean;
+   /** Les versions sont rendues sans leurs fabrications (include ignoré). */
+@@ -51,22 +59,25 @@ interface Compte {
+   /** Apple listerait encore les certificats révoqués (ce qu'on ne sait pas). */
+   revoquesListes: boolean;
+   appels: string[];
+-  /** Ce que le faux refuse (adresse, jeton) : une erreur avalée par l'outil reste visible ici. */
++  /** Ce que le faux refuse (adresse, jeton, filtre) : une erreur avalée par l'outil reste visible ici. */
+   ecarts: string[];
+   suivant: number;
+ }
+ 
+ let compte: Compte;
+ 
++/** Par défaut, une version en vente (la 20), pour que la liste des versions ne soit jamais vide sans le vouloir. */
+ function nouveauCompte(): Compte {
+   return {
+     certificats: [],
+     profils: [],
+-    versions: [],
+-    fabrications: {},
++    versions: [{ id: 'V0', chaine: '0.9', etats: { appVersionState: 'READY_FOR_DISTRIBUTION', appStoreState: 'READY_FOR_SALE' }, fabrication: 20 }],
++    arrivees: new Set([20]),
+     limite: 3,
+     page: 200,
+     pannes: {},
++    sansListe: new Set(),
++    refusDeRevoquer: new Set(),
+     suivantAilleurs: false,
+     sansInclude: false,
+     revoquesListes: false,
+@@ -76,13 +87,14 @@ function nouveauCompte(): Compte {
+   };
+ }
+ 
+-/** Un certificat de l'outil, avec ses deux profils, comme creer les laisse quand la fabrication est envoyée. */
+-function certificatDeLOutil(numero: number, expiration: string): string {
++/** Un certificat de l'outil, avec ses deux profils, comme creer les laisse quand il est gardé. */
++function certificatDeLOutil(numero: number, expiration: string, arrivee = true): string {
+   const id = `C${numero}`;
+   compte.certificats.push({ id, type: 'DISTRIBUTION', expiration, compte: true });
+   for (const role of ['application', 'extension']) {
+     compte.profils.push({ id: `P${numero}${role[0]}`, nom: `Elenchos ${numero} 2051${numero}-1 ${role}`, certificats: [id] });
+   }
++  if (arrivee) compte.arrivees.add(numero);
+   return id;
+ }
+ 
+@@ -94,14 +106,18 @@ function erreur(statut: number, detail: string): Response {
+   return reponse(statut, { errors: [{ status: String(statut), code: statut === 409 ? 'ENTITY_ERROR' : 'ERREUR', title: 'refus', detail }] });
+ }
+ 
+-function pageDe<T>(url: URL, tous: T[], enLigne: (x: T) => unknown): unknown {
++function page<T>(url: URL, tous: T[]): { morceau: T[]; links: { next?: string } } {
+   const debut = Number(url.searchParams.get('cursor') ?? '0');
+   const taille = Math.min(Number(url.searchParams.get('limit') ?? '200'), compte.page);
+-  const morceau = tous.slice(debut, debut + taille);
+   const suite = new URL(url);
+   suite.searchParams.set('cursor', String(debut + taille));
+   const next = debut + taille < tous.length ? (compte.suivantAilleurs ? `https://ailleurs.exemple.invalid/v1${url.pathname.slice(3)}` : suite.toString()) : undefined;
+-  return { data: morceau.map(enLigne), links: next ? { next } : {} };
++  return { morceau: tous.slice(debut, debut + taille), links: next ? { next } : {} };
++}
++
++function liste<T>(url: URL, tous: T[], enLigne: (x: T) => unknown): unknown {
++  const { morceau, links } = page(url, tous);
++  return { data: morceau.map(enLigne), links };
+ }
+ 
+ function jetonValable(entete: string | null): boolean {
+@@ -121,6 +137,7 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+   if (compte.ecarts.length > 0) return erreur(400, 'refusé par le faux');
+   const panne = compte.pannes[url.pathname];
+   if (panne) return erreur(panne, 'panne simulée');
++  if (methode === 'GET' && compte.sansListe.has(url.pathname)) return reponse(200, { errors: [] });
+   const chemin = url.pathname.replace(/^\/v1/, '');
+   const filtre = (nom: string): string | null => url.searchParams.get(`filter[${nom}]`);
+ 
+@@ -130,8 +147,8 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+   }
+   if (methode === 'GET' && chemin === '/certificates') {
+     const type = filtre('certificateType');
+-    const liste = compte.certificats.filter((c) => (type === null || c.type === type) && (compte.revoquesListes || !c.revoque));
+-    return reponse(200, pageDe(url, liste, (c) => ({ type: 'certificates', id: c.id, attributes: { certificateType: c.type, expirationDate: c.expiration } })));
++    const tous = compte.certificats.filter((c) => (type === null || c.type === type) && (compte.revoquesListes || !c.revoque));
++    return reponse(200, liste(url, tous, (c) => ({ type: 'certificates', id: c.id, attributes: { certificateType: c.type, expirationDate: c.expiration } })));
+   }
+   if (methode === 'POST' && chemin === '/certificates') {
+     const corps = JSON.parse(String(options?.body));
+@@ -140,7 +157,7 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+       return erreur(409, 'You already have a current Distribution certificate or a pending certificate request.');
+     }
+     const id = `C-neuf-${compte.suivant++}`;
+-    compte.certificats.push({ id, type, expiration: '2027-12-29T10:00:00.000+00:00', compte: true });
++    compte.certificats.push({ id, type, expiration: '2027-12-29T10:00:00.000+0000', compte: true });
+     return reponse(201, { data: { type: 'certificates', id, attributes: { certificateType: type, certificateContent: Buffer.from(`certificat ${id}`).toString('base64') } } });
+   }
+   let m = /^\/certificates\/([^/]+)$/.exec(chemin);
+@@ -148,7 +165,8 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+     const id = decodeURIComponent(m[1] ?? '');
+     const cible = compte.certificats.find((x) => x.id === id && !x.revoque);
+     if (!cible) return erreur(404, 'inconnu');
+-    // Comme chez Apple : ses profils deviennent invalides.
++    if (compte.refusDeRevoquer.has(id)) return erreur(409, 'révocation refusée');
++    // Comme chez Apple (de mémoire) : ses profils deviennent invalides.
+     for (const p of compte.profils) if (p.certificats.includes(id)) p.etat = 'INVALID';
+     if (compte.revoquesListes) cible.revoque = true;
+     else compte.certificats = compte.certificats.filter((x) => x !== cible);
+@@ -156,7 +174,7 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+   }
+   if (methode === 'GET' && chemin === '/profiles') {
+     if (filtre('profileType') !== 'IOS_APP_STORE') compte.ecarts.push('profils lus sans le filtre IOS_APP_STORE');
+-    return reponse(200, pageDe(url, compte.profils, (p) => ({ type: 'profiles', id: p.id, attributes: { name: p.nom, profileType: 'IOS_APP_STORE', profileState: p.etat ?? 'ACTIVE' } })));
++    return reponse(200, liste(url, compte.profils, (p) => ({ type: 'profiles', id: p.id, attributes: { name: p.nom, profileType: 'IOS_APP_STORE', profileState: p.etat ?? 'ACTIVE' } })));
+   }
+   m = /^\/profiles\/([^/]+)\/relationships\/certificates$/.exec(chemin);
+   if (methode === 'GET' && m) {
+@@ -176,21 +194,30 @@ const fauxAppStoreConnect: typeof fetch = async (entree, options) => {
+     return reponse(204);
+   }
+   if (methode === 'GET' && chemin === '/apps') {
+-    const id = filtre('bundleId');
+-    return reponse(200, { data: [{ type: 'apps', id: 'A1', attributes: { bundleId: id } }], links: {} });
++    return reponse(200, { data: [{ type: 'apps', id: 'A1', attributes: { bundleId: filtre('bundleId') } }], links: {} });
++  }
++  if (methode === 'GET' && chemin === '/builds') {
++    if (filtre('app') !== 'A1') compte.ecarts.push('fabrications lues sans le filtre de l’application');
++    const tous = [...compte.arrivees].sort((a, b) => a - b);
++    return reponse(200, liste(url, tous, (n) => ({ type: 'builds', id: `F${n}`, attributes: { version: String(n), processingState: 'VALID' } })));
+   }
+   if (methode === 'GET' && chemin === '/apps/A1/appStoreVersions') {
+     const avecFabrication = !compte.sansInclude && url.searchParams.get('include') === 'build';
+-    const data = compte.versions.map((v) => ({
++    const { morceau, links } = page(url, compte.versions);
++    const data = morceau.map((v) => ({
+       type: 'appStoreVersions',
+       id: v.id,
+-      attributes: { appVersionState: v.etat },
+-      relationships: { build: avecFabrication ? { data: v.fabrication === null ? null : { type: 'builds', id: v.fabrication } } : { links: {} } },
++      attributes: { versionString: v.chaine, ...v.etats },
++      relationships: { build: avecFabrication ? { data: v.fabrication === null ? null : { type: 'builds', id: `F${v.fabrication}` } } : { links: {} } },
+     }));
+     const included = avecFabrication
+-      ? compte.versions.filter((v) => v.fabrication !== null).map((v) => ({ type: 'builds', id: v.fabrication, attributes: { version: compte.fabrications[v.fabrication ?? ''] } }))
++      ? morceau.filter((v) => v.fabrication !== null).map((v) => ({
++        type: 'builds',
++        id: `F${v.fabrication}`,
++        attributes: v.fabrication === 'illisible' ? {} : { version: String(v.fabrication) },
++      }))
+       : undefined;
+-    return reponse(200, { data, included, links: {} });
++    return reponse(200, { data, included, links });
+   }
+   return erreur(404, `chemin inconnu du faux : ${methode} ${chemin}`);
+ };
+@@ -209,8 +236,12 @@ async function journal(action: () => Promise<void>): Promise<string[]> {
+   return lignes;
+ }
+ 
+-/** Une exécution du workflow : creer, puis, si rien n'est envoyé, retirer (étape « Effacer… »). */
+-async function execution(numero: number, envoyee: boolean): Promise<{ lignes: string[]; echec?: string; ici: string }> {
++/**
++ * Une exécution du workflow : creer, puis selon l'issue : « envoyee » (la fabrication arrive chez Apple, le certificat
++ * reste), « essai » (rien n'est envoyé : retirer, étape « Effacer… »), « gardee » (l'envoi commence sans rien déposer,
++ * altool muet ou coupé : le certificat reste, aucune fabrication n'arrive).
++ */
++async function execution(numero: number, issue: 'envoyee' | 'essai' | 'gardee'): Promise<{ lignes: string[]; echec?: string; ici: string }> {
+   process.env.NUMERO = String(numero);
+   process.env.GITHUB_RUN_ID = `2051${numero}`;
+   const ici = mkdtempSync(join(dossier, `execution-${numero}-`));
+@@ -221,13 +252,16 @@ async function execution(numero: number, envoyee: boolean): Promise<{ lignes: st
+     } catch (e) {
+       echec = e instanceof Error ? e.message : String(e);
+     }
+-    if (!envoyee || echec !== undefined) await retirer(ici);
++    if (issue === 'essai' || echec !== undefined) await retirer(ici);
++    else if (issue === 'envoyee') compte.arrivees.add(numero);
+   });
+   return { lignes, echec, ici };
+ }
+ 
+ const idsRestants = (): string[] => compte.certificats.filter((c) => !c.revoque).map((c) => c.id).sort();
+ const revocations = (): string[] => compte.appels.filter((a) => /^DELETE \/v1\/certificates\//.test(a));
++const anciennes = (): string[] => revocations().filter((x) => !x.includes('C-neuf'));
++const texte = (lignes: string[]): string => lignes.join('\n');
+ 
+ before(() => {
+   dossier = mkdtempSync(join(tmpdir(), 'certificat-du-jour-'));
+@@ -240,6 +274,8 @@ before(() => {
+ 
+ beforeEach(() => {
+   compte = nouveauCompte();
++  // Les essais du choix tournent révocation allumée ; ceux du mode observer l'éteignent eux-mêmes.
++  process.env[REGLAGE] = 'revoquer';
+ });
+ 
+ afterEach(() => {
+@@ -248,224 +284,364 @@ afterEach(() => {
+ 
+ after(() => {
+   globalThis.fetch = fetchDOrigine;
++  delete process.env[REGLAGE];
+   rmSync(dossier, { recursive: true, force: true });
+ });
+ 
+ // --- Le choix, seul -------------------------------------------------------------------------------------------------
+ 
+-const c = (numero: number, expiration: string): CertificatDeLOutil => ({ id: `C${numero}`, numero, expiration });
++const c = (numero: number, arrivee = true, expiration = ''): CertificatDeLOutil => ({ id: `C${numero}${arrivee ? '' : '-sans'}${expiration}`, numero, expiration, arrivee });
++const partent = (certificats: CertificatDeLOutil[], enVersion: number[] = []): number[] =>
++  planDeRevocation(certificats, new Set(enVersion)).revoquer.map((x) => x.numero);
+ 
+-test('le choix : deux gardés au plus, les plus récents par numéro de fabrication, jamais par la seule date', () => {
++test('le choix : deux gardés au plus, par numéro des fabrications arrivées, jamais par la seule date', () => {
+   assert.equal(GARDES, 2);
+-  assert.deepEqual(planDeRevocation([], new Set()), { gardes: [], revoquer: [], manque: 0 });
+-  assert.deepEqual(planDeRevocation([c(25, '2027-12-27'), c(28, '2027-12-28')], new Set()).revoquer, []);
+-  // Le 28 décembre : trois certificats de l'outil ; seul le plus ancien part.
+-  const plan = planDeRevocation([c(25, '2027-12-27T11:00:00Z'), c(18, '2027-12-23T08:00:00Z'), c(24, '2027-12-23T20:00:00Z')], new Set());
+-  assert.deepEqual(plan.revoquer.map((x) => x.numero), [18]);
+-  assert.deepEqual(plan.gardes.map((x) => x.numero), [25, 24]);
+-  // Le numéro l'emporte sur la date : un certificat fait plus tard pour une fabrication plus ancienne (impossible
+-  // aujourd'hui, mais sans danger) ne passe pas devant la dernière fabrication envoyée.
+-  assert.deepEqual(planDeRevocation([c(30, '2027-01-01'), c(29, '2027-06-01'), c(28, '2028-01-01')], new Set()).revoquer.map((x) => x.numero), [28]);
++  assert.deepEqual(planDeRevocation([], new Set()), { sorts: new Map(), revoquer: [], manque: 0 });
++  assert.deepEqual(partent([c(25), c(28)]), []);
++  // Le 28 décembre : trois certificats de l'outil, tous arrivés ; seul le plus ancien part.
++  assert.deepEqual(partent([c(25, true, '2027-12-27T11:00:00Z'), c(18, true, '2027-12-23T08:00:00Z'), c(24, true, '2027-12-23T20:00:00Z')]), [18]);
++  // Le numéro l'emporte sur la date.
++  assert.deepEqual(partent([c(30, true, '2027-01-01'), c(29, true, '2027-06-01'), c(28, true, '2028-01-01')]), [28]);
+   // Quatre en place : les deux plus anciens partent, du plus ancien au plus récent.
+-  assert.deepEqual(planDeRevocation([c(31, ''), c(28, ''), c(30, ''), c(29, '')], new Set()).revoquer.map((x) => x.numero), [28, 29]);
++  assert.deepEqual(partent([c(31), c(28), c(30), c(29)]), [28, 29]);
++  // Deux certificats du même numéro (une relance dont le retrait a échoué) : tous deux gardés avec leur numéro.
++  const doubles = planDeRevocation([c(28), c(29, true, 'a'), c(29, true, 'b')], new Set());
++  assert.deepEqual(doubles.revoquer, []);
++  assert.equal(doubles.manque, 1);
++});
++
++test('le choix : un certificat sans fabrication arrivée, plus récent que la dernière arrivée, est incertain ; plus ancien, il part d’abord', () => {
++  // Le chemin A : la 29 arrivée (TestFlight), la 30 et la 31 gardées sans rien déposer : rien ne part, la 29 reste.
++  const a = planDeRevocation([c(29), c(30, false), c(31, false)], new Set());
++  assert.deepEqual(a.revoquer, []);
++  assert.equal(a.manque, 1);
++  assert.equal(a.sorts.get('C29'), 'rang');
++  assert.equal(a.sorts.get('C30-sans'), 'incertain');
++  // La 28 et la 29 arrivées, la 30 incertaine : elle occupe une place ; la 25 seule ne suffirait pas, rien ne part.
++  const incertain = planDeRevocation([c(25), c(28), c(29), c(30, false)], new Set());
++  assert.deepEqual(incertain.revoquer, []);
++  assert.equal(incertain.sorts.get('C30-sans'), 'incertain');
++  assert.equal(incertain.sorts.get('C25'), 'reste');
++  // Un ancien sans fabrication (un retrait de fin qui a échoué) part avant un ancien arrivé.
++  assert.deepEqual(partent([c(27, false), c(28), c(29)]), [27]);
++  assert.deepEqual(partent([c(25), c(27, false), c(28), c(29)]), [27, 25]);
++  assert.deepEqual(partent([c(24, false), c(25), c(27, false), c(28), c(29)]), [24, 27, 25]);
++  // Aucune fabrication arrivée parmi celles de l'outil : tout est incertain, rien ne part.
++  assert.deepEqual(partent([c(28, false), c(29, false), c(30, false)]), []);
+ });
+ 
+ test('le choix : une fabrication rattachée à une version en cours protège son certificat ; sinon, rien n’est révoqué', () => {
+   // La 28 en relecture, puis une fabrication envoyée pour TestFlight : la 25 part, la 28 et la 29 restent.
+-  assert.deepEqual(planDeRevocation([c(25, ''), c(28, ''), c(29, '')], new Set([28])).revoquer.map((x) => x.numero), [25]);
+-  // La 28 en relecture, et la 29 et la 30 au-dessus : plus aucune place sans toucher à un protégé ; rien n'est révoqué.
+-  const plein = planDeRevocation([c(28, ''), c(29, ''), c(30, '')], new Set([28]));
++  assert.deepEqual(partent([c(25), c(28), c(29)], [28]), [25]);
++  // La 28 en relecture, et la 29 et la 30 au-dessus : plus aucune place sans toucher à un protégé.
++  const plein = planDeRevocation([c(28), c(29), c(30)], new Set([28]));
+   assert.deepEqual(plein.revoquer, []);
+   assert.equal(plein.manque, 1);
+   // Une révocation qui ne suffirait pas n'est pas faite : la 25 reste aussi.
+-  const insuffisant = planDeRevocation([c(25, ''), c(28, ''), c(29, ''), c(30, '')], new Set([28]));
+-  assert.deepEqual(insuffisant.revoquer, []);
+-  assert.equal(insuffisant.manque, 1);
+-  // Sans version en cours, les deux plus anciens partent.
+-  assert.deepEqual(planDeRevocation([c(25, ''), c(28, ''), c(29, ''), c(30, '')], new Set()).revoquer.map((x) => x.numero), [25, 28]);
++  assert.deepEqual(partent([c(25), c(28), c(29), c(30)], [28]), []);
++  assert.deepEqual(partent([c(25), c(28), c(29), c(30)]), [25, 28]);
+   // Un numéro en cours qui n'est celui d'aucun certificat de l'outil ne change rien.
+-  assert.deepEqual(planDeRevocation([c(25, ''), c(28, ''), c(29, '')], new Set([7])).revoquer.map((x) => x.numero), [25]);
++  assert.deepEqual(partent([c(25), c(28), c(29)], [7]), [25]);
+ });
+ 
+ // --- Contre le faux App Store Connect -------------------------------------------------------------------------------
+ 
+-test('le 28 décembre rejoué : le plus ancien certificat de l’outil est révoqué, puis celui du jour est créé ; rien d’autre n’est touché', async () => {
+-  certificatDeLOutil(18, '2027-12-23T08:10:00.000+00:00');
+-  certificatDeLOutil(24, '2027-12-23T21:40:00.000+00:00');
+-  certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
+-  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+00:00', compte: false });
+-  compte.certificats.push({ id: 'GERE', type: 'DISTRIBUTION', expiration: '2027-12-22T19:00:00.000+00:00', compte: false });
++test('le 28 décembre rejoué, révocation allumée : le plus ancien part, puis celui du jour est créé ; rien d’autre n’est touché', async () => {
++  certificatDeLOutil(18, '2027-12-23T08:10:00.000+0000');
++  certificatDeLOutil(24, '2027-12-23T21:40:00.000+0000');
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  compte.versions.push({ id: 'V1', chaine: '1.0', etats: { appVersionState: 'PREPARE_FOR_SUBMISSION', appStoreState: 'PREPARE_FOR_SUBMISSION' }, fabrication: null });
++  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+0000', compte: false });
++  compte.certificats.push({ id: 'GERE', type: 'DISTRIBUTION', expiration: '2027-12-22T19:00:00.000+0000', compte: false });
+   compte.profils.push({ id: 'PB', nom: 'Elenchos App Store', certificats: ['PLAN-B'] });
+-  const { lignes, echec, ici } = await execution(29, true);
+-  assert.equal(echec, undefined, lignes.join('\n'));
++  const { lignes, echec, ici } = await execution(29, 'envoyee');
++  assert.equal(echec, undefined, texte(lignes));
++  assert.deepEqual(revocations(), ['DELETE /v1/certificates/C18']);
++  assert.deepEqual(idsRestants(), ['C-neuf-1000', 'C24', 'C25', 'GERE', 'PLAN-B']);
+   assert.deepEqual(JSON.parse(readFileSync(join(ici, 'etat.json'), 'utf8')), { certificat: 'C-neuf-1000', profils: ['P-neuf-1001', 'P-neuf-1002'] });
+   assert.equal(readFileSync(join(ici, 'certificat.cer'), 'utf8'), 'certificat C-neuf-1000');
+   assert.equal(readFileSync(join(ici, 'profil-extension.mobileprovision'), 'utf8'), 'profil P-neuf-1002');
+-  assert.deepEqual(revocations(), ['DELETE /v1/certificates/C18']);
+-  assert.deepEqual(idsRestants(), ['C-neuf-1000', 'C24', 'C25', 'GERE', 'PLAN-B']);
+-  assert.ok(lignes.includes('réussi : ancien certificat révoqué (fabrication 18)'), lignes.join('\n'));
+-  assert.ok(lignes.some((l) => l.startsWith('à voir : 1 autre(s) certificat(s) Distribution sans profil de cet outil')), lignes.join('\n'));
+-  // La révocation vient avant la création, et la lecture des versions n'a lieu que parce qu'il fallait révoquer.
++  // Le journal dit ce qui a été lu : les versions, puis chaque certificat de l'outil et son sort.
++  for (const attendu of [
++    'juste : lu : version 0.9 (appVersionState READY_FOR_DISTRIBUTION, appStoreState READY_FOR_SALE), fabrication 20 : sans risque, ne protège rien',
++    'juste : lu : version 1.0 (appVersionState PREPARE_FOR_SUBMISSION, appStoreState PREPARE_FOR_SUBMISSION), aucune fabrication : en préparation, ne protège rien',
++    'juste : lu : certificat de la fabrication 25 (arrivée chez Apple) : gardé (une des 2 dernières fabrications arrivées)',
++    'juste : lu : certificat de la fabrication 18 (arrivée chez Apple) : à révoquer',
++    'réussi : ancien certificat révoqué (fabrication 18)',
++  ]) assert.ok(lignes.includes(attendu), `${attendu}\n---\n${texte(lignes)}`);
++  assert.ok(lignes.some((l) => l.startsWith('à voir : 1 autre(s) certificat(s) Distribution sans profil de cet outil')), texte(lignes));
++  // Les lectures viennent avant la révocation, la révocation avant la création.
+   const i = compte.appels.indexOf('DELETE /v1/certificates/C18');
+-  assert.ok(i > compte.appels.indexOf('GET /v1/apps/A1/appStoreVersions'));
++  assert.ok(i > compte.appels.indexOf('GET /v1/builds') && i > compte.appels.indexOf('GET /v1/apps/A1/appStoreVersions'));
+   assert.ok(i < compte.appels.indexOf('POST /v1/certificates'));
+-  // Les profils du jour portent le numéro qui servira à la prochaine exécution.
+   assert.ok(compte.profils.some((p) => p.nom === 'Elenchos 29 205129-1 application' && p.certificats[0] === 'C-neuf-1000'));
+-  for (const l of lignes) assert.doesNotMatch(l, /C-neuf|C18|C24|PLAN-B|GERE/, 'aucun identifiant de certificat dans le journal');
++  for (const l of lignes) assert.doesNotMatch(l, /C-neuf|C18|C24|PLAN-B|GERE|A1|F2/, 'aucun identifiant d’Apple dans le journal');
++});
++
++test('par défaut, et pour toute autre valeur que « revoquer », l’outil observe : il écrit ce qu’il révoquerait, sans rien révoquer', async () => {
++  for (const reglage of [undefined, 'observer', 'REVOQUER', 'oui', ' revoquer']) {
++    compte = nouveauCompte();
++    if (reglage === undefined) delete process.env[REGLAGE];
++    else process.env[REGLAGE] = reglage;
++    certificatDeLOutil(18, '2027-12-23T08:10:00.000+0000');
++    certificatDeLOutil(24, '2027-12-23T21:40:00.000+0000');
++    certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++    const r = await execution(29, 'envoyee');
++    assert.deepEqual(revocations(), [], String(reglage));
++    assert.ok(r.lignes.includes("à voir : révoquerait : fabrication 18 (mode observer : rien n'est révoqué ; REVOCATION_DES_ANCIENS=revoquer l'allume)"), texte(r.lignes));
++    assert.ok(r.lignes.includes('juste : lu : certificat de la fabrication 18 (arrivée chez Apple) : à révoquer'), texte(r.lignes));
++    // La création est tentée comme avant : Apple la refuse, rien n'est créé, et le message le dit.
++    assert.match(r.echec ?? '', /HTTP 409 .*mode observer, aucun certificat n'a été révoqué : rien n'est créé \(guide à mettre à jour avant de le renvoyer : docs\/etape-6\/sortie\/retirer-un-certificat\.md/);
++    assert.deepEqual(idsRestants(), ['C18', 'C24', 'C25']);
++  }
++  // Même avec la place : il écrit toujours les versions lues.
++  compte = nouveauCompte();
++  delete process.env[REGLAGE];
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  const lignes = await journal(() => faireDeLaPlace(APPLICATION));
++  assert.ok(lignes.some((l) => l.startsWith('juste : lu : version 0.9 ')), texte(lignes));
++  assert.ok(lignes.includes("juste : 1 certificat(s) Distribution de cet outil en place, 2 au plus : aucun n'est à révoquer"), texte(lignes));
+ });
+ 
+ test('aujourd’hui (la 25 et la 28 en place) : rien n’est révoqué, la 29 se crée ; ensuite, jamais de refus d’Apple', async () => {
+-  certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+00:00', compte: false });
+-  compte.fabrications = { F28: '28' };
+-  compte.versions = [{ id: 'V1', etat: 'WAITING_FOR_REVIEW', fabrication: 'F28' }];
+-  const premiere = await execution(29, true);
+-  assert.equal(premiere.echec, undefined, premiere.lignes.join('\n'));
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+0000', compte: false });
++  const v1: Version = { id: 'V1', chaine: '1.0', etats: { appVersionState: 'WAITING_FOR_REVIEW', appStoreState: 'WAITING_FOR_REVIEW' }, fabrication: 28 };
++  compte.versions.push(v1);
++  const premiere = await execution(29, 'envoyee');
++  assert.equal(premiere.echec, undefined, texte(premiere.lignes));
+   assert.deepEqual(revocations(), []);
+-  assert.ok(!compte.appels.includes('GET /v1/apps/A1/appStoreVersions'), 'pas de lecture des versions quand la place suffit');
+-  // Une suite d'exécutions, envoyées ou non, la 28 en relecture puis publiée : Apple n'en refuse aucune ; la dernière
+-  // envoyée et celle d'avant restent toujours, la 28 aussi tant qu'elle est en relecture ; au plus trois certificats
+-  // de l'outil après chaque exécution.
+-  const envoyees = [25, 28, 29];
+-  const suite: [number, boolean, string][] = [
+-    [30, false, 'IN_REVIEW'], [31, true, 'READY_FOR_DISTRIBUTION'], [32, true, 'READY_FOR_DISTRIBUTION'],
+-    [33, false, 'READY_FOR_DISTRIBUTION'], [34, true, 'READY_FOR_DISTRIBUTION'],
++  // Une suite d'exécutions, envoyées ou non, la 28 en relecture puis publiée : Apple n'en refuse aucune ; les deux
++  // dernières arrivées restent toujours, la 28 aussi tant qu'elle est en relecture.
++  const suite: [number, 'envoyee' | 'essai', string, string][] = [
++    [30, 'essai', 'IN_REVIEW', 'IN_REVIEW'], [31, 'envoyee', 'READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'],
++    [32, 'envoyee', 'READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'], [33, 'essai', 'READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'],
++    [34, 'envoyee', 'READY_FOR_DISTRIBUTION', 'READY_FOR_SALE'],
+   ];
+-  for (const [numero, envoyee, etat28] of suite) {
+-    compte.versions = [{ id: 'V1', etat: etat28, fabrication: 'F28' }];
+-    const r = await execution(numero, envoyee);
+-    assert.equal(r.echec, undefined, `${numero} : ${r.lignes.join('\n')}`);
+-    if (envoyee) envoyees.push(numero);
++  const arrivees = [25, 28, 29];
++  for (const [numero, issue, nouveau, ancien] of suite) {
++    v1.etats = { appVersionState: nouveau, appStoreState: ancien };
++    const r = await execution(numero, issue);
++    assert.equal(r.echec, undefined, `${numero} : ${texte(r.lignes)}`);
++    if (issue === 'envoyee') arrivees.push(numero);
+     const restants = new Set(idsRestants());
+-    const protegees = [...envoyees.slice(-2), ...(etat28 === 'IN_REVIEW' ? [28] : [])];
+-    for (const n of protegees) {
++    for (const n of [...arrivees.slice(-2), ...(nouveau === 'IN_REVIEW' ? [28] : [])]) {
+       const profil = compte.profils.find((p) => p.nom.startsWith(`Elenchos ${n} `));
+       assert.ok(profil && restants.has(profil.certificats[0] ?? ''), `${numero} : le certificat de la ${n} est en place`);
+     }
+     assert.ok(compte.certificats.filter((x) => x.type === 'DISTRIBUTION').length <= 3, `${numero}`);
+   }
+   // La 25 est partie la première (exécution 30), la 28 seulement une fois publiée (exécution 32).
+-  assert.deepEqual(revocations().filter((x) => !x.includes('C-neuf')), ['DELETE /v1/certificates/C25', 'DELETE /v1/certificates/C28']);
++  assert.deepEqual(anciennes(), ['DELETE /v1/certificates/C25', 'DELETE /v1/certificates/C28']);
+   assert.ok(compte.certificats.some((x) => x.id === 'PLAN-B'));
+ });
+ 
++test('le chemin A : des exécutions qui gardent un certificat sans rien déposer ne font jamais révoquer la dernière fabrication arrivée', async () => {
++  // La 28 publiée, la 29 arrivée (TestFlight), la 30 et la 31 gardées sans rien déposer.
++  certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++  certificatDeLOutil(30, '2027-12-29T15:00:00.000+0000', false);
++  certificatDeLOutil(31, '2027-12-30T09:00:00.000+0000', false);
++  const r = await execution(32, 'envoyee');
++  assert.deepEqual(revocations(), [], texte(r.lignes));
++  assert.deepEqual(idsRestants(), ['C29', 'C30', 'C31']);
++  assert.match(r.echec ?? '', /HTTP 409 .*aucun certificat protégé n'a été révoqué : rien n'est créé/);
++  assert.ok(r.lignes.includes('juste : lu : certificat de la fabrication 31 (pas arrivée chez Apple) : gardé (incertain : sa fabrication est peut-être en route)'), texte(r.lignes));
++  assert.ok(r.lignes.some((l) => l.startsWith("à voir : 3 certificats Distribution de cet outil en place ; les protégés ne laissent pas la place d'en révoquer assez (il en manque 1)")), texte(r.lignes));
++  // Le même chemin, joué par exécutions : la 30 gardée sans dépôt ; la 31 ne peut se créer, et la 28 comme la 29 restent.
++  compte = nouveauCompte();
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++  compte.versions = [{ id: 'V1', chaine: '1.0', etats: { appVersionState: 'READY_FOR_DISTRIBUTION', appStoreState: 'READY_FOR_SALE' }, fabrication: 28 }];
++  assert.equal((await execution(30, 'gardee')).echec, undefined);
++  const r31 = await execution(31, 'envoyee');
++  assert.match(r31.echec ?? '', /HTTP 409/);
++  assert.deepEqual(revocations(), []);
++  assert.deepEqual(idsRestants(), ['C-neuf-1000', 'C28', 'C29']);
++});
++
+ test('une fabrication en relecture n’est jamais révoquée : Apple refuse alors la création, et rien n’est fait', async () => {
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  certificatDeLOutil(29, '2027-12-29T09:00:00.000+00:00');
+-  certificatDeLOutil(30, '2027-12-29T15:00:00.000+00:00');
+-  compte.fabrications = { F20: '20', F28: '28' };
+-  compte.versions = [
+-    { id: 'V0', etat: 'READY_FOR_DISTRIBUTION', fabrication: 'F20' },
+-    { id: 'V1', etat: 'IN_REVIEW', fabrication: 'F28' },
+-  ];
+-  const r = await execution(31, true);
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++  certificatDeLOutil(30, '2027-12-29T15:00:00.000+0000');
++  compte.versions.push({ id: 'V1', chaine: '1.0', etats: { appVersionState: 'IN_REVIEW', appStoreState: 'IN_REVIEW' }, fabrication: 28 });
++  const r = await execution(31, 'envoyee');
+   assert.deepEqual(revocations(), []);
+-  assert.match(r.echec ?? '', /HTTP 409 .*la limite des certificats Distribution est atteinte, et aucun certificat protégé n'a été révoqué : rien n'est créé/);
+-  assert.ok(r.lignes.some((l) => l.includes('ne laissent pas la place d\'en révoquer assez : aucun n\'est révoqué')), r.lignes.join('\n'));
++  assert.match(r.echec ?? '', /HTTP 409 .*la limite des certificats Distribution est atteinte, et aucun certificat protégé n'a été révoqué : rien n'est créé \(guide à mettre à jour avant de le renvoyer/);
++  assert.ok(r.lignes.includes('juste : lu : version 1.0 (appVersionState IN_REVIEW, appStoreState IN_REVIEW), fabrication 28 : protégée'), texte(r.lignes));
+   assert.ok(compte.appels.includes('POST /v1/certificates'), 'la création est tentée');
+   assert.ok(!r.lignes.some((l) => l.startsWith('réussi : certificat du jour')));
+   assert.deepEqual(idsRestants(), ['C28', 'C29', 'C30']);
+   assert.ok(!compte.appels.includes('POST /v1/profiles'));
+ });
+ 
+-test('une version en vente ou remplacée ne protège plus ; un état inconnu, refusé ou accepté protège', async () => {
+-  for (const [etat, revoque] of [
+-    ['READY_FOR_SALE', true], ['READY_FOR_DISTRIBUTION', true], ['REPLACED_WITH_NEW_VERSION', true],
+-    ['PENDING_DEVELOPER_RELEASE', false], ['REJECTED', false], ['PREPARE_FOR_SUBMISSION', false], ['UN_ETAT_NOUVEAU', false],
+-  ] as const) {
++test('une version n’est sans risque que si chacun de ses états présents le dit ; aucun état, un état inconnu ou un désaccord protègent', async () => {
++  const cas: [Etats, boolean][] = [
++    [{ appVersionState: 'READY_FOR_DISTRIBUTION', appStoreState: 'READY_FOR_SALE' }, true],
++    [{ appVersionState: 'READY_FOR_DISTRIBUTION' }, true],
++    [{ appStoreState: 'READY_FOR_SALE' }, true],
++    [{ appStoreState: 'REPLACED_WITH_NEW_VERSION' }, true],
++    [{ appVersionState: 'READY_FOR_DISTRIBUTION', appStoreState: 'PENDING_DEVELOPER_RELEASE' }, false],
++    [{ appVersionState: 'PENDING_DEVELOPER_RELEASE', appStoreState: 'READY_FOR_SALE' }, false],
++    [{ appStoreState: 'PENDING_DEVELOPER_RELEASE' }, false],
++    [{ appVersionState: 'REJECTED' }, false],
++    [{ appVersionState: 'UN_ETAT_NOUVEAU' }, false],
++    [{}, false],
++  ];
++  for (const [etats, revoque] of cas) {
++    compte = nouveauCompte();
++    certificatDeLOutil(20, '2027-12-20T10:00:00.000+0000');
++    certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++    certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++    compte.versions = [{ id: 'V0', chaine: '1.0', etats, fabrication: 20 }];
++    const lignes = await journal(() => faireDeLaPlace(APPLICATION));
++    assert.deepEqual(revocations(), revoque ? ['DELETE /v1/certificates/C20'] : [], `${JSON.stringify(etats)}\n${texte(lignes)}`);
++  }
++});
++
++test('une version sans fabrication rattachée ne se comprend qu’en préparation ; sinon, c’est un doute, et rien n’est révoqué', async () => {
++  const cas: [Etats, boolean][] = [
++    [{ appVersionState: 'PREPARE_FOR_SUBMISSION', appStoreState: 'PREPARE_FOR_SUBMISSION' }, true],
++    [{ appVersionState: 'PREPARE_FOR_SUBMISSION' }, true],
++    [{ appVersionState: 'IN_REVIEW', appStoreState: 'IN_REVIEW' }, false],
++    [{ appVersionState: 'PENDING_DEVELOPER_RELEASE' }, false],
++    [{ appVersionState: 'PREPARE_FOR_SUBMISSION', appStoreState: 'WAITING_FOR_REVIEW' }, false],
++    [{}, false],
++  ];
++  for (const [etats, revoque] of cas) {
+     compte = nouveauCompte();
+-    certificatDeLOutil(20, '2027-12-20T10:00:00.000+00:00');
+-    certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-    certificatDeLOutil(29, '2027-12-29T09:00:00.000+00:00');
+-    compte.fabrications = { F20: '20' };
+-    compte.versions = [{ id: 'V0', etat, fabrication: 'F20' }, { id: 'V1', etat: 'PREPARE_FOR_SUBMISSION', fabrication: null }];
+-    await journal(() => faireDeLaPlace(APPLICATION));
+-    assert.deepEqual(revocations(), revoque ? ['DELETE /v1/certificates/C20'] : [], etat);
++    certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++    certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++    certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++    compte.versions.push({ id: 'V1', chaine: '1.0', etats, fabrication: null });
++    const lignes = await journal(() => faireDeLaPlace(APPLICATION));
++    assert.deepEqual(revocations(), revoque ? ['DELETE /v1/certificates/C25'] : [], `${JSON.stringify(etats)}\n${texte(lignes)}`);
++    if (!revoque) assert.ok(lignes.some((l) => l.includes('la fabrication de cette version ne se lit pas') && l.endsWith("aucun n'est révoqué")), texte(lignes));
+   }
+ });
+ 
+ test('dans le doute, rien n’est révoqué, et la création est tentée comme avant', async () => {
+-  const pannes: [string, (k: Compte) => void][] = [
+-    ['les versions en panne', (k) => { k.pannes['/v1/apps/A1/appStoreVersions'] = 500; }],
+-    ['les versions sans leurs fabrications', (k) => { k.sansInclude = true; }],
+-    ['la fabrication d’une version inconnue', (k) => { k.versions = [{ id: 'V1', etat: 'IN_REVIEW', fabrication: 'F-inconnue' }]; }],
+-    ['les profils en panne', (k) => { k.pannes['/v1/profiles'] = 400; }],
+-    ['les certificats en panne', (k) => { k.pannes['/v1/certificates'] = 503; }],
+-    ['une page suivante hors de l’API', (k) => { k.page = 1; k.suivantAilleurs = true; }],
++  const doutes: [string, (k: Compte) => void, string][] = [
++    ['les versions en panne', (k) => { k.pannes['/v1/apps/A1/appStoreVersions'] = 500; }, 'GET /apps/A1/appStoreVersions : HTTP 500'],
++    ['les versions vides', (k) => { k.versions = []; }, "aucune version de l'App Store lue"],
++    ['les versions sans liste', (k) => { k.sansListe.add('/v1/apps/A1/appStoreVersions'); }, 'GET /apps/A1/appStoreVersions : réponse sans liste'],
++    ['les versions sans leurs fabrications', (k) => { k.sansInclude = true; }, 'le lien vers sa fabrication manque'],
++    ['la fabrication d’une version illisible', (k) => { k.versions.push({ id: 'V1', chaine: '1.0', etats: { appVersionState: 'IN_REVIEW' }, fabrication: 'illisible' }); }, 'fabrication illisible : la fabrication de cette version ne se lit pas'],
++    ['les fabrications en panne', (k) => { k.pannes['/v1/builds'] = 500; }, 'GET /builds : HTTP 500'],
++    ['aucune fabrication arrivée', (k) => { k.arrivees.clear(); }, 'aucune fabrication arrivée chez Apple lue'],
++    ['les fabrications sans liste', (k) => { k.sansListe.add('/v1/builds'); }, 'GET /builds : réponse sans liste'],
++    ['les profils en panne', (k) => { k.pannes['/v1/profiles'] = 400; }, 'GET /profiles : HTTP 400'],
++    ['les profils sans liste', (k) => { k.sansListe.add('/v1/profiles'); }, 'GET /profiles : réponse sans liste'],
++    ['les certificats en panne', (k) => { k.pannes['/v1/certificates'] = 503; }, 'GET /certificates : HTTP 503'],
++    ['les certificats sans liste', (k) => { k.sansListe.add('/v1/certificates'); }, 'GET /certificates : réponse sans liste'],
++    ['une page suivante hors de l’API', (k) => { k.page = 1; k.suivantAilleurs = true; }, "une adresse hors de l'API d'App Store Connect"],
+   ];
+-  for (const [quoi, panne] of pannes) {
++  for (const [quoi, doute, raison] of doutes) {
+     compte = nouveauCompte();
+-    certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
+-    certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-    certificatDeLOutil(29, '2027-12-29T09:00:00.000+00:00');
+-    compte.fabrications = { F28: '28' };
+-    compte.versions = [{ id: 'V1', etat: 'IN_REVIEW', fabrication: 'F28' }];
+-    panne(compte);
+-    compte.limite = 4; // Apple accepterait : la création, tentée, réussit
++    certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++    certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++    certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++    doute(compte);
+     const lignes = await journal(() => faireDeLaPlace(APPLICATION));
+     assert.deepEqual(revocations(), [], quoi);
+-    assert.ok(lignes.some((l) => l.startsWith('à voir : ') && l.endsWith('aucun n\'est révoqué')), `${quoi} : ${lignes.join('\n')}`);
++    assert.ok(lignes.some((l) => l.startsWith('à voir : ') && l.includes(raison) && l.endsWith("aucun n'est révoqué")), `${quoi} : ${texte(lignes)}`);
+   }
+   // Et creer va jusqu'au bout malgré la panne de lecture.
+   compte = nouveauCompte();
+-  certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
+   compte.pannes['/v1/profiles/P25a/relationships/certificates'] = 400;
+-  const r = await execution(29, true);
+-  assert.equal(r.echec, undefined, r.lignes.join('\n'));
++  const r = await execution(29, 'envoyee');
++  assert.equal(r.echec, undefined, texte(r.lignes));
+   assert.ok(compte.appels.includes('POST /v1/certificates'));
+ });
+ 
+-test('jamais un autre type, ni un certificat sans profil de l’outil, même au nom presque pareil', async () => {
++test('une révocation refusée par Apple est écrite, puis la création est tentée', async () => {
++  certificatDeLOutil(18, '2027-12-23T08:10:00.000+0000');
++  certificatDeLOutil(24, '2027-12-23T21:40:00.000+0000');
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  compte.refusDeRevoquer.add('C18');
++  const r = await execution(29, 'envoyee');
++  assert.deepEqual(revocations(), ['DELETE /v1/certificates/C18']);
++  assert.ok(r.lignes.some((l) => l.startsWith("à voir : l'ancien certificat de la fabrication 18 n'a pas pu être révoqué (DELETE /certificates/C18 : HTTP 409")), texte(r.lignes));
++  assert.ok(compte.appels.includes('POST /v1/certificates'), 'la création est tentée');
++  assert.match(r.echec ?? '', /HTTP 409/);
++  assert.deepEqual(idsRestants(), ['C18', 'C24', 'C25']);
++  // Avec une place de plus chez Apple, la même exécution va jusqu'au bout.
++  compte = nouveauCompte();
++  certificatDeLOutil(18, '2027-12-23T08:10:00.000+0000');
++  certificatDeLOutil(24, '2027-12-23T21:40:00.000+0000');
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  compte.refusDeRevoquer.add('C18');
++  compte.limite = 4;
++  assert.equal((await execution(29, 'envoyee')).echec, undefined);
++});
++
++test('jamais un autre type, ni un certificat sans profil de l’outil ; les listes et les versions en plusieurs pages ; les dates d’Apple', async () => {
+   // Un profil au nom de l'outil qui désignerait un « iOS Distribution » : le type suffit à l'écarter.
+-  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+00:00', compte: false });
++  compte.certificats.push({ id: 'PLAN-B', type: 'IOS_DISTRIBUTION', expiration: '2027-08-12T09:00:00.000+0000', compte: false });
+   compte.profils.push({ id: 'X1', nom: 'Elenchos 3 20513-1 application', certificats: ['PLAN-B'] });
++  compte.arrivees.add(3);
+   // Des « Distribution » sans profil de l'outil, ou avec un nom qui n'est pas exactement le sien.
+-  compte.certificats.push({ id: 'GERE', type: 'DISTRIBUTION', expiration: '2027-01-01T00:00:00.000+00:00', compte: false });
+-  compte.certificats.push({ id: 'MAIN', type: 'DISTRIBUTION', expiration: '2027-01-02T00:00:00.000+00:00', compte: true });
++  compte.certificats.push({ id: 'GERE', type: 'DISTRIBUTION', expiration: '2027-01-01T00:00:00.000+0000', compte: false });
++  compte.certificats.push({ id: 'MAIN', type: 'DISTRIBUTION', expiration: '2027-01-02T00:00:00.000+0000', compte: true });
+   compte.profils.push({ id: 'X2', nom: 'Elenchos 4 manuel application', certificats: ['MAIN'] });
+   compte.profils.push({ id: 'X3', nom: 'Elenchos_reception_App_Store', certificats: ['MAIN'] });
+   compte.profils.push({ id: 'X4', nom: 'Elenchos 5 20515-1 application copie', certificats: ['MAIN'] });
+-  certificatDeLOutil(26, '2027-12-27T20:00:00.000+00:00');
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  certificatDeLOutil(29, '2027-12-29T09:00:00.000+00:00');
++  // La 26 et la 27 du même jour, dates à la façon d'Apple (« +0000 ») : la plus ancienne part.
++  certificatDeLOutil(26, '2027-12-27T20:00:00.000+0000');
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
++  // Des versions en plusieurs pages ; la protégée (la 28, acceptée) est sur la dernière.
++  compte.versions = [
++    { id: 'V0', chaine: '0.8', etats: { appStoreState: 'REPLACED_WITH_NEW_VERSION' }, fabrication: 20 },
++    { id: 'V1', chaine: '0.9', etats: { appStoreState: 'READY_FOR_SALE' }, fabrication: 26 },
++    { id: 'V2', chaine: '1.0', etats: { appVersionState: 'PENDING_DEVELOPER_RELEASE' }, fabrication: 28 },
++  ];
+   compte.limite = 4;
+-  compte.page = 2; // les listes en plusieurs pages : links.next est suivi
++  compte.page = 2;
+   const lignes = await journal(() => faireDeLaPlace(APPLICATION));
+-  assert.deepEqual(revocations(), ['DELETE /v1/certificates/C26'], lignes.join('\n'));
++  assert.deepEqual(revocations(), ['DELETE /v1/certificates/C26'], texte(lignes));
+   assert.deepEqual(idsRestants(), ['C28', 'C29', 'GERE', 'MAIN', 'PLAN-B']);
+-  assert.ok(lignes.some((l) => l.startsWith('à voir : 2 autre(s) certificat(s) Distribution sans profil de cet outil')), lignes.join('\n'));
++  assert.ok(lignes.includes('juste : lu : version 1.0 (appVersionState PENDING_DEVELOPER_RELEASE), fabrication 28 : protégée'), texte(lignes));
++  assert.ok(lignes.some((l) => l.startsWith('à voir : 2 autre(s) certificat(s) Distribution sans profil de cet outil')), texte(lignes));
++  assert.ok(compte.appels.filter((a) => a === 'GET /v1/apps/A1/appStoreVersions').length === 2, 'deux pages de versions');
++  // Deux certificats du même numéro : la date d'Apple, « +0000 », départage.
++  const plan = planDeRevocation([
++    { id: 'tard', numero: 27, expiration: '2027-12-27T20:00:00.000+0000', arrivee: true },
++    { id: 'tot', numero: 27, expiration: '2027-12-27T08:00:00.000+0000', arrivee: false },
++    { id: 'x', numero: 28, expiration: '2027-12-28T12:50:00.000+0000', arrivee: true },
++    { id: 'y', numero: 29, expiration: '2027-12-29T09:00:00.000+0000', arrivee: true },
++  ], new Set());
++  assert.deepEqual(plan.revoquer.map((x) => x.id), ['tot', 'tard']);
+ });
+ 
+ test('un certificat dont les profils ne sont plus valables n’est ni compté ni révoqué, même si Apple le listait encore', async () => {
+-  // Le compte d'Apple garderait dans la liste les certificats révoqués : la suite d'exécutions n'en tient aucun compte.
+   compte.revoquesListes = true;
+-  certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  for (const [numero, envoyee] of [[29, false], [30, false], [31, true], [32, false], [33, true]] as const) {
+-    const r = await execution(numero, envoyee);
+-    assert.equal(r.echec, undefined, `${numero} : ${r.lignes.join('\n')}`);
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  for (const [numero, issue] of [[29, 'essai'], [30, 'essai'], [31, 'envoyee'], [32, 'essai'], [33, 'envoyee']] as const) {
++    const r = await execution(numero, issue);
++    assert.equal(r.echec, undefined, `${numero} : ${texte(r.lignes)}`);
+   }
+-  // Les deux dernières envoyées (31, 33) et la 28 sont là ; la 25 seule est partie, et jamais deux fois.
+   const vivants = compte.profils.filter((p) => p.etat !== 'INVALID').map((p) => p.nom.split(' ')[1]);
+   assert.deepEqual([...new Set(vivants)].sort(), ['28', '31', '33']);
+-  assert.deepEqual(revocations().filter((x) => !x.includes('C-neuf')), ['DELETE /v1/certificates/C25']);
++  assert.deepEqual(anciennes(), ['DELETE /v1/certificates/C25']);
+   // Un profil devenu invalide pour une autre raison : son certificat n'est plus reconnu, donc jamais révoqué.
+   compte = nouveauCompte();
+-  certificatDeLOutil(20, '2027-12-20T10:00:00.000+00:00');
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  certificatDeLOutil(29, '2027-12-29T09:00:00.000+00:00');
++  certificatDeLOutil(20, '2027-12-20T10:00:00.000+0000');
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  certificatDeLOutil(29, '2027-12-29T09:00:00.000+0000');
+   for (const p of compte.profils) if (p.nom.startsWith('Elenchos 20 ')) p.etat = 'INVALID';
+   const lignes = await journal(() => faireDeLaPlace(APPLICATION));
+-  assert.deepEqual(revocations(), [], lignes.join('\n'));
+-  assert.ok(lignes.some((l) => l.startsWith('à voir : 1 autre(s) certificat(s) Distribution sans profil de cet outil')), lignes.join('\n'));
++  assert.deepEqual(revocations(), [], texte(lignes));
++  assert.ok(lignes.some((l) => l.startsWith('à voir : 1 autre(s) certificat(s) Distribution sans profil de cet outil')), texte(lignes));
+ });
+ 
+ test('retirer ne révoque toujours que le certificat de son exécution', async () => {
+-  certificatDeLOutil(25, '2027-12-27T11:05:00.000+00:00');
+-  certificatDeLOutil(28, '2027-12-28T12:50:00.000+00:00');
+-  const r = await execution(29, false);
+-  assert.equal(r.echec, undefined, r.lignes.join('\n'));
++  certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
++  certificatDeLOutil(28, '2027-12-28T12:50:00.000+0000');
++  const r = await execution(29, 'essai');
++  assert.equal(r.echec, undefined, texte(r.lignes));
+   assert.deepEqual(revocations(), ['DELETE /v1/certificates/C-neuf-1000']);
+   assert.deepEqual(idsRestants(), ['C25', 'C28']);
+   assert.ok(!compte.profils.some((p) => p.nom.startsWith('Elenchos 29 ')));
+-- 
+2.43.0
+
