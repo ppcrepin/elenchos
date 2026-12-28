@@ -218,13 +218,13 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 
 > **Sortir du compte où vous êtes entré** (3 minutes, sur votre iPhone)
 >
-> Vous êtes peut-être entré dans un autre compte Elenchos, votre compte de test par exemple. Rien n'y a changé : votre père ne voit rien. Ne jouez rien ici.
+> Vous êtes peut-être entré dans un autre compte Elenchos, votre compte de test par exemple. Vous n'y avez rien joué, et votre père ne voit rien. Ne jouez rien ici.
 >
 > 1. Ne touchez pas l'onglet **Aujourd'hui**. Avant les onglets, un ou plusieurs écrans peuvent s'ouvrir, sans onglets en bas. Pour chacun, un seul geste :
->    - un bouton « J'ai 15 ans ou plus, j'accepte » : touchez **Non merci**, puis **Réglages ›**. Ne touchez pas « Tout effacer ». Vous êtes dans les Réglages : passez à la fin du geste 2, « Lisez la ligne « Pseudo » ».
+>    - un bouton « J'ai 15 ans ou plus, j'accepte » : touchez **Non merci**, puis **Réglages ›**. Ne touchez pas « Tout effacer », juste au-dessus. S'il n'y a pas de ligne « Réglages › », ne touchez à rien, et écrivez-nous. Sinon, vous êtes dans les Réglages : sautez le début du geste 2, et lisez la ligne « Pseudo ».
 >    - une croix **×** en haut à droite : touchez la croix, rien d'autre.
 >    - « Elenchos s'arrête le … » : touchez **Compris**. Ne touchez pas « Tout effacer dès maintenant ».
->    - un visage et **Continuer** en bas : touchez **Continuer**. Le Cercle s'ouvre : n'y touchez pas.
+>    - un visage et **Continuer** en bas : touchez **Continuer**. Le Cercle s'ouvre : ne touchez à rien dans cette page.
 >    - « Et … ? Sa réponse ? » : ne touchez à rien, et écrivez-nous seulement : « Écran : Sa réponse ? »
 >    - tout autre écran sans onglets : ne touchez à rien, et écrivez-nous son titre.
 >
@@ -235,4 +235,4 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > Après le geste 3, écrivez-nous seulement : « Déconnecté du compte de test. »
 
-*Pour l'équipe. Venu de 6.3 : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » ou « Écran : Sa réponse ? » : Back-end lit le cas avant tout autre geste. Le geste 1 vient de Front-end (`rapports/ecran-par-dessus-frontend.md`) : la carte d'accord ferme l'onglet Moi, d'où le passage direct aux Réglages ; une révélation qui s'affiche est notée vue pour le compte de test, avant tout geste. Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end). Venu de 7.2 ou de 7.3 : la suite est dans l'aiguillage des tâches 5 à 9 de `morceaux-mardi-29.md` (après les remplacements de A).*
+*Pour l'équipe. Venu de 6.3 : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » ou « Écran : Sa réponse ? » : Back-end lit le cas avant tout autre geste. Le geste 1 vient de Front-end (`rapports/ecran-par-dessus-frontend.md`) : la carte d'accord ferme l'onglet Moi, d'où le passage direct aux Réglages ; une révélation qui s'affiche est notée vue pour le compte de test, avant tout geste. La carte affichée coupe aussi le message de 18h du compte de test jusqu'à son accord ; « Continuer » efface ses annonces d'arrivée (Front-end). Relu par le Vérificateur (`rapports/morceau-6-3-bis-verificateur.md`, OK avec corrections mineures, appliquées). Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end). Venu de 7.2 ou de 7.3 : la suite est dans l'aiguillage des tâches 5 à 9 de `morceaux-mardi-29.md` (après les remplacements de A).*
