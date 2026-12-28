@@ -597,6 +597,74 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     }
   });
 
+  test('refusée, Aujourd’hui relu la présentant encore : Répondre ne s’atteint qu’à travers Deviner ; un aller-retour d’onglet relance l’ouverture, Valider mène à Répondre, et la réponse du jour part', async (t) => {
+    // Tant qu'une manche reste à deviner, l'étape d'Aujourd'hui est Deviner (aujourdhui.ts, `assemblerAujourdhui`) :
+    // Répondre ne vient qu'après « Valider » (ouverture-refusee-cote-serveur.md, « Un effet plus grave »).
+    const TEXTE = {
+      id: 'T05', titre: 'Caméras intelligentes dans les gares',
+      lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'],
+      raisons: [
+        { rang: 1, texte: 'Une alerte plus rapide peut éviter un drame.' }, { rang: 2, texte: 'Les agents ne peuvent pas tout voir.' },
+        { rang: 3, texte: 'Être filmé en permanence change la façon de se comporter.' }, { rang: 4, texte: 'L’essai coûterait cher.' },
+      ],
+    } as const;
+    const A_REPONDRE = aujourdhui({ type: 'repondre', rienADeviner: null, texte: TEXTE }, { repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] } });
+    const srv = serveur({ avant: FERMEE, apresValider: A_REPONDRE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n === 1 ? erreur('etape_incorrecte', 409) : undefined) });
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/vu':
+          srv.recus.push({ route: d.route, corps: d.corps });
+          return enveloppe({ note: true });
+        case 'POST /api/repondre':
+          srv.recus.push({ route: d.route, corps: d.corps });
+          srv.remettre(fini);
+          return enveloppe({ aujourdhui: fini, enRetard: null });
+        default: return srv.repondre(d);
+      }
+    };
+    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
+    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api });
+    try {
+      await attendre(async () => ouvertures() === 1 && aujourdhuis() >= 2);
+      await o.page.waitForTimeout(600);
+      // L'écran après le refus : ce qu'il dit, et ce que VoiceOver y trouve.
+      t.diagnostic(`écran après le refus : « ${await texte(o.page)} »`);
+      t.diagnostic(`arbre d’accessibilité :\n${await o.page.locator('#application').ariaSnapshot()}`);
+      assert.equal(await ligne(o.page), '');
+      assert.equal(await o.page.locator('section.ecran[data-ecran="deviner"] .corps button, section.ecran[data-ecran="deviner"] .bas button').count(), 0, 'aucun bouton sur l’écran vide');
+      // Ce que le joueur peut essayer : Le Cercle, puis Aujourd'hui.
+      const avant = aujourdhuis();
+      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
+      await o.page.waitForSelector('section[data-ecran]:not([data-ecran="deviner"])');
+      await o.page.getByRole('button', { name: 'Aujourd’hui' }).click();
+      await attendre(async () => aujourdhuis() > avant);
+      await o.page.waitForTimeout(600);
+      t.diagnostic(`après l’aller-retour d’onglet : ${ouvertures()} ouverture(s), ${aujourdhuis()} lectures d’Aujourd’hui, écran ${await o.page.locator('section.ecran').getAttribute('data-ecran')}`);
+      // La manche s'ouvre, « Valider » sur la dernière réponse ; Répondre vient, et la réponse part.
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.equal(ouvertures(), 2);
+      for (let i = 0; i < 2; i += 1) {
+        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+        await o.page.waitForTimeout(100);
+      }
+      await o.page.waitForTimeout(700);
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendreEcran(o.page, 'repondre');
+      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+      await attendreEcran(o.page, 'avis');
+      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
+      await o.page.getByRole('button', { name: 'Suivant' }).click();
+      await attendreEcran(o.page, 'raison');
+      await o.page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
+      await o.page.getByRole('button', { name: 'Valider' }).click();
+      await attendre(async () => srv.corpsDe('POST /api/repondre').length === 1);
+      assert.equal(srv.corpsDe('POST /api/deviner/valider').length, 1);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
     let bascule = '2026-12-17T17:00:00.000Z';
     const srv = serveur({ avant: FERMEE, bascule: () => bascule });
