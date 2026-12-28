@@ -1,0 +1,879 @@
+From 4de479205af7901738998366f7bb82dbe8a4d457 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:02:52 +0000
+Subject: [PATCH] =?UTF-8?q?La=20marque=20=C2=AB=20journ=C3=A9e=20fix=C3=A9?=
+ =?UTF-8?q?e=20=C2=BB=20(D-187=20point=209,=20migration=200023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Migration 0023 : la table journee_fixee (joueur, jour ; clé étrangère en cascade, sans heure ni valeur par défaut),
+  ses règles d'accès (le jeu lit et ajoute la sienne, du jour en cours ; le ménage seul efface), les droits des rôles,
+  l'entrée de la carte des données (mots de Juridique) et la ligne de docs/etape-6/donnees.md, partie 4.
+- Écrite dans la transaction des places, après elles, au premier calcul qui suit le délai, sans condition sur les
+  proches ; jamais quand la base refuse deux fois les places ; une demande refusée les annule ensemble.
+- La piste du calcul unique ne joue plus, hors du délai, qu'au calcul qui écrit la marque (le signe est retiré).
+- Le ménage l'efface dans la même passe que les places de son jour, avant elles.
+- « Emporter mes données » : la clé journee_fixee (les jours seuls) et la phrase d'UX retouchée, confirmée par
+  Juridique, juste après celle des places.
+- Les tests de Juridique : Tout effacer, le ménage, le test 3 réécrit (l'invariant sur sept situations de Hugo,
+  pause comprise ; le refus par les vraies routes ; jamais une marque sans ses places, sauf sans proche), ce que voit
+  Hugo, le fichier. Les deux cas étroits sont exigés à zéro.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ docs/etape-6/donnees.md                       |   1 +
+ jeu/src/base/carte.ts                         |   7 +
+ jeu/src/base/menage.ts                        |   5 +-
+ .../base/migrations/0023-places-du-jour.sql   |  29 +++
+ jeu/src/base/roles.ts                         |   6 +
+ jeu/src/regles/cartes.ts                      |  10 +-
+ jeu/src/serveur/emporter.ts                   |   9 +-
+ jeu/src/serveur/routes/deviner.ts             |  50 +++--
+ jeu/tests/regles/delai-au-hasard.ts           |  14 +-
+ jeu/tests/socle/journee-du-serveur.ts         |  11 +-
+ jeu/tests/socle/journee-fixee.test.ts         | 175 ++++++++++++++++++
+ jeu/tests/socle/menage.test.ts                |   8 +-
+ jeu/tests/socle/piste-sans-base.test.ts       |  21 +--
+ jeu/tests/socle/places-du-jour.test.ts        | 147 ++++++++++++++-
+ 14 files changed, 443 insertions(+), 50 deletions(-)
+ create mode 100644 jeu/tests/socle/journee-fixee.test.ts
+
+diff --git a/docs/etape-6/donnees.md b/docs/etape-6/donnees.md
+index eff2e3c3..9afeef2a 100644
+--- a/docs/etape-6/donnees.md
++++ b/docs/etape-6/donnees.md
+@@ -433,6 +433,7 @@ Première version, à compléter au travail 5 avec le modèle de données, puis
+ | Note « écran Répondre affiché » (texte, heure) | 1 | Scalingo | Jusqu'à 18h10 le jour où le texte se ferme (règle 6) | Règle 6 de `docs/etape-6/regles.md` ; R10 |
+ | Étape vue de la révélation | 1 | Scalingo | Du 18h au 18h suivant | E3 |
+ | Place du jour : pour chaque jour de jeu, la place du joueur dans le cercle où chacun de ses proches lui est servi, ou « nulle part » ; des identifiants tirés au hasard, sans réponse, raison, pseudo, nom de cercle ni heure | 1 | Scalingo | Jusqu'au 18h qui finit le jour de jeu ; reste au départ d'un cercle ; effacée par « Tout effacer », celles du joueur et celles où il est le proche | Juridique, 28 décembre 2026 ; Back-end, départ en journée, 1.2 |
++| Marque « journée fixée » : pour un jour de jeu, le fait que la répartition des cartes du joueur est fixée ; le joueur et le jour, sans heure, cercle, proche ni nombre | 1 | Scalingo | Jusqu'au 18h qui finit le jour de jeu, effacée dans la même passe que les places du même jour ; effacée par « Tout effacer » | Juridique, 28 décembre 2026 ; Back-end (forme) ; D-187 |
+ | « Déjà vu » (révélation, arrivée, cercle lancé, annonces, barre pleine), sans heure | 1 | Scalingo | Révélation : jusqu'au 18h suivant. Objets d'un cercle : jusqu'au départ de ce cercle. Barre pleine : tant que le compte existe | `jeu/CONTRAT.md`, 2.9 ; D-066, point 4 ; proposé |
+ | Éveil du cercle par jour ; titres calculés | 1 (et 3 si la mesure « cercles encore actifs à deux mois » en est tirée) | Scalingo | Tant que le cercle existe | Proposé |
+ | Comptes d'attributions par texte et par cercle (surprise de la semaine) | 1 | Scalingo | Jusqu'au lundi 18h qui suit sa semaine (la surprise de la semaine est alors figée dans les titres) ; restent au départ d'un auteur | Juridique, proposé |
+diff --git a/jeu/src/base/carte.ts b/jeu/src/base/carte.ts
+index d26536b2..43958db4 100644
+--- a/jeu/src/base/carte.ts
++++ b/jeu/src/base/carte.ts
+@@ -282,6 +282,13 @@ export const CARTE: Record<string, Table> = {
+     usage: 1, duree: 'Valable jusqu’au 18h qui finit son jour de jeu, puis effacée au ménage qui suit ; elle reste au départ d’un cercle, jusqu’à ce 18h ; effacée par « Tout effacer », celles du joueur et celles où il est le proche ; dans son fichier « Emporter mes données », le nombre de proches par cercle, sans les proches ni les identifiants',
+     colonnes: { joueur_id: 'reference', jour: 'date', proche_id: 'reference', place_id: 'identifiant' },
+   },
++  // La marque « journée fixée » (D-187 ; Back-end, Juridique, 28 décembre 2026) : pour un jour de jeu, le fait que la
++  // répartition des cartes du joueur est fixée. Ni heure, ni cercle, ni proche, ni nombre. Elle ne dépend que de l'heure
++  // et des gestes du joueur, jamais d'un proche ; seul le calcul de sa journée la lit. Donnée ordinaire, pas de l'art. 9.
++  journee_fixee: {
++    usage: 1, duree: 'Valable jusqu’au 18h qui finit son jour de jeu, puis effacée au ménage qui suit, dans la même passe que les places du même jour ; effacée par « Tout effacer », dans sa transaction ; dans son fichier « Emporter mes données », le jour seul',
++    colonnes: { joueur_id: 'reference', jour: 'date' },
++  },
+   tache_du_jour: {
+     usage: 'technique', duree: '7 jours (ménage) : le verrou « une fois par jour » du ménage (migration 0004) ; et, un jour sans ménage réussi, la marque posée avant l’alerte au porteur, pour qu’elle ne parte qu’une fois ce jour-là (src/serveur/alerte.ts). L’alerte va au seul compte que désigne le réglage ALERTE_PORTEUR, posé par le porteur chez l’hébergeur, jamais en base ni dans le dépôt, jamais transmis à l’équipe ; il contient l’instant de création du compte du porteur',
+     colonnes: { tache: 'liste', jour: 'date' },
+diff --git a/jeu/src/base/menage.ts b/jeu/src/base/menage.ts
+index 05504578..81a2766b 100644
+--- a/jeu/src/base/menage.ts
++++ b/jeu/src/base/menage.ts
+@@ -54,7 +54,7 @@ import { cerclesDe, cerclesSansMembre, cerclesVidesEffaces, effacerJoueurs, effa
+ export type BilanMenage = {
+   provisoires: number; liens: number; scores: number; connexions: number; codesRetour: number; codesEmail: number;
+   sessions: number; revelationsVues: number; reprises: number; repondreOuvert: number; comptesSemaine: number;
+-  comptesTexte: number; envois: number; verrous: number; defis: number; departs: number; placesDuJour: number;
++  comptesTexte: number; envois: number; verrous: number; defis: number; departs: number; journeesFixees: number; placesDuJour: number;
+   cerclesVides: number;
+ };
+ 
+@@ -93,6 +93,9 @@ const ECHEANCES: [Exclude<keyof BilanMenage, 'provisoires' | 'cerclesVides'>, st
+   // Le jour du départ est un jour civil à Paris : la ligne part le 35e jour qui le suit.
+   ['departs', `DELETE FROM depart WHERE parti_le <= (instant_du_jeu() AT TIME ZONE 'Europe/Paris')::date - 35`],
+   // `jour` est le jour de jeu : la place vaut jusqu'à son 18h, puis part à la passe qui suit (D-187).
++  // La marque « journée fixée » part avec les places de son jour, dans la même passe, avant elles : elle ne survit
++  // jamais seule (Juridique, avis sur la marque, partie 4).
++  ['journeesFixees', 'DELETE FROM journee_fixee WHERE fin_du_jour_de_jeu(jour) <= instant_du_jeu()'],
+   ['placesDuJour', 'DELETE FROM place_du_jour WHERE fin_du_jour_de_jeu(jour) <= instant_du_jeu()'],
+ ];
+ 
+diff --git a/jeu/src/base/migrations/0023-places-du-jour.sql b/jeu/src/base/migrations/0023-places-du-jour.sql
+index 0ef0cc77..3b347b75 100644
+--- a/jeu/src/base/migrations/0023-places-du-jour.sql
++++ b/jeu/src/base/migrations/0023-places-du-jour.sql
+@@ -58,3 +58,32 @@ CREATE POLICY place_du_jour_jeu_ajout ON place_du_jour FOR INSERT
+     AND fin_du_jour_de_jeu(jour - 1) <= instant_du_jeu() AND instant_du_jeu() < fin_du_jour_de_jeu(jour)
+     AND ARRAY[proche_id] <@ (SELECT cloison_mes_proches())
+     AND (place_id IS NULL OR ARRAY[place_id] <@ (SELECT cloison_mes_membres())));
++
++-- La marque « journée fixée » (D-187 point 9, les deux cas étroits ; avis de Juridique, depart-en-journee-marque-
++-- juridique.md et depart-en-journee-marque-c3-juridique.md). Pour un jour de jeu, le fait que la journée du joueur est
++-- fixée : le premier calcul qui suit les 21 premières secondes après 18h a eu lieu. Le joueur et le jour, rien d'autre :
++-- ni heure, ni cercle, ni proche, ni nombre, ni valeur par défaut (Juridique, C1). Elle ne dépend que de l'heure et des
++-- demandes du joueur, jamais de l'état d'un proche (C3, jugée après une demande acceptée) ; elle s'écrit dans la
++-- transaction des places, jamais sans elles (sauf le joueur sans proche), et une demande refusée les annule ensemble.
++-- Seul le calcul de la journée du joueur la lit : la piste du calcul unique ne joue plus, hors du délai, qu'au calcul
++-- qui l'écrit (src/serveur/routes/deviner.ts) ; jamais un autre joueur, jamais une mesure (C4).
++-- Qui fait quoi : le jeu écrit et lit la sienne, du jour de jeu en cours ; le ménage l'efface au 18h qui finit son jour,
++-- dans la même transaction que les places, avant elles (src/base/menage.ts) ; « Tout effacer » l'emporte (clé étrangère,
++-- effacement en cascade ; C5) ; « Emporter mes données » en donne le jour seul.
++
++CREATE TABLE journee_fixee (
++  joueur_id uuid NOT NULL REFERENCES joueur (id) ON DELETE CASCADE,
++  jour date NOT NULL,
++  PRIMARY KEY (joueur_id, jour)
++);
++
++ALTER TABLE journee_fixee ENABLE ROW LEVEL SECURITY;
++ALTER TABLE journee_fixee FORCE ROW LEVEL SECURITY;
++REVOKE ALL ON TABLE journee_fixee FROM PUBLIC;
++CREATE POLICY journee_fixee_menage ON journee_fixee FOR ALL
++  USING (module_courant() = 'menage') WITH CHECK (module_courant() = 'menage');
++CREATE POLICY journee_fixee_jeu_lecture ON journee_fixee FOR SELECT
++  USING (module_courant() = 'jeu' AND joueur_id = joueur_courant());
++CREATE POLICY journee_fixee_jeu_ajout ON journee_fixee FOR INSERT
++  WITH CHECK (module_courant() = 'jeu' AND joueur_id = joueur_courant()
++    AND fin_du_jour_de_jeu(jour - 1) <= instant_du_jeu() AND instant_du_jeu() < fin_du_jour_de_jeu(jour));
+diff --git a/jeu/src/base/roles.ts b/jeu/src/base/roles.ts
+index f7ec66ec..555e3783 100644
+--- a/jeu/src/base/roles.ts
++++ b/jeu/src/base/roles.ts
+@@ -86,6 +86,9 @@ export const DROITS: Record<Module, DroitsModule> = {
+       // première lecture du jour et relues ensuite ; jamais changées ni effacées par le jeu (la règle de lecture ne
+       // montre que les siennes, la règle d'ajout ne laisse écrire que les siennes, du jour en cours).
+       place_du_jour: ['SELECT', 'INSERT'],
++      // La marque « journée fixée » (D-187 point 9) : la sienne, écrite avec les places du calcul qui suit le délai, et
++      // relue ensuite ; jamais changée ni effacée par le jeu.
++      journee_fixee: ['SELECT', 'INSERT'],
+     },
+     fonctions: [
+       ...FONCTIONS_DES_REGLES,
+@@ -157,6 +160,9 @@ export const DROITS: Record<Module, DroitsModule> = {
+       // La place du jour (D-187) : effacée au ménage qui suit le 18h de son jour ; avec le joueur, ou le proche, par la
+       // base (clés étrangères).
+       place_du_jour: ['SELECT', 'DELETE'],
++      // La marque « journée fixée » (D-187 point 9) : effacée avec les places de son jour, avant elles ; avec le joueur,
++      // par la base (clé étrangère).
++      journee_fixee: ['SELECT', 'DELETE'],
+       // La tâche du jour : le ménage ne tourne qu'une fois par jour (migration 0004, menage.ts).
+       tache_du_jour: ['SELECT', 'INSERT', 'DELETE'],
+       // Les jours des badges rares : le planificateur note, après 18h, le jour dont ce serveur sert la révélation
+diff --git a/jeu/src/regles/cartes.ts b/jeu/src/regles/cartes.ts
+index d1495cfb..ef4e1b52 100644
+--- a/jeu/src/regles/cartes.ts
++++ b/jeu/src/regles/cartes.ts
+@@ -375,8 +375,9 @@ export function leCalculUniqueTient(unique: ReadonlyMap<IdMembre, IdCercle | nul
+  * construction C ; Game design, la piste pendant le délai ; Cohérence et le Vérificateur, sa confirmation) : faut-il
+  * calculer la journée sans places (`entree`, le même tirage, les réponses enregistrées à cet instant) plutôt qu'autour
+  * des places et des manches ouvertes ? Oui dans la borne, si le calcul unique tient (`leCalculUniqueTient`). La borne :
+- * pendant le délai (`dansLeDelai`, l'heure) ; le premier calcul qui le suit, reconnu à un signe, faute d'heure gardée :
+- * toutes les places déjà écrites sont dans des manches ouvertes, aucune « nulle part ». `vues` : les places qu'une
++ * tant que la journée n'est pas fixée (`journeeFixee` faux) : pendant le délai, et au premier calcul qui le suit, celui
++ * qui écrit la marque « journée fixée » (migration 0023 ; les deux cas étroits, Game design, Cohérence, Juridique).
++ * Ensuite, jamais : ni une entrée, ni un cercle réveillé, ni rien d'autre ne la rouvre. `vues` : les places qu'une
+  * répartition donne (le serveur y applique les cartes déjà écrites). Le serveur (routes/deviner.ts, `laPisteTient`) et
+  * le modèle des tests (tests/regles/delai-au-hasard.ts) appellent cette fonction.
+  */
+@@ -384,11 +385,10 @@ export function laPisteTient(o: {
+   readonly entree: Omit<Parameters<typeof repartirLaJournee>[0], 'places' | 'ouvertes'>;
+   readonly places: PlacesDuJour;
+   readonly ouvertes: ReadonlySet<IdCercle>;
+-  readonly dansLeDelai: boolean;
++  readonly journeeFixee: boolean;
+   readonly vues?: (r: RepartitionDuJour) => ReadonlyMap<IdMembre, IdCercle | null>;
+ }): boolean {
+-  const borne = o.dansLeDelai || (o.places.size > 0 && [...o.places.values()].every((c) => c !== null && o.ouvertes.has(c)));
+-  return borne && leCalculUniqueTient((o.vues ?? placesDeLaRepartition)(repartirLaJournee(o.entree)), o.places, o.ouvertes);
++  return !o.journeeFixee && leCalculUniqueTient((o.vues ?? placesDeLaRepartition)(repartirLaJournee(o.entree)), o.places, o.ouvertes);
+ }
+ 
+ /**
+diff --git a/jeu/src/serveur/emporter.ts b/jeu/src/serveur/emporter.ts
+index 87170448..89647703 100644
+--- a/jeu/src/serveur/emporter.ts
++++ b/jeu/src/serveur/emporter.ts
+@@ -92,6 +92,10 @@ const ENTETE = [
+   // corrigée, mot pour mot »). « A prévu » : le compte vient de la journée fixée à la première ouverture ; après le
+   // départ d'un proche, sa ligne reste jusqu'à 18h, et il reste compté.
+   '« places_du_jour » : pour le « jour » indiqué, combien de tes proches le jeu a prévu de te proposer quand tu devines, dans chacun de tes cercles (« nulle part » : dans aucun), sans dire lesquels. Le jeu garde une ligne par proche : ce proche, et ta place dans le cercle prévu pour lui, notés sous des identifiants que ce fichier ne recopie pas. Il les écrit dès la première fois que tu ouvres le jeu à partir de 18h la veille, pour ne pas te montrer deux fois la réponse d’un proche si un cercle change dans la journée. Ces lignes servent jusqu’à 18h ce jour-là, puis sont effacées au nettoyage suivant, chaque jour à partir de 4h, heure de Paris.',
++  // La marque « journée fixée » (D-187 point 9) : phrase d'UX (depart-en-journee-marque-phrase-ux.md, partie 4),
++  // retouchée par l'orchestrateur, confirmée par Juridique, 28 décembre 2026 ; juste après celle des places. « A fixé »,
++  // pas « a fini de fixer » : le jour d'une entrée dans un cercle, des places s'ajoutent après la marque.
++  '« journee_fixee » : les jours où le jeu a fixé tes places du jour. Comme pour elles, chaque jour commence à 18h la veille. Le jeu ne garde que ces dates, sans heure ni rien d’autre. Ces dates servent au même but que tes places du jour et sont effacées avec elles.',
+ ].map(typographier);
+ /** Une place du jour vide, ou que le joueur n'a plus (mots de Juridique). */
+ const NULLE_PART = 'nulle part';
+@@ -270,6 +274,8 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+     const departs = await q<{ jour: string }>('SELECT parti_le::text AS jour FROM depart WHERE joueur_id = $1 ORDER BY parti_le');
+     // Ses places du jour (D-187) : la règle de lecture ne montre que les siennes, jamais celles où il est le proche ; la
+     // condition le redit. Comptées par place, sans les proches.
++    // Sa marque « journée fixée » (D-187 point 9) : le jour seul ; la règle de lecture ne montre que la sienne.
++    const journeesFixees = await q<{ jour: string }>('SELECT jour::text AS jour FROM journee_fixee WHERE joueur_id = $1 ORDER BY jour');
+     const placesDuJour = await q<{ jour: string; place: string | null; proches: number }>(
+       `SELECT jour::text AS jour, place_id AS place, count(*)::int AS proches FROM place_du_jour WHERE joueur_id = $1
+         GROUP BY jour, place_id ORDER BY jour`);
+@@ -279,7 +285,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+     const jours = new Map((await c.query<{ texte: string; jour: string }>(
+       'SELECT texte_id AS texte, jour::text AS jour FROM calendrier WHERE texte_id = ANY ($1)', [ids])).rows.map((l) => [l.texte, l.jour]));
+     return { moi, accords, places, reponses, manches, cartes, titres, temperaments, nettes, semaines, liens, scores, defi, miroirs, vus,
+-      ouverts, reprises, coupe, refus, abonnements, verrous, departs, placesDuJour, textes, jours };
++      ouverts, reprises, coupe, refus, abonnements, verrous, departs, placesDuJour, journeesFixees, textes, jours };
+   });
+ 
+   const comptes = await s.lire(s.pools.comptes, async (c) => ({
+@@ -401,6 +407,7 @@ export async function fichierDuJoueur(s: SourcesDuFichier, joueur: string, maint
+       ecrans_repondre_ouverts: jeu.ouverts.map((o) => ({ texte: titreDu(o.texte), le: iso(o.le) })),
+       revelations_a_reprendre: jeu.reprises.map((r) => r.jour),
+       places_du_jour: placesDuJour,
++      journee_fixee: jeu.journeesFixees.map((l) => l.jour),
+     },
+     reglages: { message_de_18h: !jeu.coupe, compter_mes_gestes: !jeu.refus },
+     appareils: comptes.sessions.map((se) => ({ session_valable_jusqu_au: iso(se.expire), message_de_18h_abonne: abonnees.has(se.id) })),
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index 07d9f171..2aa9b077 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -40,7 +40,8 @@
+ //   ce délai, une lecture ou un geste n'écrit aucune place (préférence de Game design, retenue : les tests de D-187
+ //   tiennent). Pendant le délai et au premier calcul qui le suit, chaque calcul suit la piste du calcul unique
+ //   (`laPisteTient`, plus bas) : celui de toute la journée, sans places, s'il tient avec ce qui est fixé ; sinon la
+-//   manche ouverte l'emporte. Une manche qui s'ouvre pendant le délai (l'interface l'ouvre d'elle-même, sans geste) se
++//   manche ouverte l'emporte. Ce premier calcul écrit, avec ses places, la marque « journée fixée » (migration 0023) ;
++//   ensuite, la piste ne joue plus. Une manche qui s'ouvre pendant le délai (l'interface l'ouvre d'elle-même, sans geste) se
+ //   tire ainsi, puis fixe, dans la même transaction, ce qu'elle montre : la place de chaque proche dont elle propose le
+ //   visage, auteurs de ses cartes compris, est ce cercle (`placesDeLaManche`). Elle garde ainsi ses cartes et ses
+ //   visages, sauf départ (règle 4). Tout le reste se place en un seul calcul, à la première lecture, ouverture ou geste
+@@ -182,6 +183,8 @@ type Journee = {
+   /** Mes places du jour déjà écrites (D-187), par proche : le cercle où il m'est servi et proposé, ou null (nulle part,
+    *  ou une place que je n'ai plus). Un proche absent n'a pas encore de place. */
+   readonly places: ReadonlyMap<string, string | null>;
++  /** Ma marque « journée fixée » du jour (D-187 point 9 ; migration 0023) : le premier calcul qui suit le délai a eu lieu. */
++  readonly fixee: boolean;
+ };
+ 
+ function reponseMoteur(position: number, raison: number): ReponseMoteur {
+@@ -259,9 +262,10 @@ async function lireJournee(c: pg.ClientBase, cle: Buffer | null, joueur: string,
+   const lignesDesPlaces = (await c.query<{ proche: string; place: string | null }>(
+     'SELECT proche_id AS proche, place_id AS place FROM place_du_jour WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rows;
+   const placesDuJour = new Map(lignesDesPlaces.map((l) => [l.proche, l.place === null ? null : (cercleDeMaPlace.get(l.place) ?? null)]));
++  const fixee = (await c.query('SELECT 1 FROM journee_fixee WHERE joueur_id = $1 AND jour = $2', [joueur, jour])).rowCount === 1;
+   return {
+     maintenant, jour, D, moi: joueur, texte, moteur: texte === null ? null : texteMoteur(texte), cercles, repondu, reponses, manches,
+-    places: placesDuJour,
++    places: placesDuJour, fixee,
+   };
+ }
+ 
+@@ -463,23 +467,20 @@ function placesVues(j: Journee, r: ReturnType<typeof repartirLaJournee>): Map<st
+  *
+  * La décision est celle du moteur (regles/cartes.ts, `laPisteTient`), que le modèle des tests appelle aussi.
+  *
+- * Ce qui reconnaît la borne. Pendant le délai : l'heure (`dansLeDelai`). Le premier calcul qui le suit : celui qui écrit
+- * les places de la journée (`placesDeLaJournee`), et la composition de la même demande ; le serveur ne garde pas
+- * l'heure d'une ouverture, il le reconnaît à un signe : toutes les places déjà écrites sont dans des manches ouvertes,
+- * aucune « nulle part » (ce sont alors celles des ouvertures du délai). Ce qui l'empêche de jouer hors de la borne : une
+- * fois la journée fixée, tout proche a sa place, et le calcul autour des places ne laisse plus rien à choisir ; s'il
+- * tient, le calcul unique donne la même chose. Le signe peut réapparaître plus tard (toutes mes manches ouvertes, aucune
+- * place « nulle part ») quand un proche sans place arrive dans ma journée. Le calcul unique n'y est gardé que s'il tient,
+- * et il donne alors ce que donne le calcul autour des places pour un départ, une arrivée, une entrée, un cercle réveillé
+- * ou une réponse enregistrée après la fixation ; pas toujours pour deux nouveaux cercles au même calcul (deux entrées
+- * sans lecture d'Aujourd'hui entre elles, deux cercles réveillés à la fois) : un proche sans place qu'ils partagent peut
+- * aller dans l'autre. Les mesures : tests/socle/piste-sans-base.test.ts (« hors du délai ») ; le second cas y est un
+- * écart à D-187 point 2, non fermé (rien, sans heure gardée, ne distingue ce calcul du premier après le délai).
++ * Ce qui reconnaît la borne : la marque « journée fixée » (`fixee`, migration 0023). Elle s'écrit au premier calcul
++ * qui suit le délai, dans la transaction de ses places (`placer`) : ce calcul des places la lit absente et suit encore
++ * la piste ; la suite de la même demande compose autour des places qu'il vient d'écrire. Pendant le délai, rien ne
++ * s'écrit, la marque est absente. Si la base refuse deux fois les places, la marque ne s'écrit pas non plus, et la
++ * piste joue encore à la demande suivante, qui recommence. Ce qui empêche la piste de jouer hors de la borne : ensuite,
++ * la marque est là, et rien ne l'enlève avant le ménage d'après le 18h suivant (une demande refusée l'annule avec ses
++ * places, et la suivante les écrit). Elle remplace le signe
++ * d'avant (toutes les places dans des manches ouvertes, aucune « nulle part »), qui réapparaissait quand deux nouveaux
++ * cercles arrivaient au même calcul (les deux cas étroits). Les mesures : tests/socle/piste-sans-base.test.ts.
+  */
+ type Piste = (j: Journee, hasard: Hasard) => boolean;
+ function laPisteTient(j: Journee, hasard: Hasard): boolean {
+   return j.moteur !== null && pisteDuMoteur({
+-    entree: entreeDuMoteur(j, hasard), places: j.places, ouvertes: ouvertesDe(j), dansLeDelai: dansLeDelai(j), vues: (r) => placesVues(j, r),
++    entree: entreeDuMoteur(j, hasard), places: j.places, ouvertes: ouvertesDe(j), journeeFixee: j.fixee, vues: (r) => placesVues(j, r),
+   });
+ }
+ 
+@@ -539,10 +540,19 @@ async function placer(c: pg.ClientBase, journal: Journal, qui: { readonly joueur
+   calcul: Calcul, o: { readonly lue?: Journee; readonly relire?: boolean } = {}): Promise<Journee> {
+   await verrouillerLesPlaces(c, qui.joueur, qui.maintenant);
+   let j = o.lue ?? await lire();
++  // La marque « journée fixée » (D-187 point 9 ; migration 0023) : le premier calcul qui suit le délai l'écrit, dans la
++  // transaction de ses places, après elles. Sans condition sur les proches (Juridique, C3) : même si aucune place ne
++  // manque, même sans proche. Jamais sans ses places (Juridique, test 3) : pas si la base les refuse deux fois (la
++  // demande suivante recommence), ni un jour sans texte de la veille (rien à fixer). Une demande refusée les annule
++  // ensemble (la transaction).
++  const marquer = !dansLeDelai(j) && !j.fixee && j.moteur !== null;
+   for (const essai of [1, 2]) {
+     const a = await ajouterLesPlaces(c, j, calcul);
+-    if (a.sort === 'rien') return j;
+-    if (a.sort === 'ecrites') return o.relire === false ? j : lire();
++    if (a.sort === 'rien') return marquer ? marquerLaJournee(c, j) : j;
++    if (a.sort === 'ecrites') {
++      const lue = o.relire === false ? j : await lire();
++      return marquer ? marquerLaJournee(c, lue) : lue;
++    }
+     journal.ecrire({ evenement: 'erreur', detail: 'places du jour refusees', erreur: a.code, nombre: essai });
+     if (essai === 2) return j;
+     j = await lire();
+@@ -550,6 +560,12 @@ async function placer(c: pg.ClientBase, journal: Journal, qui: { readonly joueur
+   return j;
+ }
+ 
++/** Écrit la marque « journée fixée » du jour (deux appareils : la première gagne) et rend la journée marquée. */
++async function marquerLaJournee(c: pg.ClientBase, j: Journee): Promise<Journee> {
++  await c.query('INSERT INTO journee_fixee (joueur_id, jour) VALUES ($1, $2) ON CONFLICT (joueur_id, jour) DO NOTHING', [j.moi, j.jour]);
++  return { ...j, fixee: true };
++}
++
+ // --- L'apport d'une manche aux comptes de la semaine ---------------------------------------------------------------
+ 
+ /** Une carte telle que les comptes la lisent : son auteur servi, sa réponse, le visage posé, son verdict. */
+diff --git a/jeu/tests/regles/delai-au-hasard.ts b/jeu/tests/regles/delai-au-hasard.ts
+index a780f487..ead4e8ff 100644
+--- a/jeu/tests/regles/delai-au-hasard.ts
++++ b/jeu/tests/regles/delai-au-hasard.ts
+@@ -88,16 +88,16 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   const sesOuvertes = () => (avant ? new Set<IdCercle>() : new Set(ouvertes.keys()));
+   // (Les manches ouvertes du modèle ont toujours une place : une ouverture fixe au moins ses auteurs.)
+   // La piste du calcul unique (le serveur, `laPisteTient`) : à chaque calcul pendant le délai et au premier calcul qui le
+-  // suit (reconnu, comme le serveur, au signe : toutes les places dans des manches ouvertes, aucune « nulle part »), le
++  // suit (celui qui écrit la marque « journée fixée », comme le serveur), le
+   // calcul de toute la journée sans places est gardé s'il tient avec ce qui est fixé ; sinon, autour des places. C, V1
+   // et V2 la suivent ; « piste après le délai » (faussée exprès, l'état du 28 décembre avant la correction) ne la suit
+   // qu'au calcul qui fixe la journée.
+   const sansPlaces = { devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard };
+   const commeC = facon === 'C' || facon === 'V1' || facon === 'V2' || facon === 'piste après le délai';
+   const aChaqueCalcul = commeC && facon !== 'piste après le délai';
+-  let pendantLeDelai = true;
+-  const piste = (dansLeDelai: boolean) => laPisteTient({ entree: sansPlaces, places, ouvertes: new Set(ouvertes.keys()), dansLeDelai });
+-  const laPiste = () => aChaqueCalcul && piste(pendantLeDelai);
++  let fixee = false;
++  const piste = () => laPisteTient({ entree: sansPlaces, places, ouvertes: new Set(ouvertes.keys()), journeeFixee: fixee });
++  const laPiste = () => aChaqueCalcul && piste();
+   const repartirAutour = () => repartirLaJournee({ ...sansPlaces, places: sesPlaces(), ouvertes: sesOuvertes() });
+   const repartir = () => (laPiste() ? repartirLaJournee(sansPlaces) : repartirAutour());
+   const servir = () => servirLaJournee({
+@@ -105,8 +105,9 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   });
+   const toutFixer = () => {
+     if (avant) return;
+-    const retenues = placesDeLaRepartition(commeC && piste(false) ? repartirLaJournee(sansPlaces) : repartirAutour());
++    const retenues = placesDeLaRepartition(commeC && piste() ? repartirLaJournee(sansPlaces) : repartirAutour());
+     for (const [p, c] of retenues) if (!places.has(p)) places.set(p, c);
++    fixee = true;
+   };
+   const miens = e.cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === e.devineur));
+   const partage = (p: IdMembre) => miens.filter((c) => c.membres.some((m) => m.id === p)).length >= 2;
+@@ -168,8 +169,7 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     photos.push(photo(apres()));
+   }
+   for (const p of tard) { const r = e.reponses.get(p); if (r !== undefined) enregistrees.set(p, r); }
+-  // La première demande après le délai.
+-  pendantLeDelai = false;
++  // La première demande après le délai : elle écrit la marque « journée fixée » (`toutFixer`).
+   toutFixer();
+   apres();
+   const r = repartir();
+diff --git a/jeu/tests/socle/journee-du-serveur.ts b/jeu/tests/socle/journee-du-serveur.ts
+index 93a3ffda..f213039e 100644
+--- a/jeu/tests/socle/journee-du-serveur.ts
++++ b/jeu/tests/socle/journee-du-serveur.ts
+@@ -44,8 +44,12 @@ export class Journee {
+   /** La référence de D-187 point 2 : la piste comme le serveur pendant le délai et à la première demande qui le suit,
+    *  jamais ensuite (la borne écrite comme une règle, à l'heure près, que le serveur ne garde pas). */
+   reference = false;
+-  /** Vrai dès qu'une demande s'est faite hors du délai, places écrites (l'ancien code n'en écrit pas). */
++  /** Vrai dès qu'une demande s'est faite hors du délai, places écrites (l'ancien code n'en écrit pas) : la règle, pour la
++   *  référence. */
+   fixee = false;
++  /** La marque « journée fixée » du serveur (migration 0023) : écrite avec les places du premier calcul hors du délai
++   *  (`placer`, routes/deviner.ts), lue par le serveur. */
++  marque = false;
+   readonly reponses: Map<IdMembre, ReponseDuJour>;
+   readonly hasard: Hasard;
+   piste: Piste | undefined;
+@@ -59,6 +63,7 @@ export class Journee {
+     return {
+       maintenant: this.maintenant, jour: JOUR, D, moi: 'Marie', texte: { id: 'T05' } as unknown as JourneeSansBase['texte'], moteur: T, cercles: this.cercles,
+       repondu: new Map([...this.reponses.keys()].map((p) => [p, {}])), reponses: this.reponses, manches: this.manches, places: this.places,
++      fixee: this.marque,
+     };
+   }
+   private ecrire(l: readonly { proche: string; place: string | null }[]): void {
+@@ -74,7 +79,9 @@ export class Journee {
+     if (this.avecPlaces && !SANS_BASE.dansLeDelai(this.j())) this.fixee = true;
+   }
+   private placer(): void {
+-    if (this.avecPlaces) this.ecrire(SANS_BASE.placesDeLaJournee(this.j(), this.hasard, this.laPiste()));
++    if (!this.avecPlaces) return;
++    this.ecrire(SANS_BASE.placesDeLaJournee(this.j(), this.hasard, this.laPiste()));
++    if (!SANS_BASE.dansLeDelai(this.j())) this.marque = true;
+   }
+   lire(): Vues {
+     this.placer();
+diff --git a/jeu/tests/socle/journee-fixee.test.ts b/jeu/tests/socle/journee-fixee.test.ts
+new file mode 100644
+index 00000000..739f33a2
+--- /dev/null
++++ b/jeu/tests/socle/journee-fixee.test.ts
+@@ -0,0 +1,175 @@
++// La marque « journée fixée » (D-187 point 9 ; migration 0023), le test 3 de Juridique, partie 1 : l'invariant
++// (docs/etape-6/rapports/depart-en-journee-marque-c3-juridique.md, « Le test 3, réécrit »). Après une suite de demandes
++// de Marie qui finit par une demande acceptée, la marque est présente ou absente de la même façon, que la réponse de
++// Hugo soit en cours d'enregistrement ou non, que Hugo soit en pause ou non, qu'il soit parti ou non. Elle ne dépend
++// que de l'heure et des demandes de Marie : présente dès qu'une de ses demandes a eu lieu à partir de 18:00:21.
++// Les parties 2 et 3 (le refus par les vraies routes ; jamais une marque sans ses places), et les tests 1, 2, 4 et 5 :
++// tests/socle/places-du-jour.test.ts. Ici, une base à elle : la pause demande sept textes au calendrier (règle 5), le
++// lot inventé (jamais le vrai lot), comme tests/socle/pause.test.ts.
++
++import assert from 'node:assert/strict';
++import { after, before, describe, test } from 'node:test';
++import { enTransaction } from '../../src/base/connexion.ts';
++import type { FichierTextes } from '../../src/contrat.ts';
++import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
++import { instantParis } from '../../src/serveur/horloge.ts';
++import { ouvrirSession } from '../../src/serveur/sessions.ts';
++import { importerLot } from '../../src/serveur/textes.ts';
++import { lotInvente } from '../../outils/lot-invente.ts';
++import { baseDeTest, CLE_REPONSES_TEST, nouveauJoueur, type BaseDeTest, type Joueur } from './aides.ts';
++import { serveurDeTest, type ServeurDeTest } from './aides-serveur.ts';
++
++// Le premier texte du jour est celui du lundi 2 novembre 2026 (le lot inventé : rang 1 au jour P + 1). Marie devine, à
++// partir du lundi 9 novembre à 18h, le texte du 9 ; le jour de jeu est le mardi 10. Au jugement de 18h, les sept
++// derniers textes sont ceux du 3 au 9.
++const P = '2026-11-01';
++const NOV = (j: number) => `2026-11-${String(j).padStart(2, '0')}`;
++const VEILLE = NOV(9);
++const JOUR = NOV(10);
++const A18H = instantParis(VEILLE, 18, 0);
++const apres18h = (secondes: number) => new Date(A18H.getTime() + secondes * 1000);
++const AVANT = (i: number) => new Date(Date.UTC(2026, 9, 20, 9, 0, i)); // arrivés le 20 octobre, avant tout texte
++
++type Nom = 'Marie' | 'Hugo' | 'Lea' | 'Paul';
++type Ou = 'trio' | 'amis';
++/** Ce qui arrive à Hugo. « En vol » : sa réponse au texte du 9, fermée avant 18h, enregistrée à 18:00:10. */
++const HUGO = {
++  'répondu à temps': { avant: true, texteDuJour: 'avant' },
++  'réponse en vol': { avant: true, texteDuJour: 'en vol' },
++  'sans réponse au texte du jour': { avant: true, texteDuJour: 'jamais' },
++  'en pause': { avant: false, texteDuJour: 'jamais' },
++  'en pause, réponse en vol': { avant: false, texteDuJour: 'en vol' },
++  'parti d’« Amis » à 17h': { avant: true, texteDuJour: 'avant', part: new Date(A18H.getTime() - 3_600_000) },
++  'parti d’« Amis » à 18:00:05': { avant: true, texteDuJour: 'avant', part: apres18h(5) },
++} as const satisfies Record<string, { avant: boolean; texteDuJour: 'avant' | 'en vol' | 'jamais'; part?: Date }>;
++type Hugo = keyof typeof HUGO;
++
++/** Une demande de Marie : une lecture d'Aujourd'hui, ou l'ouverture d'un cercle (acceptée ou refusée, selon le monde). */
++type Demande = { readonly quand: Date; readonly ouvrir?: Ou };
++const L = (quand: Date): Demande => ({ quand });
++const O = (ouvrir: Ou, quand: Date): Demande => ({ quand, ouvrir });
++/** Les suites ; chacune finit par une lecture d'Aujourd'hui (toujours acceptée). */
++const SUITES: Record<string, readonly Demande[]> = {
++  'une lecture à 18:00:05': [L(apres18h(5))],
++  'deux lectures, à 18:00:05 et 18:00:20.999': [L(apres18h(5)), L(apres18h(20.999))],
++  'l’ouverture d’« Amis » à 18:00:03, une lecture à 18:00:15': [O('amis', apres18h(3)), L(apres18h(15))],
++  'deux ouvertures pendant le délai, une lecture à 18:00:19': [O('amis', apres18h(2)), O('trio', apres18h(12)), L(apres18h(19))],
++  'une lecture à 18:00:21': [L(apres18h(21))],
++  'une lecture à 18:00:05, l’ouverture d’« Amis » à 18:00:08, une lecture à 18:00:30': [L(apres18h(5)), O('amis', apres18h(8)), L(apres18h(30))],
++  'l’ouverture d’« Amis » à 18:00:25, une lecture à 18:00:26': [O('amis', apres18h(25)), L(apres18h(26))],
++  'l’ouverture du « Trio » à 18:00:22, une lecture à 18:00:40': [O('trio', apres18h(22)), L(apres18h(40))],
++  'une lecture à 18:12': [L(apres18h(720))],
++  'une lecture le mardi à 10h': [L(instantParis(JOUR, 10, 0))],
++};
++const attendue = (suite: readonly Demande[]) => suite.some((d) => d.quand.getTime() >= apres18h(21).getTime());
++
++describe('la marque « journée fixée », le test 3 de Juridique, partie 1 : l’invariant après une demande acceptée', () => {
++  let base: BaseDeTest;
++  let s: ServeurDeTest;
++  const texteDu = new Map<string, string>();
++  let n = 0;
++
++  before(async () => {
++    base = await baseDeTest('roles');
++    const lot: FichierTextes = lotInvente({ premierJour: P });
++    const r = await importerLot(base.module('proprietaire'), {
++      octets: Buffer.from(JSON.stringify(lot)), confirmations: new Set(), premierJour: P, maintenant: new Date('2026-10-01T08:00:00Z'), enLigne: false,
++    });
++    assert.equal(r.issue, 'importe');
++    for (const l of (await base.admin.query<{ jour: string; texte: string }>('SELECT jour::text AS jour, texte_id AS texte FROM calendrier')).rows) {
++      texteDu.set(l.jour, l.texte);
++    }
++    assert.ok(texteDu.has(NOV(2)) && texteDu.has(VEILLE), 'les textes du 2 au 9 novembre');
++    await base.module('proprietaire').query('INSERT INTO carte_accord (version, empreinte, nouvel_accord) VALUES (1, $1, true)', ['c'.repeat(64)]);
++    s = await serveurDeTest(base, A18H, { CLE_REPONSES: b64url(CLE_REPONSES_TEST) });
++  });
++  after(async () => {
++    await s?.fin();
++    await base?.fin();
++  });
++
++  const jeton = (j: Joueur) => enTransaction(base.module('comptes'), {}, (c) =>
++    ouvrirSession(c, s.config.secretSession as Buffer, j.id, new Date('2027-03-01T00:00:00Z')));
++  const repondre = async (j: Joueur, jour: string) => {
++    const texte = texteDu.get(jour) as string;
++    await base.admin.query(
++      `INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, en_retard, consentement_id) VALUES ($1, $2, 'jour', $3, false, $4)`,
++      [j.id, texte, chiffrerReponse(CLE_REPONSES_TEST, j.id, texte, { position: 4, raison: 1 }), j.consentement]);
++  };
++
++  /** Un monde neuf : « Trio » (Marie, Hugo, Léa) dort si Hugo est en pause ; « Amis » (Marie, Hugo, Léa, Paul), non. */
++  async function monde(hugo: Hugo) {
++    const suffixe = `F${++n}`;
++    const J = {} as Record<Nom, Joueur>;
++    for (const nom of ['Marie', 'Hugo', 'Lea', 'Paul'] as Nom[]) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
++    const cercle = { trio: crypto.randomUUID(), amis: crypto.randomUUID() } as Record<Ou, string>;
++    for (const [ou, noms] of [['trio', ['Marie', 'Hugo', 'Lea']], ['amis', ['Marie', 'Hugo', 'Lea', 'Paul']]] as const) {
++      await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [cercle[ou], `${ou}-${suffixe}`]);
++      for (const [i, nom] of noms.entries()) {
++        await base.admin.query('INSERT INTO membre (id, cercle_id, joueur_id, rond, createur, arrive_le) VALUES (gen_random_uuid(), $1, $2, $3, $4, $5)',
++          [cercle[ou], J[nom].id, J[nom].rond, i === 0, AVANT(i)]);
++      }
++    }
++    await base.admin.query("INSERT INTO vu (joueur_id, objet, cercle_id) SELECT joueur_id, 'cercle_lance', cercle_id FROM membre WHERE cercle_id = ANY ($1::uuid[])",
++      [[cercle.trio, cercle.amis]]);
++    const h = HUGO[hugo];
++    for (let jour = 2; jour <= 9; jour++) {
++      for (const nom of ['Marie', 'Lea', 'Paul'] as Nom[]) await repondre(J[nom], NOV(jour));
++      if (jour < 9 ? h.avant : h.texteDuJour === 'avant') await repondre(J.Hugo, NOV(jour));
++    }
++    return { J, cercle, h };
++  }
++
++  /** Joue la suite de Marie dans le monde de Hugo ; rend la marque, les places manquantes et les statuts. */
++  async function jouer(hugo: Hugo, suite: readonly Demande[]) {
++    const { J, cercle, h } = await monde(hugo);
++    const marie = await jeton(J.Marie);
++    const evenements: { quand: Date; faire: () => Promise<number | null> }[] = suite.map((d) => ({
++      quand: d.quand,
++      faire: async () => (d.ouvrir === undefined
++        ? s.demande('GET', '/api/aujourdhui', { jeton: marie })
++        : s.demande('POST', '/api/deviner/ouvrir', { jeton: marie, corps: { cercle: cercle[d.ouvrir] } })).then((r) => r.statut),
++    }));
++    if (h.texteDuJour === 'en vol') evenements.push({ quand: apres18h(10), faire: async () => { await repondre(J.Hugo, VEILLE); return null; } });
++    if ('part' in h) {
++      evenements.push({
++        quand: h.part,
++        faire: async () => {
++          const r = await s.demande('POST', '/api/cercle/quitter', { jeton: await jeton(J.Hugo), corps: { cercle: cercle.amis, confirmation: 'quitter' } });
++          assert.deepEqual(r.json.donnees, { quitte: true }, r.texte);
++          return null;
++        },
++      });
++    }
++    // Dans l'ordre des heures ; à heure égale, l'ordre de la suite.
++    evenements.sort((a, b) => a.quand.getTime() - b.quand.getTime());
++    const statuts: number[] = [];
++    for (const e of evenements) {
++      s.horloge.regler(e.quand);
++      const st = await e.faire();
++      if (st !== null) statuts.push(st);
++    }
++    const marque = (await base.admin.query('SELECT 1 FROM journee_fixee WHERE joueur_id = $1 AND jour = $2', [J.Marie.id, JOUR])).rowCount === 1;
++    // Jamais une marque sans ses places (partie 3) : chaque proche du jour de Marie a sa ligne.
++    const manquent = (await base.admin.query<{ proche: string }>(
++      `SELECT DISTINCT p.joueur_id AS proche FROM membre moi JOIN membre p ON p.cercle_id = moi.cercle_id AND p.joueur_id <> moi.joueur_id
++        WHERE moi.joueur_id = $1 AND p.arrive_le < $3
++          AND NOT EXISTS (SELECT 1 FROM place_du_jour l WHERE l.joueur_id = $1 AND l.jour = $2 AND l.proche_id = p.joueur_id)`,
++      [J.Marie.id, JOUR, A18H])).rowCount;
++    return { marque, manquent, statuts };
++  }
++
++  for (const [nom, suite] of Object.entries(SUITES)) {
++    test(`${nom} : la marque ${attendue(suite) ? 'présente' : 'absente'}, quoi qu’il arrive à Hugo`, async (t) => {
++      const issues: string[] = [];
++      for (const hugo of Object.keys(HUGO) as Hugo[]) {
++        const r = await jouer(hugo, suite);
++        t.diagnostic(`${hugo} : demandes ${r.statuts.join(', ')} ; marque ${r.marque ? 'présente' : 'absente'}`);
++        assert.equal(r.statuts.at(-1), 200, `${hugo} : la suite finit par une demande acceptée`);
++        if (r.marque !== attendue(suite)) issues.push(`${hugo} : marque ${r.marque ? 'présente' : 'absente'}`);
++        if (r.marque && r.manquent !== 0) issues.push(`${hugo} : ${r.manquent} proches sans place sous la marque`);
++      }
++      assert.deepEqual(issues, []);
++    });
++  }
++});
+diff --git a/jeu/tests/socle/menage.test.ts b/jeu/tests/socle/menage.test.ts
+index fc8096a2..87dcf085 100644
+--- a/jeu/tests/socle/menage.test.ts
++++ b/jeu/tests/socle/menage.test.ts
+@@ -148,6 +148,8 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       // de jeu en cours, reste.
+       await a.query(`INSERT INTO place_du_jour (joueur_id, jour, proche_id, place_id)
+         VALUES ($1, '2026-10-21', $2, NULL), ($1, '2026-10-22', $2, NULL)`, [m.marie.id, m.paul.id]);
++      // Sa marque « journée fixée » (D-187 point 9) : de même, celle du 21 part dans la même passe, celle du 22 reste.
++      await a.query("INSERT INTO journee_fixee (joueur_id, jour) VALUES ($1, '2026-10-21'), ($1, '2026-10-22')", [m.marie.id]);
+ 
+       comptes = await compter();
+     });
+@@ -159,16 +161,18 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       const attendu: BilanMenage = {
+         provisoires: 1, liens: 2, scores: 1, connexions: 1, codesRetour: 1, codesEmail: 1, sessions: 1, revelationsVues: 1,
+         reprises: 1, repondreOuvert: 1, comptesSemaine: 1, comptesTexte: 2, envois: 1, verrous: 1, defis: 0, departs: 1,
+-        placesDuJour: 1, cerclesVides: 1,
++        journeesFixees: 1, placesDuJour: 1, cerclesVides: 1,
+       };
+       assert.deepEqual(bilan, attendu);
+       assert.deepEqual(lignes, [
+         { evenement: 'menage', detail: 'provisoire efface', nombre: 1 },
+         { evenement: 'menage', detail: 'cercles vides effaces', nombre: 1 },
+-        { evenement: 'menage', detail: 'echeances effacees', nombre: 17 },
++        { evenement: 'menage', detail: 'echeances effacees', nombre: 18 },
+       ]);
+       assert.deepEqual((await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM place_du_jour WHERE joueur_id = $1', [m.marie.id]))
+         .rows.map((l) => l.jour), ['2026-10-22'], 'la place du jour en cours reste');
++      assert.deepEqual((await base.admin.query<{ jour: string }>('SELECT jour::text AS jour FROM journee_fixee WHERE joueur_id = $1', [m.marie.id]))
++        .rows.map((l) => l.jour), ['2026-10-22'], 'la marque du jour en cours reste ; celle du 21 est partie dans la même passe que ses places');
+       // Zoé seule est partie, avec sa réponse et son accord, et le cercle resté vide : rien d'autre n'a bougé.
+       const apres = await compter();
+       const moins = (t: string) => (comptes[t] ?? 0) - 1;
+diff --git a/jeu/tests/socle/piste-sans-base.test.ts b/jeu/tests/socle/piste-sans-base.test.ts
+index 213c86c2..61c9bf90 100644
+--- a/jeu/tests/socle/piste-sans-base.test.ts
++++ b/jeu/tests/socle/piste-sans-base.test.ts
+@@ -83,6 +83,10 @@ describe('La piste à chaque calcul, sur le code du serveur, sans base (D-187 po
+ 
+ 
+ // --- Hors du délai : le jour d'une entrée, le jour de la mise en ligne, une journée fixée, le signe qui réapparaît -------
++// Depuis la marque « journée fixée » (migration 0023), la piste ne joue plus, hors du délai, qu'au calcul qui l'écrit ;
++// « le signe » (toutes les places dans des manches ouvertes, aucune « nulle part »), la borne d'avant, n'est plus lu par
++// le serveur : les mesures disent encore combien de fois il tenait, c'est-à-dire combien de fois l'ancienne borne aurait
++// rouvert la piste. Les deux cas étroits (deux entrées, ou deux cercles réveillés, au même calcul) sont exigés à zéro.
+ 
+ /** Les cartes et visages d'hier, dans une manche ouverte, se retrouvent-ils aujourd'hui ? Les manches ouvertes de
+  *  `avant` qui ont changé dans `apres` (une manche de cercle quitté n'est plus lue : elle n'est pas comptée). */
+@@ -472,21 +476,12 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+   };
+   const COINS = ['deux entrées entre deux calculs', 'deux cercles réveillés à la fois'];
+ 
+-  test('le signe qui réapparaît plus tard dans la journée ne change rien à ce que D-187 point 2 donne aujourd’hui : départ d’un proche, départ de Marie, arrivée, un cercle réveillé, réponse enregistrée après la fixation (une entrée : plus haut)', (t) => {
++  test('après la marque « journée fixée », rien ne rouvre la piste : départ d’un proche, départ de Marie, arrivée, un cercle réveillé, réponse enregistrée après la fixation, deux entrées sans lecture entre elles, deux cercles réveillés à la fois (une entrée : plus haut) ; zéro écart à la référence', (t) => {
+     const m = mesurerLeSigne();
+-    for (const l of m.lignes.filter((x) => !COINS.some((c) => x.startsWith(c)))) t.diagnostic(l);
+-    for (const x of m.tous.slice(0, 4)) t.diagnostic(x);
+-    assert.deepEqual(m.tous, []);
+-  });
+-
+-  test('le signe qui réapparaît : deux nouveaux cercles au même calcul (deux entrées sans lecture entre elles, deux cercles réveillés à la fois)', {
+-    todo: 'écart à D-187 point 2 : la piste distribue un proche sans place, partagé par les deux nouveaux cercles, comme le calcul unique de toute la journée, et non comme le calcul autour des places (privé des proches déjà placés) ; à dire comme une modification du point 2, ou à fermer par une marque « journée fixée » (rapport de Back-end)',
+-  }, (t) => {
+-    const m = mesurerLeSigne();
+-    for (const l of m.lignes.filter((x) => COINS.some((c) => x.startsWith(c)))) t.diagnostic(l);
++    for (const l of m.lignes) t.diagnostic(l);
+     for (const l of m.parRealisme) t.diagnostic(l);
+-    for (const x of m.coins.slice(0, 4)) t.diagnostic(x);
+-    assert.deepEqual(m.coins, []);
++    for (const x of [...m.tous, ...m.coins].slice(0, 4)) t.diagnostic(x);
++    assert.deepEqual([...m.tous, ...m.coins], []);
+   });
+ });
+ 
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 48dbd646..c03df1ce 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -70,7 +70,7 @@ const REPONSES: Record<Nom, { position: 1 | 2 | 3 | 4 | 5; raison: 1 | 2 | 3 | 4
+   Thomas: { position: 5, raison: 4 }, Lea: { position: 1, raison: 2 },
+ };
+ type LigneDuFichier = { jour: string; cercle: string; proches: number };
+-type Fichier = { lire_ce_fichier: string[]; en_cours: { places_du_jour: LigneDuFichier[] } };
++type Fichier = { lire_ce_fichier: string[]; en_cours: { places_du_jour: LigneDuFichier[]; journee_fixee: string[] } };
+ 
+ type Monde = {
+   readonly J: Record<string, Joueur>;
+@@ -133,6 +133,21 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       };
+       return Object.fromEntries(r.rows.map((l) => [nomDuJoueur.get(l.proche) ?? l.proche, ouEst(l.place)]).sort(([a], [b]) => (a as string).localeCompare(b as string)));
+     };
++    /** Les jours de la marque « journée fixée » de `qui` en base (D-187 point 9 ; migration 0023). */
++    const marques = async (m: Monde, qui: Nom = 'Marie') => (await base.admin.query<{ jour: string }>(
++      'SELECT jour::text AS jour FROM journee_fixee WHERE joueur_id = $1 ORDER BY jour', [(m.J[qui] as Joueur).id])).rows.map((l) => l.jour);
++    /** Toujours vrai (Juridique, test 3, partie 3) : jamais une marque sans les places de sa transaction. Marque présente :
++     *  chaque proche du jour de Marie (un joueur d'un de ses cercles, arrivé avant 18h la veille) a sa ligne ; sans
++     *  proche, aucune ligne, et c'est voulu. */
++    const jamaisUneMarqueSansSesPlaces = async (m: Monde) => {
++      if (!(await marques(m)).includes(MERCREDI)) return;
++      const marie = (m.J.Marie as Joueur).id;
++      const r = await base.admin.query<{ proche: string; place: boolean }>(
++        `SELECT DISTINCT p.joueur_id AS proche, EXISTS (SELECT 1 FROM place_du_jour l WHERE l.joueur_id = $1 AND l.jour = $2 AND l.proche_id = p.joueur_id) AS place
++           FROM membre moi JOIN membre p ON p.cercle_id = moi.cercle_id AND p.joueur_id <> moi.joueur_id
++          WHERE moi.joueur_id = $1 AND p.arrive_le < $3`, [marie, MERCREDI, A_PARIS(JOURS.mardi, 18)]);
++      assert.deepEqual(r.rows.filter((l) => !l.place).map((l) => l.proche), [], 'chaque proche du jour a sa place, écrite avec la marque');
++    };
+     /** Le nom d'auteur de chaque carte, lu en base. */
+     const auteursDe = async (m: Monde, cartes: readonly { id: string }[]) => {
+       const r = await base.admin.query<{ id: string; auteur: string }>('SELECT id, auteur_membre_id AS auteur FROM carte WHERE id = ANY ($1::uuid[])',
+@@ -256,6 +271,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       s.horloge.regler(A_PARIS(MERCREDI, 10));
+       await aujourdhui(m, 'Marie');
+       assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis' }, 'Marie n’a qu’« Amis » à 10h');
++      assert.deepEqual(await marques(m), [MERCREDI], 'la marque « journée fixée », écrite avec ces places');
+       // Marie n'ouvre rien avant d'entrer dans « Famille » : aucune carte n'est écrite. Sans les places, le tirage de R8
+       // (réglé sur « Famille ») y servirait Hugo.
+       await entrer(m, 'famille', 'Marie', A_PARIS(MERCREDI, 11));
+@@ -263,6 +279,10 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       const a = await aujourdhui(m, 'Marie');
+       assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' },
+         'la place de Hugo ne change pas ; Paul et Thomas reçoivent la leur');
++      // Des places s'ajoutent après la marque, le jour d'une entrée (d'où « a fixé », pas « a fini de fixer », dans
++      // l'en-tête du fichier : UX) ; la marque, elle, ne change pas, et la piste ne rejoue pas.
++      assert.deepEqual(await marques(m), [MERCREDI]);
++      await jamaisUneMarqueSansSesPlaces(m);
+       const e = a.etape as EtapeDeviner;
+       assert.equal(e.type, 'deviner', JSON.stringify(e));
+       assert.equal(e.cercle.id, m.cercle.amis, '« Amis » reste la première manche');
+@@ -494,9 +514,12 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         }
+         assert.deepEqual(await auteursDe(m, a.cartes), ['Hugo', 'Lea'], 'servie comme avant D-187');
+         assert.deepEqual(await placesEnBase(m), {});
++        assert.deepEqual(await marques(m), [], 'ni la marque : jamais sans ses places (Juridique, test 3, partie 3)');
+         assert.deepEqual(lignesDuJournal(depuis).map((l) => JSON.parse(l).nombre), [1, 2]);
+         await aujourdhui(m, 'Marie');
+         assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++        assert.deepEqual(await marques(m), [MERCREDI], 'la lecture suivante écrit les places et la marque');
++        await jamaisUneMarqueSansSesPlaces(m);
+       });
+ 
+       test('revue de code de C, B1 : refusé deux fois, la manche ouverte garde le visage de Léa (sans réponse, sans carte) ; la lecture suivante l’y place', async () => {
+@@ -1127,17 +1150,137 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+     // Le ménage à 18h pile (seconde revue de code, C4) : la place du jour du mercredi vaut jusqu'au mercredi 18h ; le
+     // ménage d'à 17:59:59.999 la garde, celui de 18:00:00.000 l'efface. En dernier dans ce fichier : le ménage passe sur
+     // toute la base d'essai.
+-    test('le ménage : à 17:59:59.999 le mercredi, la place du mercredi reste ; à 18:00:00, elle part', async () => {
++    describe('la marque « journée fixée » : les tests de Juridique (D-187 point 9 ; migration 0023)', () => {
++      const apres18h = (secondes: number) => new Date(A_PARIS(JOURS.mardi, 18).getTime() + secondes * 1000);
++
++      test('1. après « Tout effacer » de Marie, sa marque a disparu, dans la même transaction (clé étrangère en cascade)', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await marques(m), [MERCREDI], 'précondition');
++        const fk = await base.admin.query<{ colonne: string; action: string }>(
++          `SELECT a.attname AS colonne, c.confdeltype AS action FROM pg_constraint c
++             JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
++            WHERE c.conrelid = 'journee_fixee'::regclass AND c.contype = 'f' ORDER BY 1`);
++        assert.deepEqual(fk.rows, [{ colonne: 'joueur_id', action: 'c' }], 'une seule clé étrangère, vers le joueur, en cascade');
++        const marie = (m.J.Marie as Joueur).id;
++        assert.equal((await toutEffacer(base.module('menage'), marie, A_PARIS(MERCREDI, 10, 30))).joueurEfface, true);
++        assert.equal((await base.admin.query('SELECT 1 FROM journee_fixee WHERE joueur_id = $1', [marie])).rowCount, 0);
++        assert.deepEqual(await restesDuJoueur(base.admin, marie), []);
++      });
++
++      // 2. Le ménage : plus bas (« le ménage : à 17:59:59.999 le mercredi… »), et tests/socle/menage.test.ts.
++
++      test('3, partie 2. le refus, par les vraies routes : la première demande après 18:00:21 est l’ouverture d’« Amis », refusée faute de cartes ; ni marque ni places ; après la lecture d’Aujourd’hui qui suit, les deux', async () => {
++        // La famille 58 (plus haut) : au calcul unique, « Amis » n'a rien. Le refus vient après l'écriture des places et
++        // de la marque, dans la même transaction (`ouvrir`, routes/deviner.ts) : il les annule ensemble.
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Paul'], famille: ['Marie', 'Lea', 'Paul'], club: ['Marie', 'Hugo', 'Lea'], sansReponse: ['Lea'],
++          tirage: [{ proche: 'Paul', cercle: 'famille' }, { proche: 'Hugo', cercle: 'amis', parmi: ['amis', 'club'] },
++            { cle: 'r8-visage', proche: 'Lea', cercle: 'famille', parmi: ['famille', 'club'] }] });
++        s.horloge.regler(apres18h(25));
++        const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.amis } });
++        assert.deepEqual([o.statut, o.json.erreur], [409, 'etape_incorrecte'], o.texte);
++        assert.deepEqual([await marques(m), await placesEnBase(m)], [[], {}], 'annulées ensemble');
++        s.horloge.regler(apres18h(26));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual([await marques(m), await placesEnBase(m)], [[MERCREDI], { Hugo: 'club', Lea: 'famille', Paul: 'famille' }]);
++        await jamaisUneMarqueSansSesPlaces(m);
++      });
++
++      test('3, partie 3. le joueur sans proche : sa marque n’a aucune place, et c’est voulu ; seule dans un cercle, avec deux membres arrivés ce jour-là, ou sans cercle', async () => {
++        for (const cas of ['seule', 'arrivés ce jour-là', 'sans cercle'] as const) {
++          const m = await batir({ amis: cas === 'sans cercle' ? [] : ['Marie'], famille: [], tirage: [] });
++          if (cas === 'arrivés ce jour-là') for (const nom of ['Hugo', 'Lea'] as Nom[]) {
++            m.J[nom] = await nouveauJoueur(base, `${nom}-S${++n}`, nom.slice(0, 1));
++            await entrer(m, 'amis', nom, A_PARIS(MERCREDI, 9));
++          }
++          s.horloge.regler(A_PARIS(MERCREDI, 10));
++          // Sans cercle, Aujourd'hui répond « etape_incorrecte » ; sa courte transaction des places (aujourdhui.ts,
++          // `figerUnCalcul`) a déjà écrit la marque, sans place : elle ne dépend que du joueur et de l'heure.
++          const r = await s.demande('GET', '/api/aujourdhui', { jeton: await jeton(m, 'Marie') });
++          assert.equal(r.statut, cas === 'sans cercle' ? 409 : 200, r.texte);
++          assert.deepEqual([await marques(m), await placesEnBase(m)], [[MERCREDI], {}], cas);
++          await jamaisUneMarqueSansSesPlaces(m);
++        }
++      });
++
++      test('4. ce que voit Hugo est le même, que Marie ait sa marque ou non ; personne d’autre ne la lit ni ne l’écrit', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        await aujourdhui(m, 'Hugo');
++        const vueDeHugo = async () => {
++          const r = await Promise.all([
++            s.demande('GET', '/api/aujourdhui', { jeton: await jeton(m, 'Hugo') }),
++            s.demande('GET', '/api/reglages/donnees', { jeton: await jeton(m, 'Hugo') }),
++            ...(['amis', 'famille'] as Ou[]).map(async (ou) => s.demande('POST', '/api/cercle/voir', { jeton: await jeton(m, 'Hugo'), corps: { cercle: m.cercle[ou] } })),
++          ]);
++          for (const x of r) assert.equal(x.statut, 200, x.texte);
++          return r.map((x) => x.texte);
++        };
++        const sansMarque = await vueDeHugo();
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await marques(m), [MERCREDI]);
++        // La marque de Marie, seule, retirée puis remise : ses places restent, rien d'autre ne change.
++        assert.deepEqual(await vueDeHugo(), sansMarque, 'avec la marque de Marie (et ses places)');
++        await base.admin.query('DELETE FROM journee_fixee WHERE joueur_id = $1', [(m.J.Marie as Joueur).id]);
++        const sansLaMarqueSeule = await vueDeHugo();
++        await base.admin.query('INSERT INTO journee_fixee (joueur_id, jour) VALUES ($1, $2)', [(m.J.Marie as Joueur).id, MERCREDI]);
++        assert.deepEqual(await vueDeHugo(), sansLaMarqueSeule, 'la marque seule n’y change rien');
++        assert.deepEqual(sansLaMarqueSeule, sansMarque);
++        // Les règles d'accès : Hugo ne lit que la sienne ; personne n'écrit celle d'un autre, ni un autre jour ; personne
++        // ne la change ni ne la retire (le ménage seul, et « Tout effacer » par la clé étrangère).
++        const [marie, hugo] = [m.J.Marie as Joueur, m.J.Hugo as Joueur];
++        const instant = A_PARIS(MERCREDI, 10, 5);
++        const lues = await commeJoueur(base, hugo.id, async (c) => (await c.query<{ joueur: string }>('SELECT joueur_id AS joueur FROM journee_fixee')).rows, undefined, instant);
++        assert.deepEqual(lues.map((l) => l.joueur), [hugo.id], 'Hugo ne lit que la sienne');
++        const refuse = (e: unknown) => code(e) === '42501';
++        const ajout = (qui: Joueur, ligne: [string, string]) => commeJoueur(base, qui.id, (c) =>
++          c.query('INSERT INTO journee_fixee (joueur_id, jour) VALUES ($1, $2)', ligne), undefined, instant);
++        await assert.rejects(ajout(hugo, [marie.id, '2026-10-22']), refuse, 'celle d’un autre');
++        await assert.rejects(ajout(marie, [marie.id, JOURS.mardi]), refuse, 'un jour passé');
++        await assert.rejects(ajout(marie, [marie.id, '2026-10-22']), refuse, 'un jour futur');
++        for (const sql of ["UPDATE journee_fixee SET jour = '2026-10-22'", 'DELETE FROM journee_fixee']) {
++          const r = await commeJoueur(base, marie.id, (c) => c.query(sql), undefined, instant).catch((e: unknown) => {
++            if (mode === 'roles' && refuse(e)) return { rowCount: 0 };
++            throw e;
++          });
++          assert.equal(r.rowCount, 0, sql);
++        }
++        assert.deepEqual(await marques(m), [MERCREDI]);
++      });
++
++      test('5. le fichier de Marie contient sa marque, le jour seul ; la phrase de l’en-tête, mot pour mot, juste après celle des places', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        assert.deepEqual((await fichier(m, 'Marie')).f.en_cours.journee_fixee, [], 'avant sa première lecture du jour');
++        await aujourdhui(m, 'Marie');
++        const { f } = await fichier(m, 'Marie');
++        assert.deepEqual(f.en_cours.journee_fixee, [MERCREDI], 'le jour seul');
++        assert.deepEqual((await fichier(m, 'Hugo')).f.en_cours.journee_fixee, [], 'rien de Marie dans le fichier de Hugo');
++        // Phrase d'UX, retouchée par l'orchestrateur, confirmée par Juridique, 28 décembre 2026.
++        const ou = f.lire_ce_fichier.indexOf(typographier('« journee_fixee » : les jours où le jeu a fixé tes places du jour. Comme pour elles, chaque jour commence à 18h la veille. Le jeu ne garde que ces dates, sans heure ni rien d’autre. Ces dates servent au même but que tes places du jour et sont effacées avec elles.'));
++        assert.ok(ou > 0, 'la phrase, mot pour mot');
++        assert.ok((f.lire_ce_fichier[ou - 1] as string).startsWith(typographier('« places_du_jour » : ')), 'juste après celle des places');
++      });
++    });
++
++    test('le ménage : à 17:59:59.999 le mercredi, la place du mercredi et la marque restent ; à 18:00:00, elles partent, dans la même passe (Juridique, test 2 de la marque)', async () => {
+       const m = await decorDeBase();
+       s.horloge.regler(A_PARIS(MERCREDI, 10));
+       await aujourdhui(m, 'Marie');
+       const lignes = async () => (await base.admin.query('SELECT 1 FROM place_du_jour WHERE joueur_id = $1', [(m.J.Marie as Joueur).id])).rowCount;
+       assert.equal(await lignes(), 4);
++      assert.deepEqual(await marques(m), [MERCREDI]);
+       await passerLeMenage(base.module('menage'), new Date(A_PARIS(MERCREDI, 18).getTime() - 1));
+       assert.equal(await lignes(), 4, 'à 17:59:59.999, elle sert encore');
++      assert.deepEqual(await marques(m), [MERCREDI], 'la marque aussi');
+       const bilan = await passerLeMenage(base.module('menage'), A_PARIS(MERCREDI, 18));
+       assert.equal(await lignes(), 0, 'à 18:00:00, elle part');
++      // Juridique, test 2 : la marque part dans la même passe que les places de son jour (une seule transaction pour
++      // toutes les échéances : menage.ts), avant elles.
++      assert.deepEqual(await marques(m), [], 'la marque part dans la même passe');
+       assert.ok(bilan.placesDuJour >= 4);
++      assert.ok(bilan.journeesFixees >= 1);
+     });
+   });
+ }
+-- 
+2.43.0
+
