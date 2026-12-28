@@ -71,3 +71,9 @@ Aucune.
 - Je n'ai pas relu `decisions.md` : le constat 25 de Cohérence (journal) n'est pas vérifié.
 - Du rapport du lecteur W, je n'ai lu que trois lignes, par recherche.
 - Je n'ai pas recompté les mots. Les corrections ajoutent une dizaine de mots à la partie 1.
+
+## Confirmation des dernières retouches (recopiée mot pour mot)
+
+OK. La l. 37 est fidèle au chiffre 1 et garde l'écran comme terme de comparaison : je me range à Cohérence et au lecteur X, les deux mesures se distinguent de nouveau.
+Les trois retouches sont exactes : (a) suit D-187 point 9, « Le reste ouvert, nommé », et le relevé (27 676 sur 27 676 dans tous les tirages) ; (b) suit l'article 13 (« ou la question va au porteur ») ; (c) s'accorde avec le classement (pas de date pour cette voie, « la plus complexe des trois » pour l'autre) et avec le QCM (« sans date de plus »).
+Environ 1 150 mots : la partie 1 peut partir ainsi. Limite : je n'ai relu que la partie 1 (l. 10 à 64), pas le rapport de Cohérence ni celui du lecteur X.
