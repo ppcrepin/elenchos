@@ -134,3 +134,13 @@ Aucune par les deux messages ni par le QCM. Mes corrections alignent le texte su
 - À tester avec un lecteur à l'aveugle : « la laisser partir malgré cet arrêt » se comprend-il mieux que « passer outre cette règle » ; lit-il les deux messages comme deux questions sans ordre.
 
 **Verdict : compatible avec réserves.**
+
+## Confirmation demandée ensuite, sur le « niveau B » du Vérificateur (recopiée mot pour mot)
+
+**Je confirme, à une condition.**
+
+- **Conforme à D-187 point 9** : les chiffres du critère sont « dus pour chaque option » dans la question, et la partie 2 est dans le même message ; le chiffre 4 « va dans la ligne au porteur » sans que D-187 impose l'endroit.
+- **Écart au classement, à dire comme tel** : ses lignes 6 et 7 écrivent « Corps ». C'est un document d'équipe signé par Game design, donc son accord en une ligne est dû, comme le Vérificateur le demande.
+- **La condition** : la partie 1 garde en mots, côte à côte, les deux phrases que le bloc proposé par le Vérificateur ne contient pas. La première dit que, sur notre mesure, aucune des trois voies n'est à zéro (M9, l. 57). La seconde est l'objection du chiffre 4, « situation par situation, les trois voies sont proches » (M9, l. 75) ; le classement la veut « à écrire dans le message », et le chiffre 1 ne se montre jamais sans elle.
+- **En partie 2** : le chiffre 1 et le chiffre 4 restent dans le même tableau, avec la réserve sur la mesure du code d'avant.
+- **Limite** : je n'ai lu que la partie 3 du rapport du Vérificateur (`docs/etape-6/rapports/depart-en-journee-refonte-verificateur.md`), pas le texte refait par UX ; mon coup d'œil sur ce texte reste dû.
