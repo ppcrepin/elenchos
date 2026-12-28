@@ -2,9 +2,9 @@
 
 **Pour le mardi 29 décembre, le plan court `sortie/annonce-mardi-29.md` remplace ce document** (D-190). L'alerte du nettoyage et son essai sont reportés à après la réponse d'Apple (D-189) : ce qui en est dit ici ne vaut pas pour mardi.
 
-*Mis à jour le 26 décembre pour la nouvelle version ; le 27 décembre, pour la version envoyée, celle qui suit la 25.*
+*Mis à jour le 26 décembre pour la nouvelle version ; le 27 décembre, pour la version envoyée, celle qui suit la 25. Mis à jour le 28 décembre au soir, d'après le relevé de Cohérence (`rapports/chemin-pas-a-pas-28-decembre-coherence.md`).*
 
-**En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus environ 45 minutes pour les réglages cités en 1.9, avec leurs guides. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
+**En tout : environ 3 heures, en trois ou quatre fois**, sur votre PC et votre iPhone, plus le lien de coupure, s'il n'est pas déjà fait : 5 minutes, une vingtaine si l'outil de Scalingo n'est pas sur votre PC. Puis l'attente de la réponse d'Apple : quelques jours, sans garantie (partie 5). Puis 20 minutes le jour de la sortie (partie 6).
 
 **Ce que ça coûte.** Rien chez Apple : votre compte développeur est déjà payé, et l'envoi est gratuit. Chez Scalingo, les commandes des parties 2 et 6 lancent une copie du serveur pendant environ une minute : 0 € pendant l'essai gratuit, moins d'un centime après (environ 0,0004 € la minute, d'après la page des tarifs de Scalingo lue le 23 décembre). Vous les avez acceptées le 23 décembre (1.8). L'hébergement, lui, reste gratuit jusque vers le 20 janvier, puis coûte environ 26 € par mois : la question vous sera posée le 13 janvier. La vidéo de la partie 3 ne vous coûte rien : votre compte et votre cercle restent.
 
@@ -15,7 +15,7 @@
 | Quand | Vous faites | Durée |
 |---|---|---|
 | Avant le jour de l'envoi, quand vous voulez | 4.1 à 4.3 : les trois premières pages de la fiche | 25 min |
-| Avant le jour de l'envoi, après votre réponse sur la connexion par e-mail | 4.4 : la page « Confidentialité de l'app » | 15 min |
+| Avant le jour de l'envoi, quand vous voulez | 4.4 : la page « Confidentialité de l'app », avec cinq types (l'e-mail vient après la sortie) | 15 min |
 | Avant l'envoi, dès le message de l'équipe, au plus tard avant midi le jour de l'envoi | 1.3 : installer la nouvelle version depuis TestFlight, puis la jouer un soir : votre réponse avant 18h, puis la révélation | 15 min |
 | Le jour de l'envoi, le matin | 1. Avant de commencer, puis 2. Le lien du relecteur, s'il n'est pas déjà fait | 25 min |
 | Le jour de l'envoi, avant 17h | 3.1 à 3.3 : votre déconnexion, puis le parcours du relecteur, filmé | 30 min |
@@ -23,11 +23,11 @@
 | Le jour de l'envoi, le soir | 4.5 et 4.6 : la page de la version ; puis 5. L'envoi | 35 min |
 | Quand Apple a dit oui, un matin de semaine | 6. La sortie, puis deux gestes de rangement | 20 min |
 
-**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). Ce soir peut être celui de l'envoi. La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. La version envoyée est celle qui suit la 25 (1.3). Si elle est sur votre iPhone avant midi le lundi 28, et que vous avez joué la 25 le dimanche 27, vous la jouez le lundi, et l'envoi peut partir le soir même : le jour de l'envoi est au plus tôt le lundi 28. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
+**Le jour de l'envoi** suit au moins un soir où vous avez joué la nouvelle version : votre réponse avant 18h, puis la révélation (1.3). Ce soir peut être celui de l'envoi. La révélation que vous filmez (3.4) a lieu à 18h le jour même. Les deux révélations demandées en 1.1 ont eu lieu le jeudi 24 et le vendredi 25. La version envoyée est la 28. Elle est sur votre iPhone depuis le lundi 28 vers 14h20, et vous y avez répondu ce jour-là : le jour de l'envoi est au plus tôt le mardi 29. Vous choisissez le jour, l'équipe vous dit jusqu'à quand les textes d'avance tiennent (1.9).
 
 **Quatre règles, pour tout ce qui suit.**
 1. **Une capture à l'équipe à la fin de chaque page d'App Store Connect**, comme d'habitude. Jamais une capture qui montre une clé, un mot de passe, un code, un QR code, l'onglet **Environment** de Scalingo, l'onglet **Logs** de Scalingo ou le lien du relecteur (partie 2). Pour les Logs, vous nous écrivez seulement les mots demandés. **Jamais une capture d'Elenchos qui montre une réponse**, la vôtre ou celle d'un proche : cette conversation est tenue par une IA, et le jeu promet qu'aucune réponse ne va à une IA.
-2. **Le bouton d'envoi (5.1) ne se touche pas sans votre « allez-y » écrit du jour**. Les pages 4.1 à 4.3 se remplissent avant ; la page 4.4 attend votre réponse sur la connexion par e-mail.
+2. **Le bouton d'envoi (5.1) ne se touche pas sans votre « allez-y » écrit du jour**. Les pages 4.1 à 4.4 se remplissent avant.
 3. **Vous ne répondez jamais seul à Apple** (5.4).
 4. **Un écran qui ne ressemble pas à ce guide** : arrêtez-vous, et écrivez-nous ce que vous voyez.
 
@@ -59,11 +59,11 @@ Les images sont prêtes. L'équipe vous écrit comment les récupérer sur votre
 2. Ouvrez chacune et regardez. Vous devez voir un seul texte, « Parkings gratuits dans les hôpitaux publics », quatre proches inventés, Camille, Hugo, Inès et Paul, et un cercle nommé « Famille ». Trois contrôles : **aucun nom ni visage de député, de candidat ou de parti** (`juridique.md`, « Pour vous ») ; **aucun de ces prénoms n'est celui d'un de vos proches qui joue, et « Famille » n'est pas le nom de votre cercle** ; **aucune réponse n'est la vôtre**. Si l'un des trois ne tient pas, écrivez-nous seulement lequel, sans autre détail, et n'allez pas plus loin : l'équipe refait les images.
 
 ### 1.3 Le numéro de la version que vous avez jouée (2 min, 0 €)
-Sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** : la version s'affiche sous la forme `1.0 (N)`, où N est un nombre ▲. Notez-le. C'est cette version-là, et aucune autre, que vous choisirez en 4.5 (fiche technique, partie 5). Si TestFlight en montre plusieurs, prenez celle qui est installée, et écrivez-nous son numéro.
+Sur votre iPhone, ouvrez **TestFlight**, puis touchez **Elenchos** : la version s'affiche sous la forme `1.0 (N)`, où N est un nombre ▲. Notez-le. C'est cette version-là, et aucune autre, que vous choisirez en 4.5 (fiche technique, partie 5). Si TestFlight en montre plusieurs, arrêtez-vous, et écrivez-nous « TestFlight : » suivi du numéro installé.
 
-La version à jouer, puis à envoyer, est la version suivante, celle qui suit la 25 : l'équipe vous écrit quand elle est dans TestFlight, avec son numéro, sans doute `1.0 (26)`. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Dans Réglages, regardez sans toucher : la nouvelle version ajoute « Quitter » sur la ligne de votre cercle. Ne touchez ni « Quitter », ni « Tout effacer ». Une version plus ancienne, même installée, ne part pas. La 25, celle du dimanche 27, en fait partie : elle sert aux essais et à votre premier soir de jeu.
+La version à envoyer est `1.0 (28)`, installée le lundi 28. Jouez-la au moins un soir avant l'envoi : répondez au texte du jour avant 18h, puis regardez la révélation. Regardez aussi Le Cercle, en touchant le visage d'un proche, et **Moi** › **⚙ Réglages**. Dans Réglages, regardez sans toucher : la nouvelle version ajoute « Quitter » sur la ligne de votre cercle. Ne touchez ni « Quitter », ni « Tout effacer ». Une version plus ancienne, même installée, ne part pas. La 25, celle du dimanche 27, en fait partie : elle sert aux essais et à votre premier soir de jeu.
 
-**Le jour de son arrivée, ne répondez pas au texte du jour avant de l'avoir installée** : l'équipe vous écrit dès qu'elle est dans TestFlight. Si elle n'est pas là à 17h30, répondez avec la version que vous avez. Dans ce cas, ou si vous aviez déjà répondu (dites-le-nous), le soir de jeu passe au lendemain. Le dimanche 27, la consigne vaut pour la 25, avec notre message vers 17h. Une différence : si la 25 n'est pas prête à 17h30, vous ne l'installez que le lundi après 18h, et le soir de jeu passe au mardi 29.
+**Le jour de son arrivée** : fait le lundi 28. La 28 est installée vers 14h20, puis vous avez répondu au texte du jour avec elle.
 
 ### 1.4 La page de confidentialité (2 min, 0 €)
 Sur votre PC, ouvrez `https://elenchos.osc-fr1.scalingo.io/confidentialite` (avec le nom choisi en 3.4 du premier pas-à-pas, s'il est autre). Apple la lit, et la fiche y renvoie deux fois (4.4 et 4.5).
@@ -77,21 +77,21 @@ Vous avez répondu « Oui, tout valider » le 22 décembre. Rien à faire.
 ### 1.6 Google est réglé (rien à faire)
 5.5 du premier pas-à-pas est faite. Sinon, l'envoi attend. Envoyer la 1.0 sans Google changerait un de vos choix : c'est vous qui tranchez, par un QCM.
 
-### 1.7 La page « si les données fuient », et le lien de coupure (5 min, lundi matin)
-L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. Elle vous revient à jour lundi matin, avec le guide du lien de coupure : relisez-la une fois avant l'envoi.
+### 1.7 La page « si les données fuient », et le lien de coupure (5 min, avant l'envoi)
+L'équipe vous a remis cette page le 23 décembre, et vous avez répondu à sa question. Elle vous revient à jour avec le morceau du lien de coupure : relisez-la une fois, puis écrivez-nous « Page des fuites relue. »
 
-L'essai d'arrêt du jeu ne se fera pas à la main : vous l'avez demandé. À sa place, un lien de coupure est construit et relu. Vous l'avez retenu le 26 décembre, avec son coût. Il se fabrique lundi matin, avant l'envoi, jamais pendant la relecture d'Apple.
+L'essai d'arrêt du jeu ne se fera pas à la main : vous l'avez demandé. À sa place, un lien de coupure est construit et relu. Vous l'avez retenu le 26 décembre, avec son coût. Il se fabrique avant l'envoi, jamais de 17h30 à 18h30, jamais pendant la relecture d'Apple : le lundi 28 après 18h30, ou le mardi 29 au matin.
 
 ### 1.8 Le prix des commandes Scalingo (rien à faire)
 Vous avez accepté, le 23 décembre, les commandes des parties 2 et 6 : le lien (2.3), une reprise s'il se perd, puis l'effacement des comptes des relecteurs et le retrait du lien (6.3). Chacune : 0 € pendant l'essai gratuit, moins d'un centime après. Cet accord ne vaut pour aucune autre dépense.
 
 ### 1.9 La vérification de l'équipe, puis votre « allez-y » (1 min)
 Le jour de l'envoi, l'équipe vérifie ce qu'Apple va regarder (fiche technique, partie 5), notamment :
-- que le serveur répond, et qu'il sert le fichier qui fait ouvrir l'application par un lien (vous le voyez vous-même en 3.3) ;
+- que le serveur répond, et qu'il sert le fichier qui fait ouvrir l'application par un lien (vu le lundi 28 : notre serveur le sert, et Apple en a une copie ; vous le constatez encore en 3.3, quand le lien ouvre l'application) ;
 - **qu'il reste au moins 21 jours de textes devant le jeu** : sinon, le relecteur pourrait tomber sur un soir sans texte ;
-- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : l'alerte du nettoyage, la version minimale, et le lien de coupure. L'alerte et la version minimale se posent avec le même guide, celui de l'alerte du nettoyage ; le lien de coupure a le sien.
+- que les réglages à poser avant la relecture le sont, puisque rien ne change chez Scalingo pendant elle (5.3) : la version minimale, posée le lundi 28, et le lien de coupure, qui a son guide. L'alerte du nettoyage est reportée : elle n'est pas due avant l'envoi. L'équipe vérifie aussi, avec vous, que `COMPTE_PORTEUR` est absent chez Scalingo et que les journaux du routeur sont éteints.
 
-Puis elle vous écrit « tout est prêt pour l'envoi ». Son message vous dit aussi quel texte des notes coller, A ou B, et si une phrase change (4.5 i). Si la description de 4.5 c a changé depuis ce guide, il vous donne la nouvelle ; sinon, collez celle de 4.5 c.
+Puis elle vous écrit « Tout est prêt pour l'envoi ». Son message garde une ligne sur les notes : elles vous arrivent prêtes à coller, en un seul bloc. Il dit si une phrase en est retirée (4.5 i). Si la description de 4.5 c a changé depuis ce guide, il vous donne la nouvelle ; sinon, collez celle de 4.5 c.
 
 Ensuite seulement, vous écrivez dans la conversation :
 > Allez-y pour l'envoi à Apple.
@@ -190,7 +190,8 @@ Si le lien se perd, rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3)
 **En cas de souci :**
 - **L'écran dit que le lien ne marche pas** : vous êtes sans doute encore connecté. Refaites 3.2, puis reprenez au geste 1.
 - **Vous avez touché « Continuer avec Apple »** : vous êtes dans votre vrai compte, et rien n'y est perdu. Ne touchez pas « Tout effacer ». Refaites 3.2, puis reprenez au geste 1.
-- **Le lien ouvre Safari, ou autre chose bloque** : arrêtez l'enregistrement, et écrivez-nous les mots de l'écran.
+- **Le lien ouvre Safari** : arrêtez l'enregistrement, et écrivez-nous « Le lien ouvre Safari. » L'équipe vous guide ; l'envoi attend.
+- **Autre chose bloque** : arrêtez l'enregistrement, et écrivez-nous les mots de l'écran.
 
 ### 3.4 À partir de 18h30 : la révélation, filmée (5 min, 0 €)
 La révélation est là dès 18h. Commencez quand même à 18h30 : par prudence, rien de cette partie ne se fait entre 17h30 et 18h30.
@@ -230,9 +231,9 @@ Le même parcours, une fois, sans le filmer : Apple relit souvent sur iPad, et l
 2. Mettez le lien dans Notes, comme en 3.1 (geste 3), puis ouvrez-le comme en 3.3 (geste 2).
 3. Jouez le parcours de 3.3 : la carte, les trois textes, puis le même pseudo qu'en 3.3, jamais le vôtre. À l'écran du compte, touchez **Continuer avec Apple** et regardez la fenêtre d'Apple s'ouvrir, sans rien de coupé. Fermez-la **sans confirmer**, par la croix ou « Annuler » ▲. Si vous avez confirmé par erreur : ne touchez pas « Tout effacer », et écrivez-nous les mots de l'écran. Touchez ensuite **Continuer avec Google**, avec le même compte Gmail. Puis Deviner et Répondre. Regardez aussi : rien n'est coupé à l'écran ; le clavier ne cache pas la case du pseudo.
 4. Puis **Moi** › **⚙ Réglages**, sur l'iPad. Ne touchez pas « Quitter » : ici, vous effacez le compte sans quitter le cercle. Avant « Tout effacer », lisez trois lignes : **« Pseudo » montre le pseudo de la vidéo, « Connexion » dit Google, et la ligne des cercles dit Cercle de démonstration, rien d'autre.** Sinon, ne touchez à rien, et écrivez-nous. Alors seulement, touchez **Tout effacer**. L'écran « Tout effacer ? » s'ouvre. Ici, il parle de « tes cercles » : c'est normal, ce compte a encore le sien. **Il ne doit jamais parler d'Apple.** S'il en parle, touchez **Annuler**, et écrivez-nous. Sinon, touchez **Tout effacer**.
-5. Écrivez-nous une ligne : « iPad : parcours fait », et ce qui a coincé. Pas de capture d'Elenchos.
+5. Écrivez-nous une ligne : « iPad : essayé. », et ce qui a coincé. Pas de capture d'Elenchos.
 
-Sans iPad, sautez cette étape.
+Sans iPad, sautez cette étape, et écrivez-nous « iPad : pas essayé. »
 
 ### 3.7 Revenir dans votre compte (3 min, 0 €)
 1. Sur votre iPhone : Elenchos › **J'ai déjà un compte** › **Se connecter avec Apple**, puis Face ID ou votre code. Ne touchez pas « Créer mon cercle » : il ouvrirait un second compte. Si « Se connecter avec Apple » ne vous rend pas votre cercle, ne touchez à rien d'autre et écrivez-nous les mots de l'écran : votre compte n'est pas effacé.
@@ -253,7 +254,7 @@ Ces vidéos ne vont qu'à Apple. Ne nous les envoyez pas.
 
 Ouvrez `https://appstoreconnect.apple.com` › **Apps** › **Elenchos**, onglet **« Distribution »** (Distribution, autrefois « App Store ») ▲. La colonne de gauche liste les pages : on les fait dans cet ordre. À la fin de chaque page, **« Enregistrer »** (Save) ▲, en haut à droite, puis une capture pour l'équipe.
 
-Les pages 4.1 à 4.3 ne dépendent ni des captures, ni du lien, ni des vidéos : vous pouvez les remplir avant le jour de l'envoi. La 4.4 aussi, une fois votre réponse donnée sur l'e-mail. Apple garde ce qui est enregistré ▲.
+Les pages 4.1 à 4.3 ne dépendent ni des captures, ni du lien, ni des vidéos : vous pouvez les remplir avant le jour de l'envoi. La 4.4 aussi : la connexion par e-mail vient après la sortie, c'est votre réponse du 26 décembre. Apple garde ce qui est enregistré ▲.
 
 ### 4.1 « Informations sur l'app » (App Information) (15 min, 0 €)
 
@@ -265,7 +266,7 @@ Les pages 4.1 à 4.3 ne dépendent ni des captures, ni du lien, ni des vidéos :
 | **« Catégorie »** (Category) ▲ | Principale : **« Jeux »** (Games). Sous-catégories : **« Questions-réponses »** (Trivia) ▲ et **« Jeux de société »** (Board) ▲. Rien d'autre. *Choix de l'équipe, que vous avez validé le 22 décembre.* |
 | **« Droits relatifs au contenu »** (Content Rights) ▲ | À « Votre app contient-elle, affiche-t-elle ou donne-t-elle accès à du contenu tiers ? » (Does your app contain, show, or access third-party content?) ▲ : **« Oui »** (Yes), puis **« J'ai les droits nécessaires »** (I have the necessary rights) ▲. Les textes et les votes sont des données publiques de l'Assemblée (`juridique.md`, 4.5). |
 | **« Contrat de licence »** (License Agreement) ▲ | Laissez le contrat standard d'Apple. |
-| **« Identifiant Apple »** (Apple ID) ▲ | Une suite de chiffres, **à lire, pas à taper**. Ce n'est pas votre identifiant de connexion. **Envoyez-le-nous** : ce n'est pas un secret. Il donne l'adresse d'Elenchos sur l'App Store, qui servira en 6.2. |
+| **« Identifiant Apple »** (Apple ID) ▲ | Une suite de chiffres, **à lire, pas à taper**. Ce n'est pas votre identifiant de connexion. Ne nous l'envoyez pas maintenant : l'équipe vous le demandera le jour de la sortie (6.2). Il donne l'adresse d'Elenchos sur l'App Store, qui servira en 6.2. |
 | **Bundle ID** et **SKU** | N'y touchez pas : ils sont fixés depuis la création de la fiche. |
 
 **Le classement par âge : « Classification par âge » (Age Rating) ▲**, bouton **« Modifier »** (Edit) ou **« Configurer »** (Set Up) ▲. Un questionnaire, rubrique par rubrique (`juridique.md`, 4.2). Apple ne publie pas les mots exacts des réponses : ce sont sans doute **« Aucun »** (None), **« Peu fréquent »** (Infrequent), **« Fréquent »** (Frequent), ou **« Oui »** / **« Non »** ▲.
@@ -317,7 +318,7 @@ Apple demande à chaque développeur s'il est « commerçant » au sens de la lo
 L'iPad, lui, reste coché d'office : le jeu s'y joue comme sur l'iPhone. Il n'y a rien à faire pour lui.
 
 ### 4.4 « Confidentialité de l'app » (App Privacy) (15 min, 0 €)
-> **Attendez votre réponse sur la connexion par e-mail avant de remplir cette page.** Avec l'e-mail, un sixième type s'ajoute aux cinq ci-dessous : l'équipe vous le dira.
+> **La connexion par e-mail vient après la sortie** : c'est votre réponse du 26 décembre. Cochez donc les cinq types ci-dessous, et eux seuls.
 
 Cette page dit aux joueurs ce que le jeu garde. Les réponses sont celles de `juridique.md`, 4.1, la référence.
 
@@ -404,13 +405,13 @@ jeu,quotidien,famille,amis,cercle,loi,assemblée,nationale,parlement,débat,quiz
 **i. « Informations pour la vérification de l'app »** (App Review Information) ▲.
 - **« Connexion requise »** (Sign-in required) ▲ : **décochez**. Il n'y a pas de compte de démonstration à donner : le relecteur crée le sien avec Apple, et les notes l'expliquent (fiche technique, partie 4).
 - **« Coordonnées »** (Contact Information) ▲ : vos prénom et nom ; votre téléphone, avec l'indicatif +33 ▲ ; en e-mail, votre adresse de contact (celle de `RESPONSABLE_CONTACT`). Seul Apple les voit.
-- **« Notes »** (Notes) : collez le texte A ci-dessous, en anglais, pour le relecteur. Puis remplacez :
+- **« Notes »** (Notes) : collez le bloc que l'équipe vous envoie, en anglais, pour le relecteur. Le texte ci-dessous est la référence, pas ce que vous collez. Puis, dans le bloc collé, remplacez vous-même :
   - `{REVIEW_LINK}` → le lien de 2.3, copié dans votre e-mail ;
   - `{contact}`, une fois, à la dernière ligne → votre adresse de contact (celle de `RESPONSABLE_CONTACT`).
 
-> **Ces notes sont celles du jeu complet, en deux versions.** Le texte A, ci-dessous, est la cible. Il suppose qu'une réparation de l'équipe est en ligne : celle du relecteur qui quitte le cercle de démonstration. Si elle ne l'est pas, c'est le texte B, où deux phrases changent. Le message de 1.9 vous dit lequel coller, et vous donne le texte B en entier s'il le faut.
+> **Ces notes sont celles du jeu complet, texte A.** Il suppose qu'une réparation de l'équipe est en ligne : celle du relecteur qui quitte le cercle de démonstration. Elle l'est depuis le 27 décembre. Le message de 1.9 ne nomme pas la version.
 >
-> **Les deux valent sans la connexion par e-mail et sans la raison écrite par le joueur.** Si l'une des deux entre dans cette version, les notes sont à reprendre : l'équipe vous donne alors un autre texte, relu.
+> **Il vaut sans la connexion par e-mail et sans la raison écrite par le joueur.** Si l'une des deux entre dans cette version, les notes sont à reprendre : l'équipe vous donne alors un autre texte, relu.
 
 ```text
 What Elenchos is
@@ -434,15 +435,18 @@ Players write only a nickname and a circle name, visible only to members of the 
 Contact: {contact}
 ```
 
-  **Quatre phrases qui dépendent du jour de l'envoi** (`juridique.md`, partie 5). Pour les trois premières, l'équipe vous dit, dans son message de 1.9, s'il faut en changer une. La quatrième dépend de la page :
-  - **« Open in Elenchos »**, dans le point 1, est de mémoire ▲ : c'est le geste essayé en 3.3. Si le menu ne l'a pas proposé, l'équipe vous donne une autre phrase.
+  **Cinq phrases qui dépendent du jour de l'envoi** (`juridique.md`, partie 5). Pour les quatre premières, l'équipe vous dit, dans son message de 1.9, si l'une est retirée. La cinquième dépend de la page :
+  - **« on iPad it runs in iPhone compatibility mode »**, dans le premier paragraphe : elle ne reste que si vous avez essayé un iPad (3.6).
+  - **« Open in Elenchos »**, dans le point 1, est de mémoire ▲ : c'est le geste essayé en 3.3. Si le lien s'est ouvert d'un toucher bref, cette phrase est retirée.
   - **« (Google is also offered) »**, dans le point 3 : ces mots ne se retirent que si vous avez choisi, par QCM, de sortir avec Apple seul (1.6) ; ils partent alors avec l'espace d'avant.
   - **« Moi › Réglages › Signaler un problème »**, dans « User-written content » : ce chemin est celui du premier pas-à-pas, 5.3, geste 7 ; n'y touchez pas.
-  - **« An attached video shows steps 6 and 7, with a Google account. »**, dans le point 7 : elle ne reste que si la vidéo de 3.5, « Quitter » puis « Tout effacer », est jointe (« Pièce jointe », plus bas). Sinon, retirez-la, avec l'espace d'avant.
+  - **« An attached video shows steps 6 and 7, with a Google account. »**, dans le point 7 : elle ne reste que si la vidéo de 3.5, « Quitter » puis « Tout effacer », est jointe (« Pièce jointe », plus bas). Sinon, elle est retirée : dites-nous, avant de coller les notes, si cette vidéo est jointe.
 
-  Le champ accepte 4 000 octets, d'après l'aide d'Apple : un octet par lettre simple, deux ou trois pour quelques signes, comme « é » ou « › ». Le texte A comme le texte B en font un peu plus de 3 900 une fois le lien et l'adresse posés. Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ. Si Apple dit que le texte est trop long, n'en coupez rien : écrivez-nous.
-- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, retirez des notes la phrase « An attached video… », avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
-  **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien. Retirez alors des notes la phrase « An attached video… », dans le point 7, avec l'espace d'avant. Puis enregistrez, et écrivez-nous.
+  C'est l'équipe qui fait ces retraits dans le bloc qu'elle vous envoie. Vous n'avez rien à couper vous-même.
+
+  Le champ accepte 4 000 octets, d'après l'aide d'Apple : un octet par lettre simple, deux ou trois pour quelques signes, comme « é » ou « › ». Le texte A en fait un peu plus de 3 900 une fois le lien et l'adresse posés, moins après un retrait. Avant d'enregistrer, vérifiez qu'il ne reste aucune accolade `{` dans le champ. Si Apple dit que le texte est trop long, n'en coupez rien : écrivez-nous.
+- **« Pièce jointe »** (Attachment) ▲ : les quatre vidéos de 3.8, dans l'ordre : les deux du parcours, la révélation, puis « Quitter » et « Tout effacer ». Si Apple n'en accepte qu'une partie, ou refuse leur poids ▲ : joignez d'abord les deux du parcours, puis « Quitter » et « Tout effacer ». Si la vidéo « Quitter » et « Tout effacer » n'a pas pu être jointe, écrivez-le-nous : l'équipe retire du bloc la phrase « An attached video… ». Puis enregistrez.
+  **Ce champ n'est pas dans l'aide d'Apple** que l'équipe a lue le 25 décembre : il est décrit de mémoire. S'il n'est pas sur la page, ne joignez rien, et écrivez-le-nous : l'équipe retire du bloc la phrase « An attached video… ». Puis enregistrez.
 
 **j. « Publication de la version »** (Version Release) ▲ : **« Publier manuellement cette version »** (Manually release this version) ▲. Une fois acceptée, la version attendra votre geste (6.1).
 
@@ -451,14 +455,14 @@ Contact: {contact}
 Première version d’Elenchos : crée ton cercle, invite tes proches, et rendez-vous chaque jour à 18h pour la révélation.
 ```
 
-**« Enregistrer »** (Save) ▲, puis, pour l'équipe, des captures de la page, de haut en bas, sauf le bloc « Informations pour la vérification de l'app », qui montre le lien du relecteur et votre téléphone. Pour ce bloc, écrivez-nous seulement « bloc i rempli ».
+**« Enregistrer »** (Save) ▲, puis, pour l'équipe, des captures de la page, de haut en bas, sauf le bloc « Informations pour la vérification de l'app », qui montre le lien du relecteur et votre téléphone. Pour ce bloc, écrivez-nous seulement « La page est remplie. »
 
 ### 4.6 Le dernier coup d'œil (5 min, 0 €)
 - [ ] 4.1 : 16+ ; « Jeux », avec « Questions-réponses » et « Jeux de société » ; contenu tiers « Oui ».
 - [ ] 4.2 : « Ceci n'est pas un compte de commerçant ».
 - [ ] 4.3 : gratuit ; la France seulement ; Mac et Apple Vision Pro décochés.
-- [ ] 4.4 : cinq types, ou six avec l'e-mail, comme l'équipe vous l'a dit ; aucun suivi ; réponses publiées.
-- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; les notes, texte A ou B comme le dit le message de 1.9, aucune `{` ; « Connexion requise » décochée ; les vidéos jointes que l'équipe vous a indiquées ; publication manuelle.
+- [ ] 4.4 : cinq types ; aucun suivi ; réponses publiées.
+- [ ] 4.5 : quatre captures, dans l'ordre ; build `1.0 (N)` de 1.3 ; les notes, collées en un bloc, aucune `{` ; « Connexion requise » décochée ; les vidéos jointes que l'équipe vous a indiquées ; publication manuelle.
 - [ ] Google est réglé (1.6), ou vous avez choisi par QCM de sortir avec Apple seul.
 - [ ] Votre « allez-y » d'aujourd'hui est écrit (1.9).
 
@@ -484,7 +488,7 @@ Apple vous écrit à l'adresse de votre compte développeur à chaque changement
 | « Refusée » (Rejected), ou « Métadonnées refusées » (Metadata Rejected) | Voir 5.4. |
 
 - **Le délai** : en général un à trois jours entre l'envoi et la réponse (de mémoire, non vérifié). **Apple ne garantit aucun délai.** Une première version reçoit souvent une demande de correction.
-- **Les fêtes peuvent allonger la relecture** : Apple n'a rien annoncé cette année. Estimation de l'équipe au 25 décembre, pour un envoi le lundi 28 : sur l'App Store au plus tôt le mercredi 30 décembre, plus probablement entre le 31 décembre et le lundi 4 janvier si Apple accepte du premier coup, plus tard sinon. Ce n'est pas un engagement.
+- **Les fêtes peuvent allonger la relecture** : Apple n'a rien annoncé cette année. Estimation de l'équipe au 28 décembre, pour un envoi le mardi 29 : sur l'App Store au plus tôt le jeudi 31 décembre, plus probablement entre le 1er et le 5 janvier si Apple accepte du premier coup, plus tard sinon. Apple ne s'engage sur aucune de ces dates.
 - **Un e-mail « Apple » qui vous demande d'agir** : ne cliquez pas sur ses liens. Ouvrez App Store Connect à la main ; le message d'Apple y est, sur la page d'Elenchos ▲.
 
 ### 5.3 Pendant la relecture
@@ -531,7 +535,7 @@ Un journaliste, un message public, une demande sur un réseau social : écrivez-
 Avec elle, la page d'invitation montre un bouton « Installer Elenchos » qui mène à l'App Store. Sans elle, la page dit encore qu'Elenchos « arrive bientôt » : c'est faux dès la sortie. Chercher Elenchos dans l'App Store marche quand même, mal sur iPad.
 
 **Quand** : dès qu'Elenchos est visible sur l'App Store (6.1), avant 15h, et pas un dimanche. Sinon, le matin de semaine suivant.
-1. L'équipe vous écrit la ligne, faite du numéro envoyé en 4.1. Elle a cette forme, le numéro collé juste après `id`, sans espace :
+1. L'équipe vous écrit la ligne, faite du numéro lu en 4.1, que vous lui envoyez ce jour-là. Elle a cette forme, le numéro collé juste après `id`, sans espace :
    ```
    LIEN_APP_STORE=https://apps.apple.com/app/id…le numéro de 4.1
    ```
@@ -546,7 +550,7 @@ Si `LIEN_APP_STORE` est encore nommé, ou si le serveur ne démarre pas : copiez
 6. **Vos proches sur iPhone** : une fois 6.2 faite (le bouton de la page en dépend), envoyez à chacun son invitation. Il installe Elenchos depuis l'App Store par le bouton de la page, puis touche de nouveau son invitation. Votre proche déjà invité en reçoit une nouvelle s'il le faut : nous vous le dirons.
 
 ### 6.3 Effacer les comptes des relecteurs (5 min ; 0 € pendant l'essai gratuit, moins d'un centime après)
-> **Un défaut est en réparation.** Aujourd'hui, un relecteur qui a quitté le cercle de démonstration n'est effacé ni par cette commande, ni au bout de 30 jours. L'équipe vous dira quand la réparation est en ligne. Jusque-là, les deux phrases ci-dessous ne valent que pour les relecteurs restés dans leur cercle.
+> **La réparation est en ligne depuis le 27 décembre** : un relecteur qui a quitté le cercle de démonstration est effacé lui aussi.
 
 Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 1. Rouvrez PowerShell dans le dossier de l'outil (2.1, geste 3), et connectez-vous (2.2).
@@ -598,6 +602,8 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 *27 décembre 2026, au soir, UX, d'après Cohérence (`rapports/preparatifs-envoi-apple-corriges-coherence.md`, A8) et le Vérificateur (`rapports/preparatifs-envoi-apple-corriges-verificateur.md`, corrections 13 et 14) : le titre de 1.7 nomme le lien de coupure, et la page n'est plus « faite » : elle revient à jour lundi matin, à relire une fois ; 1.9 ne dit plus « si vous l'avez choisi ». 4.5 b et 4.5 c ne changent pas ce soir : après un non du porteur aux mots sans « l'Assemblée », ou si la version part sans ces mots, ils reprennent leurs mots d'avant avant tout envoi du guide (Cohérence, A2 ; Vérificateur, correction 15).*
 
+*28 décembre 2026, au soir, d'après le relevé de Cohérence (`rapports/chemin-pas-a-pas-28-decembre-coherence.md`, items 20 à 34 et limite 4) : le total en tête ; le déroulé (4.4) ; « Le jour de l'envoi » ; la règle 2 ; 1.3 (la 28, plusieurs versions dans TestFlight, le jour de son arrivée) ; 1.7 ; 1.9 ; 3.3, « En cas de souci » ; 3.6 geste 5 ; 4.1, identifiant Apple, et 6.2 geste 1 ; la tête de la partie 4 ; 4.4 ; 4.5 i (le bloc assemblé par l'équipe, le texte A seul, cinq phrases, les retraits faits par l'équipe, la pièce jointe) ; la fin de 4.5 ; 4.6 ; 5.2 ; 6.3. Le lien et l'adresse restent posés par vous dans le bloc collé : le relevé disait « déjà posés », ce que contredit le morceau 8.4 du plan court (`sortie/morceaux-mardi-29.md`). À relire par Cohérence et par le Vérificateur.*
+
 ---
 
 ## Renvois
@@ -606,7 +612,9 @@ Ils partiraient seuls sous 30 jours ; autant le faire tout de suite.
 
 - « Quatre règles », règle 2, et 1.9 (un « allez-y » écrit du jour, un nouveau pour chaque envoi) : D-075 point 2 ; D-102 point 3.
 - 1.6 (sortir sans Google) : D-075 point 1, remplacé pour la suite par D-110 point 1.
-- 1.7 (le lien de coupure, retenu le 26 décembre, fabriqué lundi matin avant l'envoi) : D-146 point 2 (« Oui, avant l'envoi » ; un matin avant l'envoi, le lundi 28 si le calendrier tient).
+- 1.7 (le lien de coupure, retenu le 26 décembre, fabriqué avant l'envoi) : D-146 point 2 (« Oui, avant l'envoi ») ; commencé le lundi 28 après-midi, remis au lundi soir après 18h30 ou au mardi 29 au matin : D-188 point 11 ; « Page des fuites relue. » : D-190 points 4 et 6 quater.
+- Mise à jour du 28 décembre au soir : la 28, son arrivée et votre réponse avec elle, le jour de l'envoi au plus tôt le mardi 29 : D-188 point 11 ; la version minimale posée seule, l'alerte reportée (1.9, total en tête) : D-189 points 1, 4 et 9 ; `COMPTE_PORTEUR` et les journaux du routeur (1.9) : D-190 points 4 et 6 quater ; la réparation du relecteur en ligne (4.5 i, 6.3) : D-190 point 6 bis ; la phrase de l'iPad : D-190 point 6 ter ; « La page est remplie. » : D-190 point 3 ; le bloc des notes assemblé par l'équipe, « Open in Elenchos » retiré après un toucher bref, l'identifiant Apple le jour de la sortie : D-191 point 2 ; « iPad : essayé. », « iPad : pas essayé. », « TestFlight : » : D-191 point 3 ; le fichier vu lundi (1.9) : D-191 point 6 ; plusieurs versions dans TestFlight, on s'arrête : D-191 point 7 ; les retraits reportés dans les quatre copies : D-191 point 5 ; « Le lien ouvre Safari. », l'envoi qui attend : D-192 point 2 ; le texte A, que le message ne nomme pas : D-192 point 6. La date de 5.2 est une estimation de l'équipe, pas une décision inscrite.
+- 4.4, la règle 2 et le déroulé (cinq types, sans attendre une réponse sur l'e-mail) : D-147 points 1 et 2 (la connexion par e-mail après la sortie ; la fiche « App Privacy » garde ses cinq types).
 - 3.6 (le jeu n'a jamais tourné sur iPad) : D-077 point 2.
 - 4.1 (la catégorie) : D-079 point 1 ; (dès 15 ans) : D-076 point 1.
 - 4.2 (pas commerçant) : D-076 point 3.
