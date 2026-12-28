@@ -25,7 +25,7 @@ Vous voulez que le créateur d'un cercle puisse en retirer quelqu'un, après la 
 
 **Le créateur peut retirer un membre. Ce membre sort du cercle comme s'il l'avait quitté, et lui seul en est prévenu.**
 
-Le geste est dans les Réglages, à côté de « Quitter ». Il n'est jamais près des réponses.
+Le geste est dans les Réglages, sous « Quitter ». Il n'est jamais près des réponses.
 Le créateur choisit la personne, puis confirme sur un écran qui dit ce qui va se passer.
 Pour le reste du cercle, c'est un départ ordinaire : un visage en moins, sans message.
 La personne retirée l'apprend en ouvrant le jeu, une seule fois, sans notification.
@@ -40,11 +40,13 @@ Chacun répondrait alors pour plaire.
 Nos choix éloignent ce risque, sans l'empêcher.
 
 Quatre points vous reviennent.
-Le moment : la personne sort tout de suite si elle est arrivée depuis moins d'une semaine, sinon le soir à 18h, avec le droit d'annuler jusque-là ; ou tout de suite dans tous les cas.
+Le moment : la personne sort tout de suite si elle est arrivée depuis moins d'une semaine, sinon au 18h suivant, avec le droit d'annuler jusque-là ; ou tout de suite dans tous les cas.
 Le retour : elle revient par n'importe quelle invitation, ou seulement si le créateur la réinvite.
 Les pertes : elle perd ce que perd celui qui quitte, ou moins, puisqu'elle n'a rien choisi.
 Le créateur parti : son droit passe au membre arrivé le plus tôt, ou plus personne ne l'a.
-Sur le retour, nos spécialistes ne sont pas d'accord. Chaque question dit qui propose quoi.
+Sur le moment et sur le retour, nos spécialistes ne sont pas d'accord. Chaque question dit qui propose quoi.
+
+Un défaut existe déjà quand quelqu'un quitte un cercle en journée : sa réponse peut être reproposée, dans un autre cercle, à quelqu'un qui l'a déjà vue. Un test le confirme. Nous le corrigerons après la sortie, avant de construire le retrait.
 
 Rien n'est encore testé avec de vraies personnes. Rien ne sera mis en ligne avant la sortie, ni avant vos réponses.
 
@@ -91,9 +93,9 @@ Dites-nous quand vous aurez lu : les questions suivront.
 
 ## Limites
 
-- **Le défaut du départ en journée** (Back-end) : à confirmer par un test, puis à corriger avant le retrait. Il n'est pas dit au porteur dans ce message ; il le sera quand le test aura parlé.
-- **Le seuil de 7 jours** est un indice, pas une donnée (Game design).
+- **Le défaut du départ en journée** (Back-end) : confirmé par un test (`rapports/depart-en-journee-test-defaut.md`), à corriger avant le retrait, et pour « Quitter » aussi. La bonne issue pour le joueur est demandée à Game design. La validation de la question 1 ne tient pleinement qu'une fois ce défaut corrigé.
+- **Le seuil de 7 jours** est un indice, pas une donnée (Game design). Deux trous relevés à la réécriture de la proposition, demandés à Game design : le septième jour lui-même (« moins de 7 jours » d'un côté, « plus de 7 jours » de l'autre), et le point de départ des 24 heures quand un retrait attend 18h.
 - **La validation dans la branche différée** : Juridique dit non, Game design n'a pas encore tranché.
 - **Les mots de la confirmation du créateur** (la ligne sur la partie validée, « Finir ma partie d'abord ») et des pages de données restent à écrire par UX et à mesurer (D-112).
-- **Les cinq points bloquants de Juridique** tiennent, et trois s'élargissent : le journal des départs, la restauration qui jette les demandes en attente, les pages et le fichier « Emporter mes données ».
+- **Les cinq points bloquants de Juridique** tiennent, et trois s'élargissent : le journal des départs et la restauration, qui jette les demandes en attente ; les deux lignes des pages de données ; le fichier « Emporter mes données ».
 - **À tester avec de vraies personnes** : le créateur comprend-il pourquoi l'un sort tout de suite et l'autre ce soir ; le membre retiré devine-t-il qui ; savoir qu'on peut être retiré change-t-il les réponses ; après lecture de la question 3, « qu'est-ce qui est effacé dans tous les cas ? ».
