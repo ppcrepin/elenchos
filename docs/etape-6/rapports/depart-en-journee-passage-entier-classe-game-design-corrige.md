@@ -2,6 +2,8 @@
 
 # Le passage entier, classé, version corrigée : Game design
 
+*Quatre retouches de mots de l'orchestrateur, d'après la relecture du Vérificateur sur cette version (`depart-en-journee-passage-entier-classe-corrige-verificateur.md`, OK avec corrections) : « peut la perdre » ; « parmi les lignes comparées ici » ; « plus de paires au premier compte » ; la note sur 4 723. Rien d'autre n'est changé.*
+
 ## En une ligne
 
 Sur la somme entière, il n'existe aucune classe « autre ». Pour aucune classe, l'équipe n'a trouvé de fermeture sans l'une des quatre choses écartées ou réservées au porteur, ou sans la cinquième voie. C'est un raisonnement sur les classes de R13, pas une mesure. Ma recommandation tient donc : la question va au porteur. Les chiffres y ajoutent un fait que la question doit dire : aucune des trois constructions n'est à zéro, pas même le code d'avant, celui du jeu en ligne.
@@ -77,10 +79,10 @@ Les deux comptes ne sont pas découpés en 44 et 106 dans R13. D'après R8 : 22 
 | Premier compte | 49 783 | 61 449 | 19 259 |
 | Second compte | 3 673 | 40 236 | 6 917 |
 
-Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distincts, pas une erreur.
+Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distincts, pas une erreur. De même, 4 723 (R7) n'est pas la somme de 4 621 et de 183 (R13) : ces colonnes ne s'additionnent pas.
 
 **Ce que le classement montre, en une phrase utile au message.** Une réponse qui s'enregistre après un écran qui ne la montrait pas n'a que trois sorts :
-- **elle est perdue.** Avec une manche ouverte à 18h00:01, les trois constructions peuvent la perdre (R16). Sans ouverture pendant le délai, seule D-187 sans délai la perd. Le cas « Rien à ouvrir à 18h00:01 » (R17) donne 31 712 paires sur 31 712 : c'est un sous-cas choisi par construction, prévu d'avance par Back-end. Le cas « Première ouverture reçue après le délai » (R18) donne 7 728 paires sur 29 038. C et le code d'avant y sont à 0 ;
+- **elle est perdue.** Avec une manche ouverte à 18h00:01, les trois constructions peuvent la perdre (R16). Sans ouverture pendant le délai, seule D-187 sans délai peut la perdre. Le cas « Rien à ouvrir à 18h00:01 » (R17) donne 31 712 paires sur 31 712 : c'est un sous-cas choisi par construction, prévu d'avance par Back-end. Le cas « Première ouverture reçue après le délai » (R18) donne 7 728 paires sur 29 038. C et le code d'avant y sont à 0 ;
 - **son arrivée se voit** : 621 paires « par le moment » pour C, 63 pour D-187 sans délai, 4 723 pour le code d'avant ;
 - **rien ne s'affiche avant qu'elle arrive** : c'est l'écran d'attente, écarté.
 
@@ -102,7 +104,7 @@ Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distinc
 2. **D-187 sans délai, que le Vérificateur appelait « l'option simple », a plus de paires que C sur le chiffre 1, sur les deux comptes et sur la perte.**
    - La perte : R16 (28 636 et 23 704 contre 27 676 et 19 624) ; R17 avec R18 ; R19, avec la mention « dénominateurs égaux en nombre ».
    - Elle ne tient pas la phrase « pour les proches d'un seul cercle, rien ne change » : 1 188 paires (R22, dénominateurs égaux en nombre).
-   - Elle a moins de paires que C, ou n'a pas le cas, sur trois points seulement :
+   - Parmi les lignes comparées ici, elle a moins de paires que C, ou n'a pas le cas, sur trois points :
      - la colonne « par le moment » : 63 contre 621 ;
      - les écrans vides : elle n'en joue aucun ; C en joue avec l'interface d'avant (3 538 journées, nombre qui ne se compare pas) ;
      - le coût : elle n'a pas de marque.
@@ -117,7 +119,7 @@ Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distinc
 
 **Une recommandation nouvelle, à faire passer par le circuit : l'option à mettre en premier dans le QCM.** Je propose « Garder C (Recommandé) », à une condition : la correction de l'interface de D-188 part avant C ou avec lui. Si le porteur ne la retient pas, la mise en ligne de C lui est posée, comme déjà inscrit. « Garder » ne doit pas se lire « garder ce qui est en ligne » : l'option dit que C n'est pas en ligne.
 - **Ce que l'option C doit dire, et c'est l'objection la plus forte.** C est l'option que la règle de l'équipe a arrêtée : 1 815 paires au chiffre 1, 49 783 et 3 673 aux deux comptes, là où zéro était exigé (article 13). La choisir, c'est lever cet arrêt. C'est aussi accepter que D-065 point 1 (décision du porteur depuis D-069) et D-011 ne soient pas tenus à zéro par C sur cette mesure (1 815 paires, mondes inventés).
-- **À 90 secondes, à 18h.** Je retiens deux critères, et c'est mon choix : aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas (R23 à 0) ; et aucune carte en vol n'est perdue quand rien n'est ouvert (R17 et R18 à 0). Sur ces deux critères, C est la seule des trois options mesurées qui les tient tous les deux. En échange, il saute plus de manches que le code d'avant. Il perd aussi la carte quand la manche ouverte à 18h00:01 montre le visage de son auteur (R16).
+- **À 90 secondes, à 18h.** Je retiens deux critères, et c'est mon choix : aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas (R23 à 0) ; et aucune carte en vol n'est perdue quand rien n'est ouvert (R17 et R18 à 0). Sur ces deux critères, C est la seule des trois options mesurées qui les tient tous les deux. En échange, il a plus de paires que le code d'avant au premier compte (49 783 contre 19 259). Il perd aussi la carte quand la manche ouverte à 18h00:01 montre le visage de son auteur (R16).
 - **À une semaine.** Une carte perdue ou une manche sautée coûte une devinette, donc peut-être un point. Les règles des titres ne changent pas, et la réponse compte pour le reste (règle 6).
 - **À trois mois.** Selon moi, le rendez-vous de 18h ne tient que si le jeu ne montre jamais qui n'a pas répondu (D-065 point 1), ni qui a décroché (D-011). Sur le chiffre qui bloque, C est la plus basse des trois, sans être à zéro. Sur la colonne « par le moment », la plus basse est D-187 sans délai (63 contre 621).
 - **L'objection du chiffre 4, à écrire dans le message.** Monde par monde, les trois options sont proches : 11 012, 11 289 et 13 168 paires. C ne fait apprendre qu'à peine moins que le code d'avant, en paires. Il évite surtout des écrans que le calcul unique ne donnerait jamais. S'y ajoutent ses quatre couches et ses refus.
