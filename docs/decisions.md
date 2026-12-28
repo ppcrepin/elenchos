@@ -4595,6 +4595,7 @@ Le porteur, vers 12h : « J'ai commencé à faire alerte nettoyage mais c'est tr
 6. **D-143 J5** (la livraison du fichier « Emporter mes données » sur l'iPhone) devait se prouver ce matin par la lecture de `cree_le`. Sur « Fichier : lu », elle est prouvée ; sur « bloqué », c'est un défaut à signaler avant l'envoi ; sur « pas essayé », elle reste à prouver avant l'envoi.
 7. Un `ALERTE_PORTEUR` à moitié écrit, laissé tel quel, ne gêne rien (lu dans le code par le Vérificateur : absent ou illisible, il vaut une absence ; il n'entre pas dans les conditions de démarrage). Juste, il allume l'alerte au Restart, sans essai : sans danger, le message ne va qu'au compte du porteur.
 8. Relu avant la décision par Cohérence (`rapports/version-minimale-seule-coherence.md`, compatible avec réserves) et par le Vérificateur (`rapports/version-minimale-seule-verificateur.md`, OK avec corrections mineures) ; toutes les corrections appliquées. Dit au porteur en une ligne, avec le guide.
+9. **Fait le 28 décembre vers 12h20.** Le porteur : « Clés Apple nommées : non. Version minimale lue : 25. iPhone : normal. » La version minimale est à 25 et lue par le serveur ; D-143 J4 est levé (les deux clés d'Apple sont lues). Il n'a écrit ni « Fichier » ni « Alerte » : D-143 J5 reste à prouver avant l'envoi, et l'équipe ne sait pas si un `ALERTE_PORTEUR` est enregistré (sans danger, point 7).
 
 ### Points ouverts du §11 — toujours ouverts
 
