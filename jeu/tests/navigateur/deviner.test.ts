@@ -520,6 +520,83 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     }
   });
 
+  test('deux cercles refusés tour à tour (`etape_incorrecte`) : un refus ne lève pas le frein de l’autre ; une ouverture par chargement, puis la manche s’ouvre', async () => {
+    // À chaque refus, le serveur passe à l'autre cercle : Famille, puis Amis, puis Famille… (revue de code, constat 5).
+    const A = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 1 });
+    const B = aujourdhui({ type: 'deviner', ouverte: false, cercle: AMIS, rang: 1, total: 1 });
+    let surA = true;
+    let rendre = (_a: Aujourdhui) => {};
+    const srv = serveur({ avant: A, ouverte: manche({ cercle: AMIS }), geste: (n, route) => {
+      if (route !== 'POST /api/deviner/ouvrir' || n > 3) return undefined;
+      surA = !surA;
+      rendre(surA ? A : B);
+      return erreur('etape_incorrecte', 409);
+    } });
+    rendre = srv.remettre;
+    const cercles = () => srv.corpsDe('POST /api/deviner/ouvrir').map((c) => (c as { cercle: string }).cercle);
+    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      // Famille refusée, Amis présenté : Amis, jamais essayé, part ; refusé, Famille revient, freinée : rien ne repart.
+      await attendre(async () => cercles().length === 2 && aujourdhuis() >= 3);
+      await o.page.waitForTimeout(600);
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id]);
+      // Un retour au premier plan : Famille repart, une fois ; refusée, Amis revient, freiné à son tour.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => cercles().length === 3);
+      await o.page.waitForTimeout(600);
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id, FAMILLE.id]);
+      // Le suivant : Amis repart, le serveur l'accepte, la manche s'ouvre.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id, FAMILLE.id, AMIS.id]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la session change pendant la relecture d’un refus : l’échec de l’ancienne ne touche pas l’ouverture de la nouvelle', async () => {
+    // Le refus fait relire ; pendant que la relecture d'Aujourd'hui est en route, Deviner oublie la session, comme le fait
+    // `oublierLaSession` (ecrans.js). L'ouverture de la nouvelle session part, sans réponse : sa marque doit tenir, et un
+    // retour au premier plan ne la renvoie pas avant son unique renvoi (revue de code, constat 8 : sans la garde de
+    // session, l'échec de l'ancienne retirait cette marque, et une deuxième ouverture partait).
+    const srv = serveur({ avant: FERMEE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n === 1 ? erreur('etape_incorrecte', 409) : undefined) });
+    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
+    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
+    let page: import('playwright-core').Page | null = null;
+    let lacher = () => {};
+    const retenue = new Promise<void>((r) => { lacher = r; });
+    const api = async (d: Demande) => {
+      const ouverture = d.route === 'POST /api/deviner/ouvrir';
+      // Les ouvertures de la nouvelle session ne répondent pas, et le serveur ne les applique pas : la manche reste à
+      // ouvrir.
+      if (ouverture && ouvertures() > 0) { srv.recus.push({ route: d.route, corps: d.corps }); return null; }
+      const r = srv.repondre(d);
+      if (ouverture) { await retenue; return r; }
+      if (d.route === 'GET /api/aujourdhui' && aujourdhuis() === 2 && page !== null) {
+        await page.evaluate(`import(new URL('ecrans/deviner.js', location.href).href).then((m) => { m.oublierDeviner(); })`);
+      }
+      return r;
+    };
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api });
+    page = o.page;
+    try {
+      await attendre(async () => ouvertures() === 1);
+      lacher();
+      await attendre(async () => ouvertures() === 2 && (await ligne(o.page)).startsWith('Pas encore envoyé. Garde'));
+      const avant = aujourdhuis();
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await attendre(async () => aujourdhuis() > avant);
+      await o.page.waitForTimeout(600);
+      assert.equal(ouvertures(), 2);
+      // La seule erreur de la console : l'ouverture coupée, voulue.
+      assert.deepEqual(o.erreurs.filter((x) => !x.includes('ERR_CONNECTION_FAILED')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
     let bascule = '2026-12-17T17:00:00.000Z';
     const srv = serveur({ avant: FERMEE, bascule: () => bascule });

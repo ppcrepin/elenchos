@@ -63,12 +63,12 @@ const memoire = {
   /** Les manches dont l'ouverture est partie (une fois par manche et par écran), sous « jour du serveur:cercle ».
    *  @type {Set<string>} */
   ouvertures: new Set(),
-  /** Une ouverture qui a échoué pour de bon (son renvoi sans réponse, une erreur affichée, ou un refus qui fait relire
-   *  l'état) : le cercle, et l'heure de l'Aujourd'hui chargé à ce moment. Elle repart au premier dessin qui suit un
-   *  nouveau chargement (le réseau revenu, le retour au premier plan, un aller-retour d'onglet), jamais au redessin qui
-   *  montre l'échec : pas de boucle.
-   *  @type {null | { cercle: string, recuA: number }} */
-  ouvertureRatee: null,
+  /** Les ouvertures qui ont échoué pour de bon (son renvoi sans réponse, une erreur affichée, ou un refus qui fait
+   *  relire l'état), par cercle : l'heure de l'Aujourd'hui chargé au dernier échec. Chacune repart au premier dessin qui
+   *  suit un nouveau chargement (le réseau revenu, le retour au premier plan, un aller-retour d'onglet), jamais au
+   *  redessin qui montre l'échec : pas de boucle. Une table, pas une case : un refus dans un cercle ne lève pas le frein
+   *  d'un autre (revue de code de l'ouverture refusée, constat 5). @type {Map<string, number>} */
+  ouverturesRatees: new Map(),
   /** 18h est passé pendant un geste : le refus, montré jusqu'à « Continuer ». */
   ferme: false,
   /** Un geste est en cours : les boutons attendent. */
@@ -142,7 +142,7 @@ export function oublierDeviner() {
   memoire.rendu = null;
   memoire.feuille = null;
   memoire.ouvertures = new Set();
-  memoire.ouvertureRatee = null;
+  memoire.ouverturesRatees = new Map();
   memoire.ferme = false;
   memoire.occupe = false;
   memoire.enAttente = null;
@@ -308,7 +308,11 @@ async function envoyer(g, route, envoi, renvoi = false) {
  */
 function ouvertureRatee(cercle) {
   for (const c of [...memoire.ouvertures]) if (c.endsWith(`:${cercle}`)) memoire.ouvertures.delete(c);
-  memoire.ouvertureRatee = { cercle, recuA: derniereReponse()?.recuA ?? 0 };
+  const recuA = derniereReponse()?.recuA ?? 0;
+  // Les autres cercles déjà freinés attendent aussi le chargement d'après : sans cela, deux cercles refusés tour à tour
+  // se relanceraient l'un l'autre, la relecture de chaque refus comptant comme un chargement neuf pour l'autre.
+  for (const [c, a] of memoire.ouverturesRatees) memoire.ouverturesRatees.set(c, Math.max(a, recuA));
+  memoire.ouverturesRatees.set(cercle, recuA);
 }
 
 /** Le jour de jeu du serveur : sa prochaine bascule (18h, heure de Paris), lue dans la réponse qui a servi l'écran ; le
@@ -647,11 +651,11 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     // R10 : la manche n'existe qu'à l'ouverture de son écran. Elle s'ouvre maintenant, une fois par jour du serveur et
     // par cercle ; après un échec pour de bon, de nouveau, une fois l'Aujourd'hui rechargé (`ouvertureRatee`).
     const cle = `${jourDuServeur(vue, a)}:${e.cercle.id}`;
-    const ratee = memoire.ouvertureRatee;
-    const recharge = ratee === null || ratee.cercle !== e.cercle.id || (derniereReponse()?.recuA ?? 0) > ratee.recuA;
+    const ratee = memoire.ouverturesRatees.get(e.cercle.id);
+    const recharge = ratee === undefined || (derniereReponse()?.recuA ?? 0) > ratee;
     if (!memoire.ouvertures.has(cle) && !memoire.occupe && recharge) {
       memoire.ouvertures.add(cle);
-      memoire.ouvertureRatee = null;
+      memoire.ouverturesRatees.delete(e.cercle.id);
       void envoyer(g, 'POST /api/deviner/ouvrir', { cercle: e.cercle.id });
     }
     const attente = ecran({
