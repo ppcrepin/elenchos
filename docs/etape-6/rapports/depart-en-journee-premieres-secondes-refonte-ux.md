@@ -1,5 +1,7 @@
 <!-- UX, la refonte des deux messages, recopié mot pour mot par l'orchestrateur (28 décembre 2026). -->
 
+*Note de l'orchestrateur (28 décembre au soir) : les copies ci-dessous sont celles de la refonte. Les versions de référence sont désormais `docs/etape-6/message-premieres-secondes.md`, `docs/etape-6/message-depart-en-journee.md` et `docs/etape-6/qcm-premieres-secondes-et-depart.md`, retouchées d'après les relectures (`depart-en-journee-refonte-verificateur.md`, `depart-en-journee-refonte-coherence.md`).*
+
 # Les premières secondes après 18h, la refonte : UX
 
 ## Le message du point 9
