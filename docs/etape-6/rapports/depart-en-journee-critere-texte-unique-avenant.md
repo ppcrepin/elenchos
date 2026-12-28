@@ -81,3 +81,29 @@ Inscrit par l'orchestrateur vers 9h55 (`depart-en-journee-critere-lancer-verific
 - **L'ordre de lecture du résultat** : « 1. La somme passe ou échoue. Si elle échoue, rien n'est lu. Un morceau arrêté par la limite de temps se rejoue seul, après suppression de son fichier ; un morceau fini ne se rejoue jamais. 2. Back-end donne les journées et les écrans vides par version. 3. Il donne ensuite, en une fois, les quatre chiffres, les deux comptes de l'article 9 et les genres, sur les deux univers. Aucun chiffre n'est lu morceau par morceau. 4. Le fichier de la somme est gardé tel quel. 5. Le rapport va à Game design, à Cohérence et au Vérificateur. L'article 13 s'applique sans exception. »
 - **Pas requis avant C** : la perte remesurée (due avant toute question au porteur ; pour D-187 sans délai sur tous les mondes, environ huit fois le coût de C) ; V2 sur les 150 familles ; la construction du sixième cas.
 - Les articles 4, 5, 6 et 13 ne bougent pas.
+
+## Cinquième ajout du 28 décembre : la définition du sixième cas (Back-end, Game design)
+
+Inscrit par l'orchestrateur vers 10h (`depart-en-journee-critere-controles.md`, partie 5 ; `depart-en-journee-sixieme-cas-game-design.md`, partie 4, mot pour mot). Écrit avant le premier chiffre ; joué après lui, seulement si le premier chiffre n'arrête pas C. En relecture par Cohérence et le Vérificateur ; Front-end confirme une ligne. C ne se lance qu'après ces trois réponses.
+
+**Le sixième cas, « en vol, enregistrée au refus », par proche :**
+- La réponse du proche est fermée avant 18h, comme dans les cas en vol.
+- Elle s'enregistre juste après le premier refus d'ouverture que l'interface de Marie reçoit strictement avant 18h00:30. Cela vaut dans tous les horaires, pour les deux versions, quel que soit le cercle refusé, que ce proche en soit membre ou non. C'est avant la relecture de ce refus, à la même seconde. Un refus dont la réponse n'atteint pas l'interface n'a pas de relecture : il ne compte pas.
+- Si l'interface ne reçoit aucun refus avant 18h00:30, la réponse s'enregistre à 18h00:30. La journée est alors celle du monde où ces proches ont une réponse tardive. Elle est écartée, journée par journée et non monde par monde. Back-end vérifie d'abord que les deux journées sont identiques.
+- Plusieurs proches dans ce cas s'enregistrent ensemble, au même refus.
+- Pour la référence, le sixième cas est une réponse fermée avant 18h, tenue pour enregistrée. La référence ne change pas.
+- Pour l'article 13, un monde qui a un proche dans le sixième cas est un monde avec réponse en vol. L'univers sans réponse en vol ni tardive ne change pas.
+- Le retour sur Aujourd'hui après Le Cercle ou Moi, sur une lecture d'avant 18h, est joué par H7 et H7 bis : même ouverture, même clé de la veille. Front-end le confirme d'une ligne ; sinon c'est une limite.
+- Seul le premier refus est joué. Une réponse enregistrée après un refus suivant n'est pas jouée. Un zéro ne dit rien de ce chemin (une relance refusée à son tour, puis débloquée ; un cercle refusé, puis un autre, puis le premier présenté de nouveau ; plusieurs proches enregistrés à des refus différents). Le Vérificateur et Game design recommandent tous deux le premier refus seulement ; la voie intermédiaire, si le Vérificateur veut plus sévère, est « un refus de rang 1 ou 2, tous les proches ensemble », chiffrée avant d'être écrite.
+- Tout le reste est inchangé : articles 2 à 9, les deux versions, les deux relances.
+
+**La règle de compte**, à la place des deux tirets de Back-end : « Le chiffre du complément est la réunion : les paires du premier chiffre, plus les paires sûres et nouvelles dont le monde a au moins un proche dans le sixième cas. Une paire du premier chiffre que le sixième cas défait reste comptée ; leur nombre est donné à part. Une paire ajoutée sur un monde des cinq cas est un défaut du modèle, dit avant tout chiffre. Les deux comptes de l'article 9 s'ajoutent de la même façon, sur les seuls mondes du sixième cas. » Les « il a répondu » du complément sortiront sans doute non nuls (Marie voit un cercle refusé puis présenté) : c'est attendu et ne bloque pas (article 6).
+
+**Trois contrôles plantés, avant tout chiffre du complément :**
+- Les mondes des cinq cas rendent, dans le rejeu à six cas, exactement les journées du premier rejeu. La somme le vérifie.
+- L'exemple de Hugo et Léa, joué dans le moteur, donne le même écran que par les vraies routes, pour les deux versions.
+- Le nombre d'écrans vides joués par la version corrigée est donné, et il n'est pas nul. S'il est nul, le sixième cas est mal construit et aucun chiffre ne se lit.
+
+**Une limite de plus, avant le premier chiffre** (Game design) : un refus juste avant 18h00:21, relu juste après, n'est dans aucun horaire. Ce n'est pas une réponse enregistrée : c'est le délai qui s'achève entre les deux demandes. Il ne se produit que sous C, donc au cœur de la règle jugée. Le Vérificateur dit s'il faut le jouer.
+
+Les articles 4, 5, 6 et 13 ne bougent pas ; l'article 13 reçoit un rangement, pas une règle.
