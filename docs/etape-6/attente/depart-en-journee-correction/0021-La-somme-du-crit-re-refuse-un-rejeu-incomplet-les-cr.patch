@@ -1,0 +1,579 @@
+From c8665881da3f67cd2a7a2e6e2b8f693949ba0277 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 08:50:47 +0000
+Subject: [PATCH] =?UTF-8?q?La=20somme=20du=20crit=C3=A8re=20refuse=20un=20?=
+ =?UTF-8?q?rejeu=20incomplet=20;=20les=20=C3=A9crans=20vides=20compt=C3=A9?=
+ =?UTF-8?q?s=20par=20version?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- tests/socle/critere-lanceur.ts : le partage en morceaux ; ce que chaque famille doit rendre, écrit avant tout rejeu
+  (critere-attendus.json) : ses situations, exactes pour toute construction, et les journées de la référence, exactes
+  pour V3, plancher pour les autres ; la vérification qui refuse une somme incomplète ou fausse (morceau manquant ou
+  interrompu, famille manquante ou en double, situations différentes, journées sous le plancher, ligne étrangère).
+- tests/socle/critere-rejeu.ts : un fichier par morceau, refusé s'il existe ; une ligne de fin par morceau ; l'univers
+  sans réponse en vol ni tardive ; --somme ne somme rien et sort en erreur si la vérification échoue.
+- tests/socle/critere.ts : les situations jouées, et par version de l'interface les journées, les refus et les écrans
+  vides (pas un chiffre du critère).
+- tests/socle/critere-lanceur-sans-base.test.ts : les attendus recalculés ; chaque manque refusé avec sa raison ; un
+  morceau de V3 par la vraie commande, et la somme qui le refuse seul.
+- C n'est pas lancé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/critere-attendus.json         |   1 +
+ .../socle/critere-lanceur-sans-base.test.ts   | 106 ++++++++++++
+ jeu/tests/socle/critere-lanceur.ts            | 155 ++++++++++++++++++
+ jeu/tests/socle/critere-rejeu.ts              | 125 +++++++-------
+ jeu/tests/socle/critere-sans-base.test.ts     |   2 +-
+ jeu/tests/socle/critere.ts                    |  30 +++-
+ 6 files changed, 360 insertions(+), 59 deletions(-)
+ create mode 100644 jeu/tests/socle/critere-attendus.json
+ create mode 100644 jeu/tests/socle/critere-lanceur-sans-base.test.ts
+ create mode 100644 jeu/tests/socle/critere-lanceur.ts
+
+diff --git a/jeu/tests/socle/critere-attendus.json b/jeu/tests/socle/critere-attendus.json
+new file mode 100644
+index 00000000..6b44ff64
+--- /dev/null
++++ b/jeu/tests/socle/critere-attendus.json
+@@ -0,0 +1 @@
++{"tous":{"1":[41250,246906],"2":[41250,492162],"3":[8250,13794],"4":[41250,246906],"5":[41250,246906],"6":[41250,492162],"7":[41250,106194],"8":[41250,246906],"9":[41250,73194],"10":[8250,13794],"11":[48750,150774],"12":[41250,143154],"13":[48750,354510],"14":[41250,246906],"15":[8250,13794],"16":[8250,13794],"17":[8250,20394],"18":[8250,39666],"19":[41250,106194],"20":[8250,39666],"21":[8250,39666],"22":[41250,106194],"23":[8250,20394],"24":[8250,13794],"25":[8250,20394],"26":[41250,246906],"27":[41250,143154],"28":[41250,143154],"29":[41250,246906],"30":[41250,73194],"31":[8250,13794],"32":[41250,73194],"33":[8250,39666],"34":[8250,20394],"35":[41250,246906],"36":[41250,73194],"37":[8250,13794],"38":[8250,20394],"39":[41250,143154],"40":[41250,73194],"41":[8250,20394],"42":[41250,106194],"43":[8250,39666],"44":[41250,106194],"45":[48750,115518],"46":[8250,20394],"47":[8250,20394],"48":[41250,73194],"49":[41250,73194],"50":[41250,73194],"51":[8250,20394],"52":[8250,20394],"53":[48750,95550],"54":[41250,492162],"55":[41250,73194],"56":[8250,39666],"57":[8250,20394],"58":[9750,33150],"59":[41250,246906],"60":[41250,106194],"61":[8250,20394],"62":[41250,73194],"63":[8250,39666],"64":[41250,246906],"65":[41250,246906],"66":[41250,106194],"67":[8250,20394],"68":[8250,13794],"69":[8250,20394],"70":[41250,73194],"71":[8250,13794],"72":[8250,13794],"73":[41250,246906],"74":[41250,73194],"75":[41250,246906],"76":[41250,246906],"77":[48750,180726],"78":[41250,492162],"79":[41250,143154],"80":[41250,73194],"81":[41250,246906],"82":[8250,13794],"83":[41250,73194],"84":[41250,106194],"85":[41250,106194],"86":[41250,246906],"87":[8250,13794],"88":[48750,354510],"89":[41250,143154],"90":[41250,246906],"91":[8250,20394],"92":[41250,246906],"93":[8250,20394],"94":[8250,20394],"95":[48750,188214],"96":[41250,143154],"97":[8250,20394],"98":[41250,73194],"99":[41250,246906],"100":[41250,73194],"101":[48750,220662],"102":[48750,285870],"103":[8250,20394],"104":[8250,20394],"105":[8250,20394],"106":[8250,20394],"107":[8250,13794],"108":[8250,13794],"109":[48750,115518],"110":[48750,188214],"111":[41250,246906],"112":[41250,73194],"113":[48750,165750],"114":[48750,115518],"115":[8250,13794],"116":[48750,182598],"117":[41250,143154],"118":[41250,492162],"119":[8250,13794],"120":[41250,246906],"121":[41250,246906],"122":[41250,492162],"123":[41250,246906],"124":[41250,73194],"125":[41250,73194],"126":[41250,73194],"127":[8250,13794],"128":[8250,13794],"129":[48750,188214],"130":[41250,106194],"131":[8250,20394],"132":[41250,246906],"133":[41250,106194],"134":[48750,370734],"135":[8250,20394],"136":[41250,73194],"137":[41250,73194],"138":[48750,179478],"139":[48750,115518],"140":[41250,246906],"141":[8250,13794],"142":[41250,246906],"143":[8250,20394],"144":[48750,95550],"145":[41250,106194],"146":[48750,285870],"147":[41250,143154],"148":[8250,13794],"149":[41250,73194],"150":[8250,13794]},"sans vol ni tardive":{"1":[1056,4158],"2":[1056,7854],"3":[528,726],"4":[1056,4158],"5":[1056,4158],"6":[1056,7854],"7":[1056,2046],"8":[1056,4158],"9":[1056,1518],"10":[528,726],"11":[1248,2886],"12":[1056,2574],"13":[1248,5148],"14":[1056,4158],"15":[528,726],"16":[528,726],"17":[528,990],"18":[528,1650],"19":[1056,2046],"20":[528,1650],"21":[528,1650],"22":[1056,2046],"23":[528,990],"24":[528,726],"25":[528,990],"26":[1056,4158],"27":[1056,2574],"28":[1056,2574],"29":[1056,4158],"30":[1056,1518],"31":[528,726],"32":[1056,1518],"33":[528,1650],"34":[528,990],"35":[1056,4158],"36":[1056,1518],"37":[528,726],"38":[528,990],"39":[1056,2574],"40":[1056,1518],"41":[528,990],"42":[1056,2046],"43":[528,1650],"44":[1056,2046],"45":[1248,2262],"46":[528,990],"47":[528,990],"48":[1056,1518],"49":[1056,1518],"50":[1056,1518],"51":[528,990],"52":[528,990],"53":[1248,2184],"54":[1056,7854],"55":[1056,1518],"56":[528,1650],"57":[528,990],"58":[624,1560],"59":[1056,4158],"60":[1056,2046],"61":[528,990],"62":[1056,1518],"63":[528,1650],"64":[1056,4158],"65":[1056,4158],"66":[1056,2046],"67":[528,990],"68":[528,726],"69":[528,990],"70":[1056,1518],"71":[528,726],"72":[528,726],"73":[1056,4158],"74":[1056,1518],"75":[1056,4158],"76":[1056,4158],"77":[1248,3120],"78":[1056,7854],"79":[1056,2574],"80":[1056,1518],"81":[1056,4158],"82":[528,726],"83":[1056,1518],"84":[1056,2046],"85":[1056,2046],"86":[1056,4158],"87":[528,726],"88":[1248,5148],"89":[1056,2574],"90":[1056,4158],"91":[528,990],"92":[1056,4158],"93":[528,990],"94":[528,990],"95":[1248,3120],"96":[1056,2574],"97":[528,990],"98":[1056,1518],"99":[1056,4158],"100":[1056,1518],"101":[1248,3510],"102":[1248,4368],"103":[528,990],"104":[528,990],"105":[528,990],"106":[528,990],"107":[528,726],"108":[528,726],"109":[1248,2262],"110":[1248,3120],"111":[1056,4158],"112":[1056,1518],"113":[1248,3120],"114":[1248,2262],"115":[528,726],"116":[1248,2886],"117":[1056,2574],"118":[1056,7854],"119":[528,726],"120":[1056,4158],"121":[1056,4158],"122":[1056,7854],"123":[1056,4158],"124":[1056,1518],"125":[1056,1518],"126":[1056,1518],"127":[528,726],"128":[528,726],"129":[1248,3120],"130":[1056,2046],"131":[528,990],"132":[1056,4158],"133":[1056,2046],"134":[1248,5460],"135":[528,990],"136":[1056,1518],"137":[1056,1518],"138":[1248,3042],"139":[1248,2262],"140":[1056,4158],"141":[528,726],"142":[1056,4158],"143":[528,990],"144":[1248,2184],"145":[1056,2046],"146":[1248,4368],"147":[1056,2574],"148":[528,726],"149":[1056,1518],"150":[528,726]}}
+diff --git a/jeu/tests/socle/critere-lanceur-sans-base.test.ts b/jeu/tests/socle/critere-lanceur-sans-base.test.ts
+new file mode 100644
+index 00000000..befb6f1e
+--- /dev/null
++++ b/jeu/tests/socle/critere-lanceur-sans-base.test.ts
+@@ -0,0 +1,106 @@
++// Le lanceur du rejeu du critère (critere-lanceur.ts, critere-rejeu.ts) : les attendus écrits avant tout rejeu sont ceux
++// que le code calcule ; la somme refuse un rejeu incomplet ou faux (avenant du texte unique, troisième ajout du
++// 28 décembre). Aucune construction n'est jouée ici, sauf V3 sur la famille la plus légère, par la vraie commande.
++
++import assert from 'node:assert/strict';
++import { execFileSync, spawnSync } from 'node:child_process';
++import { mkdtempSync, rmSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { describe, test } from 'node:test';
++import type { Bilan, Univers } from './critere.ts';
++import { attenduDuMorceau, calculerLesAttendus, lireLesAttendus, morceau, verifier, type Ligne, type LigneFamille } from './critere-lanceur.ts';
++
++const COMMANDE = join(import.meta.dirname, 'critere-rejeu.ts');
++const attendus = lireLesAttendus();
++const vide = (): Omit<Bilan, 'certitudes' | 'journees' | 'situations'> => {
++  const c = { paires: 0, pairesSansVol: 0, groupes: 0 };
++  return {
++    couples: 0, parVersion: {}, chiffre1: c, chiffre1HorsReference: c, chiffre1ParGenre: { 1: c, 2: c, 3: c, 4: c }, chiffre1ParLeMoment: c,
++    repondu: c, reponduParGenre: { 1: c, 2: c, 3: c }, chiffre2: c, chiffre3: c, chiffre4: c,
++    premierCompte: { paires: 0, pairesSansVol: 0 }, secondCompte: { paires: 0, pairesSansVol: 0 },
++  };
++};
++/** Un rejeu complet, écrit à la main d'après les attendus : chaque famille rend ses situations et les journées de la
++ *  référence (le compte exact de V3). */
++function rejeuComplet(construction: 'V3' | 'C', univers: Univers, n: number): Ligne[] {
++  const l: Ligne[] = [];
++  for (let i = 1; i <= n; i++) {
++    const entete = { construction, univers, morceau: `${i}/${n}` };
++    const familles = morceau(i, n);
++    for (const f of familles) {
++      const [situations, journees] = attendus[univers][String(f)] as [number, number];
++      l.push({ type: 'famille', ...entete, famille: f, secondes: 0, ...vide(), situations, journees, exemples: [] });
++    }
++    const a = attenduDuMorceau(attendus, univers, i, n);
++    l.push({ type: 'fin', ...entete, familles, situations: a.situations, journees: a.journeesReference, secondes: 0 });
++  }
++  return l;
++}
++const o = { construction: 'V3', univers: 'tous', n: 20 } as const;
++
++describe('le lanceur du critère : ce que chaque morceau doit rendre, et la somme qui refuse un rejeu incomplet', () => {
++  test('les attendus écrits (critere-attendus.json) sont ceux que le code calcule ; sans réponse en vol, les journées de la référence sont celles du test d’égalité sur le moteur', () => {
++    assert.deepEqual(calculerLesAttendus(), attendus);
++    const total = (u: Univers) => Object.values(attendus[u]).reduce((a, [s, j]) => [a[0] + s, a[1] + j], [0, 0]);
++    // 356 802 : les journées du test d'égalité sur le moteur (C, tous les horaires, trois versions, sans réponse en vol),
++    // comptées par un autre chemin (horaires-sans-base.test.ts).
++    assert.deepEqual(total('sans vol ni tardive'), [133_824, 356_802]);
++    assert.deepEqual(total('tous'), [4_557_000, 18_678_336]);
++    // Les vingt morceaux couvrent les 150 familles, chacune une fois.
++    const toutes = Array.from({ length: 20 }, (_v, i) => morceau(i + 1, 20)).flat().sort((a, b) => a - b);
++    assert.deepEqual(toutes, Array.from({ length: 150 }, (_v, i) => i + 1));
++  });
++
++  test('un rejeu complet passe ; chaque manque ou faute est refusé, avec sa raison', () => {
++    const complet = rejeuComplet('V3', 'tous', 20);
++    assert.deepEqual(verifier(complet, o, attendus), []);
++    const refuse = (l: readonly Ligne[], motif: RegExp, x: typeof o | { construction: 'C'; univers: 'tous'; n: 20 } = o) => {
++      const e = verifier(l, x, attendus);
++      assert.ok(e.some((m) => motif.test(m)), `attendu ${motif}, reçu : ${e.join(' | ') || 'aucune erreur'}`);
++    };
++    // Un morceau manquant (son fichier absent).
++    refuse(complet.filter((l) => l.morceau !== '7/20'), /^morceau 7\/20 : pas de ligne de fin/);
++    refuse(complet.filter((l) => l.morceau !== '7/20'), /^morceau 7\/20 : famille \d+ manquante/);
++    // Un morceau interrompu par la limite de temps : ni sa dernière famille, ni sa ligne de fin.
++    const trois = complet.filter((l) => l.morceau === '3/20');
++    const derniere = trois.filter((l) => l.type === 'famille').at(-1) as LigneFamille;
++    refuse(complet.filter((l) => !(l.morceau === '3/20' && (l.type === 'fin' || l === derniere))), new RegExp(`^morceau 3/20 : famille ${derniere.famille} manquante`));
++    // Un morceau joué deux fois dans le même fichier.
++    refuse([...complet, ...trois], /^morceau 3\/20 : 2 lignes de fin/);
++    refuse([...complet, ...trois], new RegExp(`^morceau 3/20 : famille ${derniere.famille} 2 fois`));
++    // Des situations sautées ; des journées qui ne sont pas le compte de V3 ; sous le plancher, pour C.
++    const fausser = (f: (l: LigneFamille) => LigneFamille) => complet.map((l) => (l.type === 'famille' && l.famille === 58 ? f(l) : l));
++    refuse(fausser((l) => ({ ...l, situations: l.situations - 3 })), /^famille 58 : \d+ situations, \d+ attendues/);
++    refuse(fausser((l) => ({ ...l, journees: l.journees + 1 })), /^famille 58 : \d+ journées, \d+ attendues/);
++    const c = rejeuComplet('C', 'tous', 20);
++    assert.deepEqual(verifier(c.map((l) => (l.type === 'famille' ? { ...l, journees: l.journees + 5 } : { ...l, journees: l.journees + 5 * l.familles.length })), { ...o, construction: 'C' }, attendus), []);
++    refuse(c.map((l) => (l.type === 'famille' && l.famille === 58 ? { ...l, journees: l.journees - 1 } : l)), /^famille 58 : \d+ journées, au moins \d+ attendues/, { construction: 'C', univers: 'tous', n: 20 });
++    // Une ligne d'une autre construction, d'un autre univers ou d'un autre découpage.
++    refuse([...complet, { ...(complet[0] as Ligne), construction: 'C' }], /^ligne étrangère au rejeu demandé : C/);
++    refuse([...complet, { ...(complet[0] as Ligne), univers: 'sans vol ni tardive' }], /^ligne étrangère/);
++    refuse([...complet, { ...(complet[0] as Ligne), morceau: '1/19' }], /^ligne étrangère/);
++    // Une ligne de fin dont les totaux ne sont pas ceux de ses familles.
++    refuse(complet.map((l) => (l.type === 'fin' && l.morceau === '5/20' ? { ...l, journees: l.journees + 1 } : l)), /^morceau 5\/20 : \d+ journées à la fin/);
++  });
++
++  // Environ 3 s : V3 sur la famille la plus légère, par la vraie commande.
++  test('par la vraie commande : un morceau de V3 rend exactement son attendu ; la somme des 150 morceaux, avec un seul joué, refuse et ne somme rien ; un fichier déjà écrit est refusé', () => {
++    const dossier = mkdtempSync(join(tmpdir(), 'critere-lanceur-'));
++    try {
++      const fichier = join(dossier, 'v3-150.jsonl');
++      execFileSync(process.execPath, [COMMANDE, 'V3', 'tous', '150/150', fichier], { stdio: 'pipe' });
++      const seul = spawnSync(process.execPath, [COMMANDE, '--somme', 'V3', 'tous', '150', fichier], { encoding: 'utf8' });
++      assert.equal(seul.status, 1);
++      assert.match(seul.stderr, /^rejeu incomplet ou faux \(\d+ erreurs\), aucune somme/);
++      assert.match(seul.stderr, /morceau 1\/150 : pas de ligne de fin/);
++      assert.doesNotMatch(seul.stderr, /morceau 150\/150|situations, \d+ attendues|journées, \d+ attendues/);
++      assert.equal(seul.stdout, '');
++      const encore = spawnSync(process.execPath, [COMMANDE, 'V3', 'tous', '150/150', fichier], { encoding: 'utf8' });
++      assert.notEqual(encore.status, 0);
++      assert.match(encore.stderr, /le fichier existe déjà/);
++    } finally {
++      rmSync(dossier, { recursive: true, force: true });
++    }
++  });
++});
+diff --git a/jeu/tests/socle/critere-lanceur.ts b/jeu/tests/socle/critere-lanceur.ts
+new file mode 100644
+index 00000000..45d3a90c
+--- /dev/null
++++ b/jeu/tests/socle/critere-lanceur.ts
+@@ -0,0 +1,155 @@
++// Le lanceur du rejeu du critère, sans sa ligne de commande (critere-rejeu.ts) : le partage des familles en morceaux,
++// ce que chaque morceau doit rendre, écrit avant tout rejeu (critere-attendus.json), et la vérification qui refuse une
++// somme incomplète (avenant du texte unique, troisième ajout du 28 décembre : « la somme refuse un rejeu incomplet »).
++//
++// Ce qui se sait avant de jouer, pour chaque famille et chaque univers (les cinq cas, ou les seuls mondes sans réponse en
++// vol ni tardive) :
++// - les situations : (monde, horaire, monde de H6, version de l'interface). Leur nombre ne dépend pas de la
++//   construction : il est exact pour toutes ;
++// - les journées de la référence : chaque situation, multipliée par les issues du tirage que rencontre le calcul unique.
++//   Le rejeu parcourt les issues que rencontrent ensemble la construction et la référence : il en a au moins autant.
++//   C'est donc un plancher pour C, V1, V2 et D-187 sans délai, et le compte exact pour V3, qui ne consulte que le calcul
++//   unique (moteur-d-horaires.ts, `serveurV3`).
++// Les journées de C ne se savent pas sans jouer C : les issues du tirage suivent les clés que C consulte.
++
++import { readFileSync } from 'node:fs';
++import { creerTirage } from '../../src/regles/index.ts';
++import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
++import { FAMILLES_FIGEES } from '../regles/familles-du-critere.ts';
++import { mondesDuRejeu, type Bilan, type ConstructionDuCritere, type Famille, type Univers } from './critere.ts';
++import { calculUniqueDetaille, lesCercles, lesReponses } from './journee-du-serveur.ts';
++import { aRepondu, deuxMondes, lesHoraires, VERSIONS } from './moteur-d-horaires.ts';
++
++/** Le nombre de journées de chaque famille dans H1 fin a, sous V1 (mesuré le 28 décembre ; 3 proches et 2 cercles :
++ *  663 ; 3 proches et 3 cercles : 1 584 ; 4 proches : de 2 646 à 32 001). Une famille absente pèse 32 001. */
++const POIDS: Readonly<Record<number, number>> = JSON.parse(readFileSync(new URL('./critere-poids.json', import.meta.url), 'utf8')) as Record<number, number>;
++
++/** Les familles du morceau i sur n : remplis du plus lourd au plus léger, chacun dans le moins chargé. */
++export function morceau(i: number, n: number): number[] {
++  const charges = Array.from({ length: n }, () => ({ poids: 0, familles: [] as number[] }));
++  const ordre = [...FAMILLES_FIGEES].map((f) => f.numero).sort((a, b) => (POIDS[b] ?? 32_001) - (POIDS[a] ?? 32_001) || a - b);
++  for (const f of ordre) {
++    const c = charges.reduce((m, x) => (x.poids < m.poids ? x : m));
++    c.poids += POIDS[f] ?? 32_001;
++    c.familles.push(f);
++  }
++  return [...(charges[i - 1] as { familles: number[] }).familles].sort((a, b) => a - b);
++}
++export const poidsDuMorceau = (i: number, n: number) => morceau(i, n).reduce((a, f) => a + (POIDS[f] ?? 32_001), 0);
++
++/** Ce qu'une famille doit rendre : ses situations (exact, toute construction), et les journées de la référence (exact
++ *  pour V3, plancher pour les autres). */
++export type Attendu = { readonly situations: number; readonly journeesReference: number };
++export function calculerLAttendu(f: Famille, univers: Univers): Attendu {
++  const cercles = lesCercles(f);
++  const reponses = lesReponses(f);
++  const parMonde = lesHoraires(cercles.map((c) => c.id)).reduce((a, h) => a + (deuxMondes(h) ? 2 : 1), 0) * VERSIONS.length;
++  const issues = new Map<string, number>();
++  let journeesReference = 0;
++  const mondes = mondesDuRejeu(f, univers);
++  for (const cas of mondes) {
++    const repondues = new Map([...reponses].filter(([p]) => aRepondu(cas.get(p) ?? 'sans réponse')));
++    const cle = [...repondues.keys()].sort().join(',');
++    let k = issues.get(cle);
++    if (k === undefined) {
++      k = [...toutesLesIssues(creerTirage(f.tirage), (hasard) => calculUniqueDetaille(cercles, repondues, hasard))].length;
++      issues.set(cle, k);
++    }
++    journeesReference += k * parMonde;
++  }
++  return { situations: mondes.length * parMonde, journeesReference };
++}
++
++/** Les attendus écrits avant tout rejeu, par univers et par famille : [situations, journées de la référence]. */
++export type Attendus = Readonly<Record<Univers, Readonly<Record<string, readonly [number, number]>>>>;
++export const ATTENDUS_ECRITS = new URL('./critere-attendus.json', import.meta.url);
++export const lireLesAttendus = (): Attendus => JSON.parse(readFileSync(ATTENDUS_ECRITS, 'utf8')) as Attendus;
++export function calculerLesAttendus(): Attendus {
++  const par = (u: Univers) => Object.fromEntries(FAMILLES_FIGEES.map((f) => {
++    const a = calculerLAttendu(f, u);
++    return [String(f.numero), [a.situations, a.journeesReference] as const];
++  }));
++  return { 'tous': par('tous'), 'sans vol ni tardive': par('sans vol ni tardive') };
++}
++/** Ce qu'un morceau doit rendre : ses familles, leurs situations, le plancher (ou, pour V3, le compte) des journées. */
++export function attenduDuMorceau(a: Attendus, univers: Univers, i: number, n: number) {
++  const familles = morceau(i, n);
++  return {
++    familles,
++    situations: familles.reduce((s, f) => s + (a[univers][String(f)]?.[0] ?? Number.NaN), 0),
++    journeesReference: familles.reduce((s, f) => s + (a[univers][String(f)]?.[1] ?? Number.NaN), 0),
++  };
++}
++
++// --- Les lignes d'un morceau et la somme --------------------------------------------------------------------------------
++
++type Entete = { readonly construction: ConstructionDuCritere; readonly univers: Univers; readonly morceau: string };
++export type LigneFamille = Entete & { readonly type: 'famille'; readonly famille: number; readonly secondes: number } & Omit<Bilan, 'certitudes'>
++  & { readonly exemples: Bilan['certitudes'] };
++export type LigneFin = Entete & { readonly type: 'fin'; readonly familles: readonly number[]; readonly situations: number; readonly journees: number; readonly secondes: number };
++export type Ligne = LigneFamille | LigneFin;
++
++/**
++ * Vérifie qu'un rejeu est complet avant toute somme. Une erreur pour : une ligne d'une autre construction, d'un autre
++ * univers ou d'un autre découpage ; un morceau sans sa ligne de fin (manquant, ou interrompu par la limite de temps), ou
++ * qui en a deux ; une famille manquante, en double, ou rangée dans un autre morceau ; des situations différentes de
++ * l'attendu ; des journées sous le plancher de la référence (pour V3 : différentes du compte) ; une ligne de fin dont les
++ * totaux ne sont pas ceux de ses familles.
++ */
++export function verifier(lignes: readonly Ligne[], o: { readonly construction: ConstructionDuCritere; readonly univers: Univers; readonly n: number },
++  attendus: Attendus): string[] {
++  const erreurs: string[] = [];
++  const decoupage = new RegExp(`^(\\d+)/${o.n}$`);
++  for (const l of lignes) {
++    if (l.construction !== o.construction || l.univers !== o.univers || !decoupage.test(l.morceau)) {
++      erreurs.push(`ligne étrangère au rejeu demandé : ${l.construction}, ${l.univers}, morceau ${l.morceau}${l.type === 'famille' ? `, famille ${l.famille}` : ''}`);
++    }
++  }
++  const valables = lignes.filter((l) => l.construction === o.construction && l.univers === o.univers && decoupage.test(l.morceau));
++  for (let i = 1; i <= o.n; i++) {
++    const a = attenduDuMorceau(attendus, o.univers, i, o.n);
++    const siennes = valables.filter((l) => l.morceau === `${i}/${o.n}`);
++    const fins = siennes.filter((l): l is LigneFin => l.type === 'fin');
++    const familles = siennes.filter((l): l is LigneFamille => l.type === 'famille');
++    if (fins.length === 0) erreurs.push(`morceau ${i}/${o.n} : pas de ligne de fin (morceau manquant ou interrompu)`);
++    if (fins.length > 1) erreurs.push(`morceau ${i}/${o.n} : ${fins.length} lignes de fin`);
++    const vues = familles.map((l) => l.famille);
++    for (const f of a.familles) {
++      const k = vues.filter((x) => x === f).length;
++      if (k === 0) erreurs.push(`morceau ${i}/${o.n} : famille ${f} manquante`);
++      if (k > 1) erreurs.push(`morceau ${i}/${o.n} : famille ${f} ${k} fois`);
++    }
++    for (const f of new Set(vues)) if (!a.familles.includes(f)) erreurs.push(`morceau ${i}/${o.n} : famille ${f} n'est pas de ce morceau`);
++    for (const l of familles) {
++      const [situations, plancher] = attendus[o.univers][String(l.famille)] ?? [Number.NaN, Number.NaN];
++      if (l.situations !== situations) erreurs.push(`famille ${l.famille} : ${l.situations} situations, ${situations} attendues`);
++      if (o.construction === 'V3' ? l.journees !== plancher : !(l.journees >= plancher)) {
++        erreurs.push(`famille ${l.famille} : ${l.journees} journées, ${o.construction === 'V3' ? '' : 'au moins '}${plancher} attendues`);
++      }
++    }
++    for (const fin of fins) {
++      const s = familles.reduce((x, l) => x + l.situations, 0);
++      const j = familles.reduce((x, l) => x + l.journees, 0);
++      if (JSON.stringify([...fin.familles].sort((x, y) => x - y)) !== JSON.stringify(a.familles)) erreurs.push(`morceau ${i}/${o.n} : la ligne de fin ne nomme pas les familles du morceau`);
++      if (fin.situations !== s || fin.situations !== a.situations) erreurs.push(`morceau ${i}/${o.n} : ${fin.situations} situations à la fin, ${s} dans ses lignes, ${a.situations} attendues`);
++      if (fin.journees !== j) erreurs.push(`morceau ${i}/${o.n} : ${fin.journees} journées à la fin, ${j} dans ses lignes`);
++    }
++  }
++  return erreurs;
++}
++
++/** La somme de lignes de familles vérifiées : les nombres s'additionnent, champ par champ (les familles sont disjointes :
++ *  paires et groupes s'additionnent). Les exemples et les en-têtes ne sont pas sommés. */
++export function sommer(lignes: readonly LigneFamille[]): Record<string, unknown> {
++  const additionner = (a: unknown, b: unknown): unknown => {
++    if (typeof a === 'number' || typeof b === 'number') return (typeof a === 'number' ? a : 0) + (typeof b === 'number' ? b : 0);
++    if ((typeof a === 'object' && a !== null) || (typeof b === 'object' && b !== null)) {
++      const x = (a ?? {}) as Record<string, unknown>;
++      const y = (b ?? {}) as Record<string, unknown>;
++      return Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => [k, additionner(x[k], y[k])]));
++    }
++    return a;
++  };
++  return lignes.map(({ type: _t, construction: _c, univers: _u, morceau: _m, famille: _f, exemples: _e, ...x }) => x as Record<string, unknown>)
++    .reduce((a, b) => additionner(a, b) as Record<string, unknown>, {});
++}
+diff --git a/jeu/tests/socle/critere-rejeu.ts b/jeu/tests/socle/critere-rejeu.ts
+index 3f844676..5e0fc545 100644
+--- a/jeu/tests/socle/critere-rejeu.ts
++++ b/jeu/tests/socle/critere-rejeu.ts
+@@ -1,74 +1,89 @@
+ // Le rejeu du critère sur les familles figées (familles-du-critere.json), par morceaux de moins de dix minutes. Ce n'est
+-// pas un test : il ne se lance qu'à la main, une commande par morceau, et chaque morceau écrit une ligne JSON par famille.
+-// `--somme` additionne les lignes (les familles sont disjointes : paires et groupes s'additionnent).
++// pas un test : il ne se lance qu'à la main, une commande par morceau. Chaque morceau écrit son propre fichier : une
++// ligne JSON par famille, puis une ligne de fin ; un fichier qui existe déjà est refusé. La logique est dans
++// critere-lanceur.ts.
+ //
+-//   node tests/socle/critere-rejeu.ts <construction> <morceau>/<morceaux> <fichier>    (construction : C, V1, V2, V3,
+-//                                                                                    sans délai ; univers : tous)
+-//   node tests/socle/critere-rejeu.ts --somme <fichier>...
+-//   node tests/socle/critere-rejeu.ts --morceaux <morceaux>     (le partage, sans rien jouer)
++//   node tests/socle/critere-rejeu.ts <construction> <univers> <morceau>/<morceaux> <fichier>
++//       construction : C, V1, V2, V3, sans délai ; univers : tous (les cinq cas), sans-vol (ni réponse en vol ni tardive)
++//   node tests/socle/critere-rejeu.ts --somme <construction> <univers> <morceaux> <fichier>...
++//       vérifie que le rejeu est complet (critere-lanceur.ts, `verifier`) ; sinon, dit pourquoi, ne somme rien et
++//       sort en erreur
++//   node tests/socle/critere-rejeu.ts --morceaux <univers> <morceaux>     (le partage et ses attendus, sans rien jouer)
++//   node tests/socle/critere-rejeu.ts --ecrire-les-attendus                (récrit critere-attendus.json)
+ //
+-// Le partage des familles : chacune pèse son nombre de journées dans H1 fin a (mesuré, `POIDS`), et les morceaux sont
+-// remplis du plus lourd au plus léger, chacun dans le moins chargé. Le rejeu complet d'une famille pèse de 23 à 32 fois
+-// son poids (mesuré sur sept familles), de 150 à 225 µs la journée.
++// Le rejeu complet d'une famille pèse de 23 à 32 fois son poids dans H1 (mesuré sur sept familles, sous V1), de 150 à
++// 225 µs la journée.
+ 
+-import { appendFileSync, readFileSync } from 'node:fs';
++import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import { FAMILLES_FIGEES } from '../regles/familles-du-critere.ts';
+-import { bilan, jouerLaFamille, type Bilan, type ConstructionDuCritere } from './critere.ts';
++import { bilan, jouerLaFamille, type ConstructionDuCritere, type Univers } from './critere.ts';
++import {
++  ATTENDUS_ECRITS, attenduDuMorceau, calculerLesAttendus, lireLesAttendus, morceau, poidsDuMorceau, sommer, verifier, type Ligne, type LigneFamille,
++} from './critere-lanceur.ts';
+ 
+-/** Le nombre de journées de chaque famille dans H1 fin a, sous V1 (mesuré le 28 décembre ; 3 proches et 2 cercles :
+- *  663 ; 3 proches et 3 cercles : 1 584 ; 4 proches : de 2 646 à 32 001). Une famille absente pèse 32 001. */
+-const POIDS: Readonly<Record<number, number>> = JSON.parse(readFileSync(new URL('./critere-poids.json', import.meta.url), 'utf8')) as Record<number, number>;
+-
+-export function morceau(i: number, n: number): number[] {
+-  const charges = Array.from({ length: n }, () => ({ poids: 0, familles: [] as number[] }));
+-  const ordre = [...FAMILLES_FIGEES].map((f) => f.numero).sort((a, b) => (POIDS[b] ?? 32_001) - (POIDS[a] ?? 32_001) || a - b);
+-  for (const f of ordre) {
+-    const c = charges.reduce((m, x) => (x.poids < m.poids ? x : m));
+-    c.poids += POIDS[f] ?? 32_001;
+-    c.familles.push(f);
+-  }
+-  return (charges[i - 1] as { familles: number[] }).familles.sort((a, b) => a - b);
+-}
+-
+-type Ligne = { famille: number; construction: string; secondes: number } & Omit<Bilan, 'certitudes'> & { exemples: Bilan['certitudes'] };
+-
+-const somme = (lignes: readonly Ligne[]) => {
+-  const additionner = (a: unknown, b: unknown): unknown => {
+-    if (typeof a === 'number' && typeof b === 'number') return a + b;
+-    if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {
+-      return Object.fromEntries(Object.keys(a).map((k) => [k, additionner((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k])]));
+-    }
+-    return a;
+-  };
+-  return lignes.map(({ famille: _f, construction: _c, exemples: _e, ...x }) => x).reduce((a, b) => additionner(a, b) as typeof a);
++const CONSTRUCTIONS: readonly ConstructionDuCritere[] = ['C', 'V1', 'V2', 'V3', 'sans délai'];
++const univers = (u: string | undefined): Univers => {
++  if (u === 'tous') return 'tous';
++  if (u === 'sans-vol') return 'sans vol ni tardive';
++  throw new Error(`univers inconnu : ${u} (tous, sans-vol)`);
++};
++const construction = (c: string | undefined): ConstructionDuCritere => {
++  if (CONSTRUCTIONS.includes(c as ConstructionDuCritere)) return c as ConstructionDuCritere;
++  throw new Error(`construction inconnue : ${c} (${CONSTRUCTIONS.join(', ')})`);
+ };
+ 
+ const [premier, ...reste] = process.argv.slice(2);
+-if (premier === '--morceaux') {
+-  const n = Number(reste[0]);
++if (premier === '--ecrire-les-attendus') {
++  writeFileSync(ATTENDUS_ECRITS, `${JSON.stringify(calculerLesAttendus())}\n`);
++  console.log(`écrit : ${ATTENDUS_ECRITS.pathname}`);
++} else if (premier === '--morceaux') {
++  const u = univers(reste[0]);
++  const n = Number(reste[1]);
++  const a = lireLesAttendus();
+   for (let i = 1; i <= n; i++) {
+-    const l = morceau(i, n);
+-    const poids = l.reduce((a, f) => a + (POIDS[f] ?? 32_001), 0);
+-    console.log(`${i}/${n} : ${l.length} familles, poids ${poids}, de ${Math.round(poids * 23 * 150e-6)} à ${Math.round(poids * 32 * 225e-6)} s : ${l.join(' ')}`);
++    const m = attenduDuMorceau(a, u, i, n);
++    const p = poidsDuMorceau(i, n);
++    console.log(`${i}/${n} : ${m.familles.length} familles, ${m.situations} situations, au moins ${m.journeesReference} journées (V3 : exactement) ; `
++      + `poids ${p}, de ${Math.round(p * 23 * 150e-6)} à ${Math.round(p * 32 * 225e-6)} s dans « tous » : ${m.familles.join(' ')}`);
+   }
+ } else if (premier === '--somme') {
+-  const lignes = reste.flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => l !== '').map((l) => JSON.parse(l) as Ligne));
+-  const vues = new Set(lignes.map((l) => `${l.construction}:${l.famille}`));
+-  console.log(`${lignes.length} lignes, ${vues.size} familles distinctes, constructions : ${[...new Set(lignes.map((l) => l.construction))].join(', ')}`);
+-  console.log(JSON.stringify(somme(lignes), null, 1));
+-} else if (premier !== undefined && reste.length === 2) {
+-  const construction = premier as ConstructionDuCritere;
+-  const [i, n] = (reste[0] as string).split('/').map(Number) as [number, number];
+-  const fichier = reste[1] as string;
+-  for (const numero of morceau(i, n)) {
++  const [c, u, n, ...fichiers] = reste;
++  const o = { construction: construction(c), univers: univers(u), n: Number(n) };
++  const lignes = fichiers.flatMap((f) => readFileSync(f, 'utf8').split('\n').filter((l) => l !== '').map((l) => JSON.parse(l) as Ligne));
++  const erreurs = verifier(lignes, o, lireLesAttendus());
++  if (erreurs.length > 0) {
++    console.error(`rejeu incomplet ou faux (${erreurs.length} erreurs), aucune somme :\n${erreurs.slice(0, 40).join('\n')}${erreurs.length > 40 ? '\n…' : ''}`);
++    process.exitCode = 1;
++  } else {
++    const familles = lignes.filter((l): l is LigneFamille => l.type === 'famille');
++    console.log(`rejeu complet : ${o.construction}, ${o.univers}, ${o.n} morceaux, ${familles.length} familles`);
++    console.log(JSON.stringify(sommer(familles), null, 1));
++  }
++} else if (premier !== undefined && reste.length === 3) {
++  const c = construction(premier);
++  const u = univers(reste[0]);
++  const [i, n] = (reste[1] as string).split('/').map(Number) as [number, number];
++  const fichier = reste[2] as string;
++  if (existsSync(fichier)) throw new Error(`le fichier existe déjà : ${fichier} (un morceau écrit son propre fichier, une fois)`);
++  const entete = { construction: c, univers: u, morceau: `${i}/${n}` };
++  const familles = morceau(i, n);
++  const debutDuMorceau = Date.now();
++  let situations = 0;
++  let journees = 0;
++  appendFileSync(fichier, '');
++  for (const numero of familles) {
+     const f = FAMILLES_FIGEES.find((x) => x.numero === numero);
+-    if (f === undefined) continue;
++    if (f === undefined) throw new Error(`famille ${numero} introuvable`);
+     const debut = Date.now();
+-    const { certitudes, ...b } = bilan(jouerLaFamille(f, construction));
+-    const ligne: Ligne = { famille: numero, construction, secondes: (Date.now() - debut) / 1000, ...b, exemples: certitudes.filter((c) => c.sorte === 'sans').slice(0, 5) };
++    const { certitudes, ...b } = bilan(jouerLaFamille(f, c, { univers: u }));
++    const ligne: LigneFamille = { type: 'famille', ...entete, famille: numero, secondes: (Date.now() - debut) / 1000, ...b,
++      exemples: certitudes.filter((x) => x.sorte === 'sans').slice(0, 5) };
++    situations += b.situations;
++    journees += b.journees;
+     appendFileSync(fichier, `${JSON.stringify(ligne)}\n`);
+   }
++  appendFileSync(fichier, `${JSON.stringify({ type: 'fin', ...entete, familles, situations, journees, secondes: (Date.now() - debutDuMorceau) / 1000 })}\n`);
+ } else {
+-  console.error('usage : node tests/socle/critere-rejeu.ts <construction> <morceau>/<morceaux> <fichier> | --somme <fichier>...');
++  console.error('usage : voir l’en-tête de tests/socle/critere-rejeu.ts');
+   process.exitCode = 2;
+ }
+diff --git a/jeu/tests/socle/critere-sans-base.test.ts b/jeu/tests/socle/critere-sans-base.test.ts
+index a728e5f4..fcd28c39 100644
+--- a/jeu/tests/socle/critere-sans-base.test.ts
++++ b/jeu/tests/socle/critere-sans-base.test.ts
+@@ -44,7 +44,7 @@ describe('le calcul du critère, articles 4 à 9', () => {
+       cercles, mondes, horaires: ['h0', 'h1'], vues: [V, W], ecrans, couples,
+       // Sous la référence du chiffre 2, dans h0, l'écran t1 vient des répondus de w0 (et w3) et de w1.
+       referenceTelleQuEcrite: new Map([[0, new Map([['t1', new Set(['Lea,Paul', 'Hugo,Lea,Paul'])]])]]),
+-      journees: 4,
++      journees: 4, situations: 4, parVersion: {},
+     };
+     const b = bilan(j);
+     const vu = b.certitudes.map((c) => `${c.horaire} ${c.proche} ${c.sorte} genre ${c.genre}${c.horsReference ? ' hors référence' : ''}${c.parLeMoment ? ' par le moment' : ''} [${c.mondes.join(',')}]`);
+diff --git a/jeu/tests/socle/critere.ts b/jeu/tests/socle/critere.ts
+index 2a701ff6..6a952442 100644
+--- a/jeu/tests/socle/critere.ts
++++ b/jeu/tests/socle/critere.ts
+@@ -60,7 +60,14 @@ export type FamilleJouee = {
+    *  en vol tenues pour enregistrées, sur son propre chemin d'ouvertures), les ensembles de répondus qui le donnent. */
+   readonly referenceTelleQuEcrite: ReadonlyMap<number, ReadonlyMap<string, ReadonlySet<string>>>;
+   readonly journees: number;
++  /** Les situations jouées : (monde, horaire, monde de H6, version), chacune une fois quel que soit le nombre d'issues du
++   *  tirage. Leur nombre ne dépend pas de la construction (`situationsAttendues`, critere-lanceur.ts). */
++  readonly situations: number;
++  /** Par version de l'interface (« corrigée 2 », « corrigée 5 », « ancienne 5 ») : les journées, les refus, les écrans
++   *  vides, et les journées qui en ont au moins un. Ce n'est pas un chiffre du critère. */
++  readonly parVersion: Readonly<Record<string, ParVersion>>;
+ };
++export type ParVersion = { journees: number; refus: number; ecransVides: number; journeesAvecEcranVide: number };
+ 
+ class Interne {
+   readonly liste: string[] = [];
+@@ -84,6 +91,10 @@ const telQuEcrit = (lignes: readonly string[], finale: ReadonlyMap<string, strin
+ const lesRepondus = (cas: ReadonlyMap<IdMembre, Cas>) => [...cas].filter(([, c]) => aRepondu(c)).map(([p]) => p).sort().join(',');
+ const nomDHoraire = (h: Horaire) => `${h.nom} ${h.fin}${h.k === undefined ? '' : ` K=${h.k}`} ${h.version ?? 'corrigée'} ${h.relance ?? 5}`;
+ 
++/** Les mondes d'un rejeu : les cinq cas de chaque proche, ou les seuls mondes sans réponse en vol ni tardive. */
++export const mondesDuRejeu = (f: Pick<Famille, 'proches'>, univers: Univers): ReadonlyMap<IdMembre, Cas>[] =>
++  [...lesCas(f.proches)].filter((m) => univers === 'tous' || [...m.values()].every((c) => c === 'sans réponse' || c === 'avant 18h'));
++
+ /**
+  * Rejoue une famille dans une construction : chaque monde (les cinq cas, ou les seuls sans vol ni tardive), chaque
+  * horaire de l'article 3, ses deux mondes pour H6 et H6 bis, les trois façons de l'interface (`jouerLesVersions`), et
+@@ -94,8 +105,7 @@ export function jouerLaFamille(f: Famille, construction: ConstructionDuCritere,
+   o: { readonly univers?: Univers; readonly horaires?: (h: Horaire) => boolean } = {}): FamilleJouee {
+   const cercles = lesCercles(f);
+   const reponses = lesReponses(f);
+-  const univers = o.univers ?? 'tous';
+-  const mondes = [...lesCas(f.proches)].filter((m) => univers === 'tous' || [...m.values()].every((c) => c === 'sans réponse' || c === 'avant 18h'));
++  const mondes = mondesDuRejeu(f, o.univers ?? 'tous');
+   const horaires = new Interne();
+   const ecrans = new Interne();
+   const vues = new Interne();
+@@ -107,6 +117,8 @@ export function jouerLaFamille(f: Famille, construction: ConstructionDuCritere,
+   };
+   const couples: Couple[] = [];
+   let journees = 0;
++  let situations = 0;
++  const parVersion: Record<string, ParVersion> = {};
+   const serveur = (m: Monde, h: Hasard): Serveur => (construction === 'V3' ? serveurV3(cercles, m, reponses, h) : serveurSansBase(cercles, m, reponses, h, construction));
+   const lesHorairesJoues = lesHoraires(cercles.map((c) => c.id)).filter(o.horaires ?? (() => true));
+   for (const [i, cas] of mondes.entries()) {
+@@ -114,13 +126,21 @@ export function jouerLaFamille(f: Famille, construction: ConstructionDuCritere,
+     for (const h of lesHorairesJoues) {
+       for (const premierEnvoiRecu of deuxMondes(h) ? [false, true] : [false]) {
+         const m: Monde = { cas, premierEnvoiRecu };
++        let premiereIssue = true;
+         for (const { versions, reference } of toutesLesIssues(creerTirage(f.tirage), (hasard) => ({
+           versions: jouerLesVersions(() => serveur(m, hasard), h, m),
+           reference: calculUniqueDetaille(cercles, repondues, hasard),
+         }))) {
++          if (premiereIssue) situations += versions.length;
++          premiereIssue = false;
+           const ref = vue(new Map([...reference].map(([c, x]) => [c, x.statut === 'cartes' ? `${x.cartes.length}/${[...x.visages].sort().join(',')}` : x.statut])));
+           for (const v of versions) {
+             journees += 1;
++            const pv = (parVersion[`${v.horaire.version ?? 'corrigée'} ${v.horaire.relance ?? 5}`] ??= { journees: 0, refus: 0, ecransVides: 0, journeesAvecEcranVide: 0 });
++            pv.journees += 1;
++            pv.refus += v.vu.refus;
++            pv.ecransVides += v.vu.ecransVides;
++            if (v.vu.ecransVides > 0) pv.journeesAvecEcranVide += 1;
+             const finale = vue(v.vu.finale);
+             couples.push({
+               horaire: horaires.n(nomDHoraire(v.horaire)),
+@@ -160,7 +180,7 @@ export function jouerLaFamille(f: Famille, construction: ConstructionDuCritere,
+       }
+     }
+   }
+-  return { famille: f, cercles, mondes, horaires: horaires.liste, vues: vuesListe, ecrans: ecrans.liste, couples, referenceTelleQuEcrite, journees };
++  return { famille: f, cercles, mondes, horaires: horaires.liste, vues: vuesListe, ecrans: ecrans.liste, couples, referenceTelleQuEcrite, journees, situations, parVersion };
+ }
+ 
+ // --- Le calcul ---------------------------------------------------------------------------------------------------------
+@@ -195,6 +215,8 @@ export type Chiffre = { readonly paires: number; readonly pairesSansVol: number;
+ export type Bilan = {
+   readonly couples: number;
+   readonly journees: number;
++  readonly situations: number;
++  readonly parVersion: Readonly<Record<string, ParVersion>>;
+   /** Le chiffre 1, bloquant : les « il n'a pas répondu » nouveaux ; et à part, ceux dont V n'existe pas sous la référence. */
+   readonly chiffre1: Chiffre;
+   readonly chiffre1HorsReference: Chiffre;
+@@ -363,6 +385,8 @@ export function bilan(j: FamilleJouee): Bilan {
+   return {
+     couples: couples.length,
+     journees: j.journees,
++    situations: j.situations,
++    parVersion: j.parVersion,
+     chiffre1: chiffre(sans),
+     chiffre1HorsReference: chiffre(sans.filter((c) => c.horsReference)),
+     chiffre1ParGenre: parGenre(sans, [1, 2, 3, 4] as const),
+-- 
+2.43.0
+
