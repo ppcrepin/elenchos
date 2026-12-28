@@ -1,0 +1,162 @@
+From 01cb459fd4db574e380b53facdaad19819e4c401 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:41:46 +0000
+Subject: [PATCH] =?UTF-8?q?Tests=20du=20clavier=20:=20les=20corrections=20?=
+ =?UTF-8?q?de=20la=20revue=20(arriverSur=20dans=20le=20harnais,=20la=20fin?=
+ =?UTF-8?q?=20du=20test=20de=20R=C3=A9pondre,=20Deviner=20et=20Entr=C3=A9e?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Suite de la revue de code (docs/etape-6/rapports/clavier-chrome-revue-de-code.md) :
+- A : après « Changer », la fin du test de Répondre attend que le titre ait la main (arriverSur), au lieu de 150 ms
+  fixes suivies de l'exigence du titre.
+- B : seul le délai dépassé dit « le titre n'a pas pris la main » ; toute autre erreur sort telle quelle.
+- arriverSur passe dans harnais.ts, pour servir aux autres fichiers. Deux autres tests avaient la même course
+  (un changement d'écran, puis aussitôt focus() et une touche) et l'attendent désormais : Deviner, « la garde se lève
+  sans redessin » (la page tournée, la question prend la main une image plus tard) ; Entrée, « ouverte depuis l'avis,
+  la carte prend la main à son titre » (l'avis atteint, son titre prend la main une image plus tard).
+public/ inchangé ; rien n'est sauté ni affaibli ; aucune attente fixe ajoutée.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/navigateur/deviner.test.ts  |  7 +++++--
+ jeu/tests/navigateur/entree.test.ts   |  5 ++++-
+ jeu/tests/navigateur/harnais.ts       | 25 +++++++++++++++++++++++++
+ jeu/tests/navigateur/repondre.test.ts | 20 +++-----------------
+ 4 files changed, 37 insertions(+), 20 deletions(-)
+
+diff --git a/jeu/tests/navigateur/deviner.test.ts b/jeu/tests/navigateur/deviner.test.ts
+index e59240ee..dfffec73 100644
+--- a/jeu/tests/navigateur/deviner.test.ts
++++ b/jeu/tests/navigateur/deviner.test.ts
+@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
+ import { after, describe, test } from 'node:test';
+ import type { Aujourdhui, CarteADeviner, EtapeDeviner, Etat, Visage } from '../../src/contrat.ts';
+ import {
+-  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
+-  type Theme,
++  arriverSur, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte,
++  type Taille, type Theme,
+ } from './harnais.ts';
+ import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
+ 
+@@ -1659,6 +1659,9 @@ describe('Deviner, une réponse par écran, et la rangée des positions (D-112 ;
+     try {
+       await attendreEcran(o.page, 'deviner');
+       await allerA(o.page, 3);
++      // La page tournée, la question prend la main à l'image suivante (`focaliserQuestion`) : avant de la donner à
++      // « Valider » au clavier (harnais.ts, `arriverSur`).
++      await arriverSur(o.page, 'deviner');
+       assert.ok(await inactif(o.page, 'Valider'), 'Valider grisé');
+       await o.page.getByRole('button', { name: 'Valider' }).focus();
+       assert.equal(await o.page.evaluate(`(globalThis.__avant = document.activeElement, document.activeElement.textContent.trim())`), 'Valider');
+diff --git a/jeu/tests/navigateur/entree.test.ts b/jeu/tests/navigateur/entree.test.ts
+index e4453a8f..f11dc261 100644
+--- a/jeu/tests/navigateur/entree.test.ts
++++ b/jeu/tests/navigateur/entree.test.ts
+@@ -31,7 +31,7 @@ import type {
+   BilanEntree, CarteAccord, Droits, EcranCompte, EcranRejoindre, Etat, LienOuvert, ModeEntree, Reglages, ReponseAffichee, RevelationEntree, TexteARepondre, Visage,
+ } from '../../src/contrat.ts';
+ import { composerLaCarte } from '../../src/serveur/accord.ts';
+-import { ADRESSE, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
++import { ADRESSE, arriverSur, attendreEcran, attendreEcranCharge, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, verifierEcran, type Demande, type Taille, type Theme } from './harnais.ts';
+ import { verifierLaFeuilleModale, verifierSansFeuille } from './arbre-ax.ts';
+ 
+ after(fermerLesNavigateurs);
+@@ -2980,6 +2980,9 @@ describe('la carte : la main à son titre une fois chargée, et la garde sur une
+     try {
+       await verifie(o.page, 'entree_texte');
+       await versLAvis(o.page);
++      // L'avis atteint, son titre prend la main à l'image suivante (`focaliserTitre`) : avant « Neutre » au clavier
++      // (harnais.ts, `arriverSur`).
++      await arriverSur(o.page, 'entree_avis');
+       await o.page.getByRole('button', { name: 'Neutre', exact: true }).focus();
+       await o.page.keyboard.press('Space');
+       await o.page.locator('section.ecran[data-ecran="entree_carte"] h1').waitFor();
+diff --git a/jeu/tests/navigateur/harnais.ts b/jeu/tests/navigateur/harnais.ts
+index 4268370d..807c3195 100644
+--- a/jeu/tests/navigateur/harnais.ts
++++ b/jeu/tests/navigateur/harnais.ts
+@@ -321,6 +321,31 @@ export async function attendreEcran(page: Page, nom: string): Promise<void> {
+   await page.evaluate('document.fonts.ready.then(() => undefined)');
+ }
+ 
++/**
++ * On arrive sur l'écran `nom` : il est dessiné, puis son titre (h1 ou h2) prend la main. Plusieurs modules la lui donnent
++ * à l'image suivante du dessin (`focaliserTitre` d'ecrans/repondre.js, entree.js ; `focaliserQuestion` de deviner.js),
++ * de 9 à 14 ms plus tard dans nos mesures. Aucun joueur ne presse une touche aussi vite ; un test, si. Un `click()` de
++ * Playwright attend deux images avant de toucher, mais `focus()` et le clavier n'attendent rien : un geste au clavier
++ * fait aussitôt après le dessin pouvait passer avant cette prise de main, et le titre la reprenait ensuite, même après
++ * la touche (l'échec intermittent de repondre.test.ts, 28 décembre 2026). À appeler avant un tel geste.
++ * Seul le délai dépassé dit « le titre n'a pas pris la main » ; toute autre erreur (une page fermée) sort telle quelle.
++ * La condition est relue par `page.evaluate` : `page.waitForFunction` l'évaluerait dans la page, ce que la politique de
++ * sécurité de la page interdit (`script-src 'self'`).
++ */
++export async function arriverSur(page: Page, nom: string, delaiMs = 5000): Promise<void> {
++  await attendreEcran(page, nom);
++  const titre = `section.ecran[data-ecran="${nom}"] h1, section.ecran[data-ecran="${nom}"] h2`;
++  const fin = Date.now() + delaiMs;
++  while (!(await page.evaluate(`document.activeElement !== null && document.activeElement.matches('${titre}')`))) {
++    if (Date.now() > fin) {
++      const main = await page.evaluate(`(() => { const e = document.activeElement;
++        return e === null ? 'personne' : e.tagName + ' « ' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 80) + ' »'; })()`);
++      throw new Error(`le titre de « ${nom} » n’a pas pris la main ; elle est sur ${String(main)}`);
++    }
++    await new Promise((r) => setTimeout(r, 50));
++  }
++}
++
+ /** Comme `attendreEcran`, l'écran chargé en plus. Plusieurs écrans montrent, le temps de leur lecture au serveur, une
+  *  attente qui porte déjà leur nom (`aria-busy="true"` : ecrans/compte.js, entree.js, reglages.js). Pour lire ou vérifier
+  *  l'écran lui-même ; `attendreEcran` seul dit seulement qu'on y est arrivé (réparation des tests de l'étape 2). */
+diff --git a/jeu/tests/navigateur/repondre.test.ts b/jeu/tests/navigateur/repondre.test.ts
+index 3cc811f6..92cf8b30 100644
+--- a/jeu/tests/navigateur/repondre.test.ts
++++ b/jeu/tests/navigateur/repondre.test.ts
+@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
+ import { after, describe, test } from 'node:test';
+ import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat, ReponseFaite } from '../../src/contrat.ts';
+ import {
+-  attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte, type Taille,
+-  type Theme,
++  arriverSur, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, lireFrise, ouvrirPage, verifierEcran, type Demande, type PageOuverte,
++  type Taille, type Theme,
+ } from './harnais.ts';
+ 
+ after(fermerLesNavigateurs);
+@@ -254,18 +254,6 @@ describe('au clavier, la main reste sur le choix fait (revue de code du lot A, c
+     const e = document.activeElement;
+     return { balise: e.tagName, nom: (e.getAttribute('aria-label') || e.textContent || '').trim(), presse: e.getAttribute('aria-pressed') };
+   })()`) as Promise<{ balise: string; nom: string; presse: string | null }>;
+-  /** On arrive sur l'écran `nom` : il est dessiné, puis son titre prend la main à l'image suivante (ecrans/repondre.js,
+-   *  `focaliserTitre`), de 9 à 14 ms plus tard dans nos mesures. Aucun joueur ne presse une touche aussi vite ; le test,
+-   *  si. Sans cette attente, il posait parfois la main sur un choix avant que le titre la prenne, et le titre la lui
+-   *  reprenait, même après la touche Espace : c'était l'échec intermittent de ce test (28 décembre 2026). Si le titre ne
+-   *  prend jamais la main, le test tombe. La condition est relue par `page.evaluate` : `page.waitForFunction` l'évaluerait
+-   *  dans la page, ce que la politique de sécurité de la page interdit (`script-src 'self'`). */
+-  const arriverSur = async (page: import('playwright-core').Page, nom: string) => {
+-    await attendreEcran(page, nom);
+-    const titre = `section.ecran[data-ecran="${nom}"] h1, section.ecran[data-ecran="${nom}"] h2`;
+-    await attendre(async () => page.evaluate(`document.activeElement !== null && document.activeElement.matches('${titre}')`) as Promise<boolean>)
+-      .catch(async () => assert.fail(`le titre de « ${nom} » n’a pas pris la main : ${JSON.stringify(await main(page))}`));
+-  };
+   for (const porte of ['app', 'web'] as const) {
+     test(`${porte === 'app' ? 'l’application' : 'Chrome'} : « Ton avis ? » puis la raison, chaque choix à la touche Espace, la main reste dessus`, async () => {
+       const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
+@@ -294,9 +282,7 @@ describe('au clavier, la main reste sur le choix fait (revue de code du lot A, c
+         }
+         // Un écran qui change garde sa règle : la main va à son titre.
+         await o.page.getByRole('button', { name: 'Changer', exact: true }).click();
+-        await attendreEcran(o.page, 'avis');
+-        await o.page.waitForTimeout(150);
+-        assert.ok(['H1', 'H2'].includes((await main(o.page)).balise), 'le titre de l’écran');
++        await arriverSur(o.page, 'avis');
+         assert.deepEqual(o.erreurs, []);
+       } finally {
+         await o.fermer();
+-- 
+2.43.0
+
