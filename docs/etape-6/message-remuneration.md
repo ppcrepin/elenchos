@@ -1,6 +1,7 @@
 <!-- Version corrigée par l'orchestrateur (nuit du 27 au 28 décembre 2026), d'après le brouillon d'UX, la relecture de Cohérence (compatible avec réserves), le verdict du Vérificateur (OK avec corrections) et les points de droit vérifiés par Juridique. À envoyer après la sortie sur l'App Store (D-178 point 2) ; le QCM suit le « j'ai lu ».
 
 Ce qui a changé, et qui l'a demandé :
+- Passe finale du Vérificateur (`rapports/remuneration-verificateur-passe-finale.md`, OK avec corrections) : M1 à M5, Q0, Q2, Q3, appliquées. La ligne de Juridique J11 (« les reçus fiscaux ne seraient sûrs qu'environ six mois après sa création ») est passée dans la question « Le moment ».
 - La réponse vient d'abord : le jeu peut espérer payer ses frais, pas vous payer (Vérificateur).
 - Les 35 € valent à partir de fin janvier ; le délégué a été décidé puis reporté ; les dépenses uniques reportées sont dites (Cohérence C1 et C3 ; Vérificateur M3 et M4). « Ces frais montent peu » devient le chiffre à 1 000 joueurs (Cohérence C2).
 - Les recettes retirent la TVA (Cohérence C4 ; chiffres de Juridique, J10) : 885 € au lieu de 1 060 € à 10 000 joueurs.
@@ -11,6 +12,7 @@ Ce qui a changé, et qui l'a demandé :
 - Le QCM passe à trois questions en deux temps : « L'argent », « La forme », puis « Le moment » si une contribution est gardée (Vérificateur ; Juridique J13). « Aucune contribution » dit qu'elle revient sur le choix d'octobre (Cohérence B1). « La forme » suit Juridique (J14) et ajoute la société.
 
 Désaccords, et ce qui est retenu :
+- « Aucune trace ». Cohérence : une proposition commune dans le message. Le Vérificateur : une question à part. Retenu : Cohérence.
 - La question « Où proposer ». Cohérence : la garder, sans « aucune trace » dans son énoncé. Le Vérificateur : la retirer et la poser avec l'écran, le jour venu. Retenu : le Vérificateur. Sa réponse dépend de la forme et d'Apple : avec une association, la contribution dans l'application est un pourboire sans reçu, et le don avec reçu se fait sur un site (Juridique, point 3).
 - Le moment de l'envoi. Les deux relectures : après la sortie, comme D-178 point 2. Retenu.
 -->
@@ -32,19 +34,22 @@ Ce sont nos estimations, pas des devis.
 Vous avez choisi en octobre une contribution libre : donner sans rien recevoir dans le jeu.
 Personne ne sait ce qu'elle rapporterait : nous n'avons que des hypothèses.
 Pour 1 000 joueurs, elles vont de 3 à 90 € par mois.
-Pour 10 000 joueurs, de 30 à 885 € par mois, pour 700 à 1 450 € de frais.
+Pour 10 000 joueurs, de 30 à 885 € par mois, pour 700 à 1 450 € de frais, ce professionnel compris.
 Elle ne paierait donc tous les frais que dans notre hypothèse la plus haute, et si les frais restent bas.
 Notre spécialiste du jeu pense que l'interdiction de relancer les joueurs tire ces chiffres vers le bas.
 Une seule autre piste permise pourrait un jour payer une personne : vendre les textes du jeu à des lycées ou à des médias, sans aucune donnée de joueur.
 Nous ne savons pas ce qu'elle rapporterait.
-Pour gagner plus, il faudrait revenir sur vos engagements : publicité, avantages payants ou vente de données.
-Aucun de nous ne le recommande : des joueurs qui se savent observés ne répondent plus sincèrement.
+Pour gagner plus, il faudrait revenir sur vos engagements : publicité ou avantages payants.
+Aucun de nous ne le recommande.
+Vendre les données reste exclu : des joueurs qui se savent observés ne répondent plus sincèrement.
 
 **Le choix le plus lourd : à quel nom recevoir l'argent.**
 À votre nom, comme vous l'avez choisi en octobre, l'argent devient un revenu à déclarer.
-Apple publierait sans doute une adresse et un téléphone sur la page du jeu ; l'adresse peut être une boîte postale, qui se paie.
+Apple publierait sans doute une adresse et un téléphone sur la page du jeu, ce que vous aviez écarté en décembre.
+L'adresse peut être une boîte postale, qui se paie.
 Notre juriste recommande une association, ce qui revient sur ce choix d'octobre.
-Elle seule permet des reçus fiscaux pour qui donne, et l'argent des fondations.
+Elle seule permet des reçus fiscaux pour qui donne, si l'administration l'accepte.
+Elle ouvre aussi la porte de la plupart des fondations.
 Elle peut vous payer, mais peu : au plus environ 1 400 € brut par mois.
 Elle demande au moins deux membres, et un nouvel accord de tous les joueurs.
 Son adresse est publique : il faudrait la fixer hors de chez vous, en mairie si elle accepte.
@@ -53,8 +58,8 @@ Nos deux autres spécialistes n'ont pas choisi de forme.
 
 **Une proposition commune.**
 Nous proposons tous les trois que le jeu ne garde aucune trace de qui a donné.
-Celui qui encaisse le saura toujours : Apple, ou l'association si vous donnez sur son site et demandez un reçu.
-Ce fichier ne serait jamais rapproché des réponses : c'est déjà votre règle.
+Celui qui encaisse le saura toujours : Apple, ou l'association si un joueur donne sur son site et demande un reçu.
+La liste de ceux qui ont donné ne serait jamais rapprochée des réponses : c'est déjà votre règle.
 Nous devons encore vérifier que c'est faisable. Vous pourrez refuser cette proposition.
 
 Notre spécialiste du jeu propose aussi de n'ouvrir aucune contribution avant le second tour de la présidentielle.
@@ -67,7 +72,7 @@ Dites-nous quand vous aurez lu : deux questions suivront, puis une troisième se
 
 ---
 
-**QCM, à envoyer seulement après le « j'ai lu » du porteur.** Choisir n'engage aucune dépense : chacune vous sera présentée avec son prix.
+**QCM, à envoyer seulement après le « j'ai lu » du porteur.** Choisir n'engage aucune dépense : chacune vous sera présentée avec son prix. Une association ou une société coûterait 200 à 250 € à créer, puis 600 à 1 500 € de comptabilité par an (notre estimation).
 
 **Premier envoi, deux questions.**
 
@@ -80,10 +85,10 @@ Question : Le jeu reste gratuit, sans publicité ni vente de données. À quoi d
 *Vient de : l'avis de notre spécialiste du jeu. Les deux autres ne la posent pas.*
 
 **2. En-tête : « La forme »**
-Question : Le jour venu, à quel nom recevoir l'argent du jeu ?
+Question : Le jour venu, à quel nom recevoir l'argent du jeu ? Notre juriste recommande l'association si l'argent sert à faire durer le jeu, la société si vous voulez en vivre.
 - **Une association d'intérêt général (Recommandé)** : reçus fiscaux et fondations, si l'administration l'accepte ; elle peut vous payer au plus environ 1 400 € brut par mois ; deux membres et un nouvel accord des joueurs.
-- **Une société** : elle peut vous payer sans plafond ; pas de reçus fiscaux, et l'argent reçu y est imposé.
-- **À votre nom** : le plus simple ; l'argent devient un revenu, et Apple publierait une adresse, au besoin une boîte postale payante.
+- **Une société** : elle peut vous payer sans plafond ; pas de reçus fiscaux, et l'argent reçu y est imposé ; un nouvel accord des joueurs.
+- **À votre nom** : le plus simple ; l'argent devient un revenu, et Apple publierait sans doute une adresse, au besoin une boîte postale payante.
 - **Aucune contribution** : vous revenez sur votre choix d'octobre ; tout repose sur vous.
 
 *Vient de : l'avis de notre juriste, seul à recommander une forme. Notre spécialiste du jeu ne choisit pas. Notre spécialiste des écrans attendait cet avis.*
@@ -92,7 +97,7 @@ Question : Le jour venu, à quel nom recevoir l'argent du jeu ?
 
 **3. En-tête : « Le moment »**
 Question : Quand ouvrir la contribution libre ?
-- **Après le second tour (Recommandé)** : aucun appel à l'argent pendant la présidentielle ; plus tôt, d'après nos hypothèses, elle rapporterait quelques dizaines d'euros par an ; avec une association, les reçus fiscaux ne seraient sûrs que vers la fin de l'été 2027.
+- **Après le second tour (Recommandé)** : aucun appel à l'argent pendant la présidentielle ; avec une association, les reçus fiscaux ne seraient sûrs que vers la fin de l'été 2027.
 - **Dès que possible** : c'est la lettre de votre choix d'octobre, mais en pleine campagne, et avant que la forme soit en place.
 - **Après 10 000 joueurs** : vous payez seul plus longtemps ; la contribution n'arrive que lorsqu'elle couvre vraiment quelque chose.
 

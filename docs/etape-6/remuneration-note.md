@@ -35,7 +35,7 @@ Total : **environ 8 600 à 22 000 €**.
 
 | | 100 | 1 000 | 10 000 | 100 000 |
 |---|---|---|---|---|
-| Par mois | 50 à 110 € | 110 à 360 €, ou 610 à 1 260 € avec le délégué | 700 à 1 450 € | 1 100 à 3 600 € |
+| Par mois | 50 à 110 € | 110 à 360 €, ou 610 à 1 260 € avec le délégué | 700 à 1 450 €, délégué compris | 1 100 à 3 600 € |
 
 Ces chiffres sont relevés dans nos documents de coûts ; le délégué est une estimation. À 10 000 joueurs, l'obligation de le nommer est une lecture de Game design. Le palier de 100 000 joueurs est une hypothèse : une extrapolation de Game design, jamais estimée par Back-end, sans compter votre temps. À partir de 1 000 joueurs, le tableau compte l'écriture des textes hors de votre abonnement : 35 à 150 € par mois.
 
@@ -51,14 +51,14 @@ Ces chiffres sont relevés dans nos documents de coûts ; le délégué est une 
 |---|---|---|---|
 | Part des joueurs qui donnent dans l'année | 0,5 % | 2 % | 5 % |
 | Somme donnée en moyenne, par an | 10 € | 20 € | 30 € |
-| Recette par mois, à 1 000 joueurs | environ 3 € | environ 25 € | environ 90 € |
+| Recette par mois, à 1 000 joueurs | environ 3 € | environ 24 € | environ 90 € |
 | à 10 000 joueurs | environ 30 € | environ 235 € | environ 885 € |
-| à 100 000 joueurs | environ 290 € | environ 2 335 € | environ 8 835 € |
+| à 100 000 joueurs | environ 295 € | environ 2 360 € | environ 8 855 € |
 
 Ces recettes retirent la taxe et la commission d'Apple. Sur un achat intégré, Apple retire d'abord la taxe sur la valeur ajoutée (20 % en France), puis sa commission : il reste environ 71 % du prix payé, et non 85 %. Les 15 % de commission supposent aussi une inscription au programme d'Apple pour les petits développeurs ; sans elle, c'est 26 % dans l'Union européenne. Un don fait sur un site, hors de l'application, n'est pas taxé.
 
 - **Vers 1 000 joueurs**, la contribution paie une partie de l'hébergement. Vous restez le principal financeur.
-- **À 10 000 joueurs, l'hypothèse haute donne 885 € par mois, pour 700 à 1 450 € de frais.** Elle les couvre seulement si les frais restent dans le bas de la fourchette. Il en va de même à 100 000 joueurs dans l'hypothèse moyenne (2 335 € pour 1 100 à 3 600 €).
+- **À 10 000 joueurs, l'hypothèse haute donne 885 € par mois, pour 700 à 1 450 € de frais.** Elle les couvre seulement si les frais restent dans le bas de la fourchette. Il en va de même à 100 000 joueurs dans l'hypothèse moyenne (2 360 € pour 1 100 à 3 600 €).
 - **Pour payer un salaire** (40 000 € par an, un chiffre d'illustration), il faudrait environ 60 000 joueurs actifs dans l'hypothèse haute, et 240 000 ou plus dans l'hypothèse moyenne. À ce niveau de recettes, une association ne pourrait pas le verser : sous 200 000 € de ressources par an, elle paie son dirigeant au plus environ 1 400 € brut par mois (section 4).
 - **Les règles font baisser ces recettes, et c'est voulu.** Aucune relance n'est permise : c'est votre règle. Dans la proposition d'UX, la contribution tient en une ligne dans les Réglages, et la plupart des joueurs ne les ouvrent sans doute presque jamais (UX : une hypothèse, à mesurer). Game design rappelle, de mémoire et sans source, que sans demande active moins de 1 % des utilisateurs donnent d'ordinaire. L'hypothèse basse est donc la plus proche de nos règles (lecture du Vérificateur).
 - **Personne ne sait combien de joueurs le jeu peut atteindre.** Il se joue sur iPhone, et dans Chrome pour quelques proches, alors que deux téléphones sur trois en France sont des Android. Et un cercle demande trois membres.
@@ -88,10 +88,7 @@ Ce que le jeu s'est engagé à respecter :
 
 **Option 12 : les données** (vente, études, baromètre, même en totaux). **Exclue** : ligne rouge du projet (aucun chiffre public sur ce que pensent les joueurs ; rien ne sort du cercle).
 
-**Trois pistes ajoutées par Juridique :**
-- des dons sur un site, par HelloAsso, gratuit pour une association. Il vit d'un pourboire proposé au donateur : à examiner, puisque le jeu ne pousse jamais à donner ;
-- une cotisation d'adhérents : des joueurs qui votent pèseraient sur l'association, et le registre des membres serait une liste de joueurs. « Pas maintenant » ;
-- une campagne unique hors du jeu, sur une plateforme comme Ulule, après le second tour : la liste publique des contributeurs serait à masquer.
+Juridique a aussi examiné trois pistes, relevées à la relecture : des dons sur un site, une cotisation d'adhérents, une campagne unique hors du jeu. Aucune n'est à décider aujourd'hui ; le détail est en annexe F.
 
 ## 4. La forme juridique
 
@@ -134,7 +131,7 @@ Il n'y a pas de recommandation commune. Voici celle de chacun.
 **Le moment.**
 - Game design : au plus tôt après le second tour de la présidentielle, une fois votre statut réglé, vers 1 000 joueurs actifs.
 - Juridique : pas de date, mais la forme d'abord. Si tout commence en janvier, l'association pourrait recevoir après le second tour des dons sans reçu, et un pourboire dans l'application, de justesse. Les reçus ne seraient sûrs que vers la fin de l'été 2027 (estimation).
-- UX : pas de date ; elle demandait si le lancement discret permet la contribution. Juridique répond : à la lettre, oui. Une ligne dans les Réglages n'est ni une publicité payante, ni une prise de parole sur la campagne. Ce qui tombe, c'est votre statut de non-commerçant, si l'argent passe par l'achat intégré.
+- UX : pas de date. À sa question, Juridique répond que le lancement discret permet, à la lettre, une ligne dans les Réglages (annexe C).
 
 **Une proposition commune : le jeu ne garde aucune trace de qui a donné.** Game design : un merci s'affiche une fois, puis rien n'est gardé. UX : aucune marque sur le compte. Juridique : aucun enregistrement sur le serveur.
 
@@ -227,7 +224,7 @@ Un reçu fiscal porte le nom et l'adresse de qui donne, et l'association doit le
   - le mot « libre » : Apple n'accepte que des prix fixes (UX, de mémoire). « Libre » voudrait alors dire « au choix entre quelques montants ». C'est une lecture de votre choix ;
   - la règle 5 : deux lectures restent ouvertes et vous reviennent : une aide d'une collectivité ou d'un ministère est-elle « l'argent d'un élu » (Game design et Juridique divergent), et un élu qui joue peut-il donner 2 € (UX). La seconde se pose aussi avec la cotisation et avec HelloAsso (Juridique) ;
   - la règle 2 : la liste publique des contributeurs d'une campagne devrait être masquée (Juridique).
-- **D-042 points 2 et 3** : les options 1 à 7 les laissent intacts. L'option 8 changerait le point 2 (publicité) et la règle 2. Les options 9 et 10 changeraient le point 3 et la règle 1. L'option 11 changerait le point 2, D-043 point 3 et D-057 point 5 (Game design). L'option 12 changerait le point 2 et la règle 4, et franchit deux lignes rouges du §9 : elle est exclue. Pour Game design, le cercle « mécène » de l'option 8 met aussi un désaccord en scène (§9).
+- **D-042 points 2 et 3** : les options 2 à 7 les laissent intacts ; l'option 1, si elle devenait définitive, est « Aucune contribution » (ligne précédente). L'option 8 changerait le point 2 (publicité) et la règle 2. Les options 9 et 10 changeraient le point 3 et la règle 1. L'option 11 changerait le point 2, D-043 point 3 et D-057 point 5 (Game design). L'option 12 changerait le point 2 et la règle 4, et franchit deux lignes rouges du §9 : elle est exclue. Pour Game design, le cercle « mécène » de l'option 8 met aussi un désaccord en scène (§9).
 - **D-042 point 2** : les conditions d'utilisation qui doivent porter l'engagement ne sont pas encore écrites. Juridique demande qu'elles le soient avant le premier euro.
 - **D-002** : aucune option recommandée ne touche la promesse. Les options 11 et 12 la toucheraient (Game design) : des réponses qui servent hors du cercle ne sont plus sincères.
 - **D-043 point 3** : un prestataire de dons hors d'Apple doit être européen ; HelloAsso et les plateformes de campagne le sont sans doute, contrôle et prestataire de paiement à vérifier. L'achat intégré fait d'Apple, entreprise américaine, l'intermédiaire de paiement ; ce n'est pas l'une des deux exceptions de cette décision. Deux lectures, à vous poser avec l'écran : une troisième exception, ou le joueur paie Apple directement et le jeu ne transmet rien (Juridique).
@@ -259,7 +256,7 @@ Un reçu fiscal porte le nom et l'adresse de qui donne, et l'association doit le
 - **La date du second tour** : le journal dit 2 mai 2027. Juridique signale un avancement possible au 25 avril, mais le décret n'est pas paru.
 - **Les avis de Game design et d'UX ont été écrits sans voir les deux autres.** Leurs positions sont rapportées telles quelles. Seul Juridique, dans sa vérification, a lu les trois.
 - **Le coût cumulé pour vous sur un ou deux ans**, délégué et dépenses uniques compris, n'est pas calculé (relevé du Vérificateur). Il dépend de la date où le délégué sera nommé.
-- **La longueur.** La note fait environ 5 000 mots : 2 800 pour « En bref » et les sections 1 à 5, 2 200 pour l'annexe. La version d'avant en faisait 2 800 en tout. Le corps tient en cinq à six pages, bien plus que les deux visées : les corrections y ont ajouté le tableau des formes, la liste complète des engagements et les points de droit vérifiés. « En bref » se lit seul.
+- **La longueur.** La note fait environ 5 000 mots : 2 700 pour « En bref » et les sections 1 à 5, 2 400 pour l'annexe (après le passage des trois pistes en annexe F). La version d'avant en faisait 2 800 en tout. Le corps tient en cinq à six pages, bien plus que les deux visées : les corrections y ont ajouté le tableau des formes, la liste complète des engagements et les points de droit vérifiés. « En bref » se lit seul.
 - **À tester avec de vraies personnes**, par vous, puisque ce sont vos proches :
   - « Si tu donnes, ton cercle le saura-t-il ? » (réponse attendue : non) ;
   - « Si tu donnes sur le site de l'association et demandes un reçu, qui le saura ? » ;
@@ -267,3 +264,9 @@ Un reçu fiscal porte le nom et l'adresse de qui donne, et l'association doit le
   - une mention d'argent pèse-t-elle sur un joueur sans revenu, un adolescent par exemple ?
   - le bilan chiffré de l'année rassure-t-il, ou culpabilise-t-il ?
   - une fiche de licence, montrée à deux ou trois professeurs de lycée.
+
+### F. Trois pistes examinées par Juridique
+
+- des dons sur un site, par HelloAsso, gratuit pour une association. Il vit d'un pourboire proposé au donateur : à examiner, puisque le jeu ne pousse jamais à donner ;
+- une cotisation d'adhérents : des joueurs qui votent pèseraient sur l'association, et le registre des membres serait une liste de joueurs. « Pas maintenant » ;
+- une campagne unique hors du jeu, sur une plateforme comme Ulule, après le second tour : la liste publique des contributeurs serait à masquer, et les contreparties ne devraient rien valoir dans le jeu.
