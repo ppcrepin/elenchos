@@ -123,7 +123,7 @@ Léo voit qu'il a posté son lien dans le mauvais groupe. Il l'annule avant que 
   - Si l'invité a déjà un compte, c'est la ligne de D-117 point 3.
 - **La confirmation de l'invitant** dit : « Si quelqu'un a déjà ouvert ce lien, son entrée s'arrête. » Ce que l'invité a déjà vu ne s'efface pas.
 - **Ce qu'elle ne fait pas.** Une fois l'inconnu entré, seul le retrait sert.
-- **Son statut.** Délégable selon Game design et Juridique : elle n'efface rien pour de bon. Cohérence doit le confirmer. Elle n'a pas de point bloquant à elle : elle peut sortir avant le retrait, une fois refait le test demandé pour D-115 point 18, avec l'annulation à la place du départ (Juridique).
+- **Son statut.** Délégable (D-102 point 1) : elle n'efface rien pour de bon et précise la règle 2 comme D-115 point 18 l'avait fait (Game design, Juridique ; confirmé par Cohérence). Elle n'a pas de point bloquant à elle : elle peut sortir avant le retrait, une fois refait le test demandé pour D-115 point 18, avec l'annulation à la place du départ (Juridique).
 
 ## L'abus entre proches
 
@@ -242,7 +242,6 @@ Qui fait quoi :
   - le journal des départs et la restauration ;
   - le passage du droit, si la question 4 le retient. La base marque le créateur, mais cette marque part avec lui ;
   - deux vérifications : le jeu sait-il depuis quand un membre est dans un cercle ; le départ peut-il corriger les comptes des autres membres quand un autre que le partant le lance.
-- **Cohérence** : confirme que l'annulation d'une invitation est délégable.
 - **Orchestrateur** : dit au porteur, au plus tard à la mise en ligne, qu'il ne retire jamais personne lui-même ; lui dit le défaut dans le message.
 - Ensuite : Cohérence, le Vérificateur, puis le feu vert écrit du porteur, donné la veille (D-054) ; l'envoi à Apple reste son geste (D-102 point 3).
 
@@ -253,9 +252,9 @@ Qui fait quoi :
 - **Règle 9 (Valider)** : précisée. Un retrait immédiat valide la partie ouverte de celui qui retire, dans ce cercle.
 - **D-010 point 1 (lecture A)** : touché par le départ immédiat (Cohérence). Il tient grâce à la validation (Game design), sous réserve du défaut relevé par Back-end, qui existe déjà pour « Quitter ».
 - **Règle 3 (R8) et D-065 point 1** : le code actuel les contredit après un départ en journée, pour « Quitter » comme pour le retrait. C'est un défaut à corriger, pas une décision à modifier (Back-end).
-- **Règle 2** : précisée par l'annulation d'une invitation ; délégable selon Game design et Juridique, à confirmer par Cohérence. L'option 2 de la question 2 la modifie, ainsi que le §3.
+- **Règle 2** : précisée par l'annulation d'une invitation, comme D-115 point 18 l'avait précisée pour le départ de l'invitant. Délégable (D-102 point 1), confirmé par Cohérence ; à inscrire au journal comme choix par délégation, renversable, et hors de la version envoyée à Apple (D-174 point 2). **D-115 point 18** : étendu à une cause de plus, l'annulation ; son écran et ses trois conditions sont repris tels quels. L'option 2 de la question 2 modifie la règle 2, ainsi que le §3.
 - **D-102 point 3** : la question 3 nomme ce qui est effacé pour de bon. **D-121 points 1 et 3, D-115 point 11 bis, D-066 point 1** : étendus à un effacement fait par le geste d'un autre. Le choix du porteur pour « Quitter » ne vaut que pour les titres, Le Mesuré et Le Tranché. La lecture de D-115 point 12 et de D-117 ne couvre pas ce cas. Les questions 1, 2 et 4 relèvent de D-110 point 3 et de D-174 point 2.
-- **D-115 points 12 à 14, 16 et 18 ; D-117 points 4, 5 et 7 c** : étendus au retrait, dont le journal des départs et le fichier emporté. **D-115 point 18, D-117 point 3 et D-119 point 3 a** : réutilisés tels quels pour l'annulation d'une invitation. **D-006 point 3** : tient, et l'annulation le protège.
+- **D-115 points 12 à 14, 16 et 18 ; D-117 points 4, 5 et 7 c** : étendus au retrait, dont le journal des départs et le fichier emporté. **D-115 point 18** : étendu à une cause de plus, l'annulation ; son écran et ses trois conditions sont repris tels quels, comme les lignes de **D-117 point 3** et de **D-119 point 3 a**, pour l'annulation d'une invitation. **D-006 point 3** : tient, et l'annulation le protège.
 - **D-120 point 1** : appliqué aux demandes en attente.
 - **D-052** : `docs/etape-6/donnees.md` gagne deux conservations, de 24 heures au plus.
 - **D-115 point 3 et D-014 (écran 5.7)** : les Réglages gagnent une ligne, « Retirer un membre › ». **D-112** : des mesures sont dues.

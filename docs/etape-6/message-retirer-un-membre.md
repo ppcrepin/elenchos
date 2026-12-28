@@ -1,7 +1,7 @@
 <!-- Version corrigée par l'orchestrateur (nuit du 27 au 28 décembre 2026), d'après le brouillon d'UX, la relecture de Cohérence (compatible avec réserves), le verdict du Vérificateur (OK avec corrections), les six réponses de Game design, les quatre réponses de Juridique et la lecture du code par Back-end. À envoyer après l'envoi à Apple ; le QCM suit le « j'ai lu ».
 
 Ce qui a changé, et qui l'a demandé :
-- Passe finale du Vérificateur (`rapports/retirer-un-membre-verificateur-passe-finale.md`, OK avec corrections) : M1 à M11 appliquées, P1 à P5 dans la proposition. « Après la sortie » est retiré de la phrase du défaut, faute de source pour cette date. Reste à confirmer par Cohérence : l'annulation d'une invitation est délégable.
+- Passe finale du Vérificateur (`rapports/retirer-un-membre-verificateur-passe-finale.md`, OK avec corrections) : M1 à M11 appliquées, P1 à P5 dans la proposition. « Après la sortie » est retiré de la phrase du défaut, faute de source pour cette date. Cohérence confirme que l'annulation d'une invitation est délégable (`rapports/retirer-un-membre-coherence-derniere.md`, compatible avec réserves : R1 à R4 appliquées).
 - La règle vient d'abord, en une phrase (Vérificateur C2). « Elle peut le deviner » (Vérificateur C3). « Ces choix sont les nôtres » (Cohérence C5). « Pour ce qu'il a répondu » (Cohérence C8).
 - Le droit qui passe quand le créateur n'est plus là sort des choix faits et devient une quatrième question (Cohérence B4 ; Game design retire sa suggestion d'en faire un choix fait).
 - Le moment : la forme selon l'ancienneté, proposée par le Vérificateur, passe en premier et devient la recommandation (Game design la recommande et retire son « au 18h pour tous » ; Juridique la préfère).
@@ -9,7 +9,7 @@ Ce qui a changé, et qui l'a demandé :
 - Un retrait au plus par 24 heures, pour qu'on ne voie jamais plusieurs départs le soir d'une révélation (Game design ; Juridique sans objection).
 - « S'annule sans que rien ne se voie dans le jeu », et non « sans que personne le sache » : la demande figure dans le fichier « Emporter mes données » du membre visé (Juridique).
 - Les questions 2 et 3 reprennent les mots de Cohérence (C2, B3) : chaque option dit son coût, et la question 3 nomme ce qui est effacé dans tous les cas.
-- L'annulation d'une invitation pas encore utilisée entre dans les choix de l'équipe (point 6 de l'avis d'UX ; Game design et Juridique : utile et délégable, Cohérence doit confirmer).
+- L'annulation d'une invitation pas encore utilisée entre dans les choix de l'équipe (point 6 de l'avis d'UX ; Game design et Juridique : utile et délégable ; Cohérence confirme).
 - « Rien n'est encore testé avec de vraies personnes » (Vérificateur C5).
 
 Désaccords, et ce qui est retenu :
@@ -33,7 +33,7 @@ La personne retirée l'apprend en ouvrant le jeu, une seule fois, sans notificat
 On ne lui dit ni qui, ni pourquoi. Elle peut le deviner : une seule personne a ce droit.
 Elle garde son compte, ses réponses, son portrait et ses autres cercles.
 On ne peut retirer qu'une personne par 24 heures : le créateur ne peut pas en retirer plusieurs le soir d'une même révélation.
-Si le membre sort tout de suite, la partie du jour du créateur dans ce cercle est validée telle qu'elle est : il ne doit pas pouvoir se servir du retrait pour deviner.
+Si le membre sort tout de suite, la partie du jour du créateur dans ce cercle, s'il l'a commencée, est validée telle qu'elle est : il ne doit pas pouvoir se servir du retrait pour deviner.
 Celui qui invite pourra aussi annuler son lien d'invitation tant que personne n'est entré : c'est le meilleur moyen d'éviter qu'un inconnu entre.
 Ces choix sont les nôtres. Vous pouvez revenir sur chacun.
 
@@ -54,7 +54,7 @@ Rien n'est encore testé avec de vraies personnes. Le retrait ne sera pas mis en
 
 Dites-nous quand vous aurez lu : les questions suivront.
 
-*Renvois : votre demande (D-174) ; ce qui vous revient (D-110 point 3, D-102 point 3, D-174 point 2) ; partir (règle 4) ; quitter un cercle (D-115, D-121) ; rien ne se révèle avant 18h (D-010 point 1) ; le détail et les désaccords : `docs/etape-6/retirer-un-membre-proposition.md` ; le défaut et son test : `docs/etape-6/rapports/depart-en-journee-test-defaut.md`.*
+*Renvois : votre demande (D-174) ; ce qui vous revient (D-110 point 3, D-102 point 3, D-174 point 2) ; partir (règle 4) ; valider (règle 9) ; inviter (règle 2, D-115 point 18) ; quitter un cercle (D-115, D-121) ; rien ne se révèle avant 18h (D-010 point 1) ; le détail et les désaccords : `docs/etape-6/retirer-un-membre-proposition.md` ; le défaut et son test : `docs/etape-6/rapports/depart-en-journee-test-defaut.md`.*
 
 ---
 
@@ -87,8 +87,8 @@ Dites-nous quand vous aurez lu : les questions suivront.
 
 - **D-174 point 1** : étendu si la question 4 retient son option recommandée ; ce point revient au porteur (D-174 point 2, D-110 point 3).
 - **Règle 4** : étendue au retrait, en deux branches si la question 1 retient l'ancienneté ; la branche différée fait partir le membre à la fermeture, avant le compte (Game design). **D-067** ne joue alors que dans la branche immédiate.
-- **Règle 9 (Valider)** : précisée, un retrait immédiat valide la partie ouverte de celui qui retire, dans ce cercle. **D-010 point 1** tient grâce à elle, sous réserve du défaut relevé par Back-end, qui existe déjà pour « Quitter ».
-- **Règle 2** : précisée par l'annulation d'une invitation ; délégable à la lecture de Game design et de Juridique, à confirmer par Cohérence. L'option 2 de la question 2 la modifie, ainsi que le §3.
+- **Règle 9 (Valider)** : précisée. Un retrait immédiat valide la manche du jour de celui qui retire, dans ce cercle, si elle est ouverte et pas validée ; une manche jamais ouverte n'est pas touchée. C'est la première validation que le joueur ne déclenche pas par « Valider » : la condition d'UX (« le dire avant le geste ») tient par la confirmation et par « Finir ma partie d'abord ». Une carte encore vide est passée et peut coûter Le Sans-Faute (règle 14, inchangée ; Juridique). Cette précision touche une règle du jeu (D-110 point 3) : l'énoncé de la question 1 la dit, et c'est la réponse du porteur à cette question qui la valide, pas une délégation. De même pour « un seul retrait par 24 heures » (D-174 point 2). **D-010 point 1** tient grâce à elle, sous réserve du défaut relevé par Back-end, qui existe déjà pour « Quitter ».
+- **Règle 2** : précisée par l'annulation d'une invitation, comme D-115 point 18 l'avait précisée pour le départ de l'invitant. Délégable (D-102 point 1), confirmé par Cohérence ; à inscrire au journal comme choix par délégation, renversable, et hors de la version envoyée à Apple (D-174 point 2). **D-115 point 18** : étendu à une cause de plus, l'annulation ; son écran et ses trois conditions sont repris tels quels. L'option 2 de la question 2 modifie la règle 2, ainsi que le §3.
 - **D-102 point 3** : la question 3 nomme ce qui est effacé pour de bon.
 - **D-121 points 1 et 3** : le choix du porteur pour « Quitter » vaut pour les titres et pour Le Mesuré et Le Tranché ; L'Original, Le Pont (D-115 point 11 bis) et Le Pas de Côté (D-066 point 1) ne sont pas ses choix.
 - Les autres décisions touchées sont dans la proposition commune.
