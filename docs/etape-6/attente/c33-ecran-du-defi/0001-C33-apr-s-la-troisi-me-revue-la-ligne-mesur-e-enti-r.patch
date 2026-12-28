@@ -1,0 +1,234 @@
+From 6f982b20f1d52547ff6547bd2a0b35f598c153b6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 00:39:17 +0000
+Subject: [PATCH] =?UTF-8?q?C33=20apr=C3=A8s=20la=20troisi=C3=A8me=20revue?=
+ =?UTF-8?q?=20:=20la=20ligne=20mesur=C3=A9e=20enti=C3=A8re,=20le=20test=20?=
+ =?UTF-8?q?lit=20le=20calcul,=20sortie=20prudente=20des=20lettres?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- C1 : lignesALEcran mesure chaque ligne entière par largeurDuMorceau. Les paires de part et d'autre
+  d'une espace (deux paires et deux fois CRENAGE_MINIMAL) et après un trait d'union où la ligne ne coupe
+  pas (« -Z » dans « Saint-Zacharie ») sont comptées. Le commentaire de CRENAGE_MINIMAL le dit.
+  « Saint-Zacharie » rejoint les phrases inventées.
+- C2 : le test des paires lit le crénage dans largeurDuMorceau (la suite moins ses signes seuls).
+- n2 : une lettre hors de la table et des 82 lettres mesurées (LETTRES_MESUREES, que le test reprend)
+  prend LARGEUR_INCONNUE, au lieu de la largeur de sa lettre de base.
+- n1 : une lettre mesurée n'est jamais plus large que sa lettre de base dans la table (à 1e-6 em).
+- n3 : un cas par signe collé, quatorze en tout, d'une liste écrite à la main.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/serveur/controles-textes.ts           | 48 +++++++++++--------
+ jeu/tests/navigateur/entree-place.test.ts     | 25 +++++-----
+ .../socle/entree-place-sans-base.test.ts      | 23 +++++++++
+ 3 files changed, 63 insertions(+), 33 deletions(-)
+
+diff --git a/jeu/src/serveur/controles-textes.ts b/jeu/src/serveur/controles-textes.ts
+index 797e938f..5b9c09a2 100644
+--- a/jeu/src/serveur/controles-textes.ts
++++ b/jeu/src/serveur/controles-textes.ts
+@@ -530,11 +530,10 @@ export function natureDeLaRaison(r: Pick<RaisonDuTexte, 'cote' | 'pole'>, sens:
+ 
+ /** Les largeurs des signes d'Alegreya Sans 400, en em (mesurées dans Chromium, `measureText`, à 100 px ; au millième
+  *  supérieur).
+- *  Une lettre accentuée prend la largeur de sa lettre de base : c'est le cas, dans cette police, de toutes celles du
+- *  français et des autres langues d'Europe que vérifie le test du navigateur, sauf « ť » et « ď », qui sont dans la
+- *  table. Un signe sans lettre de base dans la table (« ł », « ø », « ß », « € ») prend la largeur du plus large de la
+- *  table (`LARGEUR_INCONNUE`), assez pour un nom ou un sigle ; pas pour « ‰ », un émoji ou un idéogramme, sans objet
+- *  dans un lot. */
++ *  Une lettre de `LETTRES_MESUREES` prend la largeur de sa lettre de base : le test du navigateur vérifie, pour chacune,
++ *  qu'elle n'est pas plus large (« ť » et « ď », qui le sont, sont dans la table). Tout autre signe absent de la table
++ *  (« ŷ », « ş », « ł », « ø », « € ») prend la largeur du plus large de la table (`LARGEUR_INCONNUE`) : il compte large,
++ *  assez pour un nom ou un sigle ; pas pour « ‰ », un émoji ou un idéogramme, sans objet dans un lot. */
+ export const LARGEURS: Readonly<Record<string, number>> = Object.fromEntries([
+   ['a', 0.462], ['b', 0.514], ['c', 0.385], ['d', 0.518], ['e', 0.461], ['f', 0.303], ['g', 0.487], ['h', 0.52], ['i', 0.242],
+   ['j', 0.265], ['k', 0.456], ['l', 0.247], ['m', 0.8], ['n', 0.516], ['o', 0.491], ['p', 0.509], ['q', 0.51], ['r', 0.323],
+@@ -551,6 +550,11 @@ export const LARGEURS: Readonly<Record<string, number>> = Object.fromEntries([
+   ['(', 0.288], [')', 0.306], ['…', 0.581], ['"', 0.28], ['/', 0.287], ['%', 0.824], ['&', 0.694], ['+', 0.48], ['°', 0.293],
+ ]);
+ const LARGEUR_INCONNUE = 0.929;
++/** Les lettres accentuées du français et des autres langues d'Europe que le test du navigateur mesure une à une (leur
++ *  largeur, et chaque paire qu'elles forment avec la table et entre elles) : 82 lettres. */
++export const LETTRES_MESUREES: ReadonlySet<string> = new Set([
++  ...'àâäçéèêëîïôöùûüÿÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸáíóúýÁÍÓÚÝãõñÃÕÑåÅčćšžřěňťďČĆŠŽŘĚŇŤĎőűŐŰėęąįųĖĘĄĮŲ',
++]);
+ /** Le crénage qui écarte deux signes (Chromium et WebKit l'appliquent), en em, mesuré paire par paire (`measureText` de
+  *  la paire, moins les deux signes), sur la table et les lettres accentuées que vérifie le test du navigateur, dans les
+  *  deux positions : surtout « f » devant une lettre haute ou une capitale, et une apostrophe ou un « ° » après « f »,
+@@ -568,25 +572,28 @@ export const CRENAGE_POSITIF: ReadonlyMap<string, number> = new Map(([
+   // les lettres accentuées dont la paire dépasse celle de leurs lettres de base
+   ['Dÿ Dý Oÿ Oý Qÿ Qý', 0.034], ['fÿ fý', 0.022], ['gÿ gý', 0.017],
+ ] as const).flatMap(([paires, l]) => paires.split(' ').map((p) => [p, l] as const)));
+-/** Ajouté à chaque paire d'un morceau de mot, en em : le crénage que `CRENAGE_POSITIF` ne porte pas (275 paires
+- *  mesurées, toutes à 0,001 em au plus, au dix-millième près), et l'arrondi des valeurs de `CRENAGE_POSITIF`. La table
+- *  des largeurs est déjà arrondie au millième supérieur : le calcul n'a pas d'autre marge. Le test du navigateur vérifie
+- *  chaque paire contre ce que compte le calcul, sans tolérance. */
++/** Ajouté à chaque paire de signes d'une ligne, en em : le crénage que `CRENAGE_POSITIF` ne porte pas (275 paires
++ *  mesurées, toutes à 0,001 em au plus, au dix-millième près), et l'arrondi des valeurs de `CRENAGE_POSITIF`. Chaque
++ *  paire de la ligne le reçoit, dans un mot comme de part et d'autre d'une espace ou après un trait d'union
++ *  (`lignesALEcran` mesure la ligne entière par `largeurDuMorceau`). Avec la table des largeurs, arrondie au millième
++ *  supérieur, c'est toute la marge du calcul. Le test du navigateur vérifie chaque paire, et quatre suites de trois
++ *  « f », contre ce que compte `largeurDuMorceau`, sans tolérance. */
+ export const CRENAGE_MINIMAL = 0.0011;
+ 
+ const base = (s: string): string => s.normalize('NFD').charAt(0);
+ function largeurDuSigne(s: string): number {
+-  return LARGEURS[s] ?? LARGEURS[base(s)] ?? LARGEUR_INCONNUE;
++  return LARGEURS[s] ?? (LETTRES_MESUREES.has(s) ? LARGEURS[base(s)] : undefined) ?? LARGEUR_INCONNUE;
+ }
+ 
+ /** Le crénage positif de la paire `a` puis `b`, en em : la paire telle quelle, sinon avec la lettre de base de l'un, puis
+- *  des deux ; zéro si aucune n'est connue. Sans `CRENAGE_MINIMAL`. */
++ *  des deux ; zéro si aucune n'est connue. Sans `CRENAGE_MINIMAL`. Pour une lettre hors de `LETTRES_MESUREES`, ce repli
++ *  n'est qu'une analogie, mais il ne fait qu'ajouter, à une lettre déjà comptée à `LARGEUR_INCONNUE`. */
+ export function crenageDeLaPaire(a: string, b: string): number {
+   return CRENAGE_POSITIF.get(a + b) ?? CRENAGE_POSITIF.get(base(a) + b) ?? CRENAGE_POSITIF.get(a + base(b))
+     ?? CRENAGE_POSITIF.get(base(a) + base(b)) ?? 0;
+ }
+ 
+-/** La largeur d'un morceau de mot, en em : ses signes, plus, pour chaque paire, son crénage positif et `CRENAGE_MINIMAL`. */
++/** La largeur d'un morceau de texte, en em : ses signes, plus, pour chaque paire, son crénage positif et `CRENAGE_MINIMAL`. */
+ export function largeurDuMorceau(m: string): number {
+   const s = [...m];
+   return s.reduce((x, c, i) => x + largeurDuSigne(c) + (i > 0 ? crenageDeLaPaire(s[i - 1]!, c) + CRENAGE_MINIMAL : 0), 0);
+@@ -604,10 +611,10 @@ const COLLE_AU_MOT_D_APRES = /[([{]$/u;
+  *  Le calcul coupe à l'espace ordinaire (sauf devant `COLLE_AU_MOT_D_AVANT` et après `COLLE_AU_MOT_D_APRES`) et après
+  *  un trait d'union entre deux lettres (« Marie-|Charlotte », comme le navigateur ; pas après un trait d'union en tête
+  *  de mot, « -elle »). Il ne coupe jamais ailleurs : ni à l'espace insécable ni à la fine, ni au tiret, ni après « / »,
+- *  ni dans « 49-3 », où le navigateur peut couper ; il compte alors au pire, jamais trop court. */
++ *  ni dans « 49-3 », où le navigateur peut couper ; il compte alors au pire, jamais trop court.
++ *  Une ligne est mesurée entière, espaces comprises (`largeurDuMorceau`) : les paires de part et d'autre d'une espace,
++ *  ou à un trait d'union où la ligne ne coupe pas (« -Z » dans « Saint-Zacharie »), sont comptées comme dans un mot. */
+ export function lignesALEcran(texte: string, taille: number, largeur: number): number {
+-  const large = (m: string) => largeurDuMorceau(m) * taille;
+-  const espace = largeurDuSigne(' ') * taille;
+   const mots: string[] = [];
+   for (const m of texte.split(' ')) {
+     const avant = mots[mots.length - 1];
+@@ -615,14 +622,13 @@ export function lignesALEcran(texte: string, taille: number, largeur: number): n
+     else mots.push(m);
+   }
+   let lignes = 1;
+-  let x: number | null = null;
++  let ligne: string | null = null;
+   for (const mot of mots) {
+     mot.split(/(?<=\p{L}-)(?=\p{L})/u).forEach((morceau, i) => {
+-      const l = large(morceau);
+-      const avant = i === 0 ? espace : 0;
+-      if (x === null) x = l;
+-      else if (x + avant + l <= largeur) x += avant + l;
+-      else { lignes += 1; x = l; }
++      // à une espace, la ligne la garde ; après un trait d'union, le morceau suit sans rien entre
++      const essai = ligne === null ? morceau : i === 0 ? `${ligne} ${morceau}` : `${ligne}${morceau}`;
++      if (ligne === null || largeurDuMorceau(essai) * taille <= largeur) ligne = essai;
++      else { lignes += 1; ligne = morceau; }
+     });
+   }
+   return lignes;
+diff --git a/jeu/tests/navigateur/entree-place.test.ts b/jeu/tests/navigateur/entree-place.test.ts
+index 64ee88a7..2d947ccf 100644
+--- a/jeu/tests/navigateur/entree-place.test.ts
++++ b/jeu/tests/navigateur/entree-place.test.ts
+@@ -4,9 +4,9 @@
+ //   calcul ; la place est exactement celle du calcul, et l'application a bien sa zone sûre de 20 px ; un texte accepté
+ //   tient sans défiler ;
+ // - la table des largeurs est celle de la police servie (et chaque signe vient d'elle, pas d'une police de repli) ; le
+-//   crénage de chaque paire, sur la table et 82 lettres accentuées, et de « ffi », « ffl », « ffb », « ffh », ne dépasse
+-//   jamais celui que compte le calcul ; sur des phrases inventées, aux quatre largeurs et aux deux tailles, le calcul ne
+-//   compte jamais moins de lignes que le navigateur ;
++//   crénage de chaque paire (espaces comprises), sur la table et 82 lettres accentuées, et de « ffi », « ffl », « ffb »,
++//   « ffh », ne dépasse jamais celui que compte le calcul ; sur des phrases inventées, aux quatre largeurs et aux deux
++//   tailles, le calcul ne compte jamais moins de lignes que le navigateur ;
+ // - le résumé (`.lines`) a `text-wrap: pretty`.
+ // Les phrases de 1.6 sont composées par les vraies fonctions du serveur, depuis des textes inventés : le pire cas des
+ // autres tests, les formes longues de la ligne datée, les noms et les groupes au plus long de C5, et un texte court.
+@@ -17,7 +17,7 @@ import type { AuteurDuTexte, LienOuvert, RaisonDuTexte, TexteARepondre, VoteDuTe
+ import { composerLaCarte } from '../../src/serveur/accord.ts';
+ import { pseudoAcceptable } from '../../src/serveur/config.ts';
+ import {
+-  CRENAGE_MINIMAL, crenageDeLaPaire, ECRANS_DE_L_ENTREE_REVELEE, LARGEURS, largeurDuMorceau, LIGNE_P, LIGNE_SMALL, lignesALEcran, margeDeLEntreeRevelee,
++  ECRANS_DE_L_ENTREE_REVELEE, LARGEURS, largeurDuMorceau, LETTRES_MESUREES, LIGNE_P, LIGNE_SMALL, lignesALEcran, margeDeLEntreeRevelee,
+ } from '../../src/serveur/controles-textes.ts';
+ import { proposePar, taRaison, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
+ import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, type Demande } from './harnais.ts';
+@@ -167,7 +167,7 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+     try {
+       await o.page.evaluate('document.fonts.load(\'400 100px "Alegreya Sans"\').then(() => undefined)');
+       const table = Object.keys(LARGEURS);
+-      const lettres = [...'àâäçéèêëîïôöùûüÿÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸáíóúýÁÍÓÚÝãõñÃÕÑåÅčćšžřěňťďČĆŠŽŘĚŇŤĎőűŐŰėęąįųĖĘĄĮŲ'];
++      const lettres = [...LETTRES_MESUREES];
+       const TRIPLES = ['ffi', 'ffl', 'ffb', 'ffh'];
+       const r = await o.page.evaluate(`(() => {
+         const x = document.createElement('canvas').getContext('2d');
+@@ -185,15 +185,16 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+       assert.deepEqual(r.absents, [], 'signes absents de la police');
+       // la table, au millième supérieur
+       for (const [s, l] of Object.entries(LARGEURS)) assert.ok(l - (r.largeur[s] ?? 0) >= -1e-6 && l - (r.largeur[s] ?? 0) <= 0.001, `« ${s} » : ${r.largeur[s]} em, table ${l}`);
+-      // une lettre accentuée absente de la table prend la largeur de sa lettre de base : elle doit l'avoir
+-      const ecarts = lettres.filter((s) => !(s in LARGEURS)).filter((s) => Math.abs((r.largeur[s] ?? 0) - (LARGEURS[s.normalize('NFD').charAt(0)] ?? 0)) > 0.0006)
++      // une lettre mesurée absente de la table prend la largeur de sa lettre de base : elle n'est jamais plus large
++      const ecarts = lettres.filter((s) => !(s in LARGEURS)).filter((s) => !((r.largeur[s] ?? NaN) - (LARGEURS[s.normalize('NFD').charAt(0)] ?? NaN) <= 1e-6))
+         .map((s) => `${s} ${r.largeur[s]?.toFixed(4)}`);
+       assert.deepEqual(ecarts, [], 'lettres accentuées plus larges que leur lettre de base');
+-      // Le crénage et les ligatures, sur chaque paire et sur quatre suites de trois « f » : le crénage mesuré (la suite moins
+-      // ses signes mesurés) ne dépasse jamais celui que compte le calcul (`crenageDeLaPaire` et `CRENAGE_MINIMAL` pour
+-      // chaque paire), seule marge du calcul.
++      // Le crénage et les ligatures, sur chaque paire (les espaces comprises) et sur quatre suites de trois « f » : le
++      // crénage mesuré (la suite moins ses signes mesurés) ne dépasse jamais celui que compte le calcul, lu dans
++      // `largeurDuMorceau` (la suite moins ses signes seuls, qui n'ont pas de paire). `lignesALEcran` mesure chaque ligne
++      // par `largeurDuMorceau` : une paire à cheval sur une espace ou un trait d'union est comptée de même.
+       const mesure = (s: string) => [...s].reduce((x, c) => x + (r.largeur[c] ?? NaN), 0);
+-      const crenage = (s: string) => [...s].reduce((x, c, i, a) => x + (i > 0 ? crenageDeLaPaire(a[i - 1]!, c) + CRENAGE_MINIMAL : 0), 0);
++      const crenage = (s: string) => largeurDuMorceau(s) - [...s].reduce((x, c) => x + largeurDuMorceau(c), 0);
+       const tropLarges = (m: Record<string, number>) => Object.entries(m).filter(([ab, l]) => !(l - mesure(ab) <= crenage(ab) + 1e-6))
+         .map(([ab, l]) => `${ab} ${(l - mesure(ab)).toFixed(4)}`);
+       assert.deepEqual(tropLarges(r.paires), [], 'paires plus larges que le calcul');
+@@ -210,7 +211,7 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+         'outre-mer', 'peut-être', 'vingt-quatre', 'coûtent', 'très', 'cher', 'aux', 'familles', 'qui', 'en', 'ont', 'besoin', 'et / ou', '(voir', 'plus)', '49-3',
+         '2025', '1er', '30 %', 'mille', 'élèves', 'Groupe', 'Libertés,', 'indépendants,', 'territoires.', 'députée,', 'sénateur,', '«', '»', 'quoi ?', 'non !',
+         'donc ;', 'ainsi :', '…', 'Assemblée', 'nationale', 'responsabilité', 'financement', 'collectivités', 'WWW', 'mmm', 'illégalité', 'fiflff',
+-        'Lefèvre', 'référendum', 'conférence', 'difficile', 'office', 'souffle', '(', '[sic', ']'];
++        'Lefèvre', 'référendum', 'conférence', 'difficile', 'office', 'souffle', '(', '[sic', ']', 'Saint-Zacharie'];
+       const phrases: string[] = [];
+       while (phrases.length < 400) {
+         const cible = 30 + Math.floor(hasard() * 230);
+diff --git a/jeu/tests/socle/entree-place-sans-base.test.ts b/jeu/tests/socle/entree-place-sans-base.test.ts
+index d8adb675..c5324bab 100644
+--- a/jeu/tests/socle/entree-place-sans-base.test.ts
++++ b/jeu/tests/socle/entree-place-sans-base.test.ts
+@@ -127,6 +127,29 @@ describe('C33 : l’écran 1.6 du défi tient d’un bloc', () => {
+     assert.deepEqual(['mmmm ( bbbb cccc', 'bbbb cccc ] mm', 'mmmm x bbbb cccc', 'bbbb cccc x mm'].map((s) => lignesALEcran(s, 16, w)), [3, 3, 2, 2]);
+   });
+ 
++  test('chaque signe collé, un par un : trois lignes ; une lettre à la place, deux', () => {
++    // « mmmm mmmm » tient tout juste dans `w`. Devant un signe collé au mot d'avant (« mmmm mmmm ] mmmm »), la ligne ne
++    // peut pas couper avant le signe : « mmmm » descend avec lui, et le dernier mot passe à la troisième ligne. Après un
++    // signe qui colle au mot d'après (« mmmm ( mmmm mmmm »), de même. Retirer un signe d'une des deux règles fait
++    // tomber son cas. La liste est écrite ici à la main, pas tirée des règles.
++    const w = largeurDuMorceau('mmmm mmmm') * 16 + 0.5;
++    const avant = ['/', ')', ',', '.', '…', ']', '}', '!', '?', ';', ':'];
++    const apres = ['(', '[', '{'];
++    const lignes = (s: string) => lignesALEcran(s, 16, w);
++    assert.deepEqual(avant.filter((c) => lignes(`mmmm mmmm ${c} mmmm`) !== 3), []);
++    assert.deepEqual(apres.filter((c) => lignes(`mmmm ${c} mmmm mmmm`) !== 3), []);
++    assert.deepEqual([lignes('mmmm mmmm x mmmm'), lignes('mmmm x mmmm mmmm')], [2, 2]);
++  });
++
++  test('une paire à cheval sur une espace ou un trait d’union est comptée : la ligne tient tout juste, et pas à un millième de px près', () => {
++    // « -Z » vaut 0,002 em (`CRENAGE_POSITIF`) : avant la troisième revue, il n'était lu ni dans « Saint- » ni dans
++    // « Zacharie », et l'espace n'avait pas ses deux paires
++    for (const s of ['Saint-Zacharie', 'mmmm mmmm', 'Marie-Hélène de Saint-Zacharie']) {
++      const juste = largeurDuMorceau(s) * 16;
++      assert.deepEqual([lignesALEcran(s, 16, juste), lignesALEcran(s, 16, juste - 0.001)], [1, 2], s);
++    }
++  });
++
+   test('une date illisible ne compose pas la ligne : C8 refuse, C33 se tait', () => {
+     const v = controlerLot(avec(entree.id, (t) => ({ ...auPire(t, RETIRE), vote: { ...RETIRE, date: '2025-02-30' } })), { premierJour: P });
+     assert.ok(v.constats.some((x) => x.controle === 'C8'));
+-- 
+2.43.0
+
