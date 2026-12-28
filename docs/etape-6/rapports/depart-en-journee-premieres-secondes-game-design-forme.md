@@ -19,3 +19,10 @@ Les situations sont inventées : ces phrases disent où une réponse peut être 
 (a) J'accepte. La règle du porteur sur ses messages (D-082) l'emporte sur mon tableau de forme. La règle « jamais le chiffre 1 sans le chiffre 4 » reste tenue : en mots en partie 1 (l. 69 et le coût de la l. 75), côte à côte en partie 2.
 Une retouche de mots s'impose, ce n'est pas un refus. Dans la ligne en mots du premier cas, il faut écrire : « quand le cercle ouvert montre le visage de son auteur, les deux corrections la perdent dans tous les tirages ; le code d'avant peut aussi la perdre ». Sans cette fin, la ligne laisse croire que le code d'avant ne la perd jamais, alors qu'il la perd dans 24 930 situations au moins une fois, et dans 68 à chaque tirage (chiffres, l. 224, nombres en partie 2).
 (b) J'accepte. Ma ligne vit au second cas, avec la correction 3, et au second critère (l. 68), bornée à « arrivée pendant ces 21 secondes ».
+
+## Troisième réponse, sur une phrase nouvelle d'UX (recopiée mot pour mot)
+
+*Question posée : signe-t-il « elle perd la réponse dans le premier cas ; quand le code d'avant la garde, c'est en faisant disparaître le visage de son auteur d'un cercle déjà ouvert, ce que refuse le premier critère » ? Le code d'avant garde-t-il la réponse toujours au prix d'un visage qui disparaît ?*
+
+Je ne signe pas : rien ne montre que le code d'avant garde la réponse « toujours au prix d'un visage qui disparaît ». C'est le raisonnement d'avant le passage entier. Aucun relevé ne croise ses réponses gardées avec R23. R23 compte les visages qui partent et ceux qui arrivent, et ce n'est qu'un plancher. Le nombre de réponses d'un cercle ouvert n'y bouge jamais, donc pas de réponse de plus dans nos essais (chiffres, l. 254). Mais une réponse remplacée par une autre n'est pas vue (l. 291). Et le code d'avant peut aussi perdre la réponse dans ce cas (l. 224).
+À la place : « elle perd la réponse dans le premier cas ; le code d'avant peut la garder, mais aussi la perdre, et il fait disparaître ou apparaître des visages dans des cercles déjà ouverts, ce que refuse le premier critère ; »
