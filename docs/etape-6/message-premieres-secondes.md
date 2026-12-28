@@ -1,4 +1,4 @@
-*Brouillon d'UX (`rapports/depart-en-journee-premieres-secondes-message-ux.md`), 28 décembre au soir. Ne part pas en l'état : en relecture par Cohérence, le Vérificateur et un lecteur à l'aveugle. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`), qui n'est pas prêt non plus. Le QCM est dans le rapport d'UX.*
+<!-- Brouillon d'UX (`rapports/depart-en-journee-premieres-secondes-message-ux.md`), 28 décembre au soir. Ne part pas en l'état : en relecture par Cohérence, le Vérificateur et un lecteur à l'aveugle. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`), qui n'est pas prêt non plus. Le QCM est dans le rapport d'UX.. Verdict du Vérificateur : à reprendre, pour la forme (rapports/depart-en-journee-premieres-secondes-message-verificateur.md). -->
 
 # Les premières secondes après 18h : une seconde question
 
