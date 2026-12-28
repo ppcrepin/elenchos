@@ -199,3 +199,79 @@ Les prénoms, les cercles et les cartes sont inventés. On est le mercredi : on 
 - **Une manche validée que le départ vide.** Le jeu doit la montrer comme faite. Ce que montre le repère (« fait », ou l'étape qui disparaît, comme dans le test) revient à UX.
 - **Constat pour Cohérence.** L'en-tête et la section 8 de `regles.md` disent encore que D-065, D-066 et D-067 ne sont « pas validés par le porteur » et sont « renversables ». D-069 les a ratifiés le 26 novembre.
 - **Avec de vraies personnes**, il n'y a rien d'utile à tester : le cas est trop rare pour un questionnaire. À suivre en bêta : les signalements qui parlent d'un proche « disparu » de Deviner un jour de départ.
+
+---
+
+*Complément demandé par l'orchestrateur, recopié mot pour mot (28 décembre 2026).*
+
+## Retirer un membre : deux trous
+
+*Les deux réponses précisent l'option recommandée de la question 1, « Selon l'ancienneté ». Elles ne valent que si le porteur la retient. Elles sont délégables (D-102 point 1). Prénoms et dates inventés.*
+
+**1. Le septième jour : il sort au 18h suivant.**
+- **La règle, en jours du calendrier, à l'heure de Paris :**
+  - le jour où le membre entre dans le cercle compte comme le premier, quelle que soit l'heure ;
+  - pendant ses sept premiers jours, s'il est retiré, il sort tout de suite ;
+  - à partir du huitième jour, il sort au 18h suivant ;
+  - autrement dit : entré un lundi, il sort tout de suite jusqu'au dimanche inclus, puis au 18h suivant à partir du lundi d'après.
+- Un membre arrivé « il y a exactement 7 jours » en est à son huitième jour. Il sort donc au 18h suivant.
+- **Ce qui s'aligne :**
+  - « depuis moins de 7 jours » (question 1) et l'écran d'UX (« arrivé depuis 7 jours ou plus ») disent déjà cela ;
+  - seule la ligne de Juridique change : « depuis plus de 7 jours » devient « depuis 7 jours ou plus ». Une forme plus claire serait « après tes sept premiers jours dans un cercle ». Les mots reviennent à Juridique et à UX.
+- **Pourquoi des jours du calendrier :**
+  - sept jours de suite contiennent toujours un dimanche, et un seul ;
+  - la raison du seuil tient donc : au plus les titres d'un dimanche, aucun tempérament, aucun Pas de Côté ;
+  - l'heure d'arrivée ne sert à rien, et le changement d'heure ne déplace pas la borne.
+- **Le prix, dit franchement :** compté en heures, le seuil va de six à sept jours selon l'heure d'arrivée. Pour le jeu, cela ne change rien.
+- **Exemple.** Bastien entre dans « Cousins » le lundi 11 janvier 2027 à 21h50.
+  - Dimanche 17 janvier à 23h30, son septième jour : Nadia le retire, et il sort tout de suite.
+  - Lundi 18 janvier à 0h10, son huitième jour : il sortirait le lundi 18 à 18h, et Nadia pourrait annuler jusque-là.
+
+**2. Les 24 heures : on les compte depuis le départ, pas depuis la demande.**
+- **La règle :**
+  - les 24 heures partent du moment où le membre sort : au geste pour un départ immédiat, à 18h pour un départ différé ;
+  - tant qu'un retrait attend 18h, aucun autre retrait n'est possible ;
+  - le créateur peut annuler le retrait qui attend. Une demande annulée ne compte pas (six réponses, réponse 4).
+- **Ce que cela garantit :**
+  - deux départs par retrait sont toujours séparés d'au moins 24 heures ;
+  - il y a donc toujours un 18h entre eux ;
+  - chaque révélation voit au plus un départ par retrait, jamais deux.
+- Avec l'option « Tout de suite », la demande et le départ se confondent : la règle ne change rien.
+- **Exemple :**
+  - jeudi 14 janvier 2027 à 18h05, Nadia demande à retirer Sarah, dans « Cousins » depuis deux mois. Sarah sortira le vendredi 15 à 18h ;
+  - vendredi 15 à 9h, Bastien entre par un lien transféré. Nadia ne peut pas le retirer. Elle le pourra le samedi 16 à 18h, ou tout de suite si elle annule la demande pour Sarah ;
+  - vendredi 15 à 18h, Sarah sort. Samedi 16 à 20h, Nadia retire Bastien, arrivé la veille, et il sort tout de suite ;
+  - il y a eu un départ autour de la révélation du vendredi et un autour de celle du samedi.
+- **Option écartée : compter depuis la demande.**
+  - Nadia aurait pu retirer Bastien dès le vendredi 15 à 18h06.
+  - Le cercle aurait vu tomber deux visages à six minutes d'écart, autour de la même révélation.
+  - C'est la scène que le frein doit empêcher (§9, aucune mise en scène du désaccord).
+- **Le coût :**
+  - un inconnu entré pendant l'attente peut rester jusqu'à 33 heures (ici, du vendredi 9h au samedi 18h) ;
+  - c'est rare ;
+  - l'annulation d'une invitation l'évite en amont, et le créateur peut annuler sa demande.
+
+**3. Ce que change ma réponse au défaut du départ en journée.**
+- **Les mots de la promesse de la question 1 ne changent pas. Avec la correction, elle devient vraie.** Sans la correction, elle est fausse dans un cas :
+  - Nadia a ouvert « Cousins » sans valider et y voit la carte de Karim ;
+  - Karim est entré dans « Cousins » il y a trois jours. Il est aussi dans « Famille » avec Nadia, qu'elle n'a pas encore ouverte ;
+  - Nadia retire Karim. « Cousins » est validée, mais la réponse de Karim revient dans « Famille », avec son visage ;
+  - elle a obtenu un point sûr grâce au retrait.
+  - Avec la règle « un départ ne refait pas ta journée », la réponse de Karim ne revient pas.
+- **Il faut les deux.** La validation protège la manche du cercle d'où l'on retire. La règle protège les autres cercles. Aucune des deux ne suffit seule. La phrase des limites du message (« La validation de la question 1 ne tient pleinement qu'une fois ce défaut corrigé ») reste juste.
+- **Branche différée : je me range à l'avis de Juridique, pas de validation.**
+  - Le membre sort à 18h, avant le compte, et la journée suivante se tire sans lui. Il n'y a pas de départ en journée, donc rien à protéger.
+  - Je retire ma position « dans les deux cas » (six réponses, réponse 2 et question 1 réécrite).
+  - La question 1 dit déjà « si le départ est immédiat » : ses mots restent bons. La ligne « Game design n'a pas encore tranché » des limites du message peut tomber.
+
+**Décisions antérieures touchées.**
+- Aucune décision du porteur.
+- La ligne de Juridique sur la demande gardée jusqu'à 18h change de mots : « 7 jours ou plus ».
+- Je retire une position de mes six réponses : la validation dans la branche différée.
+- La forme du retrait reste au porteur (D-174 point 2).
+
+**Limites.**
+- **L'héritier du droit.** Le frein suit la personne qui retire (Juridique), pas le cercle. Si le créateur part pendant les 24 heures et que le droit passe à un autre membre (question 4), deux retraits peuvent tomber à moins de 24 heures. Il faut pour cela que le créateur quitte le cercle juste après un retrait. C'est rare, et je l'accepte.
+- **Les départs voulus.** Le frein ne limite pas ceux qui quittent le cercle d'eux-mêmes. Un retrait et un départ volontaire peuvent tomber autour de la même révélation. Le cercle ne distingue pas l'un de l'autre.
+- **Le seuil de 7 jours** reste un repère, pas une mesure. En bêta, on suivra la part des retraits qui visent un membre dans ses sept premiers jours (mesure 3 d'UX).
+- **Rien n'est testé**, ni par le code, ni avec de vraies personnes.

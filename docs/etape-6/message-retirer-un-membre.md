@@ -13,7 +13,7 @@ Ce qui a changé, et qui l'a demandé :
 
 Désaccords, et ce qui est retenu :
 - Le moment. UX : tout de suite. Game design : d'abord au 18h pour tous, puis selon l'ancienneté. Juridique : d'abord « comme Quitter » sous réserve, puis selon l'ancienneté. Retenu : selon l'ancienneté, recommandée ; « tout de suite » reste la seconde option.
-- La validation de la partie dans la branche différée. Game design : dans les deux cas. Juridique : seulement si le départ est immédiat (dans la branche différée, le membre sort à la fermeture, il n'y a rien à protéger, et une demande annulée figerait la partie pour rien). Retenu : Juridique.
+- La validation de la partie dans la branche différée. Game design : d'abord dans les deux cas, puis rangé à Juridique (complément de `rapports/depart-en-journee-game-design.md`). Juridique : seulement si le départ est immédiat (dans la branche différée, le membre sort à la fermeture, il n'y a rien à protéger, et une demande annulée figerait la partie pour rien). Retenu : Juridique.
 - Le retour. Juridique : par toute invitation, sans liste. Game design : seulement par le créateur. Inchangé : le porteur choisit.
 
 Ce que la lecture du code ajoute (Back-end) : un départ en journée peut resservir la réponse du partant dans un autre cercle commun, à quelqu'un qui l'a déjà vue. Le défaut existe déjà pour « Quitter » ; la validation ne le ferme pas. Il est à corriger avant le retrait, et pour « Quitter » aussi (un test est en cours). La branche différée coûte plus cher à construire : elle demande un calcul à 18h pile, que le serveur évite aujourd'hui.
@@ -93,9 +93,8 @@ Dites-nous quand vous aurez lu : les questions suivront.
 
 ## Limites
 
-- **Le défaut du départ en journée** (Back-end) : confirmé par un test (`rapports/depart-en-journee-test-defaut.md`), à corriger avant le retrait, et pour « Quitter » aussi. La bonne issue pour le joueur est demandée à Game design. La validation de la question 1 ne tient pleinement qu'une fois ce défaut corrigé.
-- **Le seuil de 7 jours** est un indice, pas une donnée (Game design). Deux trous relevés à la réécriture de la proposition, demandés à Game design : le septième jour lui-même (« moins de 7 jours » d'un côté, « plus de 7 jours » de l'autre), et le point de départ des 24 heures quand un retrait attend 18h.
-- **La validation dans la branche différée** : Juridique dit non, Game design n'a pas encore tranché.
+- **Le défaut du départ en journée** (Back-end) : confirmé par un test (`rapports/depart-en-journee-test-defaut.md`), à corriger avant le retrait, et pour « Quitter » aussi. La bonne issue, selon Game design (`rapports/depart-en-journee-game-design.md`) : la journée se tire à 18h, et un départ ne fait qu'enlever ; la construction est demandée à Back-end. La validation de la question 1 ne tient pleinement qu'une fois ce défaut corrigé.
+- **Le seuil de 7 jours** est un indice, pas une donnée (Game design). Les deux trous relevés à la réécriture de la proposition sont fixés par Game design (même complément) : le jour d'entrée compte comme le premier, le membre sort tout de suite pendant ses sept premiers jours (calendrier de Paris), au 18h suivant à partir du huitième ; les 24 heures se comptent depuis la sortie, et aucun autre retrait n'est possible tant qu'un retrait attend 18h. Coût : un inconnu entré pendant l'attente peut rester jusqu'à 33 heures.
 - **Les mots de la confirmation du créateur** (la ligne sur la partie validée, « Finir ma partie d'abord ») et des pages de données restent à écrire par UX et à mesurer (D-112).
 - **Les cinq points bloquants de Juridique** tiennent, et trois s'élargissent : le journal des départs et la restauration, qui jette les demandes en attente ; les deux lignes des pages de données ; le fichier « Emporter mes données ».
 - **À tester avec de vraies personnes** : le créateur comprend-il pourquoi l'un sort tout de suite et l'autre ce soir ; le membre retiré devine-t-il qui ; savoir qu'on peut être retiré change-t-il les réponses ; après lecture de la question 3, « qu'est-ce qui est effacé dans tous les cas ? ».
