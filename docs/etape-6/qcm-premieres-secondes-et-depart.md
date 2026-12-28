@@ -1,6 +1,6 @@
 <!-- Le QCM des deux messages (D-187 points 8 et 9). En-tête pour l'équipe, que le porteur ne lit pas.
 - Il se pose après le « J'ai lu » des deux messages (`message-depart-en-journee.md`, puis `message-premieres-secondes.md`), en un seul appel : la question des premières secondes, puis celle de l'entrée (classement, ligne 13).
-- Texte d'UX (`rapports/depart-en-journee-premieres-secondes-refonte-ux.md`, « Le QCM »), retouché le 28 décembre au soir d'après `rapports/depart-en-journee-refonte-verificateur.md` (corrections 12 et 13) et `rapports/depart-en-journee-refonte-coherence.md` (constats 13 et 21). Ce fichier est désormais la version de référence.
+- Texte d'UX (`rapports/depart-en-journee-premieres-secondes-refonte-ux.md`, « Le QCM »), retouché le 28 décembre au soir d'après `rapports/depart-en-journee-refonte-verificateur.md` (corrections 12 et 13) et `rapports/depart-en-journee-refonte-coherence.md` (constats 13 et 21), puis d'après `rapports/depart-en-journee-niveau-b-verificateur.md` (correction 3 : le fait des 1 448 détaché de « Cousins », comme dans le message du point 8). Ce fichier est désormais la version de référence.
 - Il ne part qu'après l'envoi à Apple. Rien de ce qu'il décide ne part pendant la relecture d'Apple. -->
 
 # Le QCM des deux messages
@@ -15,5 +15,5 @@
 **Question 2**
 - En-tête : **Entrée**
 - Question : « Si une correction des départs part (avec ou sans délai) : Marie entre dans « Cousins », dont tous les membres sont déjà avec elle dans « Famille », après avoir ouvert le jeu ce jour-là. Que devine-t-elle dans « Cousins » ce jour-là ? »
-- **Rien ce jour-là (Recommandé)** : « Aucune réponse n'est vue deux fois, et elle joue dans « Cousins » dès le 18h suivant. Un proche dont elle sait déjà qu'il n'a pas répondu n'y est pas proposé : cela se heurte à votre décision « ne jamais montrer qui n'a pas répondu », sans rien lui apprendre de nouveau dans nos essais. »
+- **Rien ce jour-là (Recommandé)** : « Aucune réponse n'est vue deux fois, et elle joue dans « Cousins » dès le 18h suivant. Dans d'autres essais, le nouveau cercle a des réponses, et un proche dont le joueur sait déjà qu'il n'a pas répondu n'y est pas proposé : cela se heurte à votre décision « ne jamais montrer qui n'a pas répondu », sans rien apprendre de nouveau au joueur dans nos essais. »
 - **Ce qu'elle n'a pas vu** : « Elle joue dans « Cousins » dès le premier jour, avec les réponses pas encore vues, s'il en reste. Le jeu doit alors noter ce que chacun a déjà vu : une donnée de plus, que notre agent juridique n'a pas encore examinée. »

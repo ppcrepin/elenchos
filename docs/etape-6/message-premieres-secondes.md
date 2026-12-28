@@ -1,11 +1,11 @@
-<!-- Version au niveau B, par UX, 28 décembre au soir : la partie 1 n'a plus aucun nombre d'essai ; le tableau et son cadre sont en partie 2. Elle suit le verdict du Vérificateur (`rapports/depart-en-journee-refonte-verificateur.md`, « À reprendre » pour la longueur de la partie 1), les constats 13 à 21 de Cohérence et sa confirmation du niveau B (`rapports/depart-en-journee-refonte-coherence.md`), la seconde réponse de Game design (`rapports/depart-en-journee-premieres-secondes-game-design-forme.md`), le lecteur à l'aveugle V (`rapports/depart-en-journee-premieres-secondes-lecteur-V.md`) et Back-end (`rapports/depart-en-journee-trois-verifications-backend.md`). Ne part pas en l'état : un coup d'œil de Cohérence, une passe du Vérificateur, puis le lecteur à l'aveugle sur la partie 1 seule. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`). Le QCM est dans `qcm-premieres-secondes-et-depart.md`. -->
+<!-- Version au niveau B, par UX, 28 décembre au soir : la partie 1 n'a plus aucun nombre d'essai ; le tableau et son cadre sont en partie 2. Elle suit le verdict du Vérificateur (`rapports/depart-en-journee-refonte-verificateur.md`, « À reprendre » pour la longueur de la partie 1), les constats 13 à 21 de Cohérence et sa confirmation du niveau B (`rapports/depart-en-journee-refonte-coherence.md`), la seconde réponse de Game design (`rapports/depart-en-journee-premieres-secondes-game-design-forme.md`), le lecteur à l'aveugle V (`rapports/depart-en-journee-premieres-secondes-lecteur-V.md`) et Back-end (`rapports/depart-en-journee-trois-verifications-backend.md`). Relu ensuite par le lecteur à l'aveugle W (`rapports/depart-en-journee-premieres-secondes-lecteur-W.md`), Cohérence (`rapports/depart-en-journee-niveau-b-coherence.md`) et le Vérificateur (`rapports/depart-en-journee-niveau-b-verificateur.md`) ; la puce du code d'avant dans les coûts est de Game design (`rapports/depart-en-journee-premieres-secondes-game-design-forme.md`, troisième réponse), qui ne signe pas celle d'UX ; le Vérificateur proposait d'autres mots, de même sens (« peut »). Retouches de l'orchestrateur d'après W : ce que chaque voie fait de la correction des départs ; pourquoi l'attente ne sauve pas la réponse dans le premier cas ; la seconde mesure dite comme une question ; l'« En bref » et la fin. À repasser par Cohérence, le Vérificateur et le lecteur à l'aveugle X. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`). Le QCM est dans `qcm-premieres-secondes-et-depart.md`. -->
 
 # Les premières secondes après 18h : une autre question
 
 **En bref**
 - Le problème : une réponse écrite juste avant 18h peut arriver dans le jeu quelques secondes après, trop tard pour être devinée.
 - Notre recommandation : la correction avec délai, qui attend ces réponses 21 secondes. Elle ne règle pas tout.
-- Ce que nous vous demandons : choisir entre trois voies, quand vous aurez lu. Rien ne peut partir avant la fin de la relecture d'Apple.
+- Ce que nous vous demandons : choisir entre trois voies, après avoir lu ce message et celui sur les départs. Rien ne peut partir avant la fin de la relecture d'Apple.
 
 ## Partie 1. L'essentiel
 
@@ -18,9 +18,9 @@ Si la journée se fixe avant, ce proche est placé comme s'il n'avait pas répon
 Hugo répond à 17h59, mais sa réponse n'arrive dans le jeu qu'à 18h00 et 6 secondes.
 
 **Premier cas : Marie regarde le jeu à 18h.** À 18h00 et 1 seconde, sans qu'elle touche rien, le jeu ouvre de lui-même « Famille ». Le visage de Hugo est parmi les choix.
-- Avec délai (le jeu attend 21 secondes avant de placer un proche dont la réponse n'est pas arrivée) : « Famille » reste telle que Marie l'a vue. Hugo y est, sans sa réponse : Marie ne la devinera pas.
-- Sans délai (le jeu fixe tout dès la première ouverture du jeu après 18h, ici à 18h00 et 1 seconde) : Hugo est aussi dans « Famille », sans sa réponse.
-- Code d'avant (le jeu en ligne, sans correction) : la réponse de Hugo peut apparaître dans « Amis ». Mais son visage peut disparaître de « Famille », sous les yeux de Marie.
+- Avec délai (la correction des départs, plus une attente : le jeu attend 21 secondes avant de placer un proche dont la réponse n'est pas arrivée) : « Famille » s'ouvre avant la fin de l'attente, avec le visage de Hugo, et rien n'y change ensuite. Hugo y est, sans sa réponse : Marie ne la devinera pas.
+- Sans délai (la correction des départs telle quelle : le jeu fixe tout dès la première ouverture du jeu après 18h, ici à 18h00 et 1 seconde) : Hugo est aussi dans « Famille », sans sa réponse.
+- Code d'avant (le jeu en ligne, sans la correction des départs) : la réponse de Hugo peut apparaître dans « Amis ». Mais son visage peut disparaître de « Famille », sous les yeux de Marie.
 
 **Second cas : Marie regarde le jeu, mais aucun cercle ne s'ouvre pendant les 21 secondes**, par exemple parce que le réseau perd la demande d'ouvrir « Famille ».
 - Avec délai : la réponse de Hugo n'est pas perdue. Marie peut la deviner dans un cercle pas encore ouvert.
@@ -34,8 +34,8 @@ Dans le premier cas, quand le cercle ouvert montre le visage de son auteur, les 
 
 **Ce que chaque voie ne tient pas.**
 Vous avez décidé que le jeu ne montre jamais qui n'a pas répondu, ni qui a décroché du jeu.
-Sur notre mesure, aucune des trois voies n'est à zéro : dans une partie de nos essais, ce que Marie voit lui apprend qu'un proche n'a pas répondu, alors que le même écran ne le lui apprendrait pas si toutes les réponses arrivaient à temps.
-Si l'on compare plutôt, situation par situation, son écran à celui qu'elle aurait eu le même jour avec toutes les réponses à temps, les trois voies sont proches.
+Sur notre mesure, aucune des trois voies n'est à zéro : dans une partie de nos essais, ce que Marie voit lui apprend qu'un proche n'a pas répondu, ce que le jeu ne lui apprendrait pas si toutes les réponses arrivaient à temps.
+Une seconde mesure compare chaque situation à elle-même : Marie l'aurait-elle su ce même jour, si toutes les réponses étaient arrivées à temps ? Sur cette seconde mesure, les trois voies sont proches.
 Quand aucune réponse n'arrive après 18h, nos essais ne trouvent aucun de ces défauts, pour les trois voies.
 - Avec délai : avant de mesurer, nous nous étions fixé une règle d'arrêt : zéro sur cette mesure et sur deux autres comptes (partie 2). La correction avec délai n'est pas à zéro : notre règle l'a donc arrêtée, et la décision vous revient. La choisir, c'est accepter qu'elle parte malgré l'arrêt de la règle que nous nous étions fixée. Elle note aussi une date de plus par joueur et par jour (partie 2).
 - Sans délai : c'est la voie que nous avions écartée, avec cette raison : « une perte silencieuse, qui grossit avec le jeu ».
@@ -47,17 +47,17 @@ C'est le jugement de notre agent chargé des règles du jeu, pas une décision :
 Ses deux critères relèvent aussi de son jugement, pas d'un essai :
 - aucun visage n'apparaît ni ne disparaît dans un cercle déjà ouvert, et le nombre de réponses n'y bouge pas ;
 - aucune réponse arrivée pendant les 21 secondes n'est perdue quand aucun cercle ne s'ouvre pendant ce délai.
-Dans nos essais, c'est la seule voie qui tient les deux. Sur notre mesure, elle est la plus basse, sans être à zéro ; situation par situation, elle est proche des deux autres.
+Dans nos essais, c'est la seule voie qui tient les deux. Sur notre mesure, elle est la plus basse, sans être à zéro ; sur la seconde, elle est proche des deux autres.
 Ce qu'elle coûte, il le dit aussi :
 - elle perd la réponse dans le premier cas ; le code d'avant peut la garder, mais aussi la perdre, et il fait disparaître ou apparaître des visages dans des cercles déjà ouverts, ce que refuse le premier critère ;
 - elle laisse un cercle sans rien à deviner dans plus de situations que le code d'avant ;
 - une réponse arrivée après les 21 secondes peut être perdue dans plus de situations qu'avec le code d'avant, et dans tous les tirages si un cercle s'ouvre seul à 18h00 et 1 seconde ; pesé après coup, ce cas ne change pas sa recommandation ;
-- un cercle pas encore ouvert peut changer sous les yeux de Marie et la renseigner, dans plus de situations que sans délai ;
+- un cercle pas encore ouvert peut changer d'un affichage à l'autre et renseigner Marie, dans plus de situations que sans délai ;
 - c'est la plus complexe des trois. Sur une application pas mise à jour, ou une page jamais rechargée, elle peut donner l'écran vide dont nous vous avons parlé le 28 décembre, comme le code d'avant.
 Sa condition : que la correction de cet écran vide parte avant elle ou avec elle. Elle est remplie : cette correction est déjà dans le jeu en ligne et dans la nouvelle application.
 
 Nous ne savons pas combien de vrais joueurs cela touchera : seul le jeu en marche le dira.
-Tant que vous n'avez pas répondu, aucune correction ne part, et le défaut des départs reste en ligne ; nos essais ne mesurent pas ce défaut-là.
+Avant votre choix, aucune correction ne part, et le défaut des départs reste en ligne ; nos essais ne mesurent pas ce défaut-là.
 Votre réponse ne met rien en ligne : la mise en ligne attendra la fin de la relecture d'Apple et votre « allez-y ». D'ici là, vous pourrez revenir sur ce choix.
 Ne répondez pas encore. Dites-nous quand vous aurez lu ce message et celui sur les départs : les deux questions viendront alors dans un seul questionnaire, celle-ci d'abord, puis celle sur l'entrée dans un nouveau cercle.
 
@@ -115,7 +115,7 @@ Notre agent chargé des règles du jeu n'avait pas pesé d'abord ce dernier cas.
 - « Un écran que le calcul unique ne donne jamais » : un écran qu'aucun tirage du calcul unique ne peut produire.
 - « Un changement vu en chemin » : par exemple, « Amis », pas encore ouvert, n'a d'abord rien à deviner, puis reçoit des réponses.
 - La première ligne ne compte que ce que le même écran n'apprendrait pas avec le calcul unique. La quatrième compare chaque situation, tirage compris, à elle-même. C'est la première que regarde notre règle d'arrêt, écrite avant de mesurer.
-- En partie 1, « notre mesure » est la première ligne. « Situation par situation » est la quatrième : l'écran de Marie y est comparé à celui que le calcul unique lui aurait donné le même jour.
+- En partie 1, « notre mesure » est la première ligne. « La seconde mesure », qui compare chaque situation à elle-même, est la quatrième : l'écran de Marie y est comparé à celui que le calcul unique lui aurait donné le même jour.
 - La règle d'arrêt exigeait zéro sur trois lignes : la première, celle des cercles sans rien à deviner, et celle des proches proposés dans aucun cercle.
 - Pour le code d'avant, le calcul unique fixe la journée, ce que ce code ne fait pas : la mesure le juge sur une règle qu'il n'applique pas.
 - Nous ne savons pas si ce sont les mêmes situations d'une voie à l'autre.
