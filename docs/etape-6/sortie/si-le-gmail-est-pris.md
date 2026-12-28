@@ -220,11 +220,19 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > Vous êtes peut-être entré dans un autre compte Elenchos, votre compte de test par exemple. Rien n'y a changé : votre père ne voit rien. Ne jouez rien ici.
 >
-> 1. Ne touchez pas l'onglet **Aujourd'hui**. Si un écran s'ouvre par-dessus, n'y jouez rien.
-> 2. Allez dans **Moi** › **⚙ Réglages**. Lisez la ligne « Pseudo », sans rien toucher.
+> 1. Ne touchez pas l'onglet **Aujourd'hui**. Avant les onglets, un ou plusieurs écrans peuvent s'ouvrir, sans onglets en bas. Pour chacun, un seul geste :
+>    - un bouton « J'ai 15 ans ou plus, j'accepte » : touchez **Non merci**, puis **Réglages ›**. Ne touchez pas « Tout effacer ». Vous êtes dans les Réglages : passez à la fin du geste 2, « Lisez la ligne « Pseudo » ».
+>    - une croix **×** en haut à droite : touchez la croix, rien d'autre.
+>    - « Elenchos s'arrête le … » : touchez **Compris**. Ne touchez pas « Tout effacer dès maintenant ».
+>    - un visage et **Continuer** en bas : touchez **Continuer**. Le Cercle s'ouvre : n'y touchez pas.
+>    - « Et … ? Sa réponse ? » : ne touchez à rien, et écrivez-nous seulement : « Écran : Sa réponse ? »
+>    - tout autre écran sans onglets : ne touchez à rien, et écrivez-nous son titre.
+>
+>    Quand les onglets sont en bas, touchez **Moi**.
+> 2. Touchez **⚙ Réglages**, en haut à droite. Lisez la ligne « Pseudo », sans rien toucher.
 > 3. Si « Pseudo » montre le pseudo du compte de test : sur la ligne « Connexion : Google », touchez **Me déconnecter**, à droite. « Quitter » est juste en dessous : n'y touchez pas, ni à « Tout effacer ». Le nouvel écran doit dire « Te déconnecter ? » : alors seulement, touchez **Me déconnecter**. S'il dit autre chose, touchez **Annuler**, et écrivez-nous.
 > 4. Si « Pseudo » montre autre chose, le pseudo de la vidéo ou le vôtre par exemple, ou si « Connexion » dit Apple : ne touchez à rien, et écrivez-nous seulement : « Réglages : autre pseudo. »
 >
 > Après le geste 3, écrivez-nous seulement : « Déconnecté du compte de test. »
 
-*Pour l'équipe. Venu de 6.3 : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » : Back-end lit le cas avant tout autre geste. Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end). Venu de 7.2 ou de 7.3 : la suite est dans l'aiguillage des tâches 5 à 9 de `morceaux-mardi-29.md` (après les remplacements de A).*
+*Pour l'équipe. Venu de 6.3 : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » ou « Écran : Sa réponse ? » : Back-end lit le cas avant tout autre geste. Le geste 1 vient de Front-end (`rapports/ecran-par-dessus-frontend.md`) : la carte d'accord ferme l'onglet Moi, d'où le passage direct aux Réglages ; une révélation qui s'affiche est notée vue pour le compte de test, avant tout geste. Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end). Venu de 7.2 ou de 7.3 : la suite est dans l'aiguillage des tâches 5 à 9 de `morceaux-mardi-29.md` (après les remplacements de A).*
