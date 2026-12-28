@@ -8,7 +8,9 @@
 - Tâche 2 faite, pas la 1 : 1.1, 1.2 s'il le faut, 1.3. Après « Lien fait. », envoyer le morceau 2 bis.
 - Tâches 1 et 2 faites : le morceau 2 bis.
 - Le morceau 4 peut partir à tout moment ; avant, ouvrir ses quatre adresses (constatées le 28 décembre : HTTP 200).
-- Après « Les journaux du routeur sont allumés. », « Je ne trouve pas l'option. » ou « Ancienne version remise : oui. » : aucun morceau n'est écrit. Le morceau 4 peut partir, mais « Tout est prêt pour l'envoi » attend (D-179 point 2, D-190 point 6 ter).
+- Après « Je ne trouve pas l'option. » : envoyer d'abord le morceau 3.1 bis (elle veut aussi dire, depuis le 28 décembre, « je vois un interrupteur, ou je ne sais pas dire ») ; jamais de capture (D-182 point 2).
+- Si le morceau 3.1 part l'après-midi, retirer « Le matin, et » de sa première ligne avant de l'envoyer.
+- Après « Les journaux du routeur sont allumés. », « Je ne trouve toujours pas l'option. » ou « Ancienne version remise : oui. » : aucun morceau n'est écrit. Le morceau 4 peut partir, mais « Tout est prêt pour l'envoi » attend (D-179 point 2, D-190 point 6 ter).
 - Si la réponse à « Je commence. » dit qu'un lien du relecteur a déjà été fabriqué avant, la commande de 1.3 est la reprise que l'accord couvre : il n'en reste plus.
 
 ### Tâche 1 : le lien pour la personne d'Apple
@@ -23,7 +25,7 @@
 > 2. Dans la colonne de gauche, cliquez sur **Téléchargements**. Cherchez un dossier dont le nom commence par `scalingo` ▲. Ouvrez-le, puis ouvrez les dossiers qu'il contient, jusqu'à voir `scalingo.exe`. Windows l'affiche peut-être sans « .exe » ▲.
 > 3. Vous ne le voyez pas ? Cliquez dans la case de recherche, en haut à droite de la fenêtre ▲. Collez `scalingo.exe`, puis appuyez sur Entrée. S'il apparaît, faites un clic droit dessus, puis **Ouvrir l'emplacement du fichier** ▲. Un fichier compressé `.zip` ne compte pas.
 >
-> Si vous le voyez, gardez cette fenêtre ouverte.
+> Si vous le voyez, regardez le haut de la fenêtre. Le mot « Extraire » y apparaît ? Vous êtes dans un fichier compressé, pas dans un dossier : écrivez-nous « Je ne le trouve pas. » Sinon, gardez cette fenêtre ouverte.
 >
 > Écrivez-nous seulement : « Je le trouve. » ou « Je ne le trouve pas. »
 >
@@ -67,8 +69,8 @@
 > 4. Collez cette ligne, guillemets compris, puis Entrée :
 >    `.\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-relecture.ts"`
 >    Quelques lignes de Scalingo défilent ▲. Au bout d'une minute environ, vous lisez : « Le lien de relecture, valable 30 jours, pour la personne d’Apple qui relit le jeu : ». Le lien est sur la ligne suivante. Il commence par `https://elenchos.osc-fr1.scalingo.io/invitation#lien=`, suivi de 43 signes. Il ne s'affiche qu'une fois.
-> 5. Sélectionnez le lien en entier avec la souris : il peut déborder sur deux lignes. Puis faites Ctrl+C ▲.
-> 6. Écrivez-vous un e-mail, avec pour objet « Elenchos : lien du relecteur ». Collez-y le lien. Avant d'envoyer, regardez-le : il doit tenir d'un seul tenant et commencer par `https://`. S'il est coupé en deux, effacez la coupure. Envoyez, et gardez cet e-mail un mois : il servira pour la vidéo.
+> 5. Cliquez juste avant le h de `https`, gardez le bouton enfoncé, et glissez jusqu'après le dernier signe du lien. S'il déborde sur deux lignes, glissez jusqu'au bout de la seconde. Lâchez, puis faites Ctrl+C ▲. Pas de clic droit ici : il peut coller la commande d'avant.
+> 6. Écrivez-vous un e-mail, à une adresse que vous lisez sur votre iPhone et sur votre PC, avec pour objet « Elenchos : lien du relecteur ». Collez-y le lien. Avant d'envoyer, regardez-le : il doit commencer par `https://`, et ses quatre derniers signes doivent être ceux du lien dans PowerShell. Sinon, effacez ce que vous avez collé, refaites le geste 5, puis collez de nouveau. Dans l'e-mail, le lien peut passer à la ligne au bord de la fenêtre : c'est normal, n'effacez rien. Envoyez, et gardez cet e-mail un mois : il servira pour la vidéo.
 > 7. Revenez dans PowerShell. Collez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre PowerShell. Gardez la fenêtre du dossier, elle servira à la tâche suivante.
 >
 > **Ne touchez pas ce lien sur votre iPhone.** Votre compte y est ouvert. Or le lien ne s'ouvre qu'à quelqu'un qui n'a pas de compte. Nous vous dirons quand vous en servir.
@@ -106,9 +108,9 @@
 >    « Le lien pour couper Elenchos, à vous envoyer par e-mail : »
 >    puis le lien, qui commence par `https://elenchos.osc-fr1.scalingo.io/coupure#`, suivi de 43 signes,
 >    puis « Lien prêt. Le jeu est ouvert. »
-> 4. Sélectionnez le lien en entier avec la souris, puis faites Ctrl+C ▲. Gardez PowerShell ouvert jusqu'au geste 7.
-> 5. Écrivez-vous un e-mail, à une adresse que vous lisez sur votre iPhone et sur votre PC. Mettez pour objet « Couper Elenchos ». Collez-y le lien, d'un seul tenant, sans espace. Envoyez-le, et gardez cet e-mail.
-> 6. **Sur votre iPhone (10 secondes).** Cherchez « Couper Elenchos » dans votre messagerie. Ouvrez l'e-mail et touchez le lien. La page dit d'abord « Un instant… », pendant 15 secondes au plus. Puis elle doit dire « Le jeu est ouvert. » Ne touchez à rien sur la page, et fermez son onglet.
+> 4. Cliquez juste avant le h de `https`, gardez le bouton enfoncé, et glissez jusqu'après le dernier signe du lien. Lâchez, puis faites Ctrl+C ▲. Pas de clic droit ici : il peut coller la commande d'avant. Gardez PowerShell ouvert jusqu'au geste 7.
+> 5. Écrivez-vous un e-mail, à une adresse que vous lisez sur votre iPhone et sur votre PC. Mettez pour objet « Couper Elenchos ». Collez-y le lien, d'un seul tenant, sans espace. Il peut passer à la ligne au bord de la fenêtre : c'est normal. Envoyez-le, et gardez cet e-mail.
+> 6. **Sur votre iPhone (10 secondes).** Cherchez « Couper Elenchos » dans votre messagerie. Ouvrez cet e-mail, pas celui du lien du relecteur, et touchez son lien. Toucher ce lien ne coupe rien : sur cette page, seul « Couper le jeu maintenant » coupe. La page dit d'abord « Un instant… », pendant 15 secondes au plus. Puis elle doit dire « Le jeu est ouvert. » Ne touchez à rien sur la page, et fermez son onglet.
 > 7. Revenez dans PowerShell. Collez `.\scalingo.exe logout`, puis Entrée. Fermez la fenêtre.
 > 8. Ouvrez la page « Si les données fuient », jointe à ce message. Lisez-la une fois, au calme. Lisez surtout la partie 2, la page d'urgence : le reste sert de référence. Gardez-la à portée de main.
 >
@@ -146,7 +148,7 @@
 >    `https://dashboard.scalingo.com`
 >    Connectez-vous, puis ouvrez votre application `elenchos`.
 > 2. Ouvrez l'onglet **Settings** ▲, puis **Public Routing** ▲.
-> 3. Cherchez l'option des journaux du routeur, en anglais **Router logs** ▲. Elle doit être éteinte. Un bouton qui propose de l'allumer (« Enable » ▲) veut dire qu'elle est éteinte. N'y touchez pas.
+> 3. Cherchez l'option des journaux du routeur, en anglais **Router logs** ▲. Elle doit être éteinte. Un bouton qui propose de l'allumer (« Enable » ▲) veut dire qu'elle est éteinte. N'y touchez pas. Vous voyez un interrupteur plutôt qu'un bouton, ou vous ne savez pas dire ? Faites comme si vous ne la trouviez pas.
 >    - Elle est allumée : arrêtez-vous. Écrivez-nous seulement « Les journaux du routeur sont allumés. » Nous vous guiderons.
 >    - Vous ne la trouvez pas : arrêtez-vous. Écrivez-nous seulement « Je ne trouve pas l'option. » Nous vous guiderons.
 > 4. Ouvrez l'onglet **Environment** ▲ : c'est la liste des réglages du jeu.
@@ -162,6 +164,20 @@
 > Si vous écrivez « présent », restez sur l'onglet **Environment** : nous vous envoyons tout de suite les gestes pour le retirer.
 >
 > ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous seulement le mot que vous ne trouvez pas, par exemple « Environment ». Jamais une valeur, jamais une capture.
+
+**Morceau 3.1 bis, seulement après « Je ne trouve pas l'option. »**
+
+> **Les journaux du routeur, encore un coup d'œil** (1 minute, sur votre PC)
+>
+> Sur la même page, regardez l'option **Router logs** ▲, sans y toucher.
+>
+> - Un interrupteur gris, poussé à gauche ▲ : elle est éteinte. Écrivez-nous seulement : « Journaux du routeur : éteints. »
+> - Un interrupteur en couleur, poussé à droite ▲ : elle est allumée. Écrivez-nous seulement : « Les journaux du routeur sont allumés. »
+> - Vous ne trouvez rien de ce nom, ou vous ne savez toujours pas dire : écrivez-nous seulement « Je ne trouve toujours pas l'option. »
+>
+> Ne nous envoyez pas de capture de cette page.
+>
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans recopier de valeur.
 
 **Morceau 3.2, seulement après « COMPTE_PORTEUR : présent »**
 
@@ -232,6 +248,7 @@
 - Après « Le lien ouvre Safari. » : la partie « Si le lien ouvre Safari », plus bas, et son aiguillage ; « Tout est prêt » attend.
 - « Tout est prêt pour l'envoi » et 8.1 ne partent qu'après « Les vidéos sont sur mon PC. », une fois lues les captures de la tâche 5, et sans signal en attente (« Le lien ouvre Safari. », « Portrait de Camille : pas vu. », un défaut sur l'iPad, « Ce n'est pas le Cercle de démonstration. », « Je ne retrouve pas mon cercle. »). Ce message garde une ligne sur les notes (D-143 point 3, pas-à-pas 1.9, D-190 point 6 ter) : le texte vient prêt à coller, et dit si la phrase de l'iPad en est retirée.
 - Le morceau 9 ne part qu'après lecture des captures de 8.1 et de 8.2.
+- Après un message disant que le mot de passe Gmail est inconnu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Aucun morceau n'est écrit d'avance. Lui proposer de le retrouver sur son PC, dans le gestionnaire de mots de passe de Google, ou de le changer chez Google : gestes sur son compte, qu'il fait seul (D-102 point 3, D-048), jamais de 17h30 à 18h30. « Tout est prêt » attend. Si le film ne tient plus avant 17h, le jour de l'envoi redevient son choix (D-163, D-102 point 3).
 - Après « À 17h, ce n'est pas fini » : le porteur est hors de son compte. Lui envoyer à 18h30 les gestes 1 à 3 de 7.4 ; le jour de l'envoi redevient son choix (D-163, D-102 point 3).
 
 ### Tâche 5 : les quatre premières pages d'App Store Connect
@@ -245,14 +262,14 @@
 > 1. Copiez cette adresse, collez-la dans Chrome, puis appuyez sur Entrée :
 >    `https://appstoreconnect.apple.com`
 >    Connectez-vous : Apple envoie un code sur votre iPhone ▲. Puis **Apps** › **Elenchos**, onglet **Distribution** (autrefois App Store) ▲.
-> 2. Dans la colonne de gauche, ouvrez **Informations sur l'app** (App Information) ▲. Trois marques : le sous-titre « Devine l’avis de tes proches » ; la catégorie **Jeux** (Games) ; la classification par âge **16+** ▲.
+> 2. Dans la colonne de gauche, ouvrez **Informations sur l'app** (App Information) ▲. Trois marques, c'est-à-dire trois choses à lire sur la page : le sous-titre « Devine l’avis de tes proches » ; la catégorie **Jeux** (Games) ; la classification par âge **16+** ▲.
 > 3. Ouvrez le menu **Business** ▲, en haut, rubrique **Digital Services Act** ▲. Une marque : **Ceci n'est pas un compte de commerçant** (This is not a trader account) ▲. Puis revenez à **Apps** › **Elenchos**.
 > 4. Ouvrez **Tarifs et disponibilité** (Pricing and Availability) ▲. Trois marques : le prix **Gratuit** (Free) ; la France seule parmi les pays ▲ ; le Mac et l'Apple Vision Pro décochés ▲.
-> 5. Ouvrez **Confidentialité de l'app** (App Privacy) ▲. Deux marques : sous « Données liées à vous » (Data Linked to You) ▲, quatre titres, Informations sensibles, Contenu utilisateur, Identifiants et Données d'utilisation ; et plus aucun bouton **Publier** (Publish) qui attend ▲.
-> 6. Si une page a toutes ses marques, elle est faite. S'il en manque une, ou si vous doutez, elle est à faire : la refaire ne coûte rien.
+> 5. Ouvrez **Confidentialité de l'app** (App Privacy) ▲. Deux marques : sous « Données liées à vous » (Data Linked to You) ▲, quatre titres, Informations sensibles, Contenu utilisateur, Identifiants et Données d'utilisation ; et plus aucun bouton **Publier** (Publish) qui attend ▲. S'il y en a un, n'y touchez pas : la page est à faire.
+> 6. Si une page a toutes ses marques, elle est faite. S'il en manque une, ou si vous doutez, elle est à faire. Ne la refaites pas maintenant : ses gestes viennent dans un autre message. La refaire ne coûte rien.
 > 7. Pour chaque page faite, envoyez-nous une capture, comme d'habitude : **Informations sur l'app**, **Tarifs et disponibilité**, **Confidentialité de l'app**. Jamais de capture de la rubrique **Business**.
 >
-> Jamais vos mots de passe ni vos codes.
+> Ne nous envoyez jamais vos mots de passe ni vos codes. Dans ce morceau, vous les tapez seulement chez Apple.
 >
 > Si les quatre pages sont faites, écrivez-nous seulement : « Les quatre premières pages sont remplies. »
 >
@@ -361,7 +378,7 @@
 
 > **Répondre, préparer l'iPhone, vous déconnecter** (10 minutes, sur votre iPhone)
 >
-> Cet après-midi, vous filmez en deux courtes vidéos le chemin que suivra la personne d'Apple. Vous filmez avec un compte de passage, créé avec Google : « le compte de la vidéo ». Vous l'effacerez ce soir. Votre compte, votre cercle et vos réponses restent.
+> Cet après-midi, vous filmez en deux courtes vidéos le chemin que suivra la personne d'Apple. Vous filmez avec un compte de passage, créé avec Google : « le compte de la vidéo ». Vous l'effacerez ce soir, dans Elenchos seulement : votre compte Gmail ne bouge pas. Votre vrai compte Elenchos, votre cercle et vos réponses restent aussi.
 >
 > Dans votre compte, ne touchez jamais « Quitter » ni « Tout effacer ». Ce soir, vous les toucherez une fois, avec le compte de la vidéo : nous vous dirons quand.
 >
@@ -370,7 +387,7 @@
 > 3. Dans le même Centre de contrôle, cherchez le bouton **Enregistrement de l'écran**, un rond dans un cercle ▲. S'il n'y est pas, ajoutez-le dans **Réglages** › **Centre de contrôle** ▲.
 > 4. Ouvrez l'e-mail « Elenchos : lien du relecteur ». Touchez le lien **longuement**, puis **Copier** ou **Copier le lien** ▲. Jamais d'un coup bref : votre compte est encore ouvert.
 > 5. Ouvrez **Notes**, créez une note, et collez-y le lien.
-> 6. Ayez sous la main l'adresse et le mot de passe de votre compte Gmail, celui de la connexion avec Google.
+> 6. Ayez sous la main l'adresse et le mot de passe de votre compte Gmail : vous les taperez pour la connexion avec Google. Vous ne connaissez pas ce mot de passe ? Arrêtez-vous avant le geste 7, et prévenez-nous, sans nous l'écrire.
 > 7. Dans Elenchos, allez dans **Moi** › **⚙ Réglages**, en haut à droite. Touchez **Me déconnecter**, à droite de « Connexion : Apple ». « Quitter » est juste en dessous : n'y touchez pas. Le nouvel écran doit dire « Te déconnecter ? » : alors seulement, touchez **Me déconnecter**. S'il dit autre chose, touchez **Annuler** ou **Fermer**, puis recommencez.
 > 8. Elenchos revient à l'accueil. Rien n'est effacé. Ne touchez ni « Créer mon cercle », ni « J'ai déjà un compte ».
 >
@@ -389,9 +406,9 @@
 > 3. Elenchos s'ouvre sur l'invitation de Camille ▲. Le premier texte s'affiche : lisez-le, puis touchez **Donner mon avis**.
 > 4. À « Ton avis ? », touchez une position. La carte d'accord s'ouvre : lisez-la, puis acceptez. Vous revenez à « Ton avis ? », avec votre position déjà choisie. Viennent ensuite la raison, votre pari sur la réponse de Camille, puis la révélation.
 > 5. Refaites la même chose pour les deux textes suivants. La carte ne revient pas.
-> 6. L'écran du compte s'ouvre. Tapez un pseudo qui n'est pas le vôtre, par exemple Dominique. Évitez Camille, Sacha, Alex et Morgan : ces pseudos sont déjà dans ce cercle. Laissez l'écran affiché deux secondes.
+> 6. L'écran du compte s'ouvre. Tapez un pseudo qui n'est pas le vôtre, par exemple Dominique. Évitez Camille, Sacha, Alex et Morgan : ces pseudos sont déjà dans ce cercle. Ne touchez encore aucun bouton « Continuer avec… » : la page de Google ne doit pas être filmée. Laissez l'écran affiché deux secondes.
 > 7. Arrêtez l'enregistrement : touchez le témoin rouge en haut de l'écran, puis **Arrêter** ▲. La page de Google montrerait votre adresse : elle ne doit pas être filmée.
-> 8. Restez sur cet écran, sans rien toucher.
+> 8. Laissez Elenchos ouvert sur cet écran, et n'y touchez plus. Écrivez-nous depuis votre PC.
 >
 > **Si ça bloque**
 > - L'écran dit que le lien ne marche pas : vous êtes sans doute encore connecté. Arrêtez l'enregistrement. Refaites les gestes 7 et 8 du morceau précédent, puis reprenez ici au geste 1.
@@ -407,7 +424,7 @@
 > **Le compte de la vidéo, puis la suite filmée** (10 minutes, sur votre iPhone)
 >
 > 1. Touchez **Continuer avec Google**. Jamais « Continuer avec Apple » : il vous ramènerait dans votre vrai compte.
-> 2. Tapez votre adresse Gmail et votre mot de passe. Si Google demande une confirmation ou un code, donnez-le. Puis touchez **Continuer** ▲.
+> 2. Tapez votre adresse Gmail et votre mot de passe. Si Google demande une confirmation ou un code, donnez-le à Google, sur l'iPhone. À nous, jamais. Puis touchez **Continuer** ▲.
 > 3. En haut de l'écran, Elenchos doit afficher « Tu as rejoint Cercle de démonstration. ». S'il affiche autre chose, votre cercle par exemple, arrêtez-vous. Ne touchez pas « Tout effacer », et écrivez-nous seulement : « Ce n'est pas le Cercle de démonstration. »
 > 4. Relancez l'enregistrement.
 > 5. Dans l'onglet **Aujourd'hui** ▲, jouez Deviner : ce sont les réponses d'hier de Camille, Sacha, Alex et Morgan. Puis Répondre : le texte du jour, l'avis, puis la raison.
