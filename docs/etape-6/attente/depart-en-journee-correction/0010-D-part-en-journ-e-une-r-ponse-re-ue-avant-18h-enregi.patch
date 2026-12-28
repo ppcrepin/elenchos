@@ -1,0 +1,174 @@
+From 0026ad4f96a9b4fdfb99cfa9dac17f5c2b61887a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:33:23 +0000
+Subject: [PATCH 10/10] =?UTF-8?q?D=C3=A9part=20en=20journ=C3=A9e=20:=20une?=
+ =?UTF-8?q?=20r=C3=A9ponse=20re=C3=A7ue=20avant=2018h,=20enregistr=C3=A9e?=
+ =?UTF-8?q?=20apr=C3=A8s=20un=20geste,=20fait=20rejuger=20ce=20geste?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La dernière limite de la troisième revue de code. Une réponse reçue avant 18h peut n'être enregistrée qu'après 18h
+(D-187 point 9) ; si une manche est déjà ouverte sur son texte, un geste a pu y être jugé sans elle. Seule une réponse
+en retard faisait rejuger ces manches : le verdict écrit pouvait différer de la règle 11 jugée avec toutes les
+réponses (D-024). C'est un défaut, d'avant D-187.
+
+- La transaction de la réponse voit si des manches sont ouvertes sur ce texte dans ses cercles
+  (`manchesOuvertesSurLeTexte` : la base les montre sans condition d'heure ; elles ne peuvent l'être qu'après 18h).
+- S'il y en a, une seconde transaction, datée de la fermeture du texte, les rejuge (`rejugerApresUnRetard`). Pas dans
+  la première : datée de l'arrivée de la demande, avant 18h, elle ne voit pas les réponses des autres au texte.
+- Un échec de ce second temps n'empêche pas la réponse : le journal le dit.
+- Test par la vraie route ; deux versions faussées exprès, prises (sans rejugement ; rejugement dans la transaction
+  de la réponse).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/CONTRAT.md                         |  2 +-
+ jeu/src/serveur/routes/deviner.ts      | 17 ++++++++++++++++-
+ jeu/src/serveur/routes/repondre.ts     | 23 +++++++++++++++++++++--
+ jeu/tests/socle/places-du-jour.test.ts | 18 ++++++++++++++++++
+ 4 files changed, 56 insertions(+), 4 deletions(-)
+
+diff --git a/jeu/CONTRAT.md b/jeu/CONTRAT.md
+index ebed0315..2b2b52cd 100644
+--- a/jeu/CONTRAT.md
++++ b/jeu/CONTRAT.md
+@@ -631,7 +631,7 @@ Ce qu'on voit « avant 18h » ou « après 18h » n'est donc qu'une question de
+ - Une réponse reçue à 18:00:00 est acceptée si l'écran Répondre de ce texte s'était affiché avant 18:00:00, jusqu'à 18:09:59 ; sinon, `texte_ferme`.
+ 
+ **Rien ne se calcule à 18h pile** (D-043). À 18h, le serveur ne fait que comparer l'heure et envoyer le message.
+-- **Les cartes** : chaque carte est jugée au moment du geste. Les cartes se tirent à l'ouverture de Deviner, parmi les réponses reçues avant 18h00 (même si leur enregistrement finit un peu après), déjà enregistrées à cette ouverture, et dont l'auteur a sa place du jour dans ce cercle, ou n'en a pas encore (ci-dessous) : une réponse en retard n'est jamais servie (règle 6). Les cartes d'une manche s'écrivent à son ouverture : une réponse enregistrée après n'y entre pas.
++- **Les cartes** : chaque carte est jugée au moment du geste. Les cartes se tirent à l'ouverture de Deviner, parmi les réponses reçues avant 18h00 (même si leur enregistrement finit un peu après), déjà enregistrées à cette ouverture, et dont l'auteur a sa place du jour dans ce cercle, ou n'en a pas encore (ci-dessous) : une réponse en retard n'est jamais servie (règle 6). Les cartes d'une manche s'écrivent à son ouverture : une réponse enregistrée après n'y entre pas. Une réponse en retard, ou reçue avant 18h et enregistrée après l'ouverture d'une manche sur son texte, fait rejuger les manches déjà ouvertes sur ce texte dans les cercles de son auteur : aucun verdict écrit ne diffère de la règle 11 jugée avec toutes les réponses (D-024 ; `rejugerApresUnRetard`).
+ - **La place du jour** (D-187 ; migration 0023 ; règle 3) : pour chaque proche, le cercle où sa réponse peut être servie au joueur et son visage proposé, ce jour de jeu-là, ou nulle part. Elle s'écrit à la première lecture d'Aujourd'hui, ouverture d'une manche ou geste qui suit les 21 premières secondes après 18h, pour les seuls proches qui n'en ont pas encore, puis ne change plus jusqu'au 18h suivant : un départ en journée ne fait qu'enlever la carte et le visage de qui part, dans le cercle qu'il quitte, et ne déplace personne d'un cercle à un autre. Le jour d'une entrée dans un nouveau cercle, un proche qui a déjà sa place n'y est ni servi ni proposé (« Rien ce jour-là » : l'option recommandée, qui attend la réponse du porteur, D-187 point 8). **Les 21 premières secondes après 18h** (D-187 point 9 ; `DELAI_DES_PLACES_MS` : une réponse reçue avant 18h peut n'être enregistrée qu'un peu après) : une lecture ou un geste n'écrit aucune place ; une manche qui s'ouvre (l'interface l'ouvre d'elle-même) fixe la place de chaque proche qu'elle montre, dans ce cercle, et garde ainsi ses cartes et ses visages, sauf départ ; les autres proches reçoivent leur place après le délai, en un seul calcul, parmi les manches pas encore ouvertes, ou nulle part s'il n'en reste aucune. Une manche ouverte n'accueille jamais un proche sans place. La carte d'un proche manque ce jour-là si sa réponse est enregistrée après l'ouverture de la manche qui montre son visage ; enregistrée après le délai, elle ne déplace rien, et se sert là où il a sa place si cette manche n'est pas encore ouverte. Sa réponse compte pour le reste (règle 6). Rien ne s'en calcule à 18h pile ; un joueur qui n'ouvre pas le jeu n'en a aucune. Le ménage l'efface au 18h qui finit son jour (vers 4h le lendemain matin) ; « Tout effacer » emporte celles du joueur et celles où il est le proche (`src/serveur/routes/deviner.ts`, en tête).
+ - **L'avis du cercle n'est jamais gardé en base** : le serveur le calcule à chaque lecture de la révélation. Il part des réponses déchiffrées des membres actuels du cercle qui en étaient déjà membres à la fermeture du texte, à 18h00, réponses en retard comprises (règle 10). C'est le critère de la règle 8 pour les cartes et les visages : un texte se répond, se devine et se révèle entre les mêmes personnes. Un membre arrivé après la fermeture n'y entre donc pas, même s'il a répondu au texte dans un autre de ses cercles. Exemple : Hugo répond au texte dans « Famille », puis entre dans « Amis » avant la révélation ; sa réponse compte dans l'avis de « Famille », pas dans celui d'« Amis ». De même, un membre parti puis revenu entre comme un nouveau membre (règle 4) : ses réponses d'avant ne reviennent pas. Une arrivée ne change donc jamais l'avis d'un texte déjà fermé ; seul un départ peut encore le changer (règle 4). Arbitrage de l'équipe (D-062, point 5), qui précise « les membres actuels » de la règle 10. Dix réponses au plus : le calcul est immédiat, et il n'existe aucune donnée dérivée de plus à protéger ni à recalculer. Tests à écrire : le cas de Hugo ; un membre parti puis revenu avant la révélation.
+ - **La pause** se juge à 18h, sur les 7 derniers textes ; une réponse, même en retard, en sort. **Le sommeil** se juge à 18h, sur les membres hors pause ; le cercle se réveille au 18h suivant (règle 5).
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index e3575346..f080bad3 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -566,7 +566,9 @@ async function ajouterLaDifference(c: pg.ClientBase, m: {
+ /**
+  * Une réponse en retard vient d'être acceptée (de 18h00 à 18h10, règle 6 ; `POST /api/repondre`, 2-6) : dans la même
+  * transaction, les manches déjà ouvertes sur ce texte, aujourd'hui, dans les cercles de son auteur, sont rejugées,
+- * validées ou non. Le principe : aucun verdict écrit ne diffère de celui que donne la règle 11 à 18h, une fois connues
++ * validées ou non. De même, dans une transaction à part datée de la fermeture du texte, pour une réponse reçue avant
++ * 18h mais enregistrée après l'ouverture d'une de ces manches (`manchesOuvertesSurLeTexte` ; D-187 point 9). Le
++ * principe : aucun verdict écrit ne diffère de celui que donne la règle 11 à 18h, une fois connues
+  * toutes les réponses au texte, retard compris (lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7 ; D-024).
+  * « Valider » fige les gestes du joueur, pas le jugement.
+  *
+@@ -586,6 +588,19 @@ async function ajouterLaDifference(c: pg.ClientBase, m: {
+  *
+  * Rend le nombre de cartes dont le verdict a changé (pour les tests ; le journal n'en reçoit rien).
+  */
++/** Des manches sont déjà ouvertes sur ce texte, dans les cercles de ce joueur, par d'autres que lui : elles ne peuvent
++ *  l'être qu'après la fermeture du texte (`fermeture`, 18h). Pour une réponse reçue avant 18h mais enregistrée après
++ *  (`POST /api/repondre`) : s'il y en a, elle les fait rejuger (`rejugerApresUnRetard`). La base montre les manches de
++ *  ses cercles sans condition d'heure : la lecture vaut dans la transaction de la réponse, datée de son arrivée. */
++export async function manchesOuvertesSurLeTexte(c: pg.ClientBase, joueur: string, texte: string, fermeture: Date): Promise<boolean> {
++  return ((await c.query(
++    `SELECT 1 FROM manche m
++      WHERE m.jour = $2 AND m.texte_id = $3
++        AND m.cercle_id IN (SELECT cercle_id FROM membre WHERE joueur_id = $1)
++        AND m.devineur_membre_id NOT IN (SELECT id FROM membre WHERE joueur_id = $1)
++      LIMIT 1`, [joueur, jourDeJeu(fermeture), texte])).rowCount ?? 0) > 0;
++}
++
+ export async function rejugerApresUnRetard(c: pg.ClientBase, cle: Buffer, joueur: string, texte: string, maintenant: Date): Promise<number> {
+   const jour = jourDeJeu(maintenant);
+   const D = jourDeDateISO(jour);
+diff --git a/jeu/src/serveur/routes/repondre.ts b/jeu/src/serveur/routes/repondre.ts
+index 59653ba5..6105e031 100644
+--- a/jeu/src/serveur/routes/repondre.ts
++++ b/jeu/src/serveur/routes/repondre.ts
+@@ -8,7 +8,12 @@
+ //   (règle 3), définitive (règle 7). Pendant le jour de jeu du texte ; en retard, de 18h00 à 18h10 (18:10:00 exclu), si
+ //   l'écran Répondre s'était affiché avant 18h00 (le moteur : `reponseAcceptee`, regles/heure.ts). Acceptée en retard,
+ //   elle fait rejuger, dans la même transaction, les manches déjà ouvertes sur ce texte dans ses cercles
+-//   (`rejugerApresUnRetard`, routes/deviner.ts). Elle rend le nouvel Aujourd'hui, et, en retard, sa phrase du jour ;
++//   (`rejugerApresUnRetard`, routes/deviner.ts). Reçue avant 18h mais enregistrée après (une attente de connexion à
++//   18h : D-187 point 9), elle fait rejuger de même les manches déjà ouvertes sur ce texte, s'il y en a : elles ne
++//   peuvent l'être qu'après 18h. Ce second temps est une transaction à part, datée de la fermeture du texte : celle de
++//   la réponse est datée de son arrivée, avant 18h, où la base ne montre pas encore les réponses des autres au texte
++//   (troisième revue de code du départ en journée, sa dernière limite). Elle rend le nouvel Aujourd'hui, et, en retard,
++//   sa phrase du jour ;
+ // - `POST /api/duree-raison { secondes }` : la durée de l'écran de la raison (2.4), rangée aussitôt dans l'histogramme
+ //   de la semaine, sans joueur ni texte (P-40).
+ //
+@@ -54,7 +59,7 @@ import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transac
+ import { ceQuiAttend, ceSoir, compteARebours } from '../attente.ts';
+ import type { LireAujourdhui, PartieEnAttendant, PartieRepondre, ResultatDeviner } from './aujourdhui.ts';
+ import type { DependancesRoutes } from './commun.ts';
+-import { rejugerApresUnRetard } from './deviner.ts';
++import { manchesOuvertesSurLeTexte, rejugerApresUnRetard } from './deviner.ts';
+ import { accordAJour } from './etat.ts';
+ import type { TableDuModule } from './index.ts';
+ import { tirageDuServeur } from './revelation.ts';
+@@ -286,6 +291,9 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+         const joueur = ctx.session.joueur;
+         const maintenant = ctx.maintenant;
+         type Issue = ReponseFaite | 'etape_incorrecte' | 'deja_repondu' | 'texte_ferme' | 'accord_requis';
++        // Une réponse reçue avant 18h, enregistrée après l'ouverture d'une manche sur son texte : la fermeture du texte,
++        // pour la rejuger ensuite (en-tête).
++        let aRejuger: Date | null = null;
+         try {
+           const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<Issue> => {
+             if (!(await aUnCercle(c, joueur))) return 'etape_incorrecte';
+@@ -326,6 +334,8 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+               // Les manches déjà ouvertes sur ce texte, dans ses cercles, sont rejugées avec sa réponse (D-024 : elle
+               // peut faire un jumeau ; lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7 ; routes/deviner.ts).
+               await rejugerApresUnRetard(c, cle(), joueur, e.texte, maintenant);
++            } else if (await manchesOuvertesSurLeTexte(c, joueur, e.texte, fermeture)) {
++              aRejuger = fermeture;
+             }
+             // Le Fidèle (règle 12), tenu au moment du geste (D-043) : dans chacun de ses cercles où il était membre à la
+             // fermeture du texte (règle 8 : un texte se répond, se devine et se révèle entre les mêmes personnes), pour
+@@ -339,6 +349,15 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+             if (aujourdhui === null) throw new Error('Aujourd’hui sans cercle');
+             return { aujourdhui, enRetard: accepte.tardive ? { phraseDuJour: phraseDe(t, e) } : null };
+           });
++          if (aRejuger !== null) {
++            const fermee = aRejuger;
++            try {
++              await commeLeJoueur(d.pools.jeu, { ...ctx, maintenant: fermee }, (c) => rejugerApresUnRetard(c, cle(), joueur, e.texte, fermee));
++            } catch (err) {
++              // La réponse est enregistrée : la demande aboutit. Le verdict déjà écrit reste celui d'avant, et le journal le dit.
++              d.journal.ecrire({ evenement: 'erreur', route: 'POST /api/repondre', erreur: typeErreur(err) });
++            }
++          }
+           return typeof r === 'string' ? { erreur: r } : { donnees: r };
+         } catch (err) {
+           // L'accord retiré entre la lecture et l'écriture : la base garde la règle (P-34, EL034, migration 0002).
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 2ca39792..3851b94d 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -633,6 +633,24 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         assert.deepEqual(vu[0], vu[1]);
+       });
+ 
++      test('troisième revue, sa dernière limite : Marie pose Hugo sur la carte de Léa à 18:00:03 ; la réponse de Hugo, reçue à 17:59:59 et la même que celle de Léa, enregistrée ensuite, fait rejuger le geste : un jumeau', async () => {
++        const m = await hugoEnVol('amis', 'famille');
++        s.horloge.regler(apres18h(1));
++        const a = await ouvrir(m, 'amis');
++        const carte = a.cartes[0] as { id: string };
++        const hugo = a.proposes.find((v) => m.nomDe.get(v.id) === 'Hugo') as { id: string };
++        s.horloge.regler(apres18h(3));
++        await geste(m, 'Marie', '/api/deviner/poser', { carte: carte.id, visage: hugo.id });
++        const verdict = async () => (await base.admin.query<{ verdict: string }>('SELECT verdict FROM carte WHERE id = $1', [carte.id])).rows[0]?.verdict;
++        assert.equal(await verdict(), 'faux', 'Hugo n’a pas encore de réponse enregistrée');
++        // L'arrivée de sa demande à 17:59:59 (l'heure que le serveur lui donne), son enregistrement après le geste.
++        s.horloge.regler(apres18h(-1));
++        const r = await s.demande('POST', '/api/repondre', { jeton: await jeton(m, 'Hugo'), corps: { texte: 'T05', position: REPONSES.Lea.position, raison: REPONSES.Lea.raison } });
++        assert.equal(r.statut, 200, r.texte);
++        assert.equal(r.json.donnees.enRetard, null, 'fermée avant 18h');
++        assert.equal(await verdict(), 'jumeau', 'rejugé avec sa réponse (règle 11 ; D-024)');
++      });
++
+       test('Cohérence 2 : une manche ouverte pendant le délai garde ses cartes et ses visages, sauf départ (règle 4) : Thomas part à 18:00:05, sa carte et son visage partent, rien d’autre ne bouge', async () => {
+         const m = await batir({ amis: ['Marie', 'Hugo', 'Lea', 'Thomas'], famille: ['Marie', 'Hugo', 'Paul'], sansReponse: ['Hugo'],
+           tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] });
+-- 
+2.43.0
+
