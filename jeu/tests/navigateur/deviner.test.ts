@@ -665,6 +665,113 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     }
   });
 
+  /** Le scénario bloqué du test précédent, pour essayer le geste qui débloque : les `refus` premières ouvertures sont
+   *  refusées (`etape_incorrecte`), Aujourd'hui présentant toujours la même manche ; Valider mène à Répondre. */
+  const bloque = (refus: number) => {
+    const TEXTE = {
+      id: 'T05', titre: 'Caméras intelligentes dans les gares',
+      lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'],
+      raisons: [
+        { rang: 1, texte: 'Une alerte plus rapide peut éviter un drame.' }, { rang: 2, texte: 'Les agents ne peuvent pas tout voir.' },
+        { rang: 3, texte: 'Être filmé en permanence change la façon de se comporter.' }, { rang: 4, texte: 'L’essai coûterait cher.' },
+      ],
+    } as const;
+    const A_REPONDRE = aujourdhui({ type: 'repondre', rienADeviner: null, texte: TEXTE }, { repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] } });
+    const srv = serveur({ avant: FERMEE, apresValider: A_REPONDRE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n <= refus ? erreur('etape_incorrecte', 409) : undefined) });
+    const api = (d: Demande) => {
+      switch (d.route) {
+        case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/vu':
+          srv.recus.push({ route: d.route, corps: d.corps });
+          return enveloppe({ note: true });
+        case 'POST /api/repondre':
+          srv.recus.push({ route: d.route, corps: d.corps });
+          srv.remettre(fini);
+          return enveloppe({ aujourdhui: fini, enRetard: null });
+        default: return srv.repondre(d);
+      }
+    };
+    return { srv, api, ouvertures: () => srv.corpsDe('POST /api/deviner/ouvrir').length, aujourdhuis: () => srv.corpsDe('GET /api/aujourdhui').length };
+  };
+  /** La manche ouverte : « Valider » sur la dernière réponse, puis Répondre jusqu'à la réponse envoyée. */
+  const devinerPuisRepondre = async (page: import('playwright-core').Page, srv: ReturnType<typeof bloque>['srv']) => {
+    await page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+    for (let i = 0; i < 2; i += 1) {
+      await page.getByRole('button', { name: 'Réponse suivante' }).click();
+      await page.waitForTimeout(100);
+    }
+    await page.waitForTimeout(700);
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await attendreEcran(page, 'repondre');
+    await page.getByRole('button', { name: 'Donner mon avis' }).click();
+    await attendreEcran(page, 'avis');
+    await page.getByRole('button', { name: 'Favorable', exact: true }).click();
+    await page.getByRole('button', { name: 'Suivant' }).click();
+    await attendreEcran(page, 'raison');
+    await page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await attendre(async () => srv.corpsDe('POST /api/repondre').length === 1);
+  };
+
+  test('bloqué, puis la page rechargée (Chrome) : l’ouverture repart, la manche s’ouvre, Répondre vient, la réponse part', async () => {
+    const b = bloque(1);
+    const o = await ouvrirPage({ porte: 'web', api: b.api, web: { jeton: 'C'.repeat(43), notifications: 'accordees' } });
+    try {
+      await attendre(async () => b.ouvertures() === 1 && b.aujourdhuis() >= 2);
+      await o.page.waitForTimeout(600);
+      assert.equal(b.ouvertures(), 1);
+      await o.page.reload({ waitUntil: 'load' });
+      await attendre(async () => b.ouvertures() === 2);
+      await devinerPuisRepondre(o.page, b.srv);
+      assert.equal(b.ouvertures(), 2);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('bloqué, puis l’application quittée pour de bon et rouverte (le jeton gardé) : l’ouverture repart, la manche s’ouvre, Répondre vient, la réponse part', async () => {
+    const b = bloque(1);
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: b.api });
+    try {
+      await attendre(async () => b.ouvertures() === 1 && b.aujourdhuis() >= 2);
+      await o.page.waitForTimeout(600);
+      assert.equal(b.ouvertures(), 1);
+      // Quittée : la page se ferme, la mémoire du script avec elle. Rouverte : une page neuve, le même faux pont et le
+      // même jeton dans le trousseau.
+      await o.page.close();
+      const p = await o.contexte.newPage();
+      await p.goto(`${o.adresse}/index.html`, { waitUntil: 'load' });
+      await attendre(async () => b.ouvertures() === 2);
+      await devinerPuisRepondre(p, b.srv);
+      assert.equal(b.ouvertures(), 2);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('bloqué, puis l’application rouverte, et le serveur refuse encore : le même écran vide, sans mot ni bouton, et rien ne repart', async (t) => {
+    const b = bloque(2);
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: b.api });
+    try {
+      await attendre(async () => b.ouvertures() === 1 && b.aujourdhuis() >= 2);
+      await o.page.waitForTimeout(600);
+      const avant = await texte(o.page);
+      await o.page.close();
+      const p = await o.contexte.newPage();
+      await p.goto(`${o.adresse}/index.html`, { waitUntil: 'load' });
+      await attendre(async () => b.ouvertures() === 2 && b.aujourdhuis() >= 4);
+      await p.waitForTimeout(600);
+      assert.equal(b.ouvertures(), 2);
+      t.diagnostic(`écran après le second refus : « ${await texte(p)} »`);
+      t.diagnostic(`arbre d’accessibilité :\n${await p.locator('#application').ariaSnapshot()}`);
+      assert.equal(await p.locator('section.ecran').getAttribute('data-ecran'), 'deviner');
+      assert.equal(await ligne(p), '');
+      assert.equal(await p.locator('section.ecran[data-ecran="deviner"] .corps button, section.ecran[data-ecran="deviner"] .bas button').count(), 0, 'aucun bouton sur l’écran vide');
+      assert.equal(await texte(p), avant);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
     let bascule = '2026-12-17T17:00:00.000Z';
     const srv = serveur({ avant: FERMEE, bascule: () => bascule });
