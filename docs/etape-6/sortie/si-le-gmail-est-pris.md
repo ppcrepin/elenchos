@@ -1,6 +1,6 @@
 # Si votre Gmail sert déjà au compte de test (secours du mardi 29)
 
-*Pour l'équipe. Écrit le 28 décembre 2026 vers 17h15 par UX (`rapports/gmail-compte-de-test-ux.md`, puis `rapports/gmail-refus-numero-ux.md`), d'après Back-end (`rapports/avant-les-onglets-backend.md`, `rapports/fusion-et-effacement-compte-de-test-backend.md`). Relu par Cohérence (`rapports/gmail-compte-de-test-coherence.md`, compatible avec réserves) et par le Vérificateur (`rapports/gmail-compte-de-test-verificateur.md`, OK avec corrections) ; corrections appliquées ; le texte assemblé est relu à son tour (`rapports/si-le-gmail-est-pris-verificateur.md`). Décision : D-194.*
+*Pour l'équipe. Écrit le 28 décembre 2026 vers 17h15 par UX (`rapports/gmail-compte-de-test-ux.md`, puis `rapports/gmail-refus-numero-ux.md`), d'après Back-end (`rapports/avant-les-onglets-backend.md`, `rapports/fusion-et-effacement-compte-de-test-backend.md`). Relu par Cohérence (`rapports/gmail-compte-de-test-coherence.md`, compatible avec réserves) et par le Vérificateur (`rapports/gmail-compte-de-test-verificateur.md`, OK avec corrections) ; corrections appliquées ; le texte assemblé est relu à son tour par Cohérence (`rapports/si-le-gmail-est-pris-coherence.md`, compatible avec réserves) et par le Vérificateur (`rapports/si-le-gmail-est-pris-verificateur.md`, OK avec corrections) ; corrections appliquées, sauf un point tranché par l'orchestrateur (la pause, D-194 point 4). Décision : D-194.*
 
 ## L'aiguillage
 
@@ -12,6 +12,9 @@ Réponse du porteur au message « Une vérification pour demain » (envoyé le 2
 - Après son « J'ai lu » : le QCM 1, dans la variante de la même version.
 - Choix « Nouveau compte Google » : le morceau A. Après « Nouveau Gmail créé. », appliquer à `morceaux-mardi-29.md` la partie « Les phrases à changer après A », commit, puis une ligne au porteur : « Merci. Les messages de demain parlent maintenant du nouveau Gmail. »
 - Après « Google refuse le numéro. » : le message 2, puis le QCM 2 après son « J'ai lu ».
+- Choix « Réessayer sur l'iPhone » : le morceau A sur l'iPhone. Après « Nouveau Gmail créé. », comme après le morceau A.
+- Après « Google refuse encore le numéro. » : le message 3, puis le QCM 3 après son « J'ai lu ».
+- Choix « Reporter à mercredi » (QCM 2 ou 3) : le déroulé écrit sous le QCM 2.
 - Choix « Effacer le compte de test » : le morceau B, ce soir après 18h30, ou demain matin avant le morceau 6.1. Pour le serveur, ces deux moments tombent dans le même jour de jeu (Back-end). Les morceaux du mardi 29 restent tels quels.
 - Demain, pendant 6.3, après « Ce n'est pas le Cercle de démonstration. » : le morceau 6.3 bis, quel que soit le choix d'aujourd'hui.
 - Rien ne part de 17h30 à 18h30.
@@ -49,7 +52,7 @@ Réponse du porteur au message « Une vérification pour demain » (envoyé le 2
 
 > **Un compte Google pour la vidéo** (10 minutes, sur votre PC personnel)
 >
-> Ce compte Google ne sert qu'au film de demain. Ne nous écrivez jamais son adresse ni son mot de passe. Jamais entre 17h30 et 18h30.
+> Ce compte Google ne sert qu'au film de demain. Ne nous écrivez jamais son adresse ni son mot de passe. Ne faites pas ces gestes entre 17h30 et 18h30.
 >
 > 1. Dans Chrome, ouvrez une fenêtre de navigation privée : appuyez en même temps sur Ctrl, Maj et N. Votre Gmail habituel reste ainsi à l'écart.
 > 2. Copiez cette adresse, collez-la dans la barre d'adresse de cette fenêtre, puis appuyez sur Entrée :
@@ -95,7 +98,8 @@ Les noms retenus : « le nouveau Gmail » et « votre Gmail habituel », les mot
 
 6. **7.2, « Si ça bloque » (une ligne ajoutée)**
    - Ancien texte : « > - « Tout effacer » n'a pas abouti, Elenchos s'est fermé, ou le geste 8 ouvre « Nomme ton cercle » : le compte existe encore. Rouvrez Elenchos, reprenez au geste 4, puis écrivez-nous. »
-   - Nouveau texte : « > - « Tout effacer » n'a pas abouti, Elenchos s'est fermé, ou le geste 8 ouvre « Nomme ton cercle » : le compte existe encore. Rouvrez Elenchos, reprenez au geste 4, puis écrivez-nous. / - Le geste 8 montre un cercle, le vôtre : vous avez pris votre Gmail habituel. Ne touchez ni « Quitter » ni « Tout effacer », et écrivez-nous seulement : « Le geste 8 montre mon cercle. » »
+   - Nouveau texte : « > - « Tout effacer » n'a pas abouti, Elenchos s'est fermé, ou le geste 8 ouvre « Nomme ton cercle » : le compte existe encore. Rouvrez Elenchos, reprenez au geste 4, puis écrivez-nous. »
+   - Ligne ajoutée : « - Le geste 8 montre un cercle, le vôtre, ou une révélation : vous avez pris votre Gmail habituel. Ne touchez ni « Quitter » ni « Tout effacer », et écrivez-nous seulement : « Le geste 8 montre mon cercle. » »
 
 7. **7.3, geste 5**
    - Ancien texte : « 5. Touchez **Continuer avec Google**, avec le même Gmail. Puis jouez Deviner et Répondre. »
@@ -106,11 +110,11 @@ Les noms retenus : « le nouveau Gmail » et « votre Gmail habituel », les mot
    - Nouveau texte : « sans le lien, sans aucune adresse Gmail, et sans aucune réponse du jeu. »
 
 9. **Aiguillage des tâches 5 à 9, pour l'équipe**
-   - Ancien texte : « - Après un message disant que le mot de passe Gmail est inconnu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Aucun morceau n'est écrit d'avance. Lui proposer, en QCM après un message relu par le circuit, de le retrouver sur son PC, dans le gestionnaire de mots de passe de Google, ou de le changer chez Google : gestes sur son compte, qu'il fait seul (D-102 point 3, D-048), jamais de 17h30 à 18h30. Il ne nous écrit jamais ce mot de passe, et n'envoie aucune capture de ces pages. »
-   - Nouveau texte : « - Après un message disant que le papier du nouveau Gmail est perdu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Lui renvoyer le morceau A de `si-le-gmail-est-pris.md`, inchangé, avant 16h15, jamais de 17h30 à 18h30. Il ne nous écrit jamais l'adresse ni le mot de passe.
-- Après « Le geste 8 montre mon cercle. » ou « iPad : ce n'est pas le Cercle de démonstration. » : le morceau 6.3 bis de `si-le-gmail-est-pris.md` (« sur votre iPad » pour le second), puis le geste 8 de 7.2, ou le geste 5 de 7.3, refait avec le nouveau Gmail. »
+   - Ancien texte : « - Après un message disant que le mot de passe Gmail est inconnu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Aucun morceau n'est écrit d'avance. Lui proposer, en QCM après un message relu par le circuit, de le retrouver sur son PC, dans le gestionnaire de mots de passe de Google, ou de le changer chez Google : gestes sur son compte, qu'il fait seul (D-102 point 3, D-048), jamais de 17h30 à 18h30. Il ne nous écrit jamais ce mot de passe, et n'envoie aucune capture de ces pages. « Tout est prêt » attend. Si le film ne tient plus avant 17h, le jour de l'envoi redevient son choix (D-163, D-102 point 3). »
+   - Nouveau texte : « - Après un message disant que le papier du nouveau Gmail est perdu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Lui renvoyer le morceau A qui a abouti la veille (sur le PC ou sur l'iPhone, `si-le-gmail-est-pris.md`), avant 16h15, jamais de 17h30 à 18h30, avec « au film d'aujourd'hui » et « Tout à l'heure, vous les taperez » à la place de « au film de demain » et « Demain, vous les taperez ». Il ne nous écrit jamais l'adresse ni le mot de passe. « Tout est prêt » attend. Si le film ne tient plus avant 17h, le jour de l'envoi redevient son choix (D-163, D-102 point 3). »
+   - Ligne ajoutée : « - Après « Le geste 8 montre mon cercle. » ou « iPad : ce n'est pas le Cercle de démonstration. » : le morceau 6.3 bis de `si-le-gmail-est-pris.md` (« sur votre iPad » pour le second), puis, pour le premier, le geste 8 de 7.2 refait avec le nouveau Gmail ; pour le second, les gestes 2 à 5 de 7.3 refaits (le lien, le parcours, puis Google avec le nouveau Gmail), le geste 4 sauté. « Tout est prêt » attend. »
 
-*Pour l'équipe : ces neuf remplacements s'appliquent d'un coup, par le script de l'orchestrateur (`orch-phrases-A.py`, scratchpad), qui vérifie d'abord que chaque ancien texte est présent le bon nombre de fois. La proposition au-dessus du clavier n'a pas de ▲ : c'est une possibilité, pas un mot d'écran à trouver.*
+*Pour l'équipe : ces neuf remplacements s'appliquent d'un coup, une seule fois, par le script de l'orchestrateur (`orch-phrases-A.py`, scratchpad), qui vérifie d'abord que chaque ancien texte est présent le bon nombre de fois. Un second « Nouveau Gmail créé. » ne les relance pas. La proposition au-dessus du clavier n'a pas de ▲ : c'est une possibilité, pas un mot d'écran à trouver.*
 
 ## Message 2 et QCM 2 (après « Google refuse le numéro. »)
 
@@ -121,8 +125,8 @@ Les noms retenus : « le nouveau Gmail » et « votre Gmail habituel », les mot
 > Rien n'a bougé dans Elenchos.
 > Trois voies restent, toutes gratuites.
 >
-> - **Réessayer sur l'iPhone**, ce soir, dans Safari. Sur un téléphone, Google ne demande pas toujours de numéro. Nous n'en sommes pas sûrs. Comptez 10 minutes.
-> - **Effacer le compte de test**, ce soir après 18h30. Votre Gmail habituel sert alors à la vidéo. C'est définitif : votre cercle passe à deux, et les devinettes s'arrêtent jusqu'à l'arrivée d'un troisième proche. Si vous ne jouez pas avec ce compte, le jeu le mettra en pause après sept jours sans réponse. Les devinettes s'arrêteront alors de toute façon.
+> - **Réessayer sur l'iPhone**, ce soir, dans Safari. Sur un téléphone, Google ne demandera peut-être pas de numéro. Nous n'en sommes pas sûrs. Comptez 10 minutes.
+> - **Effacer le compte de test**, ce soir après 18h30. Votre Gmail habituel sert alors à la vidéo. [S] Cet effacement n'est peut-être pas nécessaire : nous ne savons pas si ce compte porte votre Gmail. C'est définitif : votre cercle passe à deux, et les devinettes s'arrêtent jusqu'à l'arrivée d'un troisième proche. Si vous ne jouez pas avec ce compte, le jeu le mettra en pause après sept textes sans réponse. Les devinettes s'arrêteront alors de toute façon.
 > - **Reporter l'envoi à mercredi.** Demain, vous faites les autres tâches ; la vidéo et l'envoi passent à mercredi. Google acceptera peut-être le numéro d'ici là, sans garantie. Mercredi est le dernier jour sûr : après, les textes d'avance risquent de ne plus suffire.
 >
 > Nous vous recommandons l'iPhone : 10 minutes, et rien ne change dans votre cercle.
@@ -130,14 +134,14 @@ Les noms retenus : « le nouveau Gmail » et « votre Gmail habituel », les mot
 >
 > C'est votre décision. Dites-nous quand vous avez lu : nous vous poserons la question.
 
-*Renvois, pour l'équipe, hors de l'envoi : D-111 points 1 et 3 ; §11.5 clos (pause après sept jours, `docs/decisions.md`, entrée de validation de `docs/produit.md`) ; règle 5 de `docs/produit.md` ; D-182 point 1 ; D-102 point 3 ; D-082.*
+*Pour l'équipe : la ligne [S] ne part qu'après « Android : je ne sais pas. », et la marque se retire. Renvois, hors de l'envoi : D-111 points 1 et 3 ; règle 5 de `docs/produit.md` (« aucun des sept derniers textes ») ; D-182 point 1 ; D-102 point 3 ; D-082.*
 
 **QCM 2 (après « J'ai lu »)**
 
 - **En-tête** : « Gmail vidéo »
 - **Question** : « Google refuse votre numéro. Que faire pour la vidéo de demain ? »
 - **« Réessayer sur l'iPhone (Recommandé) »** : « 10 minutes ce soir, rien ne change dans votre cercle ; ça peut échouer. »
-- **« Effacer le compte de test »** : « La vidéo marche à coup sûr ; mais c'est définitif, et votre cercle passe à deux. »
+- **« Effacer le compte de test »** : « Votre Gmail habituel sert à la vidéo, sans dépendre de Google ; mais c'est définitif, et votre cercle passe à deux. »
 - **« Reporter à mercredi »** : « Votre cercle reste à trois ; mais Google peut refuser encore, et mercredi est le dernier jour sûr. »
 
 Après « Effacer le compte de test » : le morceau B. Après « Reporter à mercredi » : le même déroulé que le report de « Si le lien ouvre Safari » (`morceaux-mardi-29.md`), sans réinstallation ; le morceau A est retenté mercredi matin, sur le PC.
@@ -146,13 +150,13 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 
 > **Un compte Google pour la vidéo, sur l'iPhone** (10 minutes, sur votre iPhone)
 >
-> Ce compte Google ne sert qu'au film de demain. Ne nous écrivez jamais son adresse ni son mot de passe. Jamais entre 17h30 et 18h30.
+> Ce compte Google ne sert qu'au film de demain. Ne nous écrivez jamais son adresse ni son mot de passe. Ne faites pas ces gestes entre 17h30 et 18h30.
 >
 > 1. Sur l'iPhone, ouvrez **Safari**. Touchez le bouton des onglets ▲, puis **Privée** ▲, puis **+** ▲.
-> 2. Touchez la barre d'adresse, tapez exactement `accounts.google.com/signup`, puis touchez **Aller** ▲. La page « Créer un compte Google » s'ouvre ▲. Google peut poser les questions suivantes dans un autre ordre : suivez le sien.
+> 2. Touchez la barre d'adresse, tapez exactement `accounts.google.com/signup`, puis touchez **Aller** ▲. Avant de continuer, lisez la barre d'adresse : elle doit afficher `accounts.google.com`. Sinon, fermez l'onglet et recommencez. La page « Créer un compte Google » s'ouvre ▲. Google peut poser les questions suivantes dans un autre ordre : suivez le sien.
 > 3. Suivez les pages de Google, en touchant **Suivant** à chaque fois ▲. Prénom et nom : les vôtres. Puis votre date de naissance et le genre ▲.
 > 4. Google propose des adresses Gmail ▲. Prenez-en une, ou choisissez **Créer votre propre adresse Gmail** ▲.
-> 5. Choisissez un mot de passe neuf, que vous n'utilisez nulle part ailleurs, et facile à taper sur l'iPhone.
+> 5. Choisissez un mot de passe neuf, que vous n'utilisez nulle part ailleurs, et facile à taper sur l'iPhone. Si l'iPhone propose un mot de passe fort ▲, refusez-le, et tapez le vôtre.
 > 6. Notez l'adresse et le mot de passe sur un papier. Demain, vous les taperez sur l'iPhone, et sur l'iPad si vous le prenez. Gardez ce papier chez vous.
 > 7. Si Google demande votre numéro de téléphone ▲, donnez-le. Le code arrive sur cet iPhone : tapez-le chez Google. À nous, jamais. Si Google refuse encore ce numéro ▲, arrêtez-vous et écrivez-nous seulement : « Google refuse encore le numéro. »
 > 8. Si l'iPhone propose d'enregistrer le mot de passe, touchez **Pas maintenant** ▲. Si Google propose d'ajouter une adresse de secours ▲, touchez **Passer** ▲.
@@ -164,7 +168,7 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > ▲ : un mot d'écran que nous n'avons pas pu vérifier. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans l'adresse ni le mot de passe.
 
-*Pour l'équipe : l'adresse se tape ici, par exception : le porteur lit nos messages sur son PC, et l'iPhone n'a pas de quoi coller. Une faute de frappe ne mène qu'à une page d'erreur.*
+*Pour l'équipe : l'adresse se tape ici, par exception à la pratique du copier-coller (D-194 point 4) : le porteur lit nos messages sur son PC. Elle est publique et ne porte aucun secret. Une faute de frappe mène le plus souvent à une page d'erreur ; le geste 2 fait lire la barre d'adresse.*
 
 **Message 3 (seul, après « Google refuse encore le numéro. »)**
 
@@ -173,18 +177,20 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 > Rien n'a bougé dans Elenchos.
 > Deux voies restent.
 >
-> - **Effacer le compte de test**, ce soir. Votre Gmail habituel sert alors à la vidéo, demain. C'est définitif : votre cercle passe à deux, et les devinettes s'arrêtent jusqu'à l'arrivée d'un troisième proche.
+> - **Effacer le compte de test**, ce soir après 18h30. Votre Gmail habituel sert alors à la vidéo, demain. [S] Cet effacement n'est peut-être pas nécessaire : nous ne savons pas si ce compte porte votre Gmail. C'est définitif : votre cercle passe à deux, et les devinettes s'arrêtent jusqu'à l'arrivée d'un troisième proche.
 > - **Reporter l'envoi à mercredi.** Google acceptera peut-être le numéro d'ici là, sans garantie. Mercredi est le dernier jour sûr.
 >
-> Nous vous recommandons d'effacer le compte de test : la vidéo se fait alors demain, à coup sûr. Le report ne lève pas l'obstacle.
+> Nous vous recommandons d'effacer le compte de test : votre Gmail habituel sert alors à la vidéo, demain, sans dépendre de Google. Le report ne lève pas l'obstacle.
 >
 > C'est votre décision. Dites-nous quand vous avez lu : nous vous poserons la question.
+
+*Pour l'équipe : la ligne [S] ne part qu'après « Android : je ne sais pas. », et la marque se retire. Renvois, hors de l'envoi : D-111 points 1 et 3 ; D-182 point 1 ; D-102 point 3 ; D-082.*
 
 **QCM 3 (après « J'ai lu »)**
 
 - **En-tête** : « Gmail vidéo »
 - **Question** : « Google refuse encore votre numéro. Que faire pour la vidéo de demain ? »
-- **« Effacer le compte de test (Recommandé) »** : « La vidéo se fait demain, à coup sûr ; c'est définitif, et votre cercle passe à deux. »
+- **« Effacer le compte de test (Recommandé) »** : « Votre Gmail habituel sert à la vidéo, demain, sans dépendre de Google ; c'est définitif, et votre cercle passe à deux. »
 - **« Reporter à mercredi »** : « Votre cercle reste à trois ; mais Google peut refuser encore, et mercredi est le dernier jour sûr. »
 
 ## Morceau B (après le choix « Effacer le compte de test » ; ce soir après 18h30, ou demain matin avant 6.1)
@@ -193,7 +199,7 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > Ce compte quitte votre cercle pour de bon. Votre père et vous restez à deux. Dès le 18h suivant, les devinettes s'arrêtent, jusqu'à l'arrivée d'un troisième proche. Votre Gmail habituel redevient libre pour la vidéo.
 >
-> Jamais de 17h30 à 18h30.
+> Ne faites pas ces gestes entre 17h30 et 18h30.
 >
 > 1. Sur le téléphone Android, ouvrez Elenchos, par son icône ou dans Chrome. Puis **Moi** › **⚙ Réglages**, en haut à droite.
 > 2. Lisez la ligne « Pseudo » : ce doit être le pseudo du compte de test, ni le vôtre ni celui de votre père. « Connexion » doit dire Google. Sinon, arrêtez-vous, et écrivez-nous seulement : « Ce n'est pas le compte de test. »
@@ -208,7 +214,7 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans l'adresse ni le mot de passe.
 
-## Morceau 6.3 bis (demain, seulement après « Ce n'est pas le Cercle de démonstration. »)
+## Morceau 6.3 bis (demain, après « Ce n'est pas le Cercle de démonstration. », « Le geste 8 montre mon cercle. » ou « iPad : ce n'est pas le Cercle de démonstration. »)
 
 > **Sortir du compte où vous êtes entré** (3 minutes, sur votre iPhone)
 >
@@ -216,9 +222,9 @@ Après « Effacer le compte de test » : le morceau B. Après « Reporter à mer
 >
 > 1. Ne touchez pas l'onglet **Aujourd'hui**. Si un écran s'ouvre par-dessus, n'y jouez rien.
 > 2. Allez dans **Moi** › **⚙ Réglages**. Lisez la ligne « Pseudo », sans rien toucher.
-> 3. Si « Pseudo » montre le pseudo du compte de test : sur la ligne « Connexion : Google », touchez **Me déconnecter**, à droite. L'écran « Te déconnecter ? » s'ouvre : touchez **Me déconnecter**. Ne touchez ni « Quitter » ni « Tout effacer ».
-> 4. Si « Pseudo » montre autre chose, le pseudo de la vidéo par exemple : ne touchez à rien, et écrivez-nous seulement : « Réglages : autre pseudo. »
+> 3. Si « Pseudo » montre le pseudo du compte de test : sur la ligne « Connexion : Google », touchez **Me déconnecter**, à droite. « Quitter » est juste en dessous : n'y touchez pas, ni à « Tout effacer ». Le nouvel écran doit dire « Te déconnecter ? » : alors seulement, touchez **Me déconnecter**. S'il dit autre chose, touchez **Annuler**, et écrivez-nous.
+> 4. Si « Pseudo » montre autre chose, le pseudo de la vidéo ou le vôtre par exemple, ou si « Connexion » dit Apple : ne touchez à rien, et écrivez-nous seulement : « Réglages : autre pseudo. »
 >
 > Après le geste 3, écrivez-nous seulement : « Déconnecté du compte de test. »
 
-*Pour l'équipe : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » : Back-end lit le cas avant tout autre geste. Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end).*
+*Pour l'équipe. Venu de 6.3 : après « Déconnecté du compte de test. », avant 16h30 : « Refaites le morceau 6.2 depuis le geste 1, avec le même lien et le même pseudo. Puis le morceau 6.3, avec le nouveau Gmail. » (sans « avec le nouveau Gmail » si A n'a pas été choisi : Back-end lit alors d'abord le cas) Le lien du relecteur sert plusieurs fois ; chaque ouverture fait naître un cercle de démonstration neuf ; l'ancien s'est rangé seul (Back-end). Après 16h30 : la question du report (« Si le lien ouvre Safari », même message, première phrase adaptée). Après « Réglages : autre pseudo. » : Back-end lit le cas avant tout autre geste. Le message de 18h du compte de test ne va plus sur l'iPhone après « Me déconnecter » (Back-end). Venu de 7.2 ou de 7.3 : la suite est dans l'aiguillage des tâches 5 à 9 de `morceaux-mardi-29.md` (après les remplacements de A).*
