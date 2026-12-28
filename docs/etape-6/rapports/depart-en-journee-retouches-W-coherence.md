@@ -61,3 +61,9 @@ Aucune.
 - Je n'ai pas lu le rapport du lecteur W : « 6,5 sur 10 » n'est pas recoupé, et je ne sais pas si W demandait la retouche du constat 27.
 - Constat 28 : une ligne de Back-end sur l'état de la branche lèverait le doute.
 - À tester avec le lecteur X : distingue-t-il les deux mesures, une fois « le même écran » revenu.
+
+## Confirmation des dernières retouches (recopiée mot pour mot)
+
+Je confirme : la l. 37 garde l'écran comme terme de comparaison et se distingue de la seconde mesure (l. 38), donc mon constat 27 est clos et ma condition tient (l. 37-38 et l. 50).
+Les trois retouches d'après X sont fidèles : la réponse « perdue pour ce jour, « Amis » compris » (D-187 point 9, « Le reste ouvert, nommé » ; 27 676 sur 27 676 au tableau), la règle qui « prévoit alors que la décision vous revienne » (troisième puce de l'article 13, mon constat 13), « plus simple […] et ne note pas de date de plus » (s'accorde avec la l. 56 et le point 6 de la partie 2).
+Limite : je n'ai relu que la partie 1 de `docs/etape-6/message-premieres-secondes.md` (l. 10 à 64), pas la partie 2 ni les renvois après ces retouches ; aucune décision n'est touchée.
