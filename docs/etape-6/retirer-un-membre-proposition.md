@@ -130,7 +130,7 @@ Léo voit qu'il a posté son lien dans le mauvais groupe. Il l'annule avant que 
 Le risque principal, nommé par Game design : qu'on retire quelqu'un pour ce qu'il a répondu. Si l'on craint d'être retiré, on répond pour plaire, et la promesse tombe. La proposition éloigne ce risque. Elle ne l'annule pas : seule l'absence d'incidents, au fil des mois, fera reculer cette peur (Game design).
 
 - **Retirer à chaud, juste après une révélation.** Le geste est loin de la révélation, sans motif, et le cercle ne le voit pas. Avec l'ancienneté, un proche ancien ne sort qu'au 18h suivant : le créateur a une nuit pour se raviser. On mesure la part des retraits faits entre 18h et 19h.
-- **Retirer plusieurs membres le même soir.** Un retrait au plus par 24 heures, comptées depuis la sortie du dernier membre retiré ; tant qu'un retrait attend 18h, aucun autre n'est possible (Game design). Le cercle ne voit donc jamais plusieurs visages tomber autour d'une même révélation, la scène qui dirait à tous « c'était pour leurs réponses » (§9). Avec le jour du calendrier, deux retraits pourraient tomber à 17h55 et à 18h01 (Game design). Une purge à froid reste possible : neuf jours pour un cercle de dix. On ralentit, on n'interdit pas.
+- **Retirer plusieurs membres le même soir.** Un retrait au plus par 24 heures, comptées depuis la sortie du dernier membre retiré ; tant qu'un retrait attend 18h, aucun autre n'est possible (Game design). Le créateur ne peut donc pas faire tomber plusieurs visages autour d'une même révélation, la scène qui dirait à tous « c'était pour leurs réponses » (§9). Avec le jour du calendrier, deux retraits pourraient tomber à 17h55 et à 18h01 (Game design). Une purge à froid reste possible : neuf jours pour un cercle de dix. On ralentit, on n'interdit pas. Deux limites : un départ volontaire peut tomber le même soir, et l'héritier du droit a son propre compte (voir « Limites »).
 - **Retirer pour connaître une réponse avant 18h.** Le créateur n'apprend rien que 18h ne lui aurait montré (Juridique, confirmé par Game design). Mais il l'apprend pendant qu'il devine encore : c'est un trou dans la règle centrale du jeu (Cohérence, Game design). D'où la parade de Game design : un retrait immédiat valide la partie du jour de celui qui retire, dans ce cercle, si elle est ouverte et pas validée. Elle ne suffit pas seule (« Ce que dit le code »).
 - **Retirer puis réinviter, pour remettre quelqu'un à zéro.** C'est possible. Seule l'option « il garde ses titres » l'atténue. Avec « par toute invitation », un proche réinvité redevient un nouveau venu, et un second retrait serait immédiat. Le frein limite ce va-et-vient à un tour par 24 heures (Game design).
 - **Les questions 1 et 3 se répondent** (Vérificateur). « Tout de suite », sans annulation, avec toutes les pertes de « Quitter », est la forme la plus dure pour qui n'a rien choisi. Avec l'ancienneté, ce croisement pèse moins : la branche immédiate ne touche que des nouveaux venus, qui n'ont presque rien à perdre. Si le porteur retient « Tout de suite », il pèse de tout son poids, et « il garde ses titres » devient plus défendable (Game design).
@@ -150,8 +150,8 @@ Back-end a lu le code, sans rien lancer.
   - Exemple : Hugo est dans « Amis » et « Famille », comme Marie. La répartition l'a servi à Marie dans « Amis », et Marie y a vu sa carte. Hugo quitte « Amis », ou en est retiré : sa carte y disparaît. Hugo n'est plus partagé, donc il est servi dans « Famille ». Si Marie n'a pas encore ouvert « Famille », elle y retrouve la même réponse, avec le visage d'Hugo proposé. C'est un point sûr.
   - La validation ne ferme pas ce cas : elle fige « Amis », pas « Famille ». D-010 point 1 ne tient donc pas par la seule validation.
   - Deux autres effets, sans fuite : une carte peut être perdue pour la journée ; un visage peut apparaître dans une manche déjà ouverte.
-  - Un test est en cours pour confirmer le défaut. Il est à corriger avant le retrait, et pour « Quitter » aussi.
-  - Piste de correction, pas encore conçue : garder pour la journée la trace qu'un proche a déjà été servi à ce joueur, sans sa réponse. C'est une donnée nouvelle, que Juridique doit juger.
+  - Un test confirme le défaut, pour les effets a et b (`rapports/depart-en-journee-test-defaut.md`). Il est à corriger avant le retrait, et pour « Quitter » aussi.
+  - Issue retenue par Game design : la journée se tire à 18h, et un départ ne fait qu'enlever (`rapports/depart-en-journee-game-design.md`). Elle ne demande pas de garder ce que chacun a vu. Back-end dit ce qu'il faut garder pour la tenir ; si c'est une donnée nouvelle, Juridique la juge.
 - **Le coût d'un retrait immédiat : un lot de quelques jours.** Le départ de « Quitter » se réutilise, mais la base ne laisse un joueur effacer que sa propre place. Il faut un droit ouvert au seul créateur, une route, la validation exposée, la correction du défaut, le rejeu des départs après une restauration, et les tests.
 - **La validation exposée.** Valider existe, mais seul l'écran Deviner l'appelle ; l'exposer est un petit travail. Elle agit au nom de celui qui retire, sur sa propre partie : aucun droit nouveau. Elle passe juste avant le départ, dans la même opération. Une partie jamais ouverte n'a rien à valider : elle sera tirée sans le partant.
 - **La branche différée coûte nettement plus cher.** Elle demande un calcul à 18h pile, que le serveur évite aujourd'hui. Back-end ne l'a pas examinée en détail.
@@ -216,13 +216,11 @@ Rien ne change dans la version envoyée à Apple. **Juridique bloque la mise en 
 4. **L'écran du membre retiré.** Dans la branche différée, il s'affiche à la première ouverture après 18h.
 5. **Le fichier « Emporter mes données »** dit le retrait : la phrase actuelle, « tu as quitté au moins un cercle », serait fausse pour lui. Il dit aussi la ligne du journal des départs (Cohérence) ; la demande en attente, chez le créateur et chez le membre visé ; l'heure du frein, chez le créateur.
 
-**Avant le retrait, en plus :** corriger le défaut du départ en journée, une fois le test fait (Back-end).
+**Avant le retrait, en plus :** corriger le défaut du départ en journée, que le test a confirmé (Back-end).
 
 Qui fait quoi :
 - **Porteur** : répond aux quatre questions.
 - **Game design** :
-  - dit si la validation vaut aussi dans la branche différée (Juridique dit non) ;
-  - dit d'où se comptent les 24 heures quand un retrait attend 18h (voir « Limites ») ;
   - écrit la règle.
 - **Game design et UX** : l'annulation d'une invitation ; avec Juridique, les mots de la ligne annoncée à tous les joueurs (Vérificateur).
 - **UX** :
@@ -238,14 +236,14 @@ Qui fait quoi :
   - son avis sur la piste de correction du défaut ;
   - confirmer la lecture « Signaler un problème » et le chemin « Tout effacer ».
 - **Back-end** :
-  - le test du défaut, puis sa correction, pour « Quitter » aussi ;
+  - la correction du défaut, déjà confirmé par un test, pour « Quitter » aussi ;
   - le départ de « Quitter », déclenché par un autre, avec la validation exposée ;
   - la branche différée, si elle est retenue ;
   - le journal des départs et la restauration ;
   - le passage du droit, si la question 4 le retient. La base marque le créateur, mais cette marque part avec lui ;
   - deux vérifications : le jeu sait-il depuis quand un membre est dans un cercle ; le départ peut-il corriger les comptes des autres membres quand un autre que le partant le lance.
 - **Cohérence** : confirme que l'annulation d'une invitation est délégable.
-- **Orchestrateur** : dit au porteur, au plus tard à la mise en ligne, qu'il ne retire jamais personne lui-même ; lui dit le défaut quand le test aura parlé.
+- **Orchestrateur** : dit au porteur, au plus tard à la mise en ligne, qu'il ne retire jamais personne lui-même ; lui dit le défaut dans le message.
 - Ensuite : Cohérence, le Vérificateur, puis le feu vert écrit du porteur, donné la veille (D-054) ; l'envoi à Apple reste son geste (D-102 point 3).
 
 ## Décisions antérieures touchées
