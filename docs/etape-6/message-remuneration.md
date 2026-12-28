@@ -5,7 +5,8 @@ Ce qui a changé, et qui l'a demandé :
 - La réponse vient d'abord : le jeu peut espérer payer ses frais, pas vous payer (Vérificateur).
 - Les 35 € valent à partir de fin janvier ; le délégué a été décidé puis reporté ; les dépenses uniques reportées sont dites (Cohérence C1 et C3 ; Vérificateur M3 et M4). « Ces frais montent peu » devient le chiffre à 1 000 joueurs (Cohérence C2).
 - Les recettes retirent la TVA (Cohérence C4 ; chiffres de Juridique, J10) : 885 € au lieu de 1 060 € à 10 000 joueurs.
-- La licence des textes et la raison du refus de la publicité entrent dans le message (Vérificateur M6).
+- La licence des textes entre dans le message (Vérificateur M6). Depuis la passe finale (M2), la raison écrite (« des joueurs qui se savent observés ») porte sur les données ; la publicité n'est « pas recommandée », sans raison propre, comme dans la note (options 8 à 11).
+- Relecture de Cohérence sur deux lignes (`rapports/remuneration-deux-lignes-coherence.md`, compatible avec réserves) : R1 à R4 et les renvois appliqués ; O1 à O3 laissés, « écarté » gardé.
 - « Notre principal désaccord » devient « le choix le plus lourd » : personne ne défend « à votre nom » contre Juridique (Vérificateur M7). Le paragraphe suit Juridique (J11) : l'adresse n'est plus un argument, l'association peut payer au plus environ 1 400 € brut par mois.
 - « Aucune trace de qui a donné » sort de l'énoncé d'une question et devient une proposition commune, refusable ; celui qui encaisse le sait toujours (Cohérence B2 ; Juridique J12).
 - « Don » devient « contribution libre » quand l'équipe parle en son nom (Cohérence C12).
@@ -41,11 +42,11 @@ Une seule autre piste permise pourrait un jour payer une personne : vendre les t
 Nous ne savons pas ce qu'elle rapporterait.
 Pour gagner plus, il faudrait revenir sur vos engagements : publicité ou avantages payants.
 Aucun de nous ne le recommande.
-Vendre les données reste exclu : des joueurs qui se savent observés ne répondent plus sincèrement.
+Vendre ou exploiter les données reste exclu : des joueurs qui se savent observés ne répondent plus sincèrement.
 
 **Le choix le plus lourd : à quel nom recevoir l'argent.**
 À votre nom, comme vous l'avez choisi en octobre, l'argent devient un revenu à déclarer.
-Apple publierait sans doute une adresse et un téléphone sur la page du jeu, ce que vous aviez écarté en décembre.
+Apple publierait sans doute une adresse postale et un téléphone sur la page du jeu, ce que vous aviez écarté en décembre.
 L'adresse peut être une boîte postale, qui se paie.
 Notre juriste recommande une association, ce qui revient sur ce choix d'octobre.
 Elle seule permet des reçus fiscaux pour qui donne, si l'administration l'accepte.
@@ -53,7 +54,7 @@ Elle ouvre aussi la porte de la plupart des fondations.
 Elle peut vous payer, mais peu : au plus environ 1 400 € brut par mois.
 Elle demande au moins deux membres, et un nouvel accord de tous les joueurs.
 Son adresse est publique : il faudrait la fixer hors de chez vous, en mairie si elle accepte.
-Une société pourrait vous payer sans plafond, mais sans reçus fiscaux.
+Une société pourrait vous payer sans plafond, mais sans reçus fiscaux ; elle reviendrait aussi sur votre choix d'octobre.
 Nos deux autres spécialistes n'ont pas choisi de forme.
 
 **Une proposition commune.**
@@ -85,10 +86,10 @@ Question : Le jeu reste gratuit, sans publicité ni vente de données. À quoi d
 *Vient de : l'avis de notre spécialiste du jeu. Les deux autres ne la posent pas.*
 
 **2. En-tête : « La forme »**
-Question : Le jour venu, à quel nom recevoir l'argent du jeu ? Notre juriste recommande l'association si l'argent sert à faire durer le jeu, la société si vous voulez en vivre.
+Question : Le jour venu, à quel nom recevoir l'argent du jeu ? Notre juriste recommande l'association si l'argent sert à faire durer le jeu, la société si vous voulez en vivre à plein salaire.
 - **Une association d'intérêt général (Recommandé)** : reçus fiscaux et fondations, si l'administration l'accepte ; elle peut vous payer au plus environ 1 400 € brut par mois ; deux membres et un nouvel accord des joueurs.
 - **Une société** : elle peut vous payer sans plafond ; pas de reçus fiscaux, et l'argent reçu y est imposé ; un nouvel accord des joueurs.
-- **À votre nom** : le plus simple ; l'argent devient un revenu, et Apple publierait sans doute une adresse, au besoin une boîte postale payante.
+- **À votre nom** : votre choix d'octobre, et le plus simple ; l'argent devient un revenu, et Apple publierait sans doute une adresse postale, au besoin une boîte postale payante.
 - **Aucune contribution** : vous revenez sur votre choix d'octobre ; tout repose sur vous.
 
 *Vient de : l'avis de notre juriste, seul à recommander une forme. Notre spécialiste du jeu ne choisit pas. Notre spécialiste des écrans attendait cet avis.*
@@ -109,7 +110,7 @@ Question : Quand ouvrir la contribution libre ?
 
 ## Décisions antérieures touchées (par ces deux textes)
 
-- **D-042 point 1** : l'association ou la société le modifieraient. Le message le dit au porteur.
+- **D-042 point 1 et D-075 point 1** : l'association ou la société les modifieraient. Le message le dit au porteur.
 - **D-042 point 3** : « Aucune contribution » le modifierait ; elle reprend l'option écartée en octobre. La proposition « aucune trace de qui a donné » est plus stricte que la règle 4 (« ce qu'on sait de qui paie ne se croise jamais avec ce que la personne a répondu ») : elle revient au porteur, qui peut la refuser.
 - **D-043 point 3** : l'achat intégré fait d'Apple l'intermédiaire de paiement ; ce n'est pas l'une des deux exceptions de cette décision. Deux lectures, à poser au porteur avec l'écran : une troisième exception, ou le joueur paie Apple directement et le jeu ne transmet rien (Juridique).
 - **D-076 point 3** : il tombe avec tout achat intégré, à son nom comme à celui de l'association (Juridique).
