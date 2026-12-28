@@ -2,6 +2,10 @@
 
 # Les chiffres du passage entier : Back-end
 
+*Ajouts de forme de l'orchestrateur, d'après la relecture de fidélité du Vérificateur (`depart-en-journee-passage-entier-chiffres-verificateur.md`, OK avec corrections mineures, aucun écart de nombre) : la ligne de G1 ; la phrase sur les couples dans « Les unités » ; la ligne du genre 2 dans R14. Rien d'autre n'est changé.*
+
+**G1 tient** : la somme de C dit « G1 tenue », les trois autres « G1 attestée tenue ».
+
 ## G2
 
 **G2 tient.** C'est la ligne lue en premier, dans le fichier sans vol (`backend-passage-sansdelai-sansvol-somme.txt`).
@@ -34,6 +38,7 @@ Les unités :
 - « p (g) » veut dire « paires (groupes) ».
 - « p (c) » veut dire « paires (couples) ».
 - Pour R5, les paires sont des paires (monde, manche).
+- Les couples rendus par le moteur sont des journées : un monde, une issue du tirage, un horaire et une version. Pour R5, R6 et R19, ils comptent donc chaque horaire. Voir Limites.
 - Sigles des colonnes : SD = D-187 sans délai ; Av. = code d'avant.
 
 **R1 à R6**
@@ -156,6 +161,7 @@ Le moteur ne rend pas de genre 4 ni de colonne « par le moment » pour « il a 
 | | C | SD | Av. |
 |---|---|---|---|
 | R14, ancienne 5, genre 1, p (g) | 6 (8) | 0 | 33 (38) |
+| R14, ancienne 5, genre 2 | 0 | 0 | 0 |
 | R14, ancienne 5, genre 3 | 21 (28) | 0 | 72 (165) |
 | R14, ancienne 5, genre 4 | 6 (8) | 0 | 3 (10) |
 | R14, corrigée 2 et 5 | 0 | 0 | 0 |
