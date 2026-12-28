@@ -1,0 +1,69 @@
+From cf2985bb4e3ecd24c2debcd3c23157b493d82b2e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 01:11:47 +0000
+Subject: [PATCH] =?UTF-8?q?Test=20du=20clavier=20de=20R=C3=A9pondre=20:=20?=
+ =?UTF-8?q?attendre=20que=20le=20titre=20de=20l'=C3=A9cran=20ait=20la=20ma?=
+ =?UTF-8?q?in=20avant=20le=20geste=20suivant?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+L'échec intermittent de « chaque choix à la touche Espace, la main reste dessus » (application et Chrome) venait du
+test, pas du jeu. En passant à « Ton avis ? » puis à la raison, l'écran donne la main à son titre une image après le
+dessin (ecrans/repondre.js, focaliserTitre), soit 9 à 14 ms plus tard. Le test posait parfois la main sur un choix et
+pressait Espace dans cet intervalle ; le titre la lui reprenait ensuite. Aucun joueur n'agit aussi vite.
+
+Le test attend désormais, par une condition relue, que le titre de l'écran ait la main avant de toucher un choix. Il
+vérifie donc aussi cette règle à l'arrivée sur les deux écrans. Rien n'est sauté ni affaibli ; aucune attente fixe
+ajoutée ; public/ inchangé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/navigateur/repondre.test.ts | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/jeu/tests/navigateur/repondre.test.ts b/jeu/tests/navigateur/repondre.test.ts
+index 09b2418e..3cc811f6 100644
+--- a/jeu/tests/navigateur/repondre.test.ts
++++ b/jeu/tests/navigateur/repondre.test.ts
+@@ -254,6 +254,18 @@ describe('au clavier, la main reste sur le choix fait (revue de code du lot A, c
+     const e = document.activeElement;
+     return { balise: e.tagName, nom: (e.getAttribute('aria-label') || e.textContent || '').trim(), presse: e.getAttribute('aria-pressed') };
+   })()`) as Promise<{ balise: string; nom: string; presse: string | null }>;
++  /** On arrive sur l'écran `nom` : il est dessiné, puis son titre prend la main à l'image suivante (ecrans/repondre.js,
++   *  `focaliserTitre`), de 9 à 14 ms plus tard dans nos mesures. Aucun joueur ne presse une touche aussi vite ; le test,
++   *  si. Sans cette attente, il posait parfois la main sur un choix avant que le titre la prenne, et le titre la lui
++   *  reprenait, même après la touche Espace : c'était l'échec intermittent de ce test (28 décembre 2026). Si le titre ne
++   *  prend jamais la main, le test tombe. La condition est relue par `page.evaluate` : `page.waitForFunction` l'évaluerait
++   *  dans la page, ce que la politique de sécurité de la page interdit (`script-src 'self'`). */
++  const arriverSur = async (page: import('playwright-core').Page, nom: string) => {
++    await attendreEcran(page, nom);
++    const titre = `section.ecran[data-ecran="${nom}"] h1, section.ecran[data-ecran="${nom}"] h2`;
++    await attendre(async () => page.evaluate(`document.activeElement !== null && document.activeElement.matches('${titre}')`) as Promise<boolean>)
++      .catch(async () => assert.fail(`le titre de « ${nom} » n’a pas pris la main : ${JSON.stringify(await main(page))}`));
++  };
+   for (const porte of ['app', 'web'] as const) {
+     test(`${porte === 'app' ? 'l’application' : 'Chrome'} : « Ton avis ? » puis la raison, chaque choix à la touche Espace, la main reste dessus`, async () => {
+       const srv = serveur({ avant: aRepondre(), apres: enAttendant() });
+@@ -263,7 +275,7 @@ describe('au clavier, la main reste sur le choix fait (revue de code du lot A, c
+       try {
+         await attendreEcran(o.page, 'repondre');
+         await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
+-        await attendreEcran(o.page, 'avis');
++        await arriverSur(o.page, 'avis');
+         for (const nom of ['Favorable', 'Défavorable']) {
+           await o.page.getByRole('button', { name: nom, exact: true }).focus();
+           await o.page.keyboard.press('Space');
+@@ -272,7 +284,7 @@ describe('au clavier, la main reste sur le choix fait (revue de code du lot A, c
+         }
+         // Puis la raison : choisie à la touche Espace, la main y reste ; une autre aussi.
+         await o.page.getByRole('button', { name: 'Suivant' }).click();
+-        await attendreEcran(o.page, 'raison');
++        await arriverSur(o.page, 'raison');
+         for (const r of [TEXTE.raisons[1]!.texte, TEXTE.raisons[3]!.texte]) {
+           await o.page.getByRole('button', { name: r }).focus();
+           await o.page.keyboard.press('Space');
+-- 
+2.43.0
+
