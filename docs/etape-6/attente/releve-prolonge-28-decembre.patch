@@ -1,0 +1,54 @@
+From 92d4bc85b4ed77a2c80336dbc3461d7da1e71a1a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 17:08:47 +0000
+Subject: [PATCH] =?UTF-8?q?Relev=C3=A9=20:=20G3=20prolong=C3=A9e=20=C3=A0?=
+ =?UTF-8?q?=20tous=20les=20d=C3=A9nominateurs=20de=20la=20perte,=20et=20la?=
+ =?UTF-8?q?=20classe=20R13=20crois=C3=A9e=20avec=20la=20sorte=20de=20monde?=
+ =?UTF-8?q?=20(tests=20seuls)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/passage-releves.ts | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/jeu/tests/socle/passage-releves.ts b/jeu/tests/socle/passage-releves.ts
+index c2bcbcbe..466c19bd 100644
+--- a/jeu/tests/socle/passage-releves.ts
++++ b/jeu/tests/socle/passage-releves.ts
+@@ -491,7 +491,8 @@ export function releverLaFamille(f: Famille, construction: ConstructionDuCritere
+       const dims = [`horaire ${horaireEtFin}`, `version ${version}`, `sorte ${sorte}`, `en vol ${nVol}`, g.refus ? 'refus vu' : 'aucun refus vu'];
+       for (const r of g.r13.get(m) ?? []) {
+         const cl = classes[r] as string;
+-        dims.push(`premières places : ${cl}`, `premières places : ${cl} | ${c.parLeMoment ? 'par le moment' : 'pas par le moment'} | ${c.horsReference ? 'hors de la référence' : 'dans la référence'}`);
++        const fin = `premières places : ${cl} | ${c.parLeMoment ? 'par le moment' : 'pas par le moment'} | ${c.horsReference ? 'hors de la référence' : 'dans la référence'}`;
++        dims.push(`premières places : ${cl}`, fin, `${fin} | sorte ${sorte}`); // la troisième : croisement avec la sorte de monde, demandé le 28 décembre
+       }
+       for (const d of dims) { rep1.paire(d, paire); rep1.groupe(d, groupe); }
+     }
+@@ -507,11 +508,16 @@ export function releverLaFamille(f: Famille, construction: ConstructionDuCritere
+       }
+     }
+   }
++  // G3 prolongée (28 décembre) : tous les dénominateurs de la perte, paire par paire ; les 9 clés d'avant gardent leur nom.
+   const denominateurs: Record<string, string> = {};
+-  for (const x of [0, 1, 2]) {
++  for (const [x, nx] of CAS_LUS.entries()) {
+     for (const [v, nv] of VERSIONS_LUES.entries()) {
+-      const m = pertes.get(code(x, v, 0));
+-      denominateurs[`${CAS_LUS[x]} | ${nv}`] = m === undefined ? '' : [...m].filter(([, c]) => (c[0] as number) > 0).map(([k]) => k).sort((a, b2) => a - b2).map(nomDePaire).join(' ');
++      for (const [q, nq] of POPULATIONS.entries()) {
++        if (q === 3 && x !== 0) continue;
++        const m = pertes.get(code(x, v, q));
++        const cle = q === 0 && x < 3 ? `${nx} | ${nv}` : `${nx} | ${nv} | ${nq}`;
++        denominateurs[cle] = m === undefined ? '' : [...m].filter(([, c]) => (c[0] as number) > 0).map(([k]) => k).sort((a, b2) => a - b2).map(nomDePaire).join(' ');
++      }
+     }
+   }
+   const empreintes: Record<string, string> = {};
+-- 
+2.43.0
+
