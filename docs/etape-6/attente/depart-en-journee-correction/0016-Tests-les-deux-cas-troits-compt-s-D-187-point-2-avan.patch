@@ -1,0 +1,281 @@
+From f745a04f99f374725d0204edcb1de765a6c4c4f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 05:38:24 +0000
+Subject: [PATCH] =?UTF-8?q?Tests=20:=20les=20deux=20cas=20=C3=A9troits,=20?=
+ =?UTF-8?q?compt=C3=A9s=20(D-187=20point=202,=20avant=20la=20marque=20?=
+ =?UTF-8?q?=C2=AB=20journ=C3=A9e=20fix=C3=A9e=20=C2=BB)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Deux cercles réveillés à la fois : chaque journée est jugée possible ou non dans le vrai jeu (pauses de la règle 5,
+  une ou deux réponses tardives, Marie comprise ; une réponse tardive n'est jamais servie).
+- Deux entrées sans lecture entre elles : trois façons de plus, deux nouveaux cercles de trois proches (un cercle de
+  deux proches dort le jour où Marie y entre).
+- Les écarts visibles sont classés : une manche de moins, une manche à la place d'une autre, un proche proposé nulle
+  part que la référence propose.
+- Le jour d'une entrée : les nouveaux cercles sautés et le second compte par taille du cercle ; chaque proche du
+  second compte est dit « déjà sûr avant l'entrée » ou non.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/journee-du-serveur.ts   |   5 ++
+ jeu/tests/socle/piste-sans-base.test.ts | 110 +++++++++++++++++++++---
+ 2 files changed, 103 insertions(+), 12 deletions(-)
+
+diff --git a/jeu/tests/socle/journee-du-serveur.ts b/jeu/tests/socle/journee-du-serveur.ts
+index e3706f07..93a3ffda 100644
+--- a/jeu/tests/socle/journee-du-serveur.ts
++++ b/jeu/tests/socle/journee-du-serveur.ts
+@@ -128,6 +128,11 @@ export class Journee {
+     }
+     return this.vue();
+   }
++  /** La vue de `vue()`, sans rien écrire (sans demande). */
++  vueSansEcrire(): Map<string, string> {
++    return new Map(SANS_BASE.composer(this.j(), this.hasard, this.laPiste())
++      .map((v) => [v.cercle.id, v.lue !== null ? `${v.lue.cartes.length}/${[...v.visages].sort().join(',')}` : v.statut]));
++  }
+   vue(): Map<string, string> {
+     return new Map(this.lire().map((v) => [v.cercle.id, v.lue !== null ? `${v.lue.cartes.length}/${[...v.visages].sort().join(',')}` : v.statut]));
+   }
+diff --git a/jeu/tests/socle/piste-sans-base.test.ts b/jeu/tests/socle/piste-sans-base.test.ts
+index ae212cc9..213c86c2 100644
+--- a/jeu/tests/socle/piste-sans-base.test.ts
++++ b/jeu/tests/socle/piste-sans-base.test.ts
+@@ -4,7 +4,7 @@
+ 
+ import assert from 'node:assert/strict';
+ import { describe, test } from 'node:test';
+-import { creerTirage, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
++import { creerTirage, REGLES, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
+ import { SANS_BASE } from '../../src/serveur/routes/deviner.ts';
+ import { alea, rep } from '../regles/aides.ts';
+ import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
+@@ -122,6 +122,54 @@ const QUAND: readonly { nom: string; avant: (x: Journee) => void }[] = [
+ const TOUS = process.env.TOUS_LES_TIRAGES === 'oui';
+ const issues = <R>(repli: Hasard, jouer: (h: Hasard) => R): R[] => (TOUS ? toutesLesIssues(repli, jouer) : [jouer(repli)]);
+ 
++/**
++ * Deux cercles endormis peuvent-ils se réveiller au même calcul, dans le vrai jeu ? Un cercle dort sous trois membres
++ * hors pause (règle 5, Marie comprise) ; entre 18h00 et 18h11, seule une réponse tardive au texte de la veille (jusqu'à
++ * 18h10) sort un membre de la pause et réveille ses cercles (serveur/eveil.ts). Une réponse tardive n'est jamais servie
++ * (regles/cartes.ts). Un proche qui a répondu à temps est hors pause ; les autres, et Marie, en pause ou non, la même
++ * pour tous leurs cercles. On cherche des pauses et une ou deux réponses tardives qui laissent mes autres cercles
++ * éveillés, endorment les deux avant et les réveillent après. Rend le cas le plus simple trouvé.
++ */
++function reveilPossible(cercles: readonly CercleLu[], endormis: readonly string[], reponses: ReadonlyMap<IdMembre, ReponseDuJour>): string {
++  const libres = [...new Set(cercles.flatMap((c) => c.membres.map((m) => m.joueur)))].filter((p) => !reponses.has(p));
++  const actifs = (c: CercleLu, enPause: ReadonlySet<string>) => c.membres.filter((m) => !enPause.has(m.joueur)).length;
++  const genres: string[] = [];
++  for (let masque = 0; masque < 2 ** libres.length; masque++) {
++    const pause = new Set(libres.filter((_p, i) => (masque >> i) & 1));
++    const enPause = [...pause];
++    const reveils = [...enPause.map((p) => [p]), ...enPause.flatMap((p, i) => enPause.slice(i + 1).map((q) => [p, q]))];
++    for (const l of reveils) {
++      const apres = new Set(enPause.filter((p) => !l.includes(p)));
++      const tient = cercles.every((c) => (endormis.includes(c.id)
++        ? actifs(c, pause) < REGLES.membresEveilles && actifs(c, apres) >= REGLES.membresEveilles
++        : actifs(c, pause) >= REGLES.membresEveilles));
++      if (!tient) continue;
++      const mariePause = pause.has('Marie') && !l.includes('Marie');
++      genres.push(l.length === 2 ? 'b. deux réponses tardives' : l[0] === 'Marie' ? 'a. une réponse tardive de Marie (en pause jusque-là)'
++        : mariePause ? 'a. une réponse tardive d’un proche, Marie en pause' : 'a. une réponse tardive d’un proche, Marie hors pause');
++    }
++  }
++  return genres.length === 0 ? 'c. impossible (les membres actifs ne le permettent pas)' : [...genres].sort((x, y) => ORDRE_DES_REVEILS.indexOf(x) - ORDRE_DES_REVEILS.indexOf(y))[0] as string;
++}
++const ORDRE_DES_REVEILS = ['a. une réponse tardive d’un proche, Marie hors pause', 'a. une réponse tardive de Marie (en pause jusque-là)', 'a. une réponse tardive d’un proche, Marie en pause', 'b. deux réponses tardives'];
++
++/** Le genre d'un écart visible entre la vue finale du serveur et celle de la référence (Game design, deux cas étroits). */
++function classer(cercles: readonly CercleLu[], serveur: ReadonlyMap<string, string>, reference: ReadonlyMap<string, string>): string {
++  const aCartes = (v: ReadonlyMap<string, string>) => new Set([...v].filter(([, x]) => /^[1-9]/.test(x)).map(([c]) => c));
++  const s = aCartes(serveur);
++  const r = aCartes(reference);
++  const videes = [...r].filter((c) => !s.has(c)).length;
++  const gardees = [...s].filter((c) => !r.has(c)).length;
++  if (videes > gardees) return 'la piste saute une manche que la référence garde (une manche de moins)';
++  if (gardees > videes) return 'la piste garde une manche que la référence saute (une manche de plus)';
++  if (videes > 0) return 'une manche sautée à la place d’une autre (autant de manches)';
++  const ds = defauts(cercles, serveur).nullePart;
++  const dr = defauts(cercles, reference).nullePart;
++  if (ds.some((p) => !dr.includes(p))) return 'les mêmes manches ; un proche proposé nulle part que la référence propose';
++  if (dr.some((p) => !ds.includes(p))) return 'les mêmes manches ; un proche que la référence ne propose nulle part, proposé par la piste';
++  return 'les mêmes manches, personne nulle part de plus : un autre tirage (cartes ou visages)';
++}
++
+ describe('hors du délai, sur le code du serveur, sans base (texte unique du critère, article 10 ; consigne, points 2 et 4)', () => {
+   // Une journée jouée deux fois au même tirage : par le serveur, et par la référence (la piste jamais après la première
+   // demande qui suit le délai). `script` reçoit la journée et la rend jouée ; il rend aussi ce qu'il faut comparer.
+@@ -136,10 +184,11 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+ 
+   // Le jour d'une entrée, mesuré une fois pour deux tests : ce qui est exigé et tient, et le second compte, qui ne tient
+   // pas à la lettre de la dernière puce de D-187 point 2 (en attente du porteur, point 8).
+-  let entree: Map<string, { couples: number; sautes: number; bougent: string[]; deux: string[]; nullePart: Map<string, number>; exemples: string[]; ecarts: string[] }> | null = null;
++  type MesureDeLEntree = { couples: number; sautes: number; sautesA3: number; couplesA3: number; bougent: string[]; deux: string[]; nullePart: Map<string, number>; exemples: string[]; ecarts: string[] };
++  let entree: Map<string, MesureDeLEntree> | null = null;
+   const mesurerLEntree = () => {
+     if (entree !== null) return entree;
+-    const parQuand = new Map(QUAND.map((q) => [q.nom, { couples: 0, sautes: 0, bougent: [] as string[], deux: [] as string[], nullePart: new Map<string, number>(), exemples: [] as string[], ecarts: [] as string[] }]));
++    const parQuand = new Map(QUAND.map((q): [string, MesureDeLEntree] => [q.nom, { couples: 0, sautes: 0, sautesA3: 0, couplesA3: 0, bougent: [], deux: [], nullePart: new Map(), exemples: [], ecarts: [] }]));
+     for (const f of FAMILLES_FIGEES) {
+       const cercles = lesCercles(f);
+       for (const n of nouveauxCercles(f)) {
+@@ -154,16 +203,24 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+               q.avant(x);
+               const avant = x.ouvertes();
+               const placesAvant = new Map(x.places);
++              const vueAvant = x.vueSansEcrire();
+               x.maintenant = a18h(120);
+               x.cercles = [...x.cercles, nouveau];
+               const vue = x.finir(a18h(180));
+               const d = defauts(x.cercles, vue);
+-              const genres = d.nullePart.map((p) => `${x.reponses.has(p) ? 'a répondu' : 'sans réponse'}, sa place d'avant l'entrée ${placesAvant.get(p) === undefined ? 'aucune' : placesAvant.get(p) === null ? '« nulle part »' : 'dans un cercle'}`);
++              // Déjà sûr avant l'entrée : toutes ses manches étaient sautées (« Rien à deviner »), Marie savait déjà qu'il
++              // n'avait pas répondu à temps (un proche qui a répondu a sa carte dans une de ses manches).
++              const sur = (p: string) => cercles.filter((c) => c.membres.some((m) => m.joueur === p)).every((c) => vueAvant.get(c.id) === 'rien');
++              const genres = d.nullePart.map((p) => `${x.reponses.has(p) ? 'a répondu' : 'sans réponse'}, sa place d'avant l'entrée ${placesAvant.get(p) === undefined ? 'aucune' : placesAvant.get(p) === null ? '« nulle part »' : 'dans un cercle'}, ${sur(p) ? 'déjà sûr avant l’entrée' : 'PAS sûr avant l’entrée'}, nouveau cercle de ${n.membres.length} proches`);
+               return { bouge: bouge(avant, x.ouvertes()), d, genres, saute: vue.get('Nouveau') === 'rien', etat: x.etat() };
+             }))) {
+               const ici = `famille ${f.numero}, ${n.nom} (${n.membres.join(', ')}), ${code}`;
+               r.couples += 1;
+               if (serveur.saute) r.sautes += 1;
++              if (n.membres.length >= 3) {
++                r.couplesA3 += 1;
++                if (serveur.saute) r.sautesA3 += 1;
++              }
+               for (const b of serveur.bouge) r.bougent.push(`${ici} : ${b}`);
+               for (const p of serveur.d.deux) r.deux.push(`${ici} : ${p}`);
+               for (const [i, g] of serveur.genres.entries()) {
+@@ -183,7 +240,7 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+   test('le jour d’une entrée : rien ne bouge dans une manche ouverte, un proche n’est que dans une manche ; la vue est celle de la référence (les places gardées, le nouveau cercle calculé privé des proches déjà placés)', (t) => {
+     const parQuand = mesurerLEntree();
+     for (const [nom, r] of parQuand) {
+-      t.diagnostic(`${nom} : ${r.couples} couples, ${r.sautes} nouveaux cercles sautés (« Rien à deviner »), ${r.bougent.length} manches ouvertes qui bougent, ${r.deux.length} proches dans deux manches, ${r.ecarts.length} écarts à la référence`);
++      t.diagnostic(`${nom} : ${r.couples} couples, ${r.sautes} nouveaux cercles sautés (« Rien à deviner »), dont ${r.sautesA3} sur ${r.couplesA3} avec trois proches (un cercle de deux proches dort le jour où Marie y entre : elle n'y compte pas, l'éveil ne juge que les membres arrivés avant 18h la veille), ${r.bougent.length} manches ouvertes qui bougent, ${r.deux.length} proches dans deux manches, ${r.ecarts.length} écarts à la référence`);
+     }
+     assert.deepEqual([...parQuand.values()].map((r) => [r.bougent.slice(0, 2), r.deux.slice(0, 2), r.ecarts.slice(0, 2)]), QUAND.map(() => [[], [], []]));
+   });
+@@ -193,7 +250,8 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+   }, (t) => {
+     const parQuand = mesurerLEntree();
+     for (const [nom, r] of parQuand) {
+-      t.diagnostic(`${nom} : ${[...r.nullePart.values()].reduce((a, b) => a + b, 0)} (monde, proche) proposés nulle part : ${[...r.nullePart].map(([g, k]) => `${k} ${g}`).join(' ; ')}`);
++      t.diagnostic(`${nom} : ${[...r.nullePart.values()].reduce((a, b) => a + b, 0)} (monde, proche) proposés nulle part :`);
++      for (const [g, k] of [...r.nullePart].sort()) t.diagnostic(`  ${k} ${g}`);
+       for (const e of r.exemples) t.diagnostic(`  par exemple ${e}`);
+     }
+     assert.deepEqual([...parQuand.values()].map((r) => r.nullePart.size), QUAND.map(() => 0));
+@@ -294,10 +352,11 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+     assert.deepEqual(ecarts.slice(0, 3), []);
+   });
+ 
+-  let signe: { lignes: string[]; tous: string[]; coins: string[] } | null = null;
++  let signe: { lignes: string[]; tous: string[]; coins: string[]; parRealisme: string[] } | null = null;
+   const mesurerLeSigne = () => (signe ??= mesurerLeSigneUneFois());
+   const mesurerLeSigneUneFois = () => {
+-    type Evenement = { nom: string; variantes: (f: FamilleFigee, cercles: readonly CercleLu[]) => { nom: string; endormis?: readonly string[]; faire: (x: Journee) => void }[] };
++    type Variante = { nom: string; endormis?: readonly string[]; faire: (x: Journee) => void; realisme?: (reponses: ReadonlyMap<IdMembre, ReponseDuJour>) => string };
++    type Evenement = { nom: string; variantes: (f: FamilleFigee, cercles: readonly CercleLu[]) => Variante[] };
+     const sans = (c: CercleLu, p: string): CercleLu => ({ ...c, membres: c.membres.filter((m) => m.joueur !== p) });
+     const avec = (c: CercleLu, p: string): CercleLu => ({ ...c, membres: [...c.membres, { membre: `${c.id}:${p}`, joueur: p, pseudo: p, rond: 'r', jourArrivee: D }] });
+     const EVENEMENTS: readonly Evenement[] = [
+@@ -311,12 +370,20 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+       // Deux entrées sans lecture d'Aujourd'hui entre elles (deux liens d'invitation de suite : l'entrée ne fixe rien),
+       // les deux nouveaux cercles partageant un proche nouveau, Nina, qui a répondu ou non.
+       { nom: 'deux entrées entre deux calculs', variantes: (f) => {
+-        const [a, , , b] = nouveauxCercles(f) as { membres: string[] }[];
++        const [a, , , b, c] = nouveauxCercles(f) as { membres: string[] }[];
+         const vieux = (n: { membres: string[] }) => n.membres.filter((p) => p !== 'Nina' && p !== 'Omar');
++        const [o1, o2, o3] = (c as { membres: string[] }).membres as [string, string, string];
++        // Un nouveau cercle de deux proches dort le jour où Marie y entre (l'éveil ne juge que les membres arrivés avant
++        // 18h la veille, Marie n'y compte pas) : les deux premières façons ne se voient pas dans le vrai jeu ; les trois
++        // dernières, oui (deux cercles de trois proches, éveillés si ces trois proches sont hors pause).
+         return [true, false].flatMap((repondu) => [
+           { nom: `Nouveau (${[...vieux(a as never), 'Nina'].join(', ')}), Autre (${[...vieux(b as never), 'Nina'].join(', ')})`, cercles: [[...vieux(a as never), 'Nina'], [...vieux(b as never), 'Nina']] },
+           { nom: `Nouveau (${[...vieux(b as never), 'Nina'].join(', ')}), Autre (Nina, Omar)`, cercles: [[...vieux(b as never), 'Nina'], ['Nina', 'Omar']] },
++          { nom: `Nouveau (${o1}, Nina, Omar), Autre (${o2}, Nina, Omar)`, cercles: [[o1, 'Nina', 'Omar'], [o2, 'Nina', 'Omar']] },
++          { nom: `Nouveau (${o1}, ${o2}, Nina), Autre (${o3}, Nina, Omar)`, cercles: [[o1, o2, 'Nina'], [o3, 'Nina', 'Omar']] },
++          { nom: `Nouveau (${o1}, ${o2}, Nina), Autre (${o1}, ${o3}, Nina)`, cercles: [[o1, o2, 'Nina'], [o1, o3, 'Nina']] },
+         ].map((v) => ({
++          realisme: () => (v.cercles.every((k) => k.length >= 3) ? 'deux nouveaux cercles de trois proches (possible)' : 'un nouveau cercle de deux proches (il dort ce jour-là : impossible)'),
+           nom: `${v.nom}, Nina ${repondu ? 'a répondu' : 'sans réponse'}`, faire: (x: Journee) => {
+             x.cercles = [...x.cercles, cercleLu('Nouveau', ['Marie', ...(v.cercles[0] as string[])]), cercleLu('Autre', ['Marie', ...(v.cercles[1] as string[])])];
+             if (repondu) x.reponses.set('Nina', { reponse: rep('N · R2') });
+@@ -332,6 +399,7 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+       })) },
+       { nom: 'deux cercles réveillés à la fois', variantes: (_f, cercles) => cercles.flatMap((c, i) => cercles.slice(i + 1).map((d) => ({
+         nom: `${c.id} et ${d.id} se réveillent`, endormis: [c.id, d.id], faire: (x: Journee) => { x.cercles = x.cercles.map((k) => (k.id === c.id || k.id === d.id ? { ...k, eveille: true } : k)); },
++        realisme: (reponses: ReadonlyMap<IdMembre, ReponseDuJour>) => reveilPossible(cercles, [c.id, d.id], reponses),
+       }))) },
+       { nom: 'une réponse enregistrée après la fixation', variantes: (f) => f.proches.map((p) => ({
+         nom: `la réponse de ${p}`, faire: (x: Journee) => { if (!x.reponses.has(p)) x.reponses.set(p, { reponse: rep('TF · R2') }); },
+@@ -340,10 +408,12 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+     const lignes: string[] = [];
+     const tous: string[] = [];
+     const coins: string[] = [];
++    const parRealisme: string[] = [];
+     for (const e of EVENEMENTS) {
+       let couples = 0;
+       let signe = 0;
+       let vus = 0;
++      const realismes = new Map<string, { journees: number; ecarts: number; visibles: Map<string, number> }>();
+       const ecarts: string[] = [];
+       const bougent: string[] = [];
+       for (const f of FAMILLES_FIGEES) {
+@@ -364,14 +434,23 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+                 const apres = x.etat();
+                 x.finir(a18h(360));
+                 const quittes = cercles.filter((c) => !x.cercles.some((k) => k.id === c.id)).map((c) => c.id);
+-                return { signe: s, apres, fin: x.etat(), vu: x.visible(), bouge: e.nom.startsWith('départ') ? [] : bouge(avant, x.ouvertes(), quittes) };
++                return { signe: s, apres, fin: x.etat(), vu: x.visible(), vue: x.vueSansEcrire(), cercles: x.cercles, bouge: e.nom.startsWith('départ') ? [] : bouge(avant, x.ouvertes(), quittes) };
+               }))) {
+                 couples += 1;
+                 if (o.serveur.signe) signe += 1;
+                 const ici = `famille ${f.numero}, ${v.nom}, ${code}, ${d.nom}`;
++                const genre = v.realisme?.(reponses) ?? '';
++                const r = realismes.get(genre) ?? { journees: 0, ecarts: 0, visibles: new Map<string, number>() };
++                realismes.set(genre, r);
++                r.journees += 1;
+                 if (o.serveur.apres !== o.reference.apres || o.serveur.fin !== o.reference.fin) {
+                   ecarts.push(`${ici} :\n    serveur   ${o.serveur.fin}\n    référence ${o.reference.fin}`);
+-                  if (o.serveur.vu !== o.reference.vu) vus += 1;
++                  r.ecarts += 1;
++                  if (o.serveur.vu !== o.reference.vu) {
++                    vus += 1;
++                    const k = classer(o.serveur.cercles, o.serveur.vue, o.reference.vue);
++                    r.visibles.set(k, (r.visibles.get(k) ?? 0) + 1);
++                  }
+                 }
+                 for (const b of o.serveur.bouge) bougent.push(`${ici} : ${b}`);
+               }
+@@ -380,10 +459,16 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+         }
+       }
+       lignes.push(`${e.nom} : ${couples} journées, dont ${signe} où le signe tient avant l'événement ; ${ecarts.length} écarts à la référence, dont ${vus} visibles à la fin (cartes, visages d'une manche à cartes, statut) ; ${bougent.length} manches ouvertes qui bougent`);
++      if (COINS.includes(e.nom)) {
++        for (const [g, r] of [...realismes].sort()) {
++          parRealisme.push(`${e.nom}, ${g} : ${r.journees} journées, ${r.ecarts} écarts, dont ${[...r.visibles.values()].reduce((a, b) => a + b, 0)} visibles`);
++          for (const [k, n] of [...r.visibles].sort()) parRealisme.push(`    ${n} : ${k}`);
++        }
++      }
+       if (COINS.includes(e.nom)) coins.push(...ecarts.slice(0, 2), ...bougent.slice(0, 2));
+       else tous.push(...ecarts.slice(0, 2), ...bougent.slice(0, 2));
+     }
+-    return { lignes, tous, coins };
++    return { lignes, tous, coins, parRealisme };
+   };
+   const COINS = ['deux entrées entre deux calculs', 'deux cercles réveillés à la fois'];
+ 
+@@ -399,6 +484,7 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+   }, (t) => {
+     const m = mesurerLeSigne();
+     for (const l of m.lignes.filter((x) => COINS.some((c) => x.startsWith(c)))) t.diagnostic(l);
++    for (const l of m.parRealisme) t.diagnostic(l);
+     for (const x of m.coins.slice(0, 4)) t.diagnostic(x);
+     assert.deepEqual(m.coins, []);
+   });
+-- 
+2.43.0
+
