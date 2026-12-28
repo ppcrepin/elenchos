@@ -4,7 +4,7 @@
 
 **Calendrier, inchangé.** Rien ne part pendant la relecture d'Apple (D-102 point 2, D-163, D-181 point 6). Même après la réponse d'Apple, la révocation reste éteinte : l'outil observe seulement. Elle ne s'allume que sur deux conditions :
 - un journal réel a été lu ;
-- le porteur a donné son accord permanent.
+- le porteur a donné son accord, une fois pour toutes, qu'il peut retirer à tout moment. Après la sortie, toute mise en ligne suit les règles revenues : feu vert écrit la veille, jamais de 15h à 19h ni le dimanche (D-054, D-075).
 
 *Ajout de l'orchestrateur, d'après le Vérificateur (`rapports/limite-des-certificats-reprise-verificateur.md`, correction 2) :* le mode observer ne répare rien : il regarde. Avec deux certificats en place aujourd'hui, la prochaine fabrication envoyée passe ; la suivante sera refusée par Apple, comme le 28 décembre. C'est sur cette exécution refusée que le journal écrira « révoquerait ». Les états des versions, eux, se lisent dès la première exécution.
 
@@ -58,14 +58,14 @@ Le mode observer les montre au journal avant toute révocation.
 - Une fois allumé, l'outil modifie D-096 point 1 (« il est gardé sinon ») : un certificat gardé pourra être révoqué par l'outil, une fois sorti des protections.
 - L'accord à demander est permanent : il autorise l'outil à révoquer seul, à chaque fabrication, sur le compte du porteur (D-102 point 3). La question part en QCM, après un message seul (D-082).
 - Rien ne part pendant la relecture : D-102 point 2, D-163, D-181 point 6.
-- Le mode observer ne fait que lire le compte, mais c'est une correction du code : sa mise en ligne demande quand même un nouvel accord (D-096).
-- `chemin-app-store.md`, partie 9 point 4, est à confirmer par Cohérence.
+- Le mode observer ne révoque rien, mais il lit sur le compte Apple du porteur plus que l'accord du 23 décembre ne couvrait (D-096 point 1, « et rien de plus ») : sa mise en ligne demande l'« allez-y » écrit du porteur, sur une annonce qui le dit (D-102 points 2 et 3). Le précédent du code éteint (D-105 point 4) ne vaut pas ici : ce code lit. *(Correction de Cohérence.)*
+- `chemin-app-store.md`, partie 9 point 4 : confirmé par Cohérence. En mode observer, ses deux phrases restent vraies. Une fois la révocation allumée, « Chaque version envoyée garde le sien » et « par un geste séparé » deviennent inexactes, comme la ligne 16 du tableau de la partie 5 : le chemin se corrige ce jour-là, et le message du second accord le dit.
 
 **9. Le QCM au porteur.** Il revient à UX, pas à moi. Je ne propose qu'un changement de moment : la question se pose après lecture du journal réel, pas avant.
 
 **10. Le chemin des correctifs.** Je n'écris rien hors de mon worktree. L'orchestrateur les a copiés dans `docs/etape-6/attente/limite-des-certificats/`.
 
-**11. Le message du refus 409. Fait.** Il dit maintenant « (guide à mettre à jour avant de le renvoyer : docs/etape-6/sortie/retirer-un-certificat.md ; ne jamais toucher aux certificats gardés écrits plus haut) ». En mode observer, il le précise aussi. Le guide est à récrire le jour où il resservira, avec les numéros et les dates du moment.
+**11. Le message du refus 409. Fait.** Il dit maintenant « (guide à mettre à jour avant de le renvoyer : docs/etape-6/sortie/retirer-un-certificat.md ; ne jamais toucher aux certificats gardés écrits plus haut) ». En mode observer, il le précise aussi. Le guide est à récrire avant la réponse d'Apple, sur l'état d'aujourd'hui (la 25 et la 28 en place), puis à redater le jour où il sert (chemin, partie 5, ligne 16 : « un geste écrit d'avance ») : en mode observer, c'est lui qui lève le blocage. *(Correction de Cohérence.)*
 
 **Les tests manquants 5 et 6 de sa partie 3. Faits.**
 - Une révocation refusée par Apple est écrite au journal, puis la création est tentée, refusée ou réussie selon la place.
@@ -86,7 +86,7 @@ Depuis `jeu/` du worktree :
 
 - Commit `9e04e5f0862c1c607db71b982548ee6ce1411a81`, sur la branche `worktree-agent-ab013d78c0462b690`, au-dessus de `4d4cec58`. Base : `cbe60f11`. Rien n'est poussé.
 - Correctif de la reprise : `docs/etape-6/attente/limite-des-certificats/0001-Certificat-du-jour-la-limite-des-certificats-reprise.patch`
-- Les deux commits ensemble, à appliquer avec `git am` : `docs/etape-6/attente/limite-des-certificats/cumul.patch`
+- Les trois commits ensemble (depuis les ajouts), à appliquer avec `git am` : `docs/etape-6/attente/limite-des-certificats/cumul.patch`
 - Fichiers changés :
   - `jeu/outils/fabrication/certificat-du-jour.ts`
   - `jeu/tests/socle/certificat-du-jour-sans-base.test.ts`
