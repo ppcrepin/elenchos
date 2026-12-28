@@ -107,3 +107,13 @@ Inscrit par l'orchestrateur vers 10h (`depart-en-journee-critere-controles.md`, 
 **Une limite de plus, avant le premier chiffre** (Game design) : un refus juste avant 18h00:21, relu juste après, n'est dans aucun horaire. Ce n'est pas une réponse enregistrée : c'est le délai qui s'achève entre les deux demandes. Il ne se produit que sous C, donc au cœur de la règle jugée. Le Vérificateur dit s'il faut le jouer.
 
 Les articles 4, 5, 6 et 13 ne bougent pas ; l'article 13 reçoit un rangement, pas une règle.
+
+## Sixième ajout du 28 décembre : le passage de 18h00:21 (Vérificateur)
+
+Inscrit par l'orchestrateur vers 10h05 (`depart-en-journee-sixieme-cas-verificateur.md`). Le Vérificateur signe la définition retouchée du cinquième ajout, la règle de compte (« la réunion ») et les trois contrôles plantés ; il confirme le premier refus seulement et ne demande pas la voie intermédiaire.
+
+- **Le complément joue aussi deux horaires de plus** (Game design proposait d'en faire une limite et laissait le choix au Vérificateur ; il les ajoute au complément) : « Le complément joue aussi deux horaires de plus, avec la fin a, sur les six cas : H5 ter : comme H5, retour à 18h00:20. L'ouverture est reçue à 18h00:20. Si elle est refusée, sa relecture est reçue à 18h00:21, après le délai. H7 ter : comme H7, « Continuer » à 18h00:20, avec la même règle pour la relecture. Leurs chiffres bloquent comme le reste du complément. Back-end donne, avant tout chiffre, le nombre de refus reçus à 18h00:20 dans ces deux horaires ; s'il est nul, le passage n'est pas joué et cela se dit. » Si le moteur ne peut pas séparer un refus de sa relecture, Back-end le dit avant le premier chiffre, et la question revient au Vérificateur. Le coût se donne avant le premier chiffre.
+- **Limite du premier chiffre** : « Le premier chiffre ne joue pas un refus reçu juste avant 18h00:21 et relu juste après. Un zéro au premier chiffre ne dit rien de ce passage ; le complément le joue. »
+- **Une contradiction à lever avant le complément, pas avant C** : Front-end écrit qu'une lecture arrivée après la relecture du refus lève le frein toute seule ; Back-end a vu, dans Chromium, le frein tenir dans les deux ordres (le second ordre étant sa lecture du journal). « Avant tout chiffre du complément, Front-end et Back-end disent ensemble si une lecture arrivée après la relecture du refus lève le frein. Si oui, les deux ordres sont joués. »
+- « C reste, par délégation » attend le complément entier, ces deux horaires compris. Les articles 4, 5, 6 et 13 ne bougent pas.
+- C se lance quand Front-end a rendu sa ligne sur le retour d'onglet et que Cohérence a relu le cinquième ajout.
