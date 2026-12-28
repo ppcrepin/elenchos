@@ -520,6 +520,90 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     }
   });
 
+  test('Famille refusée, Amis ouverte et validée ; la réponse de « Valider » présente Famille, pas encore ouverte : elle s’ouvre sans rechargement', async () => {
+    // Seconde revue de code, constat 1 : l'Aujourd'hui rendu par un geste réussi compte comme un chargement neuf.
+    const A = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 2 });
+    const B = aujourdhui({ type: 'deviner', ouverte: false, cercle: AMIS, rang: 1, total: 1 });
+    let rendre = (_a: Aujourdhui) => {};
+    let ouverteA: Aujourdhui | null = null;
+    const srv = serveur({ avant: A, ouverte: manche({ cercle: AMIS }), apresValider: A, geste: (n, route) => {
+      if (route !== 'POST /api/deviner/ouvrir') return undefined;
+      if (n === 1) { rendre(B); return erreur('etape_incorrecte', 409); }
+      if (n === 2) return undefined;
+      ouverteA = aujourdhui(manche({ cercle: FAMILLE, rang: 1, total: 2 }));
+      rendre(ouverteA);
+      return enveloppe(ouverteA);
+    } });
+    rendre = srv.remettre;
+    const cercles = () => srv.corpsDe('POST /api/deviner/ouvrir').map((c) => (c as { cercle: string }).cercle);
+    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      // Famille refusée ; Amis présentée, s'ouvre ; le joueur la joue jusqu'à « Valider ».
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id]);
+      for (let i = 1; i <= 2; i += 1) {
+        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+        await attendre(async () => (await lireRangee(o.page)).courante === i);
+      }
+      const valider = o.page.getByRole('button', { name: 'Valider' });
+      await attendre(async () => (await valider.getAttribute('aria-disabled')) === null);
+      const lectures = aujourdhuis();
+      await valider.click();
+      // La réponse de « Valider » présente Famille, pas encore ouverte : elle s'ouvre, sans nouvelle lecture d'Aujourd'hui.
+      await attendre(async () => cercles().length === 3);
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id, FAMILLE.id]);
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      assert.equal(await o.page.locator('section.ecran .hier-cercle').innerText(), FAMILLE.nom);
+      await o.page.waitForTimeout(600);
+      assert.equal(cercles().length, 3);
+      assert.equal(aujourdhuis(), lectures);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('la même, puis Famille refusée de nouveau (`trop_de_demandes`) après « Valider » : pas de boucle ; elle repart au chargement suivant', async () => {
+    // Le frein porte l'heure du dernier Aujourd'hui reçu, chargé ou rendu par un geste : sans cela, l'Aujourd'hui de
+    // « Valider », plus récent que le frein, relancerait l'ouverture après chaque refus, sans fin.
+    const A = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 2 });
+    const B = aujourdhui({ type: 'deviner', ouverte: false, cercle: AMIS, rang: 1, total: 1 });
+    let rendre = (_a: Aujourdhui) => {};
+    const srv = serveur({ avant: A, ouverte: manche({ cercle: AMIS }), apresValider: A, geste: (n, route) => {
+      if (route !== 'POST /api/deviner/ouvrir') return undefined;
+      if (n === 1) { rendre(B); return erreur('etape_incorrecte', 409); }
+      if (n === 2) return undefined;
+      if (n === 4) return erreur('trop_de_demandes', 429);
+      const ouverteA = aujourdhui(manche({ cercle: FAMILLE, rang: 1, total: 2 }));
+      rendre(ouverteA);
+      return enveloppe(ouverteA);
+    } });
+    rendre = srv.remettre;
+    const cercles = () => srv.corpsDe('POST /api/deviner/ouvrir').map((c) => (c as { cercle: string }).cercle);
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api: srv.repondre });
+    try {
+      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
+      for (let i = 1; i <= 2; i += 1) {
+        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
+        await attendre(async () => (await lireRangee(o.page)).courante === i);
+      }
+      const valider = o.page.getByRole('button', { name: 'Valider' });
+      await attendre(async () => (await valider.getAttribute('aria-disabled')) === null);
+      await valider.click();
+      await attendre(async () => cercles().length === 3 && (await ligne(o.page)) !== '');
+      await o.page.waitForTimeout(800);
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id, FAMILLE.id]);
+      // Un retour au premier plan : elle repart, une fois, et s'ouvre.
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.locator('section.ecran .hier-cercle', { hasText: FAMILLE.nom }).waitFor({ timeout: 5000 });
+      assert.deepEqual(cercles(), [FAMILLE.id, AMIS.id, FAMILLE.id, FAMILLE.id]);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
   test('deux cercles refusés tour à tour (`etape_incorrecte`) : un refus ne lève pas le frein de l’autre ; une ouverture par chargement, puis la manche s’ouvre', async () => {
     // À chaque refus, le serveur passe à l'autre cercle : Famille, puis Amis, puis Famille… (revue de code, constat 5).
     const A = aujourdhui({ type: 'deviner', ouverte: false, cercle: FAMILLE, rang: 1, total: 1 });
@@ -567,14 +651,19 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
     let page: import('playwright-core').Page | null = null;
     let lacher = () => {};
     const retenue = new Promise<void>((r) => { lacher = r; });
+    // La relecture du refus : la première lecture d'Aujourd'hui demandée après la réponse au refus, quel que soit le
+    // nombre de lectures du démarrage (seconde revue, constat 8).
+    let refusRendu = false;
+    let oublie = false;
     const api = async (d: Demande) => {
       const ouverture = d.route === 'POST /api/deviner/ouvrir';
       // Les ouvertures de la nouvelle session ne répondent pas, et le serveur ne les applique pas : la manche reste à
       // ouvrir.
       if (ouverture && ouvertures() > 0) { srv.recus.push({ route: d.route, corps: d.corps }); return null; }
       const r = srv.repondre(d);
-      if (ouverture) { await retenue; return r; }
-      if (d.route === 'GET /api/aujourdhui' && aujourdhuis() === 2 && page !== null) {
+      if (ouverture) { await retenue; refusRendu = true; return r; }
+      if (d.route === 'GET /api/aujourdhui' && refusRendu && !oublie && page !== null) {
+        oublie = true;
         await page.evaluate(`import(new URL('ecrans/deviner.js', location.href).href).then((m) => { m.oublierDeviner(); })`);
       }
       return r;
@@ -585,6 +674,7 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
       await attendre(async () => ouvertures() === 1);
       lacher();
       await attendre(async () => ouvertures() === 2 && (await ligne(o.page)).startsWith('Pas encore envoyé. Garde'));
+      assert.equal(oublie, true);
       const avant = aujourdhuis();
       await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
       await attendre(async () => aujourdhuis() > avant);
@@ -644,12 +734,14 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
       // La manche s'ouvre, « Valider » sur la dernière réponse ; Répondre vient, et la réponse part.
       await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
       assert.equal(ouvertures(), 2);
-      for (let i = 0; i < 2; i += 1) {
+      // La rangée et la garde de « Valider » attendues sur leur état, pas sur un délai (seconde revue, constat 7).
+      for (let i = 1; i <= 2; i += 1) {
         await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
-        await o.page.waitForTimeout(100);
+        await attendre(async () => (await lireRangee(o.page)).courante === i);
       }
-      await o.page.waitForTimeout(700);
-      await o.page.getByRole('button', { name: 'Valider' }).click();
+      const valider = o.page.getByRole('button', { name: 'Valider' });
+      await attendre(async () => (await valider.getAttribute('aria-disabled')) === null);
+      await valider.click();
       await attendreEcran(o.page, 'repondre');
       await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
       await attendreEcran(o.page, 'avis');
@@ -695,12 +787,13 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
   /** La manche ouverte : « Valider » sur la dernière réponse, puis Répondre jusqu'à la réponse envoyée. */
   const devinerPuisRepondre = async (page: import('playwright-core').Page, srv: ReturnType<typeof bloque>['srv']) => {
     await page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
-    for (let i = 0; i < 2; i += 1) {
+    for (let i = 1; i <= 2; i += 1) {
       await page.getByRole('button', { name: 'Réponse suivante' }).click();
-      await page.waitForTimeout(100);
+      await attendre(async () => (await lireRangee(page)).courante === i);
     }
-    await page.waitForTimeout(700);
-    await page.getByRole('button', { name: 'Valider' }).click();
+    const valider = page.getByRole('button', { name: 'Valider' });
+    await attendre(async () => (await valider.getAttribute('aria-disabled')) === null);
+    await valider.click();
     await attendreEcran(page, 'repondre');
     await page.getByRole('button', { name: 'Donner mon avis' }).click();
     await attendreEcran(page, 'avis');
@@ -767,6 +860,64 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
       assert.equal(await ligne(p), '');
       assert.equal(await p.locator('section.ecran[data-ecran="deviner"] .corps button, section.ecran[data-ecran="deviner"] .bas button').count(), 0, 'aucun bouton sur l’écran vide');
       assert.equal(await texte(p), avant);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  /** La version minimale relevée chez l'hébergeur pendant que le joueur est sur Deviner : l'ouverture, première demande
+   *  après le relèvement, reçoit `mise_a_jour_requise` (426, serveur.ts), et toute enveloppe d'après porte la nouvelle
+   *  `fabricationMinimale` (2), au-dessus de celle de la page (1). */
+  const releve = () => {
+    let monte = false;
+    const srv = serveur({ avant: FERMEE, geste: (n, route) => {
+      if (route !== 'POST /api/deviner/ouvrir' || n !== 1) return undefined;
+      monte = true;
+      const r = erreur('mise_a_jour_requise', 426);
+      return { statut: r.statut, corps: { ...r.corps, fabricationMinimale: 2 } };
+    } });
+    const fabrications: (string | undefined)[] = [];
+    const api = (d: Demande) => {
+      if (d.route === 'POST /api/deviner/ouvrir') fabrications.push(d.entetes?.['elenchos-fabrication']);
+      const r = srv.repondre(d);
+      return monte && r !== null && r !== undefined ? { statut: r.statut, corps: { ...(r.corps as object), fabricationMinimale: 2 } } : r;
+    };
+    return { srv, api, fabrications, ouvertures: () => srv.corpsDe('POST /api/deviner/ouvrir').length };
+  };
+
+  test('l’ouverture refusée (`mise_a_jour_requise`), dans l’application : l’écran de mise à jour, sans boucle, même au retour au premier plan', async (t) => {
+    const b = releve();
+    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43), fabrication: 1 }, api: b.api });
+    try {
+      await attendreEcran(o.page, 'mise_a_jour');
+      await o.page.waitForTimeout(800);
+      t.diagnostic(`écran : « ${await texte(o.page)} »`);
+      assert.equal(await o.page.locator('section.ecran h1').innerText(), 'Une nouvelle version t’attend');
+      assert.match(await texte(o.page), /mets à jour Elenchos depuis l’App Store\. Tu ne perds rien de ce que tu as joué\./);
+      assert.equal(b.ouvertures(), 1);
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.waitForTimeout(800);
+      assert.equal(await o.page.locator('section.ecran').getAttribute('data-ecran'), 'mise_a_jour');
+      assert.equal(b.ouvertures(), 1);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('l’ouverture refusée (`mise_a_jour_requise`), dans Chrome : l’écran de mise à jour et son bouton « Recharger la page », sans boucle', async (t) => {
+    const b = releve();
+    const o = await ouvrirPage({ porte: 'web', api: b.api, web: { jeton: 'C'.repeat(43), notifications: 'accordees', fabrication: 1 } });
+    try {
+      await attendreEcran(o.page, 'mise_a_jour');
+      await o.page.waitForTimeout(800);
+      t.diagnostic(`écran : « ${await texte(o.page)} »`);
+      assert.deepEqual(b.fabrications, ['1'], 'la page envoie sa fabrication, que le serveur compare à la minimale');
+      assert.equal(await o.page.locator('section.ecran h1').innerText(), 'Une nouvelle version t’attend');
+      assert.match(await texte(o.page), /recharge la page\. Tu ne perds rien de ce que tu as joué\./);
+      assert.equal(await o.page.getByRole('button', { name: 'Recharger la page' }).count(), 1);
+      assert.equal(b.ouvertures(), 1);
+      assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
     }

@@ -308,11 +308,18 @@ async function envoyer(g, route, envoi, renvoi = false) {
  */
 function ouvertureRatee(cercle) {
   for (const c of [...memoire.ouvertures]) if (c.endsWith(`:${cercle}`)) memoire.ouvertures.delete(c);
-  const recuA = derniereReponse()?.recuA ?? 0;
+  const recuA = dernierAujourdhui();
   // Les autres cercles déjà freinés attendent aussi le chargement d'après : sans cela, deux cercles refusés tour à tour
   // se relanceraient l'un l'autre, la relecture de chaque refus comptant comme un chargement neuf pour l'autre.
   for (const [c, a] of memoire.ouverturesRatees) memoire.ouverturesRatees.set(c, Math.max(a, recuA));
   memoire.ouverturesRatees.set(cercle, recuA);
+}
+
+/** L'heure du dernier Aujourd'hui reçu : chargé par l'onglet, ou rendu par un geste réussi (seconde revue de code,
+ *  constat 1 : une manche refusée qui revient par la réponse de « Valider » s'ouvre sans rechargement). Le frein d'un
+ *  échec porte cette même heure : un refus ne relance donc rien tant qu'aucun Aujourd'hui plus récent n'est venu. */
+function dernierAujourdhui() {
+  return Math.max(derniereReponse()?.recuA ?? 0, memoire.rendu?.recuA ?? 0);
 }
 
 /** Le jour de jeu du serveur : sa prochaine bascule (18h, heure de Paris), lue dans la réponse qui a servi l'écran ; le
@@ -652,7 +659,7 @@ export function dessinerDeviner(vue, g, charge, _etape, onglets, prendreLeRetour
     // par cercle ; après un échec pour de bon, de nouveau, une fois l'Aujourd'hui rechargé (`ouvertureRatee`).
     const cle = `${jourDuServeur(vue, a)}:${e.cercle.id}`;
     const ratee = memoire.ouverturesRatees.get(e.cercle.id);
-    const recharge = ratee === undefined || (derniereReponse()?.recuA ?? 0) > ratee;
+    const recharge = ratee === undefined || dernierAujourdhui() > ratee;
     if (!memoire.ouvertures.has(cle) && !memoire.occupe && recharge) {
       memoire.ouvertures.add(cle);
       memoire.ouverturesRatees.delete(e.cercle.id);
