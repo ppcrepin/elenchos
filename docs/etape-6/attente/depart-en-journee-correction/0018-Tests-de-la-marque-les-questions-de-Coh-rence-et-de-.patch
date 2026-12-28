@@ -1,0 +1,223 @@
+From 209a888334823d78235832114db8fc2381882f18 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 06:25:38 +0000
+Subject: [PATCH 18/19] =?UTF-8?q?Tests=20de=20la=20marque=20:=20les=20ques?=
+ =?UTF-8?q?tions=20de=20Coh=C3=A9rence=20et=20de=20Juridique,=20l'invarian?=
+ =?UTF-8?q?t=20apr=C3=A8s=20une=20demande=20accept=C3=A9e?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Cohérence : places refusées deux fois après le délai, puis une réponse tardive ; la piste rejoue à la demande
+  suivante, une manche ouverte ne bouge pas ; le constat (la journée diffère d'un premier calcul réussi) est épinglé,
+  sans correction (borne du Vérificateur).
+- Juridique : le joueur provisoire (Aujourd'hui refusé avant toute transaction ; sa marque part avec lui au ménage).
+- L'invariant de la marque se dit « après une demande acceptée » (Vérificateur).
+- Deux variables pour rejouer une partie des mesures hors du délai sur toutes les issues du tirage.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/journee-fixee.test.ts   | 19 +++++---
+ jeu/tests/socle/piste-sans-base.test.ts | 10 +++-
+ jeu/tests/socle/places-du-jour.test.ts  | 65 +++++++++++++++++++++++++
+ 3 files changed, 87 insertions(+), 7 deletions(-)
+
+diff --git a/jeu/tests/socle/journee-fixee.test.ts b/jeu/tests/socle/journee-fixee.test.ts
+index 739f33a2..d4aca350 100644
+--- a/jeu/tests/socle/journee-fixee.test.ts
++++ b/jeu/tests/socle/journee-fixee.test.ts
+@@ -2,7 +2,8 @@
+ // (docs/etape-6/rapports/depart-en-journee-marque-c3-juridique.md, « Le test 3, réécrit »). Après une suite de demandes
+ // de Marie qui finit par une demande acceptée, la marque est présente ou absente de la même façon, que la réponse de
+ // Hugo soit en cours d'enregistrement ou non, que Hugo soit en pause ou non, qu'il soit parti ou non. Elle ne dépend
+-// que de l'heure et des demandes de Marie : présente dès qu'une de ses demandes a eu lieu à partir de 18:00:21.
++// que de l'heure et des demandes de Marie : présente après une demande acceptée à partir de 18:00:21, absente sinon
++// (une demande refusée l'annule avec ses places ; le Vérificateur : l'invariant se dit « après une demande acceptée »).
+ // Les parties 2 et 3 (le refus par les vraies routes ; jamais une marque sans ses places), et les tests 1, 2, 4 et 5 :
+ // tests/socle/places-du-jour.test.ts. Ici, une base à elle : la pause demande sept textes au calendrier (règle 5), le
+ // lot inventé (jamais le vrai lot), comme tests/socle/pause.test.ts.
+@@ -48,7 +49,7 @@ type Hugo = keyof typeof HUGO;
+ type Demande = { readonly quand: Date; readonly ouvrir?: Ou };
+ const L = (quand: Date): Demande => ({ quand });
+ const O = (ouvrir: Ou, quand: Date): Demande => ({ quand, ouvrir });
+-/** Les suites ; chacune finit par une lecture d'Aujourd'hui (toujours acceptée). */
++/** Les suites ; chacune finit par une lecture d'Aujourd'hui (acceptée : le test le vérifie). */
+ const SUITES: Record<string, readonly Demande[]> = {
+   'une lecture à 18:00:05': [L(apres18h(5))],
+   'deux lectures, à 18:00:05 et 18:00:20.999': [L(apres18h(5)), L(apres18h(20.999))],
+@@ -61,7 +62,9 @@ const SUITES: Record<string, readonly Demande[]> = {
+   'une lecture à 18:12': [L(apres18h(720))],
+   'une lecture le mardi à 10h': [L(instantParis(JOUR, 10, 0))],
+ };
+-const attendue = (suite: readonly Demande[]) => suite.some((d) => d.quand.getTime() >= apres18h(21).getTime());
++/** Les demandes de la suite faites à partir de 18:00:21 : la marque est présente après la première d'entre elles qui
++ *  est acceptée. La dernière, une lecture, l'est toujours : présente si la suite en a une. */
++const apresLeDelai = (suite: readonly Demande[]) => suite.some((d) => d.quand.getTime() >= apres18h(21).getTime());
+ 
+ describe('la marque « journée fixée », le test 3 de Juridique, partie 1 : l’invariant après une demande acceptée', () => {
+   let base: BaseDeTest;
+@@ -144,10 +147,12 @@ describe('la marque « journée fixée », le test 3 de Juridique, partie 1 : l
+     // Dans l'ordre des heures ; à heure égale, l'ordre de la suite.
+     evenements.sort((a, b) => a.quand.getTime() - b.quand.getTime());
+     const statuts: number[] = [];
++    let accepteeApresLeDelai = false;
+     for (const e of evenements) {
+       s.horloge.regler(e.quand);
+       const st = await e.faire();
+       if (st !== null) statuts.push(st);
++      if (st === 200 && e.quand.getTime() >= apres18h(21).getTime()) accepteeApresLeDelai = true;
+     }
+     const marque = (await base.admin.query('SELECT 1 FROM journee_fixee WHERE joueur_id = $1 AND jour = $2', [J.Marie.id, JOUR])).rowCount === 1;
+     // Jamais une marque sans ses places (partie 3) : chaque proche du jour de Marie a sa ligne.
+@@ -156,17 +161,19 @@ describe('la marque « journée fixée », le test 3 de Juridique, partie 1 : l
+         WHERE moi.joueur_id = $1 AND p.arrive_le < $3
+           AND NOT EXISTS (SELECT 1 FROM place_du_jour l WHERE l.joueur_id = $1 AND l.jour = $2 AND l.proche_id = p.joueur_id)`,
+       [J.Marie.id, JOUR, A18H])).rowCount;
+-    return { marque, manquent, statuts };
++    return { marque, manquent, statuts, accepteeApresLeDelai };
+   }
+ 
+   for (const [nom, suite] of Object.entries(SUITES)) {
+-    test(`${nom} : la marque ${attendue(suite) ? 'présente' : 'absente'}, quoi qu’il arrive à Hugo`, async (t) => {
++    test(`${nom} : après la dernière demande, acceptée, la marque est ${apresLeDelai(suite) ? 'présente' : 'absente'}, quoi qu’il arrive à Hugo`, async (t) => {
+       const issues: string[] = [];
+       for (const hugo of Object.keys(HUGO) as Hugo[]) {
+         const r = await jouer(hugo, suite);
+         t.diagnostic(`${hugo} : demandes ${r.statuts.join(', ')} ; marque ${r.marque ? 'présente' : 'absente'}`);
+         assert.equal(r.statuts.at(-1), 200, `${hugo} : la suite finit par une demande acceptée`);
+-        if (r.marque !== attendue(suite)) issues.push(`${hugo} : marque ${r.marque ? 'présente' : 'absente'}`);
++        // Présente après une demande acceptée à partir de 18:00:21 ; la même dans les sept situations de Hugo.
++        if (r.marque !== r.accepteeApresLeDelai) issues.push(`${hugo} : marque ${r.marque ? 'présente' : 'absente'}`);
++        if (r.marque !== apresLeDelai(suite)) issues.push(`${hugo} : marque ${r.marque ? 'présente' : 'absente'}, pas comme dans les autres situations`);
+         if (r.marque && r.manquent !== 0) issues.push(`${hugo} : ${r.manquent} proches sans place sous la marque`);
+       }
+       assert.deepEqual(issues, []);
+diff --git a/jeu/tests/socle/piste-sans-base.test.ts b/jeu/tests/socle/piste-sans-base.test.ts
+index 61c9bf90..0a82b72a 100644
+--- a/jeu/tests/socle/piste-sans-base.test.ts
++++ b/jeu/tests/socle/piste-sans-base.test.ts
+@@ -124,6 +124,12 @@ const QUAND: readonly { nom: string; avant: (x: Journee) => void }[] = [
+ /** Hors du délai, un tirage par monde (celui de la famille), sauf avec TOUS_LES_TIRAGES=oui : toutes les issues, comme
+  *  dans le délai (plusieurs minutes par test ; à lancer à la main, un test à la fois). */
+ const TOUS = process.env.TOUS_LES_TIRAGES === 'oui';
++/** Pour rejouer une partie seulement, sur toutes les issues (demande du Vérificateur, avant le moteur d'horaires) :
++ *  SEULEMENT_LES_EVENEMENTS, des noms d'événements séparés par « | » ; SEULEMENT_LES_CAS_POSSIBLES=oui, sans les cas que
++ *  le vrai jeu ne peut pas produire (un nouveau cercle de deux proches, qui dort ; deux réveils que les membres actifs ne
++ *  permettent pas). Sans ces variables, tout. */
++const SEULEMENT = process.env.SEULEMENT_LES_EVENEMENTS?.split('|');
++const POSSIBLES = process.env.SEULEMENT_LES_CAS_POSSIBLES === 'oui';
+ const issues = <R>(repli: Hasard, jouer: (h: Hasard) => R): R[] => (TOUS ? toutesLesIssues(repli, jouer) : [jouer(repli)]);
+ 
+ /**
+@@ -414,6 +420,7 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+     const coins: string[] = [];
+     const parRealisme: string[] = [];
+     for (const e of EVENEMENTS) {
++      if (SEULEMENT !== undefined && !SEULEMENT.includes(e.nom)) continue;
+       let couples = 0;
+       let signe = 0;
+       let vus = 0;
+@@ -425,6 +432,8 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+         for (const v of e.variantes(f, cercles)) {
+           const depart = cercles.map((c) => (v.endormis?.includes(c.id) ? { ...c, eveille: false } : c));
+           for (const { code, reponses } of mondes(f)) {
++            const genre = v.realisme?.(reponses) ?? '';
++            if (POSSIBLES && genre.includes('impossible')) continue;
+             for (const d of DEBUTS) {
+               for (const o of issues(creerTirage(f.tirage), (h) => deuxFois(depart, reponses, h, (x) => {
+                 x.maintenant = a18h(1);
+@@ -443,7 +452,6 @@ describe('hors du délai, sur le code du serveur, sans base (texte unique du cri
+                 couples += 1;
+                 if (o.serveur.signe) signe += 1;
+                 const ici = `famille ${f.numero}, ${v.nom}, ${code}, ${d.nom}`;
+-                const genre = v.realisme?.(reponses) ?? '';
+                 const r = realismes.get(genre) ?? { journees: 0, ecarts: 0, visibles: new Map<string, number>() };
+                 realismes.set(genre, r);
+                 r.journees += 1;
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index c03df1ce..d7ab6ed3 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -522,6 +522,54 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         await jamaisUneMarqueSansSesPlaces(m);
+       });
+ 
++      test('Cohérence, la marque : places refusées deux fois à 18:00:25 (ni places ni marque), Marie a vu un écran, la réponse tardive de Hugo s’enregistre à 18:00:30 ; la piste rejoue à 18:00:35 ; une manche ouverte ne bouge pas ; constat : la journée diffère de celle d’un premier calcul réussi', async () => {
++        // Hugo dans les deux cercles, sans réponse enregistrée ; son visage tiré dans « Amis », sa réponse servie par R8
++        // dans « Famille » une fois enregistrée (comme `hugoEnVol`, plus bas). Le jumeau : le même monde, sans refus.
++        const apres18h = (secondes: number) => new Date(A_PARIS(JOURS.mardi, 18).getTime() + secondes * 1000);
++        const monde = () => batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: ['Hugo'],
++          tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] });
++        const hugoRepond = async (m: Monde) => {
++          const j = m.J.Hugo as Joueur;
++          await base.admin.query("INSERT INTO reponse (joueur_id, texte_id, moment, chiffre, consentement_id) VALUES ($1, 'T05', 'jour', $2, $3)",
++            [j.id, chiffrerReponse(CLE_REPONSES_TEST, j.id, 'T05', REPONSES.Hugo), j.consentement]);
++        };
++        const jouer = async (avecRefus: boolean, ouvrirAmis: boolean) => {
++          const m = await monde();
++          s.horloge.regler(apres18h(1));
++          await aujourdhui(m, 'Marie');
++          const amis = ouvrirAmis ? await vueDe(m, await ouvrir(m, 'amis')) : null;
++          s.horloge.regler(apres18h(25));
++          if (avecRefus) {
++            try {
++              await refuser(2, '42501');
++              await aujourdhui(m, 'Marie');
++            } finally {
++              await lever();
++            }
++            // Places de la manche ouverte pendant le délai seules ; ni les autres places, ni la marque.
++            assert.deepEqual(await marques(m), [], 'ni la marque');
++          } else await aujourdhui(m, 'Marie');
++          s.horloge.regler(apres18h(30));
++          await hugoRepond(m);
++          s.horloge.regler(apres18h(35));
++          await aujourdhui(m, 'Marie');
++          assert.deepEqual(await marques(m), [MERCREDI]);
++          await jamaisUneMarqueSansSesPlaces(m);
++          const places = await placesEnBase(m);
++          // Une manche ouverte pendant le délai ne bouge pas.
++          if (amis !== null) assert.deepEqual(await vueDe(m, await ouvrir(m, 'amis')), amis, '« Amis », ouverte à 18:00:01, ne bouge pas');
++          return { places, hugo: places.Hugo };
++        };
++        const vueDe = async (m: Monde, o: Ouverte) => ({ cartes: await auteursDe(m, o.cartes), visages: visagesDe(m, o) });
++        // Sans ouverture pendant le délai : la piste rejoue à 18:00:35, avec la réponse de Hugo ; il est placé où R8 sert sa
++        // réponse. Le jumeau fixe à 18:00:25, sans elle : Hugo placé où son visage est tiré, sa réponse servie là.
++        const [refuse, jumeau] = [await jouer(true, false), await jouer(false, false)];
++        assert.deepEqual([refuse.hugo, jumeau.hugo], ['famille', 'amis'], 'constat, pas une exigence : la journée n’est pas celle d’un premier calcul réussi');
++        // « Amis » ouverte à 18:00:01 : elle ne bouge pas, refus ou non.
++        const [refuseOuverte, jumeauOuverte] = [await jouer(true, true), await jouer(false, true)];
++        assert.deepEqual(refuseOuverte.places, jumeauOuverte.places, 'avec « Amis » ouverte, la même journée');
++      });
++
+       test('revue de code de C, B1 : refusé deux fois, la manche ouverte garde le visage de Léa (sans réponse, sans carte) ; la lecture suivante l’y place', async () => {
+         const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
+         s.horloge.regler(A_PARIS(MERCREDI, 10));
+@@ -1169,6 +1217,23 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         assert.deepEqual(await restesDuJoueur(base.admin, marie), []);
+       });
+ 
++      test('1 bis. le joueur provisoire : Aujourd’hui répond « étape incorrecte » sans rien écrire ; une marque, s’il en avait une, part avec lui quand le ménage efface les provisoires (cascade)', async () => {
++        const m = await decorDeBase();
++        const marie = m.J.Marie as Joueur;
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const j = await jeton(m, 'Marie');
++        await base.admin.query("UPDATE joueur SET etat = 'provisoire', cree_le = $2 WHERE id = $1", [marie.id, A_PARIS('2026-10-13', 9)]);
++        const r = await s.demande('GET', '/api/aujourdhui', { jeton: j });
++        assert.deepEqual([r.statut, r.json.erreur], [409, 'etape_incorrecte'], r.texte);
++        assert.deepEqual([await marques(m), await placesEnBase(m)], [[], {}], 'refusée avant toute transaction : rien d’écrit');
++        // Une marque posée à la main (le jeu n'en écrit pas pour un provisoire) : le ménage des provisoires l'emporte.
++        await base.admin.query('INSERT INTO journee_fixee (joueur_id, jour) VALUES ($1, $2)', [marie.id, MERCREDI]);
++        const bilan = await passerLeMenage(base.module('menage'), A_PARIS(MERCREDI, 10, 30));
++        assert.ok(bilan.provisoires >= 1);
++        assert.equal((await base.admin.query('SELECT 1 FROM joueur WHERE id = $1', [marie.id])).rowCount, 0, 'le provisoire est effacé');
++        assert.equal((await base.admin.query('SELECT 1 FROM journee_fixee WHERE joueur_id = $1', [marie.id])).rowCount, 0, 'sa marque avec lui');
++      });
++
+       // 2. Le ménage : plus bas (« le ménage : à 17:59:59.999 le mercredi… »), et tests/socle/menage.test.ts.
+ 
+       test('3, partie 2. le refus, par les vraies routes : la première demande après 18:00:21 est l’ouverture d’« Amis », refusée faute de cartes ; ni marque ni places ; après la lecture d’Aujourd’hui qui suit, les deux', async () => {
+-- 
+2.43.0
+
