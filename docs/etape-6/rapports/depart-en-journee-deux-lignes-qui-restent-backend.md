@@ -30,7 +30,7 @@ Le script ci-dessous teste l'hypothèse du Vérificateur : « aucune paire de la
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const S = '/tmp/claude-0/s/745222997449/scratchpad';
+const S = '(scratchpad)';
 const SORTIE = `${S}/backend-r13-sorte.txt`;
 const COUT = '.claude/worktrees/agent-a3a475c18f7932cfa/jeu/tests/socle/passage-cout-de-c.json';
 const CROISE = process.argv.includes('--croise');
@@ -118,7 +118,7 @@ Fichier : `(scratchpad) backend-g3-nombre-par-famille.mjs`. Il écrit un seul fi
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const S = '/tmp/claude-0/s/745222997449/scratchpad';
+const S = '(scratchpad)';
 const SORTIE = `${S}/backend-g3-nombre-par-famille.txt`;
 const ecrire = (t) => writeFileSync(SORTIE, `${t}\n`, { flag: 'wx' });
 const arreter = (m) => { ecrire(`non lue : ${m}`); process.exit(1); };
