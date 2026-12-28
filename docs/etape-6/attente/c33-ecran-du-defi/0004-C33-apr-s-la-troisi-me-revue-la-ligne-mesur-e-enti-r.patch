@@ -1,7 +1,7 @@
 From 6f982b20f1d52547ff6547bd2a0b35f598c153b6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 00:39:17 +0000
-Subject: [PATCH] =?UTF-8?q?C33=20apr=C3=A8s=20la=20troisi=C3=A8me=20revue?=
+Subject: [PATCH 4/4] =?UTF-8?q?C33=20apr=C3=A8s=20la=20troisi=C3=A8me=20revue?=
  =?UTF-8?q?=20:=20la=20ligne=20mesur=C3=A9e=20enti=C3=A8re,=20le=20test=20?=
  =?UTF-8?q?lit=20le=20calcul,=20sortie=20prudente=20des=20lettres?=
 MIME-Version: 1.0
