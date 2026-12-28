@@ -1,0 +1,192 @@
+From 69cf1759849298dcde872b193a7bcc1a680457fd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 09:09:17 +0000
+Subject: [PATCH] =?UTF-8?q?La=20somme=20de=20C=20:=20exactement=20356=2080?=
+ =?UTF-8?q?2=20journ=C3=A9es=20sans=20r=C3=A9ponse=20en=20vol=20ni=20tardi?=
+ =?UTF-8?q?ve=20;=20un=20avertissement=20hors=20de=20la=20fourchette?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Quatrième ajout du 28 décembre à l'avenant du critère (Vérificateur), deux vérifications de plus dans la somme :
+- C, sans réponse en vol ni tardive : chaque famille rend exactement les journées de la référence, et le total vaut
+  exactement 356 802 (le compte du test d'égalité) ; sinon, la somme échoue et ne somme rien.
+- C, sur tous les mondes : hors de 18 678 336 à 40 millions de journées, la somme l'écrit en tête, en clair
+  (« ATTENTION : … »), sans bloquer.
+Un test de plus, dont un passage par la vraie commande. C ne change pas et n'est pas lancé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ .../socle/critere-lanceur-sans-base.test.ts   | 43 ++++++++++++++++++-
+ jeu/tests/socle/critere-lanceur.ts            | 30 +++++++++++--
+ jeu/tests/socle/critere-rejeu.ts              |  9 +++-
+ 3 files changed, 75 insertions(+), 7 deletions(-)
+
+diff --git a/jeu/tests/socle/critere-lanceur-sans-base.test.ts b/jeu/tests/socle/critere-lanceur-sans-base.test.ts
+index befb6f1e..ee20d977 100644
+--- a/jeu/tests/socle/critere-lanceur-sans-base.test.ts
++++ b/jeu/tests/socle/critere-lanceur-sans-base.test.ts
+@@ -4,12 +4,14 @@
+ 
+ import assert from 'node:assert/strict';
+ import { execFileSync, spawnSync } from 'node:child_process';
+-import { mkdtempSync, rmSync } from 'node:fs';
++import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { describe, test } from 'node:test';
+ import type { Bilan, Univers } from './critere.ts';
+-import { attenduDuMorceau, calculerLesAttendus, lireLesAttendus, morceau, verifier, type Ligne, type LigneFamille } from './critere-lanceur.ts';
++import {
++  attenduDuMorceau, avertir, calculerLesAttendus, FOURCHETTE_DE_C, JOURNEES_DE_C_SANS_VOL, lireLesAttendus, morceau, verifier, type Ligne, type LigneFamille,
++} from './critere-lanceur.ts';
+ 
+ const COMMANDE = join(import.meta.dirname, 'critere-rejeu.ts');
+ const attendus = lireLesAttendus();
+@@ -84,6 +86,43 @@ describe('le lanceur du critère : ce que chaque morceau doit rendre, et la somm
+     refuse(complet.map((l) => (l.type === 'fin' && l.morceau === '5/20' ? { ...l, journees: l.journees + 1 } : l)), /^morceau 5\/20 : \d+ journées à la fin/);
+   });
+ 
++  test('C sans réponse en vol ni tardive : exactement 356 802 journées, sinon la somme échoue ; sur tous les mondes, hors de 18 678 336 à 40 millions, un avertissement en clair, sans bloquer', () => {
++    // Sans réponse en vol ni tardive : chaque famille rend exactement les journées de la référence.
++    assert.equal(JOURNEES_DE_C_SANS_VOL, 356_802);
++    const sansVol = { construction: 'C', univers: 'sans vol ni tardive', n: 4 } as const;
++    const juste = rejeuComplet('C', 'sans vol ni tardive', 4);
++    assert.deepEqual(verifier(juste, sansVol, attendus), []);
++    const plus = juste.map((l) => (l.type === 'famille' && l.famille === 58 ? { ...l, journees: l.journees + 1 } : l.type === 'fin' && l.familles.includes(58) ? { ...l, journees: l.journees + 1 } : l));
++    const e = verifier(plus, sansVol, attendus);
++    assert.ok(e.some((m) => /^famille 58 : \d+ journées, \d+ attendues$/.test(m)), e.join(' | '));
++    assert.ok(e.includes('C sans réponse en vol ni tardive : 356803 journées, exactement 356802 attendues'), e.join(' | '));
++    // Sur tous les mondes : au plancher, dans la fourchette ; au-delà de 40 millions, un avertissement, et aucune erreur.
++    const tous = { construction: 'C', univers: 'tous', n: 20 } as const;
++    const auPlancher = rejeuComplet('C', 'tous', 20);
++    assert.deepEqual([verifier(auPlancher, tous, attendus), avertir(auPlancher, tous)], [[], []]);
++    assert.equal(FOURCHETTE_DE_C[0], 18_678_336);
++    const gonfle = (k: number) => auPlancher.map((l) => ({ ...l, journees: l.journees * k }));
++    assert.deepEqual([verifier(gonfle(2), tous, attendus), avertir(gonfle(2), tous)], [[], []]);
++    assert.deepEqual(verifier(gonfle(3), tous, attendus), []);
++    assert.deepEqual(avertir(gonfle(3), tous), [
++      "ATTENTION : le rejeu de C rend 56035008 journées. Il est attendu entre 18678336 et 40000000 journées (V1 : 30213972). Hors de cette fourchette, Back-end explique l'écart avant de lire un chiffre du critère.",
++    ]);
++    // Les autres constructions ne sont pas averties.
++    assert.deepEqual(avertir(gonfle(3), { construction: 'V1', univers: 'tous' }), []);
++    // Par la vraie commande : l'avertissement en tête, puis la somme, sans erreur.
++    const dossier = mkdtempSync(join(tmpdir(), 'critere-lanceur-'));
++    try {
++      const fichier = join(dossier, 'c-faux.jsonl');
++      writeFileSync(fichier, `${gonfle(3).map((l) => JSON.stringify(l)).join('\n')}\n`);
++      const r = spawnSync(process.execPath, [COMMANDE, '--somme', 'C', 'tous', '20', fichier], { encoding: 'utf8' });
++      assert.equal(r.status, 0, r.stderr);
++      assert.match(r.stdout, /^ATTENTION : le rejeu de C rend 56035008 journées\./);
++      assert.match(r.stdout, /\nrejeu complet : C, tous, 20 morceaux, 150 familles\n/);
++    } finally {
++      rmSync(dossier, { recursive: true, force: true });
++    }
++  });
++
+   // Environ 3 s : V3 sur la famille la plus légère, par la vraie commande.
+   test('par la vraie commande : un morceau de V3 rend exactement son attendu ; la somme des 150 morceaux, avec un seul joué, refuse et ne somme rien ; un fichier déjà écrit est refusé', () => {
+     const dossier = mkdtempSync(join(tmpdir(), 'critere-lanceur-'));
+diff --git a/jeu/tests/socle/critere-lanceur.ts b/jeu/tests/socle/critere-lanceur.ts
+index 45d3a90c..1d779ab8 100644
+--- a/jeu/tests/socle/critere-lanceur.ts
++++ b/jeu/tests/socle/critere-lanceur.ts
+@@ -10,7 +10,10 @@
+ //   Le rejeu parcourt les issues que rencontrent ensemble la construction et la référence : il en a au moins autant.
+ //   C'est donc un plancher pour C, V1, V2 et D-187 sans délai, et le compte exact pour V3, qui ne consulte que le calcul
+ //   unique (moteur-d-horaires.ts, `serveurV3`).
+-// Les journées de C ne se savent pas sans jouer C : les issues du tirage suivent les clés que C consulte.
++// Les journées de C ne se savent pas sans jouer C : les issues du tirage suivent les clés que C consulte. Deux exceptions
++// (avenant, quatrième ajout du 28 décembre) : sans réponse en vol ni tardive, C rend exactement les journées de la
++// référence, 356 802 en tout (le compte du test d'égalité sur le moteur) ; sur tous les mondes, il est attendu entre
++// 18 678 336 et 40 millions de journées (V1 : 30 213 972), et la somme signale un écart sans bloquer.
+ 
+ import { readFileSync } from 'node:fs';
+ import { creerTirage } from '../../src/regles/index.ts';
+@@ -37,6 +40,13 @@ export function morceau(i: number, n: number): number[] {
+ }
+ export const poidsDuMorceau = (i: number, n: number) => morceau(i, n).reduce((a, f) => a + (POIDS[f] ?? 32_001), 0);
+ 
++/** C sans réponse en vol ni tardive : exactement les journées du test d'égalité sur le moteur. */
++export const JOURNEES_DE_C_SANS_VOL = 356_802;
++/** C sur tous les mondes : la fourchette attendue, et V1 pour mémoire. Hors d'elle, l'écart s'explique avant de lire un
++ *  chiffre du critère. */
++export const FOURCHETTE_DE_C = [18_678_336, 40_000_000] as const;
++export const JOURNEES_DE_V1 = 30_213_972;
++
+ /** Ce qu'une famille doit rendre : ses situations (exact, toute construction), et les journées de la référence (exact
+  *  pour V3, plancher pour les autres). */
+ export type Attendu = { readonly situations: number; readonly journeesReference: number };
+@@ -123,8 +133,9 @@ export function verifier(lignes: readonly Ligne[], o: { readonly construction: C
+     for (const l of familles) {
+       const [situations, plancher] = attendus[o.univers][String(l.famille)] ?? [Number.NaN, Number.NaN];
+       if (l.situations !== situations) erreurs.push(`famille ${l.famille} : ${l.situations} situations, ${situations} attendues`);
+-      if (o.construction === 'V3' ? l.journees !== plancher : !(l.journees >= plancher)) {
+-        erreurs.push(`famille ${l.famille} : ${l.journees} journées, ${o.construction === 'V3' ? '' : 'au moins '}${plancher} attendues`);
++      const exact = o.construction === 'V3' || (o.construction === 'C' && o.univers === 'sans vol ni tardive');
++      if (exact ? l.journees !== plancher : !(l.journees >= plancher)) {
++        erreurs.push(`famille ${l.famille} : ${l.journees} journées, ${exact ? '' : 'au moins '}${plancher} attendues`);
+       }
+     }
+     for (const fin of fins) {
+@@ -135,9 +146,22 @@ export function verifier(lignes: readonly Ligne[], o: { readonly construction: C
+       if (fin.journees !== j) erreurs.push(`morceau ${i}/${o.n} : ${fin.journees} journées à la fin, ${j} dans ses lignes`);
+     }
+   }
++  if (o.construction === 'C' && o.univers === 'sans vol ni tardive') {
++    const total = valables.filter((l): l is LigneFamille => l.type === 'famille').reduce((x, l) => x + l.journees, 0);
++    if (total !== JOURNEES_DE_C_SANS_VOL) erreurs.push(`C sans réponse en vol ni tardive : ${total} journées, exactement ${JOURNEES_DE_C_SANS_VOL} attendues`);
++  }
+   return erreurs;
+ }
+ 
++/** Ce que la somme signale sans bloquer, sur un rejeu vérifié : C, sur tous les mondes, hors de sa fourchette. */
++export function avertir(lignes: readonly Ligne[], o: { readonly construction: ConstructionDuCritere; readonly univers: Univers }): string[] {
++  if (o.construction !== 'C' || o.univers !== 'tous') return [];
++  const total = lignes.filter((l): l is LigneFamille => l.type === 'famille').reduce((x, l) => x + l.journees, 0);
++  if (total >= FOURCHETTE_DE_C[0] && total <= FOURCHETTE_DE_C[1]) return [];
++  return [`ATTENTION : le rejeu de C rend ${total} journées. Il est attendu entre ${FOURCHETTE_DE_C[0]} et ${FOURCHETTE_DE_C[1]} journées `
++    + `(V1 : ${JOURNEES_DE_V1}). Hors de cette fourchette, Back-end explique l'écart avant de lire un chiffre du critère.`];
++}
++
+ /** La somme de lignes de familles vérifiées : les nombres s'additionnent, champ par champ (les familles sont disjointes :
+  *  paires et groupes s'additionnent). Les exemples et les en-têtes ne sont pas sommés. */
+ export function sommer(lignes: readonly LigneFamille[]): Record<string, unknown> {
+diff --git a/jeu/tests/socle/critere-rejeu.ts b/jeu/tests/socle/critere-rejeu.ts
+index 5e0fc545..33510985 100644
+--- a/jeu/tests/socle/critere-rejeu.ts
++++ b/jeu/tests/socle/critere-rejeu.ts
+@@ -7,7 +7,8 @@
+ //       construction : C, V1, V2, V3, sans délai ; univers : tous (les cinq cas), sans-vol (ni réponse en vol ni tardive)
+ //   node tests/socle/critere-rejeu.ts --somme <construction> <univers> <morceaux> <fichier>...
+ //       vérifie que le rejeu est complet (critere-lanceur.ts, `verifier`) ; sinon, dit pourquoi, ne somme rien et
+-//       sort en erreur
++//       sort en erreur. Pour C sans réponse en vol ni tardive : exactement 356 802 journées. Pour C sur tous les mondes,
++//       hors de 18 678 336 à 40 millions de journées : un avertissement en tête, sans bloquer (`avertir`)
+ //   node tests/socle/critere-rejeu.ts --morceaux <univers> <morceaux>     (le partage et ses attendus, sans rien jouer)
+ //   node tests/socle/critere-rejeu.ts --ecrire-les-attendus                (récrit critere-attendus.json)
+ //
+@@ -18,7 +19,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
+ import { FAMILLES_FIGEES } from '../regles/familles-du-critere.ts';
+ import { bilan, jouerLaFamille, type ConstructionDuCritere, type Univers } from './critere.ts';
+ import {
+-  ATTENDUS_ECRITS, attenduDuMorceau, calculerLesAttendus, lireLesAttendus, morceau, poidsDuMorceau, sommer, verifier, type Ligne, type LigneFamille,
++  ATTENDUS_ECRITS, attenduDuMorceau, avertir, calculerLesAttendus, lireLesAttendus, morceau, poidsDuMorceau, sommer, verifier, type Ligne, type LigneFamille,
+ } from './critere-lanceur.ts';
+ 
+ const CONSTRUCTIONS: readonly ConstructionDuCritere[] = ['C', 'V1', 'V2', 'V3', 'sans délai'];
+@@ -56,6 +57,10 @@ if (premier === '--ecrire-les-attendus') {
+     process.exitCode = 1;
+   } else {
+     const familles = lignes.filter((l): l is LigneFamille => l.type === 'famille');
++    for (const a of avertir(lignes, o)) {
++      console.log(a);
++      console.error(a);
++    }
+     console.log(`rejeu complet : ${o.construction}, ${o.univers}, ${o.n} morceaux, ${familles.length} familles`);
+     console.log(JSON.stringify(sommer(familles), null, 1));
+   }
+-- 
+2.43.0
+

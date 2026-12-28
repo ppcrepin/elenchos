@@ -135,3 +135,13 @@ Inscrit par l'orchestrateur vers 10h05 (`depart-en-journee-retour-d-onglet-front
 - Rien ne change pour le premier chiffre : la version corrigée n'y montre jamais l'écran vide.
 - **Confirmé par Game design et le Vérificateur** : Game design accepte les deux précisions de Front-end mot pour mot ; le Vérificateur tient sa demande du sixième ajout pour remplie, sans jouer les deux ordres, si Back-end confirme d'une ligne, avant tout chiffre du complément, que c'est bien le second ordre qui a été joué dans Chromium.
 - **Un point à trancher par Back-end avant le premier chiffre** (Game design) : une lecture d'Aujourd'hui écrit-elle les places sous C après 18h00:21 ? Si oui, H7 ne joue pas le retour d'onglet : c'est une limite à inscrire au premier chiffre, pas une équivalence.
+
+## Huitième ajout du 28 décembre, avant le premier chiffre : le témoin et le retour d'onglet (Back-end)
+
+Inscrit par l'orchestrateur vers 10h05 (`depart-en-journee-critere-temoin.md`, lu dans le code).
+
+- **Le témoin du chemin des refus tient** : le chiffre 1 de V1 sur les 150 familles est non nul (seul ce oui a été lu). On écrit « V1 prise sur les 150 familles » ; V2 reste « prise sur deux des trois familles faites à la main ».
+- **La somme de C** : exacte sur les mondes sans réponse en vol ni tardive (356 802, famille par famille) ; un avertissement en tête hors de la fourchette 18 678 336 à 40 000 000, sans erreur.
+- **Le retour d'onglet après 18h00:21 n'est pas une équivalence** : sous C, hors du délai, une lecture d'Aujourd'hui écrit les places qui manquent et la marque. Aux instants que joue H7 (18h00:01 et 18h00:07), l'ordre entre la lecture neuve et l'ouverture ne change rien à ce que le serveur écrit ; après 18h00:21, il peut le changer. **Limite du premier chiffre** : « Le retour sur Aujourd'hui après Le Cercle ou Moi, touché après 18h00:21, n'est pas joué : la lecture neuve peut y fixer les places avant l'ouverture. Un zéro au premier chiffre ne dit rien de ce chemin. » Le Vérificateur dit, avant le complément, s'il faut le jouer.
+- **L'ordre joué dans Chromium** : le second ordre a bien été joué, par un retard imposé de 900 ms ; que la lecture retardée soit celle de « Continuer » se déduit du code. L'interface corrigée ne range que la réponse de la dernière lecture envoyée : une lecture tardive ne peut pas lever le frein. La demande du sixième ajout est remplie ; les deux ordres n'ont pas à être joués.
+- **C se lance** : toutes les conditions des troisième à septième ajouts sont remplies. L'ordre de lecture du quatrième ajout s'applique.
