@@ -1,0 +1,108 @@
+From 97c86d8fd82ca57672078b828ecf49a3f328959c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 02:57:26 +0000
+Subject: [PATCH] =?UTF-8?q?Deviner=20:=20un=20test=20dit=20si=20R=C3=A9pon?=
+ =?UTF-8?q?dre=20reste=20accessible=20apr=C3=A8s=20une=20ouverture=20refus?=
+ =?UTF-8?q?=C3=A9e?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Tant qu'une manche reste à deviner, l'étape d'Aujourd'hui est Deviner : Répondre ne vient qu'après « Valider ». Le
+test refuse la première ouverture, Aujourd'hui relu présentant encore la même manche ; le joueur fait un aller-retour
+d'onglet (Le Cercle, puis Aujourd'hui) ; la manche doit s'ouvrir, « Valider » mener à Répondre, et la réponse du jour
+partir. Il tombe sur le code de main (l'ouverture ne repart pas, Deviner reste vide, Répondre ne s'atteint pas) ; il
+passe avec la correction des deux commits précédents. Il note aussi ce que dit l'écran vide, et son arbre
+d'accessibilité.
+
+Aucun changement de l'application dans ce commit. La correction qu'il protège ne partira qu'avec une nouvelle
+fabrication, après la relecture d'Apple.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/navigateur/deviner.test.ts | 68 ++++++++++++++++++++++++++++
+ 1 file changed, 68 insertions(+)
+
+diff --git a/jeu/tests/navigateur/deviner.test.ts b/jeu/tests/navigateur/deviner.test.ts
+index 9294cccb..fae294ad 100644
+--- a/jeu/tests/navigateur/deviner.test.ts
++++ b/jeu/tests/navigateur/deviner.test.ts
+@@ -597,6 +597,74 @@ describe('l’ouverture de la manche : par jour du serveur, et de nouveau après
+     }
+   });
+ 
++  test('refusée, Aujourd’hui relu la présentant encore : Répondre ne s’atteint qu’à travers Deviner ; un aller-retour d’onglet relance l’ouverture, Valider mène à Répondre, et la réponse du jour part', async (t) => {
++    // Tant qu'une manche reste à deviner, l'étape d'Aujourd'hui est Deviner (aujourdhui.ts, `assemblerAujourdhui`) :
++    // Répondre ne vient qu'après « Valider » (ouverture-refusee-cote-serveur.md, « Un effet plus grave »).
++    const TEXTE = {
++      id: 'T05', titre: 'Caméras intelligentes dans les gares',
++      lignes: ['Les caméras des gares pourraient repérer seules un bagage abandonné.', 'Un agent vérifierait chaque alerte.', 'L’essai durerait deux ans.'],
++      raisons: [
++        { rang: 1, texte: 'Une alerte plus rapide peut éviter un drame.' }, { rang: 2, texte: 'Les agents ne peuvent pas tout voir.' },
++        { rang: 3, texte: 'Être filmé en permanence change la façon de se comporter.' }, { rang: 4, texte: 'L’essai coûterait cher.' },
++      ],
++    } as const;
++    const A_REPONDRE = aujourdhui({ type: 'repondre', rienADeviner: null, texte: TEXTE }, { repere: { deviner: 'fait', repondre: 'en_cours', cercles: [] } });
++    const srv = serveur({ avant: FERMEE, apresValider: A_REPONDRE, geste: (n, route) => (route === 'POST /api/deviner/ouvrir' && n === 1 ? erreur('etape_incorrecte', 409) : undefined) });
++    const api = (d: Demande) => {
++      switch (d.route) {
++        case 'POST /api/repondre/ouvrir': case 'POST /api/duree-raison': case 'POST /api/vu':
++          srv.recus.push({ route: d.route, corps: d.corps });
++          return enveloppe({ note: true });
++        case 'POST /api/repondre':
++          srv.recus.push({ route: d.route, corps: d.corps });
++          srv.remettre(fini);
++          return enveloppe({ aujourdhui: fini, enRetard: null });
++        default: return srv.repondre(d);
++      }
++    };
++    const ouvertures = () => srv.corpsDe('POST /api/deviner/ouvrir').length;
++    const aujourdhuis = () => srv.corpsDe('GET /api/aujourdhui').length;
++    const o = await ouvrirPage({ pont: { jeton: 'j'.repeat(43) }, api });
++    try {
++      await attendre(async () => ouvertures() === 1 && aujourdhuis() >= 2);
++      await o.page.waitForTimeout(600);
++      // L'écran après le refus : ce qu'il dit, et ce que VoiceOver y trouve.
++      t.diagnostic(`écran après le refus : « ${await texte(o.page)} »`);
++      t.diagnostic(`arbre d’accessibilité :\n${await o.page.locator('#application').ariaSnapshot()}`);
++      assert.equal(await ligne(o.page), '');
++      assert.equal(await o.page.locator('section.ecran[data-ecran="deviner"] .corps button, section.ecran[data-ecran="deviner"] .bas button').count(), 0, 'aucun bouton sur l’écran vide');
++      // Ce que le joueur peut essayer : Le Cercle, puis Aujourd'hui.
++      const avant = aujourdhuis();
++      await o.page.getByRole('button', { name: 'Le Cercle' }).click();
++      await o.page.waitForSelector('section[data-ecran]:not([data-ecran="deviner"])');
++      await o.page.getByRole('button', { name: 'Aujourd’hui' }).click();
++      await attendre(async () => aujourdhuis() > avant);
++      await o.page.waitForTimeout(600);
++      t.diagnostic(`après l’aller-retour d’onglet : ${ouvertures()} ouverture(s), ${aujourdhuis()} lectures d’Aujourd’hui, écran ${await o.page.locator('section.ecran').getAttribute('data-ecran')}`);
++      // La manche s'ouvre, « Valider » sur la dernière réponse ; Répondre vient, et la réponse part.
++      await o.page.locator('section.ecran .guess').first().waitFor({ timeout: 5000 });
++      assert.equal(ouvertures(), 2);
++      for (let i = 0; i < 2; i += 1) {
++        await o.page.getByRole('button', { name: 'Réponse suivante' }).click();
++        await o.page.waitForTimeout(100);
++      }
++      await o.page.waitForTimeout(700);
++      await o.page.getByRole('button', { name: 'Valider' }).click();
++      await attendreEcran(o.page, 'repondre');
++      await o.page.getByRole('button', { name: 'Donner mon avis' }).click();
++      await attendreEcran(o.page, 'avis');
++      await o.page.getByRole('button', { name: 'Favorable', exact: true }).click();
++      await o.page.getByRole('button', { name: 'Suivant' }).click();
++      await attendreEcran(o.page, 'raison');
++      await o.page.getByRole('button', { name: '« Les agents ne peuvent pas tout voir. »' }).click();
++      await o.page.getByRole('button', { name: 'Valider' }).click();
++      await attendre(async () => srv.corpsDe('POST /api/repondre').length === 1);
++      assert.equal(srv.corpsDe('POST /api/deviner/valider').length, 1);
++    } finally {
++      await o.fermer();
++    }
++  });
++
+   test('le même jour de la semaine, une semaine après, l’application jamais fermée : la manche neuve s’ouvre', async () => {
+     let bascule = '2026-12-17T17:00:00.000Z';
+     const srv = serveur({ avant: FERMEE, bascule: () => bascule });
+-- 
+2.43.0
+
