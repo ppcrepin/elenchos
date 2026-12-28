@@ -1,0 +1,1160 @@
+From 900132fa5ac304bcf462129959eec85228989a01 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 05:16:53 +0000
+Subject: [PATCH] =?UTF-8?q?Jeu=20:=20la=20piste=20du=20calcul=20unique=20?=
+ =?UTF-8?q?=C3=A0=20chaque=20calcul,=20pendant=20le=20d=C3=A9lai=20et=20au?=
+ =?UTF-8?q?=20premier=20calcul=20qui=20le=20suit=20(D-187=20point=209)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- La décision de la piste est au moteur (regles/cartes.ts, laPisteTient) ; le serveur (composition et places de la
+  journée) et le modèle des tests l'appellent. Une lecture n'écrit rien pendant le délai, une ouverture ne fixe que ce
+  qu'elle montre, la manche ouverte l'emporte.
+- Le test d'égalité exige zéro sur les cinq lignes et au second compte, dans le modèle et sur les fonctions du serveur
+  (tests/socle/piste-sans-base.test.ts) ; la version faussée « piste après le délai seulement » est prise.
+- Hors du délai, sur les fonctions du serveur : le jour d'une entrée, le jour de la mise en ligne, une journée fixée,
+  le signe qui réapparaît. Deux constats gardés en « à faire » : le second compte du jour d'une entrée (lettre de la
+  dernière puce de D-187 point 2) ; deux nouveaux cercles au même calcul (écart à D-187 point 2).
+- Par les vraies routes : la famille 58 suit le calcul unique (H1, H6 bis), H7 et H7 bis pour chaque cercle, le cas
+  fixe de Cohérence avec les lectures d'Aujourd'hui.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/regles/cartes.ts                |  21 ++
+ jeu/src/serveur/routes/deviner.ts       |  98 ++++--
+ jeu/tests/regles/delai-au-hasard.ts     |  40 ++-
+ jeu/tests/regles/places-du-jour.test.ts |  31 +-
+ jeu/tests/socle/journee-du-serveur.ts   | 186 +++++++++++
+ jeu/tests/socle/piste-sans-base.test.ts | 406 ++++++++++++++++++++++++
+ jeu/tests/socle/places-du-jour.test.ts  | 112 +++++--
+ 7 files changed, 811 insertions(+), 83 deletions(-)
+ create mode 100644 jeu/tests/socle/journee-du-serveur.ts
+ create mode 100644 jeu/tests/socle/piste-sans-base.test.ts
+
+diff --git a/jeu/src/regles/cartes.ts b/jeu/src/regles/cartes.ts
+index a22bddce..d1495cfb 100644
+--- a/jeu/src/regles/cartes.ts
++++ b/jeu/src/regles/cartes.ts
+@@ -370,6 +370,27 @@ export function leCalculUniqueTient(unique: ReadonlyMap<IdMembre, IdCercle | nul
+   return true;
+ }
+ 
++/**
++ * La piste du calcul unique, à chaque calcul, pendant le délai et au premier calcul qui le suit (D-187 point 9,
++ * construction C ; Game design, la piste pendant le délai ; Cohérence et le Vérificateur, sa confirmation) : faut-il
++ * calculer la journée sans places (`entree`, le même tirage, les réponses enregistrées à cet instant) plutôt qu'autour
++ * des places et des manches ouvertes ? Oui dans la borne, si le calcul unique tient (`leCalculUniqueTient`). La borne :
++ * pendant le délai (`dansLeDelai`, l'heure) ; le premier calcul qui le suit, reconnu à un signe, faute d'heure gardée :
++ * toutes les places déjà écrites sont dans des manches ouvertes, aucune « nulle part ». `vues` : les places qu'une
++ * répartition donne (le serveur y applique les cartes déjà écrites). Le serveur (routes/deviner.ts, `laPisteTient`) et
++ * le modèle des tests (tests/regles/delai-au-hasard.ts) appellent cette fonction.
++ */
++export function laPisteTient(o: {
++  readonly entree: Omit<Parameters<typeof repartirLaJournee>[0], 'places' | 'ouvertes'>;
++  readonly places: PlacesDuJour;
++  readonly ouvertes: ReadonlySet<IdCercle>;
++  readonly dansLeDelai: boolean;
++  readonly vues?: (r: RepartitionDuJour) => ReadonlyMap<IdMembre, IdCercle | null>;
++}): boolean {
++  const borne = o.dansLeDelai || (o.places.size > 0 && [...o.places.values()].every((c) => c !== null && o.ouvertes.has(c)));
++  return borne && leCalculUniqueTient((o.vues ?? placesDeLaRepartition)(repartirLaJournee(o.entree)), o.places, o.ouvertes);
++}
++
+ /**
+  * La journée d'un joueur qui devine : une manche par cercle, dans l'ordre où il est entré dans ces cercles (règle 3).
+  * `texte` : le texte de la veille (jour − 1). `reponses` : les réponses des personnes à ce texte (une réponse vaut pour
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index 7a891107..07d9f171 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -38,8 +38,10 @@
+ // - LES PREMIÈRES SECONDES APRÈS 18h (D-187 point 9, construction C, choisie par Game design et UX) : une réponse fermée
+ //   avant 18h peut n'être enregistrée qu'un peu après (deux attentes de connexion : `DELAI_DES_PLACES_MS`, 21 s). Pendant
+ //   ce délai, une lecture ou un geste n'écrit aucune place (préférence de Game design, retenue : les tests de D-187
+-//   tiennent). Une manche qui s'ouvre pendant le délai (l'interface l'ouvre d'elle-même, sans geste) se tire comme avant
+-//   D-187, puis fixe, dans la même transaction, ce qu'elle montre : la place de chaque proche dont elle propose le
++//   tiennent). Pendant le délai et au premier calcul qui le suit, chaque calcul suit la piste du calcul unique
++//   (`laPisteTient`, plus bas) : celui de toute la journée, sans places, s'il tient avec ce qui est fixé ; sinon la
++//   manche ouverte l'emporte. Une manche qui s'ouvre pendant le délai (l'interface l'ouvre d'elle-même, sans geste) se
++//   tire ainsi, puis fixe, dans la même transaction, ce qu'elle montre : la place de chaque proche dont elle propose le
+ //   visage, auteurs de ses cartes compris, est ce cercle (`placesDeLaManche`). Elle garde ainsi ses cartes et ses
+ //   visages, sauf départ (règle 4). Tout le reste se place en un seul calcul, à la première lecture, ouverture ou geste
+ //   qui suit le délai, avec toutes les réponses alors enregistrées (`placesDeLaJournee`), parmi les manches pas encore
+@@ -113,7 +115,7 @@ import {
+ } from '../../contrat.ts';
+ import { ajouterCompteur } from '../../base/totaux.ts';
+ import {
+-  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, leCalculUniqueTient, placesDeLaRepartition, redistribuer,
++  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, laPisteTient as pisteDuMoteur, placesDeLaRepartition, redistribuer,
+   repartirLaJournee, revelerManche, servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur,
+   type EtatManche, type Geste, type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste,
+   type Repondu, type ReponseDuJour, type ReponseMoteur, type TexteMoteur, type Verdict,
+@@ -342,13 +344,15 @@ function ceQuiEstEcrit(j: Journee): { visages: (cercle: CercleLu, duMoteur: read
+ 
+ /** Le plan du moteur (`servirLaJournee`, avec mes places du jour), puis ce qui est déjà écrit : les cartes d'une manche
+  *  ouverte sont les siennes (`ceQuiEstEcrit`). */
+-function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, Curseur> = new Map()): VueManche[] {
++function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, Curseur> = new Map(), piste: Piste = laPisteTient): VueManche[] {
+   if (j.moteur === null) {
+     return j.cercles.map((cercle) => ({ cercle, statut: cercle.eveille ? 'rien' : 'endormi', plan: [], visages: [], lue: j.manches.get(cercle.id) ?? null, possibles: [] }));
+   }
++  // La piste du calcul unique (`laPisteTient`) : le calcul de toute la journée, sans places, s'il tient avec ce qui est
++  // fixé ; sinon la manche ouverte l'emporte (places et manches ouvertes).
+   const plan: MancheServie[] = servirLaJournee({
+-    devineur: j.moi, jour: j.D, texte: j.moteur, cercles: cerclesDuMoteur(j), reponses: j.reponses, curseursVus, hasard, places: j.places,
+-    ouvertes: ouvertesDe(j),
++    devineur: j.moi, jour: j.D, texte: j.moteur, cercles: cerclesDuMoteur(j), reponses: j.reponses, curseursVus, hasard,
++    ...(piste(j, hasard) ? {} : { places: j.places, ouvertes: ouvertesDe(j) }),
+   });
+   const { visages: visagesVus, ailleurs } = ceQuiEstEcrit(j);
+   return j.cercles.map((cercle, i): VueManche => {
+@@ -423,31 +427,13 @@ const parProche = (a: { proche: string }, b: { proche: string }) => (a.proche <
+  *  texte la veille : il n'y a rien à deviner. Sans rien déchiffrer : la répartition ne lit que qui a répondu à temps.
+  *  Rien pendant le délai (préférence de Game design, retenue : une lecture ou un geste n'y fixe rien ; seule une
+  *  ouverture fixe, et seulement ce qu'elle montre, `placesDeLaManche`) : tout le reste se place en un seul calcul, à la
+- *  première demande qui suit le délai, avec toutes les réponses alors enregistrées.
+- *
+- *  Ce calcul d'après le délai part du calcul unique (la piste du calcul unique : Game design, second jugement des
+- *  certitudes, partie 2) : celui de toute la journée, sans places ni manches ouvertes, avec le même tirage que les
+- *  ouvertures du délai. S'il tient avec ce qu'elles ont fixé (`leCalculUniqueTient`, regles/cartes.ts), ses places
+- *  s'écrivent ; sinon (une réponse enregistrée après une ouverture la contredit), la manche ouverte l'emporte et le reste
+- *  se place autour d'elle, comme avant. Le calcul d'après le délai seulement : celui où les seules places déjà écrites
+- *  sont celles des manches ouvertes pendant le délai (toutes dans une manche ouverte, aucune « nulle part » ; le serveur
+- *  ne garde pas l'heure d'une ouverture). Une entrée dans la journée, un cercle réveillé, une clé changée ajoutent des
+- *  places à un jour déjà fixé, où il y a aussi des places « nulle part » ou dans une manche pas ouverte : la piste n'y
+- *  joue pas (sauf si toutes mes places sont dans des manches ouvertes : le calcul unique n'y est alors gardé que s'il
+- *  tient, comme ici). */
+-function placesDeLaJournee(hasard: Hasard): Calcul {
++ *  première demande qui suit le délai, avec toutes les réponses alors enregistrées. Ce calcul suit la piste du calcul
++ *  unique (`laPisteTient`). */
++function placesDeLaJournee(hasard: Hasard, piste: Piste = laPisteTient): Calcul {
+   return (j) => {
+     if (j.moteur === null || dansLeDelai(j)) return [];
+-    const ouvertes = ouvertesDe(j);
+-    const entree = { devineur: j.moi, jour: j.D, cercles: cerclesDuMoteur(j), reponses: j.repondu, hasard };
+-    const { visages } = ceQuiEstEcrit(j);
+-    const placesDe = (r: ReturnType<typeof repartirLaJournee>) => placesDeLaRepartition({
+-      ...r, visages: new Map(j.cercles.filter((c) => r.visages.has(c.id)).map((c) => [c.id, visages(c, r.visages.get(c.id) ?? [])])),
+-    });
+-    const apresLeDelai = j.places.size > 0 && [...j.places.values()].every((c) => c !== null && ouvertes.has(c));
+-    const unique = apresLeDelai ? placesDe(repartirLaJournee(entree)) : null;
+-    const retenues = unique !== null && leCalculUniqueTient(unique, j.places, ouvertes) ? unique
+-      : placesDe(repartirLaJournee({ ...entree, places: j.places, ouvertes }));
++    const retenues = piste(j, hasard) ? placesVues(j, repartirLaJournee(entreeDuMoteur(j, hasard)))
++      : placesVues(j, repartirLaJournee({ ...entreeDuMoteur(j, hasard), places: j.places, ouvertes: ouvertesDe(j) }));
+     const moiDans = new Map(j.cercles.map((c) => [c.id, c.moi]));
+     return [...retenues]
+       .filter(([p]) => !j.places.has(p))
+@@ -456,6 +442,47 @@ function placesDeLaJournee(hasard: Hasard): Calcul {
+   };
+ }
+ 
++const entreeDuMoteur = (j: Journee, hasard: Hasard) => ({ devineur: j.moi, jour: j.D, cercles: cerclesDuMoteur(j), reponses: j.repondu, hasard });
++
++/** Les places que donne une répartition, les visages vus à travers les cartes déjà écrites (`ceQuiEstEcrit`). */
++function placesVues(j: Journee, r: ReturnType<typeof repartirLaJournee>): Map<string, string | null> {
++  const { visages } = ceQuiEstEcrit(j);
++  return placesDeLaRepartition({
++    ...r, visages: new Map(j.cercles.filter((c) => r.visages.has(c.id)).map((c) => [c.id, visages(c, r.visages.get(c.id) ?? [])])),
++  });
++}
++
++/**
++ * La piste du calcul unique, à chaque calcul, pendant le délai et au premier calcul qui le suit (D-187 point 9,
++ * construction C ; Game design, la piste pendant le délai ; Cohérence et le Vérificateur, sa confirmation). Le calcul de
++ * toute la journée, sans places ni manches ouvertes, avec les réponses enregistrées à cet instant et le même tirage, est
++ * gardé s'il tient avec ce qui est déjà fixé (`leCalculUniqueTient`, regles/cartes.ts : il donne à chaque proche placé
++ * sa place, et ne met dans une manche ouverte que des proches qui y ont la leur) ; sinon la manche ouverte l'emporte :
++ * le calcul se fait autour des places et des manches ouvertes. Elle ne fixe rien : une lecture n'écrit toujours rien
++ * pendant le délai, une ouverture ne fixe que ce qu'elle montre (`placesDeLaManche`).
++ *
++ * La décision est celle du moteur (regles/cartes.ts, `laPisteTient`), que le modèle des tests appelle aussi.
++ *
++ * Ce qui reconnaît la borne. Pendant le délai : l'heure (`dansLeDelai`). Le premier calcul qui le suit : celui qui écrit
++ * les places de la journée (`placesDeLaJournee`), et la composition de la même demande ; le serveur ne garde pas
++ * l'heure d'une ouverture, il le reconnaît à un signe : toutes les places déjà écrites sont dans des manches ouvertes,
++ * aucune « nulle part » (ce sont alors celles des ouvertures du délai). Ce qui l'empêche de jouer hors de la borne : une
++ * fois la journée fixée, tout proche a sa place, et le calcul autour des places ne laisse plus rien à choisir ; s'il
++ * tient, le calcul unique donne la même chose. Le signe peut réapparaître plus tard (toutes mes manches ouvertes, aucune
++ * place « nulle part ») quand un proche sans place arrive dans ma journée. Le calcul unique n'y est gardé que s'il tient,
++ * et il donne alors ce que donne le calcul autour des places pour un départ, une arrivée, une entrée, un cercle réveillé
++ * ou une réponse enregistrée après la fixation ; pas toujours pour deux nouveaux cercles au même calcul (deux entrées
++ * sans lecture d'Aujourd'hui entre elles, deux cercles réveillés à la fois) : un proche sans place qu'ils partagent peut
++ * aller dans l'autre. Les mesures : tests/socle/piste-sans-base.test.ts (« hors du délai ») ; le second cas y est un
++ * écart à D-187 point 2, non fermé (rien, sans heure gardée, ne distingue ce calcul du premier après le délai).
++ */
++type Piste = (j: Journee, hasard: Hasard) => boolean;
++function laPisteTient(j: Journee, hasard: Hasard): boolean {
++  return j.moteur !== null && pisteDuMoteur({
++    entree: entreeDuMoteur(j, hasard), places: j.places, ouvertes: ouvertesDe(j), dansLeDelai: dansLeDelai(j), vues: (r) => placesVues(j, r),
++  });
++}
++
+ /** Les places que fixe une manche ouverte pendant le délai : celle de chaque proche qu'elle montre (ses visages, auteurs
+  *  de ses cartes compris), dans ce cercle, s'il n'en a pas encore. Ainsi elle garde ses cartes (écrites à l'ouverture)
+  *  et ses visages, sauf départ (règle 4) : un proche placé ici n'est proposé nulle part ailleurs, et un proche sans place
+@@ -823,6 +850,19 @@ function resultat(cle: Buffer, j: Journee, vues: readonly VueManche[]): Resultat
+   return { etape, repere: { deviner, cercles } };
+ }
+ 
++/** Pour les tests sans base (tests/socle/piste-sans-base.test.ts) : la composition, les places de la journée et d'une
++ *  manche, la manche présentée, sur une journée construite à la main ; `piste` remplace la décision de la piste (la
++ *  référence de D-187 point 2 : jamais de piste hors du délai). Rien d'autre ne s'en sert. */
++export const SANS_BASE = {
++  composer: (j: Journee, hasard: Hasard, piste?: Piste) => composer(j, hasard, new Map(), piste),
++  placesDeLaJournee: (j: Journee, hasard: Hasard, piste?: Piste) => placesDeLaJournee(hasard, piste)(j),
++  placesDeLaManche: (j: Journee, cercle: string, montres: readonly string[]) => placesDeLaManche(cercle, montres)(j),
++  presentee: (vues: readonly VueManche[]) => vues.filter((v) => v.statut === 'cartes').find((v) => !(v.lue?.validee ?? false)) ?? null,
++  laPisteTient,
++  dansLeDelai,
++} as const;
++export type JourneeSansBase = Journee;
++
+ // --- Le module -----------------------------------------------------------------------------------------------------
+ 
+ /** Les refus du moteur, traduits en erreurs du contrat. */
+diff --git a/jeu/tests/regles/delai-au-hasard.ts b/jeu/tests/regles/delai-au-hasard.ts
+index 6f00230d..a780f487 100644
+--- a/jeu/tests/regles/delai-au-hasard.ts
++++ b/jeu/tests/regles/delai-au-hasard.ts
+@@ -6,8 +6,11 @@
+ // (`tard`). Pendant le délai, des événements : une manche qui s'ouvre (d'elle-même, comme dans l'interface), une réponse
+ // qui s'enregistre. Les façons de faire :
+ // - « C » : pendant le délai, rien n'est fixé, sauf par une ouverture, qui fixe ce qu'elle montre ; après le délai, tout
+-//   le reste en un seul calcul : le calcul unique de la journée s'il tient avec les manches ouvertes (la piste du calcul
+-//   unique, `leCalculUniqueTient`), sinon autour d'elles, les manches ouvertes exclues pour les proches sans place ;
++//   le reste en un seul calcul ; à chaque calcul du délai et au premier qui le suit, le calcul unique de la journée s'il
++//   tient avec les manches ouvertes (la piste du calcul unique, `leCalculUniqueTient`), sinon autour d'elles, les
++//   manches ouvertes exclues pour les proches sans place ;
++// - « piste après le délai », faussée exprès : C, la piste au seul calcul qui fixe la journée (le test d'égalité doit
++//   la prendre) ;
+ // - « sans délai » : D-187 tel qu'avant le point 9, tout se fixe à la première demande (le premier événement) ;
+ // - « avant D-187 » (pour la mesure et le test « aucune certitude nouvelle ») : aucune place, et une manche ouverte ne
+ //   garde que ses cartes écrites ; un visage peut y entrer ou en sortir ;
+@@ -24,7 +27,7 @@
+ // mondes (D-011 en propriété, « aucune certitude nouvelle »).
+ 
+ import {
+-  leCalculUniqueTient, placesDeLaRepartition, REGLES, repartirLaJournee, servirLaJournee, type CercleDuJour, type Hasard, type IdCercle,
++  laPisteTient, placesDeLaRepartition, REGLES, repartirLaJournee, servirLaJournee, type CercleDuJour, type Hasard, type IdCercle,
+   type IdMembre, type Jour, type MancheServie, type ReponseDuJour, type TexteMoteur,
+ } from '../../src/regles/index.ts';
+ 
+@@ -53,7 +56,7 @@ export type JourneeAuHasard = {
+ /** Une manche ouverte : ce qu'elle montre à son ouverture. */
+ export type Ouverte = { readonly cartes: readonly IdMembre[]; readonly visages: readonly IdMembre[] };
+ 
+-export type Facon = 'C' | 'sans delai' | 'avant D-187' | 'V1' | 'V2';
++export type Facon = 'C' | 'sans delai' | 'avant D-187' | 'V1' | 'V2' | 'piste après le délai';
+ 
+ export type Bilan = {
+   readonly ouvertes: ReadonlyMap<IdCercle, Ouverte & { readonly pendant: boolean }>;
+@@ -84,23 +87,25 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   const sesPlaces = () => (avant ? ecrites() : places);
+   const sesOuvertes = () => (avant ? new Set<IdCercle>() : new Set(ouvertes.keys()));
+   // (Les manches ouvertes du modèle ont toujours une place : une ouverture fixe au moins ses auteurs.)
+-  const repartir = () => repartirLaJournee({
+-    devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard, places: sesPlaces(), ouvertes: sesOuvertes(),
+-  });
++  // La piste du calcul unique (le serveur, `laPisteTient`) : à chaque calcul pendant le délai et au premier calcul qui le
++  // suit (reconnu, comme le serveur, au signe : toutes les places dans des manches ouvertes, aucune « nulle part »), le
++  // calcul de toute la journée sans places est gardé s'il tient avec ce qui est fixé ; sinon, autour des places. C, V1
++  // et V2 la suivent ; « piste après le délai » (faussée exprès, l'état du 28 décembre avant la correction) ne la suit
++  // qu'au calcul qui fixe la journée.
++  const sansPlaces = { devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard };
++  const commeC = facon === 'C' || facon === 'V1' || facon === 'V2' || facon === 'piste après le délai';
++  const aChaqueCalcul = commeC && facon !== 'piste après le délai';
++  let pendantLeDelai = true;
++  const piste = (dansLeDelai: boolean) => laPisteTient({ entree: sansPlaces, places, ouvertes: new Set(ouvertes.keys()), dansLeDelai });
++  const laPiste = () => aChaqueCalcul && piste(pendantLeDelai);
++  const repartirAutour = () => repartirLaJournee({ ...sansPlaces, places: sesPlaces(), ouvertes: sesOuvertes() });
++  const repartir = () => (laPiste() ? repartirLaJournee(sansPlaces) : repartirAutour());
+   const servir = () => servirLaJournee({
+-    devineur: e.devineur, jour: e.jour, texte: e.texte, cercles: e.cercles, reponses: enregistrees, curseursVus: new Map(), hasard: e.hasard,
+-    places: sesPlaces(), ouvertes: sesOuvertes(),
++    ...sansPlaces, texte: e.texte, curseursVus: new Map(), ...(laPiste() ? {} : { places: sesPlaces(), ouvertes: sesOuvertes() }),
+   });
+-  const commeC = facon === 'C' || facon === 'V1' || facon === 'V2';
+   const toutFixer = () => {
+     if (avant) return;
+-    // La piste du calcul unique, comme le serveur (`placesDeLaJournee`) : seulement si les seules places sont celles des
+-    // manches ouvertes pendant le délai.
+-    const ouv = new Set(ouvertes.keys());
+-    const unique = commeC && places.size > 0 && [...places.values()].every((c) => c !== null && ouv.has(c))
+-      ? placesDeLaRepartition(repartirLaJournee({ devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard }))
+-      : null;
+-    const retenues = unique !== null && leCalculUniqueTient(unique, places, ouv) ? unique : placesDeLaRepartition(repartir());
++    const retenues = placesDeLaRepartition(commeC && piste(false) ? repartirLaJournee(sansPlaces) : repartirAutour());
+     for (const [p, c] of retenues) if (!places.has(p)) places.set(p, c);
+   };
+   const miens = e.cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === e.devineur));
+@@ -164,6 +169,7 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   }
+   for (const p of tard) { const r = e.reponses.get(p); if (r !== undefined) enregistrees.set(p, r); }
+   // La première demande après le délai.
++  pendantLeDelai = false;
+   toutFixer();
+   apres();
+   const r = repartir();
+diff --git a/jeu/tests/regles/places-du-jour.test.ts b/jeu/tests/regles/places-du-jour.test.ts
+index 16bf7f87..02364d44 100644
+--- a/jeu/tests/regles/places-du-jour.test.ts
++++ b/jeu/tests/regles/places-du-jour.test.ts
+@@ -267,6 +267,8 @@ describe('Le test d’égalité (texte unique du critère, article 10, dans le d
+   //   cercles ; un K sans cartes est refusé).
+   // Les fins a et b ne diffèrent que par l'heure du calcul d'après le délai (18h01, ou 18h00:22) : sans réponse tardive,
+   // il a les mêmes réponses. C'est un contrôle de construction (article 10), à part du critère.
++  // La borne (la consigne de la piste à chaque calcul, en tête) : c'est la dernière correction de construction sur ce
++  // test ; s'il ne fait pas zéro, rien d'autre n'est construit.
+   type Horaire = { nom: string; suite: (ids: readonly IdCercle[]) => Evenement[][] };
+   const HORAIRES: readonly Horaire[] = [
+     { nom: 'aucune ouverture (H6 bis, le premier envoi perdu)', suite: () => [[]] },
+@@ -277,8 +279,8 @@ describe('Le test d’égalité (texte unique du critère, article 10, dans le d
+   ];
+   type Mesure = { couples: number; mondes: Set<string>; ecarts: string[]; nullePart: string[]; paires: Set<string>; autres: string[] };
+   const mesures = new Map<string, Mesure>();
+-  const mesurer = (h: Horaire): Mesure => {
+-    const deja = mesures.get(h.nom);
++  const mesurer = (h: Horaire, facon: Facon = 'C'): Mesure => {
++    const deja = mesures.get(`${facon}|${h.nom}`);
+     if (deja !== undefined) return deja;
+     const m: Mesure = { couples: 0, mondes: new Set(), ecarts: [], nullePart: [], paires: new Set(), autres: [] };
+     for (const f of FAMILLES_FIGEES.map(versLeMoteur)) {
+@@ -291,7 +293,7 @@ describe('Le test d’égalité (texte unique du critère, article 10, dans le d
+         for (const suite of h.suite(ids)) {
+           const ici = `famille ${g}, ${e.join('')}, ${suite.map((x) => ('cercle' in x ? `${x.quoi} ${x.cercle}` : x.quoi)).join(' puis ') || 'rien'}`;
+           for (const { c, unique } of toutesLesIssues(f.hasard, (t) => ({
+-            c: rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses: reponsesDuJour, hasard: t }, new Set(), suite, 'C').fin,
++            c: rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses: reponsesDuJour, hasard: t }, new Set(), suite, facon).fin,
+             unique: vueDuCalculUnique(f.cercles, reponsesDuJour, t),
+           }))) {
+             m.couples += 1;
+@@ -307,20 +309,17 @@ describe('Le test d’égalité (texte unique du critère, article 10, dans le d
+         }
+       }
+     }
+-    mesures.set(h.nom, m);
++    mesures.set(`${facon}|${h.nom}`, m);
+     return m;
+   };
+-  // Deux ouvertures pendant le délai (H1 et les autres qui suivent la réponse, H2, H3, H7) : la seconde est calculée
++  // Deux ouvertures pendant le délai (H1 et les autres qui suivent la réponse, H2, H3, H7) : la seconde se calculait
+   // autour de la première (les places qu'elle a fixées), et R8 place les proches partagés l'un après l'autre : un proche
+-  // déjà placé ne compte plus ailleurs, ce qui peut changer le choix d'un proche placé avant lui (la cause 2 du rapport
+-  // sur les certitudes). Une manche placée avant celle qu'on vient d'ouvrir peut ainsi gagner des cartes ; la réponse à
+-  // l'ouverture la présente, et l'interface l'ouvre aussitôt (tests/socle/places-du-jour.test.ts). La piste ne joue
+-  // qu'après le délai : elle ne rattrape pas une manche déjà ouverte. Ces tests attendent une décision (rapport de
+-  // Back-end, « le refus, la piste et le test d'égalité »).
+-  const EN_ATTENTE = { todo: 'en attente de décision : la piste ne joue qu’après le délai ; la seconde ouverture du délai est calculée autour de la première (rapport de Back-end)' };
++  // déjà placé ne compte plus ailleurs, ce qui peut changer le choix d'un proche placé avant lui. Une manche placée avant
++  // celle qu'on vient d'ouvrir pouvait ainsi gagner des cartes ; la réponse à l'ouverture la présentait, et l'interface
++  // l'ouvrait aussitôt (tests/socle/places-du-jour.test.ts, famille 58). La piste à chaque calcul (C) le ferme ; la piste
++  // après le délai seulement (« piste après le délai », faussée exprès) doit être prise.
+   for (const h of HORAIRES) {
+-    const deux = h.nom.includes('H1') || h.nom.includes('H2') || h.nom.includes('H7');
+-    test(`${h.nom} : la vue finale de C est celle du calcul unique ; aucun proche partagé proposé nulle part`, deux ? EN_ATTENTE : {}, (t) => {
++    test(`${h.nom} : la vue finale de C est celle du calcul unique ; aucun proche partagé proposé nulle part`, (t) => {
+       const m = mesurer(h);
+       t.diagnostic(`${m.couples} couples (monde, issue du tirage), ${m.ecarts.length} écarts dans ${m.mondes.size} mondes, ${m.nullePart.length} vues avec un proche partagé proposé nulle part (${m.paires.size} paires monde, proche), ${m.autres.length} positions « autre »`);
+       assert.deepEqual(m.autres.slice(0, 3), [], 'la position « autre » (article 7) ne peut pas arriver');
+@@ -329,6 +328,12 @@ describe('Le test d’égalité (texte unique du critère, article 10, dans le d
+         `${[...m.ecarts.slice(0, 2), ...m.nullePart.slice(0, 2)].join(' ; ')}`);
+     });
+   }
++  test('la version faussée « piste après le délai » est prise : des écarts et des proches partagés proposés nulle part dès que la réponse d’une ouverture est suivie', (t) => {
++    const lignes = HORAIRES.map((h) => ({ h: h.nom, m: mesurer(h, 'piste après le délai') }));
++    for (const { h, m } of lignes) t.diagnostic(`${h} : ${m.ecarts.length} écarts dans ${m.mondes.size} mondes, ${m.paires.size} paires (monde, proche) proposées nulle part`);
++    assert.deepEqual(lignes.slice(0, 2).map(({ m }) => m.ecarts.length + m.nullePart.length), [0, 0], 'une seule ouverture, sans suite : la piste d’après le délai suffit');
++    for (const { h, m } of lignes.slice(2)) assert.ok(m.ecarts.length > 0 && m.paires.size > 0, `${h} : prise`);
++  });
+ });
+ 
+ describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2, et le jugement du critère, partie 4 ; D-011, D-065 point 1)', () => {
+diff --git a/jeu/tests/socle/journee-du-serveur.ts b/jeu/tests/socle/journee-du-serveur.ts
+new file mode 100644
+index 00000000..e3706f07
+--- /dev/null
++++ b/jeu/tests/socle/journee-du-serveur.ts
+@@ -0,0 +1,186 @@
++// La journée de Marie sur les fonctions du serveur (routes/deviner.ts, `SANS_BASE`), sans base : une demande après
++// l'autre, comme les routes les enchaînent (lire et placer, puis composer ; ouvrir : placer, composer, écrire la manche,
++// et pendant le délai fixer ce qu'elle montre). Pour tests/socle/piste-sans-base.test.ts.
++//
++// Ce que ce module ne fait pas : la base (verrous, transactions, journal), les curseurs vus (la composition sans
++// curseurs), les gestes de Marie sur les cartes, les cartes vidées par un départ (règle 4 : le serveur les vide à part).
++
++import { jourDeDate, servirLaJournee, type CercleDuJour, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
++import { instantParis } from '../../src/serveur/horloge.ts';
++import { SANS_BASE, type JourneeSansBase } from '../../src/serveur/routes/deviner.ts';
++import { rep, texte } from '../regles/aides.ts';
++import type { FamilleFigee } from '../regles/familles-du-critere.ts';
++
++export const JOUR = '2026-10-21';
++export const D = jourDeDate(JOUR);
++const AVANT = D - 16;
++const T = texte('T05', 'S', 0, 'p0 pa c1 c0');
++const VALEURS = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3', 'N · R1', 'D · R3'];
++/** Le jour de jeu du 21 commence le 20 à 18h (Paris). */
++export const a18h = (secondes: number) => new Date(instantParis('2026-10-20', 18, 0).getTime() + secondes * 1000);
++
++export type Piste = NonNullable<Parameters<typeof SANS_BASE.composer>[2]>;
++type Vues = ReturnType<typeof SANS_BASE.composer>;
++export type CercleLu = JourneeSansBase['cercles'][number];
++export type MancheLue = NonNullable<ReturnType<JourneeSansBase['manches']['get']>>;
++
++export const cercleLu = (id: string, membres: readonly string[], o: { eveille?: boolean; arrivees?: Record<string, number> } = {}): CercleLu => ({
++  id, nom: id, moi: `${id}:Marie`, eveille: o.eveille ?? true,
++  membres: membres.map((p) => ({ membre: `${id}:${p}`, joueur: p, pseudo: p, rond: 'r', jourArrivee: o.arrivees?.[p] ?? AVANT })),
++});
++
++/**
++ * Une journée de Marie, demande après demande, sur les fonctions du serveur. `piste` : la décision de la piste (celle du
++ * serveur par défaut ; une autre pour la référence). `avecPlaces` : faux pour l'ancien code (d'avant D-187), qui
++ * n'écrivait aucune place.
++ */
++export class Journee {
++  cercles: CercleLu[];
++  readonly manches = new Map<string, MancheLue>();
++  readonly places = new Map<string, string | null>();
++  maintenant = a18h(-60);
++  refus: string[] = [];
++  avecPlaces = true;
++  /** La référence de D-187 point 2 : la piste comme le serveur pendant le délai et à la première demande qui le suit,
++   *  jamais ensuite (la borne écrite comme une règle, à l'heure près, que le serveur ne garde pas). */
++  reference = false;
++  /** Vrai dès qu'une demande s'est faite hors du délai, places écrites (l'ancien code n'en écrit pas). */
++  fixee = false;
++  readonly reponses: Map<IdMembre, ReponseDuJour>;
++  readonly hasard: Hasard;
++  piste: Piste | undefined;
++  constructor(cercles: readonly CercleLu[], reponses: Map<IdMembre, ReponseDuJour>, hasard: Hasard, piste?: Piste) {
++    this.cercles = [...cercles];
++    this.reponses = reponses;
++    this.hasard = hasard;
++    this.piste = piste;
++  }
++  j(): JourneeSansBase {
++    return {
++      maintenant: this.maintenant, jour: JOUR, D, moi: 'Marie', texte: { id: 'T05' } as unknown as JourneeSansBase['texte'], moteur: T, cercles: this.cercles,
++      repondu: new Map([...this.reponses.keys()].map((p) => [p, {}])), reponses: this.reponses, manches: this.manches, places: this.places,
++    };
++  }
++  private ecrire(l: readonly { proche: string; place: string | null }[]): void {
++    for (const { proche, place } of l) {
++      if (this.places.has(proche)) continue;
++      this.places.set(proche, place === null ? null : (this.cercles.find((c) => c.moi === place)?.id ?? null));
++    }
++  }
++  private laPiste(): Piste | undefined {
++    return this.reference && this.fixee ? () => false : this.piste;
++  }
++  private finDeDemande(): void {
++    if (this.avecPlaces && !SANS_BASE.dansLeDelai(this.j())) this.fixee = true;
++  }
++  private placer(): void {
++    if (this.avecPlaces) this.ecrire(SANS_BASE.placesDeLaJournee(this.j(), this.hasard, this.laPiste()));
++  }
++  lire(): Vues {
++    this.placer();
++    const v = SANS_BASE.composer(this.j(), this.hasard, this.laPiste());
++    this.finDeDemande();
++    return v;
++  }
++  ouvrir(cercle: string): 'ouverte' | 'deja' | 'refusee' {
++    try {
++      return this.ouvrirSansFin(cercle);
++    } finally {
++      this.finDeDemande();
++    }
++  }
++  private ouvrirSansFin(cercle: string): 'ouverte' | 'deja' | 'refusee' {
++    this.placer();
++    const j = this.j();
++    const v = SANS_BASE.composer(j, this.hasard, this.laPiste()).find((x) => x.cercle.id === cercle);
++    if (v === undefined || (v.lue === null && (v.statut !== 'cartes' || v.plan.length === 0))) {
++      this.refus.push(cercle);
++      return 'refusee';
++    }
++    if (v.lue !== null) return 'deja';
++    this.manches.set(cercle, {
++      id: `m-${cercle}`, cercle, validee: false,
++      cartes: v.plan.map((k, i) => ({ id: `k-${cercle}-${i}`, ordre: i + 1, auteur: `${cercle}:${k.auteur}`, cachee: k.cachee, visage: null, pourquoi: null, passee: false, videe: false, verdict: null })),
++    });
++    if (this.avecPlaces && SANS_BASE.dansLeDelai(j)) this.ecrire(SANS_BASE.placesDeLaManche(j, cercle, v.visages));
++    return 'ouverte';
++  }
++  valider(cercle: string): void {
++    const m = this.manches.get(cercle);
++    if (m !== undefined) this.manches.set(cercle, { ...m, validee: true });
++  }
++  /** Ce que fait l'interface d'une réponse : ouvrir la manche présentée si elle n'est pas encore ouverte, et suivre. */
++  suivre(): void {
++    for (let k = 0; k <= this.cercles.length; k++) {
++      const p = SANS_BASE.presentee(this.lire());
++      if (p === null || p.lue !== null) return;
++      if (this.ouvrir(p.cercle.id) !== 'ouverte') return;
++    }
++  }
++  /** Fin a : les manches restantes validées et ouvertes à la suite ; la vue finale, par cercle. */
++  finir(a: Date): Map<string, string> {
++    this.maintenant = a;
++    for (let k = 0; k <= 2 * this.cercles.length; k++) {
++      const p = SANS_BASE.presentee(this.lire());
++      if (p === null) break;
++      if (p.lue === null) this.ouvrir(p.cercle.id);
++      else this.valider(p.cercle.id);
++    }
++    return this.vue();
++  }
++  vue(): Map<string, string> {
++    return new Map(this.lire().map((v) => [v.cercle.id, v.lue !== null ? `${v.lue.cartes.length}/${[...v.visages].sort().join(',')}` : v.statut]));
++  }
++  /** Ce que Marie voit et ce qui est fixé, sans rien écrire : par cercle, une manche ouverte (les auteurs de ses cartes,
++   *  ses visages) ou pas encore (son statut, les auteurs de son plan, ses visages) ; puis les places. */
++  etat(): string {
++    return `${this.visible()} ; places ${[...this.places].sort(([a], [b]) => (a < b ? -1 : 1)).map(([p, c]) => `${p}:${c ?? 'nulle part'}`).join(',')}`;
++  }
++  /** Ce que Marie voit : les visages d'un cercle sans carte ne se voient pas (« Rien à deviner »). */
++  visible(): string {
++    return SANS_BASE.composer(this.j(), this.hasard, this.laPiste()).map((v) => {
++      const auteurs = v.lue !== null ? v.lue.cartes.map((k) => k.auteur.split(':')[1]) : v.plan.map((k) => k.auteur);
++      const visages = auteurs.length > 0 ? [...v.visages].sort().join(',') : '';
++      return `${v.cercle.id}=${v.lue !== null ? 'ouverte' : v.statut}:${[...auteurs].sort().join(',')}|${visages}`;
++    }).join(' ');
++  }
++  /** Les manches ouvertes : leurs cartes et leurs visages. */
++  ouvertes(): Map<string, string> {
++    return new Map(SANS_BASE.composer(this.j(), this.hasard, this.laPiste()).filter((v) => v.lue !== null)
++      .map((v) => [v.cercle.id, `${(v.lue as MancheLue).cartes.map((k) => k.auteur.split(':')[1]).sort().join(',')}|${[...v.visages].sort().join(',')}`]));
++  }
++}
++
++export const versLeMoteur = (cercles: readonly CercleLu[]): CercleDuJour[] =>
++  cercles.map((c) => ({ id: c.id, eveille: c.eveille, membres: c.membres.map((m) => ({ id: m.joueur, jourArrivee: m.jourArrivee })) }));
++/** La vue finale du calcul unique : le moteur, sans places. */
++export function calculUnique(cercles: readonly CercleLu[], reponses: ReadonlyMap<IdMembre, ReponseDuJour>, h: Hasard): Map<string, string> {
++  return new Map(servirLaJournee({ devineur: 'Marie', jour: D, texte: T, cercles: versLeMoteur(cercles), reponses, curseursVus: new Map(), hasard: h })
++    .map((m) => [m.cercle, m.statut === 'cartes' ? `${m.cartes.length}/${[...m.visages].sort().join(',')}` : m.statut]));
++}
++/** Le second compte de l'article 9 dans une vue finale : un proche partagé proposé nulle part alors qu'une de mes
++ *  manches où il se trouve a des cartes. Et un proche proposé dans deux manches. */
++export function defauts(cercles: readonly CercleLu[], vue: ReadonlyMap<string, string>): { nullePart: string[]; deux: string[] } {
++  const eveilles = cercles.filter((c) => c.eveille);
++  const proches = [...new Set(eveilles.flatMap((c) => c.membres.filter((m) => m.jourArrivee <= D - 1).map((m) => m.joueur)))].filter((p) => p !== 'Marie');
++  const visages = (c: string) => (vue.get(c) ?? '').split('/')[1]?.split(',') ?? [];
++  const cartes = (c: string) => /^[1-9]/.test(vue.get(c) ?? '');
++  const siens = (p: string) => eveilles.filter((c) => c.membres.some((m) => m.joueur === p && m.jourArrivee <= D - 1));
++  return {
++    nullePart: proches.filter((p) => siens(p).length >= 2 && siens(p).some((c) => cartes(c.id)) && !siens(p).some((c) => visages(c.id).includes(p))),
++    deux: proches.filter((p) => siens(p).filter((c) => cartes(c.id) && visages(c.id).includes(p)).length >= 2),
++  };
++}
++
++export const lesCercles = (f: FamilleFigee) => f.cercles.map((c) => cercleLu(c.id, c.membres));
++export function* mondes(f: FamilleFigee): Generator<{ code: string; reponses: Map<IdMembre, ReponseDuJour> }> {
++  const n = f.proches.length;
++  for (let k = 0; k < 2 ** n; k++) {
++    const etats = Array.from({ length: n }, (_v, i) => (k >> (n - 1 - i)) & 1);
++    yield {
++      code: etats.join(''),
++      reponses: new Map(f.proches.flatMap((p, i) => (etats[i] === 1 ? [[p, { reponse: rep(VALEURS[i] as string) }] as const] : []))),
++    };
++  }
++}
++
+diff --git a/jeu/tests/socle/piste-sans-base.test.ts b/jeu/tests/socle/piste-sans-base.test.ts
+new file mode 100644
+index 00000000..ae212cc9
+--- /dev/null
++++ b/jeu/tests/socle/piste-sans-base.test.ts
+@@ -0,0 +1,406 @@
++// La piste du calcul unique à chaque calcul (D-187 point 9, construction C), sur le code du serveur, sans base : la
++// journée de Marie jouée sur les fonctions du serveur (journee-du-serveur.ts). La consigne :
++// docs/etape-6/rapports/depart-en-journee-piste-consigne.md. Les routes elles-mêmes : tests/socle/places-du-jour.test.ts.
++
++import assert from 'node:assert/strict';
++import { describe, test } from 'node:test';
++import { creerTirage, type Hasard, type IdMembre, type ReponseDuJour } from '../../src/regles/index.ts';
++import { SANS_BASE } from '../../src/serveur/routes/deviner.ts';
++import { alea, rep } from '../regles/aides.ts';
++import { toutesLesIssues } from '../regles/delai-au-hasard.ts';
++import { FAMILLES_FIGEES, type FamilleFigee } from '../regles/familles-du-critere.ts';
++import { a18h, calculUnique, cercleLu, D, defauts, Journee, lesCercles, mondes, type CercleLu, type MancheLue, type Piste } from './journee-du-serveur.ts';
++
++describe('La piste à chaque calcul, sur le code du serveur, sans base (D-187 point 9 ; consigne de la piste à chaque calcul)', () => {
++  // Les cinq lignes du test d'égalité (tests/regles/places-du-jour.test.ts), sur les fonctions du serveur : pendant le
++  // délai, les ouvertures de l'interface ; à 18h01, la fin a.
++  type Ligne = { nom: string; jouer: (x: Journee, ids: readonly string[]) => void; k?: boolean };
++  const LIGNES: readonly Ligne[] = [
++    { nom: 'aucune ouverture (H6 bis, premier envoi perdu)', jouer: () => {} },
++    { nom: 'la manche présentée, réponse perdue (H6 bis, premier envoi reçu)', jouer: (x) => {
++      const p = SANS_BASE.presentee(x.lire());
++      if (p !== null && p.lue === null) x.ouvrir(p.cercle.id);
++    } },
++    { nom: 'la manche présentée, réponse suivie (H1, H4, H5, H5 bis, H6)', jouer: (x) => x.suivre() },
++    { nom: 'validée, puis la suivante (H2, H3)', jouer: (x) => {
++      x.suivre();
++      x.maintenant = a18h(4);
++      const p = SANS_BASE.presentee(x.lire());
++      if (p !== null && p.lue !== null) x.valider(p.cercle.id);
++      x.suivre();
++    } },
++    { nom: 'le cercle K de la veille, puis la réponse suivie (H7, H7 bis)', k: true, jouer: () => {} },
++  ];
++  const mesurer = (l: Ligne, piste?: Piste) => {
++    let couples = 0;
++    const ecarts: string[] = [];
++    const paires = new Set<string>();
++    const deux: string[] = [];
++    for (const f of FAMILLES_FIGEES) {
++      const cercles = lesCercles(f);
++      for (const { code, reponses } of mondes(f)) {
++        for (const k of l.k === true ? cercles.map((c) => c.id) : [null]) {
++          for (const { vue, unique } of toutesLesIssues(creerTirage(f.tirage), (h) => {
++            const x = new Journee(cercles, reponses, h, piste);
++            x.maintenant = a18h(1);
++            if (k !== null) {
++              x.ouvrir(k);
++              x.suivre();
++            } else l.jouer(x, cercles.map((c) => c.id));
++            return { vue: x.finir(a18h(60)), unique: calculUnique(cercles, reponses, h) };
++          })) {
++            couples += 1;
++            const ici = `famille ${f.numero}, ${code}${k === null ? '' : `, K = ${k}`}`;
++            if (JSON.stringify([...vue]) !== JSON.stringify([...unique])) ecarts.push(`${ici} : ${JSON.stringify([...vue])} contre ${JSON.stringify([...unique])}`);
++            const d = defauts(cercles, vue);
++            for (const p of d.nullePart) paires.add(`${f.numero}:${code}:${p}`);
++            for (const p of d.deux) deux.push(`${ici} : ${p}`);
++          }
++        }
++      }
++    }
++    return { couples, ecarts, paires, deux };
++  };
++
++  describe('le test d’égalité, sur le code du serveur (texte unique du critère, article 10, dans le délai)', () => {
++    for (const l of LIGNES) {
++      test(`${l.nom} : la vue finale est celle du calcul unique ; aucun proche partagé proposé nulle part, aucun dans deux manches`, (t) => {
++        const m = mesurer(l);
++        t.diagnostic(`${m.couples} couples (monde, issue du tirage), ${m.ecarts.length} écarts, ${m.paires.size} paires (monde, proche) proposées nulle part, ${m.deux.length} dans deux manches`);
++        assert.ok(m.couples > 1000);
++        assert.deepEqual({ ecarts: m.ecarts.slice(0, 2), nullePart: [...m.paires].slice(0, 2), deux: m.deux.slice(0, 2) }, { ecarts: [], nullePart: [], deux: [] });
++      });
++    }
++    test('la version faussée « piste après le délai seulement » est prise, sur le code du serveur', (t) => {
++      // La décision de la piste ramenée au calcul qui fixe la journée : jamais pendant le délai.
++      const apresSeulement: Piste = (j, h) => !SANS_BASE.dansLeDelai(j) && SANS_BASE.laPisteTient(j, h);
++      const m = mesurer(LIGNES[2] as Ligne, apresSeulement);
++      t.diagnostic(`H1 : ${m.ecarts.length} écarts, ${m.paires.size} paires (monde, proche) proposées nulle part`);
++      assert.ok(m.ecarts.length > 0 && m.paires.size > 0);
++    });
++  });
++});
++
++
++// --- Hors du délai : le jour d'une entrée, le jour de la mise en ligne, une journée fixée, le signe qui réapparaît -------
++
++/** Les cartes et visages d'hier, dans une manche ouverte, se retrouvent-ils aujourd'hui ? Les manches ouvertes de
++ *  `avant` qui ont changé dans `apres` (une manche de cercle quitté n'est plus lue : elle n'est pas comptée). */
++function bouge(avant: ReadonlyMap<string, string>, apres: ReadonlyMap<string, string>, sauf: readonly string[] = []): string[] {
++  return [...avant].filter(([c, v]) => !sauf.includes(c) && apres.has(c) && apres.get(c) !== v).map(([c, v]) => `${c} : ${v} → ${apres.get(c)}`);
++}
++/** Les deux façons de jouer les ouvertures du délai, avant la fixation : aucune, la manche présentée et la réponse suivie. */
++const DEBUTS: readonly { nom: string; jouer: (x: Journee) => void }[] = [
++  { nom: 'aucune ouverture pendant le délai', jouer: () => {} },
++  { nom: 'la manche présentée à 18:00:01, réponse suivie', jouer: (x) => x.suivre() },
++];
++
++/** Le nouveau cercle d'une entrée : deux ou trois proches, dont au moins un déjà dans un de mes cercles (article 10).
++ *  Cinq façons par famille, une par genre, les proches tirés à la graine de la famille. */
++function nouveauxCercles(f: FamilleFigee): { nom: string; membres: string[] }[] {
++  const a = alea(9000 + f.numero);
++  const tires = (k: number) => [...f.proches].sort(() => a() - 0.5).slice(0, k);
++  return [
++    { nom: 'un ancien, un nouveau', membres: [...tires(1), 'Nina'] },
++    { nom: 'un ancien, deux nouveaux', membres: [...tires(1), 'Nina', 'Omar'] },
++    { nom: 'deux anciens', membres: tires(2) },
++    { nom: 'deux anciens, un nouveau', membres: [...tires(2), 'Nina'] },
++    { nom: 'trois anciens', membres: tires(3) },
++  ];
++}
++const QUAND: readonly { nom: string; avant: (x: Journee) => void }[] = [
++  { nom: 'après la première lecture, aucune manche ouverte', avant: (x) => { x.lire(); } },
++  { nom: 'après une manche ouverte', avant: (x) => {
++    const p = SANS_BASE.presentee(x.lire());
++    if (p !== null && p.lue === null) x.ouvrir(p.cercle.id);
++  } },
++  { nom: 'après toutes les manches ouvertes', avant: (x) => { x.finir(a18h(60)); } },
++];
++
++/** Hors du délai, un tirage par monde (celui de la famille), sauf avec TOUS_LES_TIRAGES=oui : toutes les issues, comme
++ *  dans le délai (plusieurs minutes par test ; à lancer à la main, un test à la fois). */
++const TOUS = process.env.TOUS_LES_TIRAGES === 'oui';
++const issues = <R>(repli: Hasard, jouer: (h: Hasard) => R): R[] => (TOUS ? toutesLesIssues(repli, jouer) : [jouer(repli)]);
++
++describe('hors du délai, sur le code du serveur, sans base (texte unique du critère, article 10 ; consigne, points 2 et 4)', () => {
++  // Une journée jouée deux fois au même tirage : par le serveur, et par la référence (la piste jamais après la première
++  // demande qui suit le délai). `script` reçoit la journée et la rend jouée ; il rend aussi ce qu'il faut comparer.
++  const deuxFois = <R>(cercles: readonly CercleLu[], reponses: Map<IdMembre, ReponseDuJour>, h: Hasard, script: (x: Journee) => R): { serveur: R; reference: R } => {
++    const jouer = (reference: boolean) => {
++      const x = new Journee(cercles, new Map(reponses), h);
++      x.reference = reference;
++      return script(x);
++    };
++    return { serveur: jouer(false), reference: jouer(true) };
++  };
++
++  // Le jour d'une entrée, mesuré une fois pour deux tests : ce qui est exigé et tient, et le second compte, qui ne tient
++  // pas à la lettre de la dernière puce de D-187 point 2 (en attente du porteur, point 8).
++  let entree: Map<string, { couples: number; sautes: number; bougent: string[]; deux: string[]; nullePart: Map<string, number>; exemples: string[]; ecarts: string[] }> | null = null;
++  const mesurerLEntree = () => {
++    if (entree !== null) return entree;
++    const parQuand = new Map(QUAND.map((q) => [q.nom, { couples: 0, sautes: 0, bougent: [] as string[], deux: [] as string[], nullePart: new Map<string, number>(), exemples: [] as string[], ecarts: [] as string[] }]));
++    for (const f of FAMILLES_FIGEES) {
++      const cercles = lesCercles(f);
++      for (const n of nouveauxCercles(f)) {
++        const nouveau = cercleLu('Nouveau', ['Marie', ...n.membres]);
++        for (const { code, reponses: anciennes } of mondes(f)) {
++          // Les nouveaux proches ont répondu (sans réponse, ils n'ont pas de carte, et le nouveau cercle serait sauté).
++          const reponses = new Map([...anciennes, ['Nina', { reponse: rep('N · R2') }], ['Omar', { reponse: rep('TD · R4') }]]);
++          for (const q of QUAND) {
++            const r = parQuand.get(q.nom) as NonNullable<ReturnType<typeof parQuand.get>>;
++            for (const { serveur, reference } of issues(creerTirage(f.tirage), (h) => deuxFois(cercles, reponses, h, (x) => {
++              x.maintenant = a18h(60);
++              q.avant(x);
++              const avant = x.ouvertes();
++              const placesAvant = new Map(x.places);
++              x.maintenant = a18h(120);
++              x.cercles = [...x.cercles, nouveau];
++              const vue = x.finir(a18h(180));
++              const d = defauts(x.cercles, vue);
++              const genres = d.nullePart.map((p) => `${x.reponses.has(p) ? 'a répondu' : 'sans réponse'}, sa place d'avant l'entrée ${placesAvant.get(p) === undefined ? 'aucune' : placesAvant.get(p) === null ? '« nulle part »' : 'dans un cercle'}`);
++              return { bouge: bouge(avant, x.ouvertes()), d, genres, saute: vue.get('Nouveau') === 'rien', etat: x.etat() };
++            }))) {
++              const ici = `famille ${f.numero}, ${n.nom} (${n.membres.join(', ')}), ${code}`;
++              r.couples += 1;
++              if (serveur.saute) r.sautes += 1;
++              for (const b of serveur.bouge) r.bougent.push(`${ici} : ${b}`);
++              for (const p of serveur.d.deux) r.deux.push(`${ici} : ${p}`);
++              for (const [i, g] of serveur.genres.entries()) {
++                r.nullePart.set(g, (r.nullePart.get(g) ?? 0) + 1);
++                if (r.exemples.length < 1) r.exemples.push(`${ici}, ${serveur.d.nullePart[i]} : ${serveur.etat}`);
++              }
++              if (serveur.etat !== reference.etat) r.ecarts.push(`${ici} : ${serveur.etat} contre ${reference.etat}`);
++            }
++          }
++        }
++      }
++    }
++    entree = parQuand;
++    return parQuand;
++  };
++
++  test('le jour d’une entrée : rien ne bouge dans une manche ouverte, un proche n’est que dans une manche ; la vue est celle de la référence (les places gardées, le nouveau cercle calculé privé des proches déjà placés)', (t) => {
++    const parQuand = mesurerLEntree();
++    for (const [nom, r] of parQuand) {
++      t.diagnostic(`${nom} : ${r.couples} couples, ${r.sautes} nouveaux cercles sautés (« Rien à deviner »), ${r.bougent.length} manches ouvertes qui bougent, ${r.deux.length} proches dans deux manches, ${r.ecarts.length} écarts à la référence`);
++    }
++    assert.deepEqual([...parQuand.values()].map((r) => [r.bougent.slice(0, 2), r.deux.slice(0, 2), r.ecarts.slice(0, 2)]), QUAND.map(() => [[], [], []]));
++  });
++
++  test('le jour d’une entrée : le second compte de l’article 9 à zéro', {
++    todo: 'pas à zéro, à la lettre de la dernière puce de D-187 point 2 (en attente du porteur, point 8) : un proche sans réponse déjà placé (« nulle part », ou dans une manche sans carte) n’est pas proposé dans le nouveau cercle, qui a des cartes ; la référence donne le même compte',
++  }, (t) => {
++    const parQuand = mesurerLEntree();
++    for (const [nom, r] of parQuand) {
++      t.diagnostic(`${nom} : ${[...r.nullePart.values()].reduce((a, b) => a + b, 0)} (monde, proche) proposés nulle part : ${[...r.nullePart].map(([g, k]) => `${k} ${g}`).join(' ; ')}`);
++      for (const e of r.exemples) t.diagnostic(`  par exemple ${e}`);
++    }
++    assert.deepEqual([...parQuand.values()].map((r) => r.nullePart.size), QUAND.map(() => 0));
++  });
++
++  test('le jour de la mise en ligne (allégé, dit comme tel) : rien ne bouge dans une manche déjà ouverte, le second compte à zéro ; l’égalité quand l’ancien code a montré le calcul unique', (t) => {
++    // L'ancien code : le moteur de la branche sans aucune place écrite (le code d'avant D-187 ne les connaît pas). Il a
++    // ouvert aucune manche, la première, ou toutes sauf la dernière ; la mise en ligne à 18h30, hors du délai.
++    const AVANT: readonly { nom: string; jouer: (x: Journee) => void }[] = [
++      { nom: 'aucune', jouer: () => {} },
++      { nom: 'la première seulement', jouer: (x) => {
++        const p = SANS_BASE.presentee(x.lire());
++        if (p !== null && p.lue === null) x.ouvrir(p.cercle.id);
++      } },
++      { nom: 'toutes sauf la dernière', jouer: (x) => {
++        for (let k = 0; k < 2 * x.cercles.length; k++) {
++          const vues = x.lire();
++          const p = SANS_BASE.presentee(vues);
++          if (p === null) return;
++          const restantes = vues.filter((v) => v.statut === 'cartes' && v.lue === null).length;
++          if (p.lue === null && restantes <= 1) return;
++          if (p.lue === null) x.ouvrir(p.cercle.id);
++          else x.valider(p.cercle.id);
++        }
++      } },
++    ];
++    const parAvant = new Map(AVANT.map((a) => [a.nom, { couples: 0, egalites: 0, bougent: [] as string[], defauts: [] as string[], ecarts: [] as string[] }]));
++    for (const f of FAMILLES_FIGEES) {
++      const cercles = lesCercles(f);
++      for (const { code, reponses } of mondes(f)) {
++        for (const a of AVANT) {
++          const r = parAvant.get(a.nom) as NonNullable<ReturnType<typeof parAvant.get>>;
++          for (const o of issues(creerTirage(f.tirage), (h) => {
++            const x = new Journee(cercles, reponses, h);
++            x.avecPlaces = false;
++            x.maintenant = a18h(1);
++            a.jouer(x);
++            const avant = x.ouvertes();
++            const unique = calculUnique(cercles, reponses, h);
++            const commeLeCalculUnique = [...avant.keys()].every((c) => x.vue().get(c) === unique.get(c));
++            x.avecPlaces = true;
++            const vue = x.finir(a18h(1800));
++            return { bouge: bouge(avant, x.ouvertes()), defauts: defauts(cercles, vue), commeLeCalculUnique, egal: JSON.stringify([...vue]) === JSON.stringify([...unique]), vue, unique };
++          })) {
++            const ici = `famille ${f.numero}, ${code}`;
++            r.couples += 1;
++            for (const b of o.bouge) r.bougent.push(`${ici} : ${b}`);
++            for (const p of [...o.defauts.nullePart, ...o.defauts.deux]) r.defauts.push(`${ici} : ${p}`);
++            if (o.commeLeCalculUnique) {
++              r.egalites += 1;
++              if (!o.egal) r.ecarts.push(`${ici} : ${JSON.stringify([...o.vue])} contre ${JSON.stringify([...o.unique])}`);
++            }
++          }
++        }
++      }
++    }
++    for (const [nom, r] of parAvant) {
++      t.diagnostic(`l'ancien code a ouvert ${nom} : ${r.couples} couples, dont ${r.egalites} où les manches ouvertes montrent le calcul unique ; ${r.bougent.length} manches ouvertes qui bougent, ${r.defauts.length} défauts, ${r.ecarts.length} écarts au calcul unique là où il est exigé`);
++    }
++    assert.deepEqual([...parAvant.values()].map((r) => [r.bougent.slice(0, 2), r.defauts.slice(0, 2), r.ecarts.slice(0, 2)]), AVANT.map(() => [[], [], []]));
++  });
++
++  test('une journée entièrement fixée : aucun calcul ne change rien, à 18h05, 19h, 17h59 le lendemain, toutes les manches ouvertes ou non', (t) => {
++    let couples = 0;
++    let signe = 0;
++    const ecarts: string[] = [];
++    for (const f of FAMILLES_FIGEES) {
++      const cercles = lesCercles(f);
++      for (const { code, reponses } of mondes(f)) {
++        for (const d of DEBUTS) {
++          for (const toutes of [false, true]) {
++            for (const o of issues(creerTirage(f.tirage), (h) => deuxFois(cercles, reponses, h, (x) => {
++              x.maintenant = a18h(1);
++              d.jouer(x);
++              x.maintenant = a18h(60);
++              if (toutes) x.finir(a18h(60));
++              else x.lire();
++              const fixe = x.etat();
++              const ensuite = [300, 3600, 86_340].map((sec) => {
++                x.maintenant = a18h(sec);
++                x.lire();
++                return x.etat();
++              });
++              const s = x.places.size > 0 && [...x.places.values()].every((c) => c !== null && x.manches.has(c));
++              return { fixe, ensuite, signe: s };
++            }))) {
++              couples += 1;
++              if (o.serveur.signe) signe += 1;
++              const ici = `famille ${f.numero}, ${code}, ${d.nom}${toutes ? ', toutes ouvertes' : ''}`;
++              if (o.serveur.ensuite.some((e) => e !== o.serveur.fixe)) ecarts.push(`${ici} : le calcul a changé ${o.serveur.fixe} en ${o.serveur.ensuite.find((e) => e !== o.serveur.fixe)}`);
++              if (JSON.stringify(o.serveur) !== JSON.stringify(o.reference)) ecarts.push(`${ici} : ${o.serveur.fixe} contre la référence ${o.reference.fixe}`);
++            }
++          }
++        }
++      }
++    }
++    t.diagnostic(`${couples} journées, dont ${signe} où le signe de la piste tient une fois la journée fixée ; ${ecarts.length} écarts`);
++    assert.deepEqual(ecarts.slice(0, 3), []);
++  });
++
++  let signe: { lignes: string[]; tous: string[]; coins: string[] } | null = null;
++  const mesurerLeSigne = () => (signe ??= mesurerLeSigneUneFois());
++  const mesurerLeSigneUneFois = () => {
++    type Evenement = { nom: string; variantes: (f: FamilleFigee, cercles: readonly CercleLu[]) => { nom: string; endormis?: readonly string[]; faire: (x: Journee) => void }[] };
++    const sans = (c: CercleLu, p: string): CercleLu => ({ ...c, membres: c.membres.filter((m) => m.joueur !== p) });
++    const avec = (c: CercleLu, p: string): CercleLu => ({ ...c, membres: [...c.membres, { membre: `${c.id}:${p}`, joueur: p, pseudo: p, rond: 'r', jourArrivee: D }] });
++    const EVENEMENTS: readonly Evenement[] = [
++      { nom: 'départ d’un proche', variantes: (_f, cercles) => cercles.flatMap((c) => c.membres.filter((m) => m.joueur !== 'Marie').map((m) => ({
++        nom: `${m.joueur} quitte ${c.id}`, faire: (x: Journee) => { x.cercles = x.cercles.map((k) => (k.id === c.id ? sans(k, m.joueur) : k)); },
++      }))) },
++      { nom: 'Marie quitte un cercle', variantes: (_f, cercles) => cercles.map((c) => ({
++        nom: `Marie quitte ${c.id}`, faire: (x: Journee) => { x.cercles = x.cercles.filter((k) => k.id !== c.id); },
++      })) },
++      // Une entrée seule : le test de l'article 10 ci-dessus la compare déjà à la référence, aux trois heures.
++      // Deux entrées sans lecture d'Aujourd'hui entre elles (deux liens d'invitation de suite : l'entrée ne fixe rien),
++      // les deux nouveaux cercles partageant un proche nouveau, Nina, qui a répondu ou non.
++      { nom: 'deux entrées entre deux calculs', variantes: (f) => {
++        const [a, , , b] = nouveauxCercles(f) as { membres: string[] }[];
++        const vieux = (n: { membres: string[] }) => n.membres.filter((p) => p !== 'Nina' && p !== 'Omar');
++        return [true, false].flatMap((repondu) => [
++          { nom: `Nouveau (${[...vieux(a as never), 'Nina'].join(', ')}), Autre (${[...vieux(b as never), 'Nina'].join(', ')})`, cercles: [[...vieux(a as never), 'Nina'], [...vieux(b as never), 'Nina']] },
++          { nom: `Nouveau (${[...vieux(b as never), 'Nina'].join(', ')}), Autre (Nina, Omar)`, cercles: [[...vieux(b as never), 'Nina'], ['Nina', 'Omar']] },
++        ].map((v) => ({
++          nom: `${v.nom}, Nina ${repondu ? 'a répondu' : 'sans réponse'}`, faire: (x: Journee) => {
++            x.cercles = [...x.cercles, cercleLu('Nouveau', ['Marie', ...(v.cercles[0] as string[])]), cercleLu('Autre', ['Marie', ...(v.cercles[1] as string[])])];
++            if (repondu) x.reponses.set('Nina', { reponse: rep('N · R2') });
++            x.reponses.set('Omar', { reponse: rep('TD · R4') });
++          },
++        })));
++      } },
++      { nom: 'arrivée dans un de mes cercles', variantes: (f, cercles) => cercles.flatMap((c) => ['Nina', ...f.proches.filter((p) => !c.membres.some((m) => m.joueur === p))].map((p) => ({
++        nom: `${p} arrive dans ${c.id}`, faire: (x: Journee) => { x.cercles = x.cercles.map((k) => (k.id === c.id ? avec(k, p) : k)); },
++      }))) },
++      { nom: 'un cercle réveillé', variantes: (_f, cercles) => cercles.map((c) => ({
++        nom: `${c.id} se réveille`, endormis: [c.id], faire: (x: Journee) => { x.cercles = x.cercles.map((k) => (k.id === c.id ? { ...k, eveille: true } : k)); },
++      })) },
++      { nom: 'deux cercles réveillés à la fois', variantes: (_f, cercles) => cercles.flatMap((c, i) => cercles.slice(i + 1).map((d) => ({
++        nom: `${c.id} et ${d.id} se réveillent`, endormis: [c.id, d.id], faire: (x: Journee) => { x.cercles = x.cercles.map((k) => (k.id === c.id || k.id === d.id ? { ...k, eveille: true } : k)); },
++      }))) },
++      { nom: 'une réponse enregistrée après la fixation', variantes: (f) => f.proches.map((p) => ({
++        nom: `la réponse de ${p}`, faire: (x: Journee) => { if (!x.reponses.has(p)) x.reponses.set(p, { reponse: rep('TF · R2') }); },
++      })) },
++    ];
++    const lignes: string[] = [];
++    const tous: string[] = [];
++    const coins: string[] = [];
++    for (const e of EVENEMENTS) {
++      let couples = 0;
++      let signe = 0;
++      let vus = 0;
++      const ecarts: string[] = [];
++      const bougent: string[] = [];
++      for (const f of FAMILLES_FIGEES) {
++        const cercles = lesCercles(f);
++        for (const v of e.variantes(f, cercles)) {
++          const depart = cercles.map((c) => (v.endormis?.includes(c.id) ? { ...c, eveille: false } : c));
++          for (const { code, reponses } of mondes(f)) {
++            for (const d of DEBUTS) {
++              for (const o of issues(creerTirage(f.tirage), (h) => deuxFois(depart, reponses, h, (x) => {
++                x.maintenant = a18h(1);
++                d.jouer(x);
++                x.finir(a18h(60));
++                const avant = x.ouvertes();
++                const s = x.places.size > 0 && [...x.places.values()].every((c) => c !== null && x.manches.has(c));
++                x.maintenant = a18h(300);
++                v.faire(x);
++                x.lire();
++                const apres = x.etat();
++                x.finir(a18h(360));
++                const quittes = cercles.filter((c) => !x.cercles.some((k) => k.id === c.id)).map((c) => c.id);
++                return { signe: s, apres, fin: x.etat(), vu: x.visible(), bouge: e.nom.startsWith('départ') ? [] : bouge(avant, x.ouvertes(), quittes) };
++              }))) {
++                couples += 1;
++                if (o.serveur.signe) signe += 1;
++                const ici = `famille ${f.numero}, ${v.nom}, ${code}, ${d.nom}`;
++                if (o.serveur.apres !== o.reference.apres || o.serveur.fin !== o.reference.fin) {
++                  ecarts.push(`${ici} :\n    serveur   ${o.serveur.fin}\n    référence ${o.reference.fin}`);
++                  if (o.serveur.vu !== o.reference.vu) vus += 1;
++                }
++                for (const b of o.serveur.bouge) bougent.push(`${ici} : ${b}`);
++              }
++            }
++          }
++        }
++      }
++      lignes.push(`${e.nom} : ${couples} journées, dont ${signe} où le signe tient avant l'événement ; ${ecarts.length} écarts à la référence, dont ${vus} visibles à la fin (cartes, visages d'une manche à cartes, statut) ; ${bougent.length} manches ouvertes qui bougent`);
++      if (COINS.includes(e.nom)) coins.push(...ecarts.slice(0, 2), ...bougent.slice(0, 2));
++      else tous.push(...ecarts.slice(0, 2), ...bougent.slice(0, 2));
++    }
++    return { lignes, tous, coins };
++  };
++  const COINS = ['deux entrées entre deux calculs', 'deux cercles réveillés à la fois'];
++
++  test('le signe qui réapparaît plus tard dans la journée ne change rien à ce que D-187 point 2 donne aujourd’hui : départ d’un proche, départ de Marie, arrivée, un cercle réveillé, réponse enregistrée après la fixation (une entrée : plus haut)', (t) => {
++    const m = mesurerLeSigne();
++    for (const l of m.lignes.filter((x) => !COINS.some((c) => x.startsWith(c)))) t.diagnostic(l);
++    for (const x of m.tous.slice(0, 4)) t.diagnostic(x);
++    assert.deepEqual(m.tous, []);
++  });
++
++  test('le signe qui réapparaît : deux nouveaux cercles au même calcul (deux entrées sans lecture entre elles, deux cercles réveillés à la fois)', {
++    todo: 'écart à D-187 point 2 : la piste distribue un proche sans place, partagé par les deux nouveaux cercles, comme le calcul unique de toute la journée, et non comme le calcul autour des places (privé des proches déjà placés) ; à dire comme une modification du point 2, ou à fermer par une marque « journée fixée » (rapport de Back-end)',
++  }, (t) => {
++    const m = mesurerLeSigne();
++    for (const l of m.lignes.filter((x) => COINS.some((c) => x.startsWith(c)))) t.diagnostic(l);
++    for (const x of m.coins.slice(0, 4)) t.diagnostic(x);
++    assert.deepEqual(m.coins, []);
++  });
++});
++
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 5b78afc8..48dbd646 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -13,7 +13,10 @@
+ //   service, le double refus, la seconde manche du délai refusée deux fois), le verrou des places (C1, deux transactions
+ //   tenues), pas de transaction d'avant-lecture pendant le délai (C2), la frontière par l'ouverture, un geste du délai,
+ //   une manche validée rejugée, le rejugement qui échoue (C3, C4) ; le cas fixe de Cohérence du test « aucune certitude
+-//   nouvelle » (Game design ; les mondes au hasard sont dans tests/regles/places-du-jour.test.ts) ;
++//   nouvelle », lectures d'Aujourd'hui comprises (Game design ; les mondes au hasard sont dans
++//   tests/regles/places-du-jour.test.ts) ; le vrai refus (trois cercles de trois membres) ; la piste du calcul unique à
++//   chaque calcul, sur la famille 58 : H1, H6 bis, H7 et H7 bis (« Continuer » depuis la manche de la veille de chaque
++//   cercle) ; les mêmes horaires sur toutes les familles, sur les fonctions du serveur : tests/socle/piste-sans-base.test.ts ;
+ // - écart a (Back-end, conception, point 3) : un départ AVANT la première lecture du jour n'est pas un départ en
+ //   journée ; le proche est placé là où il est encore, et servi ;
+ // - un membre arrivé dans la journée n'est pas encore un proche du jour (il ne l'est que s'il est arrivé la veille au
+@@ -713,25 +716,39 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+ 
+       test('aucune certitude nouvelle, le cas fixe de Cohérence : « Amis » (Hugo, Léa) ouverte à 18:00:01 avec une carte et les visages de Hugo et Léa, « Famille » avec des cartes ; carte de Hugo, ou carte de Léa (Hugo sans réponse, ou en vol) : le même écran', async () => {
+         // Ce que Marie voit : à l'ouverture d'« Amis », après le délai, puis « Famille » ; le nombre de cartes et les visages.
++        // Les lectures d'Aujourd'hui comprises (texte unique du critère, article 11) : l'état de chaque cercle et la manche
++        // présentée, avant l'ouverture, après, à 18:00:12 (après l'enregistrement en vol), et après le délai.
++        const lecture = async (m: Monde) => {
++          const x = await aujourdhui(m, 'Marie');
++          const e = x.etape as EtapeDeviner;
++          return { etats: x.repere.cercles.map((c) => c.etat), presentee: e.type === 'deviner' ? [m.nomDe.get(e.cercle.id) ?? (e.cercle.id === m.cercle.amis ? 'amis' : 'famille'), e.ouverte] : e.type };
++        };
+         const ecran = async (o: { sansReponse: Nom[]; enVol?: boolean; tirage: Tirage | readonly Tirage[] }) => {
+           const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: o.sansReponse, tirage: o.tirage });
+           s.horloge.regler(apres18h(1));
++          const l0 = await lecture(m);
+           const a = await ouvrir(m, 'amis');
+           const debut = { cartes: a.cartes.length, visages: visagesDe(m, a) };
++          const l1 = await lecture(m);
+           if (o.enVol === true) {
+             s.horloge.regler(apres18h(10));
+             await enregistrerLaReponse(m, 'Hugo');
+           }
++          s.horloge.regler(apres18h(12));
++          const l2 = await lecture(m);
+           s.horloge.regler(apres18h(25));
++          const l3 = await lecture(m);
+           const b = await ouvrir(m, 'amis');
+           const ensuite = { cartes: b.cartes.length, visages: visagesDe(m, b) };
+           await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
+           const f = await ouvrir(m, 'famille');
+-          return { debut, ensuite, famille: { cartes: f.cartes.length, visages: visagesDe(m, f) } };
++          return { lectures: [l0, l1, l2, l3], debut, ensuite, famille: { cartes: f.cartes.length, visages: visagesDe(m, f) } };
+         };
+         // Carte de Hugo : Léa n'a pas répondu ; R8 sert Hugo dans « Amis », que son absence viderait.
+         const deHugo = await ecran({ sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++        const enCours = { etats: ['en_cours', 'a_venir'], presentee: ['amis', true] };
+         assert.deepEqual(deHugo, {
++          lectures: [{ etats: ['en_cours', 'a_venir'], presentee: ['amis', false] }, enCours, enCours, enCours],
+           debut: { cartes: 1, visages: ['Hugo', 'Lea'] }, ensuite: { cartes: 1, visages: ['Hugo', 'Lea'] }, famille: { cartes: 2, visages: ['Paul', 'Thomas'] },
+         }, 'le décor de Cohérence');
+         // Carte de Léa : Hugo sans réponse enregistrée à l'ouverture ; son visage tiré dans « Amis ».
+@@ -909,52 +926,99 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         await ouvertureRefusee(m, 'famille');
+       });
+ 
+-      describe('la piste du calcul unique, et ce que présente la réponse d’une ouverture du délai (famille 58 des familles du critère)', () => {
++      describe('la piste du calcul unique à chaque calcul, et ce que présente la réponse d’une ouverture du délai (famille 58 des familles du critère)', () => {
+         // La famille 58 (familles-du-critere.json) : « Amis » (Hugo, Paul), « Famille » (Léa, Paul), « Club » (Hugo, Léa) ;
+         // Hugo et Paul ont répondu, Léa non ; aucune réponse en vol. Le calcul unique : Hugo d'abord (il vient
+         // d'« Amis ») ; sans lui, « Club » serait vide, pas « Amis » (Paul y est encore) : Hugo va dans « Club » ; puis
+         // Paul, que le tirage met dans « Famille » ; « Amis » n'a rien ; Léa est proposée dans « Famille » (tirage).
+         // « Famille » s'ouvre la première et fixe Paul et Léa. Un calcul fait autour d'elle ne compte plus Paul dans
+-        // « Amis » : Hugo y viderait les deux manches, et le tirage l'y met. « Amis » gagne une carte.
++        // « Amis » : Hugo y viderait les deux manches, et le tirage l'y met. Sans la piste à chaque calcul, « Amis »
++        // gagnait une carte et la réponse de l'ouverture la présentait (le test d'égalité, H1) ; avec elle, le calcul
++        // unique tient, et la journée reste la sienne.
+         const famille58 = () => batir({ amis: ['Marie', 'Hugo', 'Paul'], famille: ['Marie', 'Lea', 'Paul'], club: ['Marie', 'Hugo', 'Lea'], sansReponse: ['Lea'],
+           tirage: [{ proche: 'Paul', cercle: 'famille' }, { proche: 'Hugo', cercle: 'amis', parmi: ['amis', 'club'] },
+             { cle: 'r8-visage', proche: 'Lea', cercle: 'famille', parmi: ['famille', 'club'] }] });
+-        /** À 18:00:01 : Aujourd'hui présente « Famille », son ouverture part ; sa réponse présente « Amis », pas encore
+-         *  ouverte (le calcul fait autour de « Famille »). */
++        const etats = (a: Aujourdhui) => a.repere.cercles.map((c) => c.etat);
++        /** À 18:00:01 : Aujourd'hui présente « Famille », son ouverture part ; sa réponse présente « Famille », ouverte. */
+         const ouvrirFamille = async (m: Monde) => {
+           s.horloge.regler(apres18h(1));
+-          const e = (await aujourdhui(m, 'Marie')).etape as EtapeDeviner;
+-          assert.deepEqual([e.cercle.id, e.ouverte], [m.cercle.famille, false], 'Deviner présente « Famille »');
++          const a = await aujourdhui(m, 'Marie');
++          const e = a.etape as EtapeDeviner;
++          assert.deepEqual([e.cercle.id, e.ouverte, etats(a)], [m.cercle.famille, false, ['rien', 'en_cours', 'a_venir']], 'Deviner présente « Famille »');
+           const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.famille } });
+           assert.equal(o.statut, 200, o.texte);
+-          const presentee = o.json.donnees.etape as EtapeDeviner;
+-          assert.deepEqual([presentee.cercle.id, presentee.ouverte], [m.cercle.amis, false], 'la réponse présente « Amis », que l’interface ouvre aussitôt');
++          const presentee = o.json.donnees.etape as Ouverte;
++          assert.deepEqual([presentee.cercle.id, presentee.ouverte, etats(o.json.donnees as Aujourdhui)], [m.cercle.famille, true, ['rien', 'en_cours', 'a_venir']],
++            'la réponse présente « Famille », ouverte : rien d’autre ne part');
++          assert.deepEqual(await vue(m, presentee), { cartes: ['Paul'], visages: ['Lea', 'Paul'] });
+           assert.deepEqual(await placesEnBase(m), { Lea: 'famille', Paul: 'famille' });
+         };
+-
+-        test('H6 bis, la réponse perdue : rien d’autre pendant le délai ; à 18:00:25, la piste garde le calcul unique : Hugo dans « Club », « Amis » sans rien', async () => {
+-          const m = await famille58();
+-          await ouvrirFamille(m);
++        const apresLeDelai = async (m: Monde) => {
+           s.horloge.regler(apres18h(25));
+-          const e = (await aujourdhui(m, 'Marie')).etape as Ouverte;
+-          assert.deepEqual([e.cercle.id, e.ouverte], [m.cercle.famille, true], 'après le délai, « Amis » n’a plus rien : « Famille » en cours');
+-          assert.deepEqual(await vue(m, e), { cartes: ['Paul'], visages: ['Lea', 'Paul'] });
++          const a = await aujourdhui(m, 'Marie');
++          assert.deepEqual([(a.etape as EtapeDeviner).cercle.id, (a.etape as EtapeDeviner).ouverte, etats(a)], [m.cercle.famille, true, ['rien', 'en_cours', 'a_venir']]);
+           assert.deepEqual(await placesEnBase(m), { Hugo: 'club', Lea: 'famille', Paul: 'famille' });
+           await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.famille });
+           assert.deepEqual(await vue(m, await ouvrir(m, 'club')), { cartes: ['Hugo'], visages: ['Hugo'] });
+           await ouvertureRefusee(m, 'amis');
++        };
++
++        test('H1, la réponse suivie, et une lecture à 18:00:10 : « Amis » reste sans rien ; à 18:00:25, Hugo dans « Club »', async () => {
++          const m = await famille58();
++          await ouvrirFamille(m);
++          s.horloge.regler(apres18h(10));
++          const a = await aujourdhui(m, 'Marie');
++          assert.deepEqual([(a.etape as EtapeDeviner).cercle.id, etats(a)], [m.cercle.famille, ['rien', 'en_cours', 'a_venir']]);
++          assert.deepEqual(await placesEnBase(m), { Lea: 'famille', Paul: 'famille' }, 'une lecture ne fixe rien pendant le délai');
++          await apresLeDelai(m);
+         });
+ 
+-        test('H1, la réponse suivie : « Amis » s’ouvre à 18:00:01 avec la carte de Hugo ; après le délai, « Club » n’a rien : la vue finale n’est pas celle du calcul unique (le test d’égalité, tests/regles/places-du-jour.test.ts)', async () => {
++        test('H6 bis, la réponse perdue : rien d’autre pendant le délai ; à 18:00:25, Hugo dans « Club », « Amis » sans rien', async () => {
+           const m = await famille58();
+           await ouvrirFamille(m);
+-          assert.deepEqual(await vue(m, await ouvrir(m, 'amis')), { cartes: ['Hugo'], visages: ['Hugo'] }, 'Paul a sa place dans « Famille »');
+-          assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'famille', Paul: 'famille' });
+-          s.horloge.regler(apres18h(25));
+-          await aujourdhui(m, 'Marie');
+-          assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'famille', Paul: 'famille' });
+-          await ouvertureRefusee(m, 'club');
++          await apresLeDelai(m);
+         });
++
++        // H7, le chemin F (depart-en-journee-chemins-dans-les-horaires.md) : Marie jouait la manche de la veille du cercle K
++        // et touche « Continuer » juste après 18h. L'ouverture part pour K ; puis la lecture neuve (la réponse de
++        // l'ouverture, ou Aujourd'hui après un refus) : son ouverture part si elle présente une manche pas encore ouverte,
++        // et l'interface suit. H7 bis : le même à 18:00:07. La fin a : à 18:01, Marie valide et ouvre la suite.
++        for (const [quand, sec] of [['H7', 1], ['H7 bis', 7]] as const) {
++          for (const k of ['amis', 'famille', 'club'] as const) {
++            test(`${quand}, « Continuer » depuis la manche de la veille de « ${k} », par les vraies routes : la vue finale est celle du calcul unique`, async () => {
++              const m = await famille58();
++              s.horloge.regler(apres18h(sec));
++              const demande = (c: Ou) => async () => s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle[c] } });
++              const o = await demande(k)();
++              // « Amis » n'a pas de carte au calcul unique : l'ouverture est refusée ; les deux autres s'ouvrent.
++              assert.deepEqual([o.statut, o.json.erreur ?? null], k === 'amis' ? [409, 'etape_incorrecte'] : [200, null], o.texte);
++              let a: Aujourdhui = o.statut === 200 ? o.json.donnees as Aujourdhui : await aujourdhui(m, 'Marie');
++              for (let i = 0; i < 3; i++) {
++                const e = a.etape as EtapeDeviner;
++                if (e.type !== 'deviner' || e.ouverte) break;
++                const r = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: e.cercle.id } });
++                assert.equal(r.statut, 200, r.texte);
++                a = r.json.donnees as Aujourdhui;
++              }
++              assert.deepEqual(await placesEnBase(m), k === 'club' ? { Hugo: 'club', Lea: 'famille', Paul: 'famille' } : { Lea: 'famille', Paul: 'famille' });
++              // La fin a, à 18:01 : chaque manche présentée, vue puis validée.
++              s.horloge.regler(apres18h(60));
++              const vues: Record<string, unknown> = {};
++              for (let i = 0; i < 4; i++) {
++                const x = await aujourdhui(m, 'Marie');
++                const e = x.etape as EtapeDeviner;
++                if (e.type !== 'deviner') break;
++                const ou: Ou = m.cercle.amis === e.cercle.id ? 'amis' : m.cercle.famille === e.cercle.id ? 'famille' : 'club';
++                vues[ou] = await vue(m, e.ouverte ? e as Ouverte : await ouvrir(m, ou));
++                await geste(m, 'Marie', '/api/deviner/valider', { cercle: e.cercle.id });
++              }
++              assert.deepEqual(await placesEnBase(m), { Hugo: 'club', Lea: 'famille', Paul: 'famille' });
++              assert.deepEqual(vues, { famille: { cartes: ['Paul'], visages: ['Lea', 'Paul'] }, club: { cartes: ['Hugo'], visages: ['Hugo'] } });
++              await ouvertureRefusee(m, 'amis');
++              assert.deepEqual((await aujourdhui(m, 'Marie')).repere.cercles.map((c) => c.etat), ['rien', 'fait', 'fait']);
++            });
++          }
++        }
+       });
+ 
+       test('Cohérence 2 : une manche ouverte pendant le délai garde ses cartes et ses visages, sauf départ (règle 4) : Thomas part à 18:00:05, sa carte et son visage partent, rien d’autre ne bouge', async () => {
+-- 
+2.43.0
+
