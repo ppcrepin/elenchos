@@ -1,0 +1,165 @@
+From fb5f2eb727cf14c440328748b5d271310a7bf9ca Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 00:21:17 +0000
+Subject: [PATCH 4/5] =?UTF-8?q?Textes=20:=20la=20correction=20de=20la=20tr?=
+ =?UTF-8?q?oisi=C3=A8me=20revue=20du=20registre=20li=C3=A9=20au=20serveur?=
+ =?UTF-8?q?=20(D-185,=20=C3=A0=20=C3=A9crire)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- La ligne « Échéance » d'une inscription ajoute une phrase fixe : « Si une
+  inscription précédente n'est pas encore en ligne, l'échéance est celle de
+  son rang. » Test : jour 32 inscrit le 15 janvier, jour 33 le 16.
+- FORMAT.md : une seule inscription de textes nouveaux par mise en ligne,
+  sinon l'échéance est celle du plus petit rang pas encore en ligne ;
+  l'échéance se lit à la passe d'inscription, ou plus tôt si une passe
+  suivante le dit.
+- FORMAT.md : C26, un vote antérieur au premier jour du jeu (la voie 2 de
+  D-181 point 3 n'est ni décidée ni construite) ; --premier-jour remplace
+  les bornes pour C26 et C27.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/outils/controle-textes.ts                 |  9 +++++--
+ .../socle/textes-entrees-sans-base.test.ts    | 27 +++++++++++++++----
+ jeu/textes/FORMAT.md                          |  8 +++---
+ 3 files changed, 33 insertions(+), 11 deletions(-)
+
+diff --git a/jeu/outils/controle-textes.ts b/jeu/outils/controle-textes.ts
+index 6d1567a3..dfa82b20 100644
+--- a/jeu/outils/controle-textes.ts
++++ b/jeu/outils/controle-textes.ts
+@@ -138,6 +138,8 @@ export function lireBornes(octets: Buffer): BornesDuPremierJour | null {
+   }
+ }
+ 
++/** La phrase fixe de l'échéance d'une inscription (troisième revue, constat 1). */
++export const PHRASE_DE_L_INSCRIPTION_PRECEDENTE = 'Si une inscription précédente n’est pas encore en ligne, l’échéance est celle de son rang.';
+ /** La marge de l'échéance (seconde revue, R2) : l'import finit au moins 30 minutes avant l'ouverture d'un jour. */
+ const MARGE_DE_MISE_EN_LIGNE = 30 * 60 * 1000;
+ const JOUR_ECRIT = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+@@ -306,12 +308,15 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+       const aTemps = (rang: number) => instant.getTime() < echeance(rang).getTime();
+       const plusTard = (rang: number) => instantEcrit(ouvertureDuRang(bornes.plusTard, rang));
+       if (nouveaux.length > 0) {
++        // Les textes nouveaux se comptent par rapport au registre lu, pas à ce qui est en ligne, que l'outil ne sait pas :
++        // une inscription précédente pas encore en ligne garde son échéance (troisième revue, constat 1).
+         const k = Math.min(...nouveaux.map((t) => t.rang));
+-        lignes.push(aTemps(k)
++        lignes.push((aTemps(k)
+           ? `  Échéance : au rang ${k}, un texte entre ou change : à mettre en ligne avant le ${instantEcrit(echeance(k))} (l'ouverture de son `
+             + 'jour avec la date la plus tôt, moins 30 minutes).'
+           : `  Échéance : au rang ${k}, un texte entre ou change, et l'échéance est passée (le ${instantEcrit(echeance(k))}) : attendre le `
+-            + `${plusTard(k)} (l'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes).`);
++            + `${plusTard(k)} (l'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes).`)
++          + ` ${PHRASE_DE_L_INSCRIPTION_PRECEDENTE}`);
+       } else {
+         const libres = duJour.filter((t) => aTemps(t.rang)).map((t) => t.rang);
+         const passes = duJour.filter((t) => !aTemps(t.rang) && !ouvertAvec(bornes.plusTard, t.rang)).map((t) => t.rang);
+diff --git a/jeu/tests/socle/textes-entrees-sans-base.test.ts b/jeu/tests/socle/textes-entrees-sans-base.test.ts
+index bef66503..6f673924 100644
+--- a/jeu/tests/socle/textes-entrees-sans-base.test.ts
++++ b/jeu/tests/socle/textes-entrees-sans-base.test.ts
+@@ -19,7 +19,8 @@ import { ajouterJours, instantParis, jourDeJeu, ouvertureDuJour } from '../../sr
+ import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU } from '../../src/serveur/textes.ts';
+ import { assainir } from '../../src/serveur/journal.ts';
+ import {
+-  controlerLesTextes, ecrireLesInscriptions, FICHIER_DES_BORNES, instantEcrit, lireBornes, optionsDeLaLigne, type OptionsOutil,
++  controlerLesTextes, ecrireLesInscriptions, FICHIER_DES_BORNES, instantEcrit, lireBornes, optionsDeLaLigne, PHRASE_DE_L_INSCRIPTION_PRECEDENTE,
++  type OptionsOutil,
+ } from '../../outils/controle-textes.ts';
+ import {
+   casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, ouvertAu, P, PHRASE_INVENTEE, reduit, registreDe, rejouer, type Cas,
+@@ -775,14 +776,14 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       const echeance = (k: number) => instantEcrit(new Date(ouvertureDuJour(jourDeJeuDuRang(bornes.plusTot, k)).getTime() - 30 * 60 * 1000));
+       const tard32 = instantEcrit(ouvertureDuJour(jourDeJeuDuRang(P, 32)));
+       const passee = `  Échéance : au rang 32, un texte entre ou change, et l'échéance est passée (le ${echeance(32)}) : attendre le ${tard32} `
+-        + '(l\'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes).';
++        + `(l'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes). ${PHRASE_DE_L_INSCRIPTION_PRECEDENTE}`;
+       r = lancer(entreDeux);
+       assert.ok(r.lignes.includes(passee), r.lignes.join('\n'));
+       assert.ok(!r.problemes.some((x) => x.includes('sauté')));
+       assert.ok(lancer(entreDeux, { comptes: true }).lignes.includes(passee));
+       // Un jour plus tôt, à temps : l'échéance est celle du rang 32.
+       assert.ok(lancer(instantParis(ajouterJours(P, 29), 17, 0)).lignes.includes(`  Échéance : au rang 32, un texte entre ou change : à mettre en ligne avant le ${echeance(32)} `
+-        + '(l\'ouverture de son jour avec la date la plus tôt, moins 30 minutes).'));
++        + `(l'ouverture de son jour avec la date la plus tôt, moins 30 minutes). ${PHRASE_DE_L_INSCRIPTION_PRECEDENTE}`));
+       // Son jour ouvert avec la borne la plus tard, sans ligne : l'outil échoue et demande de le déclarer sauté (seconde
+       // revue, mineur 1), au contrôle comme à l'inscription ; rien n'est inscrit.
+       for (const o of [{}, { inscrireEntrees: false }]) {
+@@ -955,10 +956,12 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       // 21 décembre, le vendredi 22 à 18h avec le 22. Elle ne dépend pas de l'heure de l'inscription : la même, à 10h la
+       // veille comme à 17h29 le jour même ; passée à 17h31 ; à partir du 22 à 18h, la ligne manque à un jour ouvert avec
+       // la date la plus tard, et l'outil échoue. Elle ne dit jamais qu'un texte est servi.
++      const phrase = ' Si une inscription précédente n’est pas encore en ligne, l’échéance est celle de son rang.';
++      assert.equal(` ${PHRASE_DE_L_INSCRIPTION_PRECEDENTE}`, phrase);
+       const aTemps = '  Échéance : au rang 32, un texte entre ou change : à mettre en ligne avant le jeudi 21 janvier 2027 à 17h30 '
+-        + '(l\'ouverture de son jour avec la date la plus tôt, moins 30 minutes).';
++        + '(l\'ouverture de son jour avec la date la plus tôt, moins 30 minutes).' + phrase;
+       const passee = '  Échéance : au rang 32, un texte entre ou change, et l\'échéance est passée (le jeudi 21 janvier 2027 à 17h30) : '
+-        + 'attendre le vendredi 22 janvier 2027 à 18h00 (l\'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes).';
++        + 'attendre le vendredi 22 janvier 2027 à 18h00 (l\'ouverture de son jour avec la date la plus tard), puis le déclarer sauté (--sautes).' + phrase;
+       for (const [jour, heure, minute, attendue] of [['2027-01-20', 10, 0, aTemps], ['2027-01-21', 17, 29, aTemps], ['2027-01-21', 17, 31, passee],
+         ['2027-01-21', 18, 1, passee], ['2027-01-22', 17, 59, passee]] as const) {
+         for (const args of [['--inscrire-entrees'], []]) {
+@@ -977,6 +980,20 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+         + 'ni ne change à un jour pas encore ouvert avec la date la plus tard ; un texte qui entrerait ou changerait au rang 31 ou après partirait '
+         + 'avant le mercredi 20 janvier 2027 à 17h30 ; au rang 30, échéance passée, attendrait le mercredi 20 janvier 2027 à 18h00, puis serait '
+         + 'déclaré sauté.'));
++      // Deux inscriptions avant une seule mise en ligne (troisième revue, constat 1) : le jour 32 inscrit le vendredi
++      // 15 janvier, le jour 33 le samedi 16. La seconde passe ne voit de nouveau que le rang 33 (le registre sur le disque
++      // porte déjà le 32) : son échéance est celle du rang 33, et la phrase fixe rappelle que celle du rang 32, plus tôt,
++      // tient tant que le jour 32 n'est pas en ligne.
++      writeFileSync(fEntrees, socle);
++      r = lancer(lot(32), ['--inscrire-entrees'], instantParis('2027-01-15', 10, 0));
++      assert.deepEqual(r.problemes, []);
++      assert.ok(r.lignes.includes(aTemps), r.lignes.join('\n'));
++      ecrireLesInscriptions(r);
++      r = lancer(lot(33), ['--inscrire-entrees'], instantParis('2027-01-16', 10, 0));
++      assert.deepEqual(r.problemes, []);
++      assert.ok(r.lignes.includes('  Échéance : au rang 33, un texte entre ou change : à mettre en ligne avant le vendredi 22 janvier 2027 à 17h30 '
++        + '(l\'ouverture de son jour avec la date la plus tôt, moins 30 minutes).' + phrase), r.lignes.join('\n'));
++      assert.ok(lancer(lot(33), ['--inscrire-entrees', '--comptes'], instantParis('2027-01-16', 10, 0)).lignes.some((x) => x.endsWith(phrase)));
+       // Des bornes illisibles : rien n'est contrôlé ni inscrit.
+       assert.deepEqual(controlerLesTextes({ fichiers: [fLot], bornes: { plusTot: '2026-12-22', plusTard: '2026-12-21' } }).problemes,
+         [`textes : bornes du premier jour illisibles (${FICHIER_DES_BORNES})`]);
+diff --git a/jeu/textes/FORMAT.md b/jeu/textes/FORMAT.md
+index 87af5346..f872ed4e 100644
+--- a/jeu/textes/FORMAT.md
++++ b/jeu/textes/FORMAT.md
+@@ -149,7 +149,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
+ 
+ **L'outil.** `node outils/controle-textes.ts [fichier …] [--premier-jour AAAA-MM-JJ] [--confirmations fichier] [--organes fichier] [--comptes] [--lancement]`, lancé dans `jeu/`. Sans fichier : `exemple.json`, et le vrai lot s'il est là.
+ - Il n'écrit jamais une valeur du fichier : des numéros de contrôle, des identifiants de texte (« T12 »), des endroits (« raisons[2].texte ») et des motifs d'une liste fermée. Avec `--comptes`, des nombres seulement : c'est ainsi que le lancent les agents qui ne lisent pas le lot.
+-- `--premier-jour` fait tourner C26 et C27, qui sinon n'attendent que l'import (seule la borne de l'Assemblée actuelle, en C27, tourne sans lui).
++- `--premier-jour` fait tourner C26 et C27 avec ce premier jour. Sans lui, l'outil les juge avec les bornes du premier jour (D-185 ; partie 7, « Les bornes du premier jour »).
+ - `--lancement` contrôle le lot comme s'il portait `"lancement": true` (partie 2), sans toucher au fichier : avant la mise sous scellés, Contenu voit ce que donnerait le lot de lancement.
+ - `--organes` : la copie réduite de l'open data, pour la fidélité de C15 et le nombre de groupes de C22, au format `{ "format": "elenchos-organes/1", "groupes": [{ "identifiant": "PO…", "libelle": "…", "chambre": "assemblee", "legislature": 17 }] }` (`legislature` à `null` pour le Sénat), tirée par Contenu de sa copie d'AMO.
+ - Un lot `provisoire` est seulement décrit : il ne part jamais en ligne (C31). Un exemple en défaut, ou un lot `final` en défaut, fait échouer le contrôle du code, donc aussi la fabrication pour TestFlight et la mise en ligne.
+@@ -169,10 +169,10 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
+ - **Les déclarations** (`--deplacements`, `--apres-retrait`, `--sautes`, `--retraits`), appliquées au registre avant le contrôle : un décalage se compte depuis le rang d'entrée seul, pas depuis la ligne ; il est à un rang au plus de ce rang, et il peut passer de l'autre côté de ce rang en une seule déclaration, sous la condition de D-166 point 1 (exemple : un texte entré au rang 5, puis décalé au rang 4, peut être déclaré au rang 6) ; un échange de deux textes déclarés, voisins compris, passe si aucun compte de forme ne bouge, chacun prenant le rang d'entrée de l'autre ; après un retrait (`--apres-retrait`), le second décalage reste d'un rang depuis sa ligne, dans le même sens que le premier, et chaque rang jusqu'à la case retirée, la case comprise, est tenu par un décalage déclaré dans ce sens (une chaîne de décalages jusqu'à la case) ; un retrait retire la ligne, et son rang reste placé pour la passe ; un texte qui n'a pas bougé, ou servi, est refusé.
+ - **L'inscription.** Elle se fait sans `--premier-jour` : avec lui, le socle et l'inscription sur un registre lié au serveur sont refusés, et rien n'est inscrit (une date invalide fait aussi échouer l'outil). Sans premier jour, l'outil ne sait pas ce qui est servi : il n'en tient aucun texte pour servi, et juge tout texte qui entre ou qui change ; la ligne « Servis » le dit. Le serveur, à l'import, compte ce qui est servi avec son propre premier jour. Il ne rejuge pas un texte servi (D-164 point 1), mais il refuse tout lot dont le registre est en retard (« registre des entrées en retard ») : un texte servi qui change de clé de formes doit donc avoir été réinscrit par l'outil. Le socle : une fois, sur tout le lot accepté sous la règle d'avant, et rien d'autre (D-164 point 2), tel qu'il passe le contrôle sans registre, avant d'y ajouter un texte : `--inscrire-entrees --phrase-fixe "…" --phrase-attendue <liste de Contenu>` ; l'outil refuse un socle sans `--phrase-attendue` (`--phrase-attendue ""` si aucun texte ne porte la phrase). Ensuite, chaque changement du lot part avec son registre réinscrit (`--inscrire-entrees`) ; sans cela, le contrôle échoue.
+ - **Les bornes du premier jour** (D-185 ; `jeu/outils/bornes-du-premier-jour.json`) : le 21 et le 22 décembre 2026, les deux dates possibles du premier jour, qui n'est pas lu (D-182 point 1). Versionnées, personne ne les tape. Elles ne servent qu'aux dates. Sans `--premier-jour`, au contrôle comme à l'inscription, l'outil juge C26 avec la plus tôt (la plus exigeante pour lui), et C27 avec les deux, en gardant la réunion de leurs constats : un texte peut demander deux confirmations, « plus de 18 mois » avec l'une et « plus de 30 mois » avec l'autre (exemple : servi au rang 30, voté le 20 juillet 2024), et le plafond se compte avec celle qui en relève le plus. Un texte déclaré sauté (`--sautes`, ou marqué au registre) doit avoir son jour ouvert avec la plus tard ; un texte sans ligne à son rang, dont le jour est ouvert avec la plus tard, est à déclarer sauté. Dans les deux cas, l'outil échoue et rien n'est inscrit. Les bornes ne disent jamais ce qui est servi : seulement qu'un jour est ouvert.
+-- **L'échéance**, écrite à chaque passe de l'outil, simple contrôle compris, à l'heure de la passe ; elle ne dépend pas de l'heure de l'inscription. L'échéance d'un rang est l'ouverture de son jour comptée avec la date la plus tôt, moins 30 minutes (pour le rang 32 : le jeudi 21 janvier 2027 à 17h30). Pour le plus petit rang où un texte entre ou change par rapport au registre lu, sans que son jour soit ouvert avec la plus tard, l'outil écrit « à mettre en ligne avant le … » ; l'échéance passée, il écrit d'attendre l'ouverture comptée avec la plus tard (pour le rang 32 : le vendredi 22 janvier à 18h00), puis de déclarer le texte sauté. Quand le registre suit déjà le lot (au simple contrôle après l'inscription), l'outil ne sait pas ce que la version en ligne porte déjà : l'échéance vaut alors pour tout texte qui entrerait, à partir du premier rang encore à temps.
++- **L'échéance**, écrite à chaque passe de l'outil, simple contrôle compris, à l'heure de la passe ; elle ne dépend pas de l'heure de l'inscription. L'échéance d'un rang est l'ouverture de son jour comptée avec la date la plus tôt, moins 30 minutes (pour le rang 32 : le jeudi 21 janvier 2027 à 17h30). Pour le plus petit rang où un texte entre ou change par rapport au registre lu, sans que son jour soit ouvert avec la plus tard, l'outil écrit « à mettre en ligne avant le … » ; l'échéance passée, il écrit d'attendre l'ouverture comptée avec la plus tard (pour le rang 32 : le vendredi 22 janvier à 18h00), puis de déclarer le texte sauté. Les textes nouveaux se comptent par rapport au registre lu, pas par rapport à ce qui est en ligne, que l'outil ne sait pas : la ligne d'une inscription ajoute donc « Si une inscription précédente n'est pas encore en ligne, l'échéance est celle de son rang. » D'où la règle : **une seule inscription de textes nouveaux par mise en ligne** ; sinon, l'échéance est celle du plus petit rang pas encore en ligne (exemple : jour 32 inscrit le 15 janvier, jour 33 le 16, rien en ligne entre les deux : l'échéance est celle du rang 32, le jeudi 21 janvier à 17h30, et non celle du rang 33 que donne la seconde passe). Quand le registre suit déjà le lot (au simple contrôle après l'inscription), l'outil ne sait pas ce que la version en ligne porte déjà : l'échéance vaut alors pour tout texte qui entrerait, à partir du premier rang encore à temps ; elle tombe plus tôt que nécessaire, jamais plus tard. L'échéance se lit à la passe d'inscription, ou plus tôt si une passe suivante le dit.
+ - **La limite : la correction d'un texte servi** (règle 20). Si elle change une forme du texte (le premier mot du titre, l'objet ou l'issue du vote, la phrase), sa clé change. L'outil, qui ne sait pas le texte servi, le rejuge ; s'il bloque, rien n'est inscrit, et le serveur refuserait le lot (« registre des entrées en retard »). Une telle correction ne part donc pas, de façon visible, à l'outil. Une correction qui ne touche aucune forme garde sa clé : ni C21 ni le registre ne l'arrêtent, et C30 garde ses règles. La voie proposée, non construite : une déclaration `--servis T12` qui marque la ligne d'un texte servi, permise seulement si son jour est ouvert avec la borne la plus tard, que le serveur vérifie à l'import comme il vérifie les textes sautés.
+ - **L'import** compare les textes sautés du registre au calendrier de la base et refuse tout désaccord ; il refuse aussi un lot final dont le registre est en retard (« registre des entrées en retard »).
+-- **La mise en ligne des textes** (troisième revue du registre, corrigée après D-185). **Avant le socle**, rien n'est à lire chez l'hébergeur : le registre ne garde aucun premier jour. Ce que l'outil ne sait plus (les jours déjà ouverts : la règle d'exploitation de D-166 point 3, un texte à déclarer sauté, un déplacement ou un retrait près d'un jour ouvert) se juge avec les bornes. L'import finit avant l'échéance de la ligne « Échéance », lue à la dernière passe avant la mise en ligne ; sinon, il attend l'ouverture comptée avec la date la plus tard, et le texte est déclaré sauté. Entre les deux, la règle d'exploitation de D-166 point 3 (l'heure de l'import et les textes à déclarer sautés) tient.
++- **La mise en ligne des textes** (troisième revue du registre, corrigée après D-185). **Avant le socle**, rien n'est à lire chez l'hébergeur : le registre ne garde aucun premier jour. Ce que l'outil ne sait plus (les jours déjà ouverts : la règle d'exploitation de D-166 point 3, un texte à déclarer sauté, un déplacement ou un retrait près d'un jour ouvert) se juge avec les bornes. L'import finit avant l'échéance de la ligne « Échéance », lue à la passe d'inscription, ou plus tôt si une passe suivante le dit ; sinon, il attend l'ouverture comptée avec la date la plus tard, et le texte est déclaré sauté. Une échéance manquée, c'est un soir sans texte nouveau, à coup sûr. Entre les deux, la règle d'exploitation de D-166 point 3 (l'heure de l'import et les textes à déclarer sautés) tient.
+ - **Après chaque version qui touche le lot** (le lot, son registre ou ses confirmations), la vérification du journal se fait par le porteur lui-même : il lit les journaux chez l'hébergeur, l'équipe ne les voit jamais (D-048, D-052 point 3). Elle porte, en plus de ses mots habituels, sur la ligne d'import des textes. Il y cherche « textes importes » (ou « textes inchanges » après un simple redémarrage, sans nouvelle version) et vérifie qu'aucune ligne ne dit « textes refuses ». Il rapporte alors cette phrase, et rien d'autre : **« Les textes sont importés. »** Si une ligne dit « textes refuses », il copie seulement le code qui suit « erreur » (par exemple `C21`), comme aujourd'hui : le jeu garde alors le lot précédent, et l'équipe reprend la version. Sans l'une de ces deux réponses, la version qui touche le lot n'est pas tenue pour en ligne.
+ - **Les cas communs** (format `elenchos-cas-c21/1`) : un lot de base de 40 jours, ses clés, et des cas ; un cas avec déclarations porte `declarations` (le registre d'avant et les listes des options) et `attendu.declarations` (refus, variante stricte, rangs retirés dans la passe).
+ 
+@@ -215,7 +215,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
+ | C23 | Pour chaque tension, dans chaque fenêtre glissante de 56 textes du jour (huit semaines), autant de textes de sens 0 que de sens 1, à un près ; sur le lot entier s'il est plus court. **Exception pour `T`** : les textes de sens 0 (favorable sert la tradition) font au moins un quart des textes `T` de la fenêtre, soit 1 pour 3 au plus (D-064, arbitrage de l'équipe, qui relâche E9 sur cette seule tension, faute de textes récents « tradition »). Lot de lancement plus court que la fenêtre : ce qui reste possible (partie 2) | E9 ; règle 16 ; D-064 | bloquant, lot |
+ | C24 | Chaque tension entre ⌊n/8⌋ − 1 et ⌈n/8⌉ + 1 fois parmi les n textes du jour (proposé : le seuil de netteté, règle 17, est calé sur huit tensions qui circulent à parts égales ; sur un lot de 63 textes du jour, 6 à 9 par tension) ; jamais la même tension deux jours de suite (comme les cercles simulés de `regles.md`, section 5) | règles 16 et 17 ; `regles.md`, section 5 | à confirmer, lot |
+ | C25 | Six textes au plus par commission dans chaque fenêtre glissante de 28 textes du jour, les trois textes d'entrée comptés avec la première (proposé : sur environ 70 textes, six par commission en tout serait impossible ; la proportion du plafond de D-060 est gardée). Les résolutions sans commission comptent ensemble, comme une commission de plus ; une résolution qui a sa commission compte avec elle. **Le septième texte (D-074, point 3)** : une fenêtre peut compter sept textes d'une même commission, « seulement si le plafond de six bloque une des quatre grandes tensions ». Le septième texte porte une des quatre grandes tensions (D-074, point 5, arbitrage de l'équipe à ratifier ; la liste est dans le code, `GRANDES_TENSIONS` de `jeu/src/serveur/controles-textes.ts`, et dans `construire.py`, pas ici, puisque le porteur joue). Contenu le désigne par une confirmation, et seulement quand la commission ne peut pas revenir à six textes dans cette fenêtre, en remplaçant l'un de ses sept textes par celui d'une autre commission ou en le déplaçant dans le calendrier, sans laisser une grande tension sans son texte. La clé couvre les sept textes : s'ils changent, la désignation est redemandée (mode d'emploi : partie 10). Toujours bloquants : un huitième texte ; sept textes dont aucun ne porte une grande tension ; sept résolutions sans commission (lecture de Back-end, partie 10, à confirmer par Contenu) | D-060 (plafond signalé au porteur, à la place des quotas du §8) ; résolutions : arbitrage de l'équipe (octobre 2026) ; septième texte : D-074, point 3 (modifie D-064, pour ce seul cas) | bloquant, lot ; le septième texte, à confirmer ; à confirmer par Contenu |
+-| C26 | Chaque `vote.date` est antérieure au premier jour du test | E11 | bloquant, à l'import (la date du premier jour n'est connue que là) |
++| C26 | Chaque `vote.date` est antérieure au premier jour du jeu, quel que soit le rang du texte (la lecture « au jour où le texte s'ouvre » est la voie 2 de D-181 point 3, non décidée et non construite) | E11 | bloquant ; à l'import, avec le premier jour du serveur ; à l'outil, avec `--premier-jour` ou, sans lui, la borne la plus tôt du premier jour (D-185) |
+ | C27 | L'âge des votes, compté depuis le jour où chaque texte est servi (premier jour plus rang pour un texte du jour ; le premier jour pour un texte d'entrée ou de réserve) : (1) un vote antérieur à la première séance de l'Assemblée actuelle, le 18 juillet 2024, est refusé ; (2) au-delà de 30 mois : à confirmer (D-074 dit « environ » ; couvrir-les-textes.md, C2, « parfois un peu plus ») ; arbitrage de l'équipe, à ratifier (D-080, point 1 ; endroit de la clé : `vote.date:30-mois`) ; (3) un vote de plus de 18 mois avant son service est relevé, et le lot est refusé si ces votes dépassent un cinquième de ses textes (⌊n/5⌋ au plus, entrée et réserve comprises ; 13 sur 69 ; n est le lot importé, lot de lancement compris : 4 sur 22 ; les votes de plus de 30 mois comptent dans ce cinquième ; un tel texte n'a qu'un constat, celui de 30 mois, et la clé `vote.date` posée avant ne le couvre plus) | D-074, point 2 (modifie D-064, étend D-073, point 3 ; lecture : D-080) : « des textes de l'Assemblée actuelle jusqu'à environ deux ans et demi avant leur service, avec au plus un cinquième du lot voté il y a plus de 18 mois » | bloquant, à l'import, pour (1) et le cinquième ; à confirmer pour (2) et pour chaque vote de plus de 18 mois. La borne (1) tourne aussi sans premier jour |
+ | C28 | Chaque texte de réserve passe tous les contrôles d'un texte du jour | règle 20 | bloquant, lot |
+ | C29 | Les rôles : aucun texte d'entrée ne sert aussi de texte du jour | règle 15 (les textes d'entrée sont des archives, hors du calendrier) | bloquant, lot |
+-- 
+2.43.0
+

@@ -1,0 +1,825 @@
+From de309db7273facfc6630b179ae624a39d697930c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 15:47:47 +0000
+Subject: [PATCH] =?UTF-8?q?Raison=20=C3=A9crite,=20moteur=20:=20=C2=AB=20e?=
+ =?UTF-8?q?ffac=C3=A9e=20pendant=20la=20devinette=20=C2=BB,=20la=20liste?=
+ =?UTF-8?q?=20fig=C3=A9e=20des=20visages=20justes,=20la=20carte=20et=20les?=
+ =?UTF-8?q?=20masques=20de=20la=20manche=20(non=20branch=C3=A9)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Moteur (src/regles/revelation.ts, types.ts) : l'état « effacée pendant la devinette » (D-165 point 4) : phrase au
+  tirage (R4, jamais échangée), réponse sans phrase à la fermeture (point, jumeau, hasard ; D-158 point 5, voie C) ;
+  une seule liste de visages justes par carte (`visagesJustes`), lue par le point, le jumeau et le hasard. Le calcul
+  du portrait n'est pas touché (portrait.ts, constantes, phrases, tempéraments inchangés) ; sans marque, les
+  empreintes d'avant tiennent (raison-ecrite-invariance.test.ts).
+- Serveur, pur et non branché (src/serveur/raison-ecrite-carte.ts) : la lecture unique de la marque pour le moteur,
+  les deux instants et le classement d'un effacement (D-165 point 8), la marque « il y a une phrase » (D-165
+  point 2), les masques en vigueur au tirage d'une manche et leur garde jusqu'à sa fermeture (D-165 point 3).
+- Tests : 11 pour le moteur, 16 sans base pour le serveur, dont les quatre de D-169 point 7.
+
+Aucune migration ; le brouillon 0023 n'est pas modifié.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/regles/revelation.ts                  |  72 +++--
+ jeu/src/regles/types.ts                       |  12 +-
+ jeu/src/serveur/raison-ecrite-carte.ts        | 135 ++++++++++
+ .../regles/raison-ecrite-devinette.test.ts    | 225 ++++++++++++++++
+ .../raison-ecrite-carte-sans-base.test.ts     | 250 ++++++++++++++++++
+ 5 files changed, 676 insertions(+), 18 deletions(-)
+ create mode 100644 jeu/src/serveur/raison-ecrite-carte.ts
+ create mode 100644 jeu/tests/regles/raison-ecrite-devinette.test.ts
+ create mode 100644 jeu/tests/socle/raison-ecrite-carte-sans-base.test.ts
+
+diff --git a/jeu/src/regles/revelation.ts b/jeu/src/regles/revelation.ts
+index 21e54c5b..ee62ff73 100644
+--- a/jeu/src/regles/revelation.ts
++++ b/jeu/src/regles/revelation.ts
+@@ -5,8 +5,11 @@
+ // (`phraseDuMot`) ; Très défavorable et Neutre au milieu donnent « rejeté », Neutre et Très favorable « adopté », où
+ // l'essai disait « partagé » ; tous les autres milieux disent ce que disait l'essai.
+ // La raison écrite (D-154 point 1), absente de l'essai : une carte à raison écrite n'a pas de jumeau et n'est jamais
+-// échangée (`justeSurLaCarte`, `redistribuer`). Sans aucune marque, chaque résultat est celui d'avant
+-// (tests/regles/raison-ecrite-invariance.test.ts).
++// échangée (`justeSurLaCarte`, `redistribuer`). Deux instants comptent (D-165 point 4) : le tirage, que lisent R4 et
++// l'échange (`identiques`, portrait.ts) ; la fermeture des manches, que lisent le point, le jumeau et le hasard, par une
++// seule liste de visages justes par carte (`visagesJustes`). Une phrase effacée pendant la devinette compte comme une
++// phrase au tirage et comme une réponse sans phrase à la fermeture (`effaceePendantLaDevinette`, types.ts). Sans aucune
++// marque, chaque résultat est celui d'avant (tests/regles/raison-ecrite-invariance.test.ts).
+ 
+ import { F, Fraction } from './fraction.ts';
+ import type { EtatManche } from './manche.ts';
+@@ -57,7 +60,8 @@ export type MancheRevelee = {
+ /**
+  * Règles 10 et 11 : la manche se ferme telle qu'elle est ; un visage posé compte, une carte vide est passée.
+  * `reponses` : les réponses au texte (toutes, retard compris) des membres actuels, pour le jumeau et le hasard, avec
+- * leur marque « raison écrite » quand elles en ont une (D-154 point 1), que la phrase soit lue, retirée ou masquée.
++ * leur marque « raison écrite » quand elles en ont une (D-154 point 1), que la phrase soit lue, retirée ou masquée, et
++ * l'état « effacée pendant la devinette » (D-165 point 4), lus à la même heure que les cartes.
+  * `ordreArrivee` : les membres du cercle dans l'ordre d'arrivée (redistribution entre cartes identiques).
+  */
+ export function revelerManche(entree: {
+@@ -77,9 +81,12 @@ export function revelerManche(entree: {
+   // Une carte est marquée si elle l'est, ou si la réponse de son auteur l'est. Les deux viennent de deux lectures du
+   // serveur : si l'une porte la marque et l'autre non, une carte à phrase serait jugée, ou échangée, comme une carte
+   // « aucune », sans rien dire. Le moteur s'arrête plutôt (revue du lot 1, défaut 1). Sans aucune marque, rien ne change.
++  // L'état « effacée pendant la devinette » se compare de même (D-165 point 4) : la carte et la réponse de son auteur
++  // viennent de la même lecture de la marque, à la même heure.
+   for (const c of cartes) {
+     const r = reponses.get(c.auteur);
+-    if (r !== undefined && (r.ecrite === true) !== (c.reponse.ecrite === true)) {
++    if (r !== undefined && ((r.ecrite === true) !== (c.reponse.ecrite === true)
++      || (r.effaceePendantLaDevinette === true) !== (c.reponse.effaceePendantLaDevinette === true))) {
+       throw new ErreurRegles('raison écrite : une carte et la réponse de son auteur ne portent pas la même marque');
+     }
+   }
+@@ -89,7 +96,9 @@ export function revelerManche(entree: {
+   );
+   const revelees = cartes.map((c, i): CarteRevelee => {
+     const designe = c.visage;
+-    const juste = designe !== null && justeSurLaCarte(c, designe, reponses.get(designe));
++    // La liste figée de la carte (D-165 point 4) : le point, le jumeau et le hasard la lisent, et elle seule.
++    const justes = visagesJustes(c, designe === null || etat.visages.includes(designe) ? etat.visages : [...etat.visages, designe], reponses);
++    const juste = designe !== null && justes.includes(designe);
+     const auteur = comptes[i] as IdMembre;
+     const jumeau = juste && designe !== auteur;
+     const raisonTrouvee = c.cachee && juste && c.pourquoi !== null && c.pourquoi === c.reponse.raison;
+@@ -97,7 +106,7 @@ export function revelerManche(entree: {
+     if (designe === null) verdict = 'passe';
+     else if (!juste) verdict = 'faux';
+     else verdict = `${jumeau ? 'jumeau' : 'juste'}${raisonTrouvee ? '_et_raison' : ''}` as Verdict;
+-    const bons = etat.visages.filter((v) => justeSurLaCarte(c, v, reponses.get(v))).length;
++    const bons = etat.visages.filter((v) => justes.includes(v)).length;
+     const h = etat.visages.length === 0 ? Fraction.ZERO : F(bons, etat.visages.length);
+     return {
+       auteurServi: c.auteur,
+@@ -122,14 +131,29 @@ export function revelerManche(entree: {
+   };
+ }
+ 
++/** La réponse a encore sa phrase à la fermeture des manches : marquée, et pas effacée pendant la devinette (D-165
++ *  point 4). Une phrase retirée sur signalement, ou masquée, la garde (D-154 point 1). */
++export function phraseALaFermeture(r: ReponseMoteur): boolean {
++  return r.ecrite === true && r.effaceePendantLaDevinette !== true;
++}
++
++/** « La même réponse », lue à la fermeture des manches (D-165 point 4 ; D-024) : même position et même raison, et
++ *  aucune des deux n'a encore sa phrase. Une phrase effacée pendant la devinette compte comme une réponse sans phrase
++ *  (D-158 point 5, voie C). Sans aucune marque, c'est `identiques` (portrait.ts), celle du tirage. */
++export function memeReponseALaFermeture(a: ReponseMoteur, b: ReponseMoteur): boolean {
++  return !phraseALaFermeture(a) && !phraseALaFermeture(b) && a.niveau === b.niveau && a.raison === b.raison;
++}
++
+ /**
+  * Règle 11 et D-024 : poser `membre`, dont la réponse au texte est `reponse` (absente : il n'en a pas, ou il est
+- * parti), sur la carte est juste s'il a donné une réponse identique à celle de la carte : l'auteur lui-même, ou un
+- * jumeau. Une réponse avec une raison écrite n'est identique qu'à elle-même (D-154 point 1) : sur sa carte, seul son
+- * auteur est juste ; ailleurs, il ne l'est jamais. La règle lit la marque, pas la phrase : une phrase retirée ou masquée
+- * ne change aucun verdict. Le cas injuste est accepté par Game design : une phrase retirée ou masquée avant la devinette
+- * se lit comme la carte « aucune » d'un autre proche à la même position, et poser cet autre proche ne rapporte rien.
+- * Sert au verdict et au hasard de la manche (D-041). Sans aucune marque, c'est `identiques`, comme avant.
++ * parti), sur la carte est juste s'il a donné une réponse identique à celle de la carte, lue à la fermeture des manches
++ * (`memeReponseALaFermeture`) : l'auteur lui-même, ou un jumeau. Une réponse qui a encore sa phrase à la fermeture n'est
++ * identique qu'à elle-même (D-154 point 1) : sur sa carte, seul son auteur est juste ; ailleurs, il ne l'est jamais. La
++ * règle lit la marque, pas la phrase : une phrase retirée ou masquée ne change aucun verdict. Le cas injuste est accepté
++ * par Game design : une phrase retirée ou masquée avant la devinette se lit comme la carte « aucune » d'un autre proche à
++ * la même position, et poser cet autre proche ne rapporte rien. Une phrase effacée par son auteur pendant la devinette
++ * se lit comme une réponse sans phrase : son jumeau est juste (D-158 point 5 ; D-165 point 4). Sert au verdict et au
++ * hasard de la manche (D-041), par `visagesJustes`. Sans aucune marque, c'est `identiques`, comme avant.
+  */
+ export function justeSurLaCarte(
+   carte: { readonly auteur: IdMembre; readonly reponse: ReponseMoteur },
+@@ -137,14 +161,32 @@ export function justeSurLaCarte(
+   reponse: ReponseMoteur | undefined,
+ ): boolean {
+   if (reponse === undefined) return false;
+-  if (carte.reponse.ecrite === true) return membre === carte.auteur;
+-  return identiques(reponse, carte.reponse);
++  if (phraseALaFermeture(carte.reponse)) return membre === carte.auteur;
++  return memeReponseALaFermeture(reponse, carte.reponse);
++}
++
++/**
++ * La liste des visages justes d'une carte, figée à la fermeture des manches (D-165 point 4) : parmi `visages`, ceux qui
++ * feraient juste (`justeSurLaCarte`), l'auteur et ses jumeaux, dans l'ordre de `visages`. Le point, la ligne « Paul
++ * avait répondu la même chose. » et le hasard de D-041 lisent cette liste et elle seule. Elle est figée par ses
++ * entrées : à partir de la fermeture, la marque de chaque réponse ne change plus (une phrase effacée après la
++ * révélation garde sa marque, sans l'état « effacée pendant la devinette »), et la liste rendue est la même à chaque
++ * lecture. Seul un départ la change encore (D-067), comme avant la raison écrite.
++ */
++export function visagesJustes(
++  carte: { readonly auteur: IdMembre; readonly reponse: ReponseMoteur },
++  visages: readonly IdMembre[],
++  reponses: ReadonlyMap<IdMembre, ReponseMoteur>,
++): IdMembre[] {
++  return visages.filter((v) => justeSurLaCarte(carte, v, reponses.get(v)));
+ }
+ 
+ /** R4 et règle 11 : entre cartes identiques servies ensemble, chaque auteur désigné devient l'auteur de la carte où on
+  *  l'a posé ; les autres vont aux cartes restantes dans l'ordre d'arrivée. Rend l'auteur compté de chaque carte. Une
+  *  carte à raison écrite n'est identique à aucune autre (`identiques`) : elle reste seule, son auteur ne change jamais.
+- *  Sinon, la révélation écrirait le nom d'un proche sous la phrase d'un autre (D-153 point 1 ; D-154 point 1). */
++ *  Sinon, la révélation écrirait le nom d'un proche sous la phrase d'un autre (D-153 point 1 ; D-154 point 1). L'échange
++ *  lit le tirage : une carte servie avec sa phrase n'est jamais échangée, même effacée pendant la devinette (D-165
++ *  point 4) ; une phrase effacée avant le tirage n'a laissé aucune marque, et sa carte s'échange comme une autre. */
+ export function redistribuer(
+   cartes: readonly { readonly auteur: IdMembre; readonly reponse: ReponseMoteur; readonly designe: IdMembre | null }[],
+   ordreArrivee: readonly IdMembre[],
+diff --git a/jeu/src/regles/types.ts b/jeu/src/regles/types.ts
+index 6ea1747d..e1f09d52 100644
+--- a/jeu/src/regles/types.ts
++++ b/jeu/src/regles/types.ts
+@@ -51,10 +51,16 @@ export type TexteMoteur = {
+  *  jamais la phrase, seulement la marque, qui ne change pas quand la phrase est retirée ou masquée. Une réponse marquée
+  *  a toujours la raison « aucune » (plan de Back-end, partie 3) : le portrait, la phrase du jour et la carte « qui et
+  *  pourquoi » la lisent comme « aucune » ; seule la règle des réponses identiques lit la marque (`identiques`,
+- *  portrait.ts ; `justeSurLaCarte`, revelation.ts). */
++ *  portrait.ts ; `justeSurLaCarte`, revelation.ts).
++ *  `effaceePendantLaDevinette` : le seul état de jeu nouveau de D-165 point 4. Son auteur a effacé la phrase entre le
++ *  tirage (18h le jour du texte) et la fermeture des manches (18h le lendemain) : au tirage, la réponse avait sa phrase
++ *  (R4, et sa carte n'est jamais échangée) ; à la fermeture, elle n'en a plus (le point, le jumeau et le hasard la
++ *  lisent comme une réponse sans phrase ; D-158 point 5, voie C). Une phrase effacée avant le tirage, ou écrite sans
++ *  trace (D-169 point 2), ne laisse aucune marque : la réponse est ordinaire en tout. Effacée après la révélation, rien
++ *  ne change : la marque reste, sans cet état. Le portrait ne lit ni l'une ni l'autre. */
+ export type ReponseMoteur =
+-  | { readonly niveau: Niveau; readonly raison: ChoixRaison; readonly ecrite?: false }
+-  | { readonly niveau: Niveau; readonly raison: 'aucune'; readonly ecrite: true };
++  | { readonly niveau: Niveau; readonly raison: ChoixRaison; readonly ecrite?: false; readonly effaceePendantLaDevinette?: never }
++  | { readonly niveau: Niveau; readonly raison: 'aucune'; readonly ecrite: true; readonly effaceePendantLaDevinette?: boolean };
+ 
+ /** Une réponse d'un joueur, datée. Une personne répond une fois à un texte, pour tous ses cercles (règle 3). */
+ export type ReponseDatee = {
+diff --git a/jeu/src/serveur/raison-ecrite-carte.ts b/jeu/src/serveur/raison-ecrite-carte.ts
+new file mode 100644
+index 00000000..fa915450
+--- /dev/null
++++ b/jeu/src/serveur/raison-ecrite-carte.ts
+@@ -0,0 +1,135 @@
++// La raison écrite : la réponse que lit le moteur, ce que la carte montre, et les masques d'une manche (D-154 points 1,
++// 3 et 4 ; D-158 point 5 ; D-165 points 2, 3, 4 et 8 ; D-169 point 2). Pur : ni base, ni route, ni horloge système ;
++// tout est passé en arguments. Rien ne l'appelle encore, hors de ses tests (tests/socle/raison-ecrite-carte-sans-base.test.ts).
++// Le lot 4 (les routes) le branche, avec la base du lot 3 (src/base/brouillons/0023-raison-ecrite.sql) :
++// - chaque endroit qui construit une réponse du moteur (src/serveur/routes/deviner.ts, `reponseMoteur` ; revelation.ts ;
++//   proche.ts ; src/serveur/emporter.ts : rapport du lot 1, « Limites ») passe par `reponseDuMoteur`, et par elle seule,
++//   pour que la carte et la réponse de son auteur portent la même marque (le moteur s'arrête sinon) ;
++// - la carte à deviner passe par `phraseADeviner`, la révélation par `phraseRevelee`.
++//
++// DEUX INSTANTS (D-165, en tête) : le tirage, à 18h le jour du texte, quand il ferme ; la fermeture des manches, à 18h le
++// lendemain, avec la révélation. Un instant « avant » un autre lui est strictement antérieur : un geste daté de 18:00:00
++// pile tombe après le tirage, comme un geste sur la manche de la veille reçoit `manche_fermee` à 18:00:00 (deviner.ts).
++// Les deux instants sont les mêmes dans tous les cercles : une réponse vaut pour tous les cercles de son auteur (règle 3),
++// et un effacement se classe une fois, à l'heure déclarée de sa transaction (D-165 point 8). « Avant la révélation » se
++// coupe à 18h pile le lendemain du texte : la révélation ne se prépare pas avant (rien ne se calcule à 18h pile, chaque
++// geste est jugé tout de suite ; deviner.ts, en tête), et c'est la coupure de `cloison_effacer_ma_phrase` (brouillon).
++
++import { bascule, jourDeJeu } from '../regles/heure.ts';
++import type { Jour, RangRaison, ReponseMoteur } from '../regles/types.ts';
++
++// ---------------------------------------------------------------------------------------------------------------
++// Les deux instants, et le classement d'un effacement.
++
++/** Le tirage du texte du jour `jour` : 18h, heure de Paris, ce jour-là, quand le texte ferme (ms UTC). */
++export function instantDuTirage(jour: Jour): number {
++  return bascule(jour);
++}
++
++/** La fermeture des manches de ce texte, avec la révélation : 18h le lendemain (ms UTC). */
++export function instantDeLaFermeture(jour: Jour): number {
++  return bascule(jour + 1);
++}
++
++export type MomentDeLEffacement = 'avant_le_tirage' | 'pendant_la_devinette' | 'apres_la_revelation';
++
++/** Où tombe « Effacer ma phrase », fait à l'instant `instant` (ms UTC), pour une réponse au texte du jour `jour` (D-165
++ *  point 4 ; le tableau de Game design, `raison-ecrite-trois-points-game-design.md`, partie 2). Avant le tirage :
++ *  personne ne l'a lue, la réponse est ordinaire en tout. Pendant la devinette : phrase au tirage, sans phrase à la
++ *  fermeture. Après la révélation : rien ne change dans le jeu. */
++export function classerUnEffacement(instant: number, jour: Jour): MomentDeLEffacement {
++  if (instant < instantDuTirage(jour)) return 'avant_le_tirage';
++  if (instant < instantDeLaFermeture(jour)) return 'pendant_la_devinette';
++  return 'apres_la_revelation';
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// La réponse que lit le moteur.
++
++/** La marque d'une réponse, telle que la base la donne (`raison_ecrite`) : absente, ou présente, avec l'effacement par
++ *  son auteur avant la révélation (`effacee_avant_revelation`). La base ne pose pas de marque pour une phrase écrite
++ *  sans trace (D-169 point 2 ; déclencheur EL073), et ne doit en garder aucune pour une phrase effacée avant le tirage :
++ *  `effaceeAvantLaRevelation` veut donc dire « effacée pendant la devinette ». Le brouillon de la base ne fait pas
++ *  encore cette différence (rapport de Back-end du 27 décembre, « Ce qui reste ») : d'ici là, ne pas brancher. */
++export type MarqueLue = null | { readonly effaceeAvantLaRevelation: boolean };
++
++/** La réponse du moteur d'une réponse lue en base : la position (1 à 5), la raison (0 : « aucune », 1 à 4 : un rang) et la
++ *  marque. Une marque n'existe qu'avec « aucune » (types.ts) : sinon, la lecture est fausse, et on s'arrête. La même
++ *  fonction sert au tirage et à la fermeture : la marque ne change plus après la révélation (un effacement après 18h le
++ *  lendemain ne la touche pas), et la réponse rendue non plus, ce qui fige la liste des visages justes (`visagesJustes`,
++ *  src/regles/revelation.ts ; D-165 point 4). */
++export function reponseDuMoteur(position: number, raison: number, marque: MarqueLue): ReponseMoteur {
++  if (!Number.isInteger(position) || position < 1 || position > 5) throw new Error('raison écrite : une position illisible');
++  if (!Number.isInteger(raison) || raison < 0 || raison > 4) throw new Error('raison écrite : une raison illisible');
++  const niveau = position as ReponseMoteur['niveau'];
++  if (marque === null) return raison === 0 ? { niveau, raison: 'aucune' } : { niveau, raison: raison as RangRaison };
++  if (raison !== 0) throw new Error('raison écrite : une marque sur une réponse qui a une raison');
++  return marque.effaceeAvantLaRevelation
++    ? { niveau, raison: 'aucune', ecrite: true, effaceePendantLaDevinette: true }
++    : { niveau, raison: 'aucune', ecrite: true };
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// Ce que la carte montre.
++
++/** Ce que le serveur envoie sur une carte, à la place de la raison : le texte de la phrase, la marque « il y a une
++ *  phrase » (l'écran écrit « phrase masquée »), ou rien (`null` : l'écran écrit la ligne de la raison « aucune »). */
++export type PhraseServie = { readonly sorte: 'texte'; readonly texte: string } | { readonly sorte: 'masquee' } | null;
++
++/** La phrase que la base laisse lire à ce lecteur, sans compter ses deux réglages : son texte, ou null si elle n'existe
++ *  pas, n'existe plus (retirée, effacée), n'a jamais été montrée (D-167, D-169), vient d'une réponse en retard (D-154
++ *  point 6) ou sort de sa fenêtre de lecture. La règle de lecture du brouillon applique aussi les deux réglages, et
++ *  le masque du moment : elle ne suffit pas à ces deux fonctions (« Ce qui reste »). */
++export type PhraseLisible = string | null;
++
++/**
++ * La carte à deviner (D-154 point 4 ; D-165 points 2 et 3). Une seule règle : chaque carte est celle que le lecteur
++ * verrait avec l'affichage allumé ; seul le texte d'une phrase visible devient la marque « il y a une phrase » quand il
++ * a coupé l'affichage. Un auteur masqué se lit « aucune », dans les deux états, avec les masques en vigueur au tirage de
++ * la manche (`masqueAuTirage`), jamais ceux du moment : masquer ou revoir pendant la devinette ne change aucune carte
++ * de la manche en cours. La coupure, elle, vaut tout de suite (elle ne vise aucun proche). La marque n'est envoyée que
++ * là où le texte l'aurait été : couper puis rallumer n'apprend rien.
++ */
++export function phraseADeviner(e: {
++  readonly phrase: PhraseLisible;
++  readonly auteurMasqueAuTirage: boolean;
++  readonly affichageCoupe: boolean;
++}): PhraseServie {
++  if (e.phrase === null || e.auteurMasqueAuTirage) return null;
++  return e.affichageCoupe ? { sorte: 'masquee' } : { sorte: 'texte', texte: e.phrase };
++}
++
++/**
++ * La carte révélée (D-154 points 3 et 4 ; D-158 point 5 ; D-165 points 2 et 3). Une phrase retirée ou effacée se lit
++ * « aucune » pour tous (null) ; une phrase visible d'un auteur masqué, ou lue par qui a coupé l'affichage, se lit
++ * « phrase masquée ». Les masques sont ceux du moment : à la révélation, les noms sont déjà dits. Même règle que la
++ * carte à deviner : seul le texte d'une phrase visible change ; une carte sans phrase reste sans phrase. Celui qui
++ * vient de signaler voit « phrase retirée » tant que son écran le garde : rien ici, rien sur le serveur (D-154 point 3).
++ */
++export function phraseRevelee(e: {
++  readonly phrase: PhraseLisible;
++  readonly auteurMasque: boolean;
++  readonly affichageCoupe: boolean;
++}): PhraseServie {
++  if (e.phrase === null) return null;
++  return e.auteurMasque || e.affichageCoupe ? { sorte: 'masquee' } : { sorte: 'texte', texte: e.phrase };
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// Les masques d'une manche (D-165 point 3) : chaque manche garde, jusqu'à sa fermeture, les masques en vigueur à son
++// tirage, que le joueur l'ait déjà ouverte ou non. « Revoir » n'efface donc pas le masque d'une manche ouverte.
++
++/** Un masque posé par un lecteur sur un auteur : posé à `depuis`, levé à `leveLe` (null : toujours en vigueur). */
++export type PeriodeDuMasque = { readonly depuis: number; readonly leveLe: number | null };
++
++/** Le masque était en vigueur au tirage `tirage` (ms UTC) : posé avant, et pas levé avant. Un masque posé à 18:00:00
++ *  pile vaut pour la manche suivante ; levé à 18:00:00 pile, il vaut encore pour celle qui s'ouvre. */
++export function masqueAuTirage(periodes: readonly PeriodeDuMasque[], tirage: number): boolean {
++  return periodes.some((p) => p.depuis < tirage && (p.leveLe === null || tirage <= p.leveLe));
++}
++
++/** Jusqu'à quand un masque levé à `leveLe` doit rester lisible : la fermeture de la manche que le lecteur devinait à
++ *  cet instant, 18h le jour de jeu en cours (ms UTC). Après, aucune manche ne le lit plus, et le ménage peut l'effacer. */
++export function masqueLeveGardeJusqua(leveLe: number): number {
++  return bascule(jourDeJeu(leveLe));
++}
+diff --git a/jeu/tests/regles/raison-ecrite-devinette.test.ts b/jeu/tests/regles/raison-ecrite-devinette.test.ts
+new file mode 100644
+index 00000000..035c4cb5
+--- /dev/null
++++ b/jeu/tests/regles/raison-ecrite-devinette.test.ts
+@@ -0,0 +1,225 @@
++// La raison écrite : l'état « effacée pendant la devinette » et la liste figée des visages justes (D-158 point 5,
++// voie C ; D-165 point 4 ; Game design, docs/etape-6/rapports/raison-ecrite-trois-points-game-design.md, partie 2).
++//
++// Pour le jeu, une réponse « aucune » est dans l'un de trois états :
++// | État                                                   | au tirage (R4, échange) | à la fermeture (point, jumeau, hasard) |
++// | sans phrase, effacée avant le tirage, écrite sans trace | sans phrase             | sans phrase                            |
++// | écrite : présente, retirée, ou effacée après 18h         | phrase                  | phrase                                 |
++// | effacée pendant la devinette                            | phrase                  | sans phrase                            |
++// Le premier état n'a pas de marque (`{ raison: 'aucune' }`) ; le deuxième, `ecrite: true` ; le troisième, `ecrite: true`
++// et `effaceePendantLaDevinette: true`. Le portrait ne lit aucun des deux. Sans aucune marque, rien ne change :
++// raison-ecrite-invariance.test.ts. Personnes et textes : tout est fictif.
++
++import assert from 'node:assert/strict';
++import { describe, test } from 'node:test';
++import {
++  appliquerGeste,
++  choisirCartes,
++  clesChoix,
++  creerTirage,
++  F,
++  identiques,
++  justeSurLaCarte,
++  memeReponseALaFermeture,
++  nouvelleManche,
++  phraseALaFermeture,
++  portrait,
++  revelerManche,
++  visagesJustes,
++  type EtatManche,
++  type Geste,
++  type IdMembre,
++  type MancheRevelee,
++  type MancheServie,
++  type Niveau,
++  type ReponseDatee,
++  type ReponseDuJour,
++  type ReponseMoteur,
++} from '../../src/regles/index.ts';
++import { alea, graineHex, rep } from './aides.ts';
++import { DIMANCHE, historique, jouerLaSemaine, mondeAuHasard, TOUTES, texteAuHasard, type Monde } from './monde-au-hasard.ts';
++
++/** Défavorable. */
++const D: Niveau = 2;
++const aucune = (niveau: Niveau): ReponseMoteur => ({ niveau, raison: 'aucune' });
++const ecrite = (niveau: Niveau): ReponseMoteur => ({ niveau, raison: 'aucune', ecrite: true });
++/** La phrase servie au tirage, effacée par son auteur avant la fermeture des manches. */
++const effacee = (niveau: Niveau): ReponseMoteur => ({ niveau, raison: 'aucune', ecrite: true, effaceePendantLaDevinette: true });
++
++const JOUR = DIMANCHE - 4;
++const FAMILLE = ['Ines', 'Paul', 'Hugo', 'Thomas'];
++
++/** Une manche de Marie dans « Famille » : les cartes servies, un visage posé sur chacune (null : passée), puis 18h. */
++function reveler(
++  cartes: readonly (readonly [IdMembre, ReponseMoteur])[],
++  poses: readonly (IdMembre | null)[],
++  reponses: Readonly<Record<IdMembre, ReponseMoteur>>,
++  visages: readonly IdMembre[] = FAMILLE,
++): MancheRevelee {
++  const servie: MancheServie = { cercle: 'Famille', statut: 'cartes', cartes: cartes.map(([auteur, reponse]) => ({ auteur, reponse, cachee: false })), visages, detail: null };
++  let etat: EtatManche = nouvelleManche(servie);
++  const gestes: Geste[] = [{ type: 'ouvrir' }];
++  poses.forEach((v, i) => gestes.push(v === null ? { type: 'passer', carte: i } : { type: 'poser', carte: i, visage: v }));
++  gestes.push({ type: 'valider' });
++  for (const g of gestes) {
++    const x = appliquerGeste(etat, g);
++    if ('refus' in x) throw new Error(`geste refusé : ${x.refus}`);
++    etat = x.etat;
++  }
++  return revelerManche({ etat, jour: JOUR, texte: 'X', devineur: 'Marie', reponses: new Map(Object.entries(reponses)), ordreArrivee: FAMILLE });
++}
++
++const lire = (m: MancheRevelee) => m.cartes.map((c) => [c.auteurServi, c.auteur, c.designe, c.verdict]);
++
++// ------------------------------------------------------------------------------------------------------------------
++
++describe('D-165 point 4 · Effacée pendant la devinette : phrase au tirage, sans phrase à la fermeture', () => {
++  // L'exemple de Game design : Inès répond « Défavorable » et écrit une phrase ; Paul répond « Défavorable · aucune ».
++  // Marie pose Paul sur la carte d'Inès, et Inès sur celle de Paul. Inès efface sa phrase mardi à 21h.
++  const autres = { Hugo: rep('F · R1'), Thomas: rep('TD · R3') };
++
++  test('les deux visages sont justes : « C’était Inès. Paul avait répondu la même chose. », et l’inverse (2 points)', () => {
++    const m = reveler([['Ines', effacee(D)], ['Paul', aucune(D)]], ['Paul', 'Ines'], { Ines: effacee(D), Paul: aucune(D), ...autres });
++    assert.deepEqual(lire(m), [['Ines', 'Ines', 'Paul', 'jumeau'], ['Paul', 'Paul', 'Ines', 'jumeau']]);
++    assert.equal(m.points, 2);
++  });
++
++  test('les trois états sur la même scène : la phrase gardée donne 0 point ; effacée avant le tirage ou pendant, 2', () => {
++    const scene = (ines: ReponseMoteur) => reveler([['Ines', ines], ['Paul', aucune(D)]], ['Paul', 'Ines'], { Ines: ines, Paul: aucune(D), ...autres });
++    assert.equal(scene(ecrite(D)).points, 0, 'phrase présente, retirée, ou effacée après la révélation');
++    assert.equal(scene(aucune(D)).points, 2, 'effacée avant le tirage : aucune marque');
++    assert.equal(scene(effacee(D)).points, 2, 'effacée pendant la devinette');
++  });
++
++  test('sa carte n’est jamais échangée ; effacée avant le tirage, elle s’échange comme une autre (R4, D-024)', () => {
++    // Marie pose Inès sur la carte d'Inès, et Paul sur celle de Paul : l'échange ne joue pas, tout est juste.
++    // Elle pose Paul sur la carte d'Inès, et Hugo sur celle de Paul (l'exemple de Game design) : avec l'échange, l'erreur
++    // irait à Inès ; sans échange, elle reste à Paul. Les points ne changent pas (1 dans les deux cas).
++    const avant = reveler([['Ines', aucune(D)], ['Paul', aucune(D)]], ['Paul', 'Hugo'], { Ines: aucune(D), Paul: aucune(D), ...autres });
++    assert.deepEqual(lire(avant), [['Ines', 'Paul', 'Paul', 'juste'], ['Paul', 'Ines', 'Hugo', 'faux']]);
++    const pendant = reveler([['Ines', effacee(D)], ['Paul', aucune(D)]], ['Paul', 'Hugo'], { Ines: effacee(D), Paul: aucune(D), ...autres });
++    assert.deepEqual(lire(pendant), [['Ines', 'Ines', 'Paul', 'jumeau'], ['Paul', 'Paul', 'Hugo', 'faux']]);
++    assert.equal(avant.points, pendant.points);
++  });
++
++  test('le hasard de la manche (D-041) lit les mêmes visages justes que le point : 2 sur 4 au lieu de 1 sur 4', () => {
++    const pendant = reveler([['Ines', effacee(D)]], ['Hugo'], { Ines: effacee(D), Paul: aucune(D), ...autres });
++    assert.equal(pendant.cartes[0]?.h.toString(), F(2, 4).toString());
++    const gardee = reveler([['Ines', ecrite(D)]], ['Hugo'], { Ines: ecrite(D), Paul: aucune(D), ...autres });
++    assert.equal(gardee.cartes[0]?.h.toString(), F(1, 4).toString());
++  });
++
++  test('Paul, posé ailleurs, est juste sur la carte de Paul même si Inès est posée : le jumeau marche dans les deux sens', () => {
++    const carteDePaul = { auteur: 'Paul', reponse: aucune(D) };
++    assert.equal(justeSurLaCarte(carteDePaul, 'Ines', effacee(D)), true);
++    assert.equal(justeSurLaCarte(carteDePaul, 'Ines', ecrite(D)), false);
++    // Deux phrases effacées pendant la devinette, même position : deux réponses sans phrase, jumelles.
++    assert.equal(justeSurLaCarte({ auteur: 'Ines', reponse: effacee(D) }, 'Hugo', effacee(D)), true);
++    // Une autre position, ou une raison : jamais.
++    assert.equal(justeSurLaCarte({ auteur: 'Ines', reponse: effacee(D) }, 'Paul', aucune(3)), false);
++    assert.equal(justeSurLaCarte({ auteur: 'Ines', reponse: effacee(D) }, 'Paul', rep('D · R1')), false);
++    // L'auteur parti n'est plus juste sur sa carte (D-067), comme avant.
++    assert.equal(justeSurLaCarte({ auteur: 'Ines', reponse: effacee(D) }, 'Ines', undefined), false);
++  });
++
++  test('au tirage, elle reste une phrase : R4 ne l’écarte pas, et le classement ne change pas (200 tirages)', () => {
++    assert.equal(identiques(effacee(D), aucune(D)), false);
++    assert.equal(identiques(effacee(D), effacee(D)), false);
++    assert.equal(phraseALaFermeture(effacee(D)), false);
++    assert.equal(phraseALaFermeture(ecrite(D)), true);
++    assert.equal(memeReponseALaFermeture(effacee(D), aucune(D)), true);
++    const X = texteAuHasard(alea(3), 'X', TOUTES);
++    const avec = new Map<IdMembre, ReponseDuJour>([['a', { reponse: aucune(D) }], ['b', { reponse: aucune(D) }], ['c', { reponse: ecrite(D) }], ['d', { reponse: effacee(D) }]]);
++    const gardee = new Map<IdMembre, ReponseDuJour>([...avec].map(([m, x]) => [m, { reponse: x.reponse.ecrite === true ? ecrite(x.reponse.niveau) : x.reponse }]));
++    const r = alea(31);
++    for (let i = 0; i < 200; i++) {
++      const graine = graineHex(r);
++      const choix = (reponses: ReadonlyMap<IdMembre, ReponseDuJour>) =>
++        choisirCartes({ texte: X, possibles: ['a', 'b', 'c', 'd'], reponses, curseursVus: new Map(), hasard: creerTirage(graine), cles: clesChoix('Famille', 'Marie', JOUR) });
++      assert.deepEqual(choix(avec), choix(gardee));
++    }
++  });
++
++  test('la carte et la réponse de son auteur doivent dire le même état : sinon, le moteur s’arrête', () => {
++    assert.throws(() => reveler([['Ines', effacee(D)]], ['Paul'], { Ines: ecrite(D), Paul: aucune(D), ...autres }), /même marque/);
++    assert.throws(() => reveler([['Ines', ecrite(D)]], ['Paul'], { Ines: effacee(D), Paul: aucune(D), ...autres }), /même marque/);
++  });
++
++  test('le type refuse l’état sans la marque', () => {
++    // @ts-expect-error : « effacée pendant la devinette » n'existe que sur une réponse marquée.
++    const faux: ReponseMoteur = { niveau: D, raison: 'aucune', effaceePendantLaDevinette: true };
++    assert.ok(faux);
++  });
++});
++
++// ------------------------------------------------------------------------------------------------------------------
++
++/** Un monde où chaque réponse marquée est, au hasard, effacée pendant la devinette ; et le même monde sans cet état. */
++function avecEffacees(r: ReturnType<typeof alea>, monde: Monde): Monde {
++  const reponses = new Map([...monde.reponses].map(([j, m]) => [j, new Map([...m].map(([p, x]) => [p,
++    x.reponse.ecrite === true && r.bool(0.5) ? { ...x, reponse: effacee(x.reponse.niveau) } : x]))]));
++  return { ...monde, reponses };
++}
++
++describe('D-165 point 4 · Sur 300 semaines au hasard', () => {
++  test('les cartes servies ne changent pas ; une carte effacée pendant la devinette n’est jamais échangée ; le point, le jumeau et le hasard lisent la liste figée', () => {
++    const r = alea(41);
++    let effaceesVues = 0;
++    let jumeauxVus = 0;
++    for (let i = 0; i < 300; i++) {
++      const g = graineHex(r);
++      const monde = mondeAuHasard(r, 0.35);
++      const graineDuJeu = r.entier(1, 1_000_000);
++      const autre = avecEffacees(alea(graineDuJeu + 7), monde);
++      const servies: [unknown[], unknown[]] = [[], []];
++      const garder = (k: 0 | 1) => (famille: string, x: unknown) => { if (famille === 'cartes') servies[k].push(x); };
++      const sans = jouerLaSemaine(alea(graineDuJeu), monde, g, garder(0));
++      const avec = jouerLaSemaine(alea(graineDuJeu), autre, g, garder(1), (etat, rev, brutes) => {
++        rev.cartes.forEach((c, k) => {
++          const servie = etat.cartes[k];
++          assert.ok(servie !== undefined);
++          const justes = visagesJustes(servie, etat.visages, brutes);
++          // La liste figée, et elle seule : le point, le jumeau, le hasard.
++          assert.equal(c.juste, c.designe !== null && justes.includes(c.designe));
++          assert.equal(c.jumeau, c.juste && c.designe !== c.auteur);
++          assert.equal(c.h.toString(), (etat.visages.length === 0 ? F(0, 1) : F(justes.length, etat.visages.length)).toString());
++          if (c.reponse.effaceePendantLaDevinette === true) {
++            effaceesVues += 1;
++            assert.equal(c.auteur, c.auteurServi, 'jamais échangée');
++            if (c.jumeau) jumeauxVus += 1;
++          }
++        });
++      });
++      // Le tirage lit la phrase : les cartes servies sont les mêmes, que la phrase soit gardée ou effacée pendant la
++      // devinette (aux marques près : on les compare sans l'état).
++      const net = (x: unknown) => JSON.stringify(x, (_k, v: unknown) => (_k === 'effaceePendantLaDevinette' ? undefined : v));
++      assert.equal(net(servies[1]), net(servies[0]));
++      assert.equal(avec.revelees.length, sans.revelees.length);
++    }
++    assert.ok(effaceesVues > 200, `cartes effacées pendant la devinette : ${effaceesVues}`);
++    assert.ok(jumeauxVus > 10, `jumeaux sur ces cartes : ${jumeauxVus}`);
++  });
++
++  test('le portrait ne lit pas l’état : les mêmes curseurs, avec ou sans', () => {
++    const r = alea(43);
++    for (let i = 0; i < 100; i++) {
++      const monde = mondeAuHasard(r, 0.35);
++      const autre = avecEffacees(alea(i + 1), monde);
++      const passe = new Map([...monde.passe].map(([p, h]) => [p, h.map((x): ReponseDatee =>
++        x.reponse.ecrite === true ? { ...x, reponse: effacee(x.reponse.niveau) } : x)]));
++      for (const p of monde.personnes) {
++        assert.deepEqual(JSON.stringify(portrait(historique({ ...autre, passe }, p))), JSON.stringify(portrait(historique(monde, p))));
++      }
++    }
++  });
++});
++
++describe('D-165 point 4 · La liste figée des visages justes', () => {
++  test('l’auteur et ses jumeaux, dans l’ordre des visages proposés ; une phrase gardée : l’auteur seul', () => {
++    const reponses = new Map<IdMembre, ReponseMoteur>([['Ines', effacee(D)], ['Paul', aucune(D)], ['Hugo', rep('F · R1')], ['Thomas', aucune(D)]]);
++    assert.deepEqual(visagesJustes({ auteur: 'Ines', reponse: effacee(D) }, FAMILLE, reponses), ['Ines', 'Paul', 'Thomas']);
++    const gardee = new Map(reponses).set('Ines', ecrite(D));
++    assert.deepEqual(visagesJustes({ auteur: 'Ines', reponse: ecrite(D) }, FAMILLE, gardee), ['Ines']);
++    assert.deepEqual(visagesJustes({ auteur: 'Paul', reponse: aucune(D) }, FAMILLE, gardee), ['Paul', 'Thomas']);
++  });
++});
+diff --git a/jeu/tests/socle/raison-ecrite-carte-sans-base.test.ts b/jeu/tests/socle/raison-ecrite-carte-sans-base.test.ts
+new file mode 100644
+index 00000000..92d5d386
+--- /dev/null
++++ b/jeu/tests/socle/raison-ecrite-carte-sans-base.test.ts
+@@ -0,0 +1,250 @@
++// La raison écrite : la réponse que lit le moteur, ce que la carte montre, et les masques d'une manche
++// (src/serveur/raison-ecrite-carte.ts ; D-154 points 3 et 4 ; D-158 point 5 ; D-165 points 2, 3, 4 et 8 ; D-169 points 2
++// et 7). Sans base. Personnes, phrases et textes : tout est fictif.
++
++import assert from 'node:assert/strict';
++import { describe, test } from 'node:test';
++import {
++  appliquerGeste,
++  bascule,
++  choisirCartes,
++  clesChoix,
++  creerTirage,
++  F,
++  jourDeDate,
++  nouvelleManche,
++  revelerManche,
++  type EtatManche,
++  type Geste,
++  type IdMembre,
++  type MancheRevelee,
++  type ReponseDuJour,
++  type ReponseMoteur,
++} from '../../src/regles/index.ts';
++import {
++  classerUnEffacement,
++  instantDeLaFermeture,
++  instantDuTirage,
++  masqueAuTirage,
++  masqueLeveGardeJusqua,
++  phraseADeviner,
++  phraseRevelee,
++  reponseDuMoteur,
++  type PhraseLisible,
++} from '../../src/serveur/raison-ecrite-carte.ts';
++import { alea, graineHex } from '../regles/aides.ts';
++import { texteAuHasard, TOUTES } from '../regles/monde-au-hasard.ts';
++
++const H = 3_600_000;
++/** Un mardi d'hiver (UTC+1) et un mardi d'été (UTC+2) : le texte du jour ferme à 18h, heure de Paris. */
++const HIVER = jourDeDate('2027-01-12');
++const ETE = jourDeDate('2027-06-15');
++
++describe('D-165 point 8 · Les deux instants, et où tombe un effacement', () => {
++  test('le tirage à 18h le jour du texte, la fermeture à 18h le lendemain, heure de Paris, en hiver comme en été', () => {
++    assert.equal(new Date(instantDuTirage(HIVER)).toISOString(), '2027-01-12T17:00:00.000Z');
++    assert.equal(new Date(instantDeLaFermeture(HIVER)).toISOString(), '2027-01-13T17:00:00.000Z');
++    assert.equal(new Date(instantDuTirage(ETE)).toISOString(), '2027-06-15T16:00:00.000Z');
++    assert.equal(new Date(instantDeLaFermeture(ETE)).toISOString(), '2027-06-16T16:00:00.000Z');
++  });
++
++  test('avant le tirage, pendant la devinette, après la révélation ; 18:00:00 pile tombe après', () => {
++    for (const jour of [HIVER, ETE]) {
++      const t = instantDuTirage(jour);
++      const f = instantDeLaFermeture(jour);
++      assert.equal(classerUnEffacement(t - 10 * H, jour), 'avant_le_tirage', 'le matin du texte');
++      assert.equal(classerUnEffacement(t - 1, jour), 'avant_le_tirage', '17:59:59.999');
++      assert.equal(classerUnEffacement(t, jour), 'pendant_la_devinette', '18:00:00 pile : le tirage a eu lieu');
++      assert.equal(classerUnEffacement(t + 3 * H, jour), 'pendant_la_devinette', 'mardi à 21h');
++      assert.equal(classerUnEffacement(f - 1, jour), 'pendant_la_devinette');
++      assert.equal(classerUnEffacement(f, jour), 'apres_la_revelation', '18:00:00 pile le lendemain : la révélation a eu lieu');
++      assert.equal(classerUnEffacement(f + 30 * 24 * H, jour), 'apres_la_revelation');
++    }
++  });
++});
++
++describe('La réponse que lit le moteur (une seule lecture pour la carte et pour la réponse de son auteur)', () => {
++  test('sans marque, avec marque, effacée pendant la devinette', () => {
++    assert.deepEqual(reponseDuMoteur(2, 0, null), { niveau: 2, raison: 'aucune' });
++    assert.deepEqual(reponseDuMoteur(4, 3, null), { niveau: 4, raison: 3 });
++    assert.deepEqual(reponseDuMoteur(2, 0, { effaceeAvantLaRevelation: false }), { niveau: 2, raison: 'aucune', ecrite: true });
++    assert.deepEqual(reponseDuMoteur(2, 0, { effaceeAvantLaRevelation: true }), { niveau: 2, raison: 'aucune', ecrite: true, effaceePendantLaDevinette: true });
++  });
++
++  test('une marque sur une réponse qui a une raison, une position ou une raison illisible : on s’arrête', () => {
++    assert.throws(() => reponseDuMoteur(2, 1, { effaceeAvantLaRevelation: false }), /marque sur une réponse qui a une raison/);
++    assert.throws(() => reponseDuMoteur(0, 0, null), /position/);
++    assert.throws(() => reponseDuMoteur(6, 0, null), /position/);
++    assert.throws(() => reponseDuMoteur(2, 5, null), /raison/);
++    assert.throws(() => reponseDuMoteur(2.5, 0, null), /position/);
++  });
++});
++
++// ------------------------------------------------------------------------------------------------------------------
++// D-169 points 2 et 7 : une phrase écrite sans trace (dans le seul cercle de démonstration du relecteur, sans aucun
++// cercle, ou en retard) n'a pas de marque : la base n'en pose pas (EL073), et sa réponse se lit `reponseDuMoteur(…, null)`.
++// Les quatre tests de Game design : elle a un jumeau ; R4 la traite comme une « aucune » de même position ; elle peut
++// être échangée ; le jumeau compte dans le hasard. La règle visée : écrire une phrase que personne ne lira ne fait ni
++// mieux ni moins bien que ne rien écrire.
++
++const JOUR = jourDeDate('2027-01-13');
++const CERCLE = ['Lou', 'Vic', 'Ugo', 'Noe'];
++/** Lou a écrit une phrase sans trace ; Vic a répondu sans phrase, à la même position. */
++const LOU = reponseDuMoteur(2, 0, null);
++const VIC = reponseDuMoteur(2, 0, null);
++/** Ce qu'aurait été Lou avec une phrase montrée, pour la contre-épreuve. */
++const LOU_MONTREE = reponseDuMoteur(2, 0, { effaceeAvantLaRevelation: false });
++
++function reveler(
++  cartes: readonly (readonly [IdMembre, ReponseMoteur])[],
++  poses: readonly (IdMembre | null)[],
++  reponses: Readonly<Record<IdMembre, ReponseMoteur>>,
++): MancheRevelee {
++  let etat: EtatManche = nouvelleManche({ cercle: 'Amis', statut: 'cartes', cartes: cartes.map(([auteur, reponse]) => ({ auteur, reponse, cachee: false })), visages: CERCLE, detail: null });
++  const gestes: Geste[] = [{ type: 'ouvrir' }];
++  poses.forEach((v, i) => gestes.push(v === null ? { type: 'passer', carte: i } : { type: 'poser', carte: i, visage: v }));
++  gestes.push({ type: 'valider' });
++  for (const g of gestes) {
++    const x = appliquerGeste(etat, g);
++    if ('refus' in x) throw new Error(`geste refusé : ${x.refus}`);
++    etat = x.etat;
++  }
++  return revelerManche({ etat, jour: JOUR, texte: 'X', devineur: 'Ugo', reponses: new Map(Object.entries(reponses)), ordreArrivee: CERCLE });
++}
++
++describe('D-169 points 2 et 7 · Une phrase écrite sans trace compte comme une réponse sans phrase : les quatre tests', () => {
++  const autres = { Ugo: reponseDuMoteur(4, 1, null), Noe: reponseDuMoteur(5, 2, null) };
++
++  test('1. elle a un jumeau : Ugo pose Vic sur la carte de Lou, « C’était Lou. Vic avait répondu la même chose. »', () => {
++    const m = reveler([['Lou', LOU]], ['Vic'], { Lou: LOU, Vic: VIC, ...autres });
++    assert.deepEqual(m.cartes.map((c) => [c.auteur, c.designe, c.verdict]), [['Lou', 'Vic', 'jumeau']]);
++    const montree = reveler([['Lou', LOU_MONTREE]], ['Vic'], { Lou: LOU_MONTREE, Vic: VIC, ...autres });
++    assert.equal(montree.cartes[0]?.verdict, 'faux', 'contre-épreuve : avec une phrase montrée, pas de jumeau');
++  });
++
++  test('2. R4 la traite comme une « aucune » de même position : Lou et Vic ne sont pas servis ensemble si une autre réponse peut prendre la place (200 tirages)', () => {
++    const X = texteAuHasard(alea(5), 'X', TOUTES);
++    const lu = (lou: ReponseMoteur) => new Map<IdMembre, ReponseDuJour>([['Lou', { reponse: lou }], ['Vic', { reponse: VIC }], ['Ugo', { reponse: autres.Ugo }], ['Noe', { reponse: autres.Noe }]]);
++    const r = alea(53);
++    let separes = 0;
++    for (let i = 0; i < 200; i++) {
++      const graine = graineHex(r);
++      const choix = (reponses: ReadonlyMap<IdMembre, ReponseDuJour>) =>
++        choisirCartes({ texte: X, possibles: CERCLE, reponses, curseursVus: new Map(), hasard: creerTirage(graine), cles: clesChoix('Amis', 'Pia', JOUR) });
++      const sansTrace = choix(lu(LOU));
++      // Exactement ce que donne une réponse « aucune » (le même objet, lu par la même fonction) : Lou et Vic jamais
++      // servis ensemble, l'un remplacé par Ugo ou Noé.
++      assert.ok(!(sansTrace.places.includes('Lou') && sansTrace.places.includes('Vic')), sansTrace.places.join(','));
++      assert.deepEqual(sansTrace, choix(lu({ niveau: 2, raison: 'aucune' })));
++      if (sansTrace.remplacements.length > 0) separes += 1;
++    }
++    assert.ok(separes > 50, `remplacements de R4 : ${separes}`);
++  });
++
++  test('3. elle peut être échangée : Ugo pose Vic sur la carte de Lou et Lou sur celle de Vic, chacun devient l’auteur de la carte où il est posé', () => {
++    const m = reveler([['Lou', LOU], ['Vic', VIC]], ['Vic', 'Lou'], { Lou: LOU, Vic: VIC, ...autres });
++    assert.deepEqual(m.cartes.map((c) => [c.auteurServi, c.auteur, c.verdict]), [['Lou', 'Vic', 'juste'], ['Vic', 'Lou', 'juste']]);
++    const montree = reveler([['Lou', LOU_MONTREE], ['Vic', VIC]], ['Vic', 'Lou'], { Lou: LOU_MONTREE, Vic: VIC, ...autres });
++    assert.deepEqual(montree.cartes.map((c) => [c.auteurServi, c.auteur, c.verdict]), [['Lou', 'Lou', 'faux'], ['Vic', 'Vic', 'faux']],
++      'contre-épreuve : une phrase montrée n’est jamais échangée');
++  });
++
++  test('4. le jumeau compte dans le hasard : 2 visages justes sur 4 sur la carte de Lou', () => {
++    const m = reveler([['Lou', LOU]], ['Noe'], { Lou: LOU, Vic: VIC, ...autres });
++    assert.equal(m.cartes[0]?.h.toString(), F(2, 4).toString());
++    const montree = reveler([['Lou', LOU_MONTREE]], ['Noe'], { Lou: LOU_MONTREE, Vic: VIC, ...autres });
++    assert.equal(montree.cartes[0]?.h.toString(), F(1, 4).toString());
++  });
++
++  test('ni mieux ni moins bien que ne rien écrire : la même manche, verdict pour verdict, que si Lou n’avait rien écrit', () => {
++    const r = alea(59);
++    for (let i = 0; i < 300; i++) {
++      const poses = [r.choix([...CERCLE, null]), r.choix([...CERCLE, null])];
++      if (poses[0] !== null && poses[0] === poses[1]) continue;
++      const a = reveler([['Lou', LOU], ['Vic', VIC]], poses, { Lou: LOU, Vic: VIC, ...autres });
++      const b = reveler([['Lou', { niveau: 2, raison: 'aucune' }], ['Vic', VIC]], poses, { Lou: { niveau: 2, raison: 'aucune' }, Vic: VIC, ...autres });
++      assert.deepEqual(a, b);
++    }
++  });
++});
++
++// ------------------------------------------------------------------------------------------------------------------
++
++describe('D-165 point 2 · Avec l’affichage coupé, la carte dit qu’il y a une phrase, là seulement où le texte serait parti', () => {
++  const PHRASE = 'Je pense à l’année où j’étais au chômage.';
++
++  test('la carte à deviner : texte, « phrase masquée », ou rien', () => {
++    assert.deepEqual(phraseADeviner({ phrase: PHRASE, auteurMasqueAuTirage: false, affichageCoupe: false }), { sorte: 'texte', texte: PHRASE });
++    assert.deepEqual(phraseADeviner({ phrase: PHRASE, auteurMasqueAuTirage: false, affichageCoupe: true }), { sorte: 'masquee' });
++    // Un auteur masqué se lit « aucune » dans les deux états (D-154 point 4) : masquer ne trahit pas sa carte.
++    assert.equal(phraseADeviner({ phrase: PHRASE, auteurMasqueAuTirage: true, affichageCoupe: false }), null);
++    assert.equal(phraseADeviner({ phrase: PHRASE, auteurMasqueAuTirage: true, affichageCoupe: true }), null);
++    // Retirée, effacée, jamais montrée, en retard : « aucune » dans les deux états.
++    assert.equal(phraseADeviner({ phrase: null, auteurMasqueAuTirage: false, affichageCoupe: false }), null);
++    assert.equal(phraseADeviner({ phrase: null, auteurMasqueAuTirage: false, affichageCoupe: true }), null);
++  });
++
++  test('la révélation : un auteur masqué, ou l’affichage coupé, donnent « phrase masquée » ; une phrase partie, rien', () => {
++    assert.deepEqual(phraseRevelee({ phrase: PHRASE, auteurMasque: false, affichageCoupe: false }), { sorte: 'texte', texte: PHRASE });
++    assert.deepEqual(phraseRevelee({ phrase: PHRASE, auteurMasque: true, affichageCoupe: false }), { sorte: 'masquee' });
++    assert.deepEqual(phraseRevelee({ phrase: PHRASE, auteurMasque: false, affichageCoupe: true }), { sorte: 'masquee' });
++    assert.equal(phraseRevelee({ phrase: null, auteurMasque: true, affichageCoupe: true }), null);
++  });
++
++  test('couper puis rallumer n’apprend rien : sur toutes les combinaisons, seul le texte devient la marque, jamais rien ne devient quelque chose', () => {
++    const phrases: PhraseLisible[] = [null, PHRASE];
++    for (const phrase of phrases) {
++      for (const masque of [false, true]) {
++        const allume = phraseADeviner({ phrase, auteurMasqueAuTirage: masque, affichageCoupe: false });
++        const coupe = phraseADeviner({ phrase, auteurMasqueAuTirage: masque, affichageCoupe: true });
++        assert.equal(allume === null, coupe === null, `${String(phrase)} ${masque}`);
++        if (allume !== null) assert.deepEqual([allume.sorte, coupe?.sorte], ['texte', 'masquee']);
++        const r1 = phraseRevelee({ phrase, auteurMasque: masque, affichageCoupe: false });
++        const r2 = phraseRevelee({ phrase, auteurMasque: masque, affichageCoupe: true });
++        assert.equal(r1 === null, r2 === null);
++        // La marque n'existe que là où la base aurait laissé lire le texte.
++        if (coupe !== null || r2 !== null) assert.notEqual(phrase, null);
++      }
++    }
++  });
++});
++
++describe('D-165 point 3 · Une manche garde, jusqu’à sa fermeture, les masques en vigueur à son tirage', () => {
++  const T = instantDuTirage(HIVER);
++
++  test('masquer pendant la devinette ne change pas la carte en cours ; l’effet vient à la manche suivante', () => {
++    const pose = [{ depuis: T + 2 * H, leveLe: null }];
++    assert.equal(masqueAuTirage(pose, T), false, 'Marie masque Inès mardi à 20h : la carte du jour garde la phrase');
++    assert.equal(phraseADeviner({ phrase: 'x', auteurMasqueAuTirage: masqueAuTirage(pose, T), affichageCoupe: false })?.sorte, 'texte');
++    assert.equal(masqueAuTirage(pose, instantDuTirage(HIVER + 1)), true, 'la manche suivante');
++  });
++
++  test('« Revoir » pendant la devinette n’efface pas le masque de la manche ouverte', () => {
++    const leve = [{ depuis: T - 5 * 24 * H, leveLe: T + 3 * H }];
++    assert.equal(masqueAuTirage(leve, T), true, 'la manche en cours garde le masque');
++    assert.equal(phraseADeviner({ phrase: 'x', auteurMasqueAuTirage: masqueAuTirage(leve, T), affichageCoupe: false }), null);
++    assert.equal(masqueAuTirage(leve, instantDuTirage(HIVER + 1)), false, 'la manche suivante n’a plus de masque');
++  });
++
++  test('18:00:00 pile : posé à cet instant, il vaut pour la manche suivante ; levé à cet instant, il vaut encore pour celle-ci', () => {
++    assert.equal(masqueAuTirage([{ depuis: T, leveLe: null }], T), false);
++    assert.equal(masqueAuTirage([{ depuis: T - H, leveLe: T }], T), true);
++    assert.equal(masqueAuTirage([{ depuis: T - H, leveLe: T - 1 }], T), false);
++    assert.equal(masqueAuTirage([], T), false);
++    // Posé, levé, reposé : la période qui couvre le tirage compte.
++    assert.equal(masqueAuTirage([{ depuis: T - 9 * H, leveLe: T - 8 * H }, { depuis: T - 2 * H, leveLe: null }], T), true);
++  });
++
++  test('un masque levé reste lisible jusqu’à la fermeture de la manche qu’il couvre, puis le ménage peut l’effacer', () => {
++    for (const jour of [HIVER, ETE]) {
++      const t = instantDuTirage(jour);
++      assert.equal(masqueLeveGardeJusqua(t + 3 * H), bascule(jour + 1), 'levé pendant la devinette : jusqu’à 18h le lendemain');
++      assert.equal(masqueLeveGardeJusqua(t), bascule(jour + 1), 'levé à 18:00:00 pile : la manche qui s’ouvre le garde');
++      assert.equal(masqueLeveGardeJusqua(t - 1), t, 'levé à 17:59:59.999 : jusqu’à 18h ce jour-là');
++      // À cet instant, aucune manche ne lit plus ce masque.
++      const leveLe = t + 3 * H;
++      const garde = masqueLeveGardeJusqua(leveLe);
++      assert.equal(masqueAuTirage([{ depuis: t - 24 * H, leveLe }], garde), false);
++    }
++  });
++});
+-- 
+2.43.0
+

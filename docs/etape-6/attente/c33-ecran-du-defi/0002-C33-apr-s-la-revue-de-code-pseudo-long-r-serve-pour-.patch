@@ -1,0 +1,587 @@
+From 9c2f4fd66cabe51ccd18f0619a8073063081b054 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:52:19 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?C33=20apr=C3=A8s=20la=20revue=20de=20code?=
+ =?UTF-8?q?=20:=20pseudo=20long,=20r=C3=A9serve=20pour=20WebKit,=20place?=
+ =?UTF-8?q?=20exacte,=20cr=C3=A9nage,=20coupes?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Corrections de la revue (trois-retouches-apres-apple-revue-de-code.md) :
+- A1 : la place est mesurée avec un invitant au pseudo de 24 signes et « Très défavorable »,
+  sur deux lignes : 266 px en 375 × 667, 263 px en 360 × 640 (290 et 287 avant).
+- A2 : RESERVE_WEBKIT, 4 px ôtés à la place (margeDeLEntreeRevelee), tant que 1.6 n'est pas
+  mesuré sur un iPhone SE ou dans WebKit.
+- A3 : la place mesurée doit être égale à la place du calcul ; le haut de 1.6 est à 20 px dans
+  l'application, à 0 dans Chrome.
+- A4 : largeur, taille de police et hauteur de ligne des quatre blocs comparées aux constantes.
+- A5 : les 9 025 paires de la table mesurées : le crénage positif existe (« f' » +0,056 em,
+  « fl » +0,019 em) ; il entre dans le calcul (CRENAGE_POSITIF, paires de 0,002 em ou plus),
+  la marge de 0,2 % couvre le reste ; 3 200 phrases inventées, aux quatre largeurs et deux
+  tailles : jamais comptées trop court.
+- A6 : FORMAT.md, source de C33 : D-112 pour 375 × 667 ; 360 × 640 : lecture de l'équipe (D-186).
+- M1 : pas de coupe à l'espace devant « / ) , . … », ni après un trait d'union en tête de mot.
+- M2 : lettres d'Europe vérifiées ; « ť » et « ď », plus larges que leur base, dans la table.
+- M3 : chaque signe mesuré avec deux polices de repli : aucun n'est absent de la police.
+- M4 : commentaires à jour (33 contrôles ; l'import passe aussi C33).
+- M5 : l'endroit d'un constat C33 (un écran) dit dans le type et dans FORMAT.md.
+- M7 : une assertion garde text-wrap: pretty sur .lines.
+Le vrai lot passe ; marge minimale de ses textes d'entrée : 21,4 px.
+
+Calcul du portrait : non touché. Migration : non. Rien poussé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/serveur/controles-textes.ts           | 111 +++++++++----
+ jeu/src/serveur/textes.ts                     |   4 +-
+ jeu/tests/navigateur/entree-place.test.ts     | 157 +++++++++++++-----
+ .../socle/entree-place-sans-base.test.ts      |  62 +++++--
+ jeu/tests/socle/textes-sans-base.test.ts      |   2 +-
+ jeu/textes/FORMAT.md                          |   2 +-
+ 6 files changed, 252 insertions(+), 86 deletions(-)
+
+diff --git a/jeu/src/serveur/controles-textes.ts b/jeu/src/serveur/controles-textes.ts
+index c78f8214..6c359336 100644
+--- a/jeu/src/serveur/controles-textes.ts
++++ b/jeu/src/serveur/controles-textes.ts
+@@ -124,7 +124,8 @@ export type Constat = {
+   readonly sorte: Sorte;
+   /** L'identifiant du texte (« T12 »), ou null pour un constat sur le lot. */
+   readonly texte: string | null;
+-  /** L'endroit dans le texte ou dans le lot (« raisons[2].texte », « groupes[1] »), jamais une valeur. */
++  /** L'endroit dans le texte ou dans le lot (« raisons[2].texte », « groupes[1] »), jamais une valeur ; pour C33,
++   *  l'écran trop petit (« 375 × 667 »), auquel tout le texte contribue. */
+   readonly ou: string | null;
+   readonly motif: Motif;
+   /** La clé de confirmation, pour un constat « à confirmer ». */
+@@ -517,17 +518,23 @@ export function natureDeLaRaison(r: Pick<RaisonDuTexte, 'cote' | 'pole'>, sens:
+ // ligne-datee-18h-mesure-vrais-textes-contenu.md). C33 refuse, au chargement, un texte d'entrée qui déborderait.
+ //
+ // Le calcul, sans navigateur : les phrases sont celles que le serveur envoie (`voteAffiche`, `proposePar`, `taRaison`,
+-// la raison citée de l'invitant), coupées en lignes comme le fait le navigateur (un mot qui ne tient plus passe à la
+-// ligne ; une coupe seulement à une espace ordinaire : l'espace insécable et la fine ne coupent pas, et le trait d'union
+-// non plus, ce qui compte au pire), avec les largeurs des lettres de la police (Alegreya Sans 400,
+-// `public/polices/alegreya-sans-400.woff2`). La place des quatre blocs est mesurée dans Chromium, écran par écran, avec
+-// le reste au plus chargé (le verdict « Tu connais ton monde. », le pseudo « Jean-Baptiste » sur une ligne). Pour chaque
+-// raison possible des deux côtés, on prend la plus longue. Les mesures, et la preuve que le calcul ne compte jamais
+-// moins de lignes que l'écran : tests/navigateur/entree-place.test.ts.
+-
+-/** Les largeurs des signes d'Alegreya Sans 400, en em (mesurées dans Chromium, `measureText`, à 100 px ; au millième).
+- *  Une lettre accentuée prend la largeur de sa lettre de base (c'est le cas de toutes celles du français dans cette
+- *  police) ; un signe absent de la table, celle du plus large (`LARGEUR_INCONNUE`). */
++// la raison citée de l'invitant), coupées en lignes comme le fait le navigateur (`lignesALEcran`), avec les largeurs des
++// lettres de la police (Alegreya Sans 400, `public/polices/alegreya-sans-400.woff2`). La place des quatre blocs est
++// mesurée dans Chromium, écran par écran, avec le reste au plus chargé : le verdict « Tu connais ton monde. », et le
++// pseudo de l'invitant au plus long (24 signes, `pseudoAcceptable`) avec « Très défavorable », sur deux lignes. Pour
++// chaque raison possible des deux côtés, on prend la plus longue. Les mesures, et la preuve que le calcul ne compte
++// jamais moins de lignes que l'écran : tests/navigateur/entree-place.test.ts.
++//
++// L'endroit d'un constat C33 n'est pas un champ du texte, comme ailleurs, mais l'écran trop petit (« 375 × 667 ») :
++// tout le texte d'entrée y contribue.
++
++/** Les largeurs des signes d'Alegreya Sans 400, en em (mesurées dans Chromium, `measureText`, à 100 px ; au millième
++ *  supérieur).
++ *  Une lettre accentuée prend la largeur de sa lettre de base : c'est le cas, dans cette police, de toutes celles du
++ *  français et des autres langues d'Europe que vérifie le test du navigateur, sauf « ť » et « ď », qui sont dans la
++ *  table. Un signe sans lettre de base dans la table (« ł », « ø », « ß », « € ») prend la largeur du plus large de la
++ *  table (`LARGEUR_INCONNUE`), assez pour un nom ou un sigle ; pas pour « ‰ », un émoji ou un idéogramme, sans objet
++ *  dans un lot. */
+ export const LARGEURS: Readonly<Record<string, number>> = Object.fromEntries([
+   ['a', 0.462], ['b', 0.514], ['c', 0.385], ['d', 0.518], ['e', 0.461], ['f', 0.303], ['g', 0.487], ['h', 0.52], ['i', 0.242],
+   ['j', 0.265], ['k', 0.456], ['l', 0.247], ['m', 0.8], ['n', 0.516], ['o', 0.491], ['p', 0.509], ['q', 0.51], ['r', 0.323],
+@@ -537,28 +544,62 @@ export const LARGEURS: Readonly<Record<string, number>> = Object.fromEntries([
+   ['S', 0.472], ['T', 0.49], ['U', 0.626], ['V', 0.564], ['W', 0.893], ['X', 0.594], ['Y', 0.528], ['Z', 0.528],
+   ['0', 0.528], ['1', 0.344], ['2', 0.455], ['3', 0.412], ['4', 0.481], ['5', 0.418], ['6', 0.47], ['7', 0.417], ['8', 0.474],
+   ['9', 0.47], ['œ', 0.775], ['æ', 0.678], ['Œ', 0.851], ['Æ', 0.807],
++  // deux lettres d'Europe plus larges que leur lettre de base (le háček s'y pose en apostrophe)
++  ['ť', 0.344], ['ď', 0.57],
+   [' ', 0.165], ['\u00a0', 0.165], ['\u202f', 0.103], ['.', 0.229], [',', 0.229], [';', 0.229], [':', 0.229], ['!', 0.256],
+   ['?', 0.331], ["'", 0.166], ['’', 0.167], ['«', 0.396], ['»', 0.396], ['-', 0.307], ['–', 0.476], ['—', 0.929],
+   ['(', 0.288], [')', 0.306], ['…', 0.581], ['"', 0.28], ['/', 0.287], ['%', 0.824], ['&', 0.694], ['+', 0.48], ['°', 0.293],
+ ]);
+ const LARGEUR_INCONNUE = 0.929;
+-/** 0,2 % de plus sur chaque mot, pour l'arrondi de la table. Le crénage (l'approche entre deux lettres), que Chromium et
+- *  WebKit appliquent et que la table ignore, rapproche presque toujours les lettres : le calcul compte large. */
+-const MARGE_DES_LARGEURS = 1.002;
++/** Le crénage qui écarte deux signes (Chromium et WebKit l'appliquent), en em, mesuré paire par paire sur toute la table
++ *  (`measureText` de la paire, moins les deux signes) et arrondi au-dessus : surtout « f » devant une lettre haute ou une
++ *  capitale, et une apostrophe ou un « ° » après « f », « r », « t », « F », « V », « W », « Y ». Seules les paires de
++ *  0,002 em ou plus sont ici ; le crénage qui rapproche deux signes, de loin le plus courant, est ignoré : le calcul
++ *  compte large. Le test du navigateur vérifie chaque paire de la table. */
++const CRENAGE_POSITIF: ReadonlyMap<string, number> = new Map(([
++  ['fb fh fk fl', 0.019], ['fi', 0.01], ['ft fť', 0.008], ['fv fw fy fC fG fO fQ fŒ', 0.017],
++  ['fB fD fE fF fH fI fK fL fN fP fR', 0.036], ['fJ', 0.046], ['fS', 0.03], ['fT', 0.04], ['fU fX', 0.1], ['fV fW', 0.053],
++  ['fY', 0.066], ['fZ', 0.043], ['f\' f’ f" f°', 0.056], ['gj gJ gť kA kÆ xA xÆ', 0.017], ['rv rw ry', 0.012],
++  ['r\' r’ r" r° t\' t’ t" t° ť\' ť’ ť" ť°', 0.02], ['Dj Oj Qj', 0.03], ['FJ', 0.034], ['FT', 0.024], ['FV FW FX', 0.017],
++  ['FY', 0.02], ['F\' F’ F" F° V\' V’ V" V° W\' W’ W" W° \'V \'W ’V ’W "V "W °V °W', 0.014],
++  ['Y\' Y’ Y" Y° \'Y ’Y "Y °Y', 0.01], ['-Z –Z —Z', 0.002],
++] as const).flatMap(([paires, l]) => paires.split(' ').map((p) => [p, l] as const)));
++/** 0,2 % de plus sur chaque mot : le crénage de moins de 0,002 em par paire, absent de `CRENAGE_POSITIF`. La table des
++ *  largeurs est déjà arrondie au millième supérieur. */
++export const MARGE_DES_LARGEURS = 1.002;
+ 
+ function largeurDuSigne(s: string): number {
+   return LARGEURS[s] ?? LARGEURS[s.normalize('NFD').charAt(0)] ?? LARGEUR_INCONNUE;
+ }
+ 
+-/** Le nombre de lignes d'un paragraphe de `taille` px dans `largeur` px : coupe à l'espace ordinaire, et après un trait
+- *  d'union suivi d'une lettre (« Marie-|Charlotte », comme le navigateur ; jamais devant un chiffre). */
++/** La largeur d'un morceau de mot, en em, sans la marge : ses signes, plus le crénage positif de chaque paire. */
++export function largeurDuMorceau(m: string): number {
++  const s = [...m];
++  return s.reduce((x, c, i) => x + largeurDuSigne(c) + (i > 0 ? CRENAGE_POSITIF.get(`${s[i - 1]}${c}`) ?? 0 : 0), 0);
++}
++
++/** Un mot qui commence par l'un de ces signes reste collé au mot d'avant : le navigateur ne coupe pas à l'espace qui
++ *  les précède (« et / ou », « (voir ) », règle LB13 d'Unicode). « ? », « ! », « ; », « : », « » » ont déjà une espace
++ *  insécable devant (`typographier`). */
++const COLLE_AU_MOT_D_AVANT = /^[/),.…]/u;
++
++/** Le nombre de lignes d'un paragraphe de `taille` px dans `largeur` px, un mot qui ne tient plus passant à la ligne.
++ *  Le calcul coupe à l'espace ordinaire (sauf devant `COLLE_AU_MOT_D_AVANT`) et après un trait d'union entre deux
++ *  lettres (« Marie-|Charlotte », comme le navigateur ; pas après un trait d'union en tête de mot, « -elle »). Il ne coupe
++ *  jamais ailleurs : ni à l'espace insécable ni à la fine, ni au tiret, ni après « / », ni dans « 49-3 », où le
++ *  navigateur peut couper ; il compte alors au pire, jamais trop court. */
+ export function lignesALEcran(texte: string, taille: number, largeur: number): number {
+-  const large = (m: string) => [...m].reduce((x, s) => x + largeurDuSigne(s), 0) * taille * MARGE_DES_LARGEURS;
++  const large = (m: string) => largeurDuMorceau(m) * taille * MARGE_DES_LARGEURS;
+   const espace = largeurDuSigne(' ') * taille;
++  const mots: string[] = [];
++  for (const m of texte.split(' ')) {
++    if (mots.length > 0 && COLLE_AU_MOT_D_AVANT.test(m)) mots[mots.length - 1] += ` ${m}`;
++    else mots.push(m);
++  }
+   let lignes = 1;
+   let x: number | null = null;
+-  for (const mot of texte.split(' ')) {
+-    mot.split(/(?<=-)(?=\p{L})/u).forEach((morceau, i) => {
++  for (const mot of mots) {
++    mot.split(/(?<=\p{L}-)(?=\p{L})/u).forEach((morceau, i) => {
+       const l = large(morceau);
+       const avant = i === 0 ? espace : 0;
+       if (x === null) x = l;
+@@ -569,17 +610,23 @@ export function lignesALEcran(texte: string, taille: number, largeur: number): n
+   return lignes;
+ }
+ 
+-/** Les deux écrans les plus petits où 1.6 doit tenir (D-112) : l'iPhone SE, dans l'application (zone sûre de 20 px en
+- *  haut), et Chrome sur un Android de 360 × 640. La largeur des paragraphes (l'écran moins deux gouttières de 16 px),
+- *  celle du texte à côté du visage (moins 40 px de visage et 10 px d'écart), et la place, en px, que laissent aux quatre
+- *  blocs du lot le reste de l'écran, ses marges et ses écarts (mesurée, arrondie au px inférieur). */
++/** Les deux écrans les plus petits où 1.6 doit tenir : l'iPhone SE, dans l'application (zone sûre de 20 px en haut),
++ *  plancher de D-112 ; et Chrome sur un Android de 360 × 640, lecture de l'équipe (D-186). La largeur des paragraphes
++ *  (l'écran moins deux gouttières de 16 px), celle du texte à côté du visage (moins 40 px de visage et 10 px d'écart), et
++ *  la place, en px, que laissent aux quatre blocs du lot le reste de l'écran, ses marges et ses écarts (mesurée dans
++ *  Chromium, arrondie au px inférieur ; le test du navigateur l'exige égale). */
+ export const ECRANS_DE_L_ENTREE_REVELEE = [
+-  { nom: '375 × 667', largeur: 343, largeurAuVisage: 293, place: 290 },
+-  { nom: '360 × 640', largeur: 328, largeurAuVisage: 278, place: 287 },
++  { nom: '375 × 667', largeur: 343, largeurAuVisage: 293, place: 266 },
++  { nom: '360 × 640', largeur: 328, largeurAuVisage: 278, place: 263 },
+ ] as const;
++/** La réserve pour WebKit, en px, ôtée à la place : l'application tourne sur WebKit, et la place est mesurée dans
++ *  Chromium. WebKit peut poser une ligne à 23,2 et 19,72 px, ou arrondir autrement : sur 8 à 10 lignes, 0,2 à 3 px
++ *  (revue de code de C33, constat A2). Elle se lève quand 1.6 aura été mesuré sur un iPhone SE ou dans le WebKit de
++ *  Playwright, avec les cas de tests/navigateur/entree-place.test.ts, et y aura trouvé la même place. */
++export const RESERVE_WEBKIT = 4;
+ /** Une ligne de `.p` (16 px × 1,45) et de `.small` (13,6 px × 1,45), telles que Chromium les pose (au 1/64 de px). */
+-const LIGNE_P = { taille: 16, hauteur: 23.1875 } as const;
+-const LIGNE_SMALL = { taille: 13.6, hauteur: 19.703125 } as const;
++export const LIGNE_P = { taille: 16, hauteur: 23.1875 } as const;
++export const LIGNE_SMALL = { taille: 13.6, hauteur: 19.703125 } as const;
+ 
+ /** La hauteur des quatre blocs du lot sur 1.6, au pire des raisons choisies, pour un écran. */
+ export function hauteurDuLotSurLEntreeRevelee(t: Pick<TexteDuLot, 'auteur' | 'vote'> & { readonly raisons: readonly RaisonDuTexte[] },
+@@ -592,6 +639,12 @@ export function hauteurDuLotSurLEntreeRevelee(t: Pick<TexteDuLot, 'auteur' | 'vo
+   return (citee + ligne) * LIGNE_SMALL.hauteur + (auteur + tienne) * LIGNE_P.hauteur;
+ }
+ 
++/** Ce qui reste de la place, réserve ôtée, en px : C33 refuse sous zéro. */
++export function margeDeLEntreeRevelee(t: Pick<TexteDuLot, 'auteur' | 'vote'> & { readonly raisons: readonly RaisonDuTexte[] },
++  e: (typeof ECRANS_DE_L_ENTREE_REVELEE)[number]): number {
++  return e.place - RESERVE_WEBKIT - hauteurDuLotSurLEntreeRevelee(t, e);
++}
++
+ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Collecteur): void {
+   const id = t.id;
+   const e8 = emp.slice(0, 8);
+@@ -734,7 +787,7 @@ function controlerUnTexte(t: TexteDuLot, lot: FichierTextes, emp: string, c: Col
+   // C33 : un texte d'entrée tient sur 1.6 sans défiler, sur les deux plus petits écrans (D-112). Une date illisible est
+   // déjà refusée par C8 : la ligne datée ne se compose pas.
+   if (t.role === 'entree' && dateValide(t.vote.date)) {
+-    const e = ECRANS_DE_L_ENTREE_REVELEE.find((x) => hauteurDuLotSurLEntreeRevelee(t, x) > x.place);
++    const e = ECRANS_DE_L_ENTREE_REVELEE.find((x) => margeDeLEntreeRevelee(t, x) < 0);
+     if (e !== undefined) c.ajouter('C33', 'bloquant', id, e.nom, 'écran 1.6 trop plein');
+   }
+ }
+diff --git a/jeu/src/serveur/textes.ts b/jeu/src/serveur/textes.ts
+index 060b1679..35439dfe 100644
+--- a/jeu/src/serveur/textes.ts
++++ b/jeu/src/serveur/textes.ts
+@@ -3,7 +3,7 @@
+ //
+ // 1. L'import, au démarrage (principal.ts), au nom du propriétaire des tables, seul à pouvoir écrire `texte` et
+ //    `calendrier` (migration 0002). Le chemin va dans un seul sens : le dépôt, puis la base (FORMAT.md, « En bref »).
+-//    - Le fichier passe d'abord les contrôles C1 à C29 (controles-textes.ts), avec les confirmations de Contenu
++//    - Le fichier passe d'abord les contrôles C1 à C29 et C33 (controles-textes.ts), avec les confirmations de Contenu
+ //      (`confirmations.json`, à côté du lot), puis C26 et C27 avec la date du premier jour. C21 lit aussi le registre des
+ //      entrées (`entrees.json`, à côté du lot ; D-162) : sans lui, ou s'il est illisible, la règle sur le lot entier.
+ //      Avec lui, l'import refuse un lot `final` dont le registre est en retard (une ligne manque, ou n'a plus le rang ou
+@@ -292,7 +292,7 @@ function etiquetteDuTexte(t: TexteDuLot): unknown {
+   return { tension: t.tension, sens: t.sens, poles: [...t.raisons].sort((a, b) => (a.id < b.id ? -1 : 1)).map((r) => [r.id, r.pole]) };
+ }
+ 
+-/** Contrôle le lot (C1 à C29, C31, puis C26 et C27), puis l'importe en une transaction (C30, C32). Ne lève que pour une
++/** Contrôle le lot (C1 à C29, C31, C33, puis C26 et C27), puis l'importe en une transaction (C30, C32). Ne lève que pour une
+  *  panne de la base ; un refus est une issue. */
+ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<ResultatImport> {
+   const jourImport = partiesParis(e.maintenant).dateISO;
+diff --git a/jeu/tests/navigateur/entree-place.test.ts b/jeu/tests/navigateur/entree-place.test.ts
+index ab5de22c..690fd1df 100644
+--- a/jeu/tests/navigateur/entree-place.test.ts
++++ b/jeu/tests/navigateur/entree-place.test.ts
+@@ -1,15 +1,23 @@
+-// C33 dans Chromium : le calcul de controles-textes.ts (`hauteurDuLotSurLEntreeRevelee`) ne compte jamais moins de
+-// lignes que l'écran 1.6, la place qu'il suppose n'est pas plus grande que celle de l'écran, et un texte qu'il accepte
+-// tient sans défiler (D-112). Les phrases sont composées par les vraies fonctions du serveur, depuis des textes
+-// inventés : le pire cas des autres tests, les formes longues de la ligne datée, les noms et les groupes au plus long de
+-// C5, et un texte court. La table des largeurs de la police est comparée à celle que donne le navigateur : elle casse si
+-// la police change.
++// C33 dans Chromium (controles-textes.ts, `hauteurDuLotSurLEntreeRevelee`, `margeDeLEntreeRevelee`) :
++// - sur 1.6, avec l'invitant au pseudo le plus long (24 signes) et « Très défavorable » : le calcul ne compte jamais
++//   moins de lignes que l'écran ; les largeurs, les tailles et les hauteurs de ligne des quatre blocs sont celles du
++//   calcul ; la place est exactement celle du calcul, et l'application a bien sa zone sûre de 20 px ; un texte accepté
++//   tient sans défiler ;
++// - la table des largeurs est celle de la police servie (et chaque signe vient d'elle, pas d'une police de repli) ; le
++//   crénage d'une paire ne dépasse jamais la marge ; sur des phrases inventées, aux quatre largeurs et aux deux tailles,
++//   le calcul ne compte jamais moins de lignes que le navigateur ;
++// - le résumé (`.lines`) a `text-wrap: pretty`.
++// Les phrases de 1.6 sont composées par les vraies fonctions du serveur, depuis des textes inventés : le pire cas des
++// autres tests, les formes longues de la ligne datée, les noms et les groupes au plus long de C5, et un texte court.
+ 
+ import assert from 'node:assert/strict';
+ import { after, describe, test } from 'node:test';
+ import type { AuteurDuTexte, LienOuvert, RaisonDuTexte, TexteARepondre, VoteDuTexte } from '../../src/contrat.ts';
+ import { composerLaCarte } from '../../src/serveur/accord.ts';
+-import { ECRANS_DE_L_ENTREE_REVELEE, hauteurDuLotSurLEntreeRevelee, LARGEURS, lignesALEcran } from '../../src/serveur/controles-textes.ts';
++import { pseudoAcceptable } from '../../src/serveur/config.ts';
++import {
++  ECRANS_DE_L_ENTREE_REVELEE, LARGEURS, largeurDuMorceau, LIGNE_P, LIGNE_SMALL, lignesALEcran, margeDeLEntreeRevelee, MARGE_DES_LARGEURS,
++} from '../../src/serveur/controles-textes.ts';
+ import { proposePar, taRaison, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
+ import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, type Demande } from './harnais.ts';
+ 
+@@ -37,38 +45,57 @@ const CAS: Cas[] = [
+   { nom: 'un texte court', auteur: { type: 'gouvernement', depot: '2025-01-01' }, vote: vote({ issue: 'rejete', etape: 'aucune' }),
+     raisons: raisons((n) => `Une raison brève, la ${n}e.`, 'Léa Roy', 'Groupe Exemple') },
+ ];
++/** L'invitant au pseudo le plus long que la base accepte, et la position au nom le plus long : sa ligne prend deux lignes. */
++const INVITANT = { id: 'm-wm', pseudo: 'Wladimir Montgomery-Wood', rond: 'WM' };
++const TRES_DEFAVORABLE = 1;
+ 
+ /** Le défi d'un invité jusqu'à 1.6, la révélation portant les phrases du cas (la raison qui prend le plus de lignes). */
+ const defi = (c: Cas, e: (typeof ECRANS_DE_L_ENTREE_REVELEE)[number]) => {
+-  const JB = { id: 'm-jb', pseudo: 'Jean-Baptiste', rond: 'JB' };
+   const plus = <T>(xs: T[], f: (x: T) => number) => xs.reduce((a, b) => (f(b) > f(a) ? b : a));
+-  const citee = plus(c.raisons, (r) => lignesALEcran(typographier(`« ${r.texte} »`), 13.6, e.largeurAuVisage));
+-  const tienne = plus(c.raisons, (r) => lignesALEcran(taRaison(r) ?? '', 16, e.largeur));
+-  const lien: Extract<LienOuvert, { etat: 'ouvert' }> = { etat: 'ouvert', mode: 'invite', invitant: JB, dejaInscrit: false, premierTexte: PIRE, reprise: null };
++  const citee = plus(c.raisons, (r) => lignesALEcran(typographier(`« ${r.texte} »`), LIGNE_SMALL.taille, e.largeurAuVisage));
++  const tienne = plus(c.raisons, (r) => lignesALEcran(taRaison(r) ?? '', LIGNE_P.taille, e.largeur));
++  const lien: Extract<LienOuvert, { etat: 'ouvert' }> = { etat: 'ouvert', mode: 'invite', invitant: INVITANT, dejaInscrit: false, premierTexte: PIRE, reprise: null };
+   let session: 'aucune' | 'provisoire' = 'aucune';
+   return (d: Demande) => {
+     switch (d.route) {
+       case 'GET /api/etat': return enveloppe({ session, accordAJour: true, revelationAOuvrir: false, annonces: [], defi: null, voies: { apple: true, google: false, email: false },
+-        message: { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'entree', mode: 'invite', invitant: JB, faits: 0 } });
+-      case 'GET /api/entree': return enveloppe({ etat: 'texte', mode: 'invite', invitant: JB, rang: 1, texte: PIRE, reprise: null });
++        message: { disponible: true }, parcours: session === 'aucune' ? { etape: 'dehors' } : { etape: 'entree', mode: 'invite', invitant: INVITANT, faits: 0 } });
++      case 'GET /api/entree': return enveloppe({ etat: 'texte', mode: 'invite', invitant: INVITANT, rang: 1, texte: PIRE, reprise: null });
+       case 'POST /api/lien': return enveloppe(lien);
+       case 'GET /api/accord': return enveloppe({ version: '1', ...composerLaCarte('Prénom Nom') });
+       case 'POST /api/accord': session = 'provisoire'; return enveloppe({ jeton: 'P'.repeat(43) });
+-      case 'POST /api/entree/repondre': return enveloppe({ rang: 1, pari: { position: 2, verdict: 'juste' },
+-        reponseInvitant: { position: 2, raison: { rang: 1, texte: citee.texte } }, vote: voteAffiche(c.vote), auteurTexte: proposePar(c.auteur), taRaison: taRaison(tienne) });
++      case 'POST /api/entree/repondre': return enveloppe({ rang: 1, pari: { position: TRES_DEFAVORABLE, verdict: 'juste' },
++        reponseInvitant: { position: TRES_DEFAVORABLE, raison: { rang: 1, texte: citee.texte } }, vote: voteAffiche(c.vote), auteurTexte: proposePar(c.auteur),
++        taRaison: taRaison(tienne) });
+       default: return d.route.startsWith('POST') ? enveloppe({ note: true }) : erreur('introuvable', 404);
+     }
+   };
+ };
+ 
+ const FORMATS = [
+-  { e: ECRANS_DE_L_ENTREE_REVELEE[0], porte: 'app' as const, ecran: { width: 375, height: 667 } },
+-  { e: ECRANS_DE_L_ENTREE_REVELEE[1], porte: 'web' as const, ecran: { width: 360, height: 640 } },
++  { e: ECRANS_DE_L_ENTREE_REVELEE[0], porte: 'app' as const, ecran: { width: 375, height: 667 }, haut: 20 },
++  { e: ECRANS_DE_L_ENTREE_REVELEE[1], porte: 'web' as const, ecran: { width: 360, height: 640 }, haut: 0 },
+ ];
++type Bloc = { h: number; lignes: number; largeur: number; taille: string; ligne: number };
+ 
+ describe('C33 : le calcul de 1.6 contre l’écran', () => {
++  test('les trois lignes du résumé ont « text-wrap: pretty » (Direction artistique, captures-d180-da.md, partie 4)', async () => {
++    const lien = `#lien=${'L'.repeat(43)}`;
++    const o = await ouvrirPage({ taille: 'iphoneSE', theme: 'clair', api: defi(CAS[0]!, FORMATS[0]!.e), pont: { adresseAuLancement: `${ADRESSE}/invitation${lien}`, accord: 'granted' } });
++    try {
++      await attendreEcran(o.page, 'entree_texte');
++      const style = await o.page.evaluate(`(() => { const s = getComputedStyle(document.querySelector('section.ecran .lines > span'));
++        return [s.textWrapStyle ?? '', s.textWrap ?? ''].join(' '); })()`) as string;
++      assert.ok(style.includes('pretty'), style);
++    } finally {
++      await o.fermer();
++    }
++  });
++
+   for (const f of FORMATS) {
+-    test(`${f.e.nom} : chaque bloc compté au moins comme à l’écran ; la place supposée existe ; un texte accepté tient`, async () => {
++    test(`${f.e.nom} : chaque bloc compté au moins comme à l’écran ; mêmes largeurs, tailles et place que le calcul ; un texte accepté tient`, async () => {
++      assert.equal(pseudoAcceptable(INVITANT.pseudo), true);
++      assert.equal([...INVITANT.pseudo].length, 24);
+       for (const c of CAS) {
+         const lien = `#lien=${'L'.repeat(43)}`;
+         const o = f.porte === 'web'
+@@ -100,21 +127,30 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+             const fin = Math.min(innerHeight, c.getBoundingClientRect().top + c.clientHeight);
+             // au px fractionnaire, que l'écran défile ou non (scrollHeight est arrondi au px)
+             const libre = fin - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom));
+-            const bloc = (e) => ({ h: e.getBoundingClientRect().height, lignes: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) });
++            const bloc = (e) => { const s = getComputedStyle(e); const h = e.getBoundingClientRect().height; const n = Math.round(h / parseFloat(s.lineHeight));
++              return { h, lignes: n, largeur: e.clientWidth, taille: s.fontSize, ligne: h / n }; };
+             const ps = [...c.querySelectorAll(':scope > .p')];
+-            return { libre, citee: bloc(c.querySelector('.faceline .small')), ligne: bloc(c.querySelector(':scope > .small')),
++            return { libre, haut: c.getBoundingClientRect().top, pseudo: bloc(c.querySelector('.faceline .p')),
++              citee: bloc(c.querySelector('.faceline .small')), ligne: bloc(c.querySelector(':scope > .small')),
+               auteur: bloc(ps.find((p) => p.textContent.startsWith('Proposé par'))), tienne: bloc(ps.find((p) => p.textContent.startsWith('Ta raison'))) };
+-          })()`) as Record<'citee' | 'ligne' | 'auteur' | 'tienne', { h: number; lignes: number }> & { libre: number };
+-          const calcule = {
+-            citee: Math.max(...c.raisons.map((r) => lignesALEcran(typographier(`« ${r.texte} »`), 13.6, f.e.largeurAuVisage))),
+-            ligne: lignesALEcran(voteAffiche(c.vote).ligne, 13.6, f.e.largeur),
+-            auteur: lignesALEcran(proposePar(c.auteur), 16, f.e.largeur),
+-            tienne: Math.max(...c.raisons.map((r) => lignesALEcran(taRaison(r) ?? '', 16, f.e.largeur))),
++          })()`) as Record<'pseudo' | 'citee' | 'ligne' | 'auteur' | 'tienne', Bloc> & { libre: number; haut: number };
++          assert.equal(m.haut, f.haut, `${c.nom} : le haut de l’écran`);
++          assert.equal(m.pseudo.lignes, 2, `${c.nom} : « ${INVITANT.pseudo} : Très défavorable » sur deux lignes`);
++          const attendu = {
++            citee: { largeur: f.e.largeurAuVisage, l: LIGNE_SMALL, n: Math.max(...c.raisons.map((r) => lignesALEcran(typographier(`« ${r.texte} »`), LIGNE_SMALL.taille, f.e.largeurAuVisage))) },
++            ligne: { largeur: f.e.largeur, l: LIGNE_SMALL, n: lignesALEcran(voteAffiche(c.vote).ligne, LIGNE_SMALL.taille, f.e.largeur) },
++            auteur: { largeur: f.e.largeur, l: LIGNE_P, n: lignesALEcran(proposePar(c.auteur), LIGNE_P.taille, f.e.largeur) },
++            tienne: { largeur: f.e.largeur, l: LIGNE_P, n: Math.max(...c.raisons.map((r) => lignesALEcran(taRaison(r) ?? '', LIGNE_P.taille, f.e.largeur))) },
+           };
+-          for (const k of ['citee', 'ligne', 'auteur', 'tienne'] as const) assert.ok(calcule[k] >= m[k].lignes, `${c.nom}, ${k} : ${calcule[k]} < ${m[k].lignes}`);
++          for (const k of ['citee', 'ligne', 'auteur', 'tienne'] as const) {
++            assert.equal(m[k].largeur, attendu[k].largeur, `${c.nom}, ${k} : largeur`);
++            assert.equal(m[k].taille, `${attendu[k].l.taille}px`, `${c.nom}, ${k} : taille`);
++            assert.ok(Math.abs(m[k].ligne - attendu[k].l.hauteur) < 0.01, `${c.nom}, ${k} : une ligne de ${m[k].ligne} px`);
++            assert.ok(attendu[k].n >= m[k].lignes, `${c.nom}, ${k} : ${attendu[k].n} < ${m[k].lignes}`);
++          }
+           const place = m.libre + m.citee.h + m.ligne.h + m.auteur.h + m.tienne.h;
+-          assert.ok(f.e.place <= place, `${c.nom} : place supposée ${f.e.place}, mesurée ${place}`);
+-          if (hauteurDuLotSurLEntreeRevelee(c, f.e) <= f.e.place) assert.ok(m.libre >= 0, `${c.nom} : accepté, mais ${m.libre} px`);
++          assert.equal(Math.floor(place), f.e.place, `${c.nom} : place supposée ${f.e.place}, mesurée ${place}`);
++          if (margeDeLEntreeRevelee(c, f.e) >= 0) assert.ok(m.libre >= 0, `${c.nom} : accepté, mais ${m.libre} px`);
+           assert.deepEqual(o.erreurs, []);
+         } finally {
+           await o.fermer();
+@@ -123,18 +159,65 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+     });
+   }
+ 
+-  test('la table des largeurs est celle de la police servie', async () => {
++  test('la table des largeurs est celle de la police ; le crénage reste dans la marge ; le calcul ne compte jamais trop court', async () => {
+     const o = await ouvrirPage({ taille: 'iphoneSE', theme: 'clair', api: () => erreur('introuvable', 404) });
+     try {
+       await o.page.evaluate('document.fonts.load(\'400 100px "Alegreya Sans"\').then(() => undefined)');
+-      const mesure = await o.page.evaluate(`(() => { const x = document.createElement('canvas').getContext('2d'); x.font = '400 100px "Alegreya Sans"';
+-        return Object.fromEntries(${JSON.stringify(Object.keys(LARGEURS))}.map((s) => [s, x.measureText(s).width / 100])); })()`) as Record<string, number>;
+-      for (const [s, l] of Object.entries(LARGEURS)) assert.ok(Math.abs((mesure[s] ?? 0) - l) <= 0.0006, `« ${s} » : ${mesure[s]} em, table ${l}`);
+-      for (const s of 'àâäçéèêëîïôöùûüÿÀÂÇÉÈÊËÎÏÔÖÙÛÜ') {
+-        const base = s.normalize('NFD').charAt(0);
+-        const l = await o.page.evaluate(`(() => { const x = document.createElement('canvas').getContext('2d'); x.font = '400 100px "Alegreya Sans"'; return x.measureText(${JSON.stringify(s)}).width / 100; })()`) as number;
+-        assert.ok(Math.abs(l - (LARGEURS[base] ?? 0)) <= 0.0006, `« ${s} » : ${l} em, sa lettre de base ${LARGEURS[base]}`);
++      const table = Object.keys(LARGEURS);
++      const lettres = [...'àâäçéèêëîïôöùûüÿÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸáíóúýÁÍÓÚÝãõñÃÕÑåÅčćšžřěňťďČĆŠŽŘĚŇŤĎőűŐŰėęąįųĖĘĄĮŲ'];
++      const r = await o.page.evaluate(`(() => {
++        const x = document.createElement('canvas').getContext('2d');
++        const mesure = (s, repli) => { x.font = '400 100px "Alegreya Sans", ' + repli; return x.measureText(s).width / 100; };
++        const signes = ${JSON.stringify([...table, ...lettres])};
++        const largeur = Object.fromEntries(signes.map((s) => [s, mesure(s, 'monospace')]));
++        // un signe que la police ne porte pas prend la largeur de la police de repli : deux replis différents le montrent
++        const absents = signes.filter((s) => Math.abs(mesure(s, 'monospace') - mesure(s, 'serif')) > 1e-9);
++        const t = ${JSON.stringify(table)}; const paires = {};
++        for (const a of t) for (const b of t) paires[a + b] = mesure(a + b, 'monospace');
++        return { largeur, absents, paires };
++      })()`) as { largeur: Record<string, number>; absents: string[]; paires: Record<string, number> };
++      assert.deepEqual(r.absents, [], 'signes absents de la police');
++      // la table, au millième supérieur
++      for (const [s, l] of Object.entries(LARGEURS)) assert.ok(l - (r.largeur[s] ?? 0) >= -1e-6 && l - (r.largeur[s] ?? 0) <= 0.001, `« ${s} » : ${r.largeur[s]} em, table ${l}`);
++      // une lettre accentuée absente de la table prend la largeur de sa lettre de base : elle doit l'avoir
++      const ecarts = lettres.filter((s) => !(s in LARGEURS)).filter((s) => Math.abs((r.largeur[s] ?? 0) - (LARGEURS[s.normalize('NFD').charAt(0)] ?? 0)) > 0.0006)
++        .map((s) => `${s} ${r.largeur[s]?.toFixed(4)}`);
++      assert.deepEqual(ecarts, [], 'lettres accentuées plus larges que leur lettre de base');
++      // Le crénage et les ligatures, sur chacune des paires de la table : la paire mesurée ne dépasse jamais ce que compte
++      // le calcul (les deux signes, le crénage positif de la paire, la marge).
++      const depassees = Object.entries(r.paires).filter(([ab, l]) => l > largeurDuMorceau(ab) * MARGE_DES_LARGEURS + 1e-6)
++        .map(([ab, l]) => `${ab} ${(l - largeurDuMorceau(ab)).toFixed(4)}`);
++      assert.deepEqual(depassees, [], 'paires plus larges que le calcul');
++      assert.equal(Object.keys(r.paires).length, table.length ** 2);
++
++      // Des phrases inventées, typographiées comme le serveur : traits d'union, guillemets, fines, apostrophes, chiffres,
++      // noms composés, « et / ou », parenthèses ; aux largeurs et aux tailles des quatre blocs.
++      let g = 20261228;
++      const hasard = () => { g = (g * 1103515245 + 12345) % 2147483648; return g / 2147483648; };
++      const pris = <T>(xs: readonly T[]): T => xs[Math.floor(hasard() * xs.length)]!;
++      const MOTS = ['la', 'loi', 'les', 'des', 'communes', 'hôpitaux', 'parkings', "l'État", "aujourd'hui", "c'est", "d'abord", 'Jean-Baptiste', 'Marie-Hélène',
++        'outre-mer', 'peut-être', 'vingt-quatre', 'coûtent', 'très', 'cher', 'aux', 'familles', 'qui', 'en', 'ont', 'besoin', 'et / ou', '(voir', 'plus)', '49-3',
++        '2025', '1er', '30 %', 'mille', 'élèves', 'Groupe', 'Libertés,', 'indépendants,', 'territoires.', 'députée,', 'sénateur,', '«', '»', 'quoi ?', 'non !',
++        'donc ;', 'ainsi :', '…', 'Assemblée', 'nationale', 'responsabilité', 'financement', 'collectivités', 'WWW', 'mmm', 'illégalité', 'fiflff'];
++      const phrases: string[] = [];
++      while (phrases.length < 400) {
++        const cible = 30 + Math.floor(hasard() * 230);
++        let s = '';
++        while ([...s].length < cible) s = s === '' ? pris(MOTS) : `${s} ${pris(MOTS)}`;
++        phrases.push(typographier(s));
+       }
++      const tailles = [[LIGNE_P.taille, 343], [LIGNE_P.taille, 328], [LIGNE_SMALL.taille, 343], [LIGNE_SMALL.taille, 328],
++        [LIGNE_SMALL.taille, 293], [LIGNE_SMALL.taille, 278], [LIGNE_P.taille, 293], [LIGNE_P.taille, 278]] as const;
++      const essais = phrases.flatMap((s) => tailles.map(([taille, largeur]) => ({ s, taille, largeur })));
++      const vues = await o.page.evaluate(`((essais) => {
++        const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;'; document.body.append(d);
++        const e = document.createElement('div'); d.append(e);
++        return essais.map((x) => { e.style.cssText = 'width:' + x.largeur + 'px;font:400 ' + x.taille + 'px/1.45 "Alegreya Sans";'; e.textContent = x.s;
++          return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)); });
++      })(${JSON.stringify(essais)})`) as number[];
++      const courts = essais.filter((x, i) => lignesALEcran(x.s, x.taille, x.largeur) < vues[i]!);
++      assert.deepEqual(courts.slice(0, 3), [], `${courts.length} sur ${essais.length} comptés trop court`);
++      assert.equal(essais.length, 3200);
+     } finally {
+       await o.fermer();
+     }
+diff --git a/jeu/tests/socle/entree-place-sans-base.test.ts b/jeu/tests/socle/entree-place-sans-base.test.ts
+index 74d56a15..551ba736 100644
+--- a/jeu/tests/socle/entree-place-sans-base.test.ts
++++ b/jeu/tests/socle/entree-place-sans-base.test.ts
+@@ -1,13 +1,17 @@
+-// C33 : un texte d'entrée tient sur l'écran 1.6 sans défiler (D-112 ; controles-textes.ts, `hauteurDuLotSurLEntreeRevelee`),
+-// sur des lots inventés. Le calcul retrouve les trois chiffres mesurés dans Chromium (revue de code de la ligne datée,
+-// constat A : 3 px libres en 360 × 640 avec la ligne courte, −17 px avec la ligne d'un amendement retiré le jour même,
+-// −10 px en 375 × 667 avec la plus longue forme permise) ; C33 ne vise que les textes d'entrée ; il voit aussi les noms et
+-// les groupes longs, pas seulement la ligne datée. La preuve dans le navigateur : tests/navigateur/entree-place.test.ts.
++// C33 : un texte d'entrée tient sur l'écran 1.6 sans défiler (D-112 ; controles-textes.ts, `margeDeLEntreeRevelee`), sur
++// des lots inventés. Avec le pseudo de l'invitant sur une ligne, le calcul retrouve les trois chiffres mesurés dans
++// Chromium (revue de code de la ligne datée, constat A : 3 px libres en 360 × 640 avec la ligne courte, −17 px avec la
++// ligne d'un amendement retiré le jour même, −10 px en 375 × 667 avec la plus longue forme permise). C33 suppose ce
++// pseudo sur deux lignes (24 signes), et garde 4 px pour WebKit : le pire cas des autres tests passe alors en 375 × 667,
++// pas en 360 × 640. C33 ne vise que les textes d'entrée ; il voit aussi les noms et les groupes longs, pas seulement la
++// ligne datée. La preuve dans le navigateur : tests/navigateur/entree-place.test.ts.
+ 
+ import assert from 'node:assert/strict';
+ import { describe, test } from 'node:test';
+ import type { FichierTextes, TexteDuLot, VoteDuTexte } from '../../src/contrat.ts';
+-import { controlerLot, ECRANS_DE_L_ENTREE_REVELEE, empreinteDuTexte, hauteurDuLotSurLEntreeRevelee } from '../../src/serveur/controles-textes.ts';
++import {
++  controlerLot, ECRANS_DE_L_ENTREE_REVELEE, empreinteDuTexte, hauteurDuLotSurLEntreeRevelee, LIGNE_P, margeDeLEntreeRevelee, RESERVE_WEBKIT,
++} from '../../src/serveur/controles-textes.ts';
+ import { voteAffiche } from '../../src/serveur/phrases.ts';
+ import { lotInvente } from '../../outils/lot-invente.ts';
+ 
+@@ -30,7 +34,12 @@ function auPire(t: TexteDuLot, v: VoteDuTexte): TexteDuLot {
+   x.vote = v;
+   return x as TexteDuLot;
+ }
+-const libre = (t: TexteDuLot, e: (typeof ECRANS_DE_L_ENTREE_REVELEE)[number]) => Math.round(e.place - hauteurDuLotSurLEntreeRevelee(t, e));
++/** La place mesurée dans Chromium (tests/navigateur/entree-place.test.ts), le pseudo sur deux lignes ; `place` en est
++ *  l'arrondi au px inférieur. Avec le pseudo sur une ligne, une ligne de `.p` de plus. */
++const MESUREE = { '375 × 667': 266.859375, '360 × 640': 263.859375 } as const;
++type Ecran = (typeof ECRANS_DE_L_ENTREE_REVELEE)[number];
++const surUneLigne = (t: TexteDuLot, e: Ecran) => Math.round(MESUREE[e.nom] + LIGNE_P.hauteur - hauteurDuLotSurLEntreeRevelee(t, e));
++const marge = (t: TexteDuLot, e: Ecran) => Math.round(margeDeLEntreeRevelee(t, e));
+ 
+ /** Le lot inventé, le texte `id` remplacé par `f(texte)`, son empreinte recalculée. */
+ function avec(id: string, f: (t: TexteDuLot) => TexteDuLot): FichierTextes {
+@@ -46,13 +55,23 @@ describe('C33 : l’écran 1.6 du défi tient d’un bloc', () => {
+   const entree = lotInvente().textes.find((t) => t.role === 'entree' && t.rang === 1)!;
+   const jour = lotInvente().textes.find((t) => t.role === 'jour' && t.rang === 1)!;
+ 
+-  test('le calcul retrouve les trois mesures de Chromium', () => {
++  test('le calcul retrouve les trois mesures de Chromium, le pseudo sur une ligne', () => {
+     assert.equal([...voteAffiche(RETIRE).ligne].length, 156);
+     assert.equal([...voteAffiche(LA_PLUS_LONGUE).ligne].length, 195);
+-    assert.equal(libre(auPire(entree, COURTE), E360), 3);
+-    assert.equal(libre(auPire(entree, RETIRE), E360), -17);
+-    assert.equal(libre(auPire(entree, LA_PLUS_LONGUE), E375), -10);
+-    assert.ok(libre(auPire(entree, RETIRE), E375) >= 0);
++    assert.equal(surUneLigne(auPire(entree, COURTE), E360), 3);
++    assert.equal(surUneLigne(auPire(entree, RETIRE), E360), -17);
++    assert.equal(surUneLigne(auPire(entree, LA_PLUS_LONGUE), E375), -10);
++    assert.ok(surUneLigne(auPire(entree, RETIRE), E375) >= 0);
++  });
++
++  test('la place : la mesure arrondie au px inférieur ; la réserve de WebKit, 4 px ; les marges du pire cas', () => {
++    assert.deepEqual(ECRANS_DE_L_ENTREE_REVELEE.map((e) => [e.nom, e.place]), [['375 × 667', 266], ['360 × 640', 263]]);
++    for (const e of ECRANS_DE_L_ENTREE_REVELEE) assert.equal(e.place, Math.floor(MESUREE[e.nom]));
++    assert.equal(RESERVE_WEBKIT, 4);
++    assert.equal(marge(auPire(entree, COURTE), E375), 1);
++    assert.equal(marge(auPire(entree, COURTE), E360), -25);
++    assert.equal(marge(auPire(entree, RETIRE), E375), -19);
++    assert.equal(marge(auPire(entree, LA_PLUS_LONGUE), E375), -38);
+   });
+ 
+   test('le lot inventé passe ; ses textes d’entrée tiennent', () => {
+@@ -61,11 +80,22 @@ describe('C33 : l’écran 1.6 du défi tient d’un bloc', () => {
+     assert.deepEqual(c33(lotInvente()), []);
+   });
+ 
+-  test('le pire cas avec la ligne courte passe ; avec la ligne d’un amendement retiré, refusé en 360 × 640', () => {
+-    assert.deepEqual(c33(avec(entree.id, (t) => auPire(t, COURTE))), []);
+-    const r = c33(avec(entree.id, (t) => auPire(t, RETIRE)));
++  test('le pire cas avec la ligne courte : refusé en 360 × 640 seulement ; avec des raisons de 60 signes, il passe', () => {
++    const r = c33(avec(entree.id, (t) => auPire(t, COURTE)));
+     assert.deepEqual(r.map((x) => [x.sorte, x.texte, x.ou, x.motif]), [['bloquant', entree.id, '360 × 640', 'écran 1.6 trop plein']]);
+-    assert.equal(controlerLot(avec(entree.id, (t) => auPire(t, RETIRE)), { premierJour: P }).ok, false);
++    assert.equal(controlerLot(avec(entree.id, (t) => auPire(t, COURTE)), { premierJour: P }).ok, false);
++    // des raisons de 60 signes : la raison citée et « Ta raison… » perdent des lignes
++    const moyen = (t: TexteDuLot): TexteDuLot => {
++      const x = auPire(t, COURTE) as any;
++      x.raisons.forEach((r: any, i: number) => { r.texte = `Une raison moyenne, numéro ${i + 1}, de soixante signes environ.`; });
++      return x as TexteDuLot;
++    };
++    assert.ok(marge(moyen(entree), E360) >= 0);
++    assert.deepEqual(c33(avec(entree.id, moyen)), []);
++  });
++
++  test('avec la ligne d’un amendement retiré : refusé dès 375 × 667', () => {
++    assert.deepEqual(c33(avec(entree.id, (t) => auPire(t, RETIRE))).map((x) => x.ou), ['375 × 667']);
+   });
+ 
+   test('la plus longue forme permise : refusée dès 375 × 667', () => {
+diff --git a/jeu/tests/socle/textes-sans-base.test.ts b/jeu/tests/socle/textes-sans-base.test.ts
+index ec6b20b8..437722ca 100644
+--- a/jeu/tests/socle/textes-sans-base.test.ts
++++ b/jeu/tests/socle/textes-sans-base.test.ts
+@@ -73,7 +73,7 @@ describe('le format et les empreintes', () => {
+     for (const t of lot.textes) assert.equal(v.empreintes.get(t.id), t.empreinte);
+   });
+ 
+-  test('le lot inventé passe les 32 contrôles, avec deux notes seulement (jours couverts, groupes pris dans le fichier)', () => {
++  test('le lot inventé passe les 33 contrôles, avec deux notes seulement (jours couverts, groupes pris dans le fichier)', () => {
+     const v = controlerLot(lotInvente(), { premierJour: P });
+     assert.equal(v.ok, true, v.constats.map(ligneDuConstat).join(' / '));
+     assert.deepEqual(v.constats.map((x) => `${x.controle}:${x.sorte}`).sort(), ['C22:note', 'C4:note']);
+diff --git a/jeu/textes/FORMAT.md b/jeu/textes/FORMAT.md
+index 7232f729..a140e255 100644
+--- a/jeu/textes/FORMAT.md
++++ b/jeu/textes/FORMAT.md
+@@ -199,7 +199,7 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
+ | C16 | `elision` : `d'` devant une voyelle, `de` devant une consonne ; un nom qui commence par « H » ou « Y » est à confirmer (h muet, son y) | second essai, partie 2.11 | à confirmer, texte |
+ | C17 | Aucun mot de valeur employé dans une raison (« sécurité », « liberté », « égalité », « mérite », « solidarité », « responsabilité », « précaution », « innovation », « tradition », « indépendance », « souveraineté », « ouverture », « État », « privé », « marché » ; « changement », « local », « national » relevés aussi) ; les noms propres d'une liste fermée passent (« Conseil d'État », « États-Unis ») | E2 ; `tensions.md`, partie 1 | à confirmer, texte |
+ | C18 | Noms de pays et de nationalités dans le titre et les lignes, relevés | D-053, point 2 (jamais un texte qui vise une nationalité) | à confirmer, texte |
+-| C33 | Un texte d'entrée tient sur l'écran 1.6 (la révélation du défi) sans défiler, en 375 × 667 dans l'application et en 360 × 640 dans Chrome : la plus longue de ses raisons citée à côté du visage de l'invitant, la ligne datée du vote, « Proposé par … » et la plus longue « Ta raison, « … », était l'argument de … », coupées en lignes avec les largeurs de la police, dans la place que mesure le navigateur (`controles-textes.ts`, `hauteurDuLotSurLEntreeRevelee` ; preuve : `tests/navigateur/entree-place.test.ts`). L'endroit dit l'écran trop petit. Un texte refusé se raccourcit (un nom, un groupe, une raison), ou ne sert pas à l'entrée | D-112 ; revue de code de la ligne datée, constat A (`docs/etape-6/rapports/ligne-datee-18h-revue-de-code-2.md`) | bloquant, texte |
++| C33 | Un texte d'entrée tient sur l'écran 1.6 (la révélation du défi) sans défiler, en 375 × 667 dans l'application et en 360 × 640 dans Chrome : la plus longue de ses raisons citée à côté du visage de l'invitant, la ligne datée du vote, « Proposé par … » et la plus longue « Ta raison, « … », était l'argument de … », coupées en lignes avec les largeurs de la police et son crénage, dans la place que mesure le navigateur, l'invitant au pseudo le plus long (24 signes) sur deux lignes, moins 4 px de réserve pour WebKit (`controles-textes.ts`, `margeDeLEntreeRevelee` ; preuve : `tests/navigateur/entree-place.test.ts`). L'endroit dit l'écran trop petit, pas un champ : tout le texte y contribue. Un texte refusé se raccourcit (un nom, un groupe, une raison), ou ne sert pas à l'entrée | D-112 pour 375 × 667 ; 360 × 640 : lecture de l'équipe (D-186) ; revue de code de la ligne datée, constat A (`docs/etape-6/rapports/ligne-datee-18h-revue-de-code-2.md`) | bloquant, texte |
+ 
+ **C. Le lot**
+ 
+-- 
+2.43.0
+

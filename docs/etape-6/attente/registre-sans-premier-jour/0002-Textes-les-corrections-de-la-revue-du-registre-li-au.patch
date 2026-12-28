@@ -1,0 +1,940 @@
+From bfa4bc65e1af805330829c12e6f07bc77f4b0418 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 23:49:59 +0000
+Subject: [PATCH 2/5] =?UTF-8?q?Textes=20:=20les=20corrections=20de=20la=20?=
+ =?UTF-8?q?revue=20du=20registre=20li=C3=A9=20au=20serveur=20(D-185,=20?=
+ =?UTF-8?q?=C3=A0=20=C3=A9crire)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Les bornes du premier jour, 21 et 22 décembre 2026, versionnées dans
+  jeu/outils/bornes-du-premier-jour.json : C26 avec la plus tôt, C27 avec
+  la plus tard, à l'inscription comme au contrôle ; un texte déclaré sauté
+  doit avoir son jour ouvert avec la plus tard ; une note « à ne pas mettre
+  en ligne aujourd'hui » quand une inscription touche le rang où elles
+  diffèrent. Jamais pour dire ce qui est servi.
+- L'outil refuse d'inscrire sur un registre daté ; le socle exige
+  --phrase-attendue (sauf --phrase-fixe null).
+- FORMAT.md : le serveur refuse aussi la correction d'un texte servi dont
+  la clé change (« registre des entrées en retard ») ; la limite et la voie
+  proposée ; la vérification du journal par le porteur, avec sa phrase.
+- Cas commun 13-registre-lie-au-serveur : explication corrigée.
+- Renvois D-182 du registre remplacés par D-185.
+- Tests : bornes, C26 et C27 à l'inscription, --sautes puis « sauté avant
+  son jour » à l'import, texte servi corrigé refusé, démarrage avec
+  "premierJour": null sur disque, lot de lancement de 31 puis 32 jours,
+  boucle du serveur avec un texte servi dont la clé a changé.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/outils/bornes-du-premier-jour.json        |   5 +
+ jeu/outils/cas-communs-c21.ts                 |  13 +-
+ jeu/outils/controle-textes.ts                 | 128 +++++++++--
+ jeu/src/serveur/controles-textes.ts           |  21 +-
+ jeu/src/serveur/textes.ts                     |   2 +-
+ jeu/tests/socle/c21-cas-communs.json          |   6 +-
+ .../socle/textes-entrees-sans-base.test.ts    | 203 ++++++++++++++----
+ jeu/tests/socle/textes-entrees.test.ts        | 145 ++++++++++++-
+ jeu/textes/FORMAT.md                          |   9 +-
+ 9 files changed, 446 insertions(+), 86 deletions(-)
+ create mode 100644 jeu/outils/bornes-du-premier-jour.json
+
+diff --git a/jeu/outils/bornes-du-premier-jour.json b/jeu/outils/bornes-du-premier-jour.json
+new file mode 100644
+index 00000000..453d24cb
+--- /dev/null
++++ b/jeu/outils/bornes-du-premier-jour.json
+@@ -0,0 +1,5 @@
++{
++  "format": "elenchos-bornes-du-premier-jour/1",
++  "plusTot": "2026-12-21",
++  "plusTard": "2026-12-22"
++}
+diff --git a/jeu/outils/cas-communs-c21.ts b/jeu/outils/cas-communs-c21.ts
+index b6d731c6..d9416f39 100644
+--- a/jeu/outils/cas-communs-c21.ts
++++ b/jeu/outils/cas-communs-c21.ts
+@@ -447,18 +447,21 @@ export function casCommuns(): Cas[] {
+     explication: 'La lecture de Contenu, qui ne sait pas ce qui est servi : T13 est rejugé, bloqué.',
+     attendu: [rejugee(idDuRang(10), 'cle'), bloque(10, TITRE, 2)],
+   });
+-  // Le registre lié au serveur (D-182) : sans premier jour, ce qui est servi se compte avec celui du contrôle.
++  // Le registre lié au serveur (D-185) : sans premier jour, ce qui est servi se compte avec celui du contrôle.
+   const r29Serveur: RegistreDesEntrees = { ...r29, premierJour: null };
+   ajouter({
+     nom: '13-registre-lie-au-serveur', lot: corrige, entrees: r29Serveur, jourDeJeuImport: jourDeJeuDuRang(P, 12),
+-    explication: 'Le registre ne garde aucun premier jour ("premierJour": null) : le contrôle, ici celui du serveur à l’import, '
+-      + 'compte ce qui est servi avec le sien. Le jour de T13 est ouvert : il n’est pas jugé, comme au cas 13-servi-corrige.',
++    explication: 'Le registre ne garde aucun premier jour ("premierJour": null) : le contrôle compte ce qui est servi avec le '
++      + 'premier jour qu’on lui donne. Le jour de T13 est ouvert : C21 ne le juge pas, comme au cas 13-servi-corrige. Ce verdict '
++      + 'est celui de C21 seul. À l’import, le serveur refuse ce lot avant C21 : la ligne de T13 garde son ancienne clé, et '
++      + 'l’outil, qui ne sait pas T13 servi, le rejuge et ne peut pas l’inscrire (cas suivant) : « registre des entrées en retard ».',
+     attendu: [vieillie(TITRE, 2)],
+   });
+   ajouter({
+     nom: '13-registre-lie-sans-jour-de-jeu', lot: corrige, entrees: r29Serveur, jourDeJeuImport: null,
+     explication: 'Le même registre, contrôlé sans jour de jeu (l’outil, qui ne connaît pas le premier jour du serveur) : aucun '
+-      + 'texte n’est tenu pour servi, T13 est rejugé, bloqué à [2..29]. Le serveur, lui, ne le jugerait pas.',
++      + 'texte n’est tenu pour servi, T13 est rejugé, bloqué à [2..29] ; rien n’est inscrit. La correction ne part pas : '
++      + 'le serveur refuserait aussi le lot, son registre étant en retard (la limite de D-185).',
+     attendu: [rejugee(idDuRang(10), 'cle'), bloque(10, TITRE, 2)],
+   });
+ 
+@@ -762,7 +765,7 @@ export function fichierDesCas(): string {
+       + 'ses refus (« identifiant : raison »), la variante stricte, et les rangs retirés dans la passe (« rangsRetires »), qui '
+       + 'restent placés pour C21 sans être écrits au registre. Un outil qui rejoue la déclaration part de « avant » ; un outil qui '
+       + 'ne la rejoue pas lit « entrees » et compte « rangsRetires » comme placés. Les jours ouverts sont ceux du jour de jeu de '
+-      + 'l’import. Un registre lié au serveur (D-182) porte « premierJour »: null : ce qui est servi se compte alors avec le '
++      + 'l’import. Un registre lié au serveur (D-185) porte « premierJour »: null : ce qui est servi se compte alors avec le '
+       + 'premier jour du cas, et aucun premier jour n’est comparé ; sans jour de jeu de l’import, rien n’est servi. '
+       + 'La phrase fixe est inventée.',
+     base: lotDeBase.map(reduit),
+diff --git a/jeu/outils/controle-textes.ts b/jeu/outils/controle-textes.ts
+index 8a7ad273..0547606b 100644
+--- a/jeu/outils/controle-textes.ts
++++ b/jeu/outils/controle-textes.ts
+@@ -17,16 +17,20 @@
+ // Le registre des entrées de C21 (D-162 ; controles-textes.ts, `lireEntrees`) est lu à côté de chaque lot
+ // (`entrees.json`), sauf `--entrees`. Absent : C21 juge le lot entier, comme avant D-162. Illisible : la même règle, et
+ // le contrôle échoue, pour qu'on le voie.
+-// Le registre lié au serveur (D-182). L'outil écrit le registre sans premier jour (`"premierJour": null`) : ses rangs se
++// Le registre lié au serveur (D-185). L'outil écrit le registre sans premier jour (`"premierJour": null`) : ses rangs se
+ // datent chez le serveur, avec son propre réglage PREMIER_JOUR, que personne ne lit ni ne tape. L'outil ne sait donc
+-// pas quels textes sont servis : il n'en tient aucun pour servi, et juge tout texte qui entre ou qui change (le serveur,
+-// lui, ne juge jamais un texte servi, D-164 point 1). `--premier-jour` reste permis pour un contrôle (C26 et C27, et la
+-// ligne « Servis » d'un registre de la forme d'avant), jamais pour une inscription sur un registre lié au serveur ou
+-// pour un socle : l'outil refuse, et rien n'est inscrit. Un registre de la forme d'avant, qui garde un premier jour (les
+-// registres d'essai, les cas communs ; l'outil n'en écrit plus), suit sa règle : avec `--premier-jour`, l'horloge de la
+-// machine dit quels textes sont servis (leur jour est ouvert) ; l'inscription le demande, un autre premier jour est
+-// refusé (C21, « premier jour différent du registre »), et elle échoue si un texte d'un jour ouvert n'a pas de ligne à
+-// son rang (à déclarer sauté).
++// pas quels textes sont servis : il n'en tient aucun pour servi, et juge tout texte qui entre ou qui change. Le serveur
++// compte ce qui est servi avec son premier jour ; il ne rejuge pas un texte servi (D-164 point 1), mais il refuse un lot
++// dont le registre est en retard (« registre des entrées en retard ») et un texte ouvert déplacé ou changé hors des
++// règles de C30. `--premier-jour` reste permis pour un contrôle (C26 et C27, et la ligne « Servis » d'un registre de la
++// forme d'avant), jamais pour une inscription : l'outil refuse, et rien n'est inscrit.
++// Les bornes du premier jour (D-185 ; `BornesDuPremierJour`, outils/bornes-du-premier-jour.json) : le 21 et le
++// 22 décembre 2026. Sans `--premier-jour`, C26 se juge avec la plus tôt, C27 avec la plus tard ; un texte déclaré sauté
++// doit avoir son jour ouvert avec la plus tard ; une note dit quand le lot touche le rang dont le jour est ouvert avec
++// l'une et pas avec l'autre (« à ne pas mettre en ligne aujourd'hui »). Elles ne disent jamais ce qui est servi.
++// Un registre de la forme d'avant, qui garde un premier jour (les registres d'essai, les cas communs), est lu, jamais
++// réécrit : l'outil refuse d'y inscrire. Avec `--premier-jour`, l'horloge de la machine y dit quels textes sont servis
++// (leur jour est ouvert) ; un autre premier jour est refusé (C21, « premier jour différent du registre »).
+ // `--inscrire-entrees` : si le verdict d'un lot `final` est bon (et que tout le contrôle passe), son registre est
+ // réécrit, une ligne par texte du jour, avec son rang, son rang d'entrée et sa clé de formes.
+ // Pour un premier registre (le socle, Back-end, partie 1), `--phrase-fixe` donne
+@@ -35,12 +39,14 @@
+ // un registre qui ne suit pas le lot (une ligne manque, ou n'a plus le rang ou la clé du texte) fait échouer : le
+ // registre part toujours avec le lot. La phrase tapée en ligne de commande reste dans l'historique du shell. Le socle (D-164 point 2) est tout le lot déjà accepté sous la
+ // règle d'avant, en ligne ou pas encore, et rien d'autre : il se tire une fois, au changement de règle, du lot de travail
+-// tel qu'il passe ce contrôle sans registre, avec `--phrase-attendue`.
++// tel qu'il passe ce contrôle sans registre, avec `--phrase-attendue`, que l'outil exige (`--phrase-attendue ""` si aucun
++// texte ne porte la phrase).
+ // `--deplacements` : les deux déplacements dispensés de jugement (D-164 point 2), que le registre reconnaît : le
+ // décalage d'un rang (D-097 point 3) et l'échange où aucun compte de forme ne bouge (D-159 point 3), deux textes déclarés
+ // qui prennent chacun le rang de l'autre ; leur ligne prend leur nouveau rang, et ils ne sont pas rejugés. Tout autre
+ // déplacement est refusé ; sans déclaration, un texte déplacé est rejugé. `--sautes` : des textes placés à un rang dont
+-// le jour s'est ouvert vide (D-075) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
++// le jour s'est ouvert vide (D-075), un jour ouvert avec la borne la plus tard ; ils ne sont ni jugés ni comptés par
++// C21. `--retraits` : des textes qui ne sont plus
+ // des textes du jour (D-164 point 3) ; leur ligne est retirée, et leur rang reste placé pour la passe (seconde revue,
+ // D1). `--apres-retrait` : des textes dont le second décalage dans le même sens comble la case d'un retrait urgent
+ // déclaré dans la même commande (D-166 point 1), par une chaîne de décalages déclarés dans le même sens jusqu'à la case
+@@ -62,7 +68,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+ import { dirname, isAbsolute, join, relative } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import {
+-  comptesDuVerdict, controlerFichierTextes, controlerLot, dateValide, declarer, ecrireEntrees, estBloquant, ligneDuConstat,
++  cleDeFormes, comptesDuVerdict, controlerFichierTextes, controlerLot, dateValide, declarer, ecrireEntrees, estBloquant, ligneDuConstat,
+   lireConfirmations, lireEntrees, lireOrganes, registreDuLot, textesAPhrase, textesEnRetard, textesSautes, type LecturesDesEntrees, type Organes,
+   type RegistreDesEntrees,
+ } from '../src/serveur/controles-textes.ts';
+@@ -96,8 +102,38 @@ export type OptionsOutil = {
+   readonly maintenant?: Date;
+   /** Les lectures de C21 (controles-textes.ts, `LECTURES_DES_ENTREES` par défaut). */
+   readonly lectures?: LecturesDesEntrees;
++  /** Les deux bornes du premier jour (D-185) ; par défaut, celles du fichier versionné (`FICHIER_DES_BORNES`). Les
++   *  tests en donnent d'autres, pour leurs lots inventés ; la ligne de commande, jamais. */
++  readonly bornes?: BornesDuPremierJour;
+ };
+ 
++/** Les deux bornes du premier jour (D-185) : la date la plus tôt et la date la plus tard possibles du premier jour du
++ *  jeu, le 21 et le 22 décembre 2026, puisqu'il n'est pas lu (D-182 point 1). Elles sont versionnées à côté de l'outil,
++ *  et personne ne les tape. Elles ne servent qu'aux dates, jamais à dire ce qui est servi :
++ *  - C26 se juge avec la plus tôt, C27 avec la plus tard (chacune, la plus exigeante des deux) ;
++ *  - un texte déclaré sauté doit avoir son jour ouvert avec la plus tard ;
++ *  - une note dit quand le lot touche un rang dont le jour est ouvert avec l'une et pas avec l'autre : à ne pas mettre
++ *    en ligne aujourd'hui (le serveur, selon son premier jour, le tiendrait pour servi ou non).
++ *  `--premier-jour`, tapé pour un contrôle, les remplace pour C26 et C27. */
++export type BornesDuPremierJour = { readonly plusTot: string; readonly plusTard: string };
++export const FICHIER_DES_BORNES = 'outils/bornes-du-premier-jour.json';
++const FORMAT_DES_BORNES = 'elenchos-bornes-du-premier-jour/1';
++
++/** Lit le fichier des bornes : `{ "format": "elenchos-bornes-du-premier-jour/1", "plusTot": "AAAA-MM-JJ",
++ *  "plusTard": "AAAA-MM-JJ" }`, ces clés et aucune autre, deux dates valides, la plus tôt d'abord. `null` sinon. */
++export function lireBornes(octets: Buffer): BornesDuPremierJour | null {
++  try {
++    const v = JSON.parse(octets.toString('utf8')) as Record<string, unknown> | null;
++    if (v === null || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).sort().join(',') !== 'format,plusTard,plusTot') return null;
++    const { format, plusTot, plusTard } = v;
++    if (format !== FORMAT_DES_BORNES || typeof plusTot !== 'string' || typeof plusTard !== 'string') return null;
++    if (!dateValide(plusTot) || !dateValide(plusTard) || plusTot > plusTard) return null;
++    return { plusTot, plusTard };
++  } catch {
++    return null;
++  }
++}
++
+ /** Un registre à écrire : son chemin et son contenu. */
+ export type Inscription = { readonly fichier: string; readonly contenu: string };
+ export type ResultatOutil = { readonly problemes: string[]; readonly lignes: string[]; readonly inscriptions: Inscription[] };
+@@ -125,6 +161,13 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+   if (o.premierJour !== undefined && o.premierJour !== null && !dateValide(o.premierJour)) {
+     return { problemes: ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)'], lignes, inscriptions };
+   }
++  // Les bornes du premier jour (D-185) : illisibles, rien n'est contrôlé ni inscrit.
++  const bornes = o.bornes ?? (existsSync(chemin(FICHIER_DES_BORNES)) ? lireBornes(readFileSync(chemin(FICHIER_DES_BORNES))) : null);
++  if (bornes === null || !dateValide(bornes.plusTot) || !dateValide(bornes.plusTard) || bornes.plusTot > bornes.plusTard) {
++    return { problemes: [`textes : bornes du premier jour illisibles (${FICHIER_DES_BORNES})`], lignes, inscriptions };
++  }
++  const jourDuControle = jourDeJeu(o.maintenant ?? new Date());
++  const ouvertAvec = (p: string, rang: number) => jourDeJeuDuRang(p, rang) <= jourDuControle;
+   let organes: Organes | null = null;
+   if (o.organes) {
+     organes = existsSync(chemin(o.organes)) ? lireOrganes(readFileSync(chemin(o.organes))) : null;
+@@ -141,15 +184,16 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+     const fEntrees = o.entrees ? chemin(o.entrees) : join(dirname(f), NOM_ENTREES);
+     let entrees: RegistreDesEntrees | null | undefined = existsSync(fEntrees) ? lireEntrees(readFileSync(fEntrees)) : undefined;
+     if (entrees === null) problemes.push(`textes, ${nom} : registre des entrées illisible`);
++    const luAuFichier = entrees;
+     const premierJour = o.premierJour ?? null;
+     // La phrase donnée ici, en NFC ; une chaîne vide ou faite d'espaces est refusée plus bas (revue, B1).
+     const phraseDonnee = typeof o.phraseFixe === 'string' ? (o.phraseFixe.trim() === '' ? '' : o.phraseFixe.normalize('NFC')) : o.phraseFixe;
+-    // Le registre lié au serveur (D-182) : l'outil ne sait pas ce qui est servi, et un premier jour donné ici ne le lui
++    // Le registre lié au serveur (D-185) : l'outil ne sait pas ce qui est servi, et un premier jour donné ici ne le lui
+     // apprend pas (il ferait tenir pour servis, donc exempter, des textes que le serveur n'a pas servis, sans que rien ne
+     // le refuse). Ce qui est servi ne se compte qu'avec le premier jour d'un registre de la forme d'avant.
+     const lieAuServeur = entrees !== undefined && entrees !== null && entrees.premierJour === null;
+     const premierDesServis = lieAuServeur ? null : premierJour;
+-    const jourDeJeuImport = premierDesServis === null ? null : jourDeJeu(o.maintenant ?? new Date());
++    const jourDeJeuImport = premierDesServis === null ? null : jourDuControle;
+     const ouvert = (rang: number) => premierDesServis !== null && jourDeJeuImport !== null && jourDeJeuDuRang(premierDesServis, rang) <= jourDeJeuImport;
+     const declarations = (o.deplacements?.length ?? 0) + (o.sautes?.length ?? 0) + (o.retraits?.length ?? 0) + (o.apresRetrait?.length ?? 0);
+     if (declarations > 0) {
+@@ -176,7 +220,7 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+     }
+     const options = {
+       confirmations: confirmations ?? new Set<string>(), premierJour, organes, entrees,
+-      jourDeJeuImport,
++      jourDeJeuImport, bornesDuPremierJour: bornes,
+       ...(o.lectures ? { lectures: o.lectures } : {}),
+     };
+     const v = o.lancement ? commeLancement(readFileSync(f), options) : controlerFichierTextes(readFileSync(f), options);
+@@ -206,6 +250,40 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+       lignes.push(`  Servis : ${servis} textes tenus pour servis, jusqu’au rang ${Math.max(0, ...ouverts.map((t) => t.rang))}, `
+         + `et ${ouverts.length - servis} textes sautés, au premier jour donné et à l’heure du contrôle.`);
+     }
++    // Les bornes du premier jour (D-185), pour les dates seules.
++    if (v.lot !== null && !v.lot.lot.exemple && premierJour === null) {
++      lignes.push(`  Dates : C26 avec la borne la plus tôt du premier jour (${bornes.plusTot}), C27 avec la plus tard (${bornes.plusTard}).`);
++    }
++    if (lieAuServeur && entrees && v.lot !== null && !v.lot.lot.exemple) {
++      const duJour = v.lot.textes.filter((t) => t.role === 'jour');
++      // Un texte déclaré sauté : son jour s'est ouvert vide. Il doit donc être ouvert avec la borne la plus tard ; sinon,
++      // le serveur pourrait refuser le lot (« sauté avant son jour »), sans que personne ne le voie.
++      const sautes = textesSautes(v.lot, entrees);
++      const tropTot = duJour.filter((t) => sautes.has(t.id) && !ouvertAvec(bornes.plusTard, t.rang)).map((t) => t.id);
++      if (tropTot.length > 0) {
++        problemes.push(o.comptes ? `textes, ${nom} : ${tropTot.length} textes déclarés sautés avant leur jour (borne la plus tard du premier jour)`
++          : `textes, ${nom} : textes déclarés sautés avant leur jour, avec la borne la plus tard du premier jour (${bornes.plusTard}) : [${tropTot.join(', ')}]`);
++      }
++      // Le rang dont le jour est ouvert avec une borne et pas avec l'autre : le serveur, selon son premier jour, tiendrait
++      // un texte de ce rang pour servi ou non. Si le lot y change quelque chose par rapport au registre lu (un texte qui
++      // entre, change, bouge, part, ou est déclaré sauté), la note le dit. Elle ne dit jamais ce qui est servi.
++      const entreDeux = (rang: number) => ouvertAvec(bornes.plusTot, rang) && !ouvertAvec(bornes.plusTard, rang);
++      const lu = luAuFichier ?? null;
++      const touches = duJour.filter((t) => entreDeux(t.rang)).filter((t) => {
++        const e = lu?.entrees.get(t.id);
++        return e === undefined || e.rang !== t.rang || e.cle !== cleDeFormes(t, entrees.phraseFixe)
++          || Boolean(e.saute) !== Boolean(entrees.entrees.get(t.id)?.saute);
++      }).map((t) => t.id);
++      const partis = lu === null ? [] : [...lu.entrees.values()]
++        .filter((e) => entreDeux(e.rang) && !duJour.some((t) => t.id === e.id && t.rang === e.rang)).map((e) => e.id);
++      const tous = [...new Set([...touches, ...partis])].sort();
++      if (tous.length > 0) {
++        const rangs = [...new Set(duJour.map((t) => t.rang).filter(entreDeux))].sort((a, b) => a - b);
++        lignes.push(o.comptes
++          ? `  Bornes du premier jour : ${tous.length} textes touchés au rang ${rangs.join(', ')}, ouvert avec la plus tôt et pas avec la plus tard : à ne pas mettre en ligne aujourd'hui.`
++          : `  Bornes du premier jour : [${tous.join(', ')}] touchés au rang ${rangs.join(', ')}, ouvert avec la plus tôt et pas avec la plus tard : à ne pas mettre en ligne aujourd'hui.`);
++      }
++    }
+     if (v.lot !== null && !v.lot.lot.exemple) {
+       lignes.push(entrees ? `  Entrées : registre lu, ${entrees.entrees.size} lignes ; C21 juge les textes qui entrent.`
+         : entrees === null ? '  Entrées : registre illisible ; C21 juge le lot entier.' : '  Entrées : aucun registre ; C21 juge le lot entier.');
+@@ -245,17 +323,21 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
+         problemes.push(`textes, ${nom} : aucune inscription avec --lancement (le fichier n'est pas celui contrôlé)`);
+       } else if (v.lot.lot.etat !== 'final') {
+         problemes.push(`textes, ${nom} : aucune inscription d'un lot provisoire (une fiche en attente n'entre qu'une fois acceptée)`);
+-      } else if (premierJour !== null && (!entrees || lieAuServeur)) {
+-        // Le socle et le registre lié au serveur ne gardent aucun premier jour (D-182) : celui que l'on taperait ici ne
++      } else if (entrees && !lieAuServeur) {
++        // Un registre de la forme d'avant (registres d'essai, cas communs) est lu, jamais réécrit : l'outil n'écrit que
++        // le registre lié au serveur (D-185).
++        problemes.push(`textes, ${nom} : ce registre garde un premier jour (forme d'avant) ; l'outil n'y inscrit rien`);
++      } else if (premierJour !== null) {
++        // Le socle et le registre lié au serveur ne gardent aucun premier jour (D-185) : celui que l'on taperait ici ne
+         // servirait qu'à se tromper.
+         problemes.push(`textes, ${nom} : le registre prend le premier jour du serveur ; l'inscription se fait sans --premier-jour`);
+-      } else if (!lieAuServeur && entrees && premierJour === null) {
+-        problemes.push(`textes, ${nom} : ce registre garde un premier jour (forme d'avant) ; son inscription demande --premier-jour`);
+-      } else if (v.constats.some((x) => x.motif === 'jour ouvert sans ligne')) {
+-        problemes.push(`textes, ${nom} : un texte d'un jour ouvert n'a pas de ligne à son rang : à déclarer sauté (--sautes), rien n'est inscrit`);
++      } else if (!entrees && phrase !== null && o.phraseAttendue === undefined) {
++        // Le socle se compare toujours au registre de Contenu (D-164 point 2) : une liste vide se donne (--phrase-attendue "").
++        // Sans phrase comptée (`--phrase-fixe null`), il n'y a rien à comparer.
++        problemes.push(`textes, ${nom} : le socle demande --phrase-attendue (la liste de Contenu ; "" s'il n'y en a aucun)`);
+       } else {
+-        // Un socle, ou un registre lié au serveur : sans premier jour. Un registre de la forme d'avant : le sien.
+-        const r = registreDuLot(v, { phraseFixe: phrase, premierJour: entrees ? entrees.premierJour : null }, entrees ?? null, ouvert);
++        // Le socle, ou un registre lié au serveur : sans premier jour ; l'outil n'y tient aucun texte pour servi.
++        const r = registreDuLot(v, { phraseFixe: phrase, premierJour: null }, entrees ?? null, ouvert);
+         if (r === null) lignes.push('  Entrées : verdict en échec, rien à inscrire.');
+         else {
+           inscriptions.push({ fichier: fEntrees, contenu: ecrireEntrees(r) });
+diff --git a/jeu/src/serveur/controles-textes.ts b/jeu/src/serveur/controles-textes.ts
+index 4baec447..ef1b2e3f 100644
+--- a/jeu/src/serveur/controles-textes.ts
++++ b/jeu/src/serveur/controles-textes.ts
+@@ -171,6 +171,11 @@ export type OptionsControle = {
+   readonly jourDeJeuImport?: string | null;
+   /** Les lectures de C21 avec le registre (`LECTURES_DES_ENTREES` par défaut). */
+   readonly lectures?: LecturesDesEntrees;
++  /** Les deux bornes du premier jour (D-185 ; outils/bornes-du-premier-jour.json), pour l'outil seul, qui ne connaît pas
++   *  le premier jour. Sans `premierJour`, C26 se juge avec la plus tôt et C27 avec la plus tard : chacune, la plus
++   *  exigeante des deux. Elles ne servent qu'aux dates : C21 ne les lit pas, et rien n'en tire ce qui est servi. Le
++   *  serveur ne les donne jamais : il a son premier jour. */
++  readonly bornesDuPremierJour?: { readonly plusTot: string; readonly plusTard: string } | null;
+ };
+ 
+ /** Une ligne du registre des entrées : un texte du jour entré au lot, son rang du moment, son rang d'entrée (le rang du
+@@ -183,7 +188,7 @@ export type EntreeDuRegistre = {
+ /** Le registre des entrées : la phrase fixe avec laquelle ses clés sont calculées (une chaîne exacte, ou `null` si le
+  *  serveur ne la compte pas, D-162 point 2), le premier jour, et ses lignes, par identifiant de texte. Le premier jour :
+  *  `null` pour le registre que l'outil écrit, lié au serveur : ses rangs se datent avec le réglage PREMIER_JOUR du
+- *  serveur qui le lit, que personne ne lit ni ne tape (D-182) ; ou une date « AAAA-MM-JJ », la forme d'avant, encore lue
++ *  serveur qui le lit, que personne ne lit ni ne tape (D-185) ; ou une date « AAAA-MM-JJ », la forme d'avant, encore lue
+  *  (registres d'essai, cas communs), que l'outil n'écrit plus : un autre premier jour que le sien est alors refusé
+  *  (seconde revue, D6). `rangsRetires`, en mémoire seulement (ni lu ni écrit) : les rangs des lignes retirées par
+  *  `declarer` dans la passe ; ils restent placés (`jugerLesEntrees` ; seconde revue, D1). */
+@@ -867,7 +872,7 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
+   const ouvert = (t: TexteDuLot): boolean => jourDeJeu !== null && premierJour !== null && jourDeJeuDuRang(premierJour, t.rang) <= jourDeJeu;
+ 
+   // Le premier jour gardé au registre de la forme d'avant (seconde revue, D6) : un autre premier jour ferait tenir pour
+-  // servis des textes qui ne le sont pas (ou l'inverse). Le registre lié au serveur (`premierJour` null, D-182) n'en garde
++  // servis des textes qui ne le sont pas (ou l'inverse). Le registre lié au serveur (`premierJour` null, D-185) n'en garde
+   // aucun : ce qui est servi se compte avec le premier jour du contrôle, celui du serveur à l'import ; l'outil, qui ne le
+   // connaît pas, n'en tient aucun pour servi (outils/controle-textes.ts).
+   if (o.premierJour && registre.premierJour !== null && o.premierJour !== registre.premierJour) {
+@@ -1224,7 +1229,8 @@ export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour:
+ }
+ 
+ /** C26 et C27 (FORMAT.md, partie 7).
+- *  - C26 : chaque vote antérieur au premier jour (au jour de l'import, sans premier jour).
++ *  - C26 : chaque vote antérieur au premier jour (à la borne la plus tôt, à l'outil sans premier jour, D-185 ; au jour
++ *    de l'import, sans l'un ni l'autre). C27 se juge à la borne la plus tard, à l'outil sans premier jour.
+  *  - C27, D-074, point 2 (décision du porteur, 21 décembre 2026 ; modifie D-064) : « des textes de l'Assemblée actuelle
+  *    jusqu'à environ deux ans et demi avant leur service, avec au plus un cinquième du lot voté il y a plus de 18 mois ».
+  *    Trois bornes :
+@@ -1248,9 +1254,12 @@ function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<st
+       c.ajouter('C27', 'bloquant', t.id, 'vote.date', 'vote avant l’Assemblée actuelle');
+     }
+   }
+-  const reference = o.premierJour ?? o.jourImport ?? null;
++  // Sans premier jour, les bornes de l'outil (D-185) : la plus tôt pour C26, la plus tard pour C27.
++  const b = o.bornesDuPremierJour;
++  const bornes = !o.premierJour && b && dateValide(b.plusTot) && dateValide(b.plusTard) ? b : null;
++  const reference = o.premierJour ?? bornes?.plusTot ?? o.jourImport ?? null;
+   if (reference === null || !dateValide(reference)) return;
+-  const premierJour = o.premierJour && dateValide(o.premierJour) ? o.premierJour : null;
++  const premierJour = o.premierJour && dateValide(o.premierJour) ? o.premierJour : bornes?.plusTard ?? null;
+   let anciens = 0;
+   for (const t of lot.textes) {
+     if (!dateValide(t.vote.date)) continue;
+@@ -1422,7 +1431,7 @@ export const FORMAT_ENTREES = 'elenchos-entrees/1';
+  *     "entrees": [{ "id": "T12", "rang": 9, "rangEntree": 9, "cle": "0123abcd" }] }`,
+  *  une ligne par texte du jour entré, dans l'ordre des rangs, et `"saute": true` en plus pour un texte sauté.
+  *  `phraseFixe` : la chaîne exacte de la phrase fixe, avec laquelle les clés sont calculées, ou `null` si le serveur ne
+- *  la compte pas. `premierJour` : `null`, le registre lié au serveur, celui qu'écrit l'outil (D-182) ; ou une date, la
++ *  la compte pas. `premierJour` : `null`, le registre lié au serveur, celui qu'écrit l'outil (D-185) ; ou une date, la
+  *  forme d'avant (`RegistreDesEntrees`). Illisible (rend
+  *  null) : pas du JSON en UTF-8, un autre format, une clé manquante ou en trop, une phrase vide, un premier jour qui n'est
+  *  ni `null` ni une date valide « AAAA-MM-JJ », un identifiant mal formé, un rang qui n'est pas un entier positif, une clé de
+diff --git a/jeu/src/serveur/textes.ts b/jeu/src/serveur/textes.ts
+index 63ad4715..11b11caa 100644
+--- a/jeu/src/serveur/textes.ts
++++ b/jeu/src/serveur/textes.ts
+@@ -9,7 +9,7 @@
+ //      Avec lui, l'import refuse un lot `final` dont le registre est en retard (une ligne manque, ou n'a plus le rang ou
+ //      la clé du texte, `textesEnRetard` ; seconde revue, D7), et vérifie, dans la transaction, que le registre et le
+ //      calendrier de la base disent les mêmes textes sautés (`desaccordsDesSautes`). Le registre que l'outil écrit ne
+-//      garde aucun premier jour (`premierJour: null`, D-182) : ses rangs se datent ici, avec PREMIER_JOUR, et C21 tient
++//      garde aucun premier jour (`premierJour: null`, D-185) : ses rangs se datent ici, avec PREMIER_JOUR, et C21 tient
+ //      pour servis les textes dont le jour est ouvert à l'heure de l'import. Rien n'est à lier ni à garder en base : le
+ //      calendrier porte déjà ce premier jour, et un autre PREMIER_JOUR déplacerait les textes ouverts (C30, « texte
+ //      ouvert déplacé »).
+diff --git a/jeu/tests/socle/c21-cas-communs.json b/jeu/tests/socle/c21-cas-communs.json
+index 83f99db7..fef6ca06 100644
+--- a/jeu/tests/socle/c21-cas-communs.json
++++ b/jeu/tests/socle/c21-cas-communs.json
+@@ -1,4 +1,4 @@
+-{"format":"elenchos-cas-c21/1","explication":"Cas communs de C21 avec le registre des entrées (D-162 ; D-164 ; D-166 ; D-170), tirés de outils/cas-communs-c21.ts. « base » : les textes du lot de base, réduits à ce que C21 lit (le vote : objet, issue, rejet de procédure) ; « clesDeBase » : leurs clés de formes (aucun ne porte la phrase). Les textes d’un cas : ceux du jour de rang 1 à « jours » et les réserves de rang 1 à « reserves » du lot de base, remplacés, par identifiant, par ceux de « textes ». Chaque cas donne aussi le registre (le contenu du fichier entrees.json, en objet JSON, ou null), le premier jour, le jour de jeu de l’import, les lectures (null : celles par défaut), et ce qu’il attend : les clés de formes des textes récrits, l’écart maximal de chaque forme (D-164 point 5 ; D-170 point 3 : les fenêtres de 28 rangs [d, d + 27], d ≥ 1, qui finissent au plus 7 rangs après le dernier rang écrit, où un rang sauté compte comme écrit ; un texte sauté n’entre dans aucun compte ; aucune fenêtre sous 21 rangs écrits, et la carte est vide ; une forme s’écrit « titre:<premier mot> », « objet:<objet> » ou « phrase ») et les constats de C21, « sorte|texte|endroit|motif », dans l’ordre. Un cas avec des déclarations de Contenu (« declarations », absente sinon ; seconde revue, D2) donne le registre d’avant la passe (« avant ») et les listes des options de l’outil (« deplacements », « apresRetrait », « sautes », « retraits ») ; « entrees » est alors le registre qu’en tire la déclaration, tel qu’il s’écrit, et « attendu.declarations » ses refus (« identifiant : raison »), la variante stricte, et les rangs retirés dans la passe (« rangsRetires »), qui restent placés pour C21 sans être écrits au registre. Un outil qui rejoue la déclaration part de « avant » ; un outil qui ne la rejoue pas lit « entrees » et compte « rangsRetires » comme placés. Les jours ouverts sont ceux du jour de jeu de l’import. Un registre lié au serveur (D-182) porte « premierJour »: null : ce qui est servi se compte alors avec le premier jour du cas, et aucun premier jour n’est comparé ; sans jour de jeu de l’import, rien n’est servi. La phrase fixe est inventée.","base":[{"id":"T04","role":"jour","rang":1,"titre":"Robots de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Parkings de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Jardins de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Horloges de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T08","role":"jour","rang":5,"titre":"Ponts de l'essai numéro 5","lignes":["Une mesure inventée pour l'essai numéro 8.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Fontaines de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T10","role":"jour","rang":7,"titre":"Kiosques de l'essai numéro 7","lignes":["Une mesure inventée pour l'essai numéro 10.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T11","role":"jour","rang":8,"titre":"Robots de l'essai numéro 8","lignes":["Une mesure inventée pour l'essai numéro 11.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T12","role":"jour","rang":9,"titre":"Parkings de l'essai numéro 9","lignes":["Une mesure inventée pour l'essai numéro 12.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Jardins de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T14","role":"jour","rang":11,"titre":"Horloges de l'essai numéro 11","lignes":["Une mesure inventée pour l'essai numéro 14.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T15","role":"jour","rang":12,"titre":"Ponts de l'essai numéro 12","lignes":["Une mesure inventée pour l'essai numéro 15.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T16","role":"jour","rang":13,"titre":"Fontaines de l'essai numéro 13","lignes":["Une mesure inventée pour l'essai numéro 16.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T17","role":"jour","rang":14,"titre":"Kiosques de l'essai numéro 14","lignes":["Une mesure inventée pour l'essai numéro 17.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T18","role":"jour","rang":15,"titre":"Robots de l'essai numéro 15","lignes":["Une mesure inventée pour l'essai numéro 18.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T19","role":"jour","rang":16,"titre":"Parkings de l'essai numéro 16","lignes":["Une mesure inventée pour l'essai numéro 19.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T20","role":"jour","rang":17,"titre":"Jardins de l'essai numéro 17","lignes":["Une mesure inventée pour l'essai numéro 20.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T21","role":"jour","rang":18,"titre":"Horloges de l'essai numéro 18","lignes":["Une mesure inventée pour l'essai numéro 21.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T22","role":"jour","rang":19,"titre":"Ponts de l'essai numéro 19","lignes":["Une mesure inventée pour l'essai numéro 22.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T23","role":"jour","rang":20,"titre":"Fontaines de l'essai numéro 20","lignes":["Une mesure inventée pour l'essai numéro 23.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T24","role":"jour","rang":21,"titre":"Kiosques de l'essai numéro 21","lignes":["Une mesure inventée pour l'essai numéro 24.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T25","role":"jour","rang":22,"titre":"Robots de l'essai numéro 22","lignes":["Une mesure inventée pour l'essai numéro 25.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T26","role":"jour","rang":23,"titre":"Parkings de l'essai numéro 23","lignes":["Une mesure inventée pour l'essai numéro 26.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T27","role":"jour","rang":24,"titre":"Jardins de l'essai numéro 24","lignes":["Une mesure inventée pour l'essai numéro 27.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T28","role":"jour","rang":25,"titre":"Horloges de l'essai numéro 25","lignes":["Une mesure inventée pour l'essai numéro 28.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T29","role":"jour","rang":26,"titre":"Ponts de l'essai numéro 26","lignes":["Une mesure inventée pour l'essai numéro 29.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T30","role":"jour","rang":27,"titre":"Fontaines de l'essai numéro 27","lignes":["Une mesure inventée pour l'essai numéro 30.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T31","role":"jour","rang":28,"titre":"Kiosques de l'essai numéro 28","lignes":["Une mesure inventée pour l'essai numéro 31.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T32","role":"jour","rang":29,"titre":"Robots de l'essai numéro 29","lignes":["Une mesure inventée pour l'essai numéro 32.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T33","role":"jour","rang":30,"titre":"Parkings de l'essai numéro 30","lignes":["Une mesure inventée pour l'essai numéro 33.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T34","role":"jour","rang":31,"titre":"Jardins de l'essai numéro 31","lignes":["Une mesure inventée pour l'essai numéro 34.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T35","role":"jour","rang":32,"titre":"Horloges de l'essai numéro 32","lignes":["Une mesure inventée pour l'essai numéro 35.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T36","role":"jour","rang":33,"titre":"Ponts de l'essai numéro 33","lignes":["Une mesure inventée pour l'essai numéro 36.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T37","role":"jour","rang":34,"titre":"Fontaines de l'essai numéro 34","lignes":["Une mesure inventée pour l'essai numéro 37.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T38","role":"jour","rang":35,"titre":"Kiosques de l'essai numéro 35","lignes":["Une mesure inventée pour l'essai numéro 38.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T39","role":"jour","rang":36,"titre":"Robots de l'essai numéro 36","lignes":["Une mesure inventée pour l'essai numéro 39.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T40","role":"jour","rang":37,"titre":"Parkings de l'essai numéro 37","lignes":["Une mesure inventée pour l'essai numéro 40.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T41","role":"jour","rang":38,"titre":"Jardins de l'essai numéro 38","lignes":["Une mesure inventée pour l'essai numéro 41.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T42","role":"jour","rang":39,"titre":"Horloges de l'essai numéro 39","lignes":["Une mesure inventée pour l'essai numéro 42.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T43","role":"jour","rang":40,"titre":"Ponts de l'essai numéro 40","lignes":["Une mesure inventée pour l'essai numéro 43.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T67","role":"reserve","rang":1,"titre":"Lampadaires de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 67.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T68","role":"reserve","rang":2,"titre":"Lampadaires de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 68.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T69","role":"reserve","rang":3,"titre":"Lampadaires de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 69.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}}],"clesDeBase":{"T04":"3bed70fa","T05":"b0ae3a86","T06":"f996b092","T07":"b49fb86f","T08":"52ac4a29","T09":"266902b4","T10":"c992716f","T11":"ea758694","T12":"0cebf526","T13":"bbaa9874","T14":"5c940d71","T15":"3bc7f381","T16":"586805b4","T17":"ea6e6bdd","T18":"3bed70fa","T19":"b0ae3a86","T20":"f996b092","T21":"b49fb86f","T22":"52ac4a29","T23":"266902b4","T24":"c992716f","T25":"ea758694","T26":"0cebf526","T27":"bbaa9874","T28":"5c940d71","T29":"3bc7f381","T30":"586805b4","T31":"ea6e6bdd","T32":"3bed70fa","T33":"b0ae3a86","T34":"f996b092","T35":"b49fb86f","T36":"52ac4a29","T37":"266902b4","T38":"c992716f","T39":"ea758694","T40":"0cebf526","T41":"bbaa9874","T42":"5c940d71","T43":"3bc7f381"},"cas":[
++{"format":"elenchos-cas-c21/1","explication":"Cas communs de C21 avec le registre des entrées (D-162 ; D-164 ; D-166 ; D-170), tirés de outils/cas-communs-c21.ts. « base » : les textes du lot de base, réduits à ce que C21 lit (le vote : objet, issue, rejet de procédure) ; « clesDeBase » : leurs clés de formes (aucun ne porte la phrase). Les textes d’un cas : ceux du jour de rang 1 à « jours » et les réserves de rang 1 à « reserves » du lot de base, remplacés, par identifiant, par ceux de « textes ». Chaque cas donne aussi le registre (le contenu du fichier entrees.json, en objet JSON, ou null), le premier jour, le jour de jeu de l’import, les lectures (null : celles par défaut), et ce qu’il attend : les clés de formes des textes récrits, l’écart maximal de chaque forme (D-164 point 5 ; D-170 point 3 : les fenêtres de 28 rangs [d, d + 27], d ≥ 1, qui finissent au plus 7 rangs après le dernier rang écrit, où un rang sauté compte comme écrit ; un texte sauté n’entre dans aucun compte ; aucune fenêtre sous 21 rangs écrits, et la carte est vide ; une forme s’écrit « titre:<premier mot> », « objet:<objet> » ou « phrase ») et les constats de C21, « sorte|texte|endroit|motif », dans l’ordre. Un cas avec des déclarations de Contenu (« declarations », absente sinon ; seconde revue, D2) donne le registre d’avant la passe (« avant ») et les listes des options de l’outil (« deplacements », « apresRetrait », « sautes », « retraits ») ; « entrees » est alors le registre qu’en tire la déclaration, tel qu’il s’écrit, et « attendu.declarations » ses refus (« identifiant : raison »), la variante stricte, et les rangs retirés dans la passe (« rangsRetires »), qui restent placés pour C21 sans être écrits au registre. Un outil qui rejoue la déclaration part de « avant » ; un outil qui ne la rejoue pas lit « entrees » et compte « rangsRetires » comme placés. Les jours ouverts sont ceux du jour de jeu de l’import. Un registre lié au serveur (D-185) porte « premierJour »: null : ce qui est servi se compte alors avec le premier jour du cas, et aucun premier jour n’est comparé ; sans jour de jeu de l’import, rien n’est servi. La phrase fixe est inventée.","base":[{"id":"T04","role":"jour","rang":1,"titre":"Robots de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Parkings de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Jardins de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Horloges de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T08","role":"jour","rang":5,"titre":"Ponts de l'essai numéro 5","lignes":["Une mesure inventée pour l'essai numéro 8.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Fontaines de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T10","role":"jour","rang":7,"titre":"Kiosques de l'essai numéro 7","lignes":["Une mesure inventée pour l'essai numéro 10.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T11","role":"jour","rang":8,"titre":"Robots de l'essai numéro 8","lignes":["Une mesure inventée pour l'essai numéro 11.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T12","role":"jour","rang":9,"titre":"Parkings de l'essai numéro 9","lignes":["Une mesure inventée pour l'essai numéro 12.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Jardins de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T14","role":"jour","rang":11,"titre":"Horloges de l'essai numéro 11","lignes":["Une mesure inventée pour l'essai numéro 14.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T15","role":"jour","rang":12,"titre":"Ponts de l'essai numéro 12","lignes":["Une mesure inventée pour l'essai numéro 15.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T16","role":"jour","rang":13,"titre":"Fontaines de l'essai numéro 13","lignes":["Une mesure inventée pour l'essai numéro 16.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T17","role":"jour","rang":14,"titre":"Kiosques de l'essai numéro 14","lignes":["Une mesure inventée pour l'essai numéro 17.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T18","role":"jour","rang":15,"titre":"Robots de l'essai numéro 15","lignes":["Une mesure inventée pour l'essai numéro 18.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T19","role":"jour","rang":16,"titre":"Parkings de l'essai numéro 16","lignes":["Une mesure inventée pour l'essai numéro 19.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T20","role":"jour","rang":17,"titre":"Jardins de l'essai numéro 17","lignes":["Une mesure inventée pour l'essai numéro 20.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T21","role":"jour","rang":18,"titre":"Horloges de l'essai numéro 18","lignes":["Une mesure inventée pour l'essai numéro 21.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T22","role":"jour","rang":19,"titre":"Ponts de l'essai numéro 19","lignes":["Une mesure inventée pour l'essai numéro 22.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T23","role":"jour","rang":20,"titre":"Fontaines de l'essai numéro 20","lignes":["Une mesure inventée pour l'essai numéro 23.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T24","role":"jour","rang":21,"titre":"Kiosques de l'essai numéro 21","lignes":["Une mesure inventée pour l'essai numéro 24.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T25","role":"jour","rang":22,"titre":"Robots de l'essai numéro 22","lignes":["Une mesure inventée pour l'essai numéro 25.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T26","role":"jour","rang":23,"titre":"Parkings de l'essai numéro 23","lignes":["Une mesure inventée pour l'essai numéro 26.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T27","role":"jour","rang":24,"titre":"Jardins de l'essai numéro 24","lignes":["Une mesure inventée pour l'essai numéro 27.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T28","role":"jour","rang":25,"titre":"Horloges de l'essai numéro 25","lignes":["Une mesure inventée pour l'essai numéro 28.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T29","role":"jour","rang":26,"titre":"Ponts de l'essai numéro 26","lignes":["Une mesure inventée pour l'essai numéro 29.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T30","role":"jour","rang":27,"titre":"Fontaines de l'essai numéro 27","lignes":["Une mesure inventée pour l'essai numéro 30.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T31","role":"jour","rang":28,"titre":"Kiosques de l'essai numéro 28","lignes":["Une mesure inventée pour l'essai numéro 31.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T32","role":"jour","rang":29,"titre":"Robots de l'essai numéro 29","lignes":["Une mesure inventée pour l'essai numéro 32.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T33","role":"jour","rang":30,"titre":"Parkings de l'essai numéro 30","lignes":["Une mesure inventée pour l'essai numéro 33.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T34","role":"jour","rang":31,"titre":"Jardins de l'essai numéro 31","lignes":["Une mesure inventée pour l'essai numéro 34.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T35","role":"jour","rang":32,"titre":"Horloges de l'essai numéro 32","lignes":["Une mesure inventée pour l'essai numéro 35.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T36","role":"jour","rang":33,"titre":"Ponts de l'essai numéro 33","lignes":["Une mesure inventée pour l'essai numéro 36.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T37","role":"jour","rang":34,"titre":"Fontaines de l'essai numéro 34","lignes":["Une mesure inventée pour l'essai numéro 37.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T38","role":"jour","rang":35,"titre":"Kiosques de l'essai numéro 35","lignes":["Une mesure inventée pour l'essai numéro 38.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T39","role":"jour","rang":36,"titre":"Robots de l'essai numéro 36","lignes":["Une mesure inventée pour l'essai numéro 39.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T40","role":"jour","rang":37,"titre":"Parkings de l'essai numéro 37","lignes":["Une mesure inventée pour l'essai numéro 40.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T41","role":"jour","rang":38,"titre":"Jardins de l'essai numéro 38","lignes":["Une mesure inventée pour l'essai numéro 41.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T42","role":"jour","rang":39,"titre":"Horloges de l'essai numéro 39","lignes":["Une mesure inventée pour l'essai numéro 42.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T43","role":"jour","rang":40,"titre":"Ponts de l'essai numéro 40","lignes":["Une mesure inventée pour l'essai numéro 43.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T67","role":"reserve","rang":1,"titre":"Lampadaires de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 67.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T68","role":"reserve","rang":2,"titre":"Lampadaires de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 68.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T69","role":"reserve","rang":3,"titre":"Lampadaires de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 69.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}}],"clesDeBase":{"T04":"3bed70fa","T05":"b0ae3a86","T06":"f996b092","T07":"b49fb86f","T08":"52ac4a29","T09":"266902b4","T10":"c992716f","T11":"ea758694","T12":"0cebf526","T13":"bbaa9874","T14":"5c940d71","T15":"3bc7f381","T16":"586805b4","T17":"ea6e6bdd","T18":"3bed70fa","T19":"b0ae3a86","T20":"f996b092","T21":"b49fb86f","T22":"52ac4a29","T23":"266902b4","T24":"c992716f","T25":"ea758694","T26":"0cebf526","T27":"bbaa9874","T28":"5c940d71","T29":"3bc7f381","T30":"586805b4","T31":"ea6e6bdd","T32":"3bed70fa","T33":"b0ae3a86","T34":"f996b092","T35":"b49fb86f","T36":"52ac4a29","T37":"266902b4","T38":"c992716f","T39":"ea758694","T40":"0cebf526","T41":"bbaa9874","T42":"5c940d71","T43":"3bc7f381"},"cas":[
+ {"nom":"2-fenetre-vieillie","explication":"T32 (rang 29) entre sans porter « Tramways » : il passe. La fenêtre [2..29] (1 A pour 3 R) donne une note.","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note||premier mot du titre:fenetre:2|forme vieillie"]}},
+ {"nom":"2-sans-registre","explication":"Le même lot sans registre : la règle sur le lot entier le refuse, à la fenêtre [2..29].","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":null,"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["bloquant||premier mot du titre:fenetre:2|forme qui annonce le vote"]}},
+ {"nom":"3-frein-cote-en-exces","explication":"T32 rejeté : [2..29] compte, avec lui, 1 A pour 6 R ; il est du côté en excès : bloqué. [1..28] est en écart sans entrée : note. [2..29], avec lui, a un écart de deux (minimum 3 sur 7, côté le moins nombreux 1).","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"3bed70fa"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"aadc8a9b"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"aadc8a9b"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"}]},"textes":[{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T11","role":"jour","rang":8,"titre":"Tramways de l'essai numéro 8","lignes":["Une mesure inventée pour l'essai numéro 11.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T32","role":"jour","rang":29,"titre":"Tramways de l'essai numéro 29","lignes":["Une mesure inventée pour l'essai numéro 32.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"amendement","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T11":"aadc8a9b","T13":"aadc8a9b","T32":"557464d3"},"ecarts":{"objet:amendement":0,"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":2},"c21":["bloquant|T32|premier mot du titre:fenetre:2|forme qui annonce le vote","note||premier mot du titre:fenetre:1|forme vieillie","note||premier mot du titre:fenetre:2:ecart:2|écart de deux textes ou plus"]}},
+@@ -38,8 +38,8 @@
+ {"nom":"13-servi-corrige","explication":"T13 (rang 10) prend « Tramways » par erratum ; son jour est ouvert : il n’est pas jugé. La fenêtre [2..29] donne sa note.","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":"2027-02-27","lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note||premier mot du titre:fenetre:2|forme vieillie"]}},
+ {"nom":"13-pas-encore-ouvert","explication":"Le même lot, importé avant l’ouverture du jour de T13 : il est rejugé, bloqué à [2..29].","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":"2027-02-24","lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note|T13|entrees:cle|entrée rejugée","bloquant|T13|premier mot du titre:fenetre:2|forme qui annonce le vote"]}},
+ {"nom":"13-servis-non-exemptes","explication":"La lecture de Contenu, qui ne sait pas ce qui est servi : T13 est rejugé, bloqué.","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":"2027-02-27","lectures":{"entreeChangee":"rejugee","servisExemptes":false},"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note|T13|entrees:cle|entrée rejugée","bloquant|T13|premier mot du titre:fenetre:2|forme qui annonce le vote"]}},
+-{"nom":"13-registre-lie-au-serveur","explication":"Le registre ne garde aucun premier jour (\"premierJour\": null) : le contrôle, ici celui du serveur à l’import, compte ce qui est servi avec le sien. Le jour de T13 est ouvert : il n’est pas jugé, comme au cas 13-servi-corrige.","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":"2027-02-27","lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":null,"entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note||premier mot du titre:fenetre:2|forme vieillie"]}},
+-{"nom":"13-registre-lie-sans-jour-de-jeu","explication":"Le même registre, contrôlé sans jour de jeu (l’outil, qui ne connaît pas le premier jour du serveur) : aucun texte n’est tenu pour servi, T13 est rejugé, bloqué à [2..29]. Le serveur, lui, ne le jugerait pas.","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":null,"entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note|T13|entrees:cle|entrée rejugée","bloquant|T13|premier mot du titre:fenetre:2|forme qui annonce le vote"]}},
++{"nom":"13-registre-lie-au-serveur","explication":"Le registre ne garde aucun premier jour (\"premierJour\": null) : le contrôle compte ce qui est servi avec le premier jour qu’on lui donne. Le jour de T13 est ouvert : C21 ne le juge pas, comme au cas 13-servi-corrige. Ce verdict est celui de C21 seul. À l’import, le serveur refuse ce lot avant C21 : la ligne de T13 garde son ancienne clé, et l’outil, qui ne sait pas T13 servi, le rejuge et ne peut pas l’inscrire (cas suivant) : « registre des entrées en retard ».","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":"2027-02-27","lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":null,"entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note||premier mot du titre:fenetre:2|forme vieillie"]}},
++{"nom":"13-registre-lie-sans-jour-de-jeu","explication":"Le même registre, contrôlé sans jour de jeu (l’outil, qui ne connaît pas le premier jour du serveur) : aucun texte n’est tenu pour servi, T13 est rejugé, bloqué à [2..29] ; rien n’est inscrit. La correction ne part pas : le serveur refuserait aussi le lot, son registre étant en retard (la limite de D-185).","jours":29,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":null,"entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"2e2f43b0"},{"id":"T05","rang":2,"rangEntree":2,"cle":"aadc8a9b"},{"id":"T06","rang":3,"rangEntree":3,"cle":"2e2f43b0"},{"id":"T07","rang":4,"rangEntree":4,"cle":"aadc8a9b"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"aadc8a9b"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T04","role":"jour","rang":1,"titre":"Tramways de l'essai numéro 1","lignes":["Une mesure inventée pour l'essai numéro 4.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T05","role":"jour","rang":2,"titre":"Tramways de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Tramways de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Tramways de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Tramways de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T13","role":"jour","rang":10,"titre":"Tramways de l'essai numéro 10","lignes":["Une mesure inventée pour l'essai numéro 13.","Elle ne décrit aucun vrai texte.","Ses effets seraient évalués au bout de trois ans."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false},"erratum":{"date":"2027-02-27","sorte":"repondu","texte":"Le titre inventé est corrigé."}}],"attendu":{"cles":{"T04":"2e2f43b0","T05":"aadc8a9b","T06":"2e2f43b0","T07":"aadc8a9b","T09":"aadc8a9b","T13":"aadc8a9b"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0,"titre:tramways":1},"c21":["note|T13|entrees:cle|entrée rejugée","bloquant|T13|premier mot du titre:fenetre:2|forme qui annonce le vote"]}},
+ {"nom":"phrase-portee","explication":"La phrase aux rangs 2, 4, 6 (R) et 3 (A) ; T33 (rang 30, R) la porte : [3..30] compte 1 A pour 3 R, bloqué. [1..28] donne sa note.","jours":30,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"3bed70fa"},{"id":"T05","rang":2,"rangEntree":2,"cle":"3ebef7a2"},{"id":"T06","rang":3,"rangEntree":3,"cle":"f959dd12"},{"id":"T07","rang":4,"rangEntree":4,"cle":"7e7b6aee"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"b5d6a485"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T05","role":"jour","rang":2,"titre":"Parkings de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Jardins de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Horloges de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Fontaines de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T33","role":"jour","rang":30,"titre":"Parkings de l'essai numéro 30","lignes":["Une mesure inventée pour l'essai numéro 33.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T05":"3ebef7a2","T06":"f959dd12","T07":"7e7b6aee","T09":"b5d6a485","T33":"3ebef7a2"},"ecarts":{"objet:texte":0,"phrase":1,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0},"c21":["bloquant|T33|phrase fixe:fenetre:3|forme qui annonce le vote","note||phrase fixe:fenetre:1|forme vieillie"]}},
+ {"nom":"phrase-non-portee","explication":"T33 ne porte pas la phrase : elle ne le bloque pas.","jours":30,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":"Cette mesure inventée retirerait tout l'article de l'essai.","premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"3bed70fa"},{"id":"T05","rang":2,"rangEntree":2,"cle":"3ebef7a2"},{"id":"T06","rang":3,"rangEntree":3,"cle":"f959dd12"},{"id":"T07","rang":4,"rangEntree":4,"cle":"7e7b6aee"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"b5d6a485"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T05","role":"jour","rang":2,"titre":"Parkings de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Jardins de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Horloges de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Fontaines de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T05":"3ebef7a2","T06":"f959dd12","T07":"7e7b6aee","T09":"b5d6a485"},"ecarts":{"objet:texte":0,"phrase":1,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0},"c21":["note||phrase fixe:fenetre:1|forme vieillie"]}},
+ {"nom":"phrase-non-comptee","explication":"Un registre dont la phrase est null : le serveur ne la compte pas.","jours":30,"reserves":0,"premierJour":"2027-02-15","jourDeJeuImport":null,"lectures":null,"entrees":{"format":"elenchos-entrees/1","phraseFixe":null,"premierJour":"2027-02-15","entrees":[{"id":"T04","rang":1,"rangEntree":1,"cle":"3bed70fa"},{"id":"T05","rang":2,"rangEntree":2,"cle":"b0ae3a86"},{"id":"T06","rang":3,"rangEntree":3,"cle":"f996b092"},{"id":"T07","rang":4,"rangEntree":4,"cle":"b49fb86f"},{"id":"T08","rang":5,"rangEntree":5,"cle":"52ac4a29"},{"id":"T09","rang":6,"rangEntree":6,"cle":"266902b4"},{"id":"T10","rang":7,"rangEntree":7,"cle":"c992716f"},{"id":"T11","rang":8,"rangEntree":8,"cle":"ea758694"},{"id":"T12","rang":9,"rangEntree":9,"cle":"0cebf526"},{"id":"T13","rang":10,"rangEntree":10,"cle":"bbaa9874"},{"id":"T14","rang":11,"rangEntree":11,"cle":"5c940d71"},{"id":"T15","rang":12,"rangEntree":12,"cle":"3bc7f381"},{"id":"T16","rang":13,"rangEntree":13,"cle":"586805b4"},{"id":"T17","rang":14,"rangEntree":14,"cle":"ea6e6bdd"},{"id":"T18","rang":15,"rangEntree":15,"cle":"3bed70fa"},{"id":"T19","rang":16,"rangEntree":16,"cle":"b0ae3a86"},{"id":"T20","rang":17,"rangEntree":17,"cle":"f996b092"},{"id":"T21","rang":18,"rangEntree":18,"cle":"b49fb86f"},{"id":"T22","rang":19,"rangEntree":19,"cle":"52ac4a29"},{"id":"T23","rang":20,"rangEntree":20,"cle":"266902b4"},{"id":"T24","rang":21,"rangEntree":21,"cle":"c992716f"},{"id":"T25","rang":22,"rangEntree":22,"cle":"ea758694"},{"id":"T26","rang":23,"rangEntree":23,"cle":"0cebf526"},{"id":"T27","rang":24,"rangEntree":24,"cle":"bbaa9874"},{"id":"T28","rang":25,"rangEntree":25,"cle":"5c940d71"},{"id":"T29","rang":26,"rangEntree":26,"cle":"3bc7f381"},{"id":"T30","rang":27,"rangEntree":27,"cle":"586805b4"},{"id":"T31","rang":28,"rangEntree":28,"cle":"ea6e6bdd"},{"id":"T32","rang":29,"rangEntree":29,"cle":"3bed70fa"}]},"textes":[{"id":"T05","role":"jour","rang":2,"titre":"Parkings de l'essai numéro 2","lignes":["Une mesure inventée pour l'essai numéro 5.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T06","role":"jour","rang":3,"titre":"Jardins de l'essai numéro 3","lignes":["Une mesure inventée pour l'essai numéro 6.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"adopte","rejetDeProcedure":false}},{"id":"T07","role":"jour","rang":4,"titre":"Horloges de l'essai numéro 4","lignes":["Une mesure inventée pour l'essai numéro 7.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T09","role":"jour","rang":6,"titre":"Fontaines de l'essai numéro 6","lignes":["Une mesure inventée pour l'essai numéro 9.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}},{"id":"T33","role":"jour","rang":30,"titre":"Parkings de l'essai numéro 30","lignes":["Une mesure inventée pour l'essai numéro 33.","Elle ne décrit aucun vrai texte.","Cette mesure inventée retirerait tout l'article de l'essai."],"vote":{"objet":"texte","issue":"rejete","rejetDeProcedure":false}}],"attendu":{"cles":{"T05":"b0ae3a86","T06":"f996b092","T07":"b49fb86f","T09":"266902b4","T33":"b0ae3a86"},"ecarts":{"objet:texte":0,"titre:fontaines":0,"titre:horloges":0,"titre:jardins":0,"titre:kiosques":0,"titre:parkings":0,"titre:ponts":0,"titre:robots":0},"c21":[]}},
+diff --git a/jeu/tests/socle/textes-entrees-sans-base.test.ts b/jeu/tests/socle/textes-entrees-sans-base.test.ts
+index 0ea88eb3..841a1ad8 100644
+--- a/jeu/tests/socle/textes-entrees-sans-base.test.ts
++++ b/jeu/tests/socle/textes-entrees-sans-base.test.ts
+@@ -18,7 +18,9 @@ import {
+ import { ajouterJours, instantParis, jourDeJeu } from '../../src/serveur/horloge.ts';
+ import { desaccordsDesSautes, jourDeJeuDuRang, lireReglagesTextes, RACINE_DU_JEU } from '../../src/serveur/textes.ts';
+ import { assainir } from '../../src/serveur/journal.ts';
+-import { controlerLesTextes, ecrireLesInscriptions, optionsDeLaLigne } from '../../outils/controle-textes.ts';
++import {
++  controlerLesTextes, ecrireLesInscriptions, FICHIER_DES_BORNES, lireBornes, optionsDeLaLigne, type OptionsOutil,
++} from '../../outils/controle-textes.ts';
+ import {
+   casCommuns, ecrit, FICHIER_DES_CAS, fichierDesCas, idDuRang, lotDuCas, lotVieilli, ouvertAu, P, PHRASE_INVENTEE, reduit, registreDe, rejouer, type Cas,
+ } from '../../outils/cas-communs-c21.ts';
+@@ -29,6 +31,9 @@ const CAS = casCommuns();
+  *  lui, l'outil lirait l'horloge, et ces tests échoueraient dès que s'ouvrirait un jour du lot inventé (seconde revue,
+  *  D8 : la fabrication chez l'hébergeur les lance). */
+ const AVANT_P = instantParis(ajouterJours(P, -1), 12, 0);
++/** Les bornes du premier jour des lots inventés (D-185) : le premier jour P, les deux. Celles du fichier versionné sont
++ *  celles du vrai lot, en décembre 2026 ; les tests de l'outil qui ne les nomment pas les donnent. */
++const BORNES_P = { plusTot: P, plusTard: P } as const;
+ const cas = (nom: string): Cas => {
+   const c = CAS.find((x) => x.nom === nom);
+   assert.ok(c, nom);
+@@ -153,7 +158,7 @@ describe('C21 avec le registre des entrées (D-162)', () => {
+       l({ saute: false }), l({ note: 'x' }), { ...bon, entrees: [{ id: 'T04', rang: 1, cle: '0123abcd' }] },
+       { ...bon, entrees: [{ id: 'T04', rang: 1, rangEntree: 1 }] },
+     ];
+-    // Le premier jour : `null` (le registre lié au serveur, D-182), ou une date valide « AAAA-MM-JJ » (la forme d'avant ;
++    // Le premier jour : `null` (le registre lié au serveur, D-185), ou une date valide « AAAA-MM-JJ » (la forme d'avant ;
+     // seconde revue, D6) ; la clé est toujours là.
+     const { premierJour: _p, ...sansPremierJour } = bon;
+     mauvais.push(sansPremierJour, { ...bon, premierJour: '' }, { ...bon, premierJour: '2027-02-30' }, { ...bon, premierJour: '15-02-2027' },
+@@ -588,14 +593,14 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       const fEntrees = join(dossier, 'entrees.json');
+       const lancer = (lot: FichierTextes, args: string[]) => {
+         writeFileSync(fLot, JSON.stringify(lot));
+-        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant: AVANT_P });
++        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant: AVANT_P, bornes: BORNES_P });
+       };
+       // Un premier registre demande la phrase fixe.
+       let r = lancer(lotVieilli(28), ['--inscrire-entrees']);
+       assert.ok(r.problemes.some((x) => x.includes('--phrase-fixe')));
+       assert.equal(ecrireLesInscriptions(r), 0);
+       assert.equal(existsSync(fEntrees), false);
+-      // Le socle ne prend pas de premier jour : le registre est lié au serveur (D-182). Tapé, il est refusé.
++      // Le socle ne prend pas de premier jour : le registre est lié au serveur (D-185). Tapé, il est refusé.
+       r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--premier-jour', P]);
+       assert.ok(r.problemes.some((x) => x.includes('le registre prend le premier jour du serveur')));
+       assert.equal(ecrireLesInscriptions(r), 0);
+@@ -609,8 +614,13 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+         ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)']);
+       assert.deepEqual(lancer(lotVieilli(28), ['--premier-jour', '--comptes']).problemes, ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)']);
+       assert.equal(existsSync(fEntrees), false);
+-      // Le socle : le lot de 28 jours, accepté par la règle d'avant ; le registre ne garde aucun premier jour.
++      // Le socle exige la liste de Contenu (`--phrase-attendue`, vide s'il n'y en a aucun) : sans elle, rien n'est inscrit.
+       r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE]);
++      assert.ok(r.problemes.some((x) => x.includes('le socle demande --phrase-attendue')));
++      assert.equal(ecrireLesInscriptions(r), 0);
++      assert.equal(existsSync(fEntrees), false);
++      // Le socle : le lot de 28 jours, accepté par la règle d'avant ; le registre ne garde aucun premier jour.
++      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--phrase-attendue', '']);
+       assert.deepEqual(r.problemes, []);
+       assert.equal(ecrireLesInscriptions(r), 1);
+       assert.equal(readFileSync(fEntrees, 'utf8'), ecrireEntrees({ ...lireEntrees(Buffer.from(cas('2-fenetre-vieillie').entrees!))!, premierJour: null }));
+@@ -642,28 +652,26 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       assert.equal(ecrireLesInscriptions(r), 1);
+       assert.equal(readFileSync(fEntrees, 'utf8'), ecrireEntrees({ ...registreDe(lotVieilli(29), 29), premierJour: null }));
+       assert.ok(lancer(lotVieilli(29), ['--premier-jour', P]).lignes.some((x) => x.includes('Servis : registre lié au serveur')));
+-      // La forme d'avant (un registre qui garde un premier jour, écrit ici à la main ; l'outil n'en écrit plus) suit sa
+-      // règle : l'inscription demande le premier jour, pour savoir quels textes sont servis.
++      // La forme d'avant (un registre qui garde un premier jour, écrit ici à la main) est lue, jamais réécrite : l'outil
++      // refuse d'y inscrire, avec ou sans premier jour, et rien n'est inscrit (D-185).
+       writeFileSync(fEntrees, ecrireEntrees(registreDe(lotVieilli(28), 28)));
+-      assert.ok(lancer(lotVieilli(29), ['--inscrire-entrees']).problemes.some((x) => x.includes('--premier-jour')));
+-      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', P]);
+-      assert.deepEqual(r.problemes, []);
+-      assert.equal(ecrireLesInscriptions(r), 1);
+-      assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.size, 29);
+-      assert.equal(readFileSync(fEntrees, 'utf8'), ecrireEntrees(registreDe(lotVieilli(29), 29)));
+-      assert.equal(lireEntrees(readFileSync(fEntrees))?.premierJour, P);
+-      // Un autre premier jour que celui du registre est refusé, et rien n'est inscrit (seconde revue, D6) : dix jours
+-      // trop tôt, il ferait tenir pour servis des textes qui ne le sont pas.
+       const garde = readFileSync(fEntrees, 'utf8');
+-      r = lancer(lotVieilli(29), ['--inscrire-entrees', '--premier-jour', ajouterJours(P, -10)]);
+-      assert.ok(r.problemes.some((x) => x.includes('premier jour différent du registre')));
+-      assert.equal(ecrireLesInscriptions(r), 0);
+-      assert.equal(readFileSync(fEntrees, 'utf8'), garde);
++      for (const args of [['--inscrire-entrees'], ['--inscrire-entrees', '--premier-jour', P]]) {
++        r = lancer(lotVieilli(29), args);
++        assert.ok(r.problemes.some((x) => x.includes("ce registre garde un premier jour (forme d'avant) ; l'outil n'y inscrit rien")), args.join(' '));
++        assert.equal(ecrireLesInscriptions(r), 0);
++        assert.equal(readFileSync(fEntrees, 'utf8'), garde);
++      }
++      // Au contrôle, elle suit sa règle : un autre premier jour que le sien est refusé (seconde revue, D6) ; dix jours trop
++      // tôt, il ferait tenir pour servis des textes qui ne le sont pas.
++      writeFileSync(fEntrees, ecrireEntrees(registreDe(lotVieilli(29), 29)));
++      assert.ok(lancer(lotVieilli(29), ['--premier-jour', ajouterJours(P, -10)]).problemes.some((x) => x.includes('premier jour différent du registre')));
++      assert.deepEqual(lancer(lotVieilli(29), ['--premier-jour', P]).problemes, []);
+       // L'outil écrit ce qu'il tient pour servi, en nombres : rien la veille du premier jour ; douze textes à 18h05 le
+       // onzième jour après lui (le jour du rang 12 vient de s'ouvrir).
+       const servis = (n: number) => `  Servis : ${n} textes tenus pour servis, jusqu’au rang ${n}, et 0 textes sautés, au premier jour donné et à l’heure du contrôle.`;
+       assert.ok(lancer(lotVieilli(29), ['--premier-jour', P]).lignes.includes(servis(0)));
+-      assert.ok(controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant: instantParis(ajouterJours(P, 11), 18, 5) }).lignes.includes(servis(12)));
++      assert.ok(controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant: instantParis(ajouterJours(P, 11), 18, 5), bornes: BORNES_P }).lignes.includes(servis(12)));
+       assert.ok(!lancer(lotVieilli(29), []).lignes.some((x) => x.includes('Servis')));
+       // La suite, sur le registre lié au serveur.
+       writeFileSync(fEntrees, ecrireEntrees({ ...registreDe(lotVieilli(29), 29), premierJour: null }));
+@@ -701,7 +709,7 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+         assert.equal(ecrireLesInscriptions(r), 0);
+       }
+       assert.equal(existsSync(fEntrees), false);
+-      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', "E\u0301cluse inventée de l'essai."]);
++      r = lancer(lotVieilli(28), ['--inscrire-entrees', '--phrase-fixe', "E\u0301cluse inventée de l'essai.", '--phrase-attendue', '']);
+       assert.deepEqual(r.problemes, []);
+       ecrireLesInscriptions(r);
+       assert.equal(lireEntrees(readFileSync(fEntrees))?.phraseFixe, "Écluse inventée de l'essai.");
+@@ -720,37 +728,64 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+     }
+   });
+ 
+-  test('un texte sauté déclaré garde sa marque d’une inscription à l’autre ; l’horloge de la machine dit ce qui est servi', () => {
++  test('un texte déclaré sauté, sur le registre lié au serveur : son jour doit être ouvert avec la borne la plus tard (D-185) ; sa marque reste d’une inscription à l’autre', () => {
+     const dossier = mkdtempSync(join(tmpdir(), 'backend-entrees-'));
+     try {
+       const c = cas('saute-y-rejete');
+       const fLot = join(dossier, 'lot.json');
+       const fEntrees = join(dossier, 'entrees.json');
+       writeFileSync(fLot, JSON.stringify(c.lot));
+-      writeFileSync(fEntrees, ecrireEntrees(registreDe(c.lot, 31)));
+-      const maintenant = instantParis(ajouterJours(P, 31), 18, 5);
+-      let r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant, inscrireEntrees: true, sautes: [idDuRang(32)] });
++      const lie31 = ecrireEntrees({ ...registreDe(c.lot, 31), premierJour: null });
++      writeFileSync(fEntrees, lie31);
++      // Les bornes : P - 1 et P. À 18h05 le jour civil P + 31, le jour du rang 32 est ouvert avec les deux ; à 17h59, avec
++      // la plus tôt seulement.
++      const bornes = { plusTot: ajouterJours(P, -1), plusTard: P };
++      const ouvert32 = instantParis(ajouterJours(P, 31), 18, 5);
++      const entreDeux = instantParis(ajouterJours(P, 31), 17, 59);
++      const lancer = (maintenant: Date, o: Partial<OptionsOutil> = {}) =>
++        controlerLesTextes({ fichiers: [fLot], bornes, maintenant, inscrireEntrees: true, ...o });
++      // Trop tôt pour la borne la plus tard : refusé, et rien n'est inscrit. Le serveur, avec ce premier jour, refuserait
++      // le lot (« sauté avant son jour », tests/socle/textes-entrees.test.ts) ; l'outil le voit avant.
++      for (const maintenant of [entreDeux, instantParis(ajouterJours(P, 20), 12, 0)]) {
++        const r = lancer(maintenant, { sautes: [idDuRang(32)] });
++        assert.ok(r.problemes.includes(`textes, ${fLot} : textes déclarés sautés avant leur jour, avec la borne la plus tard du premier jour (${P}) : [${idDuRang(32)}]`),
++          r.problemes.join('\n'));
++        assert.equal(ecrireLesInscriptions(r), 0);
++        assert.equal(readFileSync(fEntrees, 'utf8'), lie31);
++      }
++      assert.ok(lancer(entreDeux, { sautes: [idDuRang(32)], comptes: true }).problemes
++        .includes(`textes, ${fLot} : 1 textes déclarés sautés avant leur jour (borne la plus tard du premier jour)`));
++      // Ouvert avec les deux bornes : le texte sauté est inscrit, et sa marque reste à l'inscription suivante.
++      let r = lancer(ouvert32, { sautes: [idDuRang(32)] });
+       assert.deepEqual(r.problemes, []);
++      assert.ok(r.lignes.includes(`  Entrées : déplacements déclarés [], après un retrait [], textes sautés déclarés [${idDuRang(32)}], retraits déclarés [].`));
+       ecrireLesInscriptions(r);
+       assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.get(idDuRang(32))?.saute, true);
+-      r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant, inscrireEntrees: true });
++      r = lancer(ouvert32);
+       assert.deepEqual(r.problemes, []);
+       ecrireLesInscriptions(r);
+       assert.equal(lireEntrees(readFileSync(fEntrees))?.entrees.get(idDuRang(32))?.saute, true);
+-      // Sans déclaration, un texte d'un jour ouvert sans ligne fait échouer l'inscription (revue, B2).
+-      writeFileSync(fEntrees, ecrireEntrees(registreDe(c.lot, 31)));
+-      r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant, inscrireEntrees: true });
+-      assert.ok(r.problemes.some((x) => x.includes('à déclarer sauté')));
+-      assert.equal(ecrireLesInscriptions(r), 0);
+-      // À 17h59, le jour 32 n'est pas ouvert : un texte sauté y est refusé.
+-      r = controlerLesTextes({ fichiers: [fLot], premierJour: P, maintenant: instantParis(ajouterJours(P, 31), 17, 59) });
+-      assert.ok(r.problemes.length > 0);
++      // Un registre dont un texte sauté n'a pas son jour ouvert avec la borne la plus tard fait aussi échouer le simple
++      // contrôle (`npm run controle`).
++      assert.ok(controlerLesTextes({ fichiers: [fLot], bornes, maintenant: entreDeux }).problemes.some((x) => x.includes('sautés avant leur jour')));
++      assert.deepEqual(controlerLesTextes({ fichiers: [fLot], bornes, maintenant: ouvert32 }).problemes, []);
++      // Sans déclaration, l'outil ne dit pas ce qui est servi : le texte du rang 32 entre, et il est jugé, à toute heure.
++      // Au rang dont le jour est ouvert avec une borne et pas avec l'autre, la note dit de ne pas mettre en ligne ce jour-là.
++      writeFileSync(fEntrees, lie31);
++      const note = `  Bornes du premier jour : [${idDuRang(32)}] touchés au rang 32, ouvert avec la plus tôt et pas avec la plus tard : à ne pas mettre en ligne aujourd'hui.`;
++      r = lancer(entreDeux);
++      assert.ok(r.lignes.includes(note), r.lignes.join('\n'));
++      assert.ok(!r.problemes.some((x) => x.includes('sauté')));
++      assert.ok(!r.lignes.some((x) => x.includes('jour ouvert sans ligne')));
++      assert.ok(lancer(entreDeux, { comptes: true }).lignes
++        .includes('  Bornes du premier jour : 1 textes touchés au rang 32, ouvert avec la plus tôt et pas avec la plus tard : à ne pas mettre en ligne aujourd\'hui.'));
++      assert.ok(!lancer(instantParis(ajouterJours(P, 30), 17, 0)).lignes.some((x) => x.includes('Bornes du premier jour')));
+     } finally {
+       rmSync(dossier, { recursive: true, force: true });
+     }
+   });
+ 
+-  test('le registre lié au serveur (D-182) : le socle sur 31 jours, puis le jour 32, sans que personne ne tape le premier jour', () => {
++  test('le registre lié au serveur (D-185) : le socle sur 31 jours, puis le jour 32, sans que personne ne tape le premier jour', () => {
+     // Un lot qui passe la règle d'avant à 31 jours et la manque à 32 : « Tramways » aux rangs 4 (R), 5 (A), 6 (R), 7 (A) et
+     // 9 (A). Les fenêtres [1..28] à [4..31] comptent 3 A pour 2 R ; [5..32] n'a plus que 3 A pour 1 R, sous le tiers.
+     const vieilliA32 = (jours: number, rang32 = false) => muter(lotDeLancement(lotInvente({ premierJour: P }), jours), (l) => {
+@@ -764,7 +799,7 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       const fEntrees = join(dossier, 'entrees.json');
+       const lancer = (lot: FichierTextes, args: string[], maintenant = AVANT_P) => {
+         writeFileSync(fLot, JSON.stringify(lot));
+-        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant });
++        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant, bornes: BORNES_P });
+       };
+       // Sans registre : 31 jours passent, le trente-deuxième texte bloque, quel qu'il soit (la règle d'avant).
+       assert.deepEqual(lancer(l31, []).problemes, []);
+@@ -802,13 +837,105 @@ describe('l’outil : inscrire les entrées, seulement si le verdict est bon', (
+       assert.deepEqual(lancer(l32, ['--inscrire-entrees'], tard).problemes, []);
+       assert.ok(lancer(l32, ['--inscrire-entrees', '--premier-jour', P], tard).problemes.some((x) => x.includes('premier jour du serveur')));
+       // Le serveur : aucun premier jour n'est comparé ; le sien dit ce qui est servi, et le lot passe à toute heure.
++      // Un texte servi dont la clé a changé (le premier mot du titre du rang 11, un adopté, devenu « Tramways ») : rejugé, il bloque ;
++      // servi, il n'est pas rejugé (D-164 point 1). Le verdict suit donc le premier jour du serveur et son jour de jeu.
++      const corrige = muter(l32, (l) => { l.textes.find((t: any) => t.role === 'jour' && t.rang === 11).titre = "Tramways de l'essai numéro 11"; });
++      assert.equal(controlerLot(corrige, { premierJour: P, jourDeJeuImport: null, entrees: avec32 }).ok, false);
+       for (const premierJour of [ajouterJours(P, -1), P, ajouterJours(P, 1)]) {
+-        for (const jourDeJeuImport of [null, jourDeJeuDuRang(premierJour, 0), jourDeJeuDuRang(premierJour, 31), jourDeJeuDuRang(premierJour, 40)]) {
++        for (const jourDeJeuImport of [null, jourDeJeuDuRang(premierJour, 0), jourDeJeuDuRang(premierJour, 10), jourDeJeuDuRang(premierJour, 11),
++          jourDeJeuDuRang(premierJour, 31), jourDeJeuDuRang(premierJour, 40)]) {
+           const v = controlerLot(l32, { premierJour, jourDeJeuImport, entrees: avec32 });
+           assert.equal(v.ok, true, `${premierJour} ${jourDeJeuImport}`);
+           assert.ok(!v.constats.some((x) => x.motif === 'premier jour différent du registre'));
++          const servi11 = jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, 11) <= jourDeJeuImport;
++          assert.equal(controlerLot(corrige, { premierJour, jourDeJeuImport, entrees: avec32 }).ok, servi11, `corrigé ${premierJour} ${jourDeJeuImport}`);
+         }
+       }
++      // L'outil, qui ne sait pas ce qui est servi, le rejuge toujours : bloqué, il ne peut pas être inscrit, et l'import
++      // refuse alors le lot, « registre des entrées en retard » (la limite de D-185 ; tests/socle/textes-entrees.test.ts).
++      writeFileSync(fEntrees, ecrireEntrees(avec32));
++      const rc = lancer(corrige, ['--inscrire-entrees'], tard);
++      assert.ok(rc.problemes.some((x) => x.includes('C21')));
++      assert.equal(ecrireLesInscriptions(rc), 0);
++      assert.deepEqual(textesEnRetard(corrige, avec32), [corrige.textes.find((t) => t.role === 'jour' && t.rang === 11)!.id]);
++    } finally {
++      rmSync(dossier, { recursive: true, force: true });
++    }
++  });
++
++  test('les bornes du premier jour (D-185) : C26 avec la plus tôt, C27 avec la plus tard, à l’inscription comme au contrôle ; la note du jour où elles diffèrent', () => {
++    // Le fichier versionné : le 21 et le 22 décembre 2026, les deux dates possibles du premier jour (D-182 point 1).
++    assert.deepEqual(lireBornes(readFileSync(join(RACINE_DU_JEU, FICHIER_DES_BORNES))), { plusTot: '2026-12-21', plusTard: '2026-12-22' });
++    const bornes = (x: object) => lireBornes(Buffer.from(JSON.stringify({ format: 'elenchos-bornes-du-premier-jour/1', plusTot: '2026-12-21', plusTard: '2026-12-22', ...x })));
++    assert.notEqual(bornes({}), null);
++    for (const faux of [{ plusTard: '2026-12-20' }, { plusTot: '2026-12-32' }, { plusTard: null }, { format: 'autre' }, { autre: 1 }]) assert.equal(bornes(faux), null, JSON.stringify(faux));
++    assert.equal(lireBornes(Buffer.from('{')), null);
++    // Un lot inventé au vrai premier jour le plus tôt : ses votes précèdent le 21 décembre.
++    const Q = '2026-12-21';
++    const lot = (jours: number, f: (l: any) => void = () => {}) => muter(lotDeLancement(lotInvente({ premierJour: Q }), jours), f);
++    const voteDu = (rang: number, date: string) => (l: any) => { l.textes.find((t: any) => t.role === 'jour' && t.rang === rang).vote.date = date; };
++    const dossier = mkdtempSync(join(tmpdir(), 'backend-bornes-'));
++    try {
++      const fLot = join(dossier, 'lot.json');
++      const fEntrees = join(dossier, 'entrees.json');
++      const avant = instantParis('2026-12-01', 12, 0);
++      // Sans `bornes` : celles du fichier, comme à la ligne de commande et dans `npm run controle`.
++      const lancer = (l: FichierTextes, args: string[], maintenant = avant) => {
++        writeFileSync(fLot, JSON.stringify(l));
++        return controlerLesTextes({ ...optionsDeLaLigne(args), fichiers: [fLot], maintenant });
++      };
++      const c26 = (r: { lignes: string[] }, id: string) => r.lignes.some((x) => x.includes(`C26 (bloquant) ${id} vote.date : vote après le premier jour`));
++      const l31 = lot(31);
++      const id32 = lot(32).textes.find((t) => t.role === 'jour' && t.rang === 32)!.id;
++      let r = lancer(l31, []);
++      assert.deepEqual(r.problemes, []);
++      assert.ok(r.lignes.includes('  Dates : C26 avec la borne la plus tôt du premier jour (2026-12-21), C27 avec la plus tard (2026-12-22).'));
++      // C26 au socle et à l'inscription du jour 32 : un vote du 21 décembre est refusé (la borne la plus tôt), et rien
++      // n'est inscrit ; du 20, il passe. Le serveur, avec le premier jour au 21, refuserait le premier (C26 à l'import).
++      r = lancer(lot(31, voteDu(20, '2026-12-21')), ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--phrase-attendue', '']);
++      assert.ok(c26(r, lot(31).textes.find((t) => t.role === 'jour' && t.rang === 20)!.id) && r.problemes.length > 0);
++      assert.equal(ecrireLesInscriptions(r), 0);
++      r = lancer(l31, ['--inscrire-entrees', '--phrase-fixe', PHRASE_INVENTEE, '--phrase-attendue', '']);
++      assert.deepEqual(r.problemes, []);
++      assert.equal(ecrireLesInscriptions(r), 1);
++      const socle = readFileSync(fEntrees, 'utf8');
++      r = lancer(lot(32, voteDu(32, '2026-12-21')), ['--inscrire-entrees']);
++      assert.ok(c26(r, id32) && r.problemes.length > 0);
++      assert.equal(ecrireLesInscriptions(r), 0);
++      assert.equal(readFileSync(fEntrees, 'utf8'), socle);
++      // Tapé pour un contrôle, un premier jour remplace les bornes : au 22, le vote du 21 passe C26.
++      assert.ok(!c26(lancer(lot(32, voteDu(32, '2026-12-21')), ['--premier-jour', '2026-12-22']), id32));
++      r = lancer(lot(32, voteDu(32, '2026-12-20')), ['--inscrire-entrees']);
++      assert.deepEqual(r.problemes, []);
++      // C27 avec la borne la plus tard : le texte du rang 30, voté le 20 juillet 2024, est servi le 20 janvier 2027 avec le
++      // premier jour au 21 décembre (moins de 30 mois), le 21 janvier avec le 22 (plus de 30 mois) : à confirmer, donc
++      // bloquant sans confirmation de Contenu ; au 21, seul le relevé de 18 mois reste.
++      writeFileSync(fEntrees, socle);
++      const vieux = lot(31, voteDu(30, '2024-07-20'));
++      const id30 = vieux.textes.find((t) => t.role === 'jour' && t.rang === 30)!.id;
++      r = lancer(vieux, ['--inscrire-entrees']);
++      assert.ok(r.lignes.some((x) => x.includes(`C27 (à confirmer) ${id30} vote.date:30-mois`)), r.lignes.join('\n'));
++      assert.ok(r.problemes.length > 0);
++      assert.equal(ecrireLesInscriptions(r), 0);
++      r = lancer(vieux, ['--premier-jour', Q]);
++      assert.ok(!r.lignes.some((x) => x.includes('30-mois')) && r.lignes.some((x) => x.includes(`C27 (à confirmer) ${id30} vote.date `)), r.lignes.join('\n'));
++      // La note du jour où les bornes diffèrent : le jour du rang 32 s'ouvre le jeudi 21 janvier 2027 à 18h avec le
++      // premier jour au 21 décembre, le vendredi 22 à 18h avec le 22. Le texte du rang 32 inscrit entre les deux : la note
++      // dit de ne pas mettre en ligne ce jour-là ; avant, rien. Elle ne dit jamais qu'un texte est servi : après les deux
++      // ouvertures, rien non plus (le serveur tranche à l'import).
++      const note = (x: string) => x.includes('Bornes du premier jour') && x.includes('à ne pas mettre en ligne aujourd');
++      for (const [jour, heure, attendue] of [['2027-01-21', 17, false], ['2027-01-21', 18, true], ['2027-01-22', 17, true], ['2027-01-22', 18, false]] as const) {
++        r = lancer(lot(32), ['--inscrire-entrees'], instantParis(jour, heure, 5));
++        assert.deepEqual(r.problemes, []);
++        assert.equal(r.lignes.some(note), attendue, `${jour} ${heure}h05`);
++      }
++      // Un texte qui ne change pas à ce rang ne la donne pas.
++      r = lancer(lot(32), ['--inscrire-entrees']);
++      ecrireLesInscriptions(r);
++      assert.ok(!lancer(lot(32), [], instantParis('2027-01-21', 18, 5)).lignes.some(note));
++      // Des bornes illisibles : rien n'est contrôlé ni inscrit.
++      assert.deepEqual(controlerLesTextes({ fichiers: [fLot], bornes: { plusTot: '2026-12-22', plusTard: '2026-12-21' } }).problemes,
++        [`textes : bornes du premier jour illisibles (${FICHIER_DES_BORNES})`]);
+     } finally {
+       rmSync(dossier, { recursive: true, force: true });
+     }
+diff --git a/jeu/tests/socle/textes-entrees.test.ts b/jeu/tests/socle/textes-entrees.test.ts
+index f6e7f30a..541ab6c5 100644
+--- a/jeu/tests/socle/textes-entrees.test.ts
++++ b/jeu/tests/socle/textes-entrees.test.ts
+@@ -6,18 +6,20 @@
+ // (« T64 ») est celui du jour de jeu du samedi 17 avril, qui s'ouvre le vendredi 16 avril à 18h, heure de Paris.
+ 
+ import assert from 'node:assert/strict';
+-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
++import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { after, before, describe, test } from 'node:test';
+ import type pg from 'pg';
+ import type { FichierTextes } from '../../src/contrat.ts';
+ import type { ModeRoles } from '../../src/serveur/config.ts';
+-import { cleDeFormes, ecrireEntrees, empreinteDuTexte, type RegistreDesEntrees } from '../../src/serveur/controles-textes.ts';
+-import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
++import { cleDeFormes, ecrireEntrees, empreinteDuTexte, lireEntrees, type RegistreDesEntrees } from '../../src/serveur/controles-textes.ts';
++import { ajouterJours, horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+ import { creerJournal } from '../../src/serveur/journal.ts';
+ import { importerAuDemarrage, importerLot, lireReglagesTextes, type EntreeImport, type ResultatImport } from '../../src/serveur/textes.ts';
+-import { lotInvente } from '../../outils/lot-invente.ts';
++import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
++import { controlerLesTextes, ecrireLesInscriptions, type BornesDuPremierJour } from '../../outils/controle-textes.ts';
++import { PHRASE_INVENTEE } from '../../outils/cas-communs-c21.ts';
+ import { baseDeTest, type BaseDeTest } from './aides.ts';
+ 
+ const P = '2027-02-15';
+@@ -35,7 +37,7 @@ const COURT = (() => {
+ })();
+ 
+ /** Le registre d'un lot : une ligne par texte du jour, à son rang ; `sautes` marqués sautés. La phrase n'est pas comptée.
+- *  `premierJour` : celui de la forme d'avant, ou `null`, le registre lié au serveur (D-182). */
++ *  `premierJour` : celui de la forme d'avant, ou `null`, le registre lié au serveur (D-185). */
+ function registre(lot: FichierTextes, sautes: readonly string[] = [], premierJour: string | null = P): RegistreDesEntrees {
+   return {
+     phraseFixe: null,
+@@ -46,6 +48,17 @@ function registre(lot: FichierTextes, sautes: readonly string[] = [], premierJou
+   };
+ }
+ 
++/** Une copie du lot, changée par `f`, ses empreintes refaites. */
++function muter(lot: FichierTextes, f: (l: any) => void): FichierTextes {
++  const copie = structuredClone(lot) as any;
++  f(copie);
++  for (const t of copie.textes) t.empreinte = empreinteDuTexte(t);
++  return copie as FichierTextes;
++}
++const lie = (lot: FichierTextes, sautes: readonly string[] = []) => registre(lot, sautes, null);
++/** Les bornes du premier jour pour les lots inventés (D-185) : P, ou P et le lendemain. */
++const BORNES_P: BornesDuPremierJour = { plusTot: P, plusTard: P };
++
+ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+   describe(`le registre des entrées à l’import, mode « ${mode} »`, () => {
+     let base: BaseDeTest;
+@@ -138,8 +151,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       assert.ok((await jours()).includes(JOUR_61));
+     });
+ 
+-    test('le registre lié au serveur (D-182) : ses rangs se datent avec le PREMIER_JOUR de l’import ; rien n’est à lier en base', async () => {
+-      const lie = (lot: FichierTextes, sautes: readonly string[] = []) => registre(lot, sautes, null);
++    test('le registre lié au serveur (D-185) : ses rangs se datent avec le PREMIER_JOUR de l’import ; rien n’est à lier en base', async () => {
+       await viderLaBase();
+       // Le lot en ligne, importé sans registre (la règle d'avant), puis le socle, qui ne change rien en base.
+       assert.equal((await importer(COURT, AVANT)).issue, 'importe');
+@@ -168,6 +180,125 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       assert.ok(!(await jours()).includes(JOUR_61));
+     });
+ 
++    test('un texte déclaré sauté sur le registre lié au serveur : l’outil le refuse quand le serveur refuserait, « sauté avant son jour » (D-185)', async () => {
++      await viderLaBase();
++      assert.equal((await importer(COURT, AVANT, { entrees: lie(COURT) })).issue, 'importe');
++      const dossier = mkdtempSync(join(tmpdir(), 'backend-sautes-'));
++      try {
++        const fLot = join(dossier, 'lot.json');
++        const fEntrees = join(dossier, 'entrees.json');
++        writeFileSync(fLot, JSON.stringify(LONG));
++        writeFileSync(fEntrees, ecrireEntrees(lie(COURT)));
++        const outil = (maintenant: Date, bornes: BornesDuPremierJour) =>
++          controlerLesTextes({ fichiers: [fLot], bornes, maintenant, sautes: ['T64'], inscrireEntrees: true });
++        const tropTot = (r: { problemes: string[] }) => r.problemes.some((x) => x.includes('textes déclarés sautés avant leur jour') && x.includes('[T64]'));
++        // À 17h le 16 avril, le jour du rang 61 n'est pas ouvert : l'outil refuse la déclaration, et rien n'est inscrit ;
++        // le serveur refuse le même registre, écrit à la main.
++        let r = outil(AVANT_18H, BORNES_P);
++        assert.ok(tropTot(r), r.problemes.join('\n'));
++        assert.equal(ecrireLesInscriptions(r), 0);
++        await refuse(importer(LONG, AVANT_18H, { entrees: lie(LONG, ['T64']) }), 'sauté avant son jour');
++        // À 18h05, ouvert pour le serveur (premier jour P), mais pas avec une borne plus tard d'un jour : l'outil refuse
++        // encore. Il est plus exigeant que le serveur, jamais moins.
++        r = outil(APRES_18H, { plusTot: P, plusTard: ajouterJours(P, 1) });
++        assert.ok(tropTot(r));
++        assert.equal(ecrireLesInscriptions(r), 0);
++        // Ouvert avec les deux bornes : l'outil inscrit, et le serveur importe le registre inscrit ; le jour reste vide.
++        r = outil(APRES_18H, BORNES_P);
++        assert.deepEqual(r.problemes, []);
++        assert.equal(ecrireLesInscriptions(r), 1);
++        const inscrit = lireEntrees(readFileSync(fEntrees))!;
++        assert.deepEqual([inscrit.premierJour, inscrit.entrees.get('T64')?.saute], [null, true]);
++        const x = await importer(LONG, APRES_18H, { entrees: inscrit });
++        assert.equal(x.issue, 'importe');
++        if (x.issue === 'importe') assert.equal(x.sautes, 1);
++        assert.ok(!(await jours()).includes(JOUR_61));
++      } finally {
++        rmSync(dossier, { recursive: true, force: true });
++      }
++    });
++
++    test('un texte servi corrigé dont la clé change : l’import refuse, « registre des entrées en retard » ; le jeu garde le lot précédent (la limite de D-185)', async () => {
++      await viderLaBase();
++      assert.equal((await importer(COURT, AVANT, { entrees: lie(COURT) })).issue, 'importe');
++      // Le texte du rang 10, servi depuis le 24 février : le premier mot de son titre change, donc sa clé de formes.
++      const corrige = muter(COURT, (l) => { const t = l.textes.find((x: any) => x.role === 'jour' && x.rang === 10); t.titre = `Corrigé ${t.titre}`; });
++      const t10 = corrige.textes.find((t) => t.role === 'jour' && t.rang === 10)!;
++      assert.notEqual(cleDeFormes(t10, null), lie(COURT).entrees.get(t10.id)?.cle);
++      // Le registre que l'outil n'a pas pu réinscrire (il rejuge le texte, qu'il ne sait pas servi) : refusé.
++      await refuse(importer(corrige, AVANT_18H, { entrees: lie(COURT) }), 'registre des entrées en retard');
++      // Le lot d'avant, avec son registre, passe toujours.
++      assert.equal((await importer(COURT, AVANT_18H, { entrees: lie(COURT) })).issue, 'inchange');
++    });
++
++    test('l’import au démarrage lit un registre lié au serveur sur le disque (« premierJour »: null) : importé, puis inchangé, puis refusé au journal (D-185)', async () => {
++      await viderLaBase();
++      assert.equal((await importer(COURT, AVANT, { entrees: lie(COURT) })).issue, 'importe');
++      const dossier = mkdtempSync(join(tmpdir(), 'backend-entrees-'));
++      try {
++        const lignes: string[] = [];
++        const journal = creerJournal((t) => lignes.push(t));
++        const fichier = join(dossier, 'lot.json');
++        writeFileSync(fichier, JSON.stringify(LONG));
++        const reglages = lireReglagesTextes({ FICHIER_TEXTES: fichier, PREMIER_JOUR: P }, { enLigne: false });
++        writeFileSync(reglages.entrees, ecrireEntrees(lie(LONG)));
++        assert.ok(readFileSync(reglages.entrees, 'utf8').includes('"premierJour": null'));
++        const d = (instant: Date) => ({ urlBase: base.urlProprietaire, modeRoles: mode, reglages, enLigne: false, journal, schema: base.schema, horloge: horlogeReglable(instant) });
++        assert.equal((await importerAuDemarrage(d(AVANT_18H))).issue, 'importe');
++        assert.ok((await jours()).includes(JOUR_61));
++        assert.equal((await importerAuDemarrage(d(APRES_18H))).issue, 'inchange');
++        // Une base où le jour 61 s'est ouvert vide : le même registre, sans le texte déclaré sauté, est refusé.
++        await viderLaBase();
++        assert.equal((await importer(COURT, AVANT, { entrees: lie(COURT) })).issue, 'importe');
++        assert.equal((await importerAuDemarrage(d(APRES_18H))).issue, 'refuse');
++        const lu = lignes.map((l) => JSON.parse(l) as Record<string, unknown>);
++        assert.deepEqual(lu.map((l) => [l.detail, l.erreur ?? null, l.motif ?? null]), [
++          ['textes importes', null, null], ['textes inchanges', null, null], ['textes refuses', 'C21', 'texte sauté non déclaré'],
++        ]);
++      } finally {
++        rmSync(dossier, { recursive: true, force: true });
++      }
++    });
++
++    test('un lot de lancement de 31 jours, puis de 32 : sans registre, le jour 32 est refusé ; avec le socle et le registre de l’outil, importé (D-185)', async () => {
++      // « Tramways » aux rangs 4 (R), 5 (A), 6 (R), 7 (A) et 9 (A) : la règle d'avant passe à 31 jours et bloque à 32
++      // (tests/socle/textes-entrees-sans-base.test.ts).
++      const vieilliA32 = (n: number) => muter(lotDeLancement(lotInvente({ premierJour: P }), n), (l) => {
++        for (const r of [4, 5, 6, 7, 9]) l.textes.find((t: any) => t.role === 'jour' && t.rang === r).titre = `Tramways de l'essai numéro ${r}`;
++      });
++      const l31 = vieilliA32(31);
++      const l32 = vieilliA32(32);
++      await viderLaBase();
++      assert.equal((await importer(l31, AVANT)).issue, 'importe');
++      const sans = await importer(l32, AVANT);
++      assert.deepEqual(sans.issue === 'refuse' ? sans.controle : null, 'C21');
++      const dossier = mkdtempSync(join(tmpdir(), 'backend-lancement-'));
++      try {
++        const fLot = join(dossier, 'lot.json');
++        const fEntrees = join(dossier, 'entrees.json');
++        const outil = (lot: FichierTextes, o: Parameters<typeof controlerLesTextes>[0] = {}) => {
++          writeFileSync(fLot, JSON.stringify(lot));
++          const r = controlerLesTextes({ fichiers: [fLot], bornes: BORNES_P, maintenant: AVANT, inscrireEntrees: true, ...o });
++          assert.deepEqual(r.problemes, []);
++          assert.equal(ecrireLesInscriptions(r), 1);
++          return lireEntrees(readFileSync(fEntrees))!;
++        };
++        // Le socle, sur les 31 jours en ligne : rien ne change en base.
++        const socle = outil(l31, { phraseFixe: PHRASE_INVENTEE, phraseAttendue: [] });
++        assert.deepEqual([socle.premierJour, socle.entrees.size], [null, 31]);
++        assert.equal((await importer(l31, AVANT, { entrees: socle })).issue, 'inchange');
++        // Le jour 32, jugé à l'entrée par l'outil et inscrit : importé ; le jour du rang 32 est au calendrier.
++        const avec32 = outil(l32);
++        assert.equal(avec32.entrees.size, 32);
++        assert.equal((await importer(l32, AVANT, { entrees: avec32 })).issue, 'importe');
++        assert.ok((await jours()).includes(ajouterJours(P, 32)));
++        // Le registre du socle, en retard d'une ligne : refusé.
++        await refuse(importer(l32, AVANT, { entrees: socle }), 'registre des entrées en retard');
++      } finally {
++        rmSync(dossier, { recursive: true, force: true });
++      }
++    });
++
+     test('l’import au démarrage : le motif d’un refus au journal ; un registre que le système ne lit pas vaut illisible', async () => {
+       await viderLaBase();
+       assert.equal((await importer(COURT, AVANT)).issue, 'importe');
+diff --git a/jeu/textes/FORMAT.md b/jeu/textes/FORMAT.md
+index 660e8780..867d8b82 100644
+--- a/jeu/textes/FORMAT.md
++++ b/jeu/textes/FORMAT.md
+@@ -162,14 +162,17 @@ Ils tournent à chaque changement du fichier, dans le contrôle du code (`npm ru
+   "entrees": [{ "id": "T12", "rang": 9, "rangEntree": 9, "cle": "1a2b3c4d" }] }
+ ```
+ 
+-- **Les clés, toutes obligatoires, aucune autre.** `phraseFixe` : la chaîne exacte de la phrase fixe, non vide, en NFC, ou `null` si le serveur ne la compte pas. `premierJour` : `null`, toujours, dans le registre qu'écrit l'outil : le registre est lié au serveur, qui date ses rangs avec son propre réglage `PREMIER_JOUR`, que personne ne lit ni ne tape (D-182). Une date valide « AAAA-MM-JJ » reste lisible (la forme d'avant : registres d'essai, cas communs ; l'outil n'en écrit plus) ; un autre premier jour est alors refusé (« premier jour différent du registre »). Une ligne par texte du jour, dans l'ordre des rangs : `rang` (entier, au moins 1), `rangEntree` (le rang au socle, ou celui du dernier jugement à l'entrée), `cle` (huit chiffres hexadécimaux), et `"saute": true` pour un texte placé à un rang dont le jour s'est ouvert vide. Un identifiant ou un rang en double, un premier jour qui n'est ni `null` ni une date valide, ou une clé de trop rendent le registre illisible.
++- **Les clés, toutes obligatoires, aucune autre.** `phraseFixe` : la chaîne exacte de la phrase fixe, non vide, en NFC, ou `null` si le serveur ne la compte pas. `premierJour` : `null`, toujours, dans le registre qu'écrit l'outil : le registre est lié au serveur, qui date ses rangs avec son propre réglage `PREMIER_JOUR`, que personne ne lit ni ne tape (D-185). Une date valide « AAAA-MM-JJ » reste lisible (la forme d'avant : registres d'essai, cas communs) ; un autre premier jour est alors refusé (« premier jour différent du registre »). L'outil n'en écrit plus : il refuse d'inscrire sur un registre daté. Une ligne par texte du jour, dans l'ordre des rangs : `rang` (entier, au moins 1), `rangEntree` (le rang au socle, ou celui du dernier jugement à l'entrée), `cle` (huit chiffres hexadécimaux), et `"saute": true` pour un texte placé à un rang dont le jour s'est ouvert vide. Un identifiant ou un rang en double, un premier jour qui n'est ni `null` ni une date valide, ou une clé de trop rendent le registre illisible.
+ - **La clé de formes** : les 8 premiers caractères hexadécimaux du SHA-256 (en UTF-8) du JSON canonique de `["elenchos-formes/1", premier mot, vote.objet, issue ou null pour un rejet de procédure, porte la phrase]`. Le premier mot du titre est coupé à la première espace simple et mis en minuscules. Une ligne porte la phrase si elle est égale à la phrase fixe, ligne entière, en NFC ; un rejet de procédure ne porte aucune forme.
+ - **Le jugement à l'entrée.** Un texte du jour est sauté (marqué à son rang), servi (son jour est ouvert), entré (même rang, même clé), ou il entre. Les textes qui entrent sont jugés dans l'ordre des rangs, pour chaque forme qu'ils portent, sur chaque fenêtre de 28 rangs **complète** qui contient leur jour : [d, d + 27], d ≥ 1, qui finit au plus tard au dernier jour placé avant la passe ou au rang du texte jugé s'il est plus grand. Un rang déjà placé avant la passe le reste, que son texte soit rejugé, ou retiré et remplacé dans la même passe ; ce texte n'y compte pas, comme un jour sauté. Un texte qui entre avec lui à un rang plus grand ne compte dans aucun compte. Un lot de moins de 28 jours placés n'est jugé pour aucune forme. Les trois clauses de D-155 point 1 s'appliquent. Un texte inscrit qui a changé est rejugé (note « entrée rejugée ») ; une ligne sans texte bloque.
+ - **L'écart** (D-164 point 5) : zéro sous trois textes ; sinon, le tiers de leur nombre arrondi au-dessus, moins le côté le plus petit, au moins zéro. La note « écart de deux textes ou plus » (`sorte:fenetre:N:ecart:E`), la mesure et la condition du décalage lisent les fenêtres qui finissent au plus 7 jours après le dernier rang écrit ; sous 21 rangs écrits, aucune. L'échange lit toutes les fenêtres, finies ou non. Notes aussi : « forme vieillie ». Les constats ne citent jamais une forme.
+ - **Les déclarations** (`--deplacements`, `--apres-retrait`, `--sautes`, `--retraits`), appliquées au registre avant le contrôle : un décalage se compte depuis le rang d'entrée seul, pas depuis la ligne ; il est à un rang au plus de ce rang, et il peut passer de l'autre côté de ce rang en une seule déclaration, sous la condition de D-166 point 1 (exemple : un texte entré au rang 5, puis décalé au rang 4, peut être déclaré au rang 6) ; un échange de deux textes déclarés, voisins compris, passe si aucun compte de forme ne bouge, chacun prenant le rang d'entrée de l'autre ; après un retrait (`--apres-retrait`), le second décalage reste d'un rang depuis sa ligne, dans le même sens que le premier, et chaque rang jusqu'à la case retirée, la case comprise, est tenu par un décalage déclaré dans ce sens (une chaîne de décalages jusqu'à la case) ; un retrait retire la ligne, et son rang reste placé pour la passe ; un texte qui n'a pas bougé, ou servi, est refusé.
+-- **L'inscription.** Elle se fait sans `--premier-jour` : avec lui, le socle et l'inscription sur un registre lié au serveur sont refusés, et rien n'est inscrit (une date invalide fait aussi échouer l'outil). Sans premier jour, l'outil ne sait pas ce qui est servi : il n'en tient aucun texte pour servi, et juge tout texte qui entre ou qui change ; la ligne « Servis » le dit. Le serveur, à l'import, compte ce qui est servi avec son propre premier jour, et ne juge jamais un texte servi (D-164 point 1). Le socle : une fois, sur tout le lot accepté sous la règle d'avant, et rien d'autre (D-164 point 2), tel qu'il passe le contrôle sans registre, avant d'y ajouter un texte : `--inscrire-entrees --phrase-fixe "…" --phrase-attendue <liste de Contenu>`. Ensuite, chaque changement du lot part avec son registre réinscrit (`--inscrire-entrees`) ; sans cela, le contrôle échoue.
++- **L'inscription.** Elle se fait sans `--premier-jour` : avec lui, le socle et l'inscription sur un registre lié au serveur sont refusés, et rien n'est inscrit (une date invalide fait aussi échouer l'outil). Sans premier jour, l'outil ne sait pas ce qui est servi : il n'en tient aucun texte pour servi, et juge tout texte qui entre ou qui change ; la ligne « Servis » le dit. Le serveur, à l'import, compte ce qui est servi avec son propre premier jour. Il ne rejuge pas un texte servi (D-164 point 1), mais il refuse tout lot dont le registre est en retard (« registre des entrées en retard ») : un texte servi qui change de clé de formes doit donc avoir été réinscrit par l'outil. Le socle : une fois, sur tout le lot accepté sous la règle d'avant, et rien d'autre (D-164 point 2), tel qu'il passe le contrôle sans registre, avant d'y ajouter un texte : `--inscrire-entrees --phrase-fixe "…" --phrase-attendue <liste de Contenu>` ; l'outil refuse un socle sans `--phrase-attendue` (`--phrase-attendue ""` si aucun texte ne porte la phrase). Ensuite, chaque changement du lot part avec son registre réinscrit (`--inscrire-entrees`) ; sans cela, le contrôle échoue.
++- **Les bornes du premier jour** (D-185 ; `jeu/outils/bornes-du-premier-jour.json`) : le 21 et le 22 décembre 2026, les deux dates possibles du premier jour, qui n'est pas lu (D-182 point 1). Versionnées, personne ne les tape. Elles ne servent qu'aux dates. Sans `--premier-jour`, l'outil juge C26 avec la plus tôt et C27 avec la plus tard : chacune est la plus exigeante des deux, au contrôle comme à l'inscription. Un texte déclaré sauté (`--sautes`, ou marqué au registre) doit avoir son jour ouvert avec la plus tard ; sinon l'outil échoue, et rien n'est inscrit. Quand une inscription touche le rang dont le jour est ouvert avec la plus tôt et pas avec la plus tard (un texte y entre, y change, y bouge, en part, ou y est déclaré sauté), une note le dit : « à ne pas mettre en ligne aujourd'hui » ; le lendemain, les deux bornes disent la même chose. Les bornes ne disent jamais ce qui est servi.
++- **La limite : la correction d'un texte servi** (règle 20). Si elle change une forme du texte (le premier mot du titre, l'objet ou l'issue du vote, la phrase), sa clé change. L'outil, qui ne sait pas le texte servi, le rejuge ; s'il bloque, rien n'est inscrit, et le serveur refuserait le lot (« registre des entrées en retard »). Une telle correction ne part donc pas, de façon visible, à l'outil. Une correction qui ne touche aucune forme garde sa clé : ni C21 ni le registre ne l'arrêtent, et C30 garde ses règles. La voie proposée, non construite : une déclaration `--servis T12` qui marque la ligne d'un texte servi, permise seulement si son jour est ouvert avec la borne la plus tard, que le serveur vérifie à l'import comme il vérifie les textes sautés.
+ - **L'import** compare les textes sautés du registre au calendrier de la base et refuse tout désaccord ; il refuse aussi un lot final dont le registre est en retard (« registre des entrées en retard »).
+-- **La mise en ligne des textes** (troisième revue du registre, corrigée après D-182). **Avant le socle**, rien n'est à lire chez l'hébergeur : le registre ne garde aucun premier jour. Ce que l'outil ne sait plus (les jours déjà ouverts : la règle d'exploitation de D-166 point 3, un texte à déclarer sauté, un déplacement ou un retrait près d'un jour ouvert) se juge avec la date la plus tôt et la date la plus tard possibles du premier jour, et se tient loin du jour où elles diffèrent. **Après la mise en ligne**, on vérifie au journal du serveur que les textes sont importés (« textes importes » ; « textes inchanges » après un simple redémarrage), et non refusés (« textes refuses » : le jeu garde alors le lot précédent). Entre les deux, la règle d'exploitation de D-166 point 3 (l'heure de l'import et les textes à déclarer sautés) tient.
++- **La mise en ligne des textes** (troisième revue du registre, corrigée après D-185). **Avant le socle**, rien n'est à lire chez l'hébergeur : le registre ne garde aucun premier jour. Ce que l'outil ne sait plus (les jours déjà ouverts : la règle d'exploitation de D-166 point 3, un texte à déclarer sauté, un déplacement ou un retrait près d'un jour ouvert) se juge avec les bornes, et se tient loin du jour où elles diffèrent (la note). Entre les deux, la règle d'exploitation de D-166 point 3 (l'heure de l'import et les textes à déclarer sautés) tient.
++- **Après chaque version qui touche le lot** (le lot, son registre ou ses confirmations), la vérification du journal se fait par le porteur lui-même : il lit les journaux chez l'hébergeur, l'équipe ne les voit jamais (D-048, D-052 point 3). Elle porte, en plus de ses mots habituels, sur la ligne d'import des textes. Il y cherche « textes importes » (ou « textes inchanges » après un simple redémarrage, sans nouvelle version) et vérifie qu'aucune ligne ne dit « textes refuses ». Il rapporte alors cette phrase, et rien d'autre : **« Les textes sont importés. »** Si une ligne dit « textes refuses », il copie seulement le code qui suit « erreur » (par exemple `C21`), comme aujourd'hui : le jeu garde alors le lot précédent, et l'équipe reprend la version. Sans l'une de ces deux réponses, la version qui touche le lot n'est pas tenue pour en ligne.
+ - **Les cas communs** (format `elenchos-cas-c21/1`) : un lot de base de 40 jours, ses clés, et des cas ; un cas avec déclarations porte `declarations` (le registre d'avant et les listes des options) et `attendu.declarations` (refus, variante stricte, rangs retirés dans la passe).
+ 
+ **A. La forme**
+-- 
+2.43.0
+

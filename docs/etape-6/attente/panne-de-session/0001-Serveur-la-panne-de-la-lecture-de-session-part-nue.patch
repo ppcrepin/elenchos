@@ -1,0 +1,240 @@
+From c1c77bc827f677c563971bdd61fe3a277fea49cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 27 Dec 2026 15:38:46 +0000
+Subject: [PATCH] Serveur : la panne de la lecture de session part nue
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La lecture de la session se fait avant le limiteur. La base des comptes
+en panne, chaque demande munie d'un jeton bien formé y échouait sans
+être comptée, et son 500 partait bourré : 56 320 octets sur
+GET /api/revelation, autant de fois qu'on demande (revue de code du
+27 décembre, constat 1). La marque de la taille fixe est maintenant
+posée juste après passer() : un refus ne garde la taille de sa route
+qu'une fois la demande comptée. Seule la panne de la lecture de session
+change (160 octets, nue) ; 401, corps illisible, panne de la route
+restent bourrés. Test sans base qui échoue avant, passe après. 1.18.
+Ni migration, ni nouvelle fabrication. Part après l'envoi à Apple.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/DECISIONS-TECHNIQUES.md                   |  5 +-
+ jeu/src/serveur/serveur.ts                    | 28 ++++---
+ jeu/tests/socle/taille-fixe-sans-base.test.ts | 80 ++++++++++++++++++-
+ 3 files changed, 98 insertions(+), 15 deletions(-)
+
+diff --git a/jeu/DECISIONS-TECHNIQUES.md b/jeu/DECISIONS-TECHNIQUES.md
+index 08d5ce0c..8518ae07 100644
+--- a/jeu/DECISIONS-TECHNIQUES.md
++++ b/jeu/DECISIONS-TECHNIQUES.md
+@@ -356,7 +356,7 @@ jeu/
+ 
+ ### 1.18 La taille fixe des réponses
+ 
+-*Back-end, 26 décembre 2026, après son audit du même jour (`docs/etape-6/rapports/taille-des-reponses-audit-backend.md`, partie 3, option recommandée). Code : `src/serveur/serveur.ts` (`TAILLES_FIXES`, `bourrer`, `envoyer`). Preuves : `tests/socle/taille-fixe-sans-base.test.ts` (le calcul) et `tests/socle/taille-fixe.test.ts` (la taille rendue, avec base). Second tour du même jour, sur arbitrages par délégation du coordinateur : le type propre à ces réponses (le repli 1, construit), les cinq routes du défi et du miroir, une phrase dans `CONTRAT.md` (1.7). Troisième tour : `GET /api/miroir`, puis les demandes complétées par l'application (`public/client.js`, `TAILLES_DES_DEMANDES`, `corpsDeLaDemande`). Quatrième tour, après la revue de code (`docs/etape-6/rapports/taille-fixe-revue-de-code.md`, « prêt après corrections ») : l'état et deux listes sans fin dans la liste, les refus d'avant le limiteur laissés nus, chaque route décidée par un test, les vraies bornes dans le calcul, les restes assumés écrits ; puis, dans un commit à part, l'étape de la révélation en taille fixe (`public/client.js`). Ni migration ; les réponses ne demandent aucune nouvelle fabrication, les demandes en demandent une pour l'iPhone ; le calcul du portrait n'est pas touché (D-126 point 5 e).*
++*Back-end, 26 décembre 2026, après son audit du même jour (`docs/etape-6/rapports/taille-des-reponses-audit-backend.md`, partie 3, option recommandée). Code : `src/serveur/serveur.ts` (`TAILLES_FIXES`, `bourrer`, `envoyer`). Preuves : `tests/socle/taille-fixe-sans-base.test.ts` (le calcul, et la panne de la lecture de la session) et `tests/socle/taille-fixe.test.ts` (la taille rendue, avec base). Second tour du même jour, sur arbitrages par délégation du coordinateur : le type propre à ces réponses (le repli 1, construit), les cinq routes du défi et du miroir, une phrase dans `CONTRAT.md` (1.7). Troisième tour : `GET /api/miroir`, puis les demandes complétées par l'application (`public/client.js`, `TAILLES_DES_DEMANDES`, `corpsDeLaDemande`). Quatrième tour, après la revue de code (`docs/etape-6/rapports/taille-fixe-revue-de-code.md`, « prêt après corrections ») : l'état et deux listes sans fin dans la liste, les refus d'avant le limiteur laissés nus, chaque route décidée par un test, les vraies bornes dans le calcul, les restes assumés écrits ; puis, dans un commit à part, l'étape de la révélation en taille fixe (`public/client.js`). Cinquième tour, le 27 décembre, après la revue de code des commits du lundi (`docs/etape-6/rapports/annonce-lundi-28-revue-de-code.md`, constat 1) : une panne de la lecture de la session part nue. Ni migration ; les réponses ne demandent aucune nouvelle fabrication, les demandes en demandent une pour l'iPhone ; le calcul du portrait n'est pas touché (D-126 point 5 e).*
+ 
+ **Pourquoi.** Le journal de Scalingo note la taille de chaque réponse (`bytes`, « the size of the response in bytes », doc.scalingo.com/platform/app/logs, lu le 26 décembre 2026). Tout réseau la voit aussi, malgré le chiffrement. Sans bourrage, elle trahit une part de la réponse du joueur. Exemple : « Aujourd'hui, tu as penché vers la sécurité. » et « Aujourd'hui, tu n'as penché ni vers la sécurité ni vers la liberté. » n'ont pas la même longueur.
+ 
+@@ -366,8 +366,9 @@ jeu/
+ - `GET /api/etat` y entre au quatrième tour (revue de code, défaut 1). L'annonce d'arrivée y dit le score de l'invité en toutes lettres : « Marie a trouvé 2 de tes 3 réponses. », « Tu as réussi à surprendre Marie trois fois. ». Elle y reste sept jours, sur la route la plus appelée. Le chemin de l'état ne diffère des autres que par la version minimale, qu'il ne refuse jamais : sa réponse passe par `envoyer` avec sa route, comme toutes.
+ - Deux listes sans fin aussi, au quatrième tour. `POST /api/cercle/titres` (revue de code, défaut 3) : les titres passés d'un cercle, leurs titulaires, `aucun`, `un` ou `plusieurs` anciens membres, comme ses voisines `moi/titres` et `cercle/voir`. `GET /api/reglages/donnees` (défaut 2) : le fichier des données porte toutes les réponses du joueur, les positions en toutes lettres (« Neutre », « Très défavorable »), les raisons entières ; pour qui a peu répondu, sa taille donnait presque sa position. Il n'a pas de plus grande réponse : sa taille n'est qu'un pas de 64 Kio, et le fichier va au multiple qui le contient. Elles fuient la même chose que les autres, et la page des données dira « jamais ce qu'elle a répondu » (pour les demandes, voir plus bas, « Les demandes »).
+ - Toute enveloppe de ces routes est complétée par des espaces après le JSON, jusqu'à la taille de la route. Au-delà, jusqu'au multiple suivant. Les espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte (`public/client.js`).
+-- Les refus aussi : un 409 (`deja_repondu`, `deja_validee`, `texte_ferme`…) a la taille d'un succès. Comme tout refus levé à partir du limiteur : le 401 (session absente), un corps illisible, une panne. Le statut, lui, reste lisible, comme avant : il ne dit jamais une opinion (audit, 1.1).
++- Les refus aussi : un 409 (`deja_repondu`, `deja_validee`, `texte_ferme`…) a la taille d'un succès. Comme tout refus levé une fois la demande comptée par le limiteur : le 401 (session absente), un corps illisible, une panne de la route. Le statut, lui, reste lisible, comme avant : il ne dit jamais une opinion (audit, 1.1).
+ - Sauf les refus d'avant le limiteur (quatrième tour ; revue de code, défaut 6) : une autre origine (403), rien après « ? » ou une porte mal dite (400), un numéro de fabrication mal formé (400) ou trop petit (426), une adresse inconnue (404). Ils partent nus, en `application/json` et `no-store` : leur taille ne dépend d'aucune donnée de joueur. Bourrés, ils feraient payer jusqu'à 55 Kio de sortie, sans limite de débit, pour une demande d'une centaine d'octets. Le 429 part nu lui aussi : rien ne plafonne les 429 eux-mêmes. Le 401 reste bourré : le limiteur le plafonne (300 par client et 30 000 en tout, par quart d'heure). Le test avec base vérifie les deux côtés.
++- Une panne de la lecture de la session part nue, elle aussi (cinquième tour ; revue de code du 27 décembre, constat 1). Cette lecture se fait avant le limiteur, qui a besoin de savoir s'il y a une session. Si la base des comptes ne répond pas, chaque demande munie d'un jeton bien formé y échoue sans être comptée par aucun seau. Bourrée, chacune coûtait jusqu'à 55 Kio de sortie (la taille de `GET /api/revelation`), autant de fois qu'on demande. Nue, elle fait environ 160 octets, comme le 429, et ne dit rien d'un joueur : la session n'est pas encore lue. La règle tient donc en une phrase : un refus ne garde la taille de sa route qu'une fois la demande comptée par le limiteur (`suivi.tailleFixe`, posé juste après `passer`). Le test sans base monte le serveur sur une base des comptes en panne : la lecture de la session part nue, à chaque demande ; une panne de la route, levée après le limiteur, garde sa taille.
+ - Ces réponses portent `Content-Length` (jamais un envoi par morceaux), `Cache-Control: no-store, no-transform` et `Content-Type: application/vnd.elenchos+json; charset=utf-8` (`TYPE_TAILLE_FIXE`, voir « La compression chez Scalingo »). `no-transform` interdit à un intermédiaire de transformer la réponse (RFC 9111, 5.2.2.6). Les autres routes gardent `no-store` seul, `application/json` et leur JSON nu.
+ - **Chaque route est décidée** (quatrième tour ; revue de code, défaut 4). Le test sans base prend toutes les routes du contrat (`ROUTES_PAR_MODULE`) : chacune est dans `TAILLES_FIXES`, ou dans la liste fermée `HORS_TAILLE_FIXE`, avec sa raison en une ligne (« `{ note: true }`, toujours », « les positions en chiffres, un signe chacune »…). De même, chaque `POST` est dans `TAILLES_DES_DEMANDES` ou dans `HORS_DEMANDES`. Une route ajoutée au contrat fait échouer le test tant qu'on n'a pas choisi : la route de la raison écrite (lot 4) n'y échappera pas.
+ - Rien ne contourne la taille. `HEAD` n'est servi sur aucune route `/api/` (404). Aucune route `/api/` ne pose d'`ETag` ni ne répond 304 ou 206 : une demande conditionnelle reçoit la réponse entière. Le test avec base le vérifie.
+diff --git a/jeu/src/serveur/serveur.ts b/jeu/src/serveur/serveur.ts
+index 4c15f58e..0170f62c 100644
+--- a/jeu/src/serveur/serveur.ts
++++ b/jeu/src/serveur/serveur.ts
+@@ -101,8 +101,8 @@ export const LIMITES = {
+  * docs/etape-6/rapports/taille-des-reponses-audit-backend.md, partie 3). Le journal de l'hébergeur note la taille de
+  * chaque réponse, et tout réseau la voit malgré le chiffrement : sans bourrage, la phrase du jour, « Ta raison… », la
+  * fiche, le portrait trahissent une part de la réponse. Pour ces routes, et pour elles seules, toute enveloppe (succès
+- * ou refus, sauf les refus d'avant le limiteur et le 429 : `api`) est complétée par des espaces jusqu'à la taille de la route,
+- * ou, au-delà, jusqu'à son multiple suivant. Les
++ * ou refus, sauf les refus levés avant que le limiteur ait compté la demande, et le 429 : `api`) est complétée par des
++ * espaces jusqu'à la taille de la route, ou, au-delà, jusqu'à son multiple suivant. Les
+  * espaces après le JSON sont du JSON valide (RFC 8259) : `reponse.json()` les accepte, le contrat ne change pas. Chaque
+  * taille est la réponse la plus grande que permettent les bornes du contrat, arrondie au Kio supérieur ; le calcul est
+  * fait, et vérifié, par tests/socle/taille-fixe-sans-base.test.ts. `moi/titres`, `cercle/titres` et l'écran d'un
+@@ -181,8 +181,9 @@ export type DependancesServeur = {
+ };
+ 
+ /** Ce que le journal dira d'une demande : sa route (liste fermée) et, s'il y a lieu, un détail (liste fermée). */
+-/** `tailleFixe` : vrai dès que la demande a passé les refus d'avant le limiteur (origine, « ? », porte, fabrication,
+- *  adresse inconnue). Un refus levé ensuite garde la taille fixe de sa route ; un refus d'avant part nu (voir `api`). */
++/** `tailleFixe` : vrai dès que le limiteur a compté la demande. Un refus levé ensuite garde la taille fixe de sa route,
++ *  sauf le 429 ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue, panne de la lecture de la
++ *  session) part nu (voir `api`). */
+ type Suivi = { route: Route; detail?: Detail; tailleFixe?: boolean };
+ 
+ class ErreurDemande extends Error {
+@@ -392,16 +393,17 @@ export function creerServeur(d: DependancesServeur): Server {
+ 
+     // Les refus d'avant ce point (origine, « ? », porte, fabrication, adresse inconnue) partent nus : leur taille ne dépend
+     // d'aucune donnée de joueur, et aucun limiteur ne les plafonne encore. Bourrés, ils feraient payer jusqu'à 55 Kio de
+-    // sortie pour une demande d'une centaine d'octets (revue de code de la taille fixe, défaut 6). À partir d'ici, tout
+-    // refus (401, corps illisible, panne) garde la taille de sa route, sauf le 429 (`trop`).
+-    suivi.tailleFixe = true;
++    // sortie pour une demande d'une centaine d'octets (revue de code de la taille fixe, défaut 6). Il en va de même
++    // jusqu'à ce que le limiteur ait compté la demande (`suivi.tailleFixe`, plus bas) : une panne de la lecture de la
++    // session part nue, comme le 429 (`trop`).
+ 
+     // La session, puis le limiteur (un par session ; sans session, par client et en tout). Un jeton bien formé coûte
+     // une lecture de la base : celui d'un client qui en a déjà trop envoyé d'inconnus n'est pas cherché (I2).
+     const trop = (): never => {
+       suivi.detail = 'trop de demandes';
+       // Le 429 part nu, comme les refus d'avant le limiteur : sa taille ne dépend d'aucune donnée de joueur, et rien ne
+-      // plafonne les 429 eux-mêmes (bourré, chacun coûterait jusqu'à 55 Kio de sortie, sans fin).
++      // plafonne les 429 eux-mêmes (bourré, chacun coûterait jusqu'à 55 Kio de sortie, sans fin). Celui de l'accord, plus
++      // bas, est levé une fois la demande comptée : d'où cette ligne.
+       suivi.tailleFixe = false;
+       throw new ErreurDemande('trop_de_demandes');
+     };
+@@ -419,6 +421,11 @@ export function creerServeur(d: DependancesServeur): Server {
+     // tout.
+     if (cle === 'POST /api/creer') regles.push([compteurs.creer, leClient()], [compteurs.creerEnTout, '']);
+     if (!passer(regles)) trop();
++    // La demande est comptée : à partir d'ici, tout refus (401, corps illisible, panne) garde la taille de sa route, sauf
++    // le 429 (`trop`). Pas avant : la lecture de la session, plus haut, se fait avant tout seau. Si la base des comptes ne
++    // répond pas, chaque demande munie d'un jeton bien formé y échoue sans être comptée ; bourrée, chacune coûterait
++    // jusqu'à 55 Kio de sortie, autant de fois qu'on demande (revue de code du 27 décembre 2026, constat 1).
++    suivi.tailleFixe = true;
+ 
+     // Le corps : un GET n'en a pas ; un POST porte du JSON, vérifié champ par champ.
+     let corps: Record<string, unknown> | null = null;
+@@ -633,8 +640,9 @@ export function creerServeur(d: DependancesServeur): Server {
+         const code: CodeErreur = e instanceof ErreurDemande ? e.code : e instanceof PasEncoreConstruit ? 'introuvable' : 'erreur_serveur';
+         if (!res.headersSent) {
+           if (!res.hasHeader('Cache-Control')) entetesCommuns(res, req.headers.origin === ORIGINE_APPLICATION);
+-          // Un refus levé après les refus d'avant le limiteur (session, corps, panne ; pas le 429) garde la taille fixe de sa
+-          // route ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue) part nu (`api`).
++          // Un refus levé une fois la demande comptée par le limiteur (session, corps, panne de la route ; pas le 429) garde
++          // la taille fixe de sa route ; un refus d'avant (origine, « ? », porte, fabrication, adresse inconnue, panne de la
++          // lecture de la session) part nu (`api`).
+           erreur(res, code, horloge.maintenant(), suivi.tailleFixe === true ? suivi.route : undefined);
+         } else res.end();
+         journal.ecrire({
+diff --git a/jeu/tests/socle/taille-fixe-sans-base.test.ts b/jeu/tests/socle/taille-fixe-sans-base.test.ts
+index b8400e88..d8cadc55 100644
+--- a/jeu/tests/socle/taille-fixe-sans-base.test.ts
++++ b/jeu/tests/socle/taille-fixe-sans-base.test.ts
+@@ -26,9 +26,16 @@
+ // lectures (`lire`) : un texte « T » et 2 à 4 chiffres (`ID_TEXTE`) ; un cercle, une carte, un membre, 1 à 64 signes
+ // ASCII (`NUMERO`) ; le jeton d'un lien, 16 à 128 (`JETON_LIEN`, routes/entree.ts) ; une position, un rang, un pari, un
+ // chiffre ; « aucune » ou `null` partout où le contrat les permet.
++//
++// Au serveur, sans base (le dernier bloc) : un refus ne garde la taille de sa route qu'une fois la demande comptée par le
++// limiteur. La base des comptes en panne, la lecture de la session échoue avant tout seau : son 500 part nu (revue de
++// code du 27 décembre 2026, constat 1). Une panne de la route, levée après le limiteur, garde la taille de sa route.
+ 
+ import assert from 'node:assert/strict';
++import http from 'node:http';
++import type { AddressInfo } from 'node:net';
+ import { describe, test } from 'node:test';
++import type pg from 'pg';
+ import type {
+   Aujourdhui, AvisCercle, BilanEntree, CarteADeviner, Cercle, CercleCourt, CurseurAffiche, CurseurDeMoi, Distinction, Entree,
+   Etat, EtapeRevelation, Fiche, LienOuvert, Lignes, MesTitres, Miroir, MiroirRevele, Moi, Proche, RaisonAffichee, ReponseAffichee, ReponseFaite,
+@@ -41,17 +48,20 @@ import { Fraction } from '../../src/regles/fraction.ts';
+ import { phraseDuMot } from '../../src/regles/revelation.ts';
+ import { ORDRE_TENSIONS } from '../../src/regles/tensions.ts';
+ import type { CodeTension, Niveau, Pole, Portrait, RangRaison, ReponseDatee } from '../../src/regles/types.ts';
+-import type { Route } from '../../src/serveur/journal.ts';
++import { horlogeReglable } from '../../src/serveur/horloge.ts';
++import { creerJournal, type Route } from '../../src/serveur/journal.ts';
+ import {
+   dateCourte, deputeDeLaFiche, jourEnMots, proposePar, reveleLe, semaineDu, taRaison, typographier, voteAffiche, voteEtAuteursA,
+ } from '../../src/serveur/phrases.ts';
+ import { normaliserNom, texteAnnonce } from '../../src/serveur/routes/cercles.ts';
+ import { ROUTES_PAR_MODULE } from '../../src/serveur/routes/index.ts';
+ import { ligneErratum } from '../../src/serveur/routes/revelation.ts';
+-import { pseudoAcceptable } from '../../src/serveur/config.ts';
++import { lireConfig, pseudoAcceptable } from '../../src/serveur/config.ts';
+ import { LONGUEURS_MAX } from '../../src/serveur/controles-textes.ts';
+-import { bourrer, TAILLES_FIXES } from '../../src/serveur/serveur.ts';
++import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
++import { bourrer, creerServeur, ORIGINE_APPLICATION, TAILLES_FIXES, TYPE_TAILLE_FIXE } from '../../src/serveur/serveur.ts';
+ import { interfaceJs } from '../interface/aides.ts';
++import { envDeTest } from './aides-serveur.ts';
+ 
+ const octets = (v: unknown): number => Buffer.byteLength(JSON.stringify(v), 'utf8');
+ const plusLongue = (xs: readonly string[]): string => xs.reduce((a, b) => (Buffer.byteLength(b) > Buffer.byteLength(a) ? b : a), '');
+@@ -595,3 +605,67 @@ describe('la taille fixe : chaque route du contrat est décidée', () => {
+     for (const [r, raison] of Object.entries(HORS_DEMANDES)) assert.ok(uneLigne(raison), `${r} : une raison en une ligne`);
+   });
+ });
++
++// --- Au serveur, sans base : la panne de la lecture de la session ------------------------------------------------------
++
++describe('la taille fixe, au serveur : un refus ne garde la taille de sa route qu’une fois la demande comptée par le limiteur', () => {
++  test('la base des comptes en panne : la lecture de la session part nue, à chaque demande ; une panne de la route, comptée, garde sa taille', async () => {
++    const lignes: string[] = [];
++    let lectures = 0;
++    let traitees = 0;
++    // La base des comptes ne répond plus : chaque lecture de session échoue (sessions.ts, `lireSession`).
++    const comptes = {
++      query: async () => { lectures++; throw Object.assign(new Error('base muette'), { code: '57P01' }); },
++    } as unknown as pg.Pool;
++    // La route, servie, tombe en panne à son tour : elle n'est atteinte que sans jeton, après le limiteur.
++    const table = {
++      'GET /api/revelation': { lire: () => null, traiter: async () => { traitees++; throw new Error('panne de la route'); } },
++    } as unknown as TableDesRoutes;
++    const s = creerServeur({
++      config: lireConfig(envDeTest()), pools: { comptes }, horloge: horlogeReglable(new Date('2026-12-27T10:00:00Z')), vitesse: 1,
++      journal: creerJournal((t) => lignes.push(t)), table, recu: async () => {},
++    });
++    await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
++    const port = (s.address() as AddressInfo).port;
++    const demande = (entetes: Record<string, string>) => new Promise<{ statut: number; entetes: http.IncomingHttpHeaders; texte: string }>((resoudre, rejeter) => {
++      const req = http.request({ host: '127.0.0.1', port, method: 'GET', path: '/api/revelation', headers: { origin: ORIGINE_APPLICATION, ...entetes } }, (res) => {
++        const morceaux: Buffer[] = [];
++        res.on('data', (m: Buffer) => morceaux.push(m));
++        res.on('end', () => resoudre({ statut: res.statusCode ?? 0, entetes: res.headers, texte: Buffer.concat(morceaux).toString('utf8') }));
++      });
++      req.on('error', rejeter);
++      req.end();
++    });
++    try {
++      // Un jeton bien formé : sa lecture échoue avant tout seau, autant de fois qu'on la demande. Bourré, chaque 500 aurait
++      // coûté 55 Kio de sortie, sans plafond : il part nu, comme les refus d'avant le limiteur.
++      const JETON = 'A'.repeat(43);
++      for (let i = 1; i <= 3; i++) {
++        const r = await demande({ authorization: `Bearer ${JETON}` });
++        assert.equal(r.statut, 500, `demande ${i}`);
++        assert.ok(Buffer.byteLength(r.texte) < 1024, `demande ${i} : ${Buffer.byteLength(r.texte)} octets`);
++        assert.ok(r.texte === r.texte.trimEnd(), `demande ${i} : sans espaces`);
++        assert.equal(r.entetes['content-type'], 'application/json; charset=utf-8', `demande ${i} : application/json`);
++        assert.equal(r.entetes['cache-control'], 'no-store', `demande ${i} : no-store seul`);
++        assert.equal(r.entetes['access-control-allow-origin'], ORIGINE_APPLICATION, `demande ${i} : l’application lit le refus`);
++        assert.equal((JSON.parse(r.texte) as { erreur?: string }).erreur, 'erreur_serveur');
++      }
++      assert.equal(lectures, 3, 'chaque demande a bien cherché sa session');
++      assert.equal(traitees, 0, 'la route n’est jamais atteinte');
++      // Sans jeton, la demande est comptée (le seau du client, le seau commun), puis la route tombe : sa taille fixe.
++      const route = await demande({});
++      assert.equal(route.statut, 500);
++      assert.equal(traitees, 1);
++      assert.equal(Buffer.byteLength(route.texte), TAILLES_FIXES['GET /api/revelation']);
++      assert.equal(route.entetes['content-type'], TYPE_TAILLE_FIXE);
++      assert.equal(route.entetes['cache-control'], 'no-store, no-transform');
++      // Le journal : quatre pannes, chacune sous sa route, sans rien du jeton.
++      const pannes = lignes.map((l) => JSON.parse(l) as { evenement: string; route: string; statut: number })
++        .filter((l) => l.evenement === 'erreur');
++      assert.deepEqual(pannes.map((l) => [l.route, l.statut]), Array(4).fill(['GET /api/revelation', 500]));
++      assert.ok(!lignes.join('\n').includes(JETON));
++    } finally {
++      await new Promise<void>((r) => { s.close(() => r()); s.closeAllConnections(); });
++    }
++  });
++});
+-- 
+2.43.0
+

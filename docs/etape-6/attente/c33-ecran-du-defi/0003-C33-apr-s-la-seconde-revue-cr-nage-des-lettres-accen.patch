@@ -1,0 +1,322 @@
+From 30ec93f575210c99230e03cd5adf5784b8766029 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 00:23:13 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?C33=20apr=C3=A8s=20la=20seconde=20revue=20:?=
+ =?UTF-8?q?=20cr=C3=A9nage=20des=20lettres=20accentu=C3=A9es,=20coupes=20a?=
+ =?UTF-8?q?utour=20des=20parenth=C3=A8ses,=20blocs=20v=C3=A9rifi=C3=A9s?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- R1 : le test des paires mesure la table et 82 lettres accentuées, dans les deux positions (173 signes,
+  29 929 paires) et « ffi », « ffl », « ffb », « ffh ». Une paire absente prend celle de ses lettres de base
+  (« fÉ » comme « fE ») ; trois groupes ajoutés (« Dÿ », « fÿ », « gÿ » et leurs voisines). Les six mots
+  de la revue rejoignent les phrases inventées.
+- m2 : la marge de 0,2 % par mot devient 0,0011 em par paire (CRENAGE_MINIMAL), et le test compare chaque
+  paire à ce que compte le calcul, sans tolérance.
+- m3 : le commentaire de RESERVE_WEBKIT dit qu'elle est ôtée aussi en 360 × 640, par prudence.
+- m4 : le calcul ne coupe plus après « ( » suivi d'une espace ni devant « ] ». Chromium, mesuré, coupe à
+  toutes ces espaces : le collage est une prudence, et les commentaires le disent.
+- m5 : les quatre blocs sont vérifiés en graisse 400, style droit, sans élément enfant.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/serveur/controles-textes.ts           | 73 ++++++++++++-------
+ jeu/tests/navigateur/entree-place.test.ts     | 55 +++++++++-----
+ .../socle/entree-place-sans-base.test.ts      | 10 ++-
+ 3 files changed, 91 insertions(+), 47 deletions(-)
+
+diff --git a/jeu/src/serveur/controles-textes.ts b/jeu/src/serveur/controles-textes.ts
+index 6c359336..797e938f 100644
+--- a/jeu/src/serveur/controles-textes.ts
++++ b/jeu/src/serveur/controles-textes.ts
+@@ -518,10 +518,10 @@ export function natureDeLaRaison(r: Pick<RaisonDuTexte, 'cote' | 'pole'>, sens:
+ // ligne-datee-18h-mesure-vrais-textes-contenu.md). C33 refuse, au chargement, un texte d'entrée qui déborderait.
+ //
+ // Le calcul, sans navigateur : les phrases sont celles que le serveur envoie (`voteAffiche`, `proposePar`, `taRaison`,
+-// la raison citée de l'invitant), coupées en lignes comme le fait le navigateur (`lignesALEcran`), avec les largeurs des
+-// lettres de la police (Alegreya Sans 400, `public/polices/alegreya-sans-400.woff2`). La place des quatre blocs est
+-// mesurée dans Chromium, écran par écran, avec le reste au plus chargé : le verdict « Tu connais ton monde. », et le
+-// pseudo de l'invitant au plus long (24 signes, `pseudoAcceptable`) avec « Très défavorable », sur deux lignes. Pour
++// la raison citée de l'invitant), coupées en lignes à moins d'endroits que le navigateur (`lignesALEcran`), avec les
++// largeurs des lettres de la police (Alegreya Sans 400, `public/polices/alegreya-sans-400.woff2`). La place des quatre
++// blocs est mesurée dans Chromium, écran par écran, avec le reste au plus chargé : le verdict « Tu connais ton monde. »,
++// et le pseudo de l'invitant au plus long (24 signes, `pseudoAcceptable`) avec « Très défavorable », sur deux lignes. Pour
+ // chaque raison possible des deux côtés, on prend la plus longue. Les mesures, et la preuve que le calcul ne compte
+ // jamais moins de lignes que l'écran : tests/navigateur/entree-place.test.ts.
+ //
+@@ -551,49 +551,67 @@ export const LARGEURS: Readonly<Record<string, number>> = Object.fromEntries([
+   ['(', 0.288], [')', 0.306], ['…', 0.581], ['"', 0.28], ['/', 0.287], ['%', 0.824], ['&', 0.694], ['+', 0.48], ['°', 0.293],
+ ]);
+ const LARGEUR_INCONNUE = 0.929;
+-/** Le crénage qui écarte deux signes (Chromium et WebKit l'appliquent), en em, mesuré paire par paire sur toute la table
+- *  (`measureText` de la paire, moins les deux signes) et arrondi au-dessus : surtout « f » devant une lettre haute ou une
+- *  capitale, et une apostrophe ou un « ° » après « f », « r », « t », « F », « V », « W », « Y ». Seules les paires de
+- *  0,002 em ou plus sont ici ; le crénage qui rapproche deux signes, de loin le plus courant, est ignoré : le calcul
+- *  compte large. Le test du navigateur vérifie chaque paire de la table. */
+-const CRENAGE_POSITIF: ReadonlyMap<string, number> = new Map(([
++/** Le crénage qui écarte deux signes (Chromium et WebKit l'appliquent), en em, mesuré paire par paire (`measureText` de
++ *  la paire, moins les deux signes), sur la table et les lettres accentuées que vérifie le test du navigateur, dans les
++ *  deux positions : surtout « f » devant une lettre haute ou une capitale, et une apostrophe ou un « ° » après « f »,
++ *  « r », « t », « F », « V », « W », « Y ». Seules les paires de 0,002 em ou plus sont ici ; une paire absente prend
++ *  celle de ses lettres de base (`crenageDeLaPaire` : « fÉ » comme « fE », « Ôj » comme « Oj ») ; les autres, de
++ *  0,001 em au plus, sont couvertes par `CRENAGE_MINIMAL`. Le crénage qui rapproche deux signes, de loin le plus
++ *  courant, est ignoré : le calcul compte large. */
++export const CRENAGE_POSITIF: ReadonlyMap<string, number> = new Map(([
+   ['fb fh fk fl', 0.019], ['fi', 0.01], ['ft fť', 0.008], ['fv fw fy fC fG fO fQ fŒ', 0.017],
+   ['fB fD fE fF fH fI fK fL fN fP fR', 0.036], ['fJ', 0.046], ['fS', 0.03], ['fT', 0.04], ['fU fX', 0.1], ['fV fW', 0.053],
+   ['fY', 0.066], ['fZ', 0.043], ['f\' f’ f" f°', 0.056], ['gj gJ gť kA kÆ xA xÆ', 0.017], ['rv rw ry', 0.012],
+   ['r\' r’ r" r° t\' t’ t" t° ť\' ť’ ť" ť°', 0.02], ['Dj Oj Qj', 0.03], ['FJ', 0.034], ['FT', 0.024], ['FV FW FX', 0.017],
+   ['FY', 0.02], ['F\' F’ F" F° V\' V’ V" V° W\' W’ W" W° \'V \'W ’V ’W "V "W °V °W', 0.014],
+   ['Y\' Y’ Y" Y° \'Y ’Y "Y °Y', 0.01], ['-Z –Z —Z', 0.002],
++  // les lettres accentuées dont la paire dépasse celle de leurs lettres de base
++  ['Dÿ Dý Oÿ Oý Qÿ Qý', 0.034], ['fÿ fý', 0.022], ['gÿ gý', 0.017],
+ ] as const).flatMap(([paires, l]) => paires.split(' ').map((p) => [p, l] as const)));
+-/** 0,2 % de plus sur chaque mot : le crénage de moins de 0,002 em par paire, absent de `CRENAGE_POSITIF`. La table des
+- *  largeurs est déjà arrondie au millième supérieur. */
+-export const MARGE_DES_LARGEURS = 1.002;
++/** Ajouté à chaque paire d'un morceau de mot, en em : le crénage que `CRENAGE_POSITIF` ne porte pas (275 paires
++ *  mesurées, toutes à 0,001 em au plus, au dix-millième près), et l'arrondi des valeurs de `CRENAGE_POSITIF`. La table
++ *  des largeurs est déjà arrondie au millième supérieur : le calcul n'a pas d'autre marge. Le test du navigateur vérifie
++ *  chaque paire contre ce que compte le calcul, sans tolérance. */
++export const CRENAGE_MINIMAL = 0.0011;
+ 
++const base = (s: string): string => s.normalize('NFD').charAt(0);
+ function largeurDuSigne(s: string): number {
+-  return LARGEURS[s] ?? LARGEURS[s.normalize('NFD').charAt(0)] ?? LARGEUR_INCONNUE;
++  return LARGEURS[s] ?? LARGEURS[base(s)] ?? LARGEUR_INCONNUE;
+ }
+ 
+-/** La largeur d'un morceau de mot, en em, sans la marge : ses signes, plus le crénage positif de chaque paire. */
++/** Le crénage positif de la paire `a` puis `b`, en em : la paire telle quelle, sinon avec la lettre de base de l'un, puis
++ *  des deux ; zéro si aucune n'est connue. Sans `CRENAGE_MINIMAL`. */
++export function crenageDeLaPaire(a: string, b: string): number {
++  return CRENAGE_POSITIF.get(a + b) ?? CRENAGE_POSITIF.get(base(a) + b) ?? CRENAGE_POSITIF.get(a + base(b))
++    ?? CRENAGE_POSITIF.get(base(a) + base(b)) ?? 0;
++}
++
++/** La largeur d'un morceau de mot, en em : ses signes, plus, pour chaque paire, son crénage positif et `CRENAGE_MINIMAL`. */
+ export function largeurDuMorceau(m: string): number {
+   const s = [...m];
+-  return s.reduce((x, c, i) => x + largeurDuSigne(c) + (i > 0 ? CRENAGE_POSITIF.get(`${s[i - 1]}${c}`) ?? 0 : 0), 0);
++  return s.reduce((x, c, i) => x + largeurDuSigne(c) + (i > 0 ? crenageDeLaPaire(s[i - 1]!, c) + CRENAGE_MINIMAL : 0), 0);
+ }
+ 
+-/** Un mot qui commence par l'un de ces signes reste collé au mot d'avant : le navigateur ne coupe pas à l'espace qui
+- *  les précède (« et / ou », « (voir ) », règle LB13 d'Unicode). « ? », « ! », « ; », « : », « » » ont déjà une espace
+- *  insécable devant (`typographier`). */
+-const COLLE_AU_MOT_D_AVANT = /^[/),.…]/u;
++/** Un mot qui commence par l'un de ces signes reste collé au mot d'avant (« et / ou », « (voir ) », « [sic ] »), et un
++ *  mot qui finit par l'un des signes de `COLLE_AU_MOT_D_APRES` garde collé le mot d'après (« ( voir »). C'est une
++ *  prudence, pas une copie du navigateur : Unicode interdit ces coupes (règles LB13 et LB14), mais Chromium coupe à
++ *  chacune de ces espaces (mesuré le 28 décembre, signe par signe) ; WebKit n'a pas été mesuré. Ne pas y couper ne peut
++ *  que compter plus de lignes. « ? », « ! », « ; », « : » ont d'ordinaire une espace insécable devant (`typographier`). */
++const COLLE_AU_MOT_D_AVANT = /^[/),.…\]}!?;:]/u;
++const COLLE_AU_MOT_D_APRES = /[([{]$/u;
+ 
+ /** Le nombre de lignes d'un paragraphe de `taille` px dans `largeur` px, un mot qui ne tient plus passant à la ligne.
+- *  Le calcul coupe à l'espace ordinaire (sauf devant `COLLE_AU_MOT_D_AVANT`) et après un trait d'union entre deux
+- *  lettres (« Marie-|Charlotte », comme le navigateur ; pas après un trait d'union en tête de mot, « -elle »). Il ne coupe
+- *  jamais ailleurs : ni à l'espace insécable ni à la fine, ni au tiret, ni après « / », ni dans « 49-3 », où le
+- *  navigateur peut couper ; il compte alors au pire, jamais trop court. */
++ *  Le calcul coupe à l'espace ordinaire (sauf devant `COLLE_AU_MOT_D_AVANT` et après `COLLE_AU_MOT_D_APRES`) et après
++ *  un trait d'union entre deux lettres (« Marie-|Charlotte », comme le navigateur ; pas après un trait d'union en tête
++ *  de mot, « -elle »). Il ne coupe jamais ailleurs : ni à l'espace insécable ni à la fine, ni au tiret, ni après « / »,
++ *  ni dans « 49-3 », où le navigateur peut couper ; il compte alors au pire, jamais trop court. */
+ export function lignesALEcran(texte: string, taille: number, largeur: number): number {
+-  const large = (m: string) => largeurDuMorceau(m) * taille * MARGE_DES_LARGEURS;
++  const large = (m: string) => largeurDuMorceau(m) * taille;
+   const espace = largeurDuSigne(' ') * taille;
+   const mots: string[] = [];
+   for (const m of texte.split(' ')) {
+-    if (mots.length > 0 && COLLE_AU_MOT_D_AVANT.test(m)) mots[mots.length - 1] += ` ${m}`;
++    const avant = mots[mots.length - 1];
++    if (avant !== undefined && (COLLE_AU_MOT_D_AVANT.test(m) || COLLE_AU_MOT_D_APRES.test(avant))) mots[mots.length - 1] = `${avant} ${m}`;
+     else mots.push(m);
+   }
+   let lignes = 1;
+@@ -621,7 +639,8 @@ export const ECRANS_DE_L_ENTREE_REVELEE = [
+ ] as const;
+ /** La réserve pour WebKit, en px, ôtée à la place : l'application tourne sur WebKit, et la place est mesurée dans
+  *  Chromium. WebKit peut poser une ligne à 23,2 et 19,72 px, ou arrondir autrement : sur 8 à 10 lignes, 0,2 à 3 px
+- *  (revue de code de C33, constat A2). Elle se lève quand 1.6 aura été mesuré sur un iPhone SE ou dans le WebKit de
++ *  (revue de code de C33, constat A2). Elle est ôtée aussi en 360 × 640, où tourne Chrome, par prudence : ne pas l'y
++ *  retirer en croyant corriger. Elle se lève quand 1.6 aura été mesuré sur un iPhone SE ou dans le WebKit de
+  *  Playwright, avec les cas de tests/navigateur/entree-place.test.ts, et y aura trouvé la même place. */
+ export const RESERVE_WEBKIT = 4;
+ /** Une ligne de `.p` (16 px × 1,45) et de `.small` (13,6 px × 1,45), telles que Chromium les pose (au 1/64 de px). */
+diff --git a/jeu/tests/navigateur/entree-place.test.ts b/jeu/tests/navigateur/entree-place.test.ts
+index 690fd1df..64ee88a7 100644
+--- a/jeu/tests/navigateur/entree-place.test.ts
++++ b/jeu/tests/navigateur/entree-place.test.ts
+@@ -4,8 +4,9 @@
+ //   calcul ; la place est exactement celle du calcul, et l'application a bien sa zone sûre de 20 px ; un texte accepté
+ //   tient sans défiler ;
+ // - la table des largeurs est celle de la police servie (et chaque signe vient d'elle, pas d'une police de repli) ; le
+-//   crénage d'une paire ne dépasse jamais la marge ; sur des phrases inventées, aux quatre largeurs et aux deux tailles,
+-//   le calcul ne compte jamais moins de lignes que le navigateur ;
++//   crénage de chaque paire, sur la table et 82 lettres accentuées, et de « ffi », « ffl », « ffb », « ffh », ne dépasse
++//   jamais celui que compte le calcul ; sur des phrases inventées, aux quatre largeurs et aux deux tailles, le calcul ne
++//   compte jamais moins de lignes que le navigateur ;
+ // - le résumé (`.lines`) a `text-wrap: pretty`.
+ // Les phrases de 1.6 sont composées par les vraies fonctions du serveur, depuis des textes inventés : le pire cas des
+ // autres tests, les formes longues de la ligne datée, les noms et les groupes au plus long de C5, et un texte court.
+@@ -16,7 +17,7 @@ import type { AuteurDuTexte, LienOuvert, RaisonDuTexte, TexteARepondre, VoteDuTe
+ import { composerLaCarte } from '../../src/serveur/accord.ts';
+ import { pseudoAcceptable } from '../../src/serveur/config.ts';
+ import {
+-  ECRANS_DE_L_ENTREE_REVELEE, LARGEURS, largeurDuMorceau, LIGNE_P, LIGNE_SMALL, lignesALEcran, margeDeLEntreeRevelee, MARGE_DES_LARGEURS,
++  CRENAGE_MINIMAL, crenageDeLaPaire, ECRANS_DE_L_ENTREE_REVELEE, LARGEURS, largeurDuMorceau, LIGNE_P, LIGNE_SMALL, lignesALEcran, margeDeLEntreeRevelee,
+ } from '../../src/serveur/controles-textes.ts';
+ import { proposePar, taRaison, typographier, voteAffiche } from '../../src/serveur/phrases.ts';
+ import { ADRESSE, attendreEcran, enveloppe, erreur, fermerLesNavigateurs, ouvrirPage, type Demande } from './harnais.ts';
+@@ -76,7 +77,7 @@ const FORMATS = [
+   { e: ECRANS_DE_L_ENTREE_REVELEE[0], porte: 'app' as const, ecran: { width: 375, height: 667 }, haut: 20 },
+   { e: ECRANS_DE_L_ENTREE_REVELEE[1], porte: 'web' as const, ecran: { width: 360, height: 640 }, haut: 0 },
+ ];
+-type Bloc = { h: number; lignes: number; largeur: number; taille: string; ligne: number };
++type Bloc = { h: number; lignes: number; largeur: number; taille: string; ligne: number; poids: string; style: string; enfants: number };
+ 
+ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+   test('les trois lignes du résumé ont « text-wrap: pretty » (Direction artistique, captures-d180-da.md, partie 4)', async () => {
+@@ -128,7 +129,7 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+             // au px fractionnaire, que l'écran défile ou non (scrollHeight est arrondi au px)
+             const libre = fin - parseFloat(getComputedStyle(c).paddingBottom) - Math.max(...[...c.children].map((e) => e.getBoundingClientRect().bottom));
+             const bloc = (e) => { const s = getComputedStyle(e); const h = e.getBoundingClientRect().height; const n = Math.round(h / parseFloat(s.lineHeight));
+-              return { h, lignes: n, largeur: e.clientWidth, taille: s.fontSize, ligne: h / n }; };
++              return { h, lignes: n, largeur: e.clientWidth, taille: s.fontSize, ligne: h / n, poids: s.fontWeight, style: s.fontStyle, enfants: e.children.length }; };
+             const ps = [...c.querySelectorAll(':scope > .p')];
+             return { libre, haut: c.getBoundingClientRect().top, pseudo: bloc(c.querySelector('.faceline .p')),
+               citee: bloc(c.querySelector('.faceline .small')), ligne: bloc(c.querySelector(':scope > .small')),
+@@ -145,6 +146,8 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+           for (const k of ['citee', 'ligne', 'auteur', 'tienne'] as const) {
+             assert.equal(m[k].largeur, attendu[k].largeur, `${c.nom}, ${k} : largeur`);
+             assert.equal(m[k].taille, `${attendu[k].l.taille}px`, `${c.nom}, ${k} : taille`);
++            // le calcul prend Alegreya Sans 400 droite, sans balise dans le bloc (un « b » changerait les largeurs)
++            assert.deepEqual([m[k].poids, m[k].style, m[k].enfants], ['400', 'normal', 0], `${c.nom}, ${k} : graisse, style, enfants`);
+             assert.ok(Math.abs(m[k].ligne - attendu[k].l.hauteur) < 0.01, `${c.nom}, ${k} : une ligne de ${m[k].ligne} px`);
+             assert.ok(attendu[k].n >= m[k].lignes, `${c.nom}, ${k} : ${attendu[k].n} < ${m[k].lignes}`);
+           }
+@@ -159,12 +162,13 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+     });
+   }
+ 
+-  test('la table des largeurs est celle de la police ; le crénage reste dans la marge ; le calcul ne compte jamais trop court', async () => {
++  test('la table des largeurs est celle de la police ; le crénage est compté ; le calcul ne compte jamais trop court', async () => {
+     const o = await ouvrirPage({ taille: 'iphoneSE', theme: 'clair', api: () => erreur('introuvable', 404) });
+     try {
+       await o.page.evaluate('document.fonts.load(\'400 100px "Alegreya Sans"\').then(() => undefined)');
+       const table = Object.keys(LARGEURS);
+       const lettres = [...'àâäçéèêëîïôöùûüÿÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸáíóúýÁÍÓÚÝãõñÃÕÑåÅčćšžřěňťďČĆŠŽŘĚŇŤĎőűŐŰėęąįųĖĘĄĮŲ'];
++      const TRIPLES = ['ffi', 'ffl', 'ffb', 'ffh'];
+       const r = await o.page.evaluate(`(() => {
+         const x = document.createElement('canvas').getContext('2d');
+         const mesure = (s, repli) => { x.font = '400 100px "Alegreya Sans", ' + repli; return x.measureText(s).width / 100; };
+@@ -172,10 +176,12 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+         const largeur = Object.fromEntries(signes.map((s) => [s, mesure(s, 'monospace')]));
+         // un signe que la police ne porte pas prend la largeur de la police de repli : deux replis différents le montrent
+         const absents = signes.filter((s) => Math.abs(mesure(s, 'monospace') - mesure(s, 'serif')) > 1e-9);
+-        const t = ${JSON.stringify(table)}; const paires = {};
++        // les paires sur la table et les lettres vérifiées, dans les deux positions ; et quatre suites de trois « f »
++        const t = [...new Set(signes)]; const paires = {};
+         for (const a of t) for (const b of t) paires[a + b] = mesure(a + b, 'monospace');
+-        return { largeur, absents, paires };
+-      })()`) as { largeur: Record<string, number>; absents: string[]; paires: Record<string, number> };
++        const triples = Object.fromEntries(${JSON.stringify(TRIPLES)}.map((s) => [s, mesure(s, 'monospace')]));
++        return { largeur, absents, paires, triples };
++      })()`) as { largeur: Record<string, number>; absents: string[]; paires: Record<string, number>; triples: Record<string, number> };
+       assert.deepEqual(r.absents, [], 'signes absents de la police');
+       // la table, au millième supérieur
+       for (const [s, l] of Object.entries(LARGEURS)) assert.ok(l - (r.largeur[s] ?? 0) >= -1e-6 && l - (r.largeur[s] ?? 0) <= 0.001, `« ${s} » : ${r.largeur[s]} em, table ${l}`);
+@@ -183,22 +189,28 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+       const ecarts = lettres.filter((s) => !(s in LARGEURS)).filter((s) => Math.abs((r.largeur[s] ?? 0) - (LARGEURS[s.normalize('NFD').charAt(0)] ?? 0)) > 0.0006)
+         .map((s) => `${s} ${r.largeur[s]?.toFixed(4)}`);
+       assert.deepEqual(ecarts, [], 'lettres accentuées plus larges que leur lettre de base');
+-      // Le crénage et les ligatures, sur chacune des paires de la table : la paire mesurée ne dépasse jamais ce que compte
+-      // le calcul (les deux signes, le crénage positif de la paire, la marge).
+-      const depassees = Object.entries(r.paires).filter(([ab, l]) => l > largeurDuMorceau(ab) * MARGE_DES_LARGEURS + 1e-6)
+-        .map(([ab, l]) => `${ab} ${(l - largeurDuMorceau(ab)).toFixed(4)}`);
+-      assert.deepEqual(depassees, [], 'paires plus larges que le calcul');
+-      assert.equal(Object.keys(r.paires).length, table.length ** 2);
++      // Le crénage et les ligatures, sur chaque paire et sur quatre suites de trois « f » : le crénage mesuré (la suite moins
++      // ses signes mesurés) ne dépasse jamais celui que compte le calcul (`crenageDeLaPaire` et `CRENAGE_MINIMAL` pour
++      // chaque paire), seule marge du calcul.
++      const mesure = (s: string) => [...s].reduce((x, c) => x + (r.largeur[c] ?? NaN), 0);
++      const crenage = (s: string) => [...s].reduce((x, c, i, a) => x + (i > 0 ? crenageDeLaPaire(a[i - 1]!, c) + CRENAGE_MINIMAL : 0), 0);
++      const tropLarges = (m: Record<string, number>) => Object.entries(m).filter(([ab, l]) => !(l - mesure(ab) <= crenage(ab) + 1e-6))
++        .map(([ab, l]) => `${ab} ${(l - mesure(ab)).toFixed(4)}`);
++      assert.deepEqual(tropLarges(r.paires), [], 'paires plus larges que le calcul');
++      assert.equal(Object.keys(r.paires).length, new Set([...table, ...lettres]).size ** 2);
++      assert.deepEqual(tropLarges(r.triples), [], 'suites de trois « f » plus larges que le calcul');
+ 
+       // Des phrases inventées, typographiées comme le serveur : traits d'union, guillemets, fines, apostrophes, chiffres,
+-      // noms composés, « et / ou », parenthèses ; aux largeurs et aux tailles des quatre blocs.
++      // noms composés, « et / ou », parenthèses, « f » devant un accent, « ffi » et « ffl » ; aux largeurs et aux tailles
++      // des quatre blocs.
+       let g = 20261228;
+       const hasard = () => { g = (g * 1103515245 + 12345) % 2147483648; return g / 2147483648; };
+       const pris = <T>(xs: readonly T[]): T => xs[Math.floor(hasard() * xs.length)]!;
+       const MOTS = ['la', 'loi', 'les', 'des', 'communes', 'hôpitaux', 'parkings', "l'État", "aujourd'hui", "c'est", "d'abord", 'Jean-Baptiste', 'Marie-Hélène',
+         'outre-mer', 'peut-être', 'vingt-quatre', 'coûtent', 'très', 'cher', 'aux', 'familles', 'qui', 'en', 'ont', 'besoin', 'et / ou', '(voir', 'plus)', '49-3',
+         '2025', '1er', '30 %', 'mille', 'élèves', 'Groupe', 'Libertés,', 'indépendants,', 'territoires.', 'députée,', 'sénateur,', '«', '»', 'quoi ?', 'non !',
+-        'donc ;', 'ainsi :', '…', 'Assemblée', 'nationale', 'responsabilité', 'financement', 'collectivités', 'WWW', 'mmm', 'illégalité', 'fiflff'];
++        'donc ;', 'ainsi :', '…', 'Assemblée', 'nationale', 'responsabilité', 'financement', 'collectivités', 'WWW', 'mmm', 'illégalité', 'fiflff',
++        'Lefèvre', 'référendum', 'conférence', 'difficile', 'office', 'souffle', '(', '[sic', ']'];
+       const phrases: string[] = [];
+       while (phrases.length < 400) {
+         const cible = 30 + Math.floor(hasard() * 230);
+@@ -208,7 +220,11 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+       }
+       const tailles = [[LIGNE_P.taille, 343], [LIGNE_P.taille, 328], [LIGNE_SMALL.taille, 343], [LIGNE_SMALL.taille, 328],
+         [LIGNE_SMALL.taille, 293], [LIGNE_SMALL.taille, 278], [LIGNE_P.taille, 293], [LIGNE_P.taille, 278]] as const;
+-      const essais = phrases.flatMap((s) => tailles.map(([taille, largeur]) => ({ s, taille, largeur })));
++      const essais: { s: string; taille: number; largeur: number }[] = phrases.flatMap((s) => tailles.map(([taille, largeur]) => ({ s, taille, largeur })));
++      // et les deux cas du test sans base, où le calcul compte 3 lignes : Chromium coupe après « ( » suivi d'une espace et
++      // devant « ] » (2 lignes, mesuré le 28 décembre) ; s'il cessait d'y couper, il en poserait 3, et le calcul tiendrait
++      const w = largeurDuMorceau('bbbb') * 16 + 4 + largeurDuMorceau('cccc') * 16 + 1;
++      essais.push({ s: 'mmmm ( bbbb cccc', taille: 16, largeur: w }, { s: 'bbbb cccc ] mm', taille: 16, largeur: w });
+       const vues = await o.page.evaluate(`((essais) => {
+         const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;'; document.body.append(d);
+         const e = document.createElement('div'); d.append(e);
+@@ -217,7 +233,8 @@ describe('C33 : le calcul de 1.6 contre l’écran', () => {
+       })(${JSON.stringify(essais)})`) as number[];
+       const courts = essais.filter((x, i) => lignesALEcran(x.s, x.taille, x.largeur) < vues[i]!);
+       assert.deepEqual(courts.slice(0, 3), [], `${courts.length} sur ${essais.length} comptés trop court`);
+-      assert.equal(essais.length, 3200);
++      assert.equal(essais.length, 3202);
++      assert.deepEqual(essais.slice(-2).map((x) => lignesALEcran(x.s, x.taille, x.largeur)), [3, 3]);
+     } finally {
+       await o.fermer();
+     }
+diff --git a/jeu/tests/socle/entree-place-sans-base.test.ts b/jeu/tests/socle/entree-place-sans-base.test.ts
+index 551ba736..d8adb675 100644
+--- a/jeu/tests/socle/entree-place-sans-base.test.ts
++++ b/jeu/tests/socle/entree-place-sans-base.test.ts
+@@ -10,7 +10,8 @@ import assert from 'node:assert/strict';
+ import { describe, test } from 'node:test';
+ import type { FichierTextes, TexteDuLot, VoteDuTexte } from '../../src/contrat.ts';
+ import {
+-  controlerLot, ECRANS_DE_L_ENTREE_REVELEE, empreinteDuTexte, hauteurDuLotSurLEntreeRevelee, LIGNE_P, margeDeLEntreeRevelee, RESERVE_WEBKIT,
++  controlerLot, ECRANS_DE_L_ENTREE_REVELEE, empreinteDuTexte, hauteurDuLotSurLEntreeRevelee, largeurDuMorceau, LIGNE_P, lignesALEcran,
++  margeDeLEntreeRevelee, RESERVE_WEBKIT,
+ } from '../../src/serveur/controles-textes.ts';
+ import { voteAffiche } from '../../src/serveur/phrases.ts';
+ import { lotInvente } from '../../outils/lot-invente.ts';
+@@ -119,6 +120,13 @@ describe('C33 : l’écran 1.6 du défi tient d’un bloc', () => {
+     assert.equal(c33(avec(entree.id, long)).length, 1);
+   });
+ 
++  test('le calcul ne coupe ni après « ( » suivi d’une espace, ni devant « ] » : trois lignes ; avec une lettre à la place, deux', () => {
++    // « bbbb cccc » tient dans `w`, « ( bbbb cccc » et « cccc ] mm » non. Chromium, lui, coupe à ces espaces (deux lignes) :
++    // le calcul compte plus prudemment (tests/navigateur/entree-place.test.ts mesure les deux cas)
++    const w = largeurDuMorceau('bbbb') * 16 + 4 + largeurDuMorceau('cccc') * 16 + 1;
++    assert.deepEqual(['mmmm ( bbbb cccc', 'bbbb cccc ] mm', 'mmmm x bbbb cccc', 'bbbb cccc x mm'].map((s) => lignesALEcran(s, 16, w)), [3, 3, 2, 2]);
++  });
++
+   test('une date illisible ne compose pas la ligne : C8 refuse, C33 se tait', () => {
+     const v = controlerLot(avec(entree.id, (t) => ({ ...auPire(t, RETIRE), vote: { ...RETIRE, date: '2025-02-30' } })), { premierJour: P });
+     assert.ok(v.constats.some((x) => x.controle === 'C8'));
+-- 
+2.43.0
+
