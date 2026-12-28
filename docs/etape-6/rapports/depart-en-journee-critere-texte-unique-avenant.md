@@ -117,3 +117,12 @@ Inscrit par l'orchestrateur vers 10h05 (`depart-en-journee-sixieme-cas-verificat
 - **Une contradiction à lever avant le complément, pas avant C** : Front-end écrit qu'une lecture arrivée après la relecture du refus lève le frein toute seule ; Back-end a vu, dans Chromium, le frein tenir dans les deux ordres (le second ordre étant sa lecture du journal). « Avant tout chiffre du complément, Front-end et Back-end disent ensemble si une lecture arrivée après la relecture du refus lève le frein. Si oui, les deux ordres sont joués. »
 - « C reste, par délégation » attend le complément entier, ces deux horaires compris. Les articles 4, 5, 6 et 13 ne bougent pas.
 - C se lance quand Front-end a rendu sa ligne sur le retour d'onglet et que Cohérence a relu le cinquième ajout.
+
+## Septième ajout du 28 décembre : le retour d'onglet (Front-end)
+
+Inscrit par l'orchestrateur vers 10h05 (`depart-en-journee-retour-d-onglet-front-end.md`, lu dans le code, rien joué).
+
+- **La puce du cinquième ajout sur le retour d'onglet tient en partie.** « Même ouverture, même clé de la veille » tient : pour le serveur, c'est la même demande que dans H7. Deux précisions de Front-end s'y ajoutent : « la lecture neuve part en même temps que l'ouverture, sans lecture de l'état ; un seul ordre est joué » ; « le chemin ne joue que si le cercle n'a pas été montré sur Deviner avant 18h » (la lecture gardée a été faite pendant que le joueur était sur Le Cercle ou Moi).
+- **Limite, tant que Back-end n'a pas répondu** : au retour d'onglet, le serveur peut traiter la lecture neuve avant l'ouverture ; dans H7, c'est presque impossible. Cela ne compte que si la lecture d'Aujourd'hui écrit quelque chose sous C. Back-end dit, avant tout chiffre du complément, si l'ordre compte sous C ; s'il compte, les deux ordres sont joués.
+- **La contradiction du sixième ajout est levée, d'un côté** : Front-end retire sa phrase selon laquelle une lecture arrivée après la relecture du refus lève le frein toute seule. Avec la correction, l'écran vide ne se lève, dans ces deux chemins, qu'à un nouveau chargement. Cela rejoint ce que Back-end a vu dans Chromium (le frein tient dans les deux ordres). Back-end le confirme d'une ligne avant le complément.
+- Rien ne change pour le premier chiffre : la version corrigée n'y montre jamais l'écran vide.

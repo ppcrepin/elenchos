@@ -2,6 +2,8 @@
 
 # H7 : la correction contre main, Front-end
 
+*Note de l'orchestrateur (28 décembre, vers 10h05) : Front-end retire la phrase selon laquelle une lecture arrivée après celle du refus lève le frein toute seule ; avec la correction, l'écran vide ne se lève qu'à un nouveau chargement (aller-retour d'onglet, retour au premier plan, réseau revenu). Voir `depart-en-journee-retour-d-onglet-front-end.md`.*
+
 **En bref : oui, un cas existe où le joueur est plus mal avec la correction.** Il a un écran vide et un geste à faire, là où `main` ne lui montre rien d'anormal. La phrase « le jeu ne change pas tant qu'il marche normalement » est vraie au sens strict, mais elle trompe le lecteur dans ce cas.
 
 J'ai lu deux fichiers, rien d'autre n'a été lancé :

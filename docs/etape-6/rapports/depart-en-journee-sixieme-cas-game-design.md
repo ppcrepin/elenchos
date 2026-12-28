@@ -2,6 +2,8 @@
 
 # Le sixième cas du complément : Game design
 
+*Note de l'orchestrateur (28 décembre, vers 10h05) : Front-end retire la phrase selon laquelle une lecture arrivée après celle du refus lève le frein toute seule ; avec la correction, l'écran vide ne se lève qu'à un nouveau chargement (aller-retour d'onglet, retour au premier plan, réseau revenu). Voir `depart-en-journee-retour-d-onglet-front-end.md`.*
+
 **Verdict : la définition tient avec ces retouches (mot pour mot, partie 4).** Le fond est juste. Il manque quatre précisions, une règle de compte à resserrer et trois contrôles à planter avant tout chiffre du complément. Je recommande le premier refus seulement.
 
 Rien n'a été joué ni chiffré : tout ce qui suit vient des rapports lus.
