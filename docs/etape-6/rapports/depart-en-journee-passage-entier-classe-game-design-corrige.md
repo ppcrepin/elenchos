@@ -4,6 +4,8 @@
 
 *Quatre retouches de mots de l'orchestrateur, d'après la relecture du Vérificateur sur cette version (`depart-en-journee-passage-entier-classe-corrige-verificateur.md`, OK avec corrections) : « peut la perdre » ; « parmi les lignes comparées ici » ; « plus de paires au premier compte » ; la note sur 4 723. Rien d'autre n'est changé.*
 
+*Mise à jour de Game design après la relance (le croisement exact et G3 prolongée, `depart-en-journee-croisement-et-g3-prolongee-backend.md`). Changent : les sources, le fait 1, quatre phrases de la recommandation, une règle de forme, les lignes 1, 2 et 12 des chiffres dus, les limites de Back-end, une ligne des décisions touchées, et la trace. Aucun chiffre n'est recalculé.*
+
 ## En une ligne
 
 Sur la somme entière, il n'existe aucune classe « autre ». Pour aucune classe, l'équipe n'a trouvé de fermeture sans l'une des quatre choses écartées ou réservées au porteur, ou sans la cinquième voie. C'est un raisonnement sur les classes de R13, pas une mesure. Ma recommandation tient donc : la question va au porteur. Les chiffres y ajoutent un fait que la question doit dire : aucune des trois constructions n'est à zéro, pas même le code d'avant, celui du jeu en ligne.
@@ -15,7 +17,7 @@ Sur la somme entière, il n'existe aucune classe « autre ». Pour aucune classe
 - Tous les nombres sont des paires. Pour le chiffre 1 et le second compte, une paire est (monde, proche). Pour le premier compte, c'est (monde, manche).
 - Une paire peut tomber dans plusieurs classes, et dans deux colonnes d'une même ligne. Ni les classes ni les colonnes ne s'additionnent.
 - Je ne donne ni les groupes ni les couples : ils ne se comparent pas d'une construction à l'autre. Ils sont dans le rapport de Back-end.
-- Sources : R13 (ce qui a écrit les premières places, croisé avec « par le moment » et « hors de la référence »), puis R7, R8, R10 et R12, et les deux lignes rendues par Back-end (`depart-en-journee-deux-lignes-backend.md`).
+- Sources : R13 (ce qui a écrit les premières places, croisé avec « par le moment » et « hors de la référence »), puis R7, R8, R10 et R12, les deux lignes rendues par Back-end (`depart-en-journee-deux-lignes-backend.md`), puis le croisement exact et G3 prolongée (`depart-en-journee-croisement-et-g3-prolongee-backend.md`).
 - Les comptes des cinq familles recalculées sont remplacés par ceux de la somme entière. Je ne les cite plus.
 
 **Deux causes, d'après le premier classement de Back-end** (six réponses, partie 6) :
@@ -45,9 +47,13 @@ Sur la somme entière, il n'existe aucune classe « autre ». Pour aucune classe
 Les deux comptes ne sont pas découpés en 44 et 106 dans R13. D'après R8 : 22 446 et 912 paires dans les 44 familles, 27 337 et 2 761 dans les 106 autres.
 
 **Quatre faits qui tranchent ma question 6 :**
-1. **La classe « première demande après 18h00:21 », pour sa cause « vue finale » (556 paires).** Ici, la réponse arrivée après les places est forcément une réponse tardive (18h00:30). Les réponses en vol sont enregistrées à 18h00:06 ou 18h00:16, donc avant la fin du délai (article 1). C'est « un enregistrement plus long que le délai », déjà inscrit au reste ouvert de C. C'est une déduction, pas un relevé.
-   - Pour les 289 paires « par le moment » de cette classe, ce n'est pas établi. Marie a pu voir quelque chose pendant le délai, avec une réponse en vol.
-   - La ligne de Back-end qui croise cette classe avec la sorte de monde est en cours. D'ici là, tout ce fait est une hypothèse.
+1. **La classe « première demande après 18h00:21 », pour sa cause « vue finale » (556 paires).** Relevé : les 556 paires sont toutes dans un monde avec une réponse tardive, dont 120 avec aussi une réponse en vol. Que la tardive soit celle qui fait la classe reste une déduction, pas un relevé.
+   - **La déduction.** Les réponses en vol sont enregistrées à 18h00:06 ou 18h00:16, donc avant la fin du délai (article 1). La réponse arrivée après les places est donc la tardive (18h00:30). C'est « un enregistrement plus long que le délai », déjà inscrit au reste ouvert de C.
+   - **Ce que le relevé ajoute.** Pour 436 de ces paires, le monde n'a aucune réponse en vol : dans le modèle, la tardive y est la seule réponse enregistrée après 18h. Pour les 120 autres, la déduction ne repose que sur les heures.
+   - **Ce que les sommes ne disent pas.** Elles ne disent pas à quelle seconde ces places ont été écrites. La déduction suppose qu'elles l'ont été avant 18h00:30. À 18h00:30 ou plus tard, la tardive est déjà enregistrée, et ce fait ne s'applique pas tel qu'il est écrit (Back-end).
+   - **Pour les 289 paires « par le moment » de cette classe, ce n'est pas établi.** Le relevé confirme cette prudence : 202 sont dans un monde avec une réponse en vol (174 en vol seulement, 28 avec les deux). Marie a pu y voir quelque chose pendant le délai, avec une réponse en vol. Les 87 autres sont dans un monde avec une tardive seulement.
+   - **Le croisement ne porte que sur le chiffre 1.** Les deux comptes de cette classe (11 973 et 2 246) ne sont pas croisés avec la sorte de monde.
+   - Source : `depart-en-journee-croisement-et-g3-prolongee-backend.md`, partie 1.
 2. **La cinquième voie fermerait au mieux une partie de la classe « première demande après 18h00:21 ».** La classe H6 ne s'y ajoute qu'avec un mécanisme nouveau (fait 4). Il resterait au moins les 878 paires « ouverture pendant le délai, hors de la référence » et toute la cause « moment » (621 paires). L'équipe n'a trouvé aucune voie sans règle nouvelle qui mène C à zéro. C'est un raisonnement sur les classes de R13, pas une mesure. La suite « on le ferme sans règle nouvelle » de l'article 13 n'a donc pas été trouvée, ni sur la somme entière, ni sur les cinq familles.
 3. **Les refus ne portent pas le verdict.** 1 554 paires sur 1 815 ont un couple sans aucun refus vu (R12). Les 261 autres n'apparaissent qu'avec un refus vu, sans qu'un relevé dise si le refus en est la cause. Réparer les refus ne fermerait pas les 1 554. Avec chaque version corrigée de l'interface, le chiffre 1 vaut 1 815 (R10). Le défaut du genre 4 ne porte pas le verdict.
 4. **H6, lu et confirmé par Back-end, avec deux corrections.**
@@ -102,8 +108,8 @@ Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distinc
    - Le code d'avant est mesuré contre une référence qui contient « Ma journée ne se refait pas », une règle que ce code n'applique pas.
    - Ce n'est pas un argument pour C sous l'article 13. Mais le message ne peut plus présenter le code d'avant comme s'il était à zéro. Il dit le fait ; il n'écrit pas « D-065 n'est pas tenu en ligne ».
 2. **D-187 sans délai, que le Vérificateur appelait « l'option simple », a plus de paires que C sur le chiffre 1, sur les deux comptes et sur la perte.**
-   - La perte : R16 (28 636 et 23 704 contre 27 676 et 19 624) ; R17 avec R18 ; R19, avec la mention « dénominateurs égaux en nombre ».
-   - Elle ne tient pas la phrase « pour les proches d'un seul cercle, rien ne change » : 1 188 paires (R22, dénominateurs égaux en nombre).
+   - La perte : R16 (28 636 et 23 704 contre 27 676 et 19 624) ; R17 avec R18 ; R19 et R21, sur les mêmes 30 375 paires (30 375, dont 14 149 à coup sûr, contre 30 266, dont aucune).
+   - Elle ne tient pas la phrase « pour les proches d'un seul cercle, rien ne change » : 1 188 paires sur 20 726 (R22).
    - Parmi les lignes comparées ici, elle a moins de paires que C, ou n'a pas le cas, sur trois points :
      - la colonne « par le moment » : 63 contre 621 ;
      - les écrans vides : elle n'en joue aucun ; C en joue avec l'interface d'avant (3 538 journées, nombre qui ne se compare pas) ;
@@ -113,13 +119,13 @@ Pour le code d'avant, 7 457 (R1) et 7 449 (R3 et R13) sont deux relevés distinc
    - Les manches sautées : 19 259 contre 49 783.
    - La carte perdue à coup sûr quand une manche s'ouvre à 18h00:01 : 0 contre 19 624.
    - La carte qui peut être perdue dans ce même cas : 24 930 contre 27 676.
-   - La réponse tardive : 24 264 contre 30 266 (dénominateurs égaux en nombre).
+   - La réponse tardive : 24 264 contre 30 266, sur les mêmes 30 375 paires. Aucune n'est perdue à coup sûr, ni pour l'un ni pour l'autre.
    - Les deux ont des écrans vides avec l'interface d'avant (2 690 et 3 538). Ce sont des journées, qui ne se comparent pas.
    - Il a plus de paires que C sur le chiffre 1 (10 713), le chiffre 4 (13 168), la colonne « par le moment » (4 723), le second compte (6 917) et R23 (96 058, un plancher). Il garde aussi le défaut des départs, contre la règle 3 et D-010 point 1.
 
 **Une recommandation nouvelle, à faire passer par le circuit : l'option à mettre en premier dans le QCM.** Je propose « Garder C (Recommandé) », à une condition : la correction de l'interface de D-188 part avant C ou avec lui. Si le porteur ne la retient pas, la mise en ligne de C lui est posée, comme déjà inscrit. « Garder » ne doit pas se lire « garder ce qui est en ligne » : l'option dit que C n'est pas en ligne.
 - **Ce que l'option C doit dire, et c'est l'objection la plus forte.** C est l'option que la règle de l'équipe a arrêtée : 1 815 paires au chiffre 1, 49 783 et 3 673 aux deux comptes, là où zéro était exigé (article 13). La choisir, c'est lever cet arrêt. C'est aussi accepter que D-065 point 1 (décision du porteur depuis D-069) et D-011 ne soient pas tenus à zéro par C sur cette mesure (1 815 paires, mondes inventés).
-- **À 90 secondes, à 18h.** Je retiens deux critères, et c'est mon choix : aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas (R23 à 0) ; et aucune carte en vol n'est perdue quand rien n'est ouvert (R17 et R18 à 0). Sur ces deux critères, C est la seule des trois options mesurées qui les tient tous les deux. En échange, il a plus de paires que le code d'avant au premier compte (49 783 contre 19 259). Il perd aussi la carte quand la manche ouverte à 18h00:01 montre le visage de son auteur (R16).
+- **À 90 secondes, à 18h.** Je retiens deux critères, et c'est mon choix : aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas (R23 à 0) ; et aucune carte en vol n'est perdue quand rien n'est ouvert (R17 et R18 à 0). Sur ces deux critères, C est la seule des trois options mesurées qui les tient tous les deux. En échange, il a plus de paires que le code d'avant au premier compte (49 783 contre 19 259). Il perd aussi la carte quand la manche ouverte à 18h00:01 montre le visage de son auteur (R16). Et la carte d'une réponse tardive peut être perdue dans plus de paires que pour le code d'avant : 30 266 contre 24 264, sur les mêmes 30 375 paires, aucune à coup sûr.
 - **À une semaine.** Une carte perdue ou une manche sautée coûte une devinette, donc peut-être un point. Les règles des titres ne changent pas, et la réponse compte pour le reste (règle 6).
 - **À trois mois.** Selon moi, le rendez-vous de 18h ne tient que si le jeu ne montre jamais qui n'a pas répondu (D-065 point 1), ni qui a décroché (D-011). Sur le chiffre qui bloque, C est la plus basse des trois, sans être à zéro. Sur la colonne « par le moment », la plus basse est D-187 sans délai (63 contre 621).
 - **L'objection du chiffre 4, à écrire dans le message.** Monde par monde, les trois options sont proches : 11 012, 11 289 et 13 168 paires. C ne fait apprendre qu'à peine moins que le code d'avant, en paires. Il évite surtout des écrans que le calcul unique ne donnerait jamais. S'y ajoutent ses quatre couches et ses refus.
@@ -135,7 +141,7 @@ Ce tableau sert de référence à UX. Ce n'est pas un texte pour le porteur.
 - Jamais de pourcentage. Jamais « souvent », « rarement », « rare », « en général », « parfois ».
 - On écrit « dans x paires sur y, la carte peut être perdue (un tirage au moins) » et « dans z paires sur y, elle l'est à coup sûr (tous les tirages) ». UX traduit « paire » en mots simples (« un proche, dans un monde inventé ») sans que cela se lise comme une fréquence.
 - R17 n'est jamais cité seul : toujours avec R18, sous leurs deux noms. « 31 712 paires sur 31 712 » reçoit toujours « un sous-cas choisi par construction, prévu d'avance par Back-end ».
-- Toute comparaison de R19, R21, R22 ou du visage montré porte la mention « dénominateurs égaux en nombre », tant que G3 n'est pas prolongée à ces lignes.
+- La mention « dénominateurs égaux en nombre » ne s'emploie plus. G3 prolongée montre les dénominateurs de R19, R21, R22 et du visage montré identiques paire par paire dans les trois constructions (5 850 dénominateurs, zéro écart). On peut écrire « sur les mêmes y paires ». On n'écrit pas que les paires perdues sont les mêmes : les numérateurs ne sont pas comparés.
 - Les 44 familles ne vont pas dans le corps du message et ne servent jamais d'argument. Elles vont dans les renvois.
 - On donne les totaux toutes versions de l'interface confondues. La valeur avec l'interface corrigée va dans les renvois quand elle diffère : au second compte, 3 253 pour C et 6 635 pour le code d'avant.
 - « Rien ne se voit à l'écran » est remplacé par : « aucun écran ni mot nouveau ; mais l'ordre où les cartes arrivent peut se voir » (621, 63 et 4 723 paires par le moment).
@@ -143,8 +149,8 @@ Ce tableau sert de référence à UX. Ce n'est pas un texte pour le porteur.
 
 | N° | Ligne de Cohérence | Chiffres dus (C · D-187 sans délai · code d'avant) | Où | Forme |
 |---|---|---|---|---|
-| 1 | La perte remesurée | Une manche ouverte à 18h00:01 (R16), sur 29 038 paires : peut être perdue 27 676 · 28 636 · 24 930 ; à coup sûr 19 624 · 23 704 · 0. Sans ouverture pendant le délai, sous ses deux noms : « Rien à ouvrir à 18h00:01 » (R17, sur 31 712) : 0 · 31 712 (toutes à coup sûr ; un sous-cas choisi par construction, prévu d'avance par Back-end) · 0 ; « Première ouverture reçue après le délai » (R18, sur 29 038) : 0 · 7 728 (960 à coup sûr) · 0. La réponse tardive sur tous les horaires (R19 et R21, sur 30 375) : 30 266 · 30 375 (14 149 à coup sûr) · 24 264. Aussi : R19 sur 60 750 : 36 941 · 60 750 (14 149 à coup sûr) · 37 782 ; le cas où le visage est montré (27 676 à coup sûr pour C et pour D-187 sans délai ; 24 930 et 68 pour le code d'avant) ; les autres lignes de R21 ; les 44 familles | Corps : R16, R17 et R18. Renvois : la ligne R19 et R21, et tout le reste. La ligne R19 et R21 descend aux renvois avec « dénominateurs égaux en nombre » tant que G3 n'est pas prolongée à R19, R21, R22 et au visage montré. Elle ne remonte au corps que si la ligne de Back-end montre ces dénominateurs identiques paire par paire | La forme x/y et z/y ; « dénominateurs égaux en nombre » sur R19, R21 et le visage montré ; les couples seulement dans les renvois, pour une option à la fois |
-| 2 | D-187 sans délai parmi les options | Les chiffres de la ligne 1 et ceux de la comparaison en paires. Dans les renvois, la phrase des proches d'un seul cercle, fausse pour elle : 1 188 paires sur 20 726 (R22, dénominateurs égaux en nombre), dans le cas « Première ouverture reçue après le délai » | QCM : son statut d'option écartée et sa raison citée. Corps : le tableau | « Une perte silencieuse… » se cite comme la raison donnée alors, pas comme une description : elle a aussi 63 paires par le moment. « Simple » n'est pas « recommandé ». Si le Vérificateur maintient « l'option simple », le désaccord se nomme |
+| 1 | La perte remesurée | Une manche ouverte à 18h00:01 (R16), sur 29 038 paires : peut être perdue 27 676 · 28 636 · 24 930 ; à coup sûr 19 624 · 23 704 · 0. Sans ouverture pendant le délai, sous ses deux noms : « Rien à ouvrir à 18h00:01 » (R17, sur 31 712) : 0 · 31 712 (toutes à coup sûr ; un sous-cas choisi par construction, prévu d'avance par Back-end) · 0 ; « Première ouverture reçue après le délai » (R18, sur 29 038) : 0 · 7 728 (960 à coup sûr) · 0. La réponse tardive sur tous les horaires (R19 et R21, sur 30 375) : 30 266 · 30 375 (14 149 à coup sûr) · 24 264. Aussi : R19 sur 60 750 : 36 941 · 60 750 (14 149 à coup sûr) · 37 782 ; le cas où le visage est montré (27 676 à coup sûr pour C et pour D-187 sans délai ; 24 930 et 68 pour le code d'avant) ; les autres lignes de R21 ; les 44 familles | Corps : R16, R17 et R18, puis la ligne R19 et R21. Renvois : tout le reste, sans la mention « dénominateurs égaux en nombre ». La ligne R19 et R21 monte au corps : Back-end a montré ses dénominateurs identiques paire par paire, la condition posée | La forme x/y et z/y ; pour R19 et R21, la phrase de Back-end, mot pour mot (source : `depart-en-journee-croisement-et-g3-prolongee-backend.md`, partie 2) : « La réponse tardive, sur tous les horaires (R19 et R21) : sur les mêmes 30 375 paires dans les trois constructions, la carte peut être perdue (un tirage au moins) dans 30 266 paires pour C, 30 375 pour D-187 sans délai et 24 264 pour le code d'avant ; elle l'est à coup sûr (tous les tirages) dans 14 149 paires pour D-187 sans délai, et dans aucune pour C ni pour le code d'avant. » ; les couples seulement dans les renvois, pour une option à la fois |
+| 2 | D-187 sans délai parmi les options | Les chiffres de la ligne 1 et ceux de la comparaison en paires. Dans les renvois, la phrase des proches d'un seul cercle, fausse pour elle : 1 188 paires sur 20 726 (R22), dans le cas « Première ouverture reçue après le délai » | QCM : son statut d'option écartée et sa raison citée. Corps : le tableau | « Une perte silencieuse… » se cite comme la raison donnée alors, pas comme une description : elle a aussi 63 paires par le moment. « Simple » n'est pas « recommandé ». Si le Vérificateur maintient « l'option simple », le désaccord se nomme |
 | 3 | Le coût de C | Pas de chiffre mesuré. Les places (une ligne par proche et par jour) existent aussi dans D-187 sans délai. La marque (une date par jour) n'existe que dans C. Chacune a une phrase dans « Emporter mes données ». Le code d'avant n'a ni places ni marque | La ligne de C dans le QCM ; renvois | Pas « rien ne se voit » ; voir les règles de forme |
 | 4 | L'écran d'attente, présenté comme écarté | Aucun : il n'a pas été joué. Ne citer aucun chiffre mesuré. Les 21 secondes sont la longueur prévue, pas une mesure | Corps, une phrase | Écarté, avec ses raisons |
 | 5 | « Revenir en arrière » dit lequel | Le code d'avant : les chiffres de la ligne 1 et du tableau, plus R23 (96 058 paires où un visage quitte ou rejoint une manche ouverte ; un plancher). Le défaut des départs : ce passage ne le mesure pas, il faut le dire. D-187 sans délai : ligne 2 | QCM : deux options distinctes | Le défaut des départs en mots simples, sans chiffre |
@@ -154,7 +160,7 @@ Ce tableau sert de référence à UX. Ce n'est pas un texte pour le porteur.
 | 9 | Mondes inventés, la rareté ne se plaide pas | Aucun chiffre. Ajouter : un cas compte une fois, qu'il arrive dans un tirage ou dans tous | Corps, une phrase | Pas une fréquence |
 | 10 | C refuse encore | Refus, par version : 7 387 287 · 4 992 562 · 1 538 267. Ce sont des journées, qui ne se comparent pas (39 427 328 · 31 762 978 · 9 428 747 journées par version). Écrans vides : 0 · 0 · 0 avec l'interface corrigée ; 3 538 · 0 · 2 690 avec l'interface d'avant, en journées | Corps : le fait seulement. C refuse. Avec l'interface d'avant, cela donne Deviner vide et Répondre inaccessible sur une application non mise à jour (D-188). L'écran vide existe aussi dans le code d'avant. Renvois : les nombres | Le fait existe ; les nombres ne se comparent pas |
 | 11 | V2 n'est pas parmi les options | Aucun | Aucun | Aucune |
-| 12 | Le reste ouvert de C | L'enregistrement plus long que le délai : la classe « première demande après 18h00:21 ». Pour C : 556 paires au chiffre 1 (sa part « vue finale ») ; 11 973 au premier compte et 2 246 au second (toute la classe, car ces comptes n'ont pas de colonne « par le moment ») ; et R21. C'est une hypothèse, pas un relevé, tant que Back-end n'a pas croisé cette classe avec la sorte de monde. La carte perdue quand le visage est montré : 27 676 sur 27 676 à coup sûr. Le penchant sur l'auteur, le double refus et le dernier refus du jour : non mesurés | Renvois | « Non mesuré » et « hypothèse » écrits comme tels |
+| 12 | Le reste ouvert de C | L'enregistrement plus long que le délai : la classe « première demande après 18h00:21 ». Pour C : 556 paires au chiffre 1 (sa part « vue finale ») ; 11 973 au premier compte et 2 246 au second (toute la classe, car ces comptes n'ont pas de colonne « par le moment ») ; et R21 (sa ligne sur tous les horaires est au corps, ligne 1). Relevé : les 556 paires sont toutes dans un monde avec une réponse tardive, dont 120 avec aussi une réponse en vol. Que la tardive soit celle qui fait la classe reste une déduction, pas un relevé. Les deux comptes ne sont pas croisés avec la sorte de monde : leur lien avec la tardive n'est qu'une déduction (source : `depart-en-journee-croisement-et-g3-prolongee-backend.md`, partie 1). La carte perdue quand le visage est montré : 27 676 sur 27 676 à coup sûr. Le penchant sur l'auteur, le double refus et le dernier refus du jour : non mesurés | Renvois | « Relevé », « déduction » et « non mesuré » écrits comme tels |
 | 13 | Les trois faits du point 8 | Repris, pas refaits : 1 968 nouveaux cercles sautés sur 5 904 ; 1 448 paires, toutes déjà sûres avant l'entrée ; la dernière puce du point 2 se heurte, pour ces proches, à la cinquième puce de la règle 3 (D-065 point 1, décision du porteur) | Le même QCM, deuxième question | « 1 968 sur 5 904 », pas « un tiers » (le Vérificateur retire sa formule). Ce sont des chiffres de D-187 tel que construit alors ; pour D-187 sans délai, ils ne sont pas mesurés à part. J'en déduis que cette question n'existe que si le porteur choisit C ou D-187 sans délai, et qu'elle tombe avec le code d'avant. D-187 dit seulement « dans le même QCM que le point 8 » : c'est une déduction, à confirmer par le Vérificateur. UX ordonne le QCM en conséquence |
 | 14 | La forme | Aucun | Aucun | Un message qui se lit seul, puis le QCM après l'envoi à Apple |
 
@@ -176,11 +182,15 @@ Aucune n'empêche de conclure.
   - L'hypothèse de Back-end tient par raisonnement, sans essai. Dans les formes 4+4, 4+3 et 4+2, le cercle de quatre proches en partage au moins deux avec l'autre cercle. La règle 3 en donne au moins un à l'autre manche. Le calcul unique ne met donc jamais quatre réponses dans une manche.
   - Un indice va dans le même sens. Sous D-187 sans délai, les 1 188 paires de R22 sont toutes dans ces familles. Cela laisse penser que cette construction peut mettre quatre réponses dans une manche, ce que le calcul unique ne fait pas.
   - Conséquence : C1 n'exclut rien sur ces mondes, et la perte serait la même sans lui.
-- **G3 ne compare paire par paire que les dénominateurs de R16 à R18.** Pour R19, R21, R22 et le cas du visage montré, les dénominateurs ne sont égaux qu'en nombre.
-  - Ils ne dépendent que des mondes, des horaires, du calcul unique et du plan de 18h00:01, et G3 a vérifié ce dernier. Ils devraient donc être identiques, mais ce n'est pas prouvé.
-  - Le prolongement de G3 à ces lignes est demandé à Back-end (ligne en cours, par un script de lecture, permis).
-  - C'est une condition, pas une recommandation. Tant qu'il n'est pas rendu, la ligne R19 et R21 descend aux renvois avec « dénominateurs égaux en nombre », et toute comparaison de R19, R21, R22 ou du visage montré porte cette mention.
-- **Le croisement de la classe « première demande après 18h00:21 » avec la sorte de monde** est en cours chez Back-end. D'ici là, le fait 1 et la ligne 12 sont des hypothèses.
+- **G3 est prolongée, et elle tient.** Les dénominateurs de R19, R21, R22 et du visage montré sont identiques paire par paire dans les trois constructions, comme ceux de la perte de R16 à R18 : 5 850 dénominateurs (39 par famille) et 450 ensembles de plans, zéro écart.
+  - La condition posée est remplie. La mention « dénominateurs égaux en nombre » tombe, et la ligne R19 et R21 monte au corps.
+  - Le total toutes versions n'est pas comparé directement. C'est l'union des trois versions, d'après la lecture du code par Back-end. Il est donc identique, mais cela tient à une lecture du code, pas à une comparaison.
+  - G3 ne compare ni les numérateurs ni les couples. Elle dit que les paires comptées sont les mêmes, pas que les paires perdues le sont. Pour R22, « égal en paires » reste une égalité en nombre (voir « Décisions touchées »).
+- **Le croisement de la classe « première demande après 18h00:21 » avec la sorte de monde est rendu**, pour le chiffre 1 seulement.
+  - Relevé : les 556 paires sont toutes dans un monde avec une réponse tardive, dont 120 avec aussi une réponse en vol. Que la tardive soit celle qui fait la classe reste une déduction, pas un relevé.
+  - Des 289 paires « par le moment », 202 sont dans un monde avec une réponse en vol.
+  - Les deux comptes (11 973 et 2 246) ne sont pas croisés.
+  - Le fait 1 et la ligne 12 disent donc « relevé » pour la sorte de monde, et « déduction » pour le lien avec la tardive.
 - **Le genre 4 est maintenant borné sur la somme entière.**
   - R14 donne, pour C, 6 paires en genre 1, 21 en genre 3 et 6 en genre 4, donc au plus 33 paires. Pour le code d'avant, au plus 108. Tout est dans l'interface d'avant la correction.
   - R15 compte 30 manches de C dans le premier compte, et 120 pour le code d'avant.
@@ -201,7 +211,7 @@ Aucune n'empêche de conclure.
   - **Le code d'avant** : D-065 point 1 et D-011 (10 713 paires) ; il garde le défaut du point 1, contre la règle 3 et D-010 point 1 ; il laisse D-174 en attente ; il renonce à la correction du départ décidée par délégation (D-187 points 1 à 5).
   - D-187 points 7 et 8 et D-188 ne sont pas touchés : la condition sur la correction de l'interface reprend les mots inscrits.
 - **L'italique de D-187, « Décisions touchées », ligne du point 9.** Je retire ma proposition (« tenus au sens où… ») : elle gardait un « tenus » que la mesure ne soutient plus, et elle perdait la moitié sur C. Je reprends le texte de Cohérence, avec l'ajout du Vérificateur (la référence contient « Ma journée ne se refait pas », règle que le code d'avant n'applique pas). C'est la version que je lis aujourd'hui dans D-187.
-- **D-187 point 9, « Pour les proches d'un seul cercle, rien ne change par rapport au code d'avant ».** C la tient : R22 est égal en paires dans les quatre cas (dénominateurs égaux en nombre). D-187 sans délai ne la tient pas (1 188 paires). On ne la reprend pas pour elle. L'italique est déjà inscrit.
+- **D-187 point 9, « Pour les proches d'un seul cercle, rien ne change par rapport au code d'avant ».** C la tient en nombre : R22 donne, pour C et pour le code d'avant, le même nombre de paires dans les quatre cas, sur les mêmes paires comptées (G3 prolongée). Dans R16 et R19, ce nombre n'est pas nul (13 394 et 20 805), et les paires perdues elles-mêmes ne sont pas comparées. D-187 sans délai ne la tient pas (1 188 paires). On ne la reprend pas pour elle. L'italique est déjà inscrit.
 - **Ma définition signée.** L'attente de R24 dans les 44 familles était fausse ; la définition ne change pas.
 - **Mes propres textes.** « Ce n'est pas né avec C » est remplacé par la phrase mesurée de la partie « La recommandation ».
 - **Lignes rouges (§9) :** aucune n'est touchée.
@@ -216,7 +226,10 @@ Aucune n'empêche de conclure.
   - R13 et R17-R18 dans les chiffres du passage.
 - **Ce que je n'ai pas lu en entier**, pour tenir le temps : `decisions.md`, `projet.md`, `vision.md`, le code, les fichiers de la somme, l'avenant. Pour §9, je m'appuie sur ma lecture de la première version ; rien de ce qui change ici ne touche une ligne rouge. Je cite D-011, D-069, D-110 et D-174 d'après D-187 et les deux relecteurs.
 - **Le lien entre une classe et la chose qui la fermerait est un raisonnement, pas une mesure.** Back-end l'a fait sur cinq familles ; je l'étends aux classes de R13. R13 dit ce qui a fixé les places, pas ce qui fermerait le cas.
-- **Deux faits restent des hypothèses** jusqu'aux lignes de Back-end en cours : le fait 1 (la sorte de monde des 289 et des 556 paires) et l'égalité paire par paire des dénominateurs de R19, R21, R22 et du visage montré.
+- **Les deux faits laissés en hypothèse sont tranchés par Back-end** (`depart-en-journee-croisement-et-g3-prolongee-backend.md`).
+  - L'égalité paire par paire des dénominateurs de R19, R21, R22 et du visage montré est relevée.
+  - La sorte de monde des 289 et des 556 paires est relevée, pour le chiffre 1 seulement.
+  - Une déduction reste : la tardive serait celle qui fait la classe. Elle suppose les places écrites avant 18h00:30, et les sommes ne disent pas cette seconde.
 - **Les totaux de classe du premier tableau** (1 121, 503, 845) sont recopiés de R13, pas recalculés. C'est un ajout de cette version : il est à relire.
 - **Les exceptions H4 et H7 bis** viennent de ma lecture du tableau des horaires, pas d'un relevé.
 - **Le mécanisme où l'appareil confirme « j'ai affiché la manche »** demanderait sans doute, selon moi, une nouvelle version de l'application, donc un passage chez Apple. C'est une hypothèse, à confirmer par Back-end et Front-end si cette voie est un jour envisagée.
@@ -239,6 +252,7 @@ Fichiers lus :
 - docs/etape-6/rapports/depart-en-journee-passage-entier-chiffres.md (R13, R14-R15, R17-R18)
 - docs/etape-6/rapports/depart-en-journee-critere-texte-unique.md (article 1, article 13, tableau des horaires)
 - docs/decisions.md (l. 4486 à 4599)
+- docs/etape-6/rapports/depart-en-journee-croisement-et-g3-prolongee-backend.md (pour la mise à jour après la relance)
 
 ## Ce que j'ai repris
 
@@ -267,12 +281,17 @@ Fichiers lus :
 **Back-end :**
 - Ligne 1 (H6) : le fait 4 est réécrit, et la colonne « Ce qui le fermerait » corrigée dans les deux tableaux.
 - Ligne 2 (les cartes d'une manche ouverte) : elle est dans les limites de Back-end ; la formule est gardée.
-- Les deux lignes en cours : le fait 1, la ligne 12 et toute comparaison de R19, R21, R22 et du visage montré sont écrits comme des hypothèses, ou avec la mention « dénominateurs égaux en nombre ». La ligne R19 et R21 descend aux renvois tant que G3 n'est pas prolongée.
+- Le croisement exact et G3 prolongée (`depart-en-journee-croisement-et-g3-prolongee-backend.md`) :
+  - le fait 1 et la ligne 12 prennent mot pour mot la rédaction proposée par Back-end ; j'ajoute au fait 1 seulement, d'après sa partie « Ce que les sommes ne disent pas », la condition des places écrites avant 18h00:30 ;
+  - la mention « dénominateurs égaux en nombre » tombe partout ;
+  - la ligne R19 et R21 monte au corps, dans la phrase exacte de Back-end, sans un mot changé ;
+  - j'ajoute que les numérateurs ne sont pas comparés (sa partie « Ce que G3 n'établit pas »).
 
 **Ajouts de ma part, à relire :**
 - les totaux de classe de R13 dans le premier tableau (1 121, 503, 845), recopiés, pas recalculés ;
 - la règle « les colonnes d'une même ligne ne s'additionnent pas » ;
 - la note sur 7 457 et 7 449 ;
-- l'hypothèse qu'un mécanisme « j'ai affiché la manche » passerait par Apple.
+- l'hypothèse qu'un mécanisme « j'ai affiché la manche » passerait par Apple ;
+- après la relance : la phrase sur la tardive dans « À 90 secondes, à 18h » ; les nombres de R19 et R21 dans la perte de D-187 sans délai ; « C la tient en nombre » pour R22.
 
 Aucun chiffre n'a été recalculé.
