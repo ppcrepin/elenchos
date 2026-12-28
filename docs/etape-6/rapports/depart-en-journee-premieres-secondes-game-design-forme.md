@@ -11,3 +11,11 @@ Je n'accepte pas en entier. J'accepte que tous les nombres passent en partie 2 :
    Raison : c'est l'objection la plus nette contre l'option recommandée. Elle doit se lire là où l'option est recommandée.
 
 Les situations sont inventées : ces phrases disent où une réponse peut être perdue, jamais à quelle fréquence.
+
+## Seconde réponse, sur le « niveau B » du Vérificateur (recopiée mot pour mot)
+
+*Question posée : (a) les quatre lignes du tableau de la partie 1 (la perte avec un cercle ouvert à 18h00:01, dans un tirage au moins et dans tous les tirages ; le chiffre 1 ; le chiffre 4) passent-elles aussi en partie 2 ? (b) Les trois puces « Trois choses encore » sont-elles supprimées, la première ligne en mots vivant dans le second cas et le second critère ?*
+
+(a) J'accepte. La règle du porteur sur ses messages (D-082) l'emporte sur mon tableau de forme. La règle « jamais le chiffre 1 sans le chiffre 4 » reste tenue : en mots en partie 1 (l. 69 et le coût de la l. 75), côte à côte en partie 2.
+Une retouche de mots s'impose, ce n'est pas un refus. Dans la ligne en mots du premier cas, il faut écrire : « quand le cercle ouvert montre le visage de son auteur, les deux corrections la perdent dans tous les tirages ; le code d'avant peut aussi la perdre ». Sans cette fin, la ligne laisse croire que le code d'avant ne la perd jamais, alors qu'il la perd dans 24 930 situations au moins une fois, et dans 68 à chaque tirage (chiffres, l. 224, nombres en partie 2).
+(b) J'accepte. Ma ligne vit au second cas, avec la correction 3, et au second critère (l. 68), bornée à « arrivée pendant ces 21 secondes ».
