@@ -1,6 +1,15 @@
 # Les morceaux du mardi 29 : tâches 1 à 4
 
-*Pour l'équipe : chaque morceau part seul, au moment dit, sans les guillemets de citation. Écrits par UX (`rapports/morceaux-mardi-29-ux.md`), d'après les guides relus ; plan : `annonce-mardi-29.md` (D-190).*
+*Pour l'équipe : chaque morceau part seul, au moment dit, sans les guillemets de citation. Écrits par UX (`rapports/morceaux-mardi-29-ux.md`), d'après les guides relus ; plan : `annonce-mardi-29.md` (D-190). Relus par Cohérence (`rapports/morceaux-mardi-29-coherence.md`) et le Vérificateur (`rapports/morceaux-mardi-29-verificateur.md`), corrections appliquées.*
+
+**Aiguillage après « Je commence. »** (pour l'équipe, à ne pas coller)
+- Aucune tâche faite : 1.1.
+- Tâche 1 faite, pas la 2 : 1.1, puis 1.2 s'il le faut. Après « Je le trouve. », envoyer le morceau 2, jamais 1.3.
+- Tâche 2 faite, pas la 1 : 1.1, 1.2 s'il le faut, 1.3. Après « Lien fait. », envoyer le morceau 2 bis.
+- Tâches 1 et 2 faites : le morceau 2 bis.
+- Le morceau 4 peut partir à tout moment ; avant, ouvrir ses quatre adresses (constatées le 28 décembre : HTTP 200).
+- Après « Les journaux du routeur sont allumés. », « Je ne trouve pas l'option. » ou « Ancienne version remise : oui. » : aucun morceau n'est écrit. Le morceau 4 peut partir, mais « Tout est prêt pour l'envoi » attend (D-179 point 2, D-190 point 6 ter).
+- Si la réponse à « Je commence. » dit qu'un lien du relecteur a déjà été fabriqué avant, la commande de 1.3 est la reprise que l'accord couvre : il n'en reste plus.
 
 ### Tâche 1 : le lien pour la personne d'Apple
 
@@ -66,10 +75,10 @@
 >
 > **Si ça bloque**
 > - Le geste 4 reste figé plus de trois minutes, ou finit par « timeout » ▲. Fermez PowerShell et passez sur le partage de connexion de votre iPhone. Refaites ensuite les gestes 1 à 7. Si ça bloque encore, écrivez-nous avant un troisième essai.
-> - La commande finit sans lien, ou le lien ne commence pas par `https://elenchos.osc-fr1.scalingo.io/`. Ne vous en servez pas, et écrivez-le-nous.
+> - La commande finit sans lien, ou le lien ne commence pas par `https://elenchos.osc-fr1.scalingo.io/`. Ne vous en servez pas. Dites-le-nous en quelques mots, sans recopier le lien.
 > - Votre mot de passe ou votre code est refusé : refaites le geste 3.
 > - Vous lisez « L’outil n’a pas pu faire ce geste. », ou une phrase qui commence par « Il manque la base ». Arrêtez-vous, et recopiez-nous ces mots.
-> - Le lien s'est perdu. Scalingo en garde une copie dans l'onglet **Activity** ▲ de votre application. Sinon, refaites les gestes 1 à 7 : cela fabrique un nouveau lien, au même prix. Votre accord couvre une reprise. Au-delà, écrivez-nous d'abord.
+> - Le lien s'est perdu. Scalingo en garde une copie dans l'onglet **Activity** ▲ de votre application. Sinon, refaites les gestes 1 à 7 : cela fabrique un nouveau lien, au même prix. Votre accord couvre une reprise, une seule. Si vous avez déjà relancé le geste 4, écrivez-nous d'abord.
 >
 > Quand c'est fait, écrivez-nous seulement : « Lien fait. » Jamais le lien lui-même.
 >
@@ -89,7 +98,7 @@
 >
 > Pour coller une ligne dans PowerShell : clic droit dans la fenêtre, ou Ctrl+V ▲. Pas entre 17h30 et 18h30.
 >
-> 1. Ouvrez la fenêtre du dossier où se trouve `scalingo.exe`. Si vous l'avez fermée : Explorateur de fichiers, **Téléchargements**, le dossier qui commence par `scalingo`, puis ses dossiers. Cliquez dans la barre d'adresse, écrivez `powershell` à la place du chemin, puis appuyez sur Entrée.
+> 1. Ouvrez la fenêtre du dossier où se trouve `scalingo.exe`. Si vous l'avez fermée : Explorateur de fichiers, **Téléchargements**, le dossier qui commence par `scalingo`, puis ses dossiers (ou cherchez `scalingo.exe`, comme tout à l'heure). Cliquez dans la barre d'adresse, écrivez `powershell` à la place du chemin, puis appuyez sur Entrée.
 > 2. Collez `.\scalingo.exe login --password-only`, puis Entrée. Répondez aux trois questions : votre e-mail de Scalingo, votre mot de passe, puis le code à six chiffres. Vous devez lire « Hello », suivi de votre nom ▲.
 > 3. Collez cette ligne, guillemets compris, puis Entrée :
 >    `.\scalingo.exe --region osc-fr1 --app elenchos run "node outils/lien-coupure.ts"`
@@ -104,19 +113,28 @@
 > 8. Ouvrez la page « Si les données fuient », jointe à ce message. Lisez-la une fois, au calme. Lisez surtout la partie 2, la page d'urgence : le reste sert de référence. Gardez-la à portée de main.
 >
 > **Si ça bloque**
-> - La page de l'iPhone dit « Ce lien n'a pas marché. ». Vérifiez votre connexion, puis touchez de nouveau le lien de l'e-mail. Si elle le redit, elle ajoute « coupez par Scalingo, avec l'équipe ». Ce n'est pas pour aujourd'hui : cette phrase vaut pour une fuite. Refaites les gestes 4 et 5 avec le lien encore affiché dans PowerShell, puis le geste 6 avec le nouvel e-mail. Effacez ensuite le premier e-mail. Si la page le dit toujours, écrivez-nous ces mots, sans le lien.
+> - La dernière ligne de PowerShell, ou la page de l'iPhone, dit « Le jeu est coupé depuis », suivi de l'heure. Arrêtez-vous, ne touchez à rien, et recopiez-nous ces mots, sans le lien.
+> - La page de l'iPhone dit « Ce lien n'a pas marché. ». Elle ajoute « coupez par Scalingo, avec l'équipe » : ce n'est pas pour aujourd'hui, cette phrase vaut pour une fuite. Vérifiez votre connexion, puis touchez de nouveau le lien de l'e-mail. Si elle le redit, refaites les gestes 4 et 5 avec le lien encore affiché dans PowerShell, puis le geste 6 avec le nouvel e-mail. Effacez ensuite le premier e-mail. Si la page le dit toujours, écrivez-nous ces mots, sans le lien.
 > - Vous avez touché « Couper le jeu maintenant » par erreur. La page dit « Le jeu est coupé depuis », suivi de l'heure, puis « Rouvrez seulement avec l'équipe ». Sans fuite, vous pouvez rouvrir seul. Touchez « Rouvrir le jeu », puis « Oui, rouvrir le jeu ». La page redit « Le jeu est ouvert. » Écrivez-le-nous ensuite.
 > - PowerShell affiche une phrase qui commence par « L’outil n’a pas pu faire ce geste. », ou par « Il manque la base ». Arrêtez-vous, et recopiez-nous ces mots.
-> - Le lien a pu partir ailleurs, ou vous l'avez perdu. Refaites les gestes 1 à 7, à une heure permise : un nouveau lien est fabriqué, et l'ancien ne marche plus. Effacez ensuite l'ancien e-mail. Votre accord couvre une reprise. Au-delà, écrivez-nous d'abord.
-> - Autre chose : recopiez-nous les mots de la fenêtre, sans mot de passe, ni code, ni lien.
+> - Le lien a pu partir ailleurs, ou vous l'avez perdu. Refaites les gestes 1 à 7, pas entre 17h30 et 18h30 ; après l'envoi à Apple, écrivez-nous d'abord. Un nouveau lien est fabriqué, et l'ancien ne marche plus. Effacez ensuite l'ancien e-mail. Votre accord couvre une reprise, une seule. Au-delà, écrivez-nous d'abord.
+> - Autre chose : recopiez-nous les mots de la fenêtre ou de la page, sans mot de passe, ni code, ni lien.
 >
 > Quand c'est fait, écrivez-nous seulement : « Lien de coupure fait. Page des fuites relue. » Jamais le lien lui-même.
 >
 > ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans le lien.
 
+**Morceau 2 bis, seulement si le lien de coupure est déjà fait.** La page « Si les données fuient » est jointe au message.
+
+> **La page « Si les données fuient »** (5 minutes)
+>
+> La page est jointe à ce message. Lisez-la une fois, au calme. Lisez surtout la partie 2, la page d'urgence : le reste sert de référence. Gardez-la à portée de main.
+>
+> Quand c'est fait, écrivez-nous seulement : « Page des fuites relue. »
+
 ### Tâche 3 : un coup d'œil chez Scalingo
 
-**Morceau 3.1, après « Lien de coupure fait. Page des fuites relue. »**
+**Morceau 3.1, après « Lien de coupure fait. Page des fuites relue. » ou « Page des fuites relue. »**
 
 > **Un coup d'œil chez Scalingo** (5 minutes, sur votre PC personnel)
 >
@@ -132,7 +150,7 @@
 >    - Elle est allumée : arrêtez-vous. Écrivez-nous seulement « Les journaux du routeur sont allumés. » Nous vous guiderons.
 >    - Vous ne la trouvez pas : arrêtez-vous. Écrivez-nous seulement « Je ne trouve pas l'option. » Nous vous guiderons.
 > 4. Ouvrez l'onglet **Environment** ▲ : c'est la liste des réglages du jeu.
-> 5. Faites Ctrl+F. Collez `COMPTE_PORTEUR`, puis appuyez sur Entrée. S'il n'est pas dans la liste, la barre de recherche de Chrome affiche `0/0` ▲.
+> 5. Faites Ctrl+F. Collez `COMPTE_PORTEUR`, puis appuyez sur Entrée. S'il n'est pas dans la liste, la barre de recherche de Chrome affiche `0/0` ▲. Regardez aussi la liste des yeux : aucun nom ne doit commencer par COMPTE.
 >    - Lisez le début du nom. Celui que vous cherchez commence par COMPTE : `COMPTE_PORTEUR`.
 >    - `ALERTE_PORTEUR` est un autre réglage, celui de l'alerte. Il commence par ALERTE. Laissez-le tel quel, qu'il soit là ou non, même à moitié écrit : il ne gêne rien.
 >    - Ne touchez à aucune ligne.
@@ -143,31 +161,31 @@
 >
 > Si vous écrivez « présent », restez sur l'onglet **Environment** : nous vous envoyons tout de suite les gestes pour le retirer.
 >
-> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans valeur et sans capture.
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous seulement le mot que vous ne trouvez pas, par exemple « Environment ». Jamais une valeur, jamais une capture.
 
 **Morceau 3.2, seulement après « COMPTE_PORTEUR : présent »**
 
 > **Retirer `COMPTE_PORTEUR`** (10 minutes, sur votre PC personnel, puis sur votre iPhone)
 >
-> **Ce que fait ce réglage.** Il servait au tout début, quand le jeu n'avait encore aucun compte : il ouvrait le vôtre à votre première connexion avec Apple. Aujourd'hui, il n'a plus d'effet. Il doit pourtant partir avant l'envoi. Sur un jeu remis à zéro, la première personne qui se connecterait avec Apple recevrait votre compte.
+> **Ce que fait ce réglage.** Il servait au tout début, quand le jeu n'avait encore aucun compte : il ouvrait le vôtre à votre première connexion avec Apple. Aujourd'hui, il n'a plus d'effet. Il doit pourtant partir avant l'envoi. Sur un jeu remis à zéro, la première personne qui se connecterait avec Apple recevrait un compte à votre pseudo, sans avoir donné son accord.
 >
 > **Ce qui redémarre.** Le serveur ne lit ses réglages qu'en démarrant. Le bouton **Restart** relance donc le serveur du jeu. Les réponses, les cercles et les comptes restent. Les autres réglages sont relus sans changer, celui de l'alerte compris.
 >
-> **Quand.** Maintenant, le matin. Jamais entre 17h30 et 18h30. Attendez si vous savez que quelqu'un joue à ce moment-là, votre père dans Chrome par exemple.
+> **Quand.** Maintenant. Jamais entre 17h et 18h30 : s'il est plus de 17h, attendez 18h30. Attendez si vous savez que quelqu'un joue à ce moment-là, votre père dans Chrome par exemple.
 >
 > 1. Dans l'onglet **Environment** ▲, sur la ligne `COMPTE_PORTEUR`, et sur elle seule, cliquez sur le bouton qui la supprime (une corbeille ▲). Confirmez si Scalingo vous le demande ▲. Ne nous écrivez jamais sa valeur.
-> 2. Refaites Ctrl+F avec `COMPTE_PORTEUR` : la barre doit afficher `0/0` ▲. Les autres lignes n'ont pas bougé.
+> 2. Refaites Ctrl+F avec `COMPTE_PORTEUR` : la barre doit afficher `0/0` ▲. Les autres lignes n'ont pas bougé. Aucun nom ne commence plus par COMPTE.
 > 3. Cliquez sur **Restart** ▲, et notez l'heure. Si Scalingo redémarre de lui-même, laissez-le faire.
 > 4. Attendez deux minutes. Copiez cette adresse, puis collez-la dans un nouvel onglet :
 >    `https://elenchos.osc-fr1.scalingo.io/api/etat`
 >    Une ligne de texte s'affiche. Vous devez y lire `"fabricationMinimale":25`. Les mots `false` et `origine_refusee` sont normaux.
 >    - Vous lisez `0` : rechargez la page chaque minute, pendant cinq minutes. Toujours `0` : écrivez-nous « Version minimale à 0 après le redémarrage. »
 >    - La page montre autre chose : écrivez-nous « La page ne montre pas la ligne attendue. »
-> 5. Sur votre iPhone, quittez Elenchos, puis rouvrez-le. Le jeu doit s'afficher comme d'habitude. Sinon, arrêtez-vous et écrivez-nous ce que vous voyez, en quelques mots.
+> 5. Sur votre iPhone, quittez Elenchos, puis rouvrez-le. Le jeu doit s'afficher comme d'habitude. Sinon, arrêtez-vous et écrivez-nous seulement : « iPhone : pas normal. » Nous vous guiderons.
 >
 > Quand c'est fait, écrivez-nous seulement : « COMPTE_PORTEUR retiré. Serveur : normal. iPhone : normal. »
 >
-> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous ce que vous voyez, sans valeur et sans capture.
+> ▲ : un mot d'écran non vérifié. Si votre écran dit autre chose au même endroit, suivez l'écran. S'il n'y a rien de ressemblant, arrêtez-vous et écrivez-nous seulement le mot que vous ne trouvez pas, par exemple « Environment ». Jamais une valeur, jamais une capture.
 
 ### Tâche 4 : les quatre images de la page App Store
 
