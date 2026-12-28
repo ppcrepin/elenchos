@@ -3,7 +3,8 @@ En-tête pour l'équipe, que le porteur ne lit pas :
 - Base : la ligne du Vérificateur (`rapports/d187-verificateur.md`, C12), adaptée à la question du jour d'une entrée (D-187 point 8) ; QCM de Cohérence (`rapports/d187-coherence.md`, partie 1).
 - Mots : version d'UX (`rapports/depart-en-journee-message-ux.md`), avec les corrections M1 à M4 de la seconde passe du Vérificateur (`rapports/d187-verificateur-2.md`) : Marie a déjà ouvert le jeu ; le cercle existe déjà (« y invitent », pas « créent ») ; l'agent juridique n'est pas avocat ; « au moins cinq jours » ; l'autre voie demande une donnée que l'agent juridique n'a pas examinée.
 - Dernier coup d'œil du Vérificateur (`rapports/d187-verificateur-3.md`) : une phrase adoucie, appliquée. Message prêt.
-- À confirmer par Back-end avant l'envoi : le ménage tourne chaque nuit (« s'efface dans la nuit qui suit »). -->
+- À confirmer par Back-end avant l'envoi : le ménage tourne chaque nuit (« s'efface dans la nuit qui suit »).
+- **Ne part pas en l'état** (D-187 point 9, puce « Confirmé par le Vérificateur, avec une borne de plus ») : y porter trois faits, puis repasser par UX, Cohérence et le Vérificateur : un tiers des nouveaux cercles de trois proches sont sautés le jour d'une entrée (mondes inventés) ; un proche dont on sait déjà qu'il n'a pas répondu n'est pas proposé dans le nouveau cercle ; le heurt avec la cinquième puce de la règle 3 (D-065 point 1, décision du porteur). -->
 
 # Un départ en cours de journée : un défaut, sa correction, une question
 
