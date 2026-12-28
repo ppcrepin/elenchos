@@ -1,5 +1,7 @@
 <!-- Game design, le classement mis à jour après la relance, recopié mot pour mot par l'orchestrateur (28 décembre 2026). -->
 
+*Note de l'orchestrateur, après relecture : la phrase « c'est le seul cas où D-187 sans délai perd à coup sûr une réponse tardive (14 149 paires) » est fausse telle qu'écrite ; lire « sur cette ligne, D-187 sans délai est la seule des trois constructions à perdre à coup sûr une réponse tardive (14 149 paires sur 30 375) » (Vérificateur, correction 6 ; Cohérence, constat 1). Les remplacements ci-dessous ont été appliqués, puis corrigés après les deux relectures : le texte qui fait foi est le classement corrigé.*
+
 # Le classement, mis à jour après la relance : Game design
 
 ## En une ligne
