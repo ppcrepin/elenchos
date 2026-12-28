@@ -1,153 +1,175 @@
-<!-- Brouillon d'UX (`rapports/depart-en-journee-premieres-secondes-message-ux.md`), 28 décembre au soir. Ne part pas en l'état : en relecture par Cohérence, le Vérificateur et un lecteur à l'aveugle. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`), qui n'est pas prêt non plus. Le QCM est dans le rapport d'UX.. Verdict du Vérificateur : à reprendre, pour la forme (rapports/depart-en-journee-premieres-secondes-message-verificateur.md). -->
+<!-- Refonte d'UX après les relectures (`rapports/depart-en-journee-premieres-secondes-refonte-ux.md`), 28 décembre au soir. Ne part pas en l'état : passe courte de Cohérence, du Vérificateur et d'un lecteur à l'aveugle. Il part après l'envoi à Apple, juste après le message du point 8 (`message-depart-en-journee.md`). Le QCM est dans le rapport d'UX. -->
 
 # Les premières secondes après 18h : une seconde question
 
+**En bref**
+- Le problème : une réponse écrite juste avant 18h peut arriver dans le jeu quelques secondes après, trop tard pour être devinée.
+- Notre recommandation : la correction avec délai, qui attend ces réponses 21 secondes. Elle ne règle pas tout.
+- Ce que nous vous demandons : choisir entre trois voies, quand vous aurez lu. Rien ne peut partir avant la fin de la relecture d'Apple.
+
+## Partie 1. L'essentiel
+
 Ce message suit celui sur les départs en cours de journée.
-Il porte sur la même correction, dans les secondes qui suivent 18h.
-Il y a trois options, aucune sans défaut. Le choix vous revient.
+La correction des départs fixe, à la première ouverture du jeu après 18h, dans quel cercle chaque joueur verra chacun de ses proches jusqu'au 18h suivant.
+Mais une réponse écrite juste avant 18h peut n'arriver dans le jeu que quelques secondes après : une vingtaine quand le jeu est le plus chargé.
+Si la journée se fixe avant, ce proche est placé comme s'il n'avait pas répondu.
 
-## Ce qui se passe à 18h
+**L'exemple.** Marie a deux cercles, « Famille » et « Amis ». Hugo est dans les deux.
+Hugo répond à 17h59, mais sa réponse n'arrive dans le jeu qu'à 18h00 et 6 secondes.
 
-Avec la correction, le jeu fixe dans quel cercle un joueur verra chacun de ses proches, la première fois qu'il ouvre le jeu après 18h.
-Mais une réponse écrite juste avant 18h peut n'arriver dans le jeu que quelques secondes après.
-À 18h, quand le jeu est le plus chargé, cela peut prendre une vingtaine de secondes.
-Si la journée se fixe avant, le jeu place ce proche comme s'il n'avait pas répondu.
+**Premier cas : le jeu de Marie est ouvert à 18h.** À 18h00 et 1 seconde, sans qu'elle touche rien, il lui ouvre « Famille ». Le visage de Hugo est parmi les choix.
+- Avec délai (le jeu attend 21 secondes avant de placer un proche dont la réponse n'est pas arrivée) : « Famille » reste telle que Marie l'a vue. Hugo y est, sans sa réponse : Marie ne la devinera pas. Si « Famille » ne montrait pas Hugo, sa réponse irait dans « Amis », pas encore ouvert.
+- Sans délai (le jeu fixe tout dès la première ouverture, ici à 18h00 et 1 seconde) : Hugo est aussi dans « Famille », sans sa réponse.
+- Code d'avant (le jeu en ligne, sans correction) : la réponse de Hugo peut apparaître dans « Amis ». Mais son visage peut disparaître de « Famille », sous les yeux de Marie.
 
-Exemple. Marie a deux cercles, « Famille » et « Amis ». Hugo est dans les deux.
-Hugo répond à 17h59. Sa réponse n'arrive dans le jeu qu'à 18h00 et 6 secondes.
-Marie a le jeu ouvert à 18h, écran allumé.
-À 18h00 et 1 seconde, sans qu'elle touche rien, le jeu lui ouvre « Famille » : des réponses à deviner, et des visages parmi lesquels choisir.
-Le visage de Hugo est parmi eux.
+**Second cas : le jeu est ouvert, mais aucun cercle ne s'ouvre pendant les 21 secondes**, par exemple parce que le réseau perd la première ouverture.
+- Avec délai : la réponse de Hugo trouve sa place dans un cercle pas encore ouvert. Marie la devine.
+- Sans délai : la journée s'est fixée à 18h00 et 1 seconde, sans la réponse de Hugo. Elle peut manquer jusqu'au 18h suivant.
+- Code d'avant : la réponse de Hugo trouve sa place. Marie la devine.
 
-## Les trois options
+Une réponse que Marie ne devine pas compte quand même pour le portrait de Hugo et pour l'avis du cercle.
 
-**La correction avec délai.** Pendant 21 secondes après 18h, le jeu attend les réponses encore en route avant de placer leurs auteurs.
-« Famille » reste telle que Marie l'a vue : le visage de Hugo y reste, sans sa réponse.
-Marie ne devinera pas cette réponse jusqu'au 18h suivant. Elle compte pour tout le reste, comme toute réponse écrite avant 18h.
-Si « Famille » n'avait pas montré Hugo, sa réponse irait dans « Amis », et Marie la devinerait là.
-Si aucun cercle ne s'ouvre pendant ces 21 secondes, nos essais ne perdent aucune réponse en route.
-Il n'y a ni écran ni mot nouveau. Mais l'ordre où les réponses arrivent peut se voir.
-
-**La correction sans délai.** Le jeu fixe tout dès 18h00 et 1 seconde.
-Hugo est placé comme s'il n'avait pas répondu.
-Sa réponse peut manquer jusqu'au 18h suivant, même si Marie n'a encore rien ouvert.
-
-**Le code d'avant, celui du jeu en ligne.** Aucune correction : le jeu refait sa répartition à chaque nouvel affichage.
-La réponse de Hugo peut encore apparaître dans « Amis ».
-Mais son visage peut alors quitter « Famille », que Marie a déjà sous les yeux.
-
-## Les chiffres
-
-Nous avons joué la journée de Marie sur des situations inventées pour l'essai, pas sur de vrais joueurs.
-Une situation, c'est un proche (ou un cercle, quand c'est dit) dans un monde inventé.
-Un nombre dit où un cas peut arriver, jamais à quelle fréquence.
-Le jeu tire au sort quelles réponses vont dans quel cercle. Une situation compte une fois, que le cas arrive pour un tirage ou pour tous.
-Sur toutes les lignes, plus le nombre est bas, mieux c'est.
-
-**Une réponse comme celle de Hugo n'est montrée dans aucun cercle, jusqu'au 18h suivant.**
-Chaque situation : un proche dans au moins deux cercles du joueur, dont la réponse arrive pendant les 21 secondes, et qui serait à deviner si elle était arrivée à 18h.
-
-| Ce qui se passe à 18h | Avec délai | Sans délai | Code d'avant |
-|---|---|---|---|
-| Un cercle s'ouvre seul à 18h00 et 1 seconde (sur 29 038) : la réponse peut être perdue | 27 676 | 28 636 | 24 930 |
-| Même cas : elle l'est à coup sûr | 19 624 | 23 704 | 0 |
-| À 18h00 et 1 seconde, aucun cercle n'a encore de réponses à deviner (sur 31 712) | 0 | 31 712 * | 0 |
-| L'ouverture de 18h00 et 1 seconde se perd en route ; le cercle ne s'ouvre qu'après les 21 secondes (sur 29 038) | 0 | 7 728, dont 960 à coup sûr | 0 |
-
-« Peut être perdue » : pour un tirage au moins. « À coup sûr » : pour tous les tirages.
-\* Toutes à coup sûr. Ce cas est choisi exprès pour l'essai, et ce résultat était prévu d'avance.
-
-**Une réponse qui arrive après les 21 secondes.** Sur les mêmes 30 375 situations dans les trois options, tous moments d'ouverture confondus, elle peut être perdue (un tirage au moins) dans 30 266 situations avec délai, 30 375 sans délai et 24 264 avec le code d'avant.
-Elle l'est à coup sûr (tous les tirages) dans 14 149 situations sans délai, et dans aucune avec délai ni avec le code d'avant.
-Ce « aucune » vaut tous moments confondus. Quand un cercle s'ouvre seul à 18h00 et 1 seconde, la correction avec délai la perd à coup sûr dans 9 812 situations sur 14 519 ; le code d'avant, dans aucune.
-
-**Ce que Marie peut apprendre, et ce qui manque à sa journée.**
-Vous avez décidé que le jeu ne montre jamais qui n'a pas répondu, ni qui a décroché.
-Notre point de comparaison est « le calcul unique » : la répartition que le jeu ferait d'un seul coup, s'il avait déjà toutes les réponses écrites avant 18h.
+**Ce que nos essais montrent.**
+Un programme a joué ces cas dans des mondes inventés : un monde, c'est un joueur fictif comme Marie, avec ses cercles, ses proches et des réponses qui arrivent à des heures choisies.
+Un nombre compte des situations, c'est-à-dire un proche dans un de ces mondes. Il dit où un défaut peut arriver, jamais à quelle fréquence chez de vrais joueurs.
+Le jeu tire au sort quelles réponses vont dans quel cercle : chaque situation est jouée avec tous les tirages possibles.
+Les deux premières lignes portent sur le premier cas, qu'un visage d'auteur y soit montré ou non. Il compte 29 038 situations, les mêmes pour les trois voies, toutes construites pour qu'une réponse soit en route. Un pourcentage n'y aurait donc pas de sens.
+« Le calcul unique » sert de comparaison : la répartition que le jeu ferait d'un seul coup, s'il avait reçu à temps toutes les réponses écrites avant 18h.
 
 | | Avec délai | Sans délai | Code d'avant |
 |---|---|---|---|
-| Ce que Marie voit lui apprend qu'un proche n'a pas répondu ; le calcul unique ne le lui apprendrait pas | 1 815 | 8 357 | 10 713 |
-| … dont : ce qu'elle voit en dernier est un écran que le calcul unique ne donne jamais | 1 427 | 8 294 | 7 457 |
-| … dont : c'est l'ordre d'arrivée des réponses qui la renseigne | 621 | 63 | 4 723 |
-| La même chose, comparée monde par monde : le calcul unique, dans le même monde, laissait ce proche couvert | 11 012 | 11 289 | 13 168 |
-| Un cercle n'a rien à deviner, alors que le calcul unique lui donnait des réponses (en cercles) | 49 783 | 61 449 | 19 259 |
-| Un proche n'est proposé dans aucun cercle, alors qu'un de ses cercles a des réponses | 3 673 | 40 236 | 6 917 |
-| Un visage quitte ou rejoint un cercle déjà ouvert | 0 | 0 | au moins 96 058 |
+| Premier cas : la réponse peut être perdue, dans un tirage au moins | 27 676 | 28 636 | 24 930 |
+| Premier cas : elle est perdue dans tous les tirages | 19 624 | 23 704 | 0 |
+| Ce que Marie voit lui apprend qu'un proche n'a pas répondu ; devant le même écran, le calcul unique ne le lui apprendrait pas | 1 815 | 8 357 | 10 713 |
+| La même chose, situation par situation : dans la même situation, le calcul unique ne permettait pas de le savoir | 11 012 | 11 289 | 13 168 |
 
-Les deux lignes « dont » ne s'additionnent pas.
-Nous ne savons pas si ce sont les mêmes situations d'une option à l'autre.
-Pour le code d'avant, le calcul unique fixe la journée, ce que ce code ne fait pas.
+Chaque ligne compte un défaut. Un nombre plus bas veut dire moins de situations où il peut arriver, pas un défaut plus rare.
+Notre règle d'arrêt regarde la troisième ligne. La quatrième compare chaque situation à elle-même, sans regarder ce que le même écran apprendrait avec le calcul unique.
 
-## Ce que chaque option ne tient pas
+Trois choses encore, en mots (les nombres sont en partie 2) :
+- quand aucun cercle ne s'ouvre pendant les 21 secondes, la correction avec délai et le code d'avant ne perdent aucune réponse arrivée pendant ces 21 secondes ; la correction sans délai peut la perdre ;
+- la correction avec délai laisse un cercle sans rien à deviner dans plus de situations que le code d'avant ;
+- avec le code d'avant, un visage peut disparaître d'un cercle déjà ouvert, ou y apparaître ; avec les deux corrections, jamais dans nos essais.
+Quand aucune réponse n'arrive après 18h, nos essais ne trouvent aucun de ces défauts, pour les trois voies.
 
-Aucune des trois ne respecte vos deux décisions dans tous nos essais : voyez la première ligne du second tableau.
+**Ce que chaque voie ne tient pas.**
+Vous avez décidé que le jeu ne montre jamais qui n'a pas répondu, ni qui a décroché du jeu.
+Sur notre mesure, aucune des trois voies n'est à zéro : dans une partie de nos essais, ce que Marie voit lui apprend qu'un proche n'a pas répondu (troisième ligne). Pour le code d'avant, la mesure le compare à une journée fixée, ce qu'il ne fait pas.
+- Avec délai : avant de mesurer, nous nous étions fixé une règle d'arrêt. Elle exigeait zéro sur cette ligne, sur les cercles laissés sans rien à deviner et sur les proches proposés dans aucun cercle ; sinon, la décision vous revenait. Elle n'est pas à zéro : la choisir, c'est passer outre cette règle. Elle note aussi une donnée de plus, la date des jours où la journée d'un joueur est fixée, annoncée dans « Emporter mes données ». Notre agent juridique, qui n'est pas avocat, la juge acceptable. Il posait cinq conditions ; il les dit remplies.
+- Sans délai : c'est la voie que nous avions écartée, avec cette raison : « une perte silencieuse, qui grossit avec le jeu ».
+- Code d'avant : il garde le défaut des départs, une réponse qui réapparaît chez quelqu'un qui l'a déjà vue et trahit son auteur avant 18h. C'est contraire à deux de vos règles : rien ne se révèle avant 18h, et on ne voit la réponse d'un proche qu'une fois par jour. Le retrait d'un membre, retenu pour après la sortie, attend aussi.
+Nous n'avons pas trouvé comment ramener la correction avec délai à zéro sans règle nouvelle. C'est un raisonnement, pas une mesure.
+Une quatrième voie, un écran d'attente pendant ces 21 secondes, est écartée : il demanderait une nouvelle application, relue par Apple, et ne couvrirait pas celles déjà installées.
 
-**Avec délai.** Avant de mesurer, nous nous étions fixé une règle.
-Elle exigeait zéro sur cette ligne, et sur les lignes « un cercle n'a rien à deviner » et « un proche n'est proposé dans aucun cercle ». Sinon, la décision vous revenait.
-La correction avec délai n'est à zéro sur aucune des trois. La choisir, c'est lever cet arrêt.
-Elle demande aussi une donnée de plus : pour chaque joueur, la date des jours où sa journée est fixée.
-Une phrase de plus l'annonce dans « Emporter mes données ». Notre agent juridique la juge acceptable, sous conditions.
-
-**Sans délai.** Nous avions écarté cette voie, avec cette raison : « une perte silencieuse, qui grossit avec le jeu ».
-
-**Le code d'avant.** Il garde le défaut des départs : une réponse peut réapparaître chez quelqu'un qui l'a déjà vue, et lui dire qui l'a écrite avant 18h.
-Cela va contre deux de vos règles : rien ne se révèle avant 18h, et on ne voit la réponse d'un proche qu'une fois par jour.
-Le retrait d'un membre par le créateur du cercle, que vous avez retenu pour après la sortie, attend aussi cette correction.
-
-Nous avons cherché à ramener la correction avec délai à zéro sans règle nouvelle. Nous n'avons pas trouvé. C'est un raisonnement, pas une mesure.
-
-Une quatrième voie reste écartée : un écran d'attente pendant les 21 secondes.
-Il laisserait jusqu'à 21 secondes d'écran vide à qui n'a pas de révélation à voir.
-Il demanderait sans doute un mot nouveau et un passage chez Apple.
-Il ne couvrirait pas les applications déjà installées.
-
-## Deux faits de plus
-
-Avec la correction avec délai, le jeu peut encore refuser d'ouvrir un cercle dans ces secondes, puis le présenter de nouveau.
-Sur une application pas mise à jour, cela peut donner l'écran vide dont nous vous avons parlé le 28 décembre : ni deviner, ni répondre.
-Le code d'avant peut aussi le donner ; la correction sans délai, non.
-Avec l'application corrigée, nos essais n'en montrent aucun.
-
-Tant que vous n'avez pas répondu, aucune correction ne part : le défaut des départs reste dans le jeu en ligne. Cet essai ne le mesure pas.
-
-## Notre recommandation : la correction avec délai
-
-C'est le jugement de notre agent chargé des règles du jeu, pas une décision. Le choix vous revient.
+**Notre recommandation : la correction avec délai.**
+C'est le jugement de notre agent chargé des règles du jeu, pas une décision : le choix vous revient.
 Il retient deux critères, et dit que ce choix est le sien :
-- aucun visage ne quitte ni ne rejoint un cercle déjà ouvert, et le nombre de réponses n'y bouge pas ;
-- aucune réponse en route n'est perdue quand aucun cercle ne s'ouvre pendant les 21 secondes.
-C'est la seule des trois qui tient les deux.
-Sur la première ligne du second tableau, elle est la plus basse des trois, sans être à zéro.
-Son point faible, selon lui : comptées monde par monde, les trois sont proches (11 012, 11 289 et 13 168).
-Ce qu'elle évite, ce sont des écrans que le calcul unique ne donne jamais (1 427, contre 8 294 et 7 457).
-
+- aucun visage n'apparaît ni ne disparaît dans un cercle déjà ouvert, et le nombre de réponses n'y bouge pas ;
+- aucune réponse arrivée pendant les 21 secondes n'est perdue quand aucun cercle ne s'ouvre pendant ce délai.
+Dans nos essais, c'est la seule voie qui tient les deux. Sur la troisième ligne du tableau, elle est la plus basse, sans être à zéro.
 Ce qu'elle coûte, il le dit aussi :
-- elle perd la réponse quand le cercle ouvert à 18h00 et 1 seconde montre déjà le visage de son auteur (à coup sûr dans 19 624 situations, contre 0 pour le code d'avant) ;
-- elle laisse plus de cercles sans rien à deviner que le code d'avant (49 783 contre 19 259) ;
-- une réponse arrivée après les 21 secondes peut y être perdue dans plus de situations qu'avec le code d'avant (30 266 contre 24 264) ;
-- sur l'ordre d'arrivée des réponses, la correction sans délai a moins de situations (63 contre 621) ;
-- c'est la plus complexe des trois : quatre mécanismes ajoutés l'un sur l'autre, et des ouvertures encore refusées.
+- elle perd la réponse quand le cercle ouvert à 18h00 et 1 seconde montre déjà le visage de son auteur (deux premières lignes) ;
+- elle laisse un cercle sans rien à deviner dans plus de situations que le code d'avant ;
+- une réponse arrivée après les 21 secondes peut y être perdue dans plus de situations qu'avec le code d'avant, et dans tous les tirages quand un cercle s'ouvre seul à 18h00 et 1 seconde ; il n'avait pas pesé ce dernier cas d'abord, et maintient son jugement ;
+- un cercle pas encore ouvert peut changer sous les yeux de Marie, de « Rien à deviner » à des réponses, et ce changement peut la renseigner ; la correction sans délai a moins de ces situations ;
+- situation par situation, les trois voies sont proches (quatrième ligne) : elle a surtout moins d'écrans que le calcul unique ne donne jamais ;
+- c'est la plus complexe : quatre mécanismes ajoutés l'un sur l'autre. Sur une application pas mise à jour, ou une page jamais rechargée, elle peut donner l'écran vide dont nous vous avons parlé le 28 décembre, comme le code d'avant.
+Sa condition : que la correction de cet écran vide parte avant elle ou avec elle. Vous l'avez ajoutée le 28 décembre : elle est déjà dans le jeu en ligne et dans la nouvelle application.
 
-Sa condition : que la correction de l'écran vide parte avant elle ou avec elle.
-Vous l'avez ajoutée le 28 décembre : elle est déjà dans le jeu en ligne et dans la nouvelle application.
+Nous ne savons pas combien de vrais joueurs cela touchera : seul le jeu en marche le dira.
+Tant que vous n'avez pas répondu, aucune correction ne part, et le défaut des départs reste en ligne ; nos essais ne mesurent pas ce défaut-là.
+Votre réponse ne met rien en ligne : la mise en ligne attendra la fin de la relecture d'Apple et votre « allez-y ». Ce choix pourra se revoir.
+Quand vous aurez lu les deux messages, dites-le-nous : nous vous poserons alors les deux questions, ensemble.
 
-Votre réponse ne met rien en ligne. Rien ne part pendant la relecture d'Apple, et la mise en ligne attendra votre « allez-y ».
+---
 
-Dites-nous quand vous aurez lu les deux messages : les deux questions suivront ensemble.
+## Partie 2. Les chiffres, en entier
+
+Cette partie donne tous nos chiffres, pour qui veut vérifier.
+Les règles sont celles de la partie 1 : les mondes sont inventés, et une situation est un proche dans un de ces mondes (ou un cercle, quand c'est dit).
+Une situation compte une fois.
+« Sur … » donne le nombre de situations construites pour un cas, les mêmes pour les trois voies. Ce n'est pas un échantillon de vraies soirées : un pourcentage n'aurait pas de sens.
+« Dans un tirage au moins » : le défaut arrive pour au moins un tirage au sort. « Dans tous les tirages » : il arrive quel que soit le tirage.
+
+**1. Une réponse en route n'est montrée dans aucun cercle, jusqu'au 18h suivant.**
+Chaque situation : un proche dans au moins deux cercles du joueur, comme Hugo. Sa réponse arrive pendant les 21 secondes, et elle serait à deviner si elle était arrivée à 18h.
+
+| Ce qui se passe à 18h | Avec délai | Sans délai | Code d'avant |
+|---|---|---|---|
+| Un cercle s'ouvre seul à 18h00 et 1 seconde, sur 29 038 : perdue dans un tirage au moins | 27 676 | 28 636 | 24 930 |
+| Même cas : perdue dans tous les tirages | 19 624 | 23 704 | 0 |
+| Même cas, quand ce cercle montre le visage de l'auteur, sur 27 676 : perdue dans tous les tirages | 27 676 | 27 676 | 68 (24 930 dans un tirage au moins) |
+| À 18h00 et 1 seconde, aucun cercle n'a encore de réponses à deviner, sur 31 712 | 0 | 31 712 * | 0 |
+| Le réseau perd l'ouverture de 18h00 et 1 seconde, et le cercle ne s'ouvre qu'après les 21 secondes, sur 29 038 | 0 | 7 728, dont 960 dans tous les tirages | 0 |
+
+\* Toutes, dans tous les tirages. Ce cas est choisi exprès pour l'essai, et ce résultat était prévu d'avance. Il ne veut pas dire « toujours » : il décrit ce cas précis.
+
+**2. Une réponse qui arrive après les 21 secondes.**
+Sur les mêmes 30 375 situations pour les trois voies, tous moments d'ouverture confondus, elle peut être perdue (dans un tirage au moins) dans 30 266 situations avec délai, 30 375 sans délai et 24 264 avec le code d'avant.
+Elle est perdue dans tous les tirages et à tous les moments d'ouverture dans 14 149 situations sans délai, et dans aucune avec délai ni avec le code d'avant.
+Si l'on ne regarde qu'un moment, celui où un cercle s'ouvre seul à 18h00 et 1 seconde (sur 14 519 situations), elle est perdue dans tous les tirages dans 9 812 situations avec délai, dans 11 852 sans délai, et dans aucune avec le code d'avant.
+Ces deux phrases ne se contredisent pas. Avec délai, la même réponse n'est pas perdue à d'autres moments d'ouverture : elle ne l'est donc pas « à tous les moments ».
+
+**3. Ce que Marie peut apprendre, et ce qui manque à sa journée.**
+
+| | Avec délai | Sans délai | Code d'avant |
+|---|---|---|---|
+| Ce que Marie voit lui apprend qu'un proche n'a pas répondu ; devant le même écran, le calcul unique ne le lui apprendrait pas | 1 815 | 8 357 | 10 713 |
+| … dont : ce qu'elle voit en dernier est un écran que le calcul unique ne donne jamais | 1 427 | 8 294 | 7 457 |
+| … dont : c'est un changement vu en chemin qui la renseigne | 621 | 63 | 4 723 |
+| La même chose, situation par situation : dans la même situation, le calcul unique ne permettait pas de le savoir | 11 012 | 11 289 | 13 168 |
+| En cercles : un cercle n'a rien à deviner, alors que le calcul unique lui donnait des réponses | 49 783 | 61 449 | 19 259 |
+| Un proche n'est proposé dans aucun cercle, alors qu'un de ses cercles a des réponses | 3 673 | 40 236 | 6 917 |
+| Un visage disparaît d'un cercle déjà ouvert, ou y apparaît | 0 | 0 | au moins 96 058 |
+
+- Les deux lignes « dont » se recoupent : elles ne s'additionnent pas.
+- « Un écran que le calcul unique ne donne jamais » : par exemple, un proche proposé dans aucun cercle alors qu'un de ses cercles a des réponses. Le calcul unique ne fait jamais cela.
+- « Un changement vu en chemin » : par exemple, « Amis » affiche d'abord « Rien à deviner », puis des réponses.
+- La première ligne ne compte que ce que le même écran n'apprendrait pas avec le calcul unique. La quatrième compare chaque situation, tirage compris, à elle-même. C'est la première que regarde notre règle d'arrêt, écrite avant de mesurer.
+- La règle d'arrêt exigeait zéro sur trois lignes : la première, celle des cercles sans rien à deviner, et celle des proches proposés dans aucun cercle.
+- Pour le code d'avant, le calcul unique fixe la journée, ce que ce code ne fait pas : la mesure le juge sur une règle qu'il n'applique pas.
+- Nous ne savons pas si ce sont les mêmes situations d'une voie à l'autre.
+- « Au moins 96 058 » est un minimum : le programme ne voit pas tout.
+- Avec les deux corrections, aucun visage n'apparaît ni ne disparaît dans un cercle ouvert, et le nombre de réponses n'y bouge pas. Un seul essai, construit à la main, vérifie quelles réponses y restent.
+- Aucune des trois voies n'ajoute d'écran ni de mot.
+
+**4. Les refus d'ouverture et l'écran vide.**
+Les trois voies peuvent refuser d'ouvrir un cercle ; leurs nombres ne se comparent pas (renvois).
+Avec la correction avec délai, le jeu peut refuser d'ouvrir un cercle dans ces secondes, puis le présenter de nouveau.
+Sur une application pas mise à jour, ou une page jamais rechargée, cela peut donner l'écran vide dont nous vous avons parlé le 28 décembre : ni deviner, ni répondre.
+Le code d'avant peut aussi le donner. Pour la correction sans délai, nos essais n'en montrent aucun.
+Avec l'application corrigée, cet essai n'en compte aucun. Mais il ne joue pas le cas du 28 décembre : la réponse d'un proche qui arrive entre un refus et le nouvel affichage.
+Ce cas reste à jouer avant toute mise en ligne de la correction avec délai. Dans un essai fait à part, sur ordinateur, aller sur Le Cercle puis revenir a levé l'écran vide.
+
+**5. L'écran d'attente, écarté.**
+Il laisserait jusqu'à 21 secondes d'attente, sans rien à l'écran, à qui n'a pas de révélation à voir.
+Il demanderait sans doute un mot nouveau, et une nouvelle application, relue par Apple.
+Il ne couvrirait pas les applications déjà installées.
+Nous ne l'avons pas essayé : 21 secondes est la durée prévue, pas une mesure.
+
+**6. La donnée de plus.**
+La correction avec délai note, pour chaque joueur, la date des jours où sa journée est fixée.
+Les deux corrections notent déjà, chaque jour, dans quel cercle chaque joueur voit chacun de ses proches (premier message). Le code d'avant ne note ni l'une ni l'autre.
+Les cinq conditions de notre agent juridique :
+- la date seule, sans heure ;
+- aucune trace dans les journaux du serveur ;
+- sa présence ne dépend jamais de ce que fait un proche ;
+- elle ne sert qu'à calculer la journée du joueur, jamais à une mesure ;
+- elle s'efface avec le compte, en même temps que le reste de la note.
+
+**7. Si Marie n'ouvre le jeu qu'après ces secondes**, la réponse de Hugo est déjà arrivée, pour les trois voies. C'est une déduction : nos essais ne jouent pas ce cas.
 
 ---
 
 *Renvois.*
 - *Sources : D-187 point 9 (la règle, l'arrêt par l'article 13 du critère, « Le passage entier, classé », « La recommandation de Game design », « Les limites du passage ») et point 8 (même QCM, après l'envoi à Apple). Classement : `docs/etape-6/rapports/depart-en-journee-passage-entier-classe-game-design-corrige.md`. Chiffres : `docs/etape-6/rapports/depart-en-journee-passage-entier-chiffres.md`, sauf mention contraire. Croisement et G3 prolongée : `docs/etape-6/rapports/depart-en-journee-croisement-et-g3-prolongee-backend.md`.*
-- *Noms : « la correction avec délai » = C ; « la correction sans délai » = D-187 sans délai ; « le code d'avant » = le code serveur d'avant D-187, celui du jeu en ligne, joué dans le modèle. « Situation » = paire (monde, proche) ; « en cercles » = paire (monde, manche). « Le calcul unique » : la règle 3 appliquée en un seul calcul, avec toutes les réponses fermées avant 18h ; on écrit « le calcul unique », jamais « la règle » (article 9). Une paire compte dès qu'un tirage la donne.*
-- *Les décisions : « ne jamais montrer qui n'a pas répondu » = D-065 point 1 (ratifiée par D-069) ; « ni qui a décroché » = D-011. La règle d'arrêt : article 13 du texte unique (zéro au chiffre 1 et aux deux comptes de l'article 9). Le défaut des départs : D-187 point 1, contre la règle 3 (R8 ; `projet.md` §3) et D-010 point 1. Le retrait d'un membre : D-174. La correction de l'écran vide : D-188, point 11 (« L'ajouter ce matin »). La voie écartée et l'écran d'attente (construction A) : D-187 point 9, « Écartées ». D-102 point 1 ne joue pas. Une option recommandée ne vaut pas accord (D-110 point 3). V2 n'est pas parmi les options (retirée par Game design).*
+- *Noms : « la correction avec délai » = C ; « la correction sans délai » = D-187 sans délai ; « le code d'avant » = le code serveur d'avant D-187, celui du jeu en ligne, joué dans le modèle. « Situation » = paire (monde, proche) ; « en cercles » = paire (monde, manche). « Situation par situation » = monde par monde, même tirage (chiffre 4). « Le calcul unique » : la règle 3 appliquée en un seul calcul, avec toutes les réponses fermées avant 18h ; jamais « la règle » (article 9).*
+- *Les décisions : « ne jamais montrer qui n'a pas répondu » = D-065 point 1, ratifiée par D-069 ; « ni qui a décroché » = D-011. La règle d'arrêt : article 13 du texte unique (chiffre 1 et les deux comptes de l'article 9). Le défaut des départs : D-187 point 1, contre la règle 3 (R8 ; `projet.md` §3) et D-010 point 1. Le retrait d'un membre : D-174. La correction de l'écran vide : D-188 point 11. La voie écartée et l'écran d'attente (construction A) : D-187 point 9, « Écartées ». D-102 point 1 ne joue pas. Une option recommandée ne vaut pas accord (D-110 point 3). V2 n'est pas parmi les options.*
 - *Premier tableau, noms exacts : « Une manche ouverte à 18h00:01 » (R16) ; « Rien à ouvrir à 18h00:01 » (R17), toujours avec « Première ouverture reçue après le délai » (R18). 31 712 paires sur 31 712 : un sous-cas choisi par construction, prévu d'avance par Back-end.*
-- *La réponse tardive, phrase de Back-end mot pour mot : « La réponse tardive, sur tous les horaires (R19 et R21) : sur les mêmes 30 375 paires dans les trois constructions, la carte peut être perdue (un tirage au moins) dans 30 266 paires pour C, 30 375 pour D-187 sans délai et 24 264 pour le code d'avant ; elle l'est à coup sûr (tous les tirages) dans 14 149 paires pour D-187 sans délai, et dans aucune pour C ni pour le code d'avant. » « Les mêmes » tient à G3, vérifiée version par version, et à une lecture du code : le total est l'union des trois versions. Les paires perdues ne sont pas comparées. R16 · R21, à coup sûr : 9 812 sur 14 519 pour C, 0 pour le code d'avant.*
-- *Le reste de la perte : R19 sur 60 750, peut être perdue 36 941 · 60 750 (14 149 à coup sûr) · 37 782. Visage montré (R16), sur 27 676 : à coup sûr 27 676 pour C et pour D-187 sans délai ; pour le code d'avant, 24 930 peut être perdue, 68 à coup sûr. Proches d'un seul cercle (R22) : C tient « rien ne change par rapport au code d'avant » en nombre de paires (R16 : 13 394 et 4 458 dans les trois ; R19 : 20 805), sauf R20 avec l'interface d'avant (17 paires pour C, 13 pour le code d'avant). D-187 sans délai ne la tient pas : 1 188 paires sur 20 726 (R18).*
-- *Second tableau : chiffre 1 (R1), dont hors de la référence (R1), et la colonne « par le moment » (R7) ; chiffre 4 (R4, monde par monde, non bloquant) ; premier compte (R5) ; second compte (R6), qui vaut 3 253 pour C et 6 635 pour le code d'avant avec l'interface corrigée. R23 : un plancher pour le code d'avant. Il n'est rendu qu'en partie : on écrit « aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas », pas « rien ne bouge ». Pour le code d'avant, 7 457 (R1) et 7 449 (R3) sont deux relevés distincts. Pour mémoire : chiffre 2, 9 464 · 8 399 · 15 971 (sa référence est D-187 sans délai elle-même : pour cette option, il la compare à elle-même) ; chiffre 3, 1 427 · 8 294 · 7 449.*
-- *Les 44 familles (un cercle de quatre proches), à part, un fait de cause, jamais un argument : chiffre 1, 0 · 1 314 · 6 828 ; premier compte, 22 446 · 28 260 · 7 232 ; second compte, 912 · 20 736 · 3 888.*
-- *Refus et écrans vides, en journées. Ils ne se comparent pas d'une option à l'autre et ne sont pas une fréquence. Refus par version : 7 387 287 · 4 992 562 · 1 538 267, sur 39 427 328 · 31 762 978 · 9 428 747 journées par version. Écrans vides : 0 · 0 · 0 avec l'interface corrigée ; 3 538 · 0 · 2 690 avec l'interface d'avant.*
-- *Le reste ouvert de la correction avec délai. L'enregistrement plus long que le délai (la classe « première demande après 18h00:21 ») : 556 paires au chiffre 1 (sa part « vue finale ») ; 11 973 et 2 246 aux deux comptes (toute la classe). Relevé : les 556 sont toutes dans un monde avec une réponse tardive, dont 120 avec aussi une réponse en vol. Que la tardive fasse la classe est une déduction. Le lien des deux comptes avec la tardive est une hypothèse. Non mesurés : le penchant sur l'auteur d'une carte arrivée tard, le double refus de la base, le dernier refus du jour.*
-- *Le coût : les places (une ligne par proche et par jour) existent aussi sans délai. La marque (une date par jour) n'existe que dans C. Le code d'avant n'a ni l'une ni l'autre. Les quatre mécanismes : le délai, la piste, la piste à chaque calcul, la marque.*
-- *Aucune fermeture sans règle nouvelle : D-187 point 9, suite 5, raisonnement sur les classes de R13 et non une mesure. La cinquième voie modifierait D-187 points 5 et 2.*
+- *La réponse tardive, phrase de Back-end mot pour mot : « La réponse tardive, sur tous les horaires (R19 et R21) : sur les mêmes 30 375 paires dans les trois constructions, la carte peut être perdue (un tirage au moins) dans 30 266 paires pour C, 30 375 pour D-187 sans délai et 24 264 pour le code d'avant ; elle l'est à coup sûr (tous les tirages) dans 14 149 paires pour D-187 sans délai, et dans aucune pour C ni pour le code d'avant. » « Les mêmes » tient à G3, vérifiée version par version, et à une lecture du code (le total est l'union des trois versions). Les paires perdues ne sont pas comparées. R16 · R21, à coup sûr : 9 812 sur 14 519 pour C, 11 852 pour D-187 sans délai (chiffres, l. 207, hors du classement), 0 pour le code d'avant.*
+- *Le reste de la perte : R19 sur 60 750, peut être perdue 36 941 · 60 750 (14 149 à coup sûr) · 37 782. Proches d'un seul cercle (R22) : C tient « rien ne change par rapport au code d'avant » en nombre de paires (R16 : 13 394 et 4 458 dans les trois ; R19 : 20 805), sauf R20 avec l'interface d'avant (17 paires pour C, 13 pour le code d'avant). D-187 sans délai ne la tient pas : 1 188 paires sur 20 726 (R18).*
+- *Second tableau : chiffre 1 (R1) ; dont hors de la référence (R1) ; dont par le moment (R7) ; chiffre 4 (R4, non bloquant) ; premier compte (R5) ; second compte (R6) : 3 253 pour C et 6 635 pour le code d'avant avec l'interface corrigée. R23 : un plancher pour le code d'avant ; rendu en partie, formule de l'équipe « aucun visage ne quitte ni ne rejoint une manche ouverte, et le nombre de cartes n'y bouge pas ». Pour le code d'avant, 7 457 (R1) et 7 449 (R3) sont deux relevés distincts. Pour mémoire : chiffre 2, 9 464 · 8 399 · 15 971 (sa référence est D-187 sans délai elle-même) ; chiffre 3, 1 427 · 8 294 · 7 449. Sans réponse en vol ni tardive : zéro au chiffre 1 et aux deux comptes pour les trois constructions (chiffres, l. 32), R23 à zéro (l. 253).*
+- *Les 44 familles (un cercle de quatre proches), à part : un fait de cause, jamais un argument. Chiffre 1 : 0 · 1 314 · 6 828 ; premier compte : 22 446 · 28 260 · 7 232 ; second compte : 912 · 20 736 · 3 888.*
+- *Refus et écrans vides, en journées, une option à la fois, pas une fréquence. Avec délai : 7 387 287 refus sur 39 427 328 journées par version. Sans délai : 4 992 562 sur 31 762 978. Code d'avant : 1 538 267 sur 9 428 747. Écrans vides : 0 dans les trois avec l'interface corrigée ; 3 538 avec délai et 2 690 avec le code d'avant, avec l'interface d'avant.*
+- *Le reste ouvert de C. L'enregistrement plus long que le délai (classe « première demande après 18h00:21 ») : 556 paires au chiffre 1 (sa part « vue finale ») ; 11 973 et 2 246 aux deux comptes (toute la classe). Relevé : les 556 sont toutes dans un monde avec une réponse tardive, dont 120 avec aussi une réponse en vol. Que la tardive fasse la classe est une déduction ; le lien des deux comptes avec la tardive est une hypothèse. Non mesurés : le penchant sur l'auteur d'une carte arrivée tard, le double refus de la base, le dernier refus du jour, et le complément (une réponse enregistrée entre un refus et sa relecture), écrit et pas encore joué.*
+- *Le coût : les places existent aussi sans délai ; la marque n'existe que dans C ; les cinq conditions : D-187 point 9, « La marque, avis de Juridique », tenues selon Juridique (« C1 à C5 tenus »). Les quatre mécanismes : le délai, la piste, la piste à chaque calcul, la marque. Aucune fermeture sans règle nouvelle : D-187 point 9, suite 5 (raisonnement sur les classes de R13). Une autre voie, laisser bouger une place pas encore montrée, modifierait D-187 points 5 et 2.*
