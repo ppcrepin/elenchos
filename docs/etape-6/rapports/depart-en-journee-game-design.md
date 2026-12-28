@@ -2,6 +2,8 @@
 
 # Un départ en journée : la bonne issue selon Game design
 
+> **Repris par Game design le 28 décembre 2026** (`depart-en-journee-deux-ecarts-game-design.md`, partie 2) sur quatre passages : la journée « se fixe à ta première ouverture à partir de 18h », pas « se tire à 18h » ; « les autres cartes tirées à 18h restent » est retiré ; la carte « qui et pourquoi » manque seulement dans une manche déjà ouverte ; l'option « tirer une autre carte » est retirée. La règle en vigueur est celle de D-187.
+
 **En bref.**
 - Une seule règle répond aux cinq questions : **ta journée se tire à 18h, et un départ ne peut qu'en retirer quelque chose.** Le départ retire la carte et le visage de celui qui part, dans le cercle qu'il quitte. Il n'ajoute rien, ne remplace rien, et ne fait passer personne d'un cercle à un autre. La règle vaut pour tous les joueurs, celui qui part compris.
 - Ce n'est pas une règle nouvelle. C'est la lettre de la règle 6 (« les cartes sont tirées à 18h »), lue avec les règles 3, 4 et 8. Le jeu juge déjà à 18h, pour toute la journée, le sommeil d'un cercle (règle 5) et les membres que compte l'avis du cercle (D-065 point 4 : ceux de la fermeture, moins ceux qui sont partis). Seule la répartition de la règle 3 bouge encore après un départ.
