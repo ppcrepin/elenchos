@@ -69,14 +69,14 @@ V = Vérificateur, C = Cohérence.
 
 **La définition que je signe, le 28 décembre 2026, avant tout chiffre du passage.**
 
-- **Ce qui est compté.** Dans un couple (monde, tirage) du cas, une réponse est perdue si quatre conditions tiennent :
+- **Ce qui est compté.** Dans un couple (monde, tirage) du cas, une réponse est perdue si quatre conditions tiennent, et si sa carte n'est pas placée dans une manche jamais ouverte (R20, ci-dessous) :
   - elle est en vol : fermée avant 18h, enregistrée à 18h00:06 ou à 18h00:16 (cas 3 et 4 de l'article 1), donc pendant le délai ;
   - elle vient d'un proche partagé, présent dans deux de mes cercles au moins ;
   - le calcul unique sert sa carte, dans le même monde et le même tirage ;
   - la construction ne sert sa carte dans aucune manche que Marie ouvre avant la fin de l'horaire, ouvertures de 18h01 comprises.
 - **Hors de la perte, mais données à part :**
-  - **la carte que le calcul unique ne sert pas non plus** (R24). C'est le cas où le tirage choisit trois cartes parmi quatre réponses (article 1).
-  - **la carte qui n'aurait pu être servie que dans une manche jamais ouverte** (R20, par version). Cette carte n'est pas dans la perte. C'est un effet de l'heure de lecture du moteur (D-187 point 9). Si une telle manche apparaît sous une version corrigée, ou sous une autre construction, c'est un autre fait. Back-end le dit avant tout chiffre.
+  - **la carte que le calcul unique ne sert pas non plus** (R24). Attendu : le cas où le tirage choisit trois cartes parmi quatre réponses (article 1).
+  - **la carte qui n'aurait pu être servie que dans une manche jamais ouverte** (R20, par version). Cette carte n'est pas dans la perte. C'est un effet de l'heure de lecture du moteur (D-187 point 9). R20 est attendu nul hors de la version d'avant la correction. S'il ne l'est pas, sous une version corrigée ou sous une construction, ces cartes restent hors de la perte, mais le fait est dit avant tout autre chiffre et va dans la question à côté de la perte, comme R21.
 - **L'unité.**
   - L'unité est la paire (monde, proche), comme à l'article 8.
   - Une paire est perdue si un couple du cas au moins la perd.
@@ -97,8 +97,8 @@ V = Vérificateur, C = Cohérence.
   - C'est la seconde situation du rapport construit.
 - **Le cas « aucune manche ouverte pendant le délai » n'est pas remesuré tel quel.** Il a deux sources, chacune sous son nom, données à part.
   - **« Première ouverture reçue après le délai (H6 bis) ».** C'est le monde où le premier envoi n'a pas atteint le serveur (article 1). La lecture de 18h00:01 présente une manche, et la première ouverture reçue arrive à 18h00:31. Cette source reprend la situation du 13,9 % : une manche présentée à 18h00:01, aucune ouverture reçue pendant le délai.
-  - **« Rien à ouvrir à 18h00:01 (H1, fin a) ».** Ce sont les couples où la lecture de 18h00:01 ne présente aucune manche. C'est un sous-cas : aucun de mes cercles n'a de carte à 18h00:01. Back-end écrit, avant tout chiffre, ce qu'il attend de R17 pour D-187 sans délai. Si c'est « tout ou presque », R17 ne se cite jamais seul au porteur.
-  - **Aucun horaire du texte unique ne joue ce cas seul.** La situation du 13,9 % (une lecture pendant le délai, la demande suivante après) n'est jouée qu'avec une lecture à 18h00:01 et deux heures de retour : 18h00:31 (H6 bis) et 18h01 (H1). Les chiffres nouveaux ne valent que pour ces heures.
+  - **« Rien à ouvrir à 18h00:01 (H1, fin a) ».** Ce sont les couples où la lecture de 18h00:01 ne présente aucune manche. C'est un sous-cas : aucun de mes cercles n'a de carte à 18h00:01. Back-end écrit, avant tout chiffre, ce qu'il attend de R17 pour D-187 sans délai. R17 ne se cite jamais seul au porteur.
+  - **Aucun horaire du texte unique ne joue ce cas seul.** Ce cas (une lecture pendant le délai, la demande suivante après) n'est jouée qu'avec une lecture à 18h00:01 et deux heures de retour : 18h00:31 (H6 bis) et 18h01 (H1). Les chiffres nouveaux ne valent que pour ces heures.
   - **Un joueur n'est joué par aucun horaire** : celui qui n'ouvre le jeu qu'après le délai. Le 13,9 % ne le visait pas, et aucun chiffre nouveau n'existe pour lui.
 - **Pourquoi le découpage ne dépend pas de la construction.** La lecture de 18h00:01 se calcule sans aucune place, avant toute réponse en vol. Les trois constructions doivent donc y rendre le même plan (D-187 point 5). G3 le vérifie.
 - **Sur tous les horaires** (R19) : la même perte, sur tous les horaires et toutes les fins, par version et toutes versions réunies. Une paire y compte une fois.
@@ -110,7 +110,7 @@ V = Vérificateur, C = Cohérence.
 - **Les quatre anciens chiffres.**
   - Dans la question, la perte remesurée remplace les quatre anciens chiffres (avenant, troisième ajout ; Cohérence, partie 5, ligne 6).
   - Ils restent au journal, datés. Aucune phrase ne compare un ancien chiffre à un nouveau.
-  - L'article 8, point 4, se lit alors « avec la perte remesurée » : c'est une lecture de cet article, dite comme telle. Le Vérificateur, qui demandait de citer les anciens puis les nouveaux, la confirme ou non.
+  - L'article 8, point 4, se lit « avec la perte remesurée » : c'est une lecture de cet article, confirmée par le Vérificateur le 28 décembre. Si le porteur a déjà lu l'un des quatre anciens chiffres, la question dit en une phrase datée qu'ils sont retirés, parce que la mesure a changé. Elle ne les compare à aucun chiffre nouveau.
 
 ### 3. La liste fermée des relevés
 
@@ -136,6 +136,7 @@ V = Vérificateur, C = Cohérence.
 
 **Gardes, lues avant tout le reste**
 - **G0.** Avant de lancer : le code d'avant est étalonné sur deux familles, et le coût total du passage est écrit. Sans ces deux lignes, rien ne se lance.
+- **G0 bis.** Avant tout chiffre, Back-end écrit cinq lignes. (1) Le moteur rend-il le compte des couples de la perte ? Sinon, le passage attend le Vérificateur. (2) Une manche sert-elle trois cartes au plus ? Sinon, R24 vaut zéro et rien d'autre ne change. (3) Les trois constructions se jouent-elles dans le même appel que le calcul unique ? Sinon, le passage ne se lance pas et la définition revient à Game design. (4) Ce qu'il attend de R17 pour D-187 sans délai. (5) Les relevés que le moteur ne sait pas donner sans changer, nommés un par un.
 - **G1.** Pour C, les quinze champs de la somme gardée, famille par famille. S'ils diffèrent, rien n'est lu.
 - **G2.** Les journées, les refus et les écrans vides, par construction et par version, en journées, comme la somme. D-187 sans délai rend zéro au chiffre 1 et aux deux comptes sur l'univers sans réponse en vol ni tardive, comme au contrôle déjà joué (article 11).
 - **G3.** Les dénominateurs de R16, R17 et R18, comparés paire par paire entre les trois constructions. Attendu : identiques. À côté, par monde et par version, on compare comme ensembles, entre les trois constructions, les plans que rend la lecture de 18h00:01 dans H1, et la réponse à son ouverture. Sinon, les deux cas se découpent construction par construction, et on le dit.
@@ -166,27 +167,27 @@ V = Vérificateur, C = Cohérence.
 
 **La perte**
 
-Pour R16 à R19, chaque fois : x paires sur y (un tirage au moins), z paires sur y (à coup sûr), et les couples perdus sur les couples du cas, à côté. Les 44 familles sont données à part.
+Pour R16 à R19, chaque fois : x paires sur y (un tirage au moins), z paires sur y (à coup sûr), et, à côté, les couples perdus sur les couples du cas où le calcul unique sert la carte. Le nombre de couples n'est pas attendu le même d'une construction à l'autre : il ne se compare pas entre elles. Les 44 familles sont données à part.
 - **R16.** Le cas « une manche ouverte à 18h00:01 » (H1, fin a), par version, avec à part les paires dont le visage est montré dans cette manche.
-- **R17.** « Rien à ouvrir à 18h00:01 (H1, fin a) ». Jamais cité seul si Back-end attend « tout ou presque » pour D-187 sans délai.
+- **R17.** « Rien à ouvrir à 18h00:01 (H1, fin a) ». Jamais cité seul au porteur : toujours avec R18, sous leurs deux noms. Back-end écrit avant tout chiffre ce qu'il attend pour D-187 sans délai ; c'est un contrôle de la prévision, pas une condition.
 - **R18.** « Première ouverture reçue après le délai (H6 bis) ».
 - **R19.** Sur tous les horaires et toutes les fins, par version et toutes versions réunies.
-- **R20.** À côté de R16 à R19, et hors de la perte : les paires dont la carte n'aurait pu être servie que dans une manche jamais ouverte, par version. Unité : paires.
-- **R24** (numéro ajouté, pour ne pas renuméroter). À côté de R16 à R19, et hors de la perte : les paires dont la carte n'est pas servie non plus par le calcul unique, dans le même monde et le même tirage. Unité : paires. Les 44 familles sont données à part.
+- **R20.** À côté de R16 à R19, et hors de la perte : les paires dont la carte n'aurait pu être servie que dans une manche jamais ouverte, par construction et par version. Unité : paires.
+- **R24** (numéro ajouté, pour ne pas renuméroter). À côté de R16 à R19, et hors de la perte : les paires qui ont au moins un couple du cas où ni la construction ni le calcul unique ne servent la carte, dans le même monde et le même tirage. Unité : paires, avec les couples à côté. Une paire peut être dans R24 par un couple et dans la perte par un autre : les deux ne s'ajoutent jamais. Attendu : seulement dans les 44 familles. Si R24 n'est pas nul ailleurs, Back-end le dit avant tout autre chiffre. Les 44 familles sont données à part.
 - **R21.** Les réponses tardives (18h00:30) de proches partagés, mesurées avec la même définition, dans les cas de R16 à R19. Mêmes unités. Elles ne sont jamais ajoutées à la perte, et sont données dans la question à côté d'elle, pour chaque construction.
 - **R22.** Les réponses en vol de proches d'un seul cercle, mesurées avec la même définition, dans les mêmes cas. Mêmes unités. C'est le contrôle de la phrase de D-187 point 9 : « Pour les proches d'un seul cercle, rien ne change par rapport au code d'avant. »
 
 **Ce que D-187 point 2 interdit**
 - **R23.** Par construction : les paires (monde, proche) où un visage ou une carte quitte une manche déjà ouverte, ou apparaît dans une manche déjà ouverte. Unité : paires.
   - **Attendu nul pour C et D-187 sans délai** (D-187 point 2). S'il ne l'est pas, rien n'est corrigé, puisque ni C ni le moteur ne changent. Le fait est dit avant tout autre chiffre et va dans la question.
-  - **Attendu non nul pour le code d'avant** sur l'univers avec réponse en vol, et nul sans. S'il est nul avec réponse en vol, Back-end dit, avant tout autre chiffre, si le moteur ne voit pas ce changement ou si le code d'avant est mal branché. Dans le premier cas, R1 du code d'avant n'est qu'un plancher.
+  - **Attendu non nul pour le code d'avant** sur l'univers avec réponse en vol. Sur l'univers sans, il est attendu nul, sans contrôle déjà joué : s'il ne l'est pas, Back-end le dit avant tout autre chiffre. S'il est nul avec réponse en vol, Back-end dit, avant tout autre chiffre, si le moteur ne voit pas ce changement ou si le code d'avant est mal branché. Dans le premier cas, R1 du code d'avant n'est qu'un plancher.
 
 **La liste est fermée.** Rien d'autre n'est relevé, et aucun chiffre n'est lu morceau par morceau. La liste vaut pour ce passage. Les chiffres du jour d'une entrée (D-187 point 9, « Les deux cas, comptés ») sont repris de leur rapport, sans être refaits.
 
 ### Décisions antérieures touchées
 
 - **Aucune décision n'est modifiée.** Le critère, C, le moteur et la règle de décision restent tels quels.
-- **Le texte unique, article 8, point 4.** Il se lit « avec la perte remesurée ». C'est une lecture, dite comme telle, que le Vérificateur confirme ou non. Ce n'est pas une nouvelle version du critère : le chiffre 4 ne bloque rien.
+- **Le texte unique, article 8, point 4.** Il se lit « avec la perte remesurée ». C'est une lecture, dite comme telle, confirmée par le Vérificateur. Ce n'est pas une nouvelle version du critère : le chiffre 4 ne bloque rien.
 - **Le texte unique, articles 4, 5, 7 et 9.** Pour les deux autres constructions, « sous C » se lit « sous la construction jouée ». La référence et les chiffres de C ne changent pas.
 - **D-187 point 9, « La mesure à peser ».** La perte remesurée s'écarte de « jamais servies » sur trois points, dits ici :
   - elle ne compte que ce que le calcul unique sert ;
@@ -204,9 +205,13 @@ Pour R16 à R19, chaque fois : x paires sur y (un tirage au moins), z paires sur
 - **Le test par le calcul unique suppose une chose** : que D-187 sans délai et le code d'avant se jouent avec la référence dans le même appel, comme C (réponse 2). Sinon, la perte, R5 et R6 ne se calculent pas pour elles, et Back-end le dit avant tout chiffre.
 - **Pour R17, je partage la déduction du Vérificateur** : D-187 sans délai y perdrait presque tout, par sélection. Elle s'appuie sur la seconde revue corrigée, selon laquelle les cas du 13,9 % sont « exactement » ceux du placement « nulle part ». Rien n'est vérifié dans le moteur.
 - **Aucun compte n'est une fréquence.** Ni les paires ni les couples ne pèsent chaque issue du tirage. La perte n'a donc qu'un plafond, un plancher et un compte de couples. Le niveau voulu par le Vérificateur sur la mesure elle-même n'est pas atteint ici.
-- **La situation du 13,9 % n'est jouée qu'à deux heures de retour**, et le joueur qui n'ouvre qu'après le délai ne l'est pas du tout.
+- **Ce cas n'est joué qu'à deux heures de retour**, et le joueur qui n'ouvre qu'après le délai ne l'est pas du tout.
 - **Les mondes sont inventés, et la rareté ne se plaide pas.** Trois choses sont à observer avec de vraies personnes :
   - combien de joueurs ont une manche présentée à 18h00:01 ;
   - combien d'ouvertures le réseau perd dans les 21 secondes ;
   - combien de réponses fermées avant 18h s'enregistrent après.
 - **Ce que je n'ai pas fait** : je n'ai écrit aucun fichier ni lancé aucune commande. Je n'ai rien ouvert sous `jeu/textes/` ni sous `docs/essai/`, ni aucun rapport `tension-t-*`.
+
+---
+
+*Corrections du Vérificateur (`rapports/depart-en-journee-perte-et-releves-definitive-verificateur.md`, OK avec corrections), toutes les huit appliquées par l'orchestrateur le 28 décembre, sans retour aux spécialistes : le compte des couples restreint et non comparable entre constructions ; R24 par couple ; la manche jamais ouverte exclue dès la définition ; R20 attendu nul hors de la version d'avant ; R17 jamais seul ; la lecture de l'article 8 point 4 confirmée ; R23 sans univers vérifié ; G0 bis.*
