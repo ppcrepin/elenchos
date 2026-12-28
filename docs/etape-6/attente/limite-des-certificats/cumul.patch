@@ -1,7 +1,7 @@
 From 4d4cec5888e014b53dd5e2ab241127586c5b9110 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 14:05:06 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?Certificat=20du=20jour=20:=20la=20limite=20?=
+Subject: [PATCH 1/3] =?UTF-8?q?Certificat=20du=20jour=20:=20la=20limite=20?=
  =?UTF-8?q?des=20certificats,=20r=C3=A9paration=20durable=20(=C3=A0=20mett?=
  =?UTF-8?q?re=20en=20ligne=20apr=C3=A8s=20la=20r=C3=A9ponse=20d'Apple)?=
 MIME-Version: 1.0
@@ -859,7 +859,7 @@ index 00000000..bc70f10b
 From 9e04e5f0862c1c607db71b982548ee6ce1411a81 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 28 Dec 2026 14:28:32 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?Certificat=20du=20jour,=20la=20limite=20des?=
+Subject: [PATCH 2/3] =?UTF-8?q?Certificat=20du=20jour,=20la=20limite=20des?=
  =?UTF-8?q?=20certificats=20:=20reprise=20apr=C3=A8s=20le=20V=C3=A9rificat?=
  =?UTF-8?q?eur=20(mode=20observer=20par=20d=C3=A9faut)?=
 MIME-Version: 1.0
@@ -2058,6 +2058,157 @@ index bc70f10b..f1f16060 100644
    assert.deepEqual(revocations(), ['DELETE /v1/certificates/C-neuf-1000']);
    assert.deepEqual(idsRestants(), ['C25', 'C28']);
    assert.ok(!compte.profils.some((p) => p.nom.startsWith('Elenchos 29 ')));
+-- 
+2.43.0
+
+
+From a5c9507565286857fff12bb45c643455d506ecdf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 14:35:00 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?Certificat=20du=20jour,=20la=20limite=20des?=
+ =?UTF-8?q?=20certificats=20:=20l'entr=C3=A9e=20du=20programme=20essay?=
+ =?UTF-8?q?=C3=A9e,=20la=20lecture=20=C3=A9crite=20au=20fil=20de=20l'eau?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Un test lance certificat-du-jour.ts en direct, sans argument, dans un
+  processus enfant : code 1 et la ligne d'usage, aucun appel.
+- lireChezApple écrit chaque version dès qu'elle est lue, et, après les
+  fabrications, « lu : N fabrication(s) arrivée(s) chez Apple, la plus
+  récente : M » : un doute ne perd plus ce qui a déjà été lu.
+
+Migration : non.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/outils/fabrication/certificat-du-jour.ts  | 14 +++++-------
+ .../certificat-du-jour-sans-base.test.ts      | 22 ++++++++++++++++++-
+ 2 files changed, 27 insertions(+), 9 deletions(-)
+
+diff --git a/jeu/outils/fabrication/certificat-du-jour.ts b/jeu/outils/fabrication/certificat-du-jour.ts
+index 2b156296..7a83fa04 100644
+--- a/jeu/outils/fabrication/certificat-du-jour.ts
++++ b/jeu/outils/fabrication/certificat-du-jour.ts
+@@ -216,8 +216,6 @@ interface LuChezApple {
+   arrivees: Set<number>;
+   /** Les numéros des fabrications rattachées à une version qui n'est pas sans risque. */
+   enVersion: Set<number>;
+-  /** Une ligne par version lue, pour le journal. */
+-  lignes: string[];
+ }
+ 
+ /**
+@@ -239,13 +237,14 @@ async function lireChezApple(application: string): Promise<LuChezApple | string>
+     const version = String(b?.attributes?.version ?? '');
+     if (b?.type === 'builds' && /^\d+$/.test(version)) arrivees.add(Number(version));
+   }
++  // Écrit dès que c'est lu, comme chaque version plus bas : un doute ne perd pas ce qui a déjà été lu.
++  console.log(`juste : lu : ${arrivees.size} fabrication(s) arrivée(s) chez Apple, la plus récente : ${arrivees.size === 0 ? 'aucune' : Math.max(...arrivees)}`);
+   if (arrivees.size === 0) return 'aucune fabrication arrivée chez Apple lue (attendu : au moins une)';
+   const { data, included } = await lister(`/apps/${idApp}/appStoreVersions?include=build&limit=200`);
+   if (data.length === 0) return "aucune version de l'App Store lue (attendu : au moins une)";
+   const fabrications = new Map<string, string>();
+   for (const i of included) if (i?.type === 'builds') fabrications.set(String(i.id), String(i.attributes?.version ?? ''));
+   const enVersion = new Set<number>();
+-  const lignes: string[] = [];
+   for (const v of data) {
+     const etats = ['appVersionState', 'appStoreState']
+       .map((cle) => [cle, v?.attributes?.[cle]] as const)
+@@ -259,18 +258,18 @@ async function lireChezApple(application: string): Promise<LuChezApple | string>
+     const fabrication = numero !== undefined && /^\d+$/.test(numero) ? Number(numero) : undefined;
+     const quelle = fabrication === undefined ? (lien === null ? 'aucune fabrication' : 'fabrication illisible') : `fabrication ${fabrication}`;
+     if (etats.length > 0 && etats.every(([, e]) => VERSIONS_SANS_RISQUE.has(e))) {
+-      lignes.push(`${nom}, ${quelle} : sans risque, ne protège rien`);
++      console.log(`juste : lu : ${nom}, ${quelle} : sans risque, ne protège rien`);
+       continue;
+     }
+     if (lien === null && etats.length > 0 && etats.every(([, e]) => e === EN_PREPARATION)) {
+-      lignes.push(`${nom}, ${quelle} : en préparation, ne protège rien`);
++      console.log(`juste : lu : ${nom}, ${quelle} : en préparation, ne protège rien`);
+       continue;
+     }
+     if (fabrication === undefined) return `${nom}, ${quelle} : la fabrication de cette version ne se lit pas`;
+     enVersion.add(fabrication);
+-    lignes.push(`${nom}, ${quelle} : protégée`);
++    console.log(`juste : lu : ${nom}, ${quelle} : protégée`);
+   }
+-  return { arrivees, enVersion, lignes };
++  return { arrivees, enVersion };
+ }
+ 
+ const SORTS: Record<Sort, string> = {
+@@ -309,7 +308,6 @@ export async function faireDeLaPlace(application: string): Promise<void> {
+     console.log(`à voir : ${lus.deLOutil.length} certificat(s) Distribution de cet outil en place, mais les fabrications ou les versions de l'App Store ne se lisent pas (${chezApple}) ; ${refus}`);
+     return;
+   }
+-  for (const l of chezApple.lignes) console.log(`juste : lu : ${l}`);
+   const arrivees = chezApple.arrivees;
+   const deLOutil = lus.deLOutil.map((c) => ({ ...c, arrivee: arrivees.has(c.numero) }));
+   const plan = planDeRevocation(deLOutil, chezApple.enVersion);
+diff --git a/jeu/tests/socle/certificat-du-jour-sans-base.test.ts b/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
+index f1f16060..881445cc 100644
+--- a/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
++++ b/jeu/tests/socle/certificat-du-jour-sans-base.test.ts
+@@ -7,6 +7,7 @@
+ // doute, il ne révoque rien et la création est tentée comme avant.
+ 
+ import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
+ import { generateKeyPairSync, verify } from 'node:crypto';
+ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+ import { tmpdir } from 'node:os';
+@@ -24,6 +25,7 @@ import {
+ } from '../../outils/fabrication/certificat-du-jour.ts';
+ 
+ const APPLICATION = 'fr.exemple.elenchos';
++const OUTIL = join(import.meta.dirname, '..', '..', 'outils', 'fabrication', 'certificat-du-jour.ts');
+ const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+ let dossier: string;
+ const fetchDOrigine = globalThis.fetch;
+@@ -394,11 +396,12 @@ test('par défaut, et pour toute autre valeur que « revoquer », l’outil obse
+     assert.match(r.echec ?? '', /HTTP 409 .*mode observer, aucun certificat n'a été révoqué : rien n'est créé \(guide à mettre à jour avant de le renvoyer : docs\/etape-6\/sortie\/retirer-un-certificat\.md/);
+     assert.deepEqual(idsRestants(), ['C18', 'C24', 'C25']);
+   }
+-  // Même avec la place : il écrit toujours les versions lues.
++  // Même avec la place : il écrit toujours les fabrications et les versions lues.
+   compte = nouveauCompte();
+   delete process.env[REGLAGE];
+   certificatDeLOutil(25, '2027-12-27T11:05:00.000+0000');
+   const lignes = await journal(() => faireDeLaPlace(APPLICATION));
++  assert.ok(lignes.includes('juste : lu : 2 fabrication(s) arrivée(s) chez Apple, la plus récente : 25'), texte(lignes));
+   assert.ok(lignes.some((l) => l.startsWith('juste : lu : version 0.9 ')), texte(lignes));
+   assert.ok(lignes.includes("juste : 1 certificat(s) Distribution de cet outil en place, 2 au plus : aucun n'est à révoquer"), texte(lignes));
+ });
+@@ -545,6 +548,12 @@ test('dans le doute, rien n’est révoqué, et la création est tentée comme a
+     const lignes = await journal(() => faireDeLaPlace(APPLICATION));
+     assert.deepEqual(revocations(), [], quoi);
+     assert.ok(lignes.some((l) => l.startsWith('à voir : ') && l.includes(raison) && l.endsWith("aucun n'est révoqué")), `${quoi} : ${texte(lignes)}`);
++    // Ce qui a été lu avant le doute reste au journal.
++    if (quoi === 'la fabrication d’une version illisible') {
++      assert.ok(lignes.includes('juste : lu : 4 fabrication(s) arrivée(s) chez Apple, la plus récente : 29'), texte(lignes));
++      assert.ok(lignes.some((l) => l.startsWith('juste : lu : version 0.9 ') && l.endsWith('sans risque, ne protège rien')), texte(lignes));
++    }
++    if (quoi === 'aucune fabrication arrivée') assert.ok(lignes.includes('juste : lu : 0 fabrication(s) arrivée(s) chez Apple, la plus récente : aucune'), texte(lignes));
+   }
+   // Et creer va jusqu'au bout malgré la panne de lecture.
+   compte = nouveauCompte();
+@@ -646,3 +655,14 @@ test('retirer ne révoque toujours que le certificat de son exécution', async (
+   assert.deepEqual(idsRestants(), ['C25', 'C28']);
+   assert.ok(!compte.profils.some((p) => p.nom.startsWith('Elenchos 29 ')));
+ });
++
++test('lancé en direct, sans argument, l’outil écrit son usage et sort en échec, sans aucun appel', () => {
++  const r = spawnSync(process.execPath, [OUTIL], {
++    env: { PATH: process.env.PATH ?? '' },
++    encoding: 'utf8',
++    timeout: 20_000,
++  });
++  assert.equal(r.status, 1, `${r.stdout}${r.stderr}`);
++  assert.equal(r.stdout, 'échoué : usage : creer <demande.pem> <dossier> | retirer <dossier>\n');
++  assert.equal(r.stderr, '');
++});
 -- 
 2.43.0
 
