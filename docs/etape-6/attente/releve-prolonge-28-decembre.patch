@@ -9,7 +9,6 @@ MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
 ---
  jeu/tests/socle/passage-releves.ts | 14 ++++++++++----

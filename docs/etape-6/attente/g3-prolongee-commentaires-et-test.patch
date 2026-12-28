@@ -1,0 +1,67 @@
+From ae9371e51a06f2c5efd4aed78801fab253b30950 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 20:55:04 +0000
+Subject: [PATCH] =?UTF-8?q?G3=20prolong=C3=A9e=20:=20les=20deux=20commenta?=
+ =?UTF-8?q?ires=20mis=20=C3=A0=20jour,=20et=20un=20test=20des=2039=20d?=
+ =?UTF-8?q?=C3=A9nominateurs=20par=20famille=20(tests=20seuls)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/socle/passage-entier.ts         | 3 ++-
+ jeu/tests/socle/passage-releves.ts        | 7 ++++---
+ jeu/tests/socle/passage-sans-base.test.ts | 4 ++++
+ 3 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/jeu/tests/socle/passage-entier.ts b/jeu/tests/socle/passage-entier.ts
+index 1c98b677..271e2ff2 100644
+--- a/jeu/tests/socle/passage-entier.ts
++++ b/jeu/tests/socle/passage-entier.ts
+@@ -16,7 +16,8 @@
+ //       par famille, et s'arrête au premier écart. Ne dit que « tenue » ou l'endroit de l'écart, aucun chiffre. Si elle
+ //       est tenue, écrit l'attestation (ATTESTATION_G1) dans le dossier du premier fichier du passage de C
+ //   node tests/socle/passage-entier.ts --g3 <fichiers C…> -- <fichiers sans délai…> -- <fichiers avant…>
+-//       G3 : les dénominateurs de R16, R17 et R18, paire par paire, et les plans de 18h00:01, monde par monde ;
++//       G3 : les 39 dénominateurs de la perte par famille (R16 à R19, trois versions ; perte, R21, R22, et le visage
++//       montré pour R16), paire par paire, et les plans de 18h00:01, monde par monde ;
+ //       refusée sans l'attestation de G1 sur ces fichiers de C
+ //   node tests/socle/passage-entier.ts --somme <construction> <univers> <morceaux> <fichiers…> [--gardee <fichiers…>]
+ //       pour C sur tous les mondes, passe d'abord G1 (--gardee) ; toute autre somme est refusée sans l'attestation de
+diff --git a/jeu/tests/socle/passage-releves.ts b/jeu/tests/socle/passage-releves.ts
+index 466c19bd..4cae3b06 100644
+--- a/jeu/tests/socle/passage-releves.ts
++++ b/jeu/tests/socle/passage-releves.ts
+@@ -289,9 +289,10 @@ export type Releves = {
+    *  d'une manche ouverte bouge (attendu : zéro, le moteur ne le permet pas). */
+   readonly r23: Readonly<Record<string, number>>;
+   readonly r23CartesBougent: number;
+-  /** G3 : les dénominateurs de R16, R17 et R18 (pertes), par version, en paires « monde:proche » ; et, par version, une
+-   *  empreinte par monde des plans de 18h00:01 dans H1 fin a (l'ensemble, sur les tirages, du plan lu et de la réponse
+-   *  à son ouverture). */
++  /** G3 : les dénominateurs de la perte, 39 par famille (prolongée le 28 décembre) : R16 à R19, par version, populations
++   *  perte, R21 et R22, et pour R16 aussi « perte, visage montré », en paires « monde:proche » ; les 9 de R16 à R18,
++   *  perte, gardent leur nom. Et, par version, une empreinte par monde des plans de 18h00:01 dans H1 fin a (l'ensemble,
++   *  sur les tirages, du plan lu et de la réponse à son ouverture). */
+   readonly g3: { readonly denominateurs: Readonly<Record<string, string>>; readonly plans01: Readonly<Record<string, string>> };
+ };
+ 
+diff --git a/jeu/tests/socle/passage-sans-base.test.ts b/jeu/tests/socle/passage-sans-base.test.ts
+index 4bd130d4..ebcac4e1 100644
+--- a/jeu/tests/socle/passage-sans-base.test.ts
++++ b/jeu/tests/socle/passage-sans-base.test.ts
+@@ -53,6 +53,10 @@ describe('le passage entier, sans base', () => {
+     // R21 : la tardive, même définition ; R22 : aucun proche d'un seul cercle.
+     assert.equal(perte('sans délai')['R17 | toutes | R21']?.perdues, 1);
+     assert.equal(perte('avant D-187')['R19 | toutes | R22']?.paires, 0);
++    // G3 prolongée (28 décembre) : 39 dénominateurs par famille, quelles que soient les données ; les 9 d'avant gardent leur nom.
++    const d = releverLaFamille(HUGO_SEUL, 'avant D-187', { horaires: H1a }).releves.g3.denominateurs;
++    assert.equal(Object.keys(d).length, 39, 'G3 prolongée : 39 dénominateurs par famille');
++    assert.ok('R16 | corrigée 2' in d && 'R19 | ancienne 5 | R22' in d && 'R16 | corrigée 5 | perte, visage montré' in d);
+   });
+ 
+   test('le découpage : les six lourdes seules, puis 26 morceaux d\'au plus 476 s sous C mesuré, chaque famille une fois', () => {
+-- 
+2.43.0
+
