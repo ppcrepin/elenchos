@@ -24,11 +24,33 @@ Nous recommandons de l'ajouter à la version de ce matin. Elle partirait avec la
 
 Quand vous aurez lu, une question suivra. C'est votre réponse qui décide de l'ajout. « Je suis prêt. » vient après, comme prévu.
 
+### Le complément (après son premier « J'ai lu », avant la question)
+
+*Ajouté le 28 décembre vers 7h45 (UX, `rapports/defaut-ecran-vide-complement-ux.md`, d'après Front-end, `rapports/defaut-ecran-vide-h7-front-end.md`, et le Vérificateur, `rapports/defaut-ecran-vide-h7-verificateur.md`). Part seul ; la question suit son second « J'ai lu ». Les deux autres causes que Front-end cite (le passage de 18h00:21, une lecture qui écrit les places) n'existent que dans la règle prévue après Apple, absente de la version qui part : constaté par l'orchestrateur (aucune table des places ni délai sur la branche principale, migrations jusqu'à 0022). Si le cas est reproduit avant l'envoi : « devrait le débloquer » devient « l'a débloqué dans notre essai », « Nous l'avons seulement lu dans le code, sans l'essayer » devient « Nous l'avons reproduit dans un essai, sur ordinateur », et « devrait débloquer » devient « a débloqué » dans l'option 1.*
+
+Un complément, avant la question.
+
+En vérifiant encore la correction ce matin, nous avons trouvé un cas où elle fait elle-même apparaître l'écran vide.
+
+Ce cas commence de deux façons. Soit un joueur devine encore quand 18h passe : le jeu arrête sa partie, et il touche « Continuer ». Soit il est allé sur Le Cercle ou sur Moi avant 18h, et il revient sur Aujourd'hui après 18h.
+
+Dans les deux cas, il faut aussi qu'un proche réponde au même instant, à une fraction de seconde près.
+
+Sans la correction, le jeu continue normalement. Avec elle, l'écran Aujourd'hui reste vide. Aller sur Le Cercle puis revenir devrait le débloquer.
+
+Nous l'avons seulement lu dans le code, sans l'essayer. Nous ne savons pas à quelle fréquence cela arrive.
+
+Nous avions écrit que le jeu ne change pas tant qu'il marche normalement. C'était trop large : ce cas fait exception.
+
+Notre recommandation ne change pas : ce cas devrait se débloquer en allant sur Le Cercle puis en revenant, alors que le défaut corrigé oblige à quitter le jeu pour de bon.
+
+Quand vous aurez lu, la question suivra.
+
 ### La question (après son « J'ai lu »)
 
 - **En-tête** : Correction
 - **Question** : Ajoutons-nous ce matin, à la version qui part chez Apple, la correction de l'écran vide après 18h ?
-  1. **L'ajouter ce matin (Recommandé)** : l'application part corrigée, à la même date ; d'après nos relectures, le jeu normal ne change pas.
+  1. **L'ajouter ce matin (Recommandé)** : l'application part corrigée, à la même date ; dans le cas du complément, aller sur Le Cercle puis revenir devrait débloquer le joueur.
   2. **Garder la version annoncée** : rien de neuf ce matin ; l'application et Chrome gardent le défaut jusqu'à une mise à jour après Apple.
 
 *Après sa réponse, quelle qu'elle soit : « Pour vos proches » (en bas). Même corrigée, une page Chrome déjà ouverte garde l'ancien code jusqu'à son rechargement, et son iPhone la version 25 jusqu'à la 26.*
