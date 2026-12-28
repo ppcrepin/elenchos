@@ -9,7 +9,7 @@
 - Tâches 1 et 2 faites : le morceau 2 bis.
 - Le morceau 4 peut partir à tout moment ; avant, ouvrir ses quatre adresses (constatées le 28 décembre : HTTP 200).
 - Après « Je ne trouve pas l'option. » : envoyer d'abord le morceau 3.1 bis (elle veut aussi dire, depuis le 28 décembre, « je vois un interrupteur, ou je ne sais pas dire ») ; jamais de capture (D-182 point 2).
-- Si le morceau 3.1 part l'après-midi, retirer « Le matin, et » de sa première ligne avant de l'envoyer.
+- Si le morceau 3.1 part l'après-midi, remplacer « Le matin, et jamais entre 17h30 et 18h30. » par « Jamais entre 17h30 et 18h30. » dans son premier paragraphe, avant de l'envoyer.
 - Après « Les journaux du routeur sont allumés. », « Je ne trouve toujours pas l'option. » ou « Ancienne version remise : oui. » : aucun morceau n'est écrit. Le morceau 4 peut partir, mais « Tout est prêt pour l'envoi » attend (D-179 point 2, D-190 point 6 ter).
 - Si la réponse à « Je commence. » dit qu'un lien du relecteur a déjà été fabriqué avant, la commande de 1.3 est la reprise que l'accord couvre : il n'en reste plus.
 
@@ -169,7 +169,7 @@
 
 > **Les journaux du routeur, encore un coup d'œil** (1 minute, sur votre PC personnel)
 >
-> Chez Scalingo, dans **Settings** ▲ › **Public Routing** ▲, regardez l'option **Router logs** ▲. N'y touchez pas, et ne nous envoyez pas de capture.
+> Chez Scalingo, dans **Settings** ▲ › **Public Routing** ▲, regardez l'option **Router logs** ▲. N'y touchez pas, et ne nous envoyez pas de capture. Jamais entre 17h30 et 18h30.
 >
 > - Un interrupteur gris, poussé à gauche ▲ : elle est éteinte. Reprenez le morceau « Un coup d'œil chez Scalingo » au geste 4, et finissez-le. Sa phrase de fin commence bien par « Journaux du routeur : éteints. »
 > - Un interrupteur en couleur, poussé à droite ▲ : elle est allumée. Arrêtez-vous. Écrivez-nous seulement : « Les journaux du routeur sont allumés. » Nous vous guiderons.
@@ -246,7 +246,7 @@
 - Après « Le lien ouvre Safari. » : la partie « Si le lien ouvre Safari », plus bas, et son aiguillage ; « Tout est prêt » attend.
 - « Tout est prêt pour l'envoi » et 8.1 ne partent qu'après « Les vidéos sont sur mon PC. », une fois lues les captures de la tâche 5, et sans signal en attente (« Le lien ouvre Safari. », « Portrait de Camille : pas vu. », un défaut sur l'iPad, « Ce n'est pas le Cercle de démonstration. », « Je ne retrouve pas mon cercle. »). Ce message garde une ligne sur les notes (D-143 point 3, pas-à-pas 1.9, D-190 point 6 ter) : le texte vient prêt à coller, et dit si la phrase de l'iPad en est retirée.
 - Le morceau 9 ne part qu'après lecture des captures de 8.1 et de 8.2.
-- Après un message disant que le mot de passe Gmail est inconnu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Aucun morceau n'est écrit d'avance. Lui proposer de le retrouver sur son PC, dans le gestionnaire de mots de passe de Google, ou de le changer chez Google : gestes sur son compte, qu'il fait seul (D-102 point 3, D-048), jamais de 17h30 à 18h30. « Tout est prêt » attend. Si le film ne tient plus avant 17h, le jour de l'envoi redevient son choix (D-163, D-102 point 3).
+- Après un message disant que le mot de passe Gmail est inconnu (morceau 6.1, avant le geste 7) : le porteur est encore dans son compte. Aucun morceau n'est écrit d'avance. Lui proposer, en QCM après un message relu par le circuit, de le retrouver sur son PC, dans le gestionnaire de mots de passe de Google, ou de le changer chez Google : gestes sur son compte, qu'il fait seul (D-102 point 3, D-048), jamais de 17h30 à 18h30. Il ne nous écrit jamais ce mot de passe, et n'envoie aucune capture de ces pages. « Tout est prêt » attend. Si le film ne tient plus avant 17h, le jour de l'envoi redevient son choix (D-163, D-102 point 3).
 - Après « À 17h, ce n'est pas fini » : le porteur est hors de son compte. Lui envoyer à 18h30 les gestes 1 à 3 de 7.4 ; le jour de l'envoi redevient son choix (D-163, D-102 point 3).
 
 ### Tâche 5 : les quatre premières pages d'App Store Connect
