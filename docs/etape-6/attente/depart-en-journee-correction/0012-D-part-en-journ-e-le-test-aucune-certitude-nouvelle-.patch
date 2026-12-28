@@ -1,0 +1,286 @@
+From d989e160604f6ef7893bcd575f2c2e6ed97f7570 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 03:11:54 +0000
+Subject: [PATCH 12/12] =?UTF-8?q?D=C3=A9part=20en=20journ=C3=A9e=20:=20le?=
+ =?UTF-8?q?=20test=20=C2=AB=20aucune=20certitude=20nouvelle=20=C2=BB,=20au?=
+ =?UTF-8?q?=20crit=C3=A8re=20de=20Game=20design?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Le critère par écran de la journée, contre la règle 3 en un seul calcul (les
+  réponses en vol tenues pour enregistrées) : bloquant sur « il n'a pas
+  répondu », « il a répondu » compté ; le genre de chaque certitude (manche
+  sautée, cartes égales aux visages, autre).
+- Les trois contrôles : V1 et V2 prises ; le cas fixe de Cohérence, dans le
+  moteur et par les vraies routes ; D-187 sans délai et sans réponse en vol à
+  zéro.
+- C échoue au critère : le test est marqué « todo », en attente de décision
+  (règle de Game design : les exemples reviennent à Game design et à
+  Cohérence, rien ne fusionne d'ici là). C n'est pas retouchée.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/regles/places-du-jour.test.ts | 167 +++++++++++++++++-------
+ jeu/tests/socle/places-du-jour.test.ts  |  33 ++++-
+ 2 files changed, 150 insertions(+), 50 deletions(-)
+
+diff --git a/jeu/tests/regles/places-du-jour.test.ts b/jeu/tests/regles/places-du-jour.test.ts
+index d8f209c3..0d0cd7b8 100644
+--- a/jeu/tests/regles/places-du-jour.test.ts
++++ b/jeu/tests/regles/places-du-jour.test.ts
+@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
+ import { describe, test } from 'node:test';
+ import {
+   creerTirage, jourDeDate, placesDeLaRepartition, repartirLaJournee, servirLaJournee, type CercleDuJour, type IdCercle, type IdMembre,
+-  type Jour, type MancheServie, type PlacesDuJour, type ReponseDuJour,
++  type Hasard, type Jour, type MancheServie, type PlacesDuJour, type ReponseDuJour,
+ } from '../../src/regles/index.ts';
+ import { alea, hasardEcrit, rep, texte } from './aides.ts';
+ import { rejouerLeDelai, type Evenement, type Facon } from './delai-au-hasard.ts';
+@@ -164,19 +164,31 @@ describe('Les premières secondes après 18h, sans base (D-187 point 9, construc
+   }
+ });
+ 
+-describe('Aucune certitude nouvelle (Game design, réponse sur la variante V2, partie 2, « Le test dédié » ; D-011, D-065 point 1)', () => {
++describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2, et le jugement du critère, partie 4 ; D-011, D-065 point 1)', () => {
+   // Des familles de petits mondes tirés au hasard : dans une famille, les mêmes cercles (deux ou trois, trois ou quatre
+   // proches, au moins un dans deux cercles), le même tirage, les mêmes manches qui s'ouvrent pendant le délai (une ou deux,
+   // à 18h00:01, avant tout enregistrement : le pire cas), et chaque combinaison de ce qu'ont fait les proches : pas de
+   // réponse, une réponse enregistrée avant 18h, ou une réponse fermée avant 18h et enregistrée pendant le délai (3^n
+-  // mondes). L'écran de Marie : après chaque ouverture du délai, ses manches ouvertes (nombre de cartes, visages) ; à la
+-  // fin, chaque manche. Dans un groupe de mondes au même écran, un proche qui a répondu partout, ou nulle part, est une
+-  // certitude. Une certitude de C doit exister aussi avec le code d'avant D-187, sur les mêmes mondes et le même groupe
+-  // d'écrans de l'ancien code. V1 et V2, faussées exprès (delai-au-hasard.ts), doivent en créer : sinon le test ne
+-  // prouverait rien. Des mondes petits, parce que chaque famille doit avoir toutes ses combinaisons.
++  // mondes). Des mondes petits, parce que chaque famille doit avoir toutes ses combinaisons.
++  //
++  // L'écran de Marie : après chaque ouverture du délai, ses manches ouvertes (nombre de cartes, visages) ; à la fin,
++  // chaque manche (nombre de cartes et visages, ou « rien », une manche sautée). Une certitude d'un écran : ce qui vaut
++  // pour tous les mondes qui le donnent (« il a répondu avant 18h », ou « il n'a pas répondu ») ; une certitude par
++  // élimination en fait partie.
++  //
++  // Le critère (Game design, jugement du critère, partie 1) : la référence est la règle 3 en un seul calcul, toutes les
++  // réponses fermées avant 18h comptées (règle 6) : le moteur de D-187 sans délai, les réponses en vol tenues pour
++  // enregistrées, sur les mêmes familles (2^n mondes). Une certitude de C est nouvelle si le même écran ne la porte pas
++  // sous la référence, ou si cet écran n'y existe pas. Bloquant : « il n'a pas répondu » (D-065 point 1). Compté et
++  // rapporté : « il a répondu ». Trois contrôles : V1 et V2, faussées exprès (delai-au-hasard.ts), sont prises ; le cas
++  // fixe de Cohérence donne le même écran ; D-187 sans délai et sans réponse en vol en crée zéro (un contrôle du test,
++  // pas une preuve : la référence est ce calcul même).
++  //
++  // L'ancien critère (contre le code d'avant D-187, monde par monde) n'est plus un critère : ses chiffres sont dans le
++  // rapport de Back-end (C : 302 certitudes gagnées, 3 465 perdues, sur 31 833).
+   const PROCHES = ['Hugo', 'Lea', 'Paul', 'Zoe'];
+   const VALEURS = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3'];
+-  type Famille = { cercles: CercleDuJour[]; n: number; ouvertures: IdCercle[]; hasard: ReturnType<typeof creerTirage> };
++  type Famille = { cercles: CercleDuJour[]; n: number; ouvertures: IdCercle[]; hasard: Hasard };
+   function famille(g: number): Famille {
+     const r = alea(7000 + g);
+     const n = r.entier(3, 4);
+@@ -196,53 +208,110 @@ describe('Aucune certitude nouvelle (Game design, réponse sur la variante V2, p
+     const ordre = [...ids].sort(() => (r.bool() ? 1 : -1));
+     return { cercles, n, ouvertures: ordre.slice(0, r.entier(1, Math.min(2, k))), hasard: creerTirage(`aucune-certitude-nouvelle-${g}`) };
+   }
+-  /** Pour chaque façon, l'écran de chaque monde de la famille (indexé par sa combinaison). */
+-  function ecrans(f: Famille, facon: Facon): string[] {
+-    const tous: string[] = [];
+-    for (let x = 0; x < 3 ** f.n; x++) {
+-      const etats = PROCHES.slice(0, f.n).map((_p, i) => Math.floor(x / 3 ** i) % 3);
+-      const reponses = new Map<IdMembre, ReponseDuJour>(PROCHES.slice(0, f.n).flatMap((p, i) =>
+-        (etats[i] === 0 ? [] : [[p, { reponse: rep(VALEURS[i] as string) }] as const])));
+-      const tard = new Set(PROCHES.slice(0, f.n).filter((_p, i) => etats[i] === 2));
+-      const evenements: Evenement[] = [...f.ouvertures.map((cercle): Evenement => ({ quoi: 'ouvrir', cercle })), ...[...tard].map((proche): Evenement => ({ quoi: 'enregistrer', proche }))];
+-      const b = rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses, hasard: f.hasard }, tard, evenements, facon);
+-      tous.push([...b.photos.slice(0, f.ouvertures.length), ...[...b.fin].map(([c, v]) => `${c}:${v}`)].join(' | '));
+-    }
+-    return tous;
++  /** 0 : pas de réponse ; 1 : enregistrée avant 18h ; 2 : en vol (enregistrée pendant le délai, après les ouvertures). */
++  type Etats = readonly (0 | 1 | 2)[];
++  const combinaisons = (n: number, valeurs: readonly (0 | 1 | 2)[]): Etats[] => {
++    let l: Etats[] = [[]];
++    for (let i = 0; i < n; i++) l = l.flatMap((e) => valeurs.map((v) => [...e, v]));
++    return l;
++  };
++  type Ecran = { readonly cle: string; readonly fin: ReadonlyMap<IdCercle, string> };
++  function ecran(f: Famille, etats: Etats, facon: Facon): Ecran {
++    const noms = PROCHES.slice(0, f.n);
++    const reponses = new Map<IdMembre, ReponseDuJour>(noms.flatMap((p, i) => (etats[i] === 0 ? [] : [[p, { reponse: rep(VALEURS[i] as string) }] as const])));
++    const tard = new Set(noms.filter((_p, i) => etats[i] === 2));
++    const evenements: Evenement[] = [...f.ouvertures.map((cercle): Evenement => ({ quoi: 'ouvrir', cercle })), ...[...tard].map((proche): Evenement => ({ quoi: 'enregistrer', proche }))];
++    const b = rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses, hasard: f.hasard }, tard, evenements, facon);
++    return { cle: [...b.photos.slice(0, f.ouvertures.length), ...[...b.fin].map(([c, v]) => `${c}:${v}`)].join(' | '), fin: b.fin };
+   }
+-  /** Les certitudes : pour chaque monde et chaque proche, vrai si tous les mondes au même écran sont d'accord sur « il a
+-   *  répondu avant 18h ». */
+-  function certitudes(f: Famille, vus: readonly string[]): boolean[][] {
+-    const groupes = new Map<string, number[]>();
+-    vus.forEach((v, x) => groupes.set(v, [...(groupes.get(v) ?? []), x]));
+-    const a = (x: number, i: number) => Math.floor(x / 3 ** i) % 3 !== 0;
+-    return vus.map((v, x) => PROCHES.slice(0, f.n).map((_p, i) => (groupes.get(v) as number[]).every((y) => a(y, i) === a(x, i))));
++  type Genre = 'manche sautée' | 'cartes égales aux visages' | 'autre';
++  /** Le genre d'une certitude (Game design, partie 2) : une manche sautée (tous les cercles du proche sans carte : il
++   *  n'a pas répondu) ; une manche qui a autant de cartes que de visages, dont le sien (il a répondu) ; autre. */
++  function genre(f: Famille, fin: ReadonlyMap<IdCercle, string>, p: string, aRepondu: boolean): Genre {
++    const siens = f.cercles.filter((c) => c.membres.some((m) => m.id === p));
++    if (!aRepondu && siens.every((c) => fin.get(c.id) === 'rien')) return 'manche sautée';
++    if (aRepondu && siens.some((c) => {
++      const [n, v] = (fin.get(c.id) ?? '').split('/');
++      const visages = v === undefined || v === '' ? [] : v.split(',');
++      return visages.includes(p) && Number(n) === visages.length;
++    })) return 'cartes égales aux visages';
++    return 'autre';
+   }
+-  const FAMILLES = 150;
+-  const nouvelles = (facon: Facon) => {
+-    let n = 0;
+-    let exemple = '';
+-    for (let g = 1; g <= FAMILLES; g++) {
++  type Nouvelle = { readonly g: number; readonly ecran: string; readonly proche: string; readonly aRepondu: boolean; readonly genre: Genre };
++  /** Les certitudes nouvelles de `facon` (une par écran et par proche), contre la référence. `valeurs` : les états des
++   *  proches dans les mondes de `facon` (avec ou sans réponse en vol). */
++  function nouvelles(facon: Facon, valeurs: readonly (0 | 1 | 2)[] = [0, 1, 2], familles = 150): Nouvelle[] {
++    const l: Nouvelle[] = [];
++    for (let g = 1; g <= familles; g++) {
+       const f = famille(g);
+-      const avant = certitudes(f, ecrans(f, 'avant D-187'));
+-      const ici = certitudes(f, ecrans(f, facon));
+-      ici.forEach((l, x) => l.forEach((sur, i) => {
+-        if (sur && !(avant[x] as boolean[])[i]) {
+-          n += 1;
+-          if (exemple === '') exemple = `famille ${g}, monde ${x}, ${PROCHES[i]} (${f.cercles.map((c) => `${c.id} : ${c.membres.map((m) => m.id).join(' ')}`).join(' ; ')} ; ouvertes : ${f.ouvertures.join(', ')})`;
+-        }
+-      }));
++      const reference = new Map<string, Etats[]>();
++      for (const e of combinaisons(f.n, [0, 1])) {
++        const k = ecran(f, e, 'sans delai').cle;
++        reference.set(k, [...(reference.get(k) ?? []), e]);
++      }
++      const ici = new Map<string, { etats: Etats[]; fin: ReadonlyMap<IdCercle, string> }>();
++      for (const e of combinaisons(f.n, valeurs)) {
++        const x = ecran(f, e, facon);
++        const g2 = ici.get(x.cle) ?? { etats: [], fin: x.fin };
++        g2.etats.push(e);
++        ici.set(x.cle, g2);
++      }
++      for (const [k, { etats, fin }] of ici) {
++        PROCHES.slice(0, f.n).forEach((p, i) => {
++          const ref = reference.get(k) ?? [];
++          for (const aRepondu of [false, true]) {
++            const vrai = (e: Etats) => (e[i] !== 0) === aRepondu;
++            if (!etats.every(vrai)) continue;
++            if (ref.length > 0 && ref.every(vrai)) continue;
++            l.push({ g, ecran: k, proche: p, aRepondu, genre: genre(f, fin, p, aRepondu) });
++          }
++        });
++      }
+     }
+-    return { n, exemple };
++    return l;
++  }
++  const decrire = (l: readonly Nouvelle[]) => {
++    const parGenre = new Map<string, number>();
++    for (const x of l) parGenre.set(`${x.aRepondu ? 'a répondu' : 'n’a pas répondu'}, ${x.genre}`, (parGenre.get(`${x.aRepondu ? 'a répondu' : 'n’a pas répondu'}, ${x.genre}`) ?? 0) + 1);
++    return JSON.stringify(Object.fromEntries(parGenre));
+   };
+-  // EN ATTENTE DE DÉCISION (marqué « todo », pas désactivé en silence) : C échoue à ce critère (302 certitudes nouvelles
+-  // sur 31 833, 3 465 perdues), comme D-187 sans délai (1 184) ; Game design juge le critère (rapport de Back-end).
+-  test(`C ne crée aucune certitude que l’ancien code n’avait pas (${FAMILLES} familles, toutes les combinaisons)`, { todo: 'en attente du jugement de Game design sur le critère' }, () => {
+-    const c = nouvelles('C');
+-    assert.equal(c.n, 0, `certitude nouvelle : ${c.exemple}`);
++
++  // EN ATTENTE DE DÉCISION (marqué « todo », pas désactivé en silence). C échoue à ce critère : 917 certitudes « il n'a
++  // pas répondu » nouvelles (par écran et par proche), dont 912 sur des écrans que la référence ne donne pas, et 12 sans
++  // aucune réponse en vol. La règle de décision de Game design (jugement du critère, partie 4, point 7) : les exemples
++  // reviennent à Game design et à Cohérence, et rien ne fusionne d'ici là ; C n'est pas retouchée (rapport de Back-end).
++  test('C ne crée aucune certitude nouvelle « il n’a pas répondu » ; les « il a répondu » nouvelles sont comptées (150 familles, toutes les combinaisons)', { todo: 'en attente de décision : C échoue (rapport de Back-end)' }, () => {
++    const l = nouvelles('C');
++    const pas = l.filter((x) => !x.aRepondu);
++    assert.deepEqual(pas.slice(0, 3), [], `certitudes « il n’a pas répondu » nouvelles : ${pas.length}`);
++    // Compté et rapporté, sans bloquer (rapport de Back-end) : « il a répondu ».
++    assert.ok(l.every((x) => x.aRepondu), decrire(l));
++  });
++
++  test('les contrôles du test : V1 et V2 sont prises ; D-187 sans délai et sans réponse en vol en crée zéro', () => {
++    for (const v of ['V1', 'V2'] as const) assert.ok(nouvelles(v).some((x) => !x.aRepondu), `${v} : aucune certitude « il n’a pas répondu » nouvelle`);
++    assert.deepEqual(nouvelles('sans delai', [0, 1]), []);
+   });
+-  test('V1 et V2, faussées exprès, en créent : le test peut échouer', () => {
+-    for (const v of ['V1', 'V2'] as const) assert.ok(nouvelles(v).n > 0, `${v} : aucune certitude nouvelle trouvée`);
++
++  test('le cas fixe de Cohérence, dans le moteur : « Amis » (Hugo, Léa) ouverte à 18h00:01 avec une carte, « Famille » (Hugo, Paul, Thomas) avec des cartes ; carte de Hugo ou carte de Léa (Hugo sans réponse, ou en vol) : le même écran avec C, deux écrans avec V1 et V2', () => {
++    const cercles = [cercle('Amis', ['Marie', 'Hugo', 'Lea']), cercle('Famille', ['Marie', 'Hugo', 'Paul', 'Thomas'])];
++    // Le visage de Hugo sans réponse est tiré dans « Amis » (le tirage écrit) ; avec sa réponse, R8 l'y sert : sans lui,
++    // « Amis » serait vide.
++    const h = hasardEcrit({ [`r8-visage|Marie|${MERCREDI}|Hugo|`]: ['Amis'] });
++    const ecranDe = (sans: readonly string[], tard: readonly string[], facon: Facon) => {
++      const b = rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles, reponses: reponses(['Hugo', 'Lea', 'Paul', 'Thomas'], sans), hasard: h }, new Set(tard),
++        [{ quoi: 'ouvrir', cercle: 'Amis' }, ...tard.map((proche): Evenement => ({ quoi: 'enregistrer', proche }))], facon);
++      return [b.photos[0], ...b.fin.values()];
++    };
++    for (const facon of ['C', 'V1', 'V2'] as const) {
++      const deHugo = ecranDe(['Lea'], [], facon);
++      assert.deepEqual(deHugo, ['Amis=1/Hugo,Lea', '1/Hugo,Lea', '2/Paul,Thomas'], `${facon} : le décor de Cohérence`);
++      for (const [sans, tard] of [[['Hugo'], []], [[], ['Hugo']]] as const) {
++        const deLea = ecranDe(sans, tard, facon);
++        if (facon === 'C') assert.deepEqual(deLea, deHugo, `C, Hugo ${tard.length > 0 ? 'en vol' : 'sans réponse'}`);
++        else assert.notDeepEqual(deLea, deHugo, `${facon} doit être prise (Hugo ${tard.length > 0 ? 'en vol' : 'sans réponse'})`);
++      }
++    }
+   });
+ });
+ 
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 8b847bbb..1d90a63f 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -12,7 +12,8 @@
+ //   de C : une manche ouverte qu'aucune place ne désigne garde ses visages sans carte (B1 : le jour de la mise en
+ //   service, le double refus, la seconde manche du délai refusée deux fois), le verrou des places (C1, deux transactions
+ //   tenues), pas de transaction d'avant-lecture pendant le délai (C2), la frontière par l'ouverture, un geste du délai,
+-//   une manche validée rejugée, le rejugement qui échoue (C3, C4) ;
++//   une manche validée rejugée, le rejugement qui échoue (C3, C4) ; le cas fixe de Cohérence du test « aucune certitude
++//   nouvelle » (Game design ; les mondes au hasard sont dans tests/regles/places-du-jour.test.ts) ;
+ // - écart a (Back-end, conception, point 3) : un départ AVANT la première lecture du jour n'est pas un départ en
+ //   journée ; le proche est placé là où il est encore, et servi ;
+ // - un membre arrivé dans la journée n'est pas encore un proche du jour (il ne l'est que s'il est arrivé la veille au
+@@ -710,6 +711,36 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         assert.equal(await verdict(), 'jumeau', 'rejugé avec sa réponse (règle 11 ; D-024)');
+       });
+ 
++      test('aucune certitude nouvelle, le cas fixe de Cohérence : « Amis » (Hugo, Léa) ouverte à 18:00:01 avec une carte et les visages de Hugo et Léa, « Famille » avec des cartes ; carte de Hugo, ou carte de Léa (Hugo sans réponse, ou en vol) : le même écran', async () => {
++        // Ce que Marie voit : à l'ouverture d'« Amis », après le délai, puis « Famille » ; le nombre de cartes et les visages.
++        const ecran = async (o: { sansReponse: Nom[]; enVol?: boolean; tirage: Tirage | readonly Tirage[] }) => {
++          const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: o.sansReponse, tirage: o.tirage });
++          s.horloge.regler(apres18h(1));
++          const a = await ouvrir(m, 'amis');
++          const debut = { cartes: a.cartes.length, visages: visagesDe(m, a) };
++          if (o.enVol === true) {
++            s.horloge.regler(apres18h(10));
++            await enregistrerLaReponse(m, 'Hugo');
++          }
++          s.horloge.regler(apres18h(25));
++          const b = await ouvrir(m, 'amis');
++          const ensuite = { cartes: b.cartes.length, visages: visagesDe(m, b) };
++          await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++          const f = await ouvrir(m, 'famille');
++          return { debut, ensuite, famille: { cartes: f.cartes.length, visages: visagesDe(m, f) } };
++        };
++        // Carte de Hugo : Léa n'a pas répondu ; R8 sert Hugo dans « Amis », que son absence viderait.
++        const deHugo = await ecran({ sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++        assert.deepEqual(deHugo, {
++          debut: { cartes: 1, visages: ['Hugo', 'Lea'] }, ensuite: { cartes: 1, visages: ['Hugo', 'Lea'] }, famille: { cartes: 2, visages: ['Paul', 'Thomas'] },
++        }, 'le décor de Cohérence');
++        // Carte de Léa : Hugo sans réponse enregistrée à l'ouverture ; son visage tiré dans « Amis ».
++        for (const enVol of [false, true]) {
++          assert.deepEqual(await ecran({ sansReponse: ['Hugo'], enVol, tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] }), deHugo,
++            `Hugo ${enVol ? 'en vol' : 'sans réponse'} : le même écran`);
++        }
++      });
++
+       test('revue de code de C, C4 : la frontière par la route d’ouverture ; à 18:00:20.999, l’ouverture ne fixe que ce qu’elle montre ; à 18:00:21, tout', async () => {
+         const avant = await decorDeBase();
+         s.horloge.regler(new Date(apres18h(21).getTime() - 1));
+-- 
+2.43.0
+

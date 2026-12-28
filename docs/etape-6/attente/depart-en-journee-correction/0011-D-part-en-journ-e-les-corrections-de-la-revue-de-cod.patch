@@ -1,0 +1,851 @@
+From 191ea8441e8b042ed674b20f05cb129e506ee097 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 03:06:41 +0000
+Subject: [PATCH 11/12] =?UTF-8?q?D=C3=A9part=20en=20journ=C3=A9e=20:=20les?=
+ =?UTF-8?q?=20corrections=20de=20la=20revue=20de=20code=20de=20C?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- B1 : une manche ouverte n'est fermée aux proches sans place que si une place
+  du jour la désigne ; le jour de la mise en service et après deux refus, elle
+  garde ses visages sans carte (trois tests ; la condition « le joueur a une
+  place » de la revue laissait passer la seconde manche du délai refusée deux
+  fois).
+- C1 : un verrou par joueur et par jour pour les places, dans placer et avant
+  la manche d'un geste ; sa place dans l'ordre des verrous ; un test à deux
+  transactions tenues.
+- C2 : pendant le délai, pas de transaction d'avant-lecture ; l'ouverture du
+  délai ne relit plus la journée.
+- C3 : le rejugement manqué, une seconde tentative, une ligne au journal
+  (« rejugement manque »), une faute du code dite par son type.
+- C4 : les tests manquants, dont D-011 en propriété sur les 400 mondes.
+- M1 (fenêtre réduite), M2, M4, M5 : en tête des fichiers ; M3 nommé.
+- Le test « aucune certitude nouvelle » (critère d'origine) : en attente du
+  jugement de Game design, marqué « todo ».
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/DECISIONS-TECHNIQUES.md             |   4 +-
+ jeu/src/serveur/journal.ts              |   5 +
+ jeu/src/serveur/routes/aujourdhui.ts    |  15 +-
+ jeu/src/serveur/routes/deviner.ts       |  75 +++++++--
+ jeu/src/serveur/routes/repondre.ts      |  47 ++++--
+ jeu/src/serveur/routes/revelation.ts    |   5 +
+ jeu/tests/regles/delai-au-hasard.ts     |  70 +++++++--
+ jeu/tests/regles/places-du-jour.test.ts | 105 ++++++++++++-
+ jeu/tests/socle/places-du-jour.test.ts  | 197 +++++++++++++++++++++++-
+ 9 files changed, 470 insertions(+), 53 deletions(-)
+
+diff --git a/jeu/DECISIONS-TECHNIQUES.md b/jeu/DECISIONS-TECHNIQUES.md
+index 8c3b3a04..86e6a3a4 100644
+--- a/jeu/DECISIONS-TECHNIQUES.md
++++ b/jeu/DECISIONS-TECHNIQUES.md
+@@ -153,7 +153,9 @@ Trois règles, reprises du test de 18h pour tenir P-07 (Scalingo garde un an les
+ 
+ Les migrations sont des fichiers SQL numérotés (`src/base/migrations/`), joués au démarrage sous le rôle propriétaire, et seulement par lui. Une migration jouée ne se modifie plus ; tant qu'aucune base réelle n'existe, 0001 à 0005 peuvent encore être réécrites (`src/base/LISEZMOI.md`).
+ 
+-**La place du jour** (D-187 ; migration 0023 ; `src/serveur/routes/deviner.ts`, en tête). Pour chaque joueur et chaque jour de jeu, une ligne par proche : la place du joueur dans le cercle où ce proche lui est servi et proposé, ou « nulle part ». Le serveur l'écrit à la première demande du jour (Aujourd'hui, l'ouverture d'une manche, un geste de Deviner), n'y fait qu'ajouter, et le ménage l'efface au 18h qui finit son jour. Pendant les 21 premières secondes après 18h (`DELAI_DES_PLACES_MS` ; D-187 point 9, construction C), seule l'ouverture d'une manche en écrit, pour les proches qu'elle montre ; le reste s'écrit en un seul calcul après le délai, parmi les manches pas encore ouvertes. 21 s : une réponse reçue avant 18h attend au pis une connexion des comptes (2 connexions, 10 s), puis une du jeu (4 connexions, 10 s), puis s'écrit. **Au journal**, un ajout refusé par la base écrit une ligne par refus : `{"evenement":"erreur","erreur":"23503","detail":"places du jour refusees","nombre":1}` (le code vaut `23503` ou `42501` ; `nombre`, l'essai, vaut 1 ou 2 ; ni joueur, ni proche, ni cercle, ni jour). **Une ligne isolée avec `nombre: 1` est normale** : un proche est parti ou a effacé son compte entre la lecture et l'écriture, et la seconde tentative a réussi. **Une ligne avec `nombre: 2`, ou des lignes `nombre: 1` qui se répètent, sont une alerte** : la base refuse des lignes que le serveur croit justes, et ces demandes sont servies comme avant D-187 (le défaut d'un départ en journée revient pour elles), sans erreur visible pour les joueurs. Le remède : comparer, en local et avec la version en service, la règle d'ajout de 0023 (`place_du_jour_jeu_ajout`) et la lecture de la journée (`lireJournee`).
++**La place du jour** (D-187 ; migration 0023 ; `src/serveur/routes/deviner.ts`, en tête). Pour chaque joueur et chaque jour de jeu, une ligne par proche : la place du joueur dans le cercle où ce proche lui est servi et proposé, ou « nulle part ». Le serveur l'écrit à la première demande du jour (Aujourd'hui, l'ouverture d'une manche, un geste de Deviner), n'y fait qu'ajouter, et le ménage l'efface au 18h qui finit son jour. Pendant les 21 premières secondes après 18h (`DELAI_DES_PLACES_MS` ; D-187 point 9, construction C), seule l'ouverture d'une manche en écrit, pour les proches qu'elle montre ; le reste s'écrit en un seul calcul après le délai, parmi les manches pas encore ouvertes (une manche ouverte qu'aucune place ne désigne, le jour de la mise en ligne ou après deux refus, n'est pas fermée : elle se sert comme avant D-187). Les places d'un joueur s'écrivent une demande à la fois (un verrou par joueur et par jour, `verrouillerLesPlaces`). 21 s : une réponse reçue avant 18h attend au pis une connexion des comptes (2 connexions, 10 s), puis une du jeu (4 connexions, 10 s), puis s'écrit. **Au journal**, un ajout refusé par la base écrit une ligne par refus : `{"evenement":"erreur","erreur":"23503","detail":"places du jour refusees","nombre":1}` (le code vaut `23503` ou `42501` ; `nombre`, l'essai, vaut 1 ou 2 ; ni joueur, ni proche, ni cercle, ni jour). **Une ligne isolée avec `nombre: 1` est normale** : un proche est parti ou a effacé son compte entre la lecture et l'écriture, et la seconde tentative a réussi. **Une ligne avec `nombre: 2`, ou des lignes `nombre: 1` qui se répètent, sont une alerte** : la base refuse des lignes que le serveur croit justes, et les proches sans place de ces demandes sont servis comme avant D-187 (le défaut d'un départ en journée revient pour eux ; une manche déjà ouverte garde ce qu'elle montre), sans erreur visible pour les joueurs. Le remède : comparer, en local et avec la version en service, la règle d'ajout de 0023 (`place_du_jour_jeu_ajout`) et la lecture de la journée (`lireJournee`).
++
++**Le rejugement manqué** (`src/serveur/routes/repondre.ts`, `rejugerApresCoup` ; D-024, règle 11). Une réponse reçue avant 18h et enregistrée après l'ouverture d'une manche sur son texte fait rejuger cette manche, dans une transaction à part, datée de 18h. Elle se retente une fois. **Au journal**, chaque échec écrit une ligne : `{"evenement":"erreur","route":"POST /api/repondre","erreur":"40P01","detail":"rejugement manque","nombre":1}` (`erreur`, le type : un code de la base, ou une classe d'erreur ; `nombre`, l'essai, 1 ou 2 ; ni joueur, ni texte, ni cercle). La réponse est enregistrée et la demande aboutit. **Une ligne isolée avec `nombre: 1` est normale** (un interblocage, une connexion pas obtenue à temps au pic), si aucune ligne `nombre: 2` ne la suit. **Une ligne avec `nombre: 2`, ou une seule ligne dont `erreur` est `TypeError`, `RangeError`, `ReferenceError` ou `SyntaxError` (une faute du code, qui ne se retente pas), est une alerte** : un verdict écrit peut différer de la règle 11 jusqu'à la révélation, soit un point de la semaine. Le remède : relire `rejugerApresUnRetard` (`src/serveur/routes/deviner.ts`) avec le type d'erreur ; seule une autre réponse en retard dans le même cercle rejugerait la manche d'ici là.
+ 
+ **Les jours des badges rares** (Game design, 24 décembre 2026 ; D-140 point 4 ; `CONTRAT.md`, 2.9, étape 4 ; décidé par délégation le 25 décembre). Le Pas de Côté d'un texte ne s'écrit que si la révélation de ce texte a commencé à 18h sous une version qui le calcule ; Le Sans-Faute, que si la révélation de son dimanche l'a fait. C'est vrai à la mise en ligne, après un retour arrière fait avant 18h, et quand une installation échoue après ses migrations (Scalingo garde alors l'ancienne version, qui sert les 18h suivants). Un retour en arrière fait après 18h est une limite (partie 5). La preuve, pour un jour J, est positive : ce serveur tourne depuis 17h45 au plus tard ce jour-là (`serveurDu18h`, `src/serveur/badges.ts`) ; ou un serveur de cette version l'a fait, et l'a écrit. Pour cela, une table d'une ligne par jour de jeu, `jour_des_badges`, la date seule, sans aucune donnée de joueur : le planificateur l'écrit au premier tour après 18h, en tête du tour, avant le message du soir, qu'elle ne retarde jamais (lancée sans être attendue, comme la file web ; revue de la table des jours des badges, constat 3), sous le module du ménage, si ce serveur tournait depuis 17h45 au plus tard (`creerNoteDuJourDesBadges`) ; le jeu et le ménage la lisent pour les jours d'avant le démarrage du serveur (`badgesDuJour`). L'ancienne version ne l'écrit jamais. La base refuse une ligne écrite avant 18h ce jour-là, ou à partir du 18h suivant (seul le dernier jour clos s'inscrit, le seul que le code écrive ; revue de la table des jours des badges, constat 5), et par tout autre module (sa règle de lecture et d'écriture, dans la migration). Un jeu coupé à 18h et rouvert avant le 18h suivant note encore son jour au premier tour ; rouvert plus tard, ou après plus de 24 heures de panne, ce jour-là perd ses badges. Les lignes ne se changent ni ne s'effacent : la carte les garde tant que la base existe. Un redémarrage entre 17h45 et ce premier tour après 18h fait perdre les badges du jour : accepté, un badge en moins vaut mieux qu'un badge muet. En ligne seulement (`CONTAINER`) : en local et dans les tests, aucune garde (null). Le journal le dit (revue de la table des jours des badges, constat 4) : au démarrage, `{"evenement":"demarrage","detail":"garde des badges","nombre":1}` (0 sans garde), juste avant « pret » ; chaque jour, quand ce serveur a mis la ligne du jour en place, `{"evenement":"planificateur","detail":"jour des badges note"}`, sans le jour. Une garde absente par erreur en ligne se voit donc au premier démarrage, et une note qui ne s'écrit pas, au premier soir. La garde se passe partout où un badge se calcule (`gardeDesBadges`, obligatoire dans les dépendances des routes, comme `estCoupe`). Elle se ferme à l'ordre d'arrêt (SIGTERM, avant tout le reste ; `fermerLaGarde`) : une autre version reçoit déjà les joueurs, et le serveur qui s'en va, s'il vit encore à 18h, n'écrit plus la ligne du jour, ni un badge que la table ne permet pas, même pour une demande déjà ouverte (revue de la table des jours des badges, constat 2). Son heure de démarrage est celle où le serveur commence d'écouter, jamais plus tôt (`demarrerLaGarde`, en tête du rappel de `listen` ; remarque d) : prise après les migrations, elle avançait de la durée du démarrage, dans le sens le moins sûr. Elle remplace la lecture de `migration.jouee_le` (la première forme, une date du premier démarrage, que ni un retour arrière ni une installation manquée ne faisaient reculer) : la table la rend inutile. Migration : oui.
+ 
+diff --git a/jeu/src/serveur/journal.ts b/jeu/src/serveur/journal.ts
+index 58bc4f03..5e02ca62 100644
+--- a/jeu/src/serveur/journal.ts
++++ b/jeu/src/serveur/journal.ts
+@@ -113,6 +113,11 @@ const DETAILS = [
+   // un effacement, ou une règle d'ajout fautive), le code dans `erreur`, l'essai (1 ou 2) dans `nombre`. Jamais un
+   // joueur, un proche, un cercle ni un jour (revue de code du départ en journée, A3).
+   'places du jour refusees',
++  // Le rejugement manqué (routes/repondre.ts) : une réponse reçue avant 18h, enregistrée après l'ouverture d'une manche
++  // sur son texte, n'a pas fait rejuger cette manche (règle 11, D-024 : le verdict écrit reste celui d'avant). Le type de
++  // l'erreur dans `erreur`, l'essai (1 ou 2) dans `nombre`. Jamais un joueur, un texte ni un cercle (revue de code de C,
++  // C3).
++  'rejugement manque',
+ ] as const;
+ export type Detail = (typeof DETAILS)[number];
+ 
+diff --git a/jeu/src/serveur/routes/aujourdhui.ts b/jeu/src/serveur/routes/aujourdhui.ts
+index 909ea906..4ab41b32 100644
+--- a/jeu/src/serveur/routes/aujourdhui.ts
++++ b/jeu/src/serveur/routes/aujourdhui.ts
+@@ -31,6 +31,7 @@ import { PasEncoreConstruit, rien } from '../routeur.ts';
+ import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
+ import { estAConstruire, type DependancesRoutes } from './commun.ts';
+ import type { PartieJournee } from './cercles.ts';
++import { dansLeDelaiDesPlaces } from './deviner.ts';
+ import type { TableDuModule } from './index.ts';
+ 
+ /** Ce que rend la partie Deviner : la manche à jouer maintenant (null : toutes validées, ou aucune ce jour-là), et le
+@@ -117,11 +118,15 @@ export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui
+         // lecture seule (CONTRAT.md, partie 3). L'éveil du jour (règle 5) s'y fige à la première lecture à partir de
+         // 18h11 (../eveil.ts) ; la place du jour de chaque proche (D-187 ; deviner.ts), à la première lecture qui suit les
+         // 21 premières secondes après 18h, puis celle des proches apparus dans la journée. L'éveil d'abord : les places le
+-        // lisent.
+-        await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
+-          if (eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant)) await figerLesEveils(c, ctx.session.joueur, ctx.maintenant);
+-          await parties.places(c, ctx);
+-        }, { figerUnCalcul: true });
++        // lisent. Pendant ces 21 secondes, ni l'un ni l'autre ne s'écrit (l'éveil ne se fige qu'à partir de 18h11) : pas de
++        // transaction, qui prendrait pour rien une connexion au pic (revue de code de C, C2).
++        const eveil = eveilFigeable(jourDeJeu(ctx.maintenant), ctx.maintenant);
++        if (eveil || !dansLeDelaiDesPlaces(ctx.maintenant)) {
++          await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
++            if (eveil) await figerLesEveils(c, ctx.session.joueur, ctx.maintenant);
++            await parties.places(c, ctx);
++          }, { figerUnCalcul: true });
++        }
+         const r = await commeLeJoueur(d.pools.jeu, ctx, (c) => lireAujourdhui(c, ctx));
+         return r === null ? { erreur: 'etape_incorrecte' } : { donnees: r };
+       },
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index f080bad3..92fa6a05 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -44,7 +44,12 @@
+ //   visages, sauf départ (règle 4). Tout le reste se place en un seul calcul, à la première lecture, ouverture ou geste
+ //   qui suit le délai, avec toutes les réponses alors enregistrées (`placesDeLaJournee`), parmi les manches pas encore
+ //   ouvertes : le moteur ferme une manche ouverte aux proches sans place (`ouvertes`, regles/cartes.ts), ce qui vaut
+-//   aussi le reste de la journée. La carte d'un proche manque ce jour-là si sa réponse est enregistrée après
++//   aussi le reste de la journée. Seulement une manche fixée : un proche y a sa place (une ouverture fixe au moins ses
++//   auteurs) ; une manche ouverte qu'aucune place ne désigne (ouverte avant la mise en
++//   ligne des places, ou après deux refus de la base) se sert comme avant D-187, ses visages compris (revue de code de C,
++//   B1). Les places d'un joueur et d'un jour s'écrivent une demande à la fois (`verrouillerLesPlaces`) : une ouverture
++//   du délai et un calcul d'après le délai, sur deux appareils, ne partent jamais de deux lectures différentes (C1). La
++//   carte d'un proche manque ce jour-là si sa réponse est enregistrée après
+ //   l'ouverture de la manche qui montre son visage, ou s'il est placé « nulle part » après le délai, sans réponse ;
+ //   enregistrée après le délai, elle ne déplace rien, et se sert là où il a sa place, si cette manche n'est pas encore
+ //   ouverte. Rien ne distingue, pendant le délai, un proche sans réponse d'un proche dont la réponse s'enregistre : le
+@@ -366,19 +371,44 @@ function composer(j: Journee, hasard: Hasard, curseursVus: ReadonlyMap<string, C
+  *  avant 18h (fermée avant 18h : jugée à son arrivée, `serveur.ts`) peut n'être enregistrée qu'après : elle attend une
+  *  connexion des comptes pour la session (2 connexions, jusqu'à 10 s : `connectionTimeoutMillis`, dans la connexion des
+  *  pools ; principal.ts), puis une du jeu (4 connexions, jusqu'à 10 s), puis s'écrit (quelques requêtes). 21 s : les deux
+- *  attentes, et 1 s pour l'écriture. Plus long ne protège rien de plus au pic et laisse ouvrir plus de manches dans le
++ *  attentes, et 1 s pour l'écriture. Cette seconde couvre toute la transaction de la réponse, qui n'est visible qu'à sa
++ *  validation : son écriture, mais aussi la lecture d'Aujourd'hui qu'elle rend (routes/repondre.ts) ; sous charge, elle
++ *  est mince (revue de code de C, M4). Plus long ne protège rien de plus au pic et laisse ouvrir plus de manches dans le
+  *  délai (une ouverture ne fixe que ce qu'elle montre) ; plus court ne couvre pas les deux attentes. Reste ouvert, nommé :
+  *  un enregistrement plus long (une base lente : il n'y a pas de limite de durée des requêtes). */
+ export const DELAI_DES_PLACES_MS = 21_000;
+ 
+-/** La demande tombe dans les `DELAI_DES_PLACES_MS` qui suivent le 18h où commence le jour de jeu. */
+-function dansLeDelai(j: Journee): boolean {
+-  return j.maintenant.getTime() < fermetureDuJour(ajouterJours(j.jour, -1)).getTime() + DELAI_DES_PLACES_MS;
++/** L'instant tombe dans les `DELAI_DES_PLACES_MS` qui suivent le 18h où commence son jour de jeu : aucune lecture ni
++ *  aucun geste n'y écrit de place (aujourdhui.ts n'ouvre pas sa transaction d'avant-lecture : revue de code de C, C2). */
++export function dansLeDelaiDesPlaces(maintenant: Date): boolean {
++  return maintenant.getTime() < fermetureDuJour(ajouterJours(jourDeJeu(maintenant), -1)).getTime() + DELAI_DES_PLACES_MS;
+ }
+-
+-/** Les cercles dont ma manche du jour est ouverte : le moteur les ferme aux proches sans place (regles/cartes.ts). */
++const dansLeDelai = (j: Journee): boolean => dansLeDelaiDesPlaces(j.maintenant);
++
++/** Les cercles dont ma manche du jour est ouverte et fixée : le moteur les ferme aux proches sans place
++ *  (regles/cartes.ts). Fixée : un proche y a sa place du jour. Un jour ordinaire, toute manche ouverte l'est : son
++ *  ouverture fixe au moins ses auteurs, dans la même transaction (pendant le délai, `placesDeLaManche`), ou après le
++ *  calcul de toute la journée (après le délai). Une manche ouverte qu'aucune place ne désigne (ouverte avant la mise en
++ *  ligne des places, ou après deux refus de la base, y compris pour une seconde manche ouverte pendant le délai) n'est
++ *  pas fermée : elle se sert comme avant D-187, et le calcul suivant y place ceux qu'elle propose (revue de code de C,
++ *  B1 : fermée, elle perdait ses visages qui n'ont pas de carte). Par manche, et non « dès que le joueur a une place » :
++ *  la seconde manche du délai, refusée deux fois, garde aussi ses visages. */
+ function ouvertesDe(j: Journee): Set<string> {
+-  return new Set(j.cercles.filter((c) => j.manches.has(c.id)).map((c) => c.id));
++  const designees = new Set([...j.places.values()].filter((c): c is string => c !== null));
++  return new Set(j.cercles.filter((c) => j.manches.has(c.id) && designees.has(c.id)).map((c) => c.id));
++}
++
++/** Le verrou des places d'un joueur pour un jour de jeu (revue de code de C, C1). Pris avant la lecture de la journée
++ *  par toute demande qui peut écrire des places (`placer`), et par un geste avant le verrou de sa manche : deux demandes
++ *  du même joueur ne calculent jamais ses places sur deux lectures différentes (une ouverture du délai sur un appareil,
++ *  une lecture d'après le délai sur l'autre). Il se reprend sans attendre dans la même transaction. Sa place dans
++ *  l'ordre des verrous (routes/revelation.ts, « L'ORDRE DES VERROUS », 3 bis) : après celui du cercle (l'ouverture) et
++ *  la ligne de l'éveil du jour (l'ouverture, la lecture d'Aujourd'hui), avant toute autre ligne ; aucun départ, aucun
++ *  rejugement ni aucun autre chemin ne le prend, et nul ne prend un verrou ou une ligne de l'éveil après lui : il ne
++ *  peut fermer aucun cycle. */
++export async function verrouillerLesPlaces(c: pg.ClientBase, joueur: string, maintenant: Date): Promise<void> {
++  await c.query("SELECT pg_advisory_xact_lock(hashtextextended('places:' || $1::uuid::text || ':' || $2::date::text, 0))",
++    [joueur, jourDeJeu(maintenant)]);
+ }
+ 
+ /** Les places à écrire, calculées sur la journée lue (`placer` la relit avant une seconde tentative). */
+@@ -452,19 +482,24 @@ async function ajouterLesPlaces(c: pg.ClientBase, j: Journee, calcul: Calcul): P
+   return { sort: 'ecrites' };
+ }
+ 
+-/** Lit la journée (`lire`) et y ajoute les places qui manquent, puis la relit telle que la base la garde. Un ajout
+- *  refusé (`ajouterLesPlaces`) se retente une fois, après une nouvelle lecture : la journée relue voit le départ ou
++/** Prend le verrou des places du joueur (`verrouillerLesPlaces`), lit la journée (`lire`) et y ajoute les places qui
++ *  manquent, puis la relit telle que la base la garde. `lue` : la journée déjà lue sous ce verrou, dans cette
++ *  transaction (l'ouverture du délai : rien n'a changé depuis, ni les membres du cercle, sous son verrou, ni les places,
++ *  sous celui-ci) ; `relire: false` quand l'appelant n'en a plus besoin (revue de code de C, C2). Un ajout refusé
++ *  (`ajouterLesPlaces`) se retente une fois, après une nouvelle lecture : la journée relue voit le départ ou
+  *  l'effacement qui l'a fait refuser, et l'ajout passe (revue de code du départ en journée, A3). Chaque refus écrit une
+  *  ligne sobre au journal : l'événement, le code, l'essai, rien d'autre (DECISIONS-TECHNIQUES.md, 1.5, « La place du
+  *  jour »). Refusé deux fois (une règle d'ajout fautive), la demande se sert comme avant D-187, sans places pour ces
+  *  proches, avec la journée qui vient d'être relue (rien n'a été écrit depuis : pas de troisième lecture), et la
+  *  suivante recommence. */
+-async function placer(c: pg.ClientBase, journal: Journal, lire: () => Promise<Journee>, calcul: Calcul): Promise<Journee> {
+-  let j = await lire();
++async function placer(c: pg.ClientBase, journal: Journal, qui: { readonly joueur: string; readonly maintenant: Date }, lire: () => Promise<Journee>,
++  calcul: Calcul, o: { readonly lue?: Journee; readonly relire?: boolean } = {}): Promise<Journee> {
++  await verrouillerLesPlaces(c, qui.joueur, qui.maintenant);
++  let j = o.lue ?? await lire();
+   for (const essai of [1, 2]) {
+     const a = await ajouterLesPlaces(c, j, calcul);
+     if (a.sort === 'rien') return j;
+-    if (a.sort === 'ecrites') return lire();
++    if (a.sort === 'ecrites') return o.relire === false ? j : lire();
+     journal.ecrire({ evenement: 'erreur', detail: 'places du jour refusees', erreur: a.code, nombre: essai });
+     if (essai === 2) return j;
+     j = await lire();
+@@ -825,10 +860,11 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+ 
+   /** La journée lue dans une transaction d'écriture, ses places du jour ajoutées s'il en manque (D-187). */
+   const lireEtPlacer = (c: pg.ClientBase, joueur: string, maintenant: Date): Promise<Journee> =>
+-    placer(c, d.journal, () => lireJournee(c, cle(), joueur, maintenant), placesDeLaJournee(hasard()));
++    placer(c, d.journal, { joueur, maintenant }, () => lireJournee(c, cle(), joueur, maintenant), placesDeLaJournee(hasard()));
+ 
+   const places: FigerLesPlaces = async (c, ctx) => {
+-    await placer(c, d.journal, () => lireJournee(c, null, ctx.session.joueur, ctx.maintenant), placesDeLaJournee(hasard()));
++    await placer(c, d.journal, { joueur: ctx.session.joueur, maintenant: ctx.maintenant }, () => lireJournee(c, null, ctx.session.joueur, ctx.maintenant),
++      placesDeLaJournee(hasard()));
+   };
+ 
+   /** Ouvre la manche d'un cercle (R10) : tire ses cartes, une fois, avec les curseurs vus, et les écrit. Sans effet si
+@@ -889,7 +925,9 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+       if (manche === undefined) throw new Refus(lignes.length > 0 ? 'manche_fermee' : 'introuvable');
+     }
+     if (manche.jour !== jour) throw new Refus('manche_fermee');
+-    // Deux appareils en même temps : un geste à la fois par manche.
++    // Deux appareils en même temps : un geste à la fois par manche. Le verrou des places avant celui de la manche (une
++    // ligne) : aucun verrou ne se prend après une ligne (`verrouillerLesPlaces`).
++    await verrouillerLesPlaces(c, ctx.session.joueur, maintenant);
+     await c.query('SELECT id FROM manche WHERE id = $1 FOR UPDATE', [manche.id]);
+     const j = await lireEtPlacer(c, ctx.session.joueur, maintenant);
+     const v = composer(j, hasard()).find((x) => x.cercle.id === manche.cercle);
+@@ -968,8 +1006,11 @@ export function creerDeviner(d: DependancesRoutes, o: OptionsDeviner = {}): {
+           if (!j.cercles.some((k) => k.id === e.cercle)) throw new Refus('introuvable');
+           // Deux appareils qui ouvrent ensemble : la base n'écrit la manche qu'une fois (ON CONFLICT), et le second relit.
+           const o = await ouvrir(c, j, e.cercle);
++          // La journée lue avant l'ouverture vaut encore : sous ces deux verrous, ni les membres du cercle ni les places
++          // n'ont changé, et la manche écrite n'y change rien (revue de code de C, C2 : pas de relecture).
+           if (o !== 'deja' && dansLeDelai(j)) {
+-            await placer(c, d.journal, () => lireJournee(c, null, x.session.joueur, x.maintenant), placesDeLaManche(e.cercle, o.montres));
++            await placer(c, d.journal, { joueur: x.session.joueur, maintenant: x.maintenant }, () => lireJournee(c, null, x.session.joueur, x.maintenant),
++              placesDeLaManche(e.cercle, o.montres), { lue: j, relire: false });
+           }
+         });
+       },
+diff --git a/jeu/src/serveur/routes/repondre.ts b/jeu/src/serveur/routes/repondre.ts
+index 6105e031..f681cb86 100644
+--- a/jeu/src/serveur/routes/repondre.ts
++++ b/jeu/src/serveur/routes/repondre.ts
+@@ -12,8 +12,14 @@
+ //   18h : D-187 point 9), elle fait rejuger de même les manches déjà ouvertes sur ce texte, s'il y en a : elles ne
+ //   peuvent l'être qu'après 18h. Ce second temps est une transaction à part, datée de la fermeture du texte : celle de
+ //   la réponse est datée de son arrivée, avant 18h, où la base ne montre pas encore les réponses des autres au texte
+-//   (troisième revue de code du départ en journée, sa dernière limite). Elle rend le nouvel Aujourd'hui, et, en retard,
+-//   sa phrase du jour ;
++//   (troisième revue de code du départ en journée, sa dernière limite). Il se retente une fois, et chaque échec écrit
++//   une ligne au journal (`rejugement manque`). Reste ouvert, nommé (revue de code de C, M1) : la présence des manches
++//   ouvertes est lue dans la transaction de la réponse, en dernier ; une manche ouverte puis jouée entre cette lecture
++//   et la validation échappe au rejugement (une ouverture et un geste dans le temps d'une validation : hors de portée
++//   d'une main, possible sur une base lente). La lire dans la seconde transaction demanderait de l'ouvrir pour toute
++//   réponse qui finit après 18h, au pic, ou un verrou de plus sur chaque réponse. Ce second temps reprend une
++//   connexion au pic (M3) : jusqu'à 10 s de plus avant la réponse, pour les seules réponses finies après l'ouverture
++//   d'une manche sur leur texte. Elle rend le nouvel Aujourd'hui, et, en retard, sa phrase du jour ;
+ // - `POST /api/duree-raison { secondes }` : la durée de l'écran de la raison (2.4), rangée aussitôt dans l'histogramme
+ //   de la semaine, sans joueur ni texte (P-40).
+ //
+@@ -294,6 +300,27 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+         // Une réponse reçue avant 18h, enregistrée après l'ouverture d'une manche sur son texte : la fermeture du texte,
+         // pour la rejuger ensuite (en-tête).
+         let aRejuger: Date | null = null;
++        /** Le rejugement, dans une transaction à part, datée de la fermeture du texte : 18:00:00.000 pile, l'instant où la
++         *  base montre les réponses des proches (`fin_du_jour_de_jeu(c.jour) <= instant_du_jeu()`, une borne incluse,
++         *  migration 0002 : si elle devenait stricte, ce rejugement ne verrait plus rien, et le test du jumeau reçu avant
++         *  18h, places-du-jour.test.ts, échouerait ; revue de code de C, M5). La réponse est enregistrée : la demande
++         *  aboutit quoi qu'il arrive. Une erreur se retente une fois (un interblocage, une connexion pas obtenue à temps) ;
++         *  chaque échec écrit une ligne au journal, `detail: 'rejugement manque'`, son type et l'essai
++         *  (DECISIONS-TECHNIQUES.md, 1.5) ; une faute du code (TypeError, RangeError, ReferenceError, SyntaxError) ne se
++         *  retente pas, et sa ligne la dit par son type (revue de code de C, C3). Manqué, le verdict déjà écrit reste
++         *  celui d'avant. */
++        const rejugerApresCoup = async (fermee: Date): Promise<void> => {
++          for (const essai of [1, 2]) {
++            try {
++              await commeLeJoueur(d.pools.jeu, { ...ctx, maintenant: fermee }, (c) => rejugerApresUnRetard(c, cle(), joueur, e.texte, fermee));
++              return;
++            } catch (err) {
++              const type = typeErreur(err);
++              d.journal.ecrire({ evenement: 'erreur', route: 'POST /api/repondre', detail: 'rejugement manque', erreur: type, nombre: essai });
++              if (err instanceof TypeError || err instanceof RangeError || err instanceof ReferenceError || err instanceof SyntaxError) return;
++            }
++          }
++        };
+         try {
+           const r = await commeLeJoueur(d.pools.jeu, ctx, async (c): Promise<Issue> => {
+             if (!(await aUnCercle(c, joueur))) return 'etape_incorrecte';
+@@ -334,8 +361,6 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+               // Les manches déjà ouvertes sur ce texte, dans ses cercles, sont rejugées avec sa réponse (D-024 : elle
+               // peut faire un jumeau ; lecture de Game design, etape2-lectures-gd.md, 2-5 lecture 7 ; routes/deviner.ts).
+               await rejugerApresUnRetard(c, cle(), joueur, e.texte, maintenant);
+-            } else if (await manchesOuvertesSurLeTexte(c, joueur, e.texte, fermeture)) {
+-              aRejuger = fermeture;
+             }
+             // Le Fidèle (règle 12), tenu au moment du geste (D-043) : dans chacun de ses cercles où il était membre à la
+             // fermeture du texte (règle 8 : un texte se répond, se devine et se révèle entre les mêmes personnes), pour
+@@ -347,17 +372,13 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
+               [joueur, dimancheDeLaSemaine(jour), fermeture]);
+             const aujourdhui = await x.aujourdhui(c, ctx);
+             if (aujourdhui === null) throw new Error('Aujourd’hui sans cercle');
++            // Les manches déjà ouvertes sur ce texte, lues en dernier, juste avant la validation : une manche ouverte et
++            // jouée après cette lecture, avant la validation, échapperait au rejugement ; la fenêtre se réduit ainsi à
++            // la validation elle-même (revue de code de C, M1 ; ce qui reste, en tête).
++            if (!accepte.tardive && await manchesOuvertesSurLeTexte(c, joueur, e.texte, fermeture)) aRejuger = fermeture;
+             return { aujourdhui, enRetard: accepte.tardive ? { phraseDuJour: phraseDe(t, e) } : null };
+           });
+-          if (aRejuger !== null) {
+-            const fermee = aRejuger;
+-            try {
+-              await commeLeJoueur(d.pools.jeu, { ...ctx, maintenant: fermee }, (c) => rejugerApresUnRetard(c, cle(), joueur, e.texte, fermee));
+-            } catch (err) {
+-              // La réponse est enregistrée : la demande aboutit. Le verdict déjà écrit reste celui d'avant, et le journal le dit.
+-              d.journal.ecrire({ evenement: 'erreur', route: 'POST /api/repondre', erreur: typeErreur(err) });
+-            }
+-          }
++          if (aRejuger !== null) await rejugerApresCoup(aRejuger);
+           return typeof r === 'string' ? { erreur: r } : { donnees: r };
+         } catch (err) {
+           // L'accord retiré entre la lecture et l'écriture : la base garde la règle (P-34, EL034, migration 0002).
+diff --git a/jeu/src/serveur/routes/revelation.ts b/jeu/src/serveur/routes/revelation.ts
+index 28e1f151..ea2acc7f 100644
+--- a/jeu/src/serveur/routes/revelation.ts
++++ b/jeu/src/serveur/routes/revelation.ts
+@@ -170,6 +170,11 @@ export function titresFigeables(dimanche: string, maintenant: Date): boolean {
+  *   1. joueurs, classe 1811 ;
+  *   2. cercles, en ordre croissant, sur la clé canonique `hashtextextended('cercle:' || $1::uuid::text, 0)` ;
+  *   3. la clé `'joueur:'` du déclencheur d'entrée ;
++ *   3 bis. la clé `'places:'` d'un joueur et d'un jour (routes/deviner.ts, `verrouillerLesPlaces` ; D-187, revue de code
++ *      de C, C1) : seules la lecture d'Aujourd'hui, l'ouverture d'une manche et un geste de Deviner la prennent, au nom
++ *      du joueur ; l'ouverture, après son cercle. Une exception à la règle ci-dessous, fermée : la lecture et
++ *      l'ouverture la prennent après la ligne de l'éveil du jour (journee_cercle, eveil.ts), qu'aucune transaction qui
++ *      la tient ne demande ensuite ; un geste, avant la ligne de sa manche. Aucun départ ne la prend ;
+  *   4. les lignes.
+  * Ce qui se fige ici les prend ainsi. 1 : les joueurs dont les tempéraments peuvent s'écrire
+  * (`verrouillerLesTemperaments`, en ordre croissant). 2 : les cercles où la transaction écrit (`verrouillerLeCercle`,
+diff --git a/jeu/tests/regles/delai-au-hasard.ts b/jeu/tests/regles/delai-au-hasard.ts
+index 526fb503..9f36b3c2 100644
+--- a/jeu/tests/regles/delai-au-hasard.ts
++++ b/jeu/tests/regles/delai-au-hasard.ts
+@@ -1,16 +1,26 @@
+-// Les premières secondes après 18h (D-187 point 9, construction C), rejouées par le moteur seul : ce que fait le serveur
+-// (src/serveur/routes/deviner.ts), une demande après l'autre, sans base. Sert au test des mondes au hasard
+-// (places-du-jour.test.ts) et à la mesure de la perte (rapport de Back-end).
++// Les premières secondes après 18h (D-187 point 9, construction C), rejouées par le moteur seul : un modèle de ce que
++// fait le serveur (src/serveur/routes/deviner.ts), une demande après l'autre, sans base. Sert aux tests des mondes au
++// hasard (places-du-jour.test.ts) et à la mesure de la perte (rapport de Back-end).
+ //
+ // Une journée de Marie (le devineur) : certaines réponses fermées avant 18h ne sont enregistrées que pendant le délai
+ // (`tard`). Pendant le délai, des événements : une manche qui s'ouvre (d'elle-même, comme dans l'interface), une réponse
+-// qui s'enregistre. Deux façons de faire :
++// qui s'enregistre. Les façons de faire :
+ // - « C » : pendant le délai, rien n'est fixé, sauf par une ouverture, qui fixe ce qu'elle montre ; après le délai, tout
+ //   le reste en un seul calcul, les manches ouvertes exclues pour les proches sans place ;
+ // - « sans délai » : D-187 tel qu'avant le point 9, tout se fixe à la première demande (le premier événement) ;
+-// - « avant D-187 » (pour la mesure seulement : un visage peut y quitter une manche ouverte) : aucune place, et une
+-//   manche ouverte ne garde que ses cartes écrites.
++// - « avant D-187 » (pour la mesure et le test « aucune certitude nouvelle ») : aucune place, et une manche ouverte ne
++//   garde que ses cartes écrites ; un visage peut y entrer ou en sortir ;
++// - « V1 » et « V2 », deux versions faussées exprès, que le test « aucune certitude nouvelle » doit prendre (Game design,
++//   variantes retirées) : C, mais une manche qui s'ouvre pendant le délai ne montre aucun proche partagé sans réponse
++//   enregistrée (V1) ; seulement s'il me reste une autre manche pas encore ouverte qui a des cartes (V2).
+ // Après le délai, les manches qui restent s'ouvrent une à une, dans l'ordre des cercles.
++//
++// Sa portée (revue de code de C, M2) : un modèle, pas le serveur. Il n'a ni le garde-fou des cartes écrites
++// (`ceQuiEstEcrit`), ni départ, ni ajout refusé, ni journée sans place avec une manche déjà ouverte (le jour de la mise en
++// ligne) : ceux-là sont testés par les vraies routes (tests/socle/places-du-jour.test.ts). Ses trois premiers invariants
++// tiennent aussi sans délai : ils ne distinguent pas C ; le quatrième est presque vrai par construction. Ce qui le rend
++// utile : il attrape des versions faussées du moteur, et il compare C à l'ancien code et à V1 et V2 sur les mêmes
++// mondes (D-011 en propriété, « aucune certitude nouvelle »).
+ 
+ import {
+   placesDeLaRepartition, repartirLaJournee, servirLaJournee, type CercleDuJour, type Hasard, type IdCercle, type IdMembre, type Jour,
+@@ -32,8 +42,15 @@ export type JourneeAuHasard = {
+ /** Une manche ouverte : ce qu'elle montre à son ouverture. */
+ export type Ouverte = { readonly cartes: readonly IdMembre[]; readonly visages: readonly IdMembre[] };
+ 
++export type Facon = 'C' | 'sans delai' | 'avant D-187' | 'V1' | 'V2';
++
+ export type Bilan = {
+   readonly ouvertes: ReadonlyMap<IdCercle, Ouverte & { readonly pendant: boolean }>;
++  /** Ce que Marie voit après chaque événement du délai : ses manches ouvertes, leur nombre de cartes et leurs visages. */
++  readonly photos: readonly string[];
++  /** Ce qu'elle voit à la fin, toutes les manches ouvertes : par cercle, le nombre de cartes et les visages, ou « rien »,
++   *  « endormi ». */
++  readonly fin: ReadonlyMap<IdCercle, string>;
+   /** Les réponses du délai qu'un seul calcul, toutes les réponses enregistrées et sans délai, rendrait possibles dans
+    *  une manche (les autres ne le seraient de toute façon pas : un cercle endormi, par exemple). */
+   readonly servables: readonly IdMembre[];
+@@ -43,7 +60,7 @@ export type Bilan = {
+ };
+ 
+ /** Rejoue la journée. `verifier` est appelé après chaque demande, avec le plan servi et les manches ouvertes. */
+-export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>, pendant: readonly Evenement[], facon: 'C' | 'sans delai' | 'avant D-187',
++export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>, pendant: readonly Evenement[], facon: Facon,
+   verifier: (plan: readonly MancheServie[], ouvertes: Bilan['ouvertes'], places: ReadonlyMap<IdMembre, IdCercle | null>) => void = () => {}): Bilan {
+   const enregistrees = new Map([...e.reponses].filter(([p]) => !tard.has(p)));
+   const places = new Map<IdMembre, IdCercle | null>();
+@@ -53,6 +70,7 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   const ecrites = () => new Map([...ouvertes].flatMap(([c, o]) => o.cartes.map((p) => [p, c] as const)));
+   const sesPlaces = () => (avant ? ecrites() : places);
+   const sesOuvertes = () => (avant ? new Set<IdCercle>() : new Set(ouvertes.keys()));
++  // (Les manches ouvertes du modèle ont toujours une place : une ouverture fixe au moins ses auteurs.)
+   const repartir = () => repartirLaJournee({
+     devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard, places: sesPlaces(), ouvertes: sesOuvertes(),
+   });
+@@ -64,14 +82,32 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     if (avant) return;
+     for (const [p, c] of placesDeLaRepartition(repartir())) if (!places.has(p)) places.set(p, c);
+   };
++  const commeC = facon === 'C' || facon === 'V1' || facon === 'V2';
++  const miens = e.cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === e.devineur));
++  const partage = (p: IdMembre) => miens.filter((c) => c.membres.some((m) => m.id === p)).length >= 2;
+   const ouvrir = (cercle: IdCercle, dansLeDelai: boolean) => {
+     if (ouvertes.has(cercle)) return;
+-    const m = servir().find((x) => x.cercle === cercle);
++    const plan = servir();
++    const m = plan.find((x) => x.cercle === cercle);
+     if (m === undefined || m.statut !== 'cartes') return; // le serveur refuse : rien à deviner ici
+-    ouvertes.set(cercle, { cartes: m.cartes.map((k) => k.auteur), visages: [...m.visages], pendant: dansLeDelai });
+-    if (dansLeDelai && facon === 'C') for (const p of m.visages) if (!places.has(p)) places.set(p, cercle);
++    let visages = [...m.visages];
++    if (dansLeDelai && (facon === 'V1' || facon === 'V2')) {
++      const autre = plan.some((x) => x.cercle !== cercle && !ouvertes.has(x.cercle) && x.statut === 'cartes');
++      if (facon === 'V1' || autre) visages = visages.filter((p) => enregistrees.has(p) || !partage(p));
++    }
++    ouvertes.set(cercle, { cartes: m.cartes.map((k) => k.auteur), visages, pendant: dansLeDelai });
++    if (dansLeDelai && commeC) for (const p of visages) if (!places.has(p)) places.set(p, cercle);
++  };
++  const photos: string[] = [];
++  const photo = (plan: readonly MancheServie[]) => e.cercles.filter((c) => ouvertes.has(c.id)).map((c) => {
++    const o = ouvertes.get(c.id) as Ouverte;
++    return `${c.id}=${o.cartes.length}/${[...(plan.find((x) => x.cercle === c.id)?.visages ?? [])].sort().join(',')}`;
++  }).join(' ');
++  const apres = () => {
++    const plan = servir();
++    verifier(plan, ouvertes, places);
++    return plan;
+   };
+-  const apres = () => verifier(servir(), ouvertes, places);
+   let premiere = true;
+   for (const ev of pendant) {
+     if (facon === 'sans delai' && premiere) toutFixer();
+@@ -81,7 +117,7 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+       const r = e.reponses.get(ev.proche);
+       if (r !== undefined) enregistrees.set(ev.proche, r);
+     }
+-    apres();
++    photos.push(photo(apres()));
+   }
+   for (const p of tard) { const r = e.reponses.get(p); if (r !== undefined) enregistrees.set(p, r); }
+   // La première demande après le délai.
+@@ -92,9 +128,15 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+   const servables = [...tard].filter((p) => [...seul.servis.values()].some((l) => l.includes(p)));
+   const jamaisServies = servables.filter((p) => ![...ouvertes.values()].some((o) => o.cartes.includes(p))
+     && ![...r.servis].some(([c, l]) => !ouvertes.has(c) && l.includes(p)));
++  let plan: readonly MancheServie[] = [];
+   for (const c of e.cercles) {
+     ouvrir(c.id, false);
+-    apres();
++    plan = apres();
+   }
+-  return { ouvertes, servables, jamaisServies };
++  const fin = new Map(e.cercles.map((c) => {
++    const o = ouvertes.get(c.id);
++    const s = plan.find((x) => x.cercle === c.id);
++    return [c.id, o === undefined ? (s?.statut ?? 'endormi') : `${o.cartes.length}/${[...(s?.visages ?? [])].sort().join(',')}`];
++  }));
++  return { ouvertes, photos, fin, servables, jamaisServies };
+ }
+diff --git a/jeu/tests/regles/places-du-jour.test.ts b/jeu/tests/regles/places-du-jour.test.ts
+index 9d09ab9e..d8f209c3 100644
+--- a/jeu/tests/regles/places-du-jour.test.ts
++++ b/jeu/tests/regles/places-du-jour.test.ts
+@@ -25,7 +25,7 @@ import {
+   type Jour, type MancheServie, type PlacesDuJour, type ReponseDuJour,
+ } from '../../src/regles/index.ts';
+ import { alea, hasardEcrit, rep, texte } from './aides.ts';
+-import { rejouerLeDelai, type Evenement } from './delai-au-hasard.ts';
++import { rejouerLeDelai, type Evenement, type Facon } from './delai-au-hasard.ts';
+ import { DIMANCHE, mondeAuHasard } from './monde-au-hasard.ts';
+ 
+ const MERCREDI = jourDeDate('2026-10-21');
+@@ -96,12 +96,16 @@ describe('Les premières secondes après 18h, sans base (D-187 point 9, construc
+   // Sur les 400 mondes, chaque jour, chaque joueur : des réponses fermées avant 18h enregistrées pendant le délai (une sur
+   // trois au hasard), des manches qui s'ouvrent pendant le délai (aucune, une ou deux, au hasard, mêlées aux
+   // enregistrements), puis, après le délai, le calcul de tout le reste et l'ouverture des manches qui restent
+-  // (delai-au-hasard.ts, qui rejoue le serveur). Après chaque demande, trois invariants ; à la fin, le quatrième.
++  // (delai-au-hasard.ts, qui rejoue le serveur). Après chaque demande, trois invariants ; à la fin, le quatrième. Avec C,
++  // D-011 en propriété (revue de code de C, C4) : pour chaque proche dont la réponse s'enregistre pendant le délai, la
++  // même journée rejouée comme s'il n'avait pas répondu montre la même chose jusqu'à son enregistrement, et les manches
++  // ouvertes avant lui restent les mêmes jusqu'au bout.
+   for (const facon of ['C', 'sans delai'] as const) {
+     test(`${facon} : ce que montre une manche ouverte ne change pas ; un proche est servi une fois au plus ; son visage n’est que dans une manche${facon === 'C' ? ' ; sans ouverture pendant le délai, aucune réponse du délai n’est jamais servie' : ''}`, () => {
+       let journees = 0;
+       let avecOuverture = 0;
+       let sansOuverture = 0;
++      let d011 = 0;
+       for (let g = 1; g <= 400; g++) {
+         const r = alea(1000 + g);
+         const monde = mondeAuHasard(alea(g), 0);
+@@ -132,6 +136,20 @@ describe('Les premières secondes après 18h, sans base (D-187 point 9, construc
+               const vus = plan.flatMap((m) => m.visages);
+               assert.equal(new Set(vus).size, vus.length, `${ici} : un visage dans deux manches`);
+             });
++          if (facon === 'C') {
++            for (const p of tard) {
++              const k = evenements.findIndex((x) => x.quoi === 'enregistrer' && x.proche === p);
++              const sans = rejouerLeDelai({ devineur, jour: d, texte: monde.textes.get(d - 1) as typeof T, cercles: monde.cercles,
++                reponses: new Map([...reponses].filter(([q]) => q !== p)), hasard: h }, new Set([...tard].filter((q) => q !== p)),
++              evenements.filter((_x, i) => i !== k), facon);
++              const ici = `monde ${g}, jour ${d}, ${devineur}, ${p}`;
++              assert.deepEqual(b.photos.slice(0, k), sans.photos.slice(0, k), `${ici} : avant son enregistrement, ce que Marie voit (D-011)`);
++              // Les manches ouvertes avant son enregistrement (une ouverture refusée, faute de cartes, n'en est pas une).
++              const avant = k === 0 ? [] : (b.photos[k - 1] as string).split(' ').filter((x) => x !== '').map((x) => x.split('=')[0] as string);
++              for (const c of avant) assert.equal(b.fin.get(c), sans.fin.get(c), `${ici} : une manche ouverte avant son enregistrement`);
++              d011 += 1;
++            }
++          }
+           if (evenements.some((x) => x.quoi === 'ouvrir')) avecOuverture += 1;
+           else {
+             sansOuverture += 1;
+@@ -141,10 +159,93 @@ describe('Les premières secondes après 18h, sans base (D-187 point 9, construc
+         }
+       }
+       assert.ok(journees > 1000 && avecOuverture > 300 && sansOuverture > 300, `${journees} journées, ${avecOuverture} avec ouverture, ${sansOuverture} sans`);
++      if (facon === 'C') assert.ok(d011 > 1000, `${d011} proches du délai comparés à leur absence`);
+     });
+   }
+ });
+ 
++describe('Aucune certitude nouvelle (Game design, réponse sur la variante V2, partie 2, « Le test dédié » ; D-011, D-065 point 1)', () => {
++  // Des familles de petits mondes tirés au hasard : dans une famille, les mêmes cercles (deux ou trois, trois ou quatre
++  // proches, au moins un dans deux cercles), le même tirage, les mêmes manches qui s'ouvrent pendant le délai (une ou deux,
++  // à 18h00:01, avant tout enregistrement : le pire cas), et chaque combinaison de ce qu'ont fait les proches : pas de
++  // réponse, une réponse enregistrée avant 18h, ou une réponse fermée avant 18h et enregistrée pendant le délai (3^n
++  // mondes). L'écran de Marie : après chaque ouverture du délai, ses manches ouvertes (nombre de cartes, visages) ; à la
++  // fin, chaque manche. Dans un groupe de mondes au même écran, un proche qui a répondu partout, ou nulle part, est une
++  // certitude. Une certitude de C doit exister aussi avec le code d'avant D-187, sur les mêmes mondes et le même groupe
++  // d'écrans de l'ancien code. V1 et V2, faussées exprès (delai-au-hasard.ts), doivent en créer : sinon le test ne
++  // prouverait rien. Des mondes petits, parce que chaque famille doit avoir toutes ses combinaisons.
++  const PROCHES = ['Hugo', 'Lea', 'Paul', 'Zoe'];
++  const VALEURS = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3'];
++  type Famille = { cercles: CercleDuJour[]; n: number; ouvertures: IdCercle[]; hasard: ReturnType<typeof creerTirage> };
++  function famille(g: number): Famille {
++    const r = alea(7000 + g);
++    const n = r.entier(3, 4);
++    const k = r.entier(2, 3);
++    const ids = ['Amis', 'Famille', 'Club'].slice(0, k);
++    const dans = ids.map(() => new Set<string>());
++    for (const p of PROCHES.slice(0, n)) {
++      const a = r.entier(0, k - 1);
++      (dans[a] as Set<string>).add(p);
++      if (r.bool(0.5)) (dans[(a + r.entier(1, k - 1)) % k] as Set<string>).add(p);
++    }
++    for (const d of dans) if (d.size === 0) d.add(r.choix(PROCHES.slice(0, n)));
++    if (!PROCHES.slice(0, n).some((p) => dans.filter((d) => d.has(p)).length >= 2)) {
++      for (const d of dans.slice(0, 2)) d.add(PROCHES[0] as string);
++    }
++    const cercles = ids.map((id, i) => cercle(id, ['Marie', ...PROCHES.slice(0, n).filter((p) => (dans[i] as Set<string>).has(p))]));
++    const ordre = [...ids].sort(() => (r.bool() ? 1 : -1));
++    return { cercles, n, ouvertures: ordre.slice(0, r.entier(1, Math.min(2, k))), hasard: creerTirage(`aucune-certitude-nouvelle-${g}`) };
++  }
++  /** Pour chaque façon, l'écran de chaque monde de la famille (indexé par sa combinaison). */
++  function ecrans(f: Famille, facon: Facon): string[] {
++    const tous: string[] = [];
++    for (let x = 0; x < 3 ** f.n; x++) {
++      const etats = PROCHES.slice(0, f.n).map((_p, i) => Math.floor(x / 3 ** i) % 3);
++      const reponses = new Map<IdMembre, ReponseDuJour>(PROCHES.slice(0, f.n).flatMap((p, i) =>
++        (etats[i] === 0 ? [] : [[p, { reponse: rep(VALEURS[i] as string) }] as const])));
++      const tard = new Set(PROCHES.slice(0, f.n).filter((_p, i) => etats[i] === 2));
++      const evenements: Evenement[] = [...f.ouvertures.map((cercle): Evenement => ({ quoi: 'ouvrir', cercle })), ...[...tard].map((proche): Evenement => ({ quoi: 'enregistrer', proche }))];
++      const b = rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses, hasard: f.hasard }, tard, evenements, facon);
++      tous.push([...b.photos.slice(0, f.ouvertures.length), ...[...b.fin].map(([c, v]) => `${c}:${v}`)].join(' | '));
++    }
++    return tous;
++  }
++  /** Les certitudes : pour chaque monde et chaque proche, vrai si tous les mondes au même écran sont d'accord sur « il a
++   *  répondu avant 18h ». */
++  function certitudes(f: Famille, vus: readonly string[]): boolean[][] {
++    const groupes = new Map<string, number[]>();
++    vus.forEach((v, x) => groupes.set(v, [...(groupes.get(v) ?? []), x]));
++    const a = (x: number, i: number) => Math.floor(x / 3 ** i) % 3 !== 0;
++    return vus.map((v, x) => PROCHES.slice(0, f.n).map((_p, i) => (groupes.get(v) as number[]).every((y) => a(y, i) === a(x, i))));
++  }
++  const FAMILLES = 150;
++  const nouvelles = (facon: Facon) => {
++    let n = 0;
++    let exemple = '';
++    for (let g = 1; g <= FAMILLES; g++) {
++      const f = famille(g);
++      const avant = certitudes(f, ecrans(f, 'avant D-187'));
++      const ici = certitudes(f, ecrans(f, facon));
++      ici.forEach((l, x) => l.forEach((sur, i) => {
++        if (sur && !(avant[x] as boolean[])[i]) {
++          n += 1;
++          if (exemple === '') exemple = `famille ${g}, monde ${x}, ${PROCHES[i]} (${f.cercles.map((c) => `${c.id} : ${c.membres.map((m) => m.id).join(' ')}`).join(' ; ')} ; ouvertes : ${f.ouvertures.join(', ')})`;
++        }
++      }));
++    }
++    return { n, exemple };
++  };
++  // EN ATTENTE DE DÉCISION (marqué « todo », pas désactivé en silence) : C échoue à ce critère (302 certitudes nouvelles
++  // sur 31 833, 3 465 perdues), comme D-187 sans délai (1 184) ; Game design juge le critère (rapport de Back-end).
++  test(`C ne crée aucune certitude que l’ancien code n’avait pas (${FAMILLES} familles, toutes les combinaisons)`, { todo: 'en attente du jugement de Game design sur le critère' }, () => {
++    const c = nouvelles('C');
++    assert.equal(c.n, 0, `certitude nouvelle : ${c.exemple}`);
++  });
++  test('V1 et V2, faussées exprès, en créent : le test peut échouer', () => {
++    for (const v of ['V1', 'V2'] as const) assert.ok(nouvelles(v).n > 0, `${v} : aucune certitude nouvelle trouvée`);
++  });
++});
++
+ describe('La place du jour : les cas un par un (D-187 ; rapport de Back-end, partie 3 ; Game design)', () => {
+   // « Amis » : Marie, Hugo, Léa ; « Famille » : Marie, Hugo, Paul, Thomas. Hugo est servi dans « Amis » (le tirage de R8
+   // écrit d'avance).
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 3851b94d..8b847bbb 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -8,7 +8,11 @@
+ //   code, A1 ; le second est le premier test de Game design) ; l'effet c (un visage), par la vraie route (M6) ;
+ // - un ajout refusé par la base : une seconde tentative, et une ligne sobre au journal (revue de code, A3) ;
+ // - les premières secondes après 18h (D-187 point 9, construction C) : les tests de Game design (1 à 6 et 8 ; le 7, les
+-//   mondes au hasard, est dans tests/regles/places-du-jour.test.ts) et les deux de Cohérence ;
++//   mondes au hasard, est dans tests/regles/places-du-jour.test.ts) et les deux de Cohérence ; ceux de la revue de code
++//   de C : une manche ouverte qu'aucune place ne désigne garde ses visages sans carte (B1 : le jour de la mise en
++//   service, le double refus, la seconde manche du délai refusée deux fois), le verrou des places (C1, deux transactions
++//   tenues), pas de transaction d'avant-lecture pendant le délai (C2), la frontière par l'ouverture, un geste du délai,
++//   une manche validée rejugée, le rejugement qui échoue (C3, C4) ;
+ // - écart a (Back-end, conception, point 3) : un départ AVANT la première lecture du jour n'est pas un départ en
+ //   journée ; le proche est placé là où il est encore, et servi ;
+ // - un membre arrivé dans la journée n'est pas encore un proche du jour (il ne l'est que s'il est arrivé la veille au
+@@ -418,6 +422,20 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         const f = await ouvrir(m, 'famille');
+         assert.deepEqual(await auteursDe(m, f.cartes), ['Paul', 'Thomas']);
+       });
++
++      test('revue de code de C, B1 : le jour de la mise en service, Léa (sans réponse, sans carte) reste un visage de la manche ouverte sans aucune place ; le calcul l’y place, et la poser reste permis', async () => {
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        const a = await ouvrir(m, 'amis');
++        assert.deepEqual([await auteursDe(m, a.cartes), visagesDe(m, a)], [['Hugo'], ['Hugo', 'Lea']]);
++        await base.admin.query('DELETE FROM place_du_jour WHERE joueur_id = $1', [(m.J.Marie as Joueur).id]);
++        s.horloge.regler(A_PARIS(MERCREDI, 10, 5));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' }, 'Léa placée dans « Amis »');
++        const lea = a.proposes.find((v) => m.nomDe.get(v.id) === 'Lea') as { id: string };
++        const e = (await geste(m, 'Marie', '/api/deviner/poser', { carte: a.cartes[0]?.id, visage: lea.id })).etape as Ouverte;
++        assert.deepEqual(visagesDe(m, e), ['Hugo', 'Lea'], 'rien ne sort de la manche ouverte');
++      });
+     });
+ 
+     describe('un ajout refusé par la base (revue de code, A3)', () => {
+@@ -476,6 +494,47 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         await aujourdhui(m, 'Marie');
+         assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
+       });
++
++      test('revue de code de C, B1 : refusé deux fois, la manche ouverte garde le visage de Léa (sans réponse, sans carte) ; la lecture suivante l’y place', async () => {
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Hugo', 'Paul', 'Thomas'], sansReponse: ['Lea'], tirage: { proche: 'Hugo', cercle: 'amis' } });
++        s.horloge.regler(A_PARIS(MERCREDI, 10));
++        let a: Ouverte;
++        try {
++          await refuser(2, '42501');
++          a = await ouvrir(m, 'amis');
++        } finally {
++          await lever();
++        }
++        assert.deepEqual([await auteursDe(m, a.cartes), visagesDe(m, a)], [['Hugo'], ['Hugo', 'Lea']], 'servie comme avant D-187');
++        assert.deepEqual(await placesEnBase(m), {});
++        s.horloge.regler(A_PARIS(MERCREDI, 10, 5));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++        assert.deepEqual(visagesDe(m, await ouvrir(m, 'amis')), ['Hugo', 'Lea']);
++      });
++
++      test('revue de code de C, B1 : pendant le délai, « Amis » s’ouvre et fixe ; « Famille » s’ouvre, ses places refusées deux fois ; après le délai, elle garde le visage de Thomas (sans réponse)', async () => {
++        const m = await batir({ amis: ['Marie', 'Hugo', 'Lea'], famille: ['Marie', 'Paul', 'Thomas'], sansReponse: ['Thomas'], tirage: { proche: 'Paul', cercle: 'famille' } });
++        const apres18h = (secondes: number) => new Date(A_PARIS(JOURS.mardi, 18).getTime() + secondes * 1000);
++        s.horloge.regler(apres18h(1));
++        assert.deepEqual(visagesDe(m, await ouvrir(m, 'amis')), ['Hugo', 'Lea']);
++        s.horloge.regler(apres18h(2));
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        s.horloge.regler(apres18h(3));
++        let f: Ouverte;
++        try {
++          await refuser(2, '42501');
++          f = await ouvrir(m, 'famille');
++        } finally {
++          await lever();
++        }
++        assert.deepEqual([await auteursDe(m, f.cartes), visagesDe(m, f)], [['Paul'], ['Paul', 'Thomas']]);
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis' });
++        s.horloge.regler(apres18h(25));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++        assert.deepEqual(visagesDe(m, await ouvrir(m, 'famille')), ['Paul', 'Thomas'], 'aucune place ne la désigne : elle n’est pas fermée');
++      });
+     });
+ 
+     describe('les premières secondes après 18h (D-187 point 9, construction C)', () => {
+@@ -651,6 +710,142 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         assert.equal(await verdict(), 'jumeau', 'rejugé avec sa réponse (règle 11 ; D-024)');
+       });
+ 
++      test('revue de code de C, C4 : la frontière par la route d’ouverture ; à 18:00:20.999, l’ouverture ne fixe que ce qu’elle montre ; à 18:00:21, tout', async () => {
++        const avant = await decorDeBase();
++        s.horloge.regler(new Date(apres18h(21).getTime() - 1));
++        assert.deepEqual(await vue(avant, await ouvrir(avant, 'amis')), { cartes: ['Hugo', 'Lea'], visages: ['Hugo', 'Lea'] });
++        assert.deepEqual(await placesEnBase(avant), { Hugo: 'amis', Lea: 'amis' });
++        const apres = await decorDeBase();
++        s.horloge.regler(apres18h(21));
++        await ouvrir(apres, 'amis');
++        assert.deepEqual(await placesEnBase(apres), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++      });
++
++      test('revue de code de C, C4 : un geste pendant le délai n’écrit aucune place', async () => {
++        const m = await decorDeBase();
++        s.horloge.regler(apres18h(1));
++        const a = await ouvrir(m, 'amis');
++        s.horloge.regler(apres18h(3));
++        await geste(m, 'Marie', '/api/deviner/poser', { carte: a.cartes[0]?.id, visage: a.proposes[0]?.id });
++        s.horloge.regler(apres18h(4));
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis' }, 'seulement ce que l’ouverture a fixé');
++        s.horloge.regler(apres18h(21));
++        await aujourdhui(m, 'Marie');
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++      });
++
++      test('revue de code de C, C1 : deux transactions tenues ; le verrou des places tenu ailleurs, l’ouverture de 18:00:20 et la lecture de 18:00:22 l’attendent ; les places finales sont celles que la manche montre', async () => {
++        const m = await hugoEnVol('famille', 'famille');
++        const tenue = await base.module('jeu').connect();
++        try {
++          await tenue.query('BEGIN');
++          await tenue.query("SELECT pg_advisory_xact_lock(hashtextextended('places:' || $1::uuid::text || ':' || $2::date::text, 0))", [(m.J.Marie as Joueur).id, MERCREDI]);
++          const fini = { ouverture: false, lecture: false };
++          const jetonMarie = await jeton(m, 'Marie');
++          s.horloge.regler(apres18h(20));
++          const ouverture = s.demande('POST', '/api/deviner/ouvrir', { jeton: jetonMarie, corps: { cercle: m.cercle.amis } }).finally(() => { fini.ouverture = true; });
++          await new Promise((r) => setTimeout(r, 200));
++          s.horloge.regler(apres18h(22));
++          const lecture = s.demande('GET', '/api/aujourdhui', { jeton: jetonMarie }).finally(() => { fini.lecture = true; });
++          await new Promise((r) => setTimeout(r, 400));
++          assert.deepEqual(fini, { ouverture: false, lecture: false }, 'les deux attendent le verrou des places');
++          await enregistrerLaReponse(m, 'Hugo');
++          await tenue.query('COMMIT');
++          const [o, l] = await Promise.all([ouverture, lecture]);
++          assert.equal(o.statut, 200, o.texte);
++          assert.equal(l.statut, 200, l.texte);
++        } finally {
++          await tenue.query('ROLLBACK').catch(() => undefined);
++          tenue.release();
++        }
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'famille', Lea: 'amis', Paul: 'famille', Thomas: 'famille' });
++        s.horloge.regler(apres18h(30));
++        assert.deepEqual(await vue(m, await ouvrir(m, 'amis')), { cartes: ['Lea'], visages: ['Lea'] });
++      });
++
++      test('revue de code de C, C2 : pendant le délai, la lecture d’Aujourd’hui n’ouvre pas de transaction d’écriture : le verrou des places tenu ailleurs ne la fait pas attendre', async () => {
++        const m = await decorDeBase();
++        const tenue = await base.module('jeu').connect();
++        try {
++          await tenue.query('BEGIN');
++          await tenue.query("SELECT pg_advisory_xact_lock(hashtextextended('places:' || $1::uuid::text || ':' || $2::date::text, 0))", [(m.J.Marie as Joueur).id, MERCREDI]);
++          s.horloge.regler(apres18h(5));
++          const lecture = s.demande('GET', '/api/aujourdhui', { jeton: await jeton(m, 'Marie') });
++          const vite = await Promise.race([lecture.then((r) => r.statut), new Promise((r) => setTimeout(() => r('attend'), 2000))]);
++          assert.equal(vite, 200, 'la lecture du délai n’attend pas le verrou');
++        } finally {
++          await tenue.query('ROLLBACK').catch(() => undefined);
++          tenue.release();
++        }
++        assert.deepEqual(await placesEnBase(m), {});
++      });
++
++      test('revue de code de C, C4 : le rejugement d’une manche déjà validée, par la réponse reçue avant 18h et enregistrée après', async () => {
++        const m = await hugoEnVol('amis', 'famille');
++        s.horloge.regler(apres18h(1));
++        const a = await ouvrir(m, 'amis');
++        const carte = a.cartes[0] as { id: string };
++        const hugo = a.proposes.find((v) => m.nomDe.get(v.id) === 'Hugo') as { id: string };
++        s.horloge.regler(apres18h(3));
++        await geste(m, 'Marie', '/api/deviner/poser', { carte: carte.id, visage: hugo.id });
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        const lue = async () => (await base.admin.query<{ verdict: string; validee: boolean }>(
++          'SELECT k.verdict, m.validee FROM carte k JOIN manche m ON m.id = k.manche_id WHERE k.id = $1', [carte.id])).rows[0];
++        assert.deepEqual(await lue(), { verdict: 'faux', validee: true });
++        s.horloge.regler(apres18h(-1));
++        const r = await s.demande('POST', '/api/repondre', { jeton: await jeton(m, 'Hugo'), corps: { texte: 'T05', position: REPONSES.Lea.position, raison: REPONSES.Lea.raison } });
++        assert.equal(r.statut, 200, r.texte);
++        assert.deepEqual(await lue(), { verdict: 'jumeau', validee: true });
++      });
++
++      describe('revue de code de C, C3 : le rejugement qui échoue', () => {
++        // Un déclencheur d'essai sur les cartes refuse les `reste` premières mises à jour qui suivent (une séquence, hors
++        // transaction), comme un interblocage (40P01), puis laisse passer ; retiré après chaque test.
++        const refuserLesCartes = async (reste: number) => {
++          const sc = base.schema;
++          await base.admin.query(`CREATE SEQUENCE ${sc}.essai_cartes_seq`);
++          await base.admin.query(`CREATE FUNCTION ${sc}.essai_refuser_une_carte() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $f$
++            BEGIN
++              IF nextval('${sc}.essai_cartes_seq') <= ${reste} THEN RAISE EXCEPTION 'refus d''essai' USING ERRCODE = '40P01'; END IF;
++              RETURN NEW;
++            END $f$`);
++          await base.admin.query(`CREATE TRIGGER essai_cartes BEFORE UPDATE ON ${sc}.carte FOR EACH ROW EXECUTE FUNCTION ${sc}.essai_refuser_une_carte()`);
++        };
++        const leverLesCartes = async () => {
++          const sc = base.schema;
++          await base.admin.query(`DROP TRIGGER IF EXISTS essai_cartes ON ${sc}.carte`);
++          await base.admin.query(`DROP FUNCTION IF EXISTS ${sc}.essai_refuser_une_carte()`);
++          await base.admin.query(`DROP SEQUENCE IF EXISTS ${sc}.essai_cartes_seq`);
++        };
++        for (const [reste, attendu, nombres] of [[1, 'jumeau', [1]], [2, 'faux', [1, 2]]] as const) {
++          test(`refusé ${reste} fois : la réponse est enregistrée, la demande aboutit ; ${reste === 1 ? 'la seconde tentative rejuge' : 'le verdict reste'} ; ${reste} ligne${reste > 1 ? 's' : ''} au journal`, async () => {
++            const m = await hugoEnVol('amis', 'famille');
++            s.horloge.regler(apres18h(1));
++            const a = await ouvrir(m, 'amis');
++            const carte = a.cartes[0] as { id: string };
++            const hugo = a.proposes.find((v) => m.nomDe.get(v.id) === 'Hugo') as { id: string };
++            s.horloge.regler(apres18h(3));
++            await geste(m, 'Marie', '/api/deviner/poser', { carte: carte.id, visage: hugo.id });
++            s.horloge.regler(apres18h(-1));
++            const depuis = s.journal.length;
++            let r: Awaited<ReturnType<typeof s.demande>>;
++            try {
++              await refuserLesCartes(reste);
++              r = await s.demande('POST', '/api/repondre', { jeton: await jeton(m, 'Hugo'), corps: { texte: 'T05', position: REPONSES.Lea.position, raison: REPONSES.Lea.raison } });
++            } finally {
++              await leverLesCartes();
++            }
++            assert.equal(r.statut, 200, r.texte);
++            assert.equal((await base.admin.query("SELECT 1 FROM reponse WHERE joueur_id = $1 AND texte_id = 'T05'", [(m.J.Hugo as Joueur).id])).rowCount, 1);
++            assert.equal((await base.admin.query<{ verdict: string }>('SELECT verdict FROM carte WHERE id = $1', [carte.id])).rows[0]?.verdict, attendu);
++            const lignes = s.journal.slice(depuis).filter((l) => l.includes('rejugement manque'));
++            assert.deepEqual(lignes.map((l) => JSON.parse(l)), nombres.map((nombre) => ({ evenement: 'erreur', route: 'POST /api/repondre', erreur: '40P01', detail: 'rejugement manque', nombre })));
++            assert.ok(lignes.every((l) => !UUID.test(l) && !l.includes('T05')), 'ni identifiant ni texte');
++          });
++        }
++      });
++
+       test('Cohérence 2 : une manche ouverte pendant le délai garde ses cartes et ses visages, sauf départ (règle 4) : Thomas part à 18:00:05, sa carte et son visage partent, rien d’autre ne bouge', async () => {
+         const m = await batir({ amis: ['Marie', 'Hugo', 'Lea', 'Thomas'], famille: ['Marie', 'Hugo', 'Paul'], sansReponse: ['Hugo'],
+           tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] });
+-- 
+2.43.0
+
