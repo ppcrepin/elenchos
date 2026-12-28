@@ -615,7 +615,7 @@
 > 2. Ouvrez sur le PC l'e-mail « Elenchos : lien du relecteur ». Ne cliquez pas sur le lien. Faites un clic droit dessus, puis **Copier l'adresse du lien** ▲. Si ce choix n'existe pas, sélectionnez tout le lien avec la souris, puis faites Ctrl+C.
 > 3. Dans le champ **Notes**, sélectionnez `{REVIEW_LINK}`, accolades comprises, puis faites Ctrl+V. Le lien prend sa place.
 > 4. Sélectionnez `{contact}`, sur la dernière ligne, accolades comprises. Tapez votre adresse de contact à sa place.
-> 5. Vérifiez deux endroits. Après « review device: », le lien doit tenir d'un seul tenant et commencer par `https://`. Après « Contact: », vous devez lire votre adresse. Puis faites Ctrl+F et tapez `{` : la barre doit afficher `0/0` ▲. Faites de même avec `}`.
+> 5. Vérifiez deux endroits. Après « review device: », le lien doit tenir d'un seul tenant et commencer exactement par `https://elenchos.osc-fr1.scalingo.io/invitation#lien=`. S'il commence autrement, arrêtez-vous, et écrivez-nous seulement : « Le lien des notes commence autrement. » Après « Contact: », vous devez lire votre adresse. Puis faites Ctrl+F et tapez `{` : la barre doit afficher `0/0` ▲. Faites de même avec `}`.
 > 6. Cliquez sur **Enregistrer** (Save) ▲. Si Apple dit que le texte est trop long, n'en coupez rien. Écrivez-nous seulement : « Notes trop longues. »
 > 7. Dernier coup d'œil, de haut en bas, sans rien changer : les quatre images dans l'ordre ; **Build** `1.0 (28)` ; **Connexion requise** décochée ; les vidéos jointes, si la page a ce champ ; **Publier manuellement cette version**.
 >
