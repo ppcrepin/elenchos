@@ -1,0 +1,273 @@
+From 45cd4cbfc6654d6e284133cb56d5e88cf18e717a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:15:00 +0000
+Subject: [PATCH 13/14] =?UTF-8?q?D-187=20point=209=20:=20la=20piste=20du?=
+ =?UTF-8?q?=20calcul=20unique=20apr=C3=A8s=20le=20d=C3=A9lai=20;=20le=20vr?=
+ =?UTF-8?q?ai=20refus=20par=20les=20vraies=20routes?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- La piste (Game design, second jugement des certitudes) : après le délai, le calcul
+  unique de la journée, sans places, même tirage ; gardé s'il tient avec ce que les
+  manches ouvertes pendant le délai ont fixé (leCalculUniqueTient, regles/cartes.ts),
+  sinon la manche ouverte l'emporte. Dans le calcul d'après le délai seulement.
+- Le vrai refus, par les vraies routes, trois cercles de trois membres : Aujourd'hui à
+  18:00:05 présente « Famille », une réponse enregistrée à 18:00:06, l'ouverture de
+  18:00:07 refusée (etape_incorrecte).
+- La piste par les vraies routes (famille 58) : la réponse perdue, elle garde le calcul
+  unique ; la réponse suivie, la réponse de l'ouverture présente une manche placée
+  avant, que l'interface ouvre : la vue finale n'est pas celle du calcul unique.
+- Le décor des tests du socle accepte un troisième cercle.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/src/regles/cartes.ts               |  19 ++++
+ jeu/src/serveur/routes/deviner.ts      |  30 +++++--
+ jeu/tests/socle/places-du-jour.test.ts | 116 +++++++++++++++++++++----
+ 3 files changed, 140 insertions(+), 25 deletions(-)
+
+diff --git a/jeu/src/regles/cartes.ts b/jeu/src/regles/cartes.ts
+index 274a9341..a22bddce 100644
+--- a/jeu/src/regles/cartes.ts
++++ b/jeu/src/regles/cartes.ts
+@@ -351,6 +351,25 @@ export function placesDeLaRepartition(r: RepartitionDuJour): Map<IdMembre, IdCer
+   return new Map(r.proches.map((p) => [p, r.ordreCercles.find((c) => (r.visages.get(c) ?? []).includes(p)) ?? null]));
+ }
+ 
++/**
++ * La piste du calcul unique (D-187 point 9, construction C ; Game design, second jugement des certitudes, partie 2) :
++ * après le délai, le calcul unique de la journée (`unique`, sans places ni manches ouvertes, le même tirage) tient-il
++ * avec ce que les manches ouvertes pendant le délai ont déjà fixé ? Oui s'il donne à chaque proche déjà placé la même
++ * place (un proche qui n'est plus parmi mes proches n'y compte pas) et ne propose, dans une manche ouverte, que des
++ * proches qui y ont leur place. Sinon la manche ouverte l'emporte, et le reste se place autour d'elle (`places`,
++ * `ouvertes`). Pourquoi : R8 place les proches partagés l'un après l'autre (`repartirProches`) ; un proche déjà placé ne
++ * compte plus ailleurs, ce qui peut changer le choix d'un proche placé avant lui, donc vider une manche que le calcul
++ * unique aurait gardée (rapport de Back-end sur les certitudes, famille 101). Sans réponse en vol, la première
++ * ouverture du délai montre ce que le calcul unique montre : s'il n'y en a pas d'autre, il tient, et la journée est
++ * celle du calcul unique. Une seconde ouverture du délai est calculée autour de la première et peut s'en écarter ; alors
++ * il ne tient pas (le test d'égalité, tests/regles/places-du-jour.test.ts).
++ */
++export function leCalculUniqueTient(unique: ReadonlyMap<IdMembre, IdCercle | null>, places: PlacesDuJour, ouvertes: ReadonlySet<IdCercle>): boolean {
++  for (const [p, c] of places) if (unique.has(p) && unique.get(p) !== c) return false;
++  for (const [p, c] of unique) if (c !== null && ouvertes.has(c) && places.get(p) !== c) return false;
++  return true;
++}
++
+ /**
+  * La journée d'un joueur qui devine : une manche par cercle, dans l'ordre où il est entré dans ces cercles (règle 3).
+  * `texte` : le texte de la veille (jour − 1). `reponses` : les réponses des personnes à ce texte (une réponse vaut pour
+diff --git a/jeu/src/serveur/routes/deviner.ts b/jeu/src/serveur/routes/deviner.ts
+index 92fa6a05..7a891107 100644
+--- a/jeu/src/serveur/routes/deviner.ts
++++ b/jeu/src/serveur/routes/deviner.ts
+@@ -113,7 +113,7 @@ import {
+ } from '../../contrat.ts';
+ import { ajouterCompteur } from '../../base/totaux.ts';
+ import {
+-  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, placesDeLaRepartition, redistribuer,
++  appliquerDepart, appliquerGeste, creerTirage, jourDeJeu as jourDuMoteur, leCalculUniqueTient, placesDeLaRepartition, redistribuer,
+   repartirLaJournee, revelerManche, servirLaJournee, type CarteEnJeu, type CarteServie, type CercleDuJour, type Curseur,
+   type EtatManche, type Geste, type Hasard, type Jour, type MancheServie, type RangRaison, type RefusGeste,
+   type Repondu, type ReponseDuJour, type ReponseMoteur, type TexteMoteur, type Verdict,
+@@ -423,17 +423,33 @@ const parProche = (a: { proche: string }, b: { proche: string }) => (a.proche <
+  *  texte la veille : il n'y a rien à deviner. Sans rien déchiffrer : la répartition ne lit que qui a répondu à temps.
+  *  Rien pendant le délai (préférence de Game design, retenue : une lecture ou un geste n'y fixe rien ; seule une
+  *  ouverture fixe, et seulement ce qu'elle montre, `placesDeLaManche`) : tout le reste se place en un seul calcul, à la
+- *  première demande qui suit le délai, avec toutes les réponses alors enregistrées. */
++ *  première demande qui suit le délai, avec toutes les réponses alors enregistrées.
++ *
++ *  Ce calcul d'après le délai part du calcul unique (la piste du calcul unique : Game design, second jugement des
++ *  certitudes, partie 2) : celui de toute la journée, sans places ni manches ouvertes, avec le même tirage que les
++ *  ouvertures du délai. S'il tient avec ce qu'elles ont fixé (`leCalculUniqueTient`, regles/cartes.ts), ses places
++ *  s'écrivent ; sinon (une réponse enregistrée après une ouverture la contredit), la manche ouverte l'emporte et le reste
++ *  se place autour d'elle, comme avant. Le calcul d'après le délai seulement : celui où les seules places déjà écrites
++ *  sont celles des manches ouvertes pendant le délai (toutes dans une manche ouverte, aucune « nulle part » ; le serveur
++ *  ne garde pas l'heure d'une ouverture). Une entrée dans la journée, un cercle réveillé, une clé changée ajoutent des
++ *  places à un jour déjà fixé, où il y a aussi des places « nulle part » ou dans une manche pas ouverte : la piste n'y
++ *  joue pas (sauf si toutes mes places sont dans des manches ouvertes : le calcul unique n'y est alors gardé que s'il
++ *  tient, comme ici). */
+ function placesDeLaJournee(hasard: Hasard): Calcul {
+   return (j) => {
+     if (j.moteur === null || dansLeDelai(j)) return [];
+-    const r = repartirLaJournee({
+-      devineur: j.moi, jour: j.D, cercles: cerclesDuMoteur(j), reponses: j.repondu, hasard, places: j.places, ouvertes: ouvertesDe(j),
+-    });
++    const ouvertes = ouvertesDe(j);
++    const entree = { devineur: j.moi, jour: j.D, cercles: cerclesDuMoteur(j), reponses: j.repondu, hasard };
+     const { visages } = ceQuiEstEcrit(j);
+-    const vus = { ...r, visages: new Map(j.cercles.filter((c) => r.visages.has(c.id)).map((c) => [c.id, visages(c, r.visages.get(c.id) ?? [])])) };
++    const placesDe = (r: ReturnType<typeof repartirLaJournee>) => placesDeLaRepartition({
++      ...r, visages: new Map(j.cercles.filter((c) => r.visages.has(c.id)).map((c) => [c.id, visages(c, r.visages.get(c.id) ?? [])])),
++    });
++    const apresLeDelai = j.places.size > 0 && [...j.places.values()].every((c) => c !== null && ouvertes.has(c));
++    const unique = apresLeDelai ? placesDe(repartirLaJournee(entree)) : null;
++    const retenues = unique !== null && leCalculUniqueTient(unique, j.places, ouvertes) ? unique
++      : placesDe(repartirLaJournee({ ...entree, places: j.places, ouvertes }));
+     const moiDans = new Map(j.cercles.map((c) => [c.id, c.moi]));
+-    return [...placesDeLaRepartition(vus)]
++    return [...retenues]
+       .filter(([p]) => !j.places.has(p))
+       .map(([proche, cercle]) => ({ proche, place: cercle === null ? null : (moiDans.get(cercle) ?? null) }))
+       .sort(parProche);
+diff --git a/jeu/tests/socle/places-du-jour.test.ts b/jeu/tests/socle/places-du-jour.test.ts
+index 1d90a63f..5b78afc8 100644
+--- a/jeu/tests/socle/places-du-jour.test.ts
++++ b/jeu/tests/socle/places-du-jour.test.ts
+@@ -60,7 +60,7 @@ const MERCREDI = JOURS.mercredi;
+ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+ 
+ type Nom = 'Marie' | 'Hugo' | 'Paul' | 'Thomas' | 'Lea';
+-type Ou = 'amis' | 'famille';
++type Ou = 'amis' | 'famille' | 'club';
+ type Ouverte = Extract<EtapeDeviner, { ouverte: true }>;
+ const REPONSES: Record<Nom, { position: 1 | 2 | 3 | 4 | 5; raison: 1 | 2 | 3 | 4 }> = {
+   Marie: { position: 3, raison: 2 }, Hugo: { position: 2, raison: 3 }, Paul: { position: 4, raison: 1 },
+@@ -125,7 +125,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+       const nomDuJoueur = new Map(Object.entries(m.J).map(([nom, j]) => [j.id, nom]));
+       const ouEst = (place: string | null): string => {
+         if (place === null) return 'nulle part';
+-        for (const ou of ['amis', 'famille'] as Ou[]) if (m.membres.get(`${m.cercle[ou]}:${qui}`) === place) return ou;
++        for (const ou of ['amis', 'famille', 'club'] as Ou[]) if (m.membres.get(`${m.cercle[ou]}:${qui}`) === place) return ou;
+         return `inconnue (${place})`;
+       };
+       return Object.fromEntries(r.rows.map((l) => [nomDuJoueur.get(l.proche) ?? l.proche, ouEst(l.place)]).sort(([a], [b]) => (a as string).localeCompare(b as string)));
+@@ -155,31 +155,31 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+ 
+     /** Un monde neuf (comme depart-en-journee.test.ts) ; Marie n'est que dans les cercles où on la nomme. `ailleurs` : des
+      *  joueurs qui ont répondu, dans aucun des deux cercles. */
+-    type Tirage = { proche: Nom; cercle: Ou; cle?: 'r8' | 'r8-visage' };
+-    async function batir(o: { amis: Nom[]; famille: Nom[]; ailleurs?: Nom[]; sansReponse?: Nom[]; tirage: Tirage | readonly Tirage[] }): Promise<Monde> {
++    type Tirage = { proche: Nom; cercle: Ou; cle?: 'r8' | 'r8-visage'; parmi?: readonly Ou[] };
++    async function batir(o: { amis: Nom[]; famille: Nom[]; club?: Nom[]; ailleurs?: Nom[]; sansReponse?: Nom[]; tirage: Tirage | readonly Tirage[] }): Promise<Monde> {
+       const suffixe = `P${++n}`;
+       const J: Record<string, Joueur> = {};
+-      for (const nom of new Set<Nom>(['Marie', ...o.amis, ...o.famille, ...(o.ailleurs ?? [])])) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
++      for (const nom of new Set<Nom>(['Marie', ...o.amis, ...o.famille, ...(o.club ?? []), ...(o.ailleurs ?? [])])) J[nom] = await nouveauJoueur(base, `${nom}-${suffixe}`, nom.slice(0, 1));
+       const graine = deriverCle(s.config.secretSession as Buffer, 'tirage').toString('hex');
+-      // Deux numéros de cercles tirés jusqu'à ce que chaque tirage demandé tombe sur son cercle (un seul tirage : du
+-      // premier coup, en nommant « Amis » le bon numéro ; deux : une chance sur deux à chaque essai).
++      // Des numéros de cercles tirés jusqu'à ce que chaque tirage demandé tombe sur son cercle, parmi ses candidats
++      // (`parmi`, « Amis » et « Famille » par défaut) : une chance sur deux par tirage à chaque essai.
+       const tirages = Array.isArray(o.tirage) ? o.tirage : [o.tirage as Tirage];
+       const h = creerTirage(graine);
+-      const tombe = (t: Tirage, amis: string, autre: string) =>
+-        choisir(h, `${t.cle ?? 'r8'}|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[t.proche] as Joueur).id}|`, [amis, autre]) === (t.cercle === 'amis' ? amis : autre);
+-      let paire: [string, string] | null = null;
+-      for (let essai = 0; essai < 200 && paire === null; essai++) {
+-        const [x, y] = [randomUUID(), randomUUID()];
+-        if (tirages.every((t) => tombe(t, x, y))) paire = [x, y];
+-        else if (tirages.every((t) => tombe(t, y, x))) paire = [y, x];
++      const tombe = (t: Tirage, ids: Record<Ou, string>) =>
++        choisir(h, `${t.cle ?? 'r8'}|${(J.Marie as Joueur).id}|${jourDeDate(MERCREDI)}|${(J[t.proche] as Joueur).id}|`, (t.parmi ?? ['amis', 'famille']).map((x) => ids[x]))
++          === ids[t.cercle];
++      let ids: Record<Ou, string> | null = null;
++      for (let essai = 0; essai < 400 && ids === null; essai++) {
++        const x = { amis: randomUUID(), famille: randomUUID(), club: randomUUID() };
++        if (tirages.every((t) => tombe(t, x))) ids = x;
+       }
+-      assert.ok(paire !== null, 'les tirages demandés');
+-      const [amis, famille] = paire;
++      assert.ok(ids !== null, 'les tirages demandés');
+       const m: Monde = {
+-        J, cercle: { amis, famille }, intitule: { amis: `Amis-${suffixe}`, famille: `Famille-${suffixe}` }, membres: new Map(), nomDe: new Map(),
++        J, cercle: ids, intitule: { amis: `Amis-${suffixe}`, famille: `Famille-${suffixe}`, club: `Club-${suffixe}` }, membres: new Map(), nomDe: new Map(),
+         jetons: new Map(),
+       };
+-      for (const [ou, noms, heure] of [['amis', o.amis, 8], ['famille', o.famille, 9]] as const) {
++      for (const [ou, noms, heure] of [['amis', o.amis, 8], ['famille', o.famille, 9], ['club', o.club ?? [], 10]] as const) {
++        if (noms.length === 0) continue;
+         await base.admin.query("INSERT INTO cercle (id, intitule, entree_1, entree_2, entree_3) VALUES ($1, $2, 'T01', 'T02', 'T03')", [m.cercle[ou], m.intitule[ou]]);
+         for (const [i, nom] of noms.entries()) await entrer(m, ou, nom, new Date(Date.UTC(2026, 9, 5, heure, 0, i)), i === 0);
+       }
+@@ -877,6 +877,86 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
+         }
+       });
+ 
++      test('le vrai refus, par les vraies routes, trois cercles de trois membres (Game design, ouvertures et refus, partie 2) : Aujourd’hui à 18:00:05 présente « Famille » ; la réponse de Thomas enregistrée à 18:00:06 ; l’ouverture de « Famille » reçue à 18:00:07 est refusée ; après le délai, « Amis » et « Club » ont des cartes, « Famille » n’en a pas', async () => {
++        // Léa est dans « Amis » et « Famille », Thomas dans « Famille » et « Club » ; Hugo et Paul, sans réponse, font le
++        // troisième membre (règle 1). Thomas a répondu avant 18h ; sa réponse n'est enregistrée qu'à 18:00:06. Avant :
++        // Léa seule à servir dans « Amis » et « Famille », le tirage la met dans « Famille » ; « Amis » et « Club » n'ont
++        // rien. Après : « Famille » garde Thomas sans Léa, donc Léa va dans « Amis », la seule manche qu'elle viderait en
++        // partant ; puis Thomas, seul dans « Famille » et « Club », va où le tirage le met : « Club ». « Famille » n'a plus
++        // rien. Rien n'est fixé pendant le délai : le serveur recompose à l'ouverture, et refuse.
++        const m = await batir({ amis: ['Marie', 'Lea', 'Hugo'], famille: ['Marie', 'Lea', 'Thomas'], club: ['Marie', 'Thomas', 'Paul'],
++          sansReponse: ['Hugo', 'Paul', 'Thomas'], tirage: [{ proche: 'Lea', cercle: 'famille' }, { proche: 'Thomas', cercle: 'club', parmi: ['famille', 'club'] }] });
++        s.horloge.regler(apres18h(5));
++        const jeton = await nouveauJeton(m, 'Marie');
++        const a = (await s.demande('GET', '/api/aujourdhui', { jeton })).json.donnees as Aujourdhui;
++        const e = a.etape as EtapeDeviner;
++        assert.deepEqual([e.type, e.cercle.id, e.ouverte], ['deviner', m.cercle.famille, false], 'Deviner présente « Famille », pas encore ouverte');
++        s.horloge.regler(apres18h(6));
++        await enregistrerLaReponse(m, 'Thomas');
++        s.horloge.regler(apres18h(7));
++        const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton, corps: { cercle: m.cercle.famille } });
++        assert.deepEqual([o.statut, o.json.erreur], [409, 'etape_incorrecte'], o.texte);
++        assert.deepEqual(await placesEnBase(m), {}, 'rien de fixé pendant le délai');
++        const relue = (await s.demande('GET', '/api/aujourdhui', { jeton })).json.donnees as Aujourdhui;
++        assert.deepEqual([(relue.etape as EtapeDeviner).cercle.id, (relue.etape as EtapeDeviner).ouverte], [m.cercle.amis, false], 'la relecture présente « Amis »');
++        s.horloge.regler(apres18h(25));
++        await aujourdhui(m, 'Marie', jeton);
++        assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'amis', Paul: 'club', Thomas: 'club' });
++        const amis = await ouvrir(m, 'amis');
++        assert.deepEqual(await vue(m, amis), { cartes: ['Lea'], visages: ['Hugo', 'Lea'] });
++        await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.amis });
++        assert.deepEqual(await vue(m, await ouvrir(m, 'club')), { cartes: ['Thomas'], visages: ['Paul', 'Thomas'] });
++        await ouvertureRefusee(m, 'famille');
++      });
++
++      describe('la piste du calcul unique, et ce que présente la réponse d’une ouverture du délai (famille 58 des familles du critère)', () => {
++        // La famille 58 (familles-du-critere.json) : « Amis » (Hugo, Paul), « Famille » (Léa, Paul), « Club » (Hugo, Léa) ;
++        // Hugo et Paul ont répondu, Léa non ; aucune réponse en vol. Le calcul unique : Hugo d'abord (il vient
++        // d'« Amis ») ; sans lui, « Club » serait vide, pas « Amis » (Paul y est encore) : Hugo va dans « Club » ; puis
++        // Paul, que le tirage met dans « Famille » ; « Amis » n'a rien ; Léa est proposée dans « Famille » (tirage).
++        // « Famille » s'ouvre la première et fixe Paul et Léa. Un calcul fait autour d'elle ne compte plus Paul dans
++        // « Amis » : Hugo y viderait les deux manches, et le tirage l'y met. « Amis » gagne une carte.
++        const famille58 = () => batir({ amis: ['Marie', 'Hugo', 'Paul'], famille: ['Marie', 'Lea', 'Paul'], club: ['Marie', 'Hugo', 'Lea'], sansReponse: ['Lea'],
++          tirage: [{ proche: 'Paul', cercle: 'famille' }, { proche: 'Hugo', cercle: 'amis', parmi: ['amis', 'club'] },
++            { cle: 'r8-visage', proche: 'Lea', cercle: 'famille', parmi: ['famille', 'club'] }] });
++        /** À 18:00:01 : Aujourd'hui présente « Famille », son ouverture part ; sa réponse présente « Amis », pas encore
++         *  ouverte (le calcul fait autour de « Famille »). */
++        const ouvrirFamille = async (m: Monde) => {
++          s.horloge.regler(apres18h(1));
++          const e = (await aujourdhui(m, 'Marie')).etape as EtapeDeviner;
++          assert.deepEqual([e.cercle.id, e.ouverte], [m.cercle.famille, false], 'Deviner présente « Famille »');
++          const o = await s.demande('POST', '/api/deviner/ouvrir', { jeton: await jeton(m, 'Marie'), corps: { cercle: m.cercle.famille } });
++          assert.equal(o.statut, 200, o.texte);
++          const presentee = o.json.donnees.etape as EtapeDeviner;
++          assert.deepEqual([presentee.cercle.id, presentee.ouverte], [m.cercle.amis, false], 'la réponse présente « Amis », que l’interface ouvre aussitôt');
++          assert.deepEqual(await placesEnBase(m), { Lea: 'famille', Paul: 'famille' });
++        };
++
++        test('H6 bis, la réponse perdue : rien d’autre pendant le délai ; à 18:00:25, la piste garde le calcul unique : Hugo dans « Club », « Amis » sans rien', async () => {
++          const m = await famille58();
++          await ouvrirFamille(m);
++          s.horloge.regler(apres18h(25));
++          const e = (await aujourdhui(m, 'Marie')).etape as Ouverte;
++          assert.deepEqual([e.cercle.id, e.ouverte], [m.cercle.famille, true], 'après le délai, « Amis » n’a plus rien : « Famille » en cours');
++          assert.deepEqual(await vue(m, e), { cartes: ['Paul'], visages: ['Lea', 'Paul'] });
++          assert.deepEqual(await placesEnBase(m), { Hugo: 'club', Lea: 'famille', Paul: 'famille' });
++          await geste(m, 'Marie', '/api/deviner/valider', { cercle: m.cercle.famille });
++          assert.deepEqual(await vue(m, await ouvrir(m, 'club')), { cartes: ['Hugo'], visages: ['Hugo'] });
++          await ouvertureRefusee(m, 'amis');
++        });
++
++        test('H1, la réponse suivie : « Amis » s’ouvre à 18:00:01 avec la carte de Hugo ; après le délai, « Club » n’a rien : la vue finale n’est pas celle du calcul unique (le test d’égalité, tests/regles/places-du-jour.test.ts)', async () => {
++          const m = await famille58();
++          await ouvrirFamille(m);
++          assert.deepEqual(await vue(m, await ouvrir(m, 'amis')), { cartes: ['Hugo'], visages: ['Hugo'] }, 'Paul a sa place dans « Famille »');
++          assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'famille', Paul: 'famille' });
++          s.horloge.regler(apres18h(25));
++          await aujourdhui(m, 'Marie');
++          assert.deepEqual(await placesEnBase(m), { Hugo: 'amis', Lea: 'famille', Paul: 'famille' });
++          await ouvertureRefusee(m, 'club');
++        });
++      });
++
+       test('Cohérence 2 : une manche ouverte pendant le délai garde ses cartes et ses visages, sauf départ (règle 4) : Thomas part à 18:00:05, sa carte et son visage partent, rien d’autre ne bouge', async () => {
+         const m = await batir({ amis: ['Marie', 'Hugo', 'Lea', 'Thomas'], famille: ['Marie', 'Hugo', 'Paul'], sansReponse: ['Hugo'],
+           tirage: [{ cle: 'r8-visage', proche: 'Hugo', cercle: 'amis' }, { proche: 'Hugo', cercle: 'famille' }] });
+-- 
+2.43.0
+

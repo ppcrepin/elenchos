@@ -1,0 +1,707 @@
+From 38ebbb35b7b1b641ff739e2f37e8b7a23607f6d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 28 Dec 2026 04:15:00 +0000
+Subject: [PATCH 14/14] =?UTF-8?q?D-187=20point=209=20:=20le=20mod=C3=A8le?=
+ =?UTF-8?q?=20suit=20l'interface,=20toutes=20les=20issues=20du=20tirage,?=
+ =?UTF-8?q?=20le=20test=20d'=C3=A9galit=C3=A9,=20les=20familles=20fig?=
+ =?UTF-8?q?=C3=A9es?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Le modèle (delai-au-hasard.ts) : les ouvertures de l'interface (une lecture neuve,
+  l'ouverture d'un cercle nommé, la validation ; chaque réponse est suivie), les refus
+  relevés à part, la piste comme le serveur, et toutes les issues des tirages qui
+  comptent (texte unique du critère, article 1).
+- Le test d'égalité (article 10, dans le délai, sans réponse en vol ni tardive) : zéro
+  quand une seule ouverture part pendant le délai ; non nul quand la réponse d'une
+  ouverture est suivie (H1, H2, H3, H7) : marqué « en attente de décision ».
+- Les familles du critère figées dans familles-du-critere.json, graine comprise :
+  trois membres au moins par cercle (règle 1), onze chaînes à trois cercles.
+- Le vrai refus, dans le modèle ; la position « autre » de l'article 7 vérifiée nulle.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Re4tG54b8YQ4jrE4an84Tq
+---
+ jeu/tests/regles/delai-au-hasard.ts       | 117 ++++++++++++-
+ jeu/tests/regles/familles-du-critere.json | 161 ++++++++++++++++++
+ jeu/tests/regles/familles-du-critere.ts   |  85 ++++++++++
+ jeu/tests/regles/places-du-jour.test.ts   | 195 +++++++++++++++++++---
+ 4 files changed, 524 insertions(+), 34 deletions(-)
+ create mode 100644 jeu/tests/regles/familles-du-critere.json
+ create mode 100644 jeu/tests/regles/familles-du-critere.ts
+
+diff --git a/jeu/tests/regles/delai-au-hasard.ts b/jeu/tests/regles/delai-au-hasard.ts
+index 9f36b3c2..6f00230d 100644
+--- a/jeu/tests/regles/delai-au-hasard.ts
++++ b/jeu/tests/regles/delai-au-hasard.ts
+@@ -6,7 +6,8 @@
+ // (`tard`). Pendant le délai, des événements : une manche qui s'ouvre (d'elle-même, comme dans l'interface), une réponse
+ // qui s'enregistre. Les façons de faire :
+ // - « C » : pendant le délai, rien n'est fixé, sauf par une ouverture, qui fixe ce qu'elle montre ; après le délai, tout
+-//   le reste en un seul calcul, les manches ouvertes exclues pour les proches sans place ;
++//   le reste en un seul calcul : le calcul unique de la journée s'il tient avec les manches ouvertes (la piste du calcul
++//   unique, `leCalculUniqueTient`), sinon autour d'elles, les manches ouvertes exclues pour les proches sans place ;
+ // - « sans délai » : D-187 tel qu'avant le point 9, tout se fixe à la première demande (le premier événement) ;
+ // - « avant D-187 » (pour la mesure et le test « aucune certitude nouvelle ») : aucune place, et une manche ouverte ne
+ //   garde que ses cartes écrites ; un visage peut y entrer ou en sortir ;
+@@ -23,11 +24,21 @@
+ // mondes (D-011 en propriété, « aucune certitude nouvelle »).
+ 
+ import {
+-  placesDeLaRepartition, repartirLaJournee, servirLaJournee, type CercleDuJour, type Hasard, type IdCercle, type IdMembre, type Jour,
+-  type MancheServie, type ReponseDuJour, type TexteMoteur,
++  leCalculUniqueTient, placesDeLaRepartition, REGLES, repartirLaJournee, servirLaJournee, type CercleDuJour, type Hasard, type IdCercle,
++  type IdMembre, type Jour, type MancheServie, type ReponseDuJour, type TexteMoteur,
+ } from '../../src/regles/index.ts';
+ 
+-export type Evenement = { readonly quoi: 'ouvrir'; readonly cercle: IdCercle } | { readonly quoi: 'enregistrer'; readonly proche: IdMembre };
++/** `ouvrir` : l'ouverture d'un cercle nommé, seule (les anciens tests, des ouvertures au hasard) ; le serveur la refuse
++ *  si la manche n'a pas de cartes à cet instant (`refus`). Les ouvertures de l'interface (Front-end, « Ce que Deviner
++ *  envoie » ; texte unique du critère, article 3) : `etape`, une lecture neuve d'Aujourd'hui ; `envoyer`, l'ouverture
++ *  d'un cercle nommé par une vieille lecture (le cercle de la veille après « Continuer », H7). Toute réponse est un
++ *  Aujourd'hui neuf (celle d'une ouverture, d'un refus relu, d'une validation) : il présente la première manche, dans
++ *  l'ordre des cercles, qui a des cartes et n'est pas validée ; si elle n'est pas encore ouverte, son ouverture part
++ *  aussitôt, et ainsi de suite (`suivre`). `valider` : Marie valide la manche en cours (sa réponse est suivie).
++ *  `etape` et `seule` : la manche présentée s'ouvre, et la réponse se perd (H6 bis, le premier envoi reçu) : rien ne
++ *  suit pendant le délai. */
++export type Evenement = { readonly quoi: 'ouvrir'; readonly cercle: IdCercle } | { readonly quoi: 'enregistrer'; readonly proche: IdMembre }
++  | { readonly quoi: 'etape'; readonly seule?: true } | { readonly quoi: 'envoyer'; readonly cercle: IdCercle } | { readonly quoi: 'valider' };
+ 
+ export type JourneeAuHasard = {
+   readonly devineur: IdMembre;
+@@ -57,6 +68,8 @@ export type Bilan = {
+   /** Parmi elles, celles qui ne sont ni servies (leur carte écrite dans une manche ouverte pendant le délai) ni possibles
+    *  dans une manche que le délai n'a pas ouverte : jamais servies de la journée. */
+   readonly jamaisServies: readonly IdMembre[];
++  /** Les ouvertures du délai que le serveur refuse : la manche demandée n'a pas de cartes à cet instant. */
++  readonly refus: readonly IdCercle[];
+ };
+ 
+ /** Rejoue la journée. `verifier` est appelé après chaque demande, avec le plan servi et les manches ouvertes. */
+@@ -78,18 +91,30 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     devineur: e.devineur, jour: e.jour, texte: e.texte, cercles: e.cercles, reponses: enregistrees, curseursVus: new Map(), hasard: e.hasard,
+     places: sesPlaces(), ouvertes: sesOuvertes(),
+   });
++  const commeC = facon === 'C' || facon === 'V1' || facon === 'V2';
+   const toutFixer = () => {
+     if (avant) return;
+-    for (const [p, c] of placesDeLaRepartition(repartir())) if (!places.has(p)) places.set(p, c);
++    // La piste du calcul unique, comme le serveur (`placesDeLaJournee`) : seulement si les seules places sont celles des
++    // manches ouvertes pendant le délai.
++    const ouv = new Set(ouvertes.keys());
++    const unique = commeC && places.size > 0 && [...places.values()].every((c) => c !== null && ouv.has(c))
++      ? placesDeLaRepartition(repartirLaJournee({ devineur: e.devineur, jour: e.jour, cercles: e.cercles, reponses: enregistrees, hasard: e.hasard }))
++      : null;
++    const retenues = unique !== null && leCalculUniqueTient(unique, places, ouv) ? unique : placesDeLaRepartition(repartir());
++    for (const [p, c] of retenues) if (!places.has(p)) places.set(p, c);
+   };
+-  const commeC = facon === 'C' || facon === 'V1' || facon === 'V2';
+   const miens = e.cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === e.devineur));
+   const partage = (p: IdMembre) => miens.filter((c) => c.membres.some((m) => m.id === p)).length >= 2;
++  const refus: IdCercle[] = [];
++  const validees = new Set<IdCercle>();
+   const ouvrir = (cercle: IdCercle, dansLeDelai: boolean) => {
+     if (ouvertes.has(cercle)) return;
+     const plan = servir();
+     const m = plan.find((x) => x.cercle === cercle);
+-    if (m === undefined || m.statut !== 'cartes') return; // le serveur refuse : rien à deviner ici
++    if (m === undefined || m.statut !== 'cartes') { // le serveur refuse : rien à deviner ici
++      if (dansLeDelai) refus.push(cercle);
++      return;
++    }
+     let visages = [...m.visages];
+     if (dansLeDelai && (facon === 'V1' || facon === 'V2')) {
+       const autre = plan.some((x) => x.cercle !== cercle && !ouvertes.has(x.cercle) && x.statut === 'cartes');
+@@ -98,6 +123,16 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     ouvertes.set(cercle, { cartes: m.cartes.map((k) => k.auteur), visages, pendant: dansLeDelai });
+     if (dansLeDelai && commeC) for (const p of visages) if (!places.has(p)) places.set(p, cercle);
+   };
++  /** La manche que présente un Aujourd'hui neuf ; son ouverture part si elle n'est pas encore ouverte, et ainsi de suite
++   *  (une ouverture présentée à l'instant a des cartes : le serveur l'ouvre). */
++  const suivre = (fois = e.cercles.length + 1) => {
++    for (let k = 0; k < fois; k++) {
++      const plan = servir();
++      const presentee = e.cercles.find((c) => (ouvertes.has(c.id) ? !validees.has(c.id) : plan.find((x) => x.cercle === c.id)?.statut === 'cartes'));
++      if (presentee === undefined || ouvertes.has(presentee.id)) return;
++      ouvrir(presentee.id, true);
++    }
++  };
+   const photos: string[] = [];
+   const photo = (plan: readonly MancheServie[]) => e.cercles.filter((c) => ouvertes.has(c.id)).map((c) => {
+     const o = ouvertes.get(c.id) as Ouverte;
+@@ -113,7 +148,15 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     if (facon === 'sans delai' && premiere) toutFixer();
+     premiere = false;
+     if (ev.quoi === 'ouvrir') ouvrir(ev.cercle, true);
+-    else {
++    else if (ev.quoi === 'etape') suivre(ev.seule === true ? 1 : e.cercles.length + 1);
++    else if (ev.quoi === 'envoyer') {
++      ouvrir(ev.cercle, true);
++      suivre();
++    } else if (ev.quoi === 'valider') {
++      const enCours = e.cercles.find((c) => ouvertes.has(c.id) && !validees.has(c.id));
++      if (enCours !== undefined) validees.add(enCours.id);
++      suivre();
++    } else {
+       const r = e.reponses.get(ev.proche);
+       if (r !== undefined) enregistrees.set(ev.proche, r);
+     }
+@@ -138,5 +181,61 @@ export function rejouerLeDelai(e: JourneeAuHasard, tard: ReadonlySet<IdMembre>,
+     const s = plan.find((x) => x.cercle === c.id);
+     return [c.id, o === undefined ? (s?.statut ?? 'endormi') : `${o.cartes.length}/${[...(s?.visages ?? [])].sort().join(',')}`];
+   }));
+-  return { ouvertes, photos, fin, servables, jamaisServies };
++  return { ouvertes, photos, fin, servables, jamaisServies, refus };
++}
++
++// --- Toutes les issues du tirage --------------------------------------------------------------------------------------
++
++/** Les tirages qui comptent (texte unique du critère, article 1) : où R8 sert un proche partagé (`r8|`), où son visage
++ *  est proposé (`r8-visage|`), et le choix des cartes quand quatre réponses vont dans une même manche (`surprise|`, qui
++ *  départage les égalités, sur plus de trois possibles ; `hasard|`, la troisième carte, quand il reste deux candidats,
++ *  regles/cartes.ts `choisirCartes`). Les autres (la carte « qui et pourquoi », l'ordre des cartes) suivent le repli. */
++const COMPTE = (prefixe: string, n: number): boolean => prefixe.startsWith('r8|') || prefixe.startsWith('r8-visage|')
++  || (prefixe.startsWith('surprise|') && n > REGLES.cartesMax) || (prefixe.startsWith('hasard|') && n >= 2);
++
++/** Les ordres qui gardent l'ordre relatif de `deja` et y insèrent `nouveaux`. */
++function prolongements(deja: readonly string[], nouveaux: readonly string[]): string[][] {
++  let l: string[][] = [[...deja]];
++  for (const x of nouveaux) l = l.flatMap((o) => Array.from({ length: o.length + 1 }, (_v, i) => [...o.slice(0, i), x, ...o.slice(i)]));
++  return l;
++}
++
++class Manque extends Error {
++  readonly prefixe: string;
++  readonly nouveaux: readonly string[];
++  constructor(prefixe: string, nouveaux: readonly string[]) {
++    super('tirage à prolonger');
++    this.prefixe = prefixe;
++    this.nouveaux = nouveaux;
++  }
++}
++
++/**
++ * Rejoue `jouer` pour chaque issue des tirages qui changent ce que Marie voit (`COMPTE`) : le tirage d'une clé range ses
++ * éléments dans un ordre, et en prend le premier parmi ceux qu'on lui donne (regles/tirage.ts) ; toutes les issues sont
++ * tous les ordres des éléments que chaque clé rencontre. Une clé n'est rangée que si elle sert : une recherche en
++ * profondeur, qui prolonge l'ordre d'une clé quand elle rencontre un élément de plus. Rend un résultat par issue.
++ */
++export function toutesLesIssues<R>(repli: Hasard, jouer: (h: Hasard) => R): R[] {
++  const resultats: R[] = [];
++  const pile: Map<string, readonly string[]>[] = [new Map()];
++  while (pile.length > 0) {
++    const ordres = pile.pop() as Map<string, readonly string[]>;
++    const h: Hasard = {
++      ordonner<T extends string>(prefixe: string, elements: readonly T[]): T[] {
++        if (!COMPTE(prefixe, elements.length) || elements.length < 2) return repli.ordonner(prefixe, elements);
++        const o = ordres.get(prefixe) ?? [];
++        const nouveaux = elements.filter((x) => !o.includes(x));
++        if (nouveaux.length > 0) throw new Manque(prefixe, nouveaux);
++        return o.filter((x): x is T => (elements as readonly string[]).includes(x));
++      },
++    };
++    try {
++      resultats.push(jouer(h));
++    } catch (e) {
++      if (!(e instanceof Manque)) throw e;
++      for (const o of prolongements(ordres.get(e.prefixe) ?? [], e.nouveaux)) pile.push(new Map([...ordres, [e.prefixe, o]]));
++    }
++  }
++  return resultats;
+ }
+diff --git a/jeu/tests/regles/familles-du-critere.json b/jeu/tests/regles/familles-du-critere.json
+new file mode 100644
+index 00000000..66596853
+--- /dev/null
++++ b/jeu/tests/regles/familles-du-critere.json
+@@ -0,0 +1,161 @@
++{
++  "lire_ce_fichier": [
++    "Les familles du critère des certitudes (texte unique du critère, articles 1 et 14 ; son avenant), figées le 28 décembre 2026, avant tout chiffre.",
++    "Tirées par tests/regles/familles-du-critere.ts (tirerLesFamilles) : la famille g vient de la suite alea(graine), graine = 7000 + g ; « tirage » est la graine de la table de repli (creerTirage), pour les clés de tirage qui ne comptent pas.",
++    "Chaque cercle a trois membres au moins (règle 1) : Marie et deux proches. Les cercles sont dans l’ordre où Marie y est entrée.",
++    "150 familles à 3 ou 4 proches ; 11 chaînes à trois cercles, au moins dix : aucune famille à cinq proches.",
++    "Ne change plus, sauf pour réduire le nombre de familles si le coût l’interdit, ce qui se dit avant de rejouer."
++  ],
++  "familles": [
++    {"numero":1,"graine":7001,"tirage":"aucune-certitude-nouvelle-1","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":2,"graine":7002,"tirage":"aucune-certitude-nouvelle-2","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":3,"graine":7003,"tirage":"aucune-certitude-nouvelle-3","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":4,"graine":7004,"tirage":"aucune-certitude-nouvelle-4","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":5,"graine":7005,"tirage":"aucune-certitude-nouvelle-5","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":6,"graine":7006,"tirage":"aucune-certitude-nouvelle-6","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":7,"graine":7007,"tirage":"aucune-certitude-nouvelle-7","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":8,"graine":7008,"tirage":"aucune-certitude-nouvelle-8","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":9,"graine":7009,"tirage":"aucune-certitude-nouvelle-9","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":10,"graine":7010,"tirage":"aucune-certitude-nouvelle-10","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":11,"graine":7011,"tirage":"aucune-certitude-nouvelle-11","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]},{"id":"Club","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":12,"graine":7012,"tirage":"aucune-certitude-nouvelle-12","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":13,"graine":7013,"tirage":"aucune-certitude-nouvelle-13","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Club","membres":["Marie","Lea","Paul"]}]},
++    {"numero":14,"graine":7014,"tirage":"aucune-certitude-nouvelle-14","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":15,"graine":7015,"tirage":"aucune-certitude-nouvelle-15","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":16,"graine":7016,"tirage":"aucune-certitude-nouvelle-16","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":17,"graine":7017,"tirage":"aucune-certitude-nouvelle-17","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":18,"graine":7018,"tirage":"aucune-certitude-nouvelle-18","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":19,"graine":7019,"tirage":"aucune-certitude-nouvelle-19","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":20,"graine":7020,"tirage":"aucune-certitude-nouvelle-20","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":21,"graine":7021,"tirage":"aucune-certitude-nouvelle-21","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":22,"graine":7022,"tirage":"aucune-certitude-nouvelle-22","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Paul","Zoe"]}]},
++    {"numero":23,"graine":7023,"tirage":"aucune-certitude-nouvelle-23","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":24,"graine":7024,"tirage":"aucune-certitude-nouvelle-24","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":25,"graine":7025,"tirage":"aucune-certitude-nouvelle-25","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":26,"graine":7026,"tirage":"aucune-certitude-nouvelle-26","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":27,"graine":7027,"tirage":"aucune-certitude-nouvelle-27","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":28,"graine":7028,"tirage":"aucune-certitude-nouvelle-28","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":29,"graine":7029,"tirage":"aucune-certitude-nouvelle-29","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":30,"graine":7030,"tirage":"aucune-certitude-nouvelle-30","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":31,"graine":7031,"tirage":"aucune-certitude-nouvelle-31","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":32,"graine":7032,"tirage":"aucune-certitude-nouvelle-32","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":33,"graine":7033,"tirage":"aucune-certitude-nouvelle-33","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":34,"graine":7034,"tirage":"aucune-certitude-nouvelle-34","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":35,"graine":7035,"tirage":"aucune-certitude-nouvelle-35","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":36,"graine":7036,"tirage":"aucune-certitude-nouvelle-36","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":37,"graine":7037,"tirage":"aucune-certitude-nouvelle-37","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":38,"graine":7038,"tirage":"aucune-certitude-nouvelle-38","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":39,"graine":7039,"tirage":"aucune-certitude-nouvelle-39","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":40,"graine":7040,"tirage":"aucune-certitude-nouvelle-40","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":41,"graine":7041,"tirage":"aucune-certitude-nouvelle-41","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":42,"graine":7042,"tirage":"aucune-certitude-nouvelle-42","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":43,"graine":7043,"tirage":"aucune-certitude-nouvelle-43","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":44,"graine":7044,"tirage":"aucune-certitude-nouvelle-44","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":45,"graine":7045,"tirage":"aucune-certitude-nouvelle-45","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]},{"id":"Club","membres":["Marie","Lea","Zoe"]}]},
++    {"numero":46,"graine":7046,"tirage":"aucune-certitude-nouvelle-46","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":47,"graine":7047,"tirage":"aucune-certitude-nouvelle-47","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":48,"graine":7048,"tirage":"aucune-certitude-nouvelle-48","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":49,"graine":7049,"tirage":"aucune-certitude-nouvelle-49","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":50,"graine":7050,"tirage":"aucune-certitude-nouvelle-50","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":51,"graine":7051,"tirage":"aucune-certitude-nouvelle-51","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":52,"graine":7052,"tirage":"aucune-certitude-nouvelle-52","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":53,"graine":7053,"tirage":"aucune-certitude-nouvelle-53","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]},{"id":"Club","membres":["Marie","Lea","Paul"]}]},
++    {"numero":54,"graine":7054,"tirage":"aucune-certitude-nouvelle-54","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":55,"graine":7055,"tirage":"aucune-certitude-nouvelle-55","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":56,"graine":7056,"tirage":"aucune-certitude-nouvelle-56","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":57,"graine":7057,"tirage":"aucune-certitude-nouvelle-57","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":58,"graine":7058,"tirage":"aucune-certitude-nouvelle-58","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]},{"id":"Club","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":59,"graine":7059,"tirage":"aucune-certitude-nouvelle-59","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":60,"graine":7060,"tirage":"aucune-certitude-nouvelle-60","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":61,"graine":7061,"tirage":"aucune-certitude-nouvelle-61","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":62,"graine":7062,"tirage":"aucune-certitude-nouvelle-62","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":63,"graine":7063,"tirage":"aucune-certitude-nouvelle-63","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":64,"graine":7064,"tirage":"aucune-certitude-nouvelle-64","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":65,"graine":7065,"tirage":"aucune-certitude-nouvelle-65","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":66,"graine":7066,"tirage":"aucune-certitude-nouvelle-66","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Zoe"]}]},
++    {"numero":67,"graine":7067,"tirage":"aucune-certitude-nouvelle-67","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":68,"graine":7068,"tirage":"aucune-certitude-nouvelle-68","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":69,"graine":7069,"tirage":"aucune-certitude-nouvelle-69","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":70,"graine":7070,"tirage":"aucune-certitude-nouvelle-70","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":71,"graine":7071,"tirage":"aucune-certitude-nouvelle-71","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":72,"graine":7072,"tirage":"aucune-certitude-nouvelle-72","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":73,"graine":7073,"tirage":"aucune-certitude-nouvelle-73","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":74,"graine":7074,"tirage":"aucune-certitude-nouvelle-74","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":75,"graine":7075,"tirage":"aucune-certitude-nouvelle-75","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":76,"graine":7076,"tirage":"aucune-certitude-nouvelle-76","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":77,"graine":7077,"tirage":"aucune-certitude-nouvelle-77","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Paul","Zoe"]},{"id":"Club","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":78,"graine":7078,"tirage":"aucune-certitude-nouvelle-78","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":79,"graine":7079,"tirage":"aucune-certitude-nouvelle-79","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":80,"graine":7080,"tirage":"aucune-certitude-nouvelle-80","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":81,"graine":7081,"tirage":"aucune-certitude-nouvelle-81","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":82,"graine":7082,"tirage":"aucune-certitude-nouvelle-82","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":83,"graine":7083,"tirage":"aucune-certitude-nouvelle-83","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":84,"graine":7084,"tirage":"aucune-certitude-nouvelle-84","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":85,"graine":7085,"tirage":"aucune-certitude-nouvelle-85","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":86,"graine":7086,"tirage":"aucune-certitude-nouvelle-86","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":87,"graine":7087,"tirage":"aucune-certitude-nouvelle-87","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":88,"graine":7088,"tirage":"aucune-certitude-nouvelle-88","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Club","membres":["Marie","Lea","Zoe"]}]},
++    {"numero":89,"graine":7089,"tirage":"aucune-certitude-nouvelle-89","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":90,"graine":7090,"tirage":"aucune-certitude-nouvelle-90","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":91,"graine":7091,"tirage":"aucune-certitude-nouvelle-91","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":92,"graine":7092,"tirage":"aucune-certitude-nouvelle-92","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":93,"graine":7093,"tirage":"aucune-certitude-nouvelle-93","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":94,"graine":7094,"tirage":"aucune-certitude-nouvelle-94","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":95,"graine":7095,"tirage":"aucune-certitude-nouvelle-95","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]},{"id":"Club","membres":["Marie","Lea","Zoe"]}]},
++    {"numero":96,"graine":7096,"tirage":"aucune-certitude-nouvelle-96","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":97,"graine":7097,"tirage":"aucune-certitude-nouvelle-97","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":98,"graine":7098,"tirage":"aucune-certitude-nouvelle-98","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":99,"graine":7099,"tirage":"aucune-certitude-nouvelle-99","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":100,"graine":7100,"tirage":"aucune-certitude-nouvelle-100","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":101,"graine":7101,"tirage":"aucune-certitude-nouvelle-101","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Zoe"]},{"id":"Club","membres":["Marie","Lea","Paul"]}]},
++    {"numero":102,"graine":7102,"tirage":"aucune-certitude-nouvelle-102","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Club","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":103,"graine":7103,"tirage":"aucune-certitude-nouvelle-103","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":104,"graine":7104,"tirage":"aucune-certitude-nouvelle-104","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":105,"graine":7105,"tirage":"aucune-certitude-nouvelle-105","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":106,"graine":7106,"tirage":"aucune-certitude-nouvelle-106","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":107,"graine":7107,"tirage":"aucune-certitude-nouvelle-107","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":108,"graine":7108,"tirage":"aucune-certitude-nouvelle-108","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":109,"graine":7109,"tirage":"aucune-certitude-nouvelle-109","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]},{"id":"Club","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":110,"graine":7110,"tirage":"aucune-certitude-nouvelle-110","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]},{"id":"Club","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":111,"graine":7111,"tirage":"aucune-certitude-nouvelle-111","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":112,"graine":7112,"tirage":"aucune-certitude-nouvelle-112","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":113,"graine":7113,"tirage":"aucune-certitude-nouvelle-113","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Club","membres":["Marie","Paul","Zoe"]}]},
++    {"numero":114,"graine":7114,"tirage":"aucune-certitude-nouvelle-114","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]},{"id":"Club","membres":["Marie","Lea","Zoe"]}]},
++    {"numero":115,"graine":7115,"tirage":"aucune-certitude-nouvelle-115","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":116,"graine":7116,"tirage":"aucune-certitude-nouvelle-116","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]},{"id":"Club","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":117,"graine":7117,"tirage":"aucune-certitude-nouvelle-117","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":118,"graine":7118,"tirage":"aucune-certitude-nouvelle-118","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":119,"graine":7119,"tirage":"aucune-certitude-nouvelle-119","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":120,"graine":7120,"tirage":"aucune-certitude-nouvelle-120","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Paul","Zoe"]}]},
++    {"numero":121,"graine":7121,"tirage":"aucune-certitude-nouvelle-121","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":122,"graine":7122,"tirage":"aucune-certitude-nouvelle-122","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":123,"graine":7123,"tirage":"aucune-certitude-nouvelle-123","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]}]},
++    {"numero":124,"graine":7124,"tirage":"aucune-certitude-nouvelle-124","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":125,"graine":7125,"tirage":"aucune-certitude-nouvelle-125","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":126,"graine":7126,"tirage":"aucune-certitude-nouvelle-126","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":127,"graine":7127,"tirage":"aucune-certitude-nouvelle-127","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":128,"graine":7128,"tirage":"aucune-certitude-nouvelle-128","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":129,"graine":7129,"tirage":"aucune-certitude-nouvelle-129","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul"]},{"id":"Club","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":130,"graine":7130,"tirage":"aucune-certitude-nouvelle-130","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":131,"graine":7131,"tirage":"aucune-certitude-nouvelle-131","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":132,"graine":7132,"tirage":"aucune-certitude-nouvelle-132","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":133,"graine":7133,"tirage":"aucune-certitude-nouvelle-133","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Paul","Zoe"]}]},
++    {"numero":134,"graine":7134,"tirage":"aucune-certitude-nouvelle-134","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Club","membres":["Marie","Paul","Zoe"]}]},
++    {"numero":135,"graine":7135,"tirage":"aucune-certitude-nouvelle-135","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":136,"graine":7136,"tirage":"aucune-certitude-nouvelle-136","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":137,"graine":7137,"tirage":"aucune-certitude-nouvelle-137","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":138,"graine":7138,"tirage":"aucune-certitude-nouvelle-138","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Lea","Paul"]},{"id":"Club","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":139,"graine":7139,"tirage":"aucune-certitude-nouvelle-139","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Zoe"]},{"id":"Club","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":140,"graine":7140,"tirage":"aucune-certitude-nouvelle-140","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":141,"graine":7141,"tirage":"aucune-certitude-nouvelle-141","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]},
++    {"numero":142,"graine":7142,"tirage":"aucune-certitude-nouvelle-142","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul","Zoe"]}]},
++    {"numero":143,"graine":7143,"tirage":"aucune-certitude-nouvelle-143","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]}]},
++    {"numero":144,"graine":7144,"tirage":"aucune-certitude-nouvelle-144","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Lea","Paul"]},{"id":"Club","membres":["Marie","Hugo","Zoe"]}]},
++    {"numero":145,"graine":7145,"tirage":"aucune-certitude-nouvelle-145","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":146,"graine":7146,"tirage":"aucune-certitude-nouvelle-146","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Zoe"]},{"id":"Club","membres":["Marie","Lea","Paul","Zoe"]}]},
++    {"numero":147,"graine":7147,"tirage":"aucune-certitude-nouvelle-147","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":148,"graine":7148,"tirage":"aucune-certitude-nouvelle-148","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Lea"]}]},
++    {"numero":149,"graine":7149,"tirage":"aucune-certitude-nouvelle-149","proches":["Hugo","Lea","Paul","Zoe"],"cercles":[{"id":"Amis","membres":["Marie","Hugo","Zoe"]},{"id":"Famille","membres":["Marie","Hugo","Lea","Paul"]}]},
++    {"numero":150,"graine":7150,"tirage":"aucune-certitude-nouvelle-150","proches":["Hugo","Lea","Paul"],"cercles":[{"id":"Amis","membres":["Marie","Lea","Paul"]},{"id":"Famille","membres":["Marie","Hugo","Paul"]}]}
++  ]
++}
+diff --git a/jeu/tests/regles/familles-du-critere.ts b/jeu/tests/regles/familles-du-critere.ts
+new file mode 100644
+index 00000000..0b63ecec
+--- /dev/null
++++ b/jeu/tests/regles/familles-du-critere.ts
+@@ -0,0 +1,85 @@
++// Les familles du critère des certitudes (texte unique du critère, articles 1 et 14 ; son avenant) : de petits mondes
++// tirés au hasard, figés dans `familles-du-critere.json` avant tout chiffre. Ce module les tire ; le fichier les garde ;
++// un test vérifie que le tirage redonne le fichier (places-du-jour.test.ts).
++//
++// Une famille : 2 ou 3 cercles (« Amis », « Famille », « Club », dans l'ordre où Marie y est entrée), 3 ou 4 proches,
++// au moins un proche dans deux cercles ; chaque cercle a trois membres au moins (règle 1 : Marie et deux proches ; sous
++// trois, il dort et n'a pas de manche, regles/cercle.ts) : une famille qui en a un plus petit est tirée à nouveau, sur
++// la même suite (`essais`). La graine de la famille g : `alea(7000 + g)` ; la table de repli du tirage (les clés qui ne
++// comptent pas) : `creerTirage('aucune-certitude-nouvelle-' + g)`. `ouvertures` ne sert qu'à l'ancien test « aucune
++// certitude nouvelle » (des ouvertures au hasard, d'avant l'article 3) ; elle n'est pas dans le fichier.
++
++import { readFileSync } from 'node:fs';
++import { alea } from './aides.ts';
++
++export const PROCHES = ['Hugo', 'Lea', 'Paul', 'Zoe', 'Yann'] as const;
++
++export type FamilleFigee = {
++  readonly numero: number;
++  readonly graine: number;
++  readonly tirage: string;
++  readonly proches: readonly string[];
++  /** Les cercles, dans l'ordre où Marie y est entrée ; leurs membres, Marie d'abord. */
++  readonly cercles: readonly { readonly id: string; readonly membres: readonly string[] }[];
++};
++
++/** La famille g, tirée. `n` force le nombre de proches (les familles à cinq proches de l'article 14). */
++export function tirerLaFamille(g: number, n?: 5): FamilleFigee & { readonly essais: number; readonly ouvertures: readonly string[] } {
++  const r = alea(7000 + g);
++  for (let essais = 1; ; essais++) {
++    const nombre = n ?? r.entier(3, 4);
++    const k = n === undefined ? r.entier(2, 3) : 3;
++    const proches = PROCHES.slice(0, nombre);
++    const ids = ['Amis', 'Famille', 'Club'].slice(0, k);
++    const dans = ids.map(() => new Set<string>());
++    for (const p of proches) {
++      const a = r.entier(0, k - 1);
++      (dans[a] as Set<string>).add(p);
++      if (r.bool(0.5)) (dans[(a + r.entier(1, k - 1)) % k] as Set<string>).add(p);
++    }
++    for (const d of dans) if (d.size === 0) d.add(r.choix(proches));
++    if (!proches.some((p) => dans.filter((d) => d.has(p)).length >= 2)) {
++      for (const d of dans.slice(0, 2)) d.add(PROCHES[0]);
++    }
++    const cercles = ids.map((id, i) => ({ id, membres: ['Marie', ...proches.filter((p) => (dans[i] as Set<string>).has(p))] }));
++    if (!cercles.every((c) => c.membres.length >= 3)) continue;
++    const ordre = [...ids].sort(() => (r.bool() ? 1 : -1));
++    return {
++      numero: g, graine: 7000 + g, tirage: `aucune-certitude-nouvelle-${g}`, proches, cercles, essais,
++      ouvertures: ordre.slice(0, r.entier(1, Math.min(2, k))),
++    };
++  }
++}
++
++/** Une chaîne à trois cercles (avenant, article 14 point 1) : un proche partagé entre le premier et le deuxième cercle,
++ *  un autre entre le deuxième et le troisième, deux proches au moins par cercle. Dans l'ordre d'entrée ; `toutOrdre` :
++ *  dans n'importe quel ordre des trois cercles (pour mémoire). */
++export function estUneChaine(f: Pick<FamilleFigee, 'cercles'>, toutOrdre = false): boolean {
++  if (f.cercles.length !== 3 || !f.cercles.every((c) => c.membres.length >= 3)) return false;
++  const ordres = toutOrdre ? [[0, 1, 2], [1, 0, 2], [0, 2, 1]] : [[0, 1, 2]];
++  return ordres.some(([i, j, l]) => {
++    const [a, b, c] = [f.cercles[i as number], f.cercles[j as number], f.cercles[l as number]].map((x) => new Set(x?.membres.slice(1)));
++    const ab = [...(a as Set<string>)].filter((p) => (b as Set<string>).has(p));
++    const bc = [...(b as Set<string>)].filter((p) => (c as Set<string>).has(p));
++    return ab.some((x) => bc.some((y) => y !== x));
++  });
++}
++
++/** Les familles du critère : 150 familles à 3 ou 4 proches ; et, s'il y a moins de dix chaînes à trois cercles parmi
++ *  elles, des familles à cinq proches (numéros 1001 et suivants) jusqu'à dix chaînes au moins (avenant). */
++export function tirerLesFamilles(): FamilleFigee[] {
++  const l = Array.from({ length: 150 }, (_v, i) => tirerLaFamille(i + 1));
++  let chaines = l.filter((f) => estUneChaine(f)).length;
++  for (let g = 1001; chaines < 10; g++) {
++    const f = tirerLaFamille(g, 5);
++    l.push(f);
++    if (estUneChaine(f)) chaines += 1;
++  }
++  return l.map(({ numero, graine, tirage, proches, cercles }) => ({ numero, graine, tirage, proches, cercles }));
++}
++
++/** Le fichier figé (avenant : « la liste des familles, graine comprise, est figée et enregistrée dans la branche avant
++ *  le premier chiffre »). */
++export const FAMILLES_FIGEES: readonly FamilleFigee[] = (JSON.parse(readFileSync(new URL('./familles-du-critere.json', import.meta.url), 'utf8')) as {
++  familles: FamilleFigee[];
++}).familles;
+diff --git a/jeu/tests/regles/places-du-jour.test.ts b/jeu/tests/regles/places-du-jour.test.ts
+index 0d0cd7b8..16bf7f87 100644
+--- a/jeu/tests/regles/places-du-jour.test.ts
++++ b/jeu/tests/regles/places-du-jour.test.ts
+@@ -25,7 +25,8 @@ import {
+   type Hasard, type Jour, type MancheServie, type PlacesDuJour, type ReponseDuJour,
+ } from '../../src/regles/index.ts';
+ import { alea, hasardEcrit, rep, texte } from './aides.ts';
+-import { rejouerLeDelai, type Evenement, type Facon } from './delai-au-hasard.ts';
++import { rejouerLeDelai, toutesLesIssues, type Evenement, type Facon } from './delai-au-hasard.ts';
++import { estUneChaine, FAMILLES_FIGEES, PROCHES, tirerLaFamille, tirerLesFamilles, type FamilleFigee } from './familles-du-critere.ts';
+ import { DIMANCHE, mondeAuHasard } from './monde-au-hasard.ts';
+ 
+ const MERCREDI = jourDeDate('2026-10-21');
+@@ -164,6 +165,172 @@ describe('Les premières secondes après 18h, sans base (D-187 point 9, construc
+   }
+ });
+ 
++describe('Le vrai refus, dans le modèle (Game design, ouvertures et refus, partie 2)', () => {
++  test('« Amis » (Léa, Hugo), « Famille » (Léa, Thomas), « Club » (Thomas, Paul) : la lecture de 18h00:05 présente « Famille » ; Thomas enregistré à 18h00:06 ; l’ouverture de « Famille » à 18h00:07 refusée avec C ; ouverte avec D-187 sans délai ; la même chose par les vraies routes (tests/socle/places-du-jour.test.ts)', () => {
++    const cercles = [cercle('Amis', ['Marie', 'Lea', 'Hugo']), cercle('Famille', ['Marie', 'Lea', 'Thomas']), cercle('Club', ['Marie', 'Thomas', 'Paul'])];
++    const h = hasardEcrit({ [`r8|Marie|${MERCREDI}|Lea|`]: ['Famille', 'Amis'], [`r8|Marie|${MERCREDI}|Thomas|`]: ['Club', 'Famille'] });
++    const e = { devineur: 'Marie', jour: MERCREDI, texte: T, cercles, reponses: reponses(['Lea', 'Thomas'], []), hasard: h };
++    const avant = vueDuCalculUnique(cercles, reponses(['Lea'], []), h);
++    assert.deepEqual([...avant.values()], ['rien', '1/Lea,Thomas', 'rien'], 'avant Thomas : seule « Famille » a des cartes');
++    const suite: Evenement[] = [{ quoi: 'enregistrer', proche: 'Thomas' }, { quoi: 'ouvrir', cercle: 'Famille' }];
++    const c = rejouerLeDelai(e, new Set(['Thomas']), suite, 'C');
++    assert.deepEqual(c.refus, ['Famille']);
++    assert.deepEqual([...c.fin.values()], ['1/Hugo,Lea', 'rien', '1/Paul,Thomas']);
++    // Sans délai, la première demande fixe tout, avant le premier événement (le modèle) : ici, la lecture de 18h00:05,
++    // avant Thomas. Léa reste dans « Famille », et Thomas, proposé dans « Famille » (la seule de ses manches qui avait
++    // des cartes), y est servi.
++    const sansDelai = rejouerLeDelai(e, new Set(['Thomas']), suite, 'sans delai');
++    assert.deepEqual(sansDelai.refus, []);
++    assert.deepEqual([...sansDelai.fin.values()], ['rien', '2/Lea,Thomas', 'rien']);
++  });
++});
++
++// Les familles de petits mondes (le test d'égalité, le futur critère, et l'ancien test « aucune certitude nouvelle ») :
++// tirées par familles-du-critere.ts, figées dans familles-du-critere.json (texte unique du critère, articles 1 et 14 ;
++// son avenant). Trois membres au moins par cercle (règle 1).
++const VALEURS = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3', 'N · R1'];
++type Famille = { numero: number; cercles: CercleDuJour[]; n: number; hasard: Hasard };
++const versLeMoteur = (f: FamilleFigee): Famille => ({
++  numero: f.numero, cercles: f.cercles.map((c) => cercle(c.id, c.membres)), n: f.proches.length, hasard: creerTirage(f.tirage),
++});
++/** La famille g de l'ancien test, avec ses ouvertures au hasard (d'avant l'article 3). */
++type AncienneFamille = Famille & { ouvertures: IdCercle[] };
++const famille = (g: number): AncienneFamille => {
++  const f = tirerLaFamille(g);
++  return { ...versLeMoteur(f), ouvertures: [...f.ouvertures] };
++};
++
++describe('Les familles du critère, figées (texte unique du critère, article 14 point 1 ; son avenant)', () => {
++  test('le fichier est ce que le tirage redonne ; chaque cercle a trois membres au moins ; 2 ou 3 cercles, 3 à 5 proches, un proche au moins dans deux cercles ; dix chaînes à trois cercles au moins', (t) => {
++    assert.deepEqual(tirerLesFamilles(), FAMILLES_FIGEES);
++    for (const f of FAMILLES_FIGEES) {
++      assert.ok(f.cercles.every((c) => c.membres.length >= 3 && c.membres[0] === 'Marie'), `famille ${f.numero}`);
++      assert.ok(f.cercles.length >= 2 && f.cercles.length <= 3 && f.proches.length >= 3 && f.proches.length <= 5, `famille ${f.numero}`);
++      assert.ok(f.proches.some((p) => f.cercles.filter((c) => c.membres.includes(p)).length >= 2), `famille ${f.numero}`);
++    }
++    const chaines = FAMILLES_FIGEES.filter((f) => estUneChaine(f));
++    t.diagnostic(`${FAMILLES_FIGEES.length} familles ; ${chaines.length} chaînes à trois cercles (${FAMILLES_FIGEES.filter((f) => estUneChaine(f, true)).length} dans un ordre quelconque des cercles) : ${chaines.map((f) => f.numero).join(', ')}`);
++    assert.ok(chaines.length >= 10);
++  });
++});
++
++/** La vue finale du calcul unique (sans places, toutes les réponses tenues pour enregistrées), au format de
++ *  `rejouerLeDelai` : par cercle, le nombre de cartes et les visages, ou le statut (« rien », « endormi »). */
++function vueDuCalculUnique(cercles: readonly CercleDuJour[], reponsesDuJour: ReadonlyMap<IdMembre, ReponseDuJour>, h: Hasard): Map<IdCercle, string> {
++  return new Map(servirLaJournee({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles, reponses: reponsesDuJour, curseursVus: new Map(), hasard: h })
++    .map((m) => [m.cercle, m.statut === 'cartes' ? `${m.cartes.length}/${[...m.visages].sort().join(',')}` : m.statut]));
++}
++/** Les cercles éveillés de Marie où se trouve `p`. */
++const sesCercles = (cercles: readonly CercleDuJour[], p: IdMembre) => cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === 'Marie') && c.membres.some((m) => m.id === p));
++const visagesDeLaVue = (fin: ReadonlyMap<IdCercle, string>, c: IdCercle) => (fin.get(c) ?? '').split('/')[1]?.split(',') ?? [];
++const aDesCartes = (fin: ReadonlyMap<IdCercle, string>, c: IdCercle) => /^[1-9]/.test(fin.get(c) ?? '');
++/** Les proches partagés proposés nulle part alors qu'une de mes manches où ils se trouvent a des cartes (texte unique,
++ *  article 9, second compte), dans une vue finale. */
++function partagesNullePart(cercles: readonly CercleDuJour[], fin: ReadonlyMap<IdCercle, string>): IdMembre[] {
++  const proches = [...new Set(cercles.filter((c) => c.eveille && c.membres.some((m) => m.id === 'Marie')).flatMap((c) => c.membres.map((m) => m.id)))].filter((p) => p !== 'Marie');
++  return proches.filter((p) => {
++    const siens = sesCercles(cercles, p);
++    return siens.length >= 2 && siens.some((c) => aDesCartes(fin, c.id)) && !siens.some((c) => visagesDeLaVue(fin, c.id).includes(p));
++  });
++}
++/** La position d'un proche dans une vue finale, les genres « il n'a pas répondu » de l'article 7 : 1, proposé nulle part
++ *  alors qu'une de mes manches où il se trouve a des cartes ; 2, toutes ses manches sautées ; 3, son visage dans une
++ *  manche montrée ; 4, autre. Une manche de la vue finale a des cartes ou est sautée : 4 ne peut pas arriver ; le test
++ *  d'égalité le vérifie (texte unique, article 14 point 1). */
++function positionDansLaVue(cercles: readonly CercleDuJour[], fin: ReadonlyMap<IdCercle, string>, p: IdMembre): 1 | 2 | 3 | 4 {
++  const siens = sesCercles(cercles, p);
++  if (siens.some((c) => aDesCartes(fin, c.id) && visagesDeLaVue(fin, c.id).includes(p))) return 3;
++  if (siens.length > 0 && siens.every((c) => fin.get(c.id) === 'rien')) return 2;
++  if (siens.some((c) => aDesCartes(fin, c.id))) return 1;
++  return 4;
++}
++
++describe('Le test d’égalité (texte unique du critère, article 10, dans le délai ; la piste du calcul unique)', () => {
++  // Sans réponse en vol ni tardive, dans tous les mondes, tous les tirages et tous les horaires : la vue finale de C est
++  // celle du calcul unique ; aucun proche partagé n'est proposé nulle part alors qu'une de mes manches où il se trouve a
++  // des cartes (article 9, second compte). Les familles (trois membres au moins par cercle), chaque combinaison sans
++  // réponse en vol ni tardive (pas de réponse, ou une réponse enregistrée avant 18h : 2^n mondes), toutes les issues des
++  // tirages qui comptent (`toutesLesIssues`). La référence : le calcul unique, avec la même issue.
++  //
++  // Les horaires (article 3). Sans réponse en vol ni tardive, rien ne change entre deux demandes du délai que les
++  // ouvertures et les validations de Marie : un horaire ne compte que par la suite de ses ouvertures. Ils se ramènent à :
++  // - aucune ouverture pendant le délai (H6 bis, quand le premier envoi n'a pas atteint le serveur : le renvoi de
++  //   18h00:31 est après le délai) ;
++  // - la manche présentée, et rien d'autre pendant le délai (H6 bis, quand le premier envoi l'a atteint et que sa
++  //   réponse s'est perdue : le renvoi de 18h00:31 reçoit « déjà », après le délai) ;
++  // - la manche présentée, puis ce que présente chaque réponse (H1, H4, H5, H5 bis, H6 ; une vieille lecture de
++  //   l'onglet présente la même manche qu'une neuve ; le renvoi de H6 reçoit « déjà » ou ouvre, et sa réponse est
++  //   suivie) : la réponse d'une ouverture est un Aujourd'hui neuf, qui peut présenter une autre manche pas encore
++  //   ouverte (delai-au-hasard.ts, `suivre`) ;
++  // - la manche présentée, validée, puis ce que présente la réponse (H2, H3) ;
++  // - le cercle K de la veille, puis ce que présente la réponse ou la relecture (H7, H7 bis ; K est chacun de mes
++  //   cercles ; un K sans cartes est refusé).
++  // Les fins a et b ne diffèrent que par l'heure du calcul d'après le délai (18h01, ou 18h00:22) : sans réponse tardive,
++  // il a les mêmes réponses. C'est un contrôle de construction (article 10), à part du critère.
++  type Horaire = { nom: string; suite: (ids: readonly IdCercle[]) => Evenement[][] };
++  const HORAIRES: readonly Horaire[] = [
++    { nom: 'aucune ouverture (H6 bis, le premier envoi perdu)', suite: () => [[]] },
++    { nom: 'la manche présentée, puis rien pendant le délai (H6 bis, le premier envoi reçu, sa réponse perdue)', suite: () => [[{ quoi: 'etape', seule: true }]] },
++    { nom: 'la manche présentée, et ce que sa réponse présente (H1, H4, H5, H5 bis, H6)', suite: () => [[{ quoi: 'etape' }]] },
++    { nom: 'la manche présentée, validée, puis la suivante (H2, H3)', suite: () => [[{ quoi: 'etape' }, { quoi: 'valider' }]] },
++    { nom: 'le cercle K de la veille, puis la manche présentée (H7, H7 bis)', suite: (ids) => ids.map((k) => [{ quoi: 'envoyer', cercle: k }]) },
++  ];
++  type Mesure = { couples: number; mondes: Set<string>; ecarts: string[]; nullePart: string[]; paires: Set<string>; autres: string[] };
++  const mesures = new Map<string, Mesure>();
++  const mesurer = (h: Horaire): Mesure => {
++    const deja = mesures.get(h.nom);
++    if (deja !== undefined) return deja;
++    const m: Mesure = { couples: 0, mondes: new Set(), ecarts: [], nullePart: [], paires: new Set(), autres: [] };
++    for (const f of FAMILLES_FIGEES.map(versLeMoteur)) {
++      const g = f.numero;
++      const ids = f.cercles.map((c) => c.id);
++      let etats: (0 | 1)[][] = [[]];
++      for (let i = 0; i < f.n; i++) etats = etats.flatMap((e) => [[...e, 0 as const], [...e, 1 as const]]);
++      for (const e of etats) {
++        const reponsesDuJour = new Map<IdMembre, ReponseDuJour>(PROCHES.slice(0, f.n).flatMap((p, i) => (e[i] === 1 ? [[p, { reponse: rep(VALEURS[i] as string) }] as const] : [])));
++        for (const suite of h.suite(ids)) {
++          const ici = `famille ${g}, ${e.join('')}, ${suite.map((x) => ('cercle' in x ? `${x.quoi} ${x.cercle}` : x.quoi)).join(' puis ') || 'rien'}`;
++          for (const { c, unique } of toutesLesIssues(f.hasard, (t) => ({
++            c: rejouerLeDelai({ devineur: 'Marie', jour: MERCREDI, texte: T, cercles: f.cercles, reponses: reponsesDuJour, hasard: t }, new Set(), suite, 'C').fin,
++            unique: vueDuCalculUnique(f.cercles, reponsesDuJour, t),
++          }))) {
++            m.couples += 1;
++            if (JSON.stringify([...c]) !== JSON.stringify([...unique])) {
++              m.mondes.add(`${g}:${e.join('')}`);
++              m.ecarts.push(`${ici} : C ${JSON.stringify([...c])}, calcul unique ${JSON.stringify([...unique])}`);
++            }
++            const np = partagesNullePart(f.cercles, c);
++            if (np.length > 0) m.nullePart.push(`${ici} : ${np.join(', ')}`);
++            for (const p of np) m.paires.add(`${g}:${e.join('')}:${p}`);
++            for (const p of PROCHES.slice(0, f.n)) if (positionDansLaVue(f.cercles, c, p) === 4) m.autres.push(`${ici} : ${p}`);
++          }
++        }
++      }
++    }
++    mesures.set(h.nom, m);
++    return m;
++  };
++  // Deux ouvertures pendant le délai (H1 et les autres qui suivent la réponse, H2, H3, H7) : la seconde est calculée
++  // autour de la première (les places qu'elle a fixées), et R8 place les proches partagés l'un après l'autre : un proche
++  // déjà placé ne compte plus ailleurs, ce qui peut changer le choix d'un proche placé avant lui (la cause 2 du rapport
++  // sur les certitudes). Une manche placée avant celle qu'on vient d'ouvrir peut ainsi gagner des cartes ; la réponse à
++  // l'ouverture la présente, et l'interface l'ouvre aussitôt (tests/socle/places-du-jour.test.ts). La piste ne joue
++  // qu'après le délai : elle ne rattrape pas une manche déjà ouverte. Ces tests attendent une décision (rapport de
++  // Back-end, « le refus, la piste et le test d'égalité »).
++  const EN_ATTENTE = { todo: 'en attente de décision : la piste ne joue qu’après le délai ; la seconde ouverture du délai est calculée autour de la première (rapport de Back-end)' };
++  for (const h of HORAIRES) {
++    const deux = h.nom.includes('H1') || h.nom.includes('H2') || h.nom.includes('H7');
++    test(`${h.nom} : la vue finale de C est celle du calcul unique ; aucun proche partagé proposé nulle part`, deux ? EN_ATTENTE : {}, (t) => {
++      const m = mesurer(h);
++      t.diagnostic(`${m.couples} couples (monde, issue du tirage), ${m.ecarts.length} écarts dans ${m.mondes.size} mondes, ${m.nullePart.length} vues avec un proche partagé proposé nulle part (${m.paires.size} paires monde, proche), ${m.autres.length} positions « autre »`);
++      assert.deepEqual(m.autres.slice(0, 3), [], 'la position « autre » (article 7) ne peut pas arriver');
++      assert.ok(m.couples > 1000, `${m.couples} couples (monde, tirage)`);
++      assert.deepEqual({ ecarts: m.ecarts.length, nullePart: m.nullePart.length }, { ecarts: 0, nullePart: 0 },
++        `${[...m.ecarts.slice(0, 2), ...m.nullePart.slice(0, 2)].join(' ; ')}`);
++    });
++  }
++});
++
+ describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2, et le jugement du critère, partie 4 ; D-011, D-065 point 1)', () => {
+   // Des familles de petits mondes tirés au hasard : dans une famille, les mêmes cercles (deux ou trois, trois ou quatre
+   // proches, au moins un dans deux cercles), le même tirage, les mêmes manches qui s'ouvrent pendant le délai (une ou deux,
+@@ -186,28 +353,6 @@ describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2,
+   //
+   // L'ancien critère (contre le code d'avant D-187, monde par monde) n'est plus un critère : ses chiffres sont dans le
+   // rapport de Back-end (C : 302 certitudes gagnées, 3 465 perdues, sur 31 833).
+-  const PROCHES = ['Hugo', 'Lea', 'Paul', 'Zoe'];
+-  const VALEURS = ['TD · R1', 'D · R2', 'F · R4', 'TF · R3'];
+-  type Famille = { cercles: CercleDuJour[]; n: number; ouvertures: IdCercle[]; hasard: Hasard };
+-  function famille(g: number): Famille {
+-    const r = alea(7000 + g);
+-    const n = r.entier(3, 4);
+-    const k = r.entier(2, 3);
+-    const ids = ['Amis', 'Famille', 'Club'].slice(0, k);
+-    const dans = ids.map(() => new Set<string>());
+-    for (const p of PROCHES.slice(0, n)) {
+-      const a = r.entier(0, k - 1);
+-      (dans[a] as Set<string>).add(p);
+-      if (r.bool(0.5)) (dans[(a + r.entier(1, k - 1)) % k] as Set<string>).add(p);
+-    }
+-    for (const d of dans) if (d.size === 0) d.add(r.choix(PROCHES.slice(0, n)));
+-    if (!PROCHES.slice(0, n).some((p) => dans.filter((d) => d.has(p)).length >= 2)) {
+-      for (const d of dans.slice(0, 2)) d.add(PROCHES[0] as string);
+-    }
+-    const cercles = ids.map((id, i) => cercle(id, ['Marie', ...PROCHES.slice(0, n).filter((p) => (dans[i] as Set<string>).has(p))]));
+-    const ordre = [...ids].sort(() => (r.bool() ? 1 : -1));
+-    return { cercles, n, ouvertures: ordre.slice(0, r.entier(1, Math.min(2, k))), hasard: creerTirage(`aucune-certitude-nouvelle-${g}`) };
+-  }
+   /** 0 : pas de réponse ; 1 : enregistrée avant 18h ; 2 : en vol (enregistrée pendant le délai, après les ouvertures). */
+   type Etats = readonly (0 | 1 | 2)[];
+   const combinaisons = (n: number, valeurs: readonly (0 | 1 | 2)[]): Etats[] => {
+@@ -216,7 +361,7 @@ describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2,
+     return l;
+   };
+   type Ecran = { readonly cle: string; readonly fin: ReadonlyMap<IdCercle, string> };
+-  function ecran(f: Famille, etats: Etats, facon: Facon): Ecran {
++  function ecran(f: AncienneFamille, etats: Etats, facon: Facon): Ecran {
+     const noms = PROCHES.slice(0, f.n);
+     const reponses = new Map<IdMembre, ReponseDuJour>(noms.flatMap((p, i) => (etats[i] === 0 ? [] : [[p, { reponse: rep(VALEURS[i] as string) }] as const])));
+     const tard = new Set(noms.filter((_p, i) => etats[i] === 2));
+@@ -227,7 +372,7 @@ describe('Aucune certitude nouvelle (Game design : la réponse sur V2, partie 2,
+   type Genre = 'manche sautée' | 'cartes égales aux visages' | 'autre';
+   /** Le genre d'une certitude (Game design, partie 2) : une manche sautée (tous les cercles du proche sans carte : il
+    *  n'a pas répondu) ; une manche qui a autant de cartes que de visages, dont le sien (il a répondu) ; autre. */
+-  function genre(f: Famille, fin: ReadonlyMap<IdCercle, string>, p: string, aRepondu: boolean): Genre {
++  function genre(f: AncienneFamille, fin: ReadonlyMap<IdCercle, string>, p: string, aRepondu: boolean): Genre {
+     const siens = f.cercles.filter((c) => c.membres.some((m) => m.id === p));
+     if (!aRepondu && siens.every((c) => fin.get(c.id) === 'rien')) return 'manche sautée';
+     if (aRepondu && siens.some((c) => {
+-- 
+2.43.0
+
