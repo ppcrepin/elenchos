@@ -585,6 +585,25 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       assert.ok(!s.journal.some((l) => l.includes('"evenement":"erreur"')), s.journal.join('\n'));
     });
 
+    // Écrit à l'aveugle le 1er janvier 2027 (aucune base là où il a été écrit ; revue de code du soir sans texte, constat 4).
+    // Le lot inventé couvre 63 jours : la ligne du lundi (le texte qui s'ouvre ce dimanche à 18h) est retirée le temps
+    // du test, puis remise.
+    test('D-198 · la révélation du dimanche sans texte à son 18h : `sansTexte` vrai ; la ligne remise, faux', async () => {
+      s.horloge.regler(A_PARIS(JOUR(6), 18, 12));
+      const lundi = JOUR(7);
+      const ligne = (await base.admin.query<{ texte_id: string }>('SELECT texte_id FROM calendrier WHERE jour = $1', [lundi])).rows[0];
+      assert.ok(ligne, 'la ligne du lundi');
+      await base.admin.query('DELETE FROM calendrier WHERE jour = $1', [lundi]);
+      try {
+        const r = await revelation('Marie');
+        assert.equal(r.sansTexte, true);
+        assert.equal(r.jour, JOUR(6));
+      } finally {
+        await base.admin.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [lundi, ligne.texte_id]);
+      }
+      assert.equal((await revelation('Marie')).sansTexte, false);
+    });
+
     test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine », une fois vus annoncés, ou au 18h suivant (D-115 point 22)', async () => {
       const leCercle = async (quand: Date) => {
         s.horloge.regler(quand);

@@ -10,13 +10,17 @@
 // puis le dit pendant celui du mardi (« Pas de nouveau texte à 18h. »).
 
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type pg from 'pg';
 import type { FichierTextes } from '../../src/contrat.ts';
-import { cleDeFormes, controlerLot, estBloquant, type EntreeDuRegistre, type RegistreDesEntrees } from '../../src/serveur/controles-textes.ts';
+import { cleDeFormes, controlerLot, ecrireEntrees, estBloquant, type EntreeDuRegistre, type RegistreDesEntrees } from '../../src/serveur/controles-textes.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { importerLot, jourDuGel, MARGE_DU_GEL_MS, soirFigeVide, type ResultatImport } from '../../src/serveur/textes.ts';
 import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
+import { controlerLesTextes, lireHeureDeMiseEnLigne, optionsDeLaLigne, repeterLImport, textesALHeurePres } from '../../outils/controle-textes.ts';
 
 const P = '2026-12-22'; // mardi
 const COMPLET = lotInvente({ jours: 63, premierJour: P });
@@ -207,4 +211,65 @@ test('C21, sans base : un texte déclaré sauté avant son jour passe s’il vie
   assert.deepEqual(motifs({ ...commun, jourDuGel: '2026-12-28' }), [], 'le 30, deux jours de jeu après le 28');
   assert.deepEqual(motifs(commun), ['sauté avant son jour'], 'sans le gel, la règle d’avant');
   assert.deepEqual(motifs({ ...commun, jourDuGel: '2026-12-27' }), ['sauté avant son jour'], 'trois jours de jeu : trop tôt');
+});
+
+// --- La répétition avant la mise en ligne (outils/controle-textes.ts ; revue de code, constat 3) ----------------------
+
+test('la répétition, sans base : les textes que l’import sauterait à l’heure prévue, le même calcul que l’import', async () => {
+  const lundi = instantParis('2026-12-28', 10, 0);
+  assert.deepEqual(repeterLImport(L20, L7, null, P, instantParis('2026-12-27', 17, 0)), []);
+  assert.deepEqual(repeterLImport(L20, L7, null, P, instantParis('2026-12-27', 17, 45)), [idDuRang(8)]);
+  assert.deepEqual(repeterLImport(L20, L7, null, P, lundi), [idDuRang(8)]);
+  assert.deepEqual(repeterLImport(L20, L7, null, P, instantParis('2026-12-30', 10, 0)), [idDuRang(8), idDuRang(9)]);
+  // Ce que dit la répétition, l'import le fait.
+  for (const quand of [instantParis('2026-12-27', 17, 0), lundi, instantParis('2026-12-30', 10, 0)]) {
+    const b = await apresLeLancement();
+    const r = await b.importer(L20, quand);
+    assert.equal(sautes(r), repeterLImport(L20, L7, null, P, quand).length, quand.toISOString());
+  }
+  // Un rang déjà sauté au registre n'est pas au calendrier de la base.
+  assert.deepEqual(repeterLImport(L20, L8, registre(L8, [8]), P, instantParis('2026-12-29', 10, 0)), [idDuRang(8)]);
+  // La fenêtre : le dimanche 27 entre 17h15 et 18h05, le texte du mardi 18h dépend de l'heure exacte ; hors fenêtre, rien.
+  assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 17, 20)), [idDuRang(8)]);
+  assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 18, 4)), [idDuRang(8)]);
+  assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 17, 14)), []);
+  assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 18, 5)), []);
+  assert.deepEqual(textesALHeurePres(L20, L20, null, P, instantParis('2026-12-27', 17, 20)), [], 'rien de nouveau : rien ne dépend de l’heure');
+  assert.equal(lireHeureDeMiseEnLigne('2026-12-27T17:45')?.getTime(), instantParis('2026-12-27', 17, 45).getTime());
+  for (const mal of ['2026-12-27 17:45', '2026-12-32T10:00', '2026-12-27T24:00', '2026-12-27T17:60', '']) assert.equal(lireHeureDeMiseEnLigne(mal), null, mal);
+});
+
+test('la répétition, en ligne de commande : l’heure prévue, les sautés attendus et déclarés ; l’outil échoue si l’import serait refusé, ou dans la fenêtre', () => {
+  const dossier = mkdtempSync(join(tmpdir(), 'backend-gel-'));
+  try {
+    const fLot = join(dossier, 'lot.json');
+    const fEnLigne = join(dossier, 'en-ligne.json');
+    writeFileSync(fLot, JSON.stringify(L20));
+    writeFileSync(fEnLigne, JSON.stringify(L7));
+    const lancer = (heure: string, sautesAuxRangs: number[]) => {
+      writeFileSync(join(dossier, 'entrees.json'), ecrireEntrees(registre(L20, sautesAuxRangs)));
+      return controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', heure, '--lot-en-ligne', fEnLigne]));
+    };
+    const tot = lancer('2026-12-27T10:00', []);
+    assert.deepEqual(tot.problemes, []);
+    assert.ok(tot.lignes.includes('  Mise en ligne prévue le 2026-12-27 à 10:00 (heure de Paris) : textes sautés attendus [], déclarés au registre [].'), tot.lignes.join('\n'));
+    // Le lundi à 10h, sans le sauté déclaré : l'import serait refusé.
+    const tard = lancer('2026-12-28T10:00', []);
+    assert.equal(tard.problemes.length, 1);
+    assert.match(tard.problemes[0] as string, /l’import serait refusé \(C21\) : sautés attendus \[T11\], déclarés \[\]/);
+    assert.deepEqual(lancer('2026-12-28T10:00', [8]).problemes, [], 'déclaré : l’import passe');
+    // Déclaré trop tôt (une mise en ligne avancée au dimanche matin) : refusé aussi.
+    assert.match(lancer('2026-12-27T10:00', [8]).problemes.join(' '), /sautés attendus \[\], déclarés \[T11\]/);
+    // Dans la fenêtre : l'outil échoue, quel que soit le registre.
+    assert.ok(lancer('2026-12-27T17:20', []).problemes.some((x) => x.includes('entre 17h15 et 18h05') && x.includes('[T11]')));
+    assert.ok(lancer('2026-12-27T17:50', [8]).problemes.some((x) => x.includes('entre 17h15 et 18h05')));
+    // Les options mal données.
+    assert.match(controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-27'])).problemes.join(''), /pas une heure valide/);
+    assert.match(controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-27T10:00'])).problemes.join(''), /--lot-en-ligne/);
+    // Une base vide (le tout premier import) : rien n'est figé.
+    assert.deepEqual(controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-28T10:00', '--lot-en-ligne', 'aucun'])).problemes
+      .filter((x) => x.includes('serait refusé')), []);
+  } finally {
+    rmSync(dossier, { recursive: true, force: true });
+  }
 });

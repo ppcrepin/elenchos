@@ -21,7 +21,7 @@ import {
   type EntreeDuRegistre, type LecturesDesEntrees, type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { ajouterJours, instantParis, jourDeJeu } from '../src/serveur/horloge.ts';
-import { jourDeJeuDuRang, RACINE_DU_JEU } from '../src/serveur/textes.ts';
+import { jourDeJeuDuRang, jourDuGel, RACINE_DU_JEU } from '../src/serveur/textes.ts';
 import { lotDeLancement, lotInvente } from './lot-invente.ts';
 
 export const P = '2027-02-15';
@@ -58,6 +58,9 @@ export type Cas = {
   readonly declarations: DeclarationsDuCas | null;
   readonly premierJour: string;
   readonly jourDeJeuImport: string | null;
+  /** Le jour de jeu du gel des soirs vides (D-198 point 7 ; controles-textes.ts, `OptionsControle.jourDuGel`) ; absent :
+   *  la règle d'avant, un texte sauté doit avoir son jour ouvert. */
+  readonly jourDuGel?: string;
   readonly lectures?: LecturesDesEntrees;
   readonly attendu: readonly string[];
 };
@@ -533,6 +536,24 @@ export function casCommuns(): Cas[] {
     explication: 'Le même lot, contrôlé à 17h59 : le jour de T35 n’est pas ouvert, il ne peut pas être sauté.',
     attendu: [`bloquant|${idDuRang(32)}|entrees|sauté avant son jour`],
   });
+  // Le gel des soirs vides (D-198 point 7 ; revue de code du soir sans texte, constat 5) : un texte déclaré sauté dont le
+  // jour n'est pas ouvert passe s'il vient au plus deux jours de jeu après le jour du gel.
+  ajouter({
+    nom: 'saute-fige-par-le-gel', lot: ySaute, jourDeJeuImport: avant18h(ajouterJours(P, 31)),
+    jourDuGel: jourDuGel(instantParis(ajouterJours(P, 31), 17, 59)),
+    avant: registreDe(ySaute, 31), declarees: { sautes: [idDuRang(32)] },
+    explication: 'Le même lot, contrôlé à 17h59 avec le jour du gel (« jourDuGel », le jour de jeu une demi-heure plus tard) : '
+      + 'le soir de T35 est figé vide, sa déclaration passe, il n’est ni jugé ni compté ; T36 passe.',
+    attendu: [],
+  });
+  ajouter({
+    nom: 'saute-hors-du-gel', lot: ySaute, jourDeJeuImport: jourDeJeu(instantParis(ajouterJours(P, 29), 10, 0)),
+    jourDuGel: jourDuGel(instantParis(ajouterJours(P, 29), 10, 0)),
+    avant: registreDe(ySaute, 31), declarees: { sautes: [idDuRang(32)] },
+    explication: 'Le même lot, contrôlé à 10h deux jours plus tôt : le jour de T35 vient trois jours de jeu après celui du gel, '
+      + 'il ne peut pas encore être sauté.',
+    attendu: [`bloquant|${idDuRang(32)}|entrees|sauté avant son jour`],
+  });
   const yNonDeclare = saute([21, 24, 26], 'rejete');
   ajouter({
     nom: 'saute-juge-avant-ouverture', lot: yNonDeclare, jourDeJeuImport: avant18h(ajouterJours(P, 31)), entrees: registreDe(yNonDeclare, 31),
@@ -711,7 +732,8 @@ export function casEnJson(c: Cas): unknown {
   const recrits = textes.filter((t) => !egalJson(reduit(t), depart.get(t.id))).sort((a, b) => (a.id < b.id ? -1 : 1));
   return {
     nom: c.nom, explication: c.explication, jours: c.jours, reserves: c.reserves, premierJour: c.premierJour,
-    jourDeJeuImport: c.jourDeJeuImport, lectures: c.lectures ?? null, entrees: c.entrees === null ? null : JSON.parse(c.entrees),
+    jourDeJeuImport: c.jourDeJeuImport, ...(c.jourDuGel === undefined ? {} : { jourDuGel: c.jourDuGel }),
+    lectures: c.lectures ?? null, entrees: c.entrees === null ? null : JSON.parse(c.entrees),
     ...(c.declarations === null ? {} : { declarations: { avant: JSON.parse(c.declarations.avant), ...c.declarations.declarees } }),
     textes: recrits.map(reduit),
     attendu: {
@@ -748,7 +770,9 @@ export function fichierDesCas(): string {
       + 'ses refus (« identifiant : raison »), la variante stricte, et les rangs retirés dans la passe (« rangsRetires »), qui '
       + 'restent placés pour C21 sans être écrits au registre. Un outil qui rejoue la déclaration part de « avant » ; un outil qui '
       + 'ne la rejoue pas lit « entrees » et compte « rangsRetires » comme placés. Les jours ouverts sont ceux du jour de jeu de '
-      + 'l’import. La phrase fixe est inventée.',
+      + 'l’import. Un cas peut donner « jourDuGel » (absent sinon ; D-198 point 7, le gel des soirs vides) : un texte déclaré '
+      + 'sauté dont le jour n’est pas ouvert passe alors s’il vient au plus deux jours de jeu après ce jour-là ; sans lui, il '
+      + 'est « sauté avant son jour ». La phrase fixe est inventée.',
     base: lotDeBase.map(reduit),
     clesDeBase: Object.fromEntries(lotDeBase.filter((t) => t.role === 'jour').map((t) => [t.id, cleDeFormes(t, null)])),
   };
@@ -774,10 +798,12 @@ export function lotDuCas(c: { jours: number; reserves: number; textes: readonly 
 /** Rejoue un cas : les constats de C21, écrits comme dans les cas. Avec des déclarations, elles s'appliquent d'abord au
  *  registre d'avant (`registreDuCas`), comme dans l'outil. */
 export function rejouer(lot: FichierTextes, entrees: string | null,
-  o: { premierJour: string; jourDeJeuImport: string | null; lectures?: LecturesDesEntrees | null; declarations?: DeclarationsDuCas | null }): string[] {
+  o: { premierJour: string; jourDeJeuImport: string | null; jourDuGel?: string | null; lectures?: LecturesDesEntrees | null;
+    declarations?: DeclarationsDuCas | null }): string[] {
   const { registre } = registreDuCas(lot, entrees, o);
   const v = controlerLot(lot, {
     premierJour: o.premierJour, jourDeJeuImport: o.jourDeJeuImport, ...(o.lectures ? { lectures: o.lectures } : {}),
+    ...(o.jourDuGel ? { jourDuGel: o.jourDuGel } : {}),
     ...(entrees === null && !o.declarations ? {} : { entrees: registre }),
   });
   return v.constats.filter((x) => x.controle === 'C21').map(ecrit);
