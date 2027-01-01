@@ -21,7 +21,6 @@
 // - aucune couleur nouvelle : les tirets et les mots sont en gris (`--muted`), sans halo (D-012, D-128).
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
@@ -702,12 +701,13 @@ describe('les fichiers de mots d’avant, avec les écrans d’aujourd’hui : l
   // Dans Chrome, pendant le chevauchement d'une mise en ligne, une page peut recevoir les écrans nouveaux et un fichier de
   // mots d'avant. Simulé ici dans la page embarquée (le code des écrans est le même) : les trois fichiers de mots du soir
   // sans texte servis tels qu'ils étaient avant ce travail (`a888708f`), puis après le premier commit des écrans
-  // (`335b6c77`, sans la fin seule ni la phrase courte du refus), lus dans l'historique du dépôt.
+  // (`335b6c77`, sans la fin seule ni la phrase courte du refus). Copiés comme données figées
+  // (donnees/mots-d-avant/<commit>/, une ligne de provenance en tête) : un clone peu profond n'a pas ces commits.
   const FICHIERS = ['textes/repondre.js', 'textes/deviner.js', 'textes/revelation.js'];
   const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
   const remplacer = (commit: string) => FICHIERS.map((fichier) => ({
     fichier, de: readFileSync(join(PUBLIC, fichier), 'utf8'),
-    par: execFileSync('git', ['show', `${commit}:jeu/public/${fichier}`], { cwd: PUBLIC, encoding: 'utf8' }),
+    par: readFileSync(join(import.meta.dirname, 'donnees', 'mots-d-avant', commit, fichier), 'utf8'),
   }));
   const SEULE = jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien', soirSansTexte: true });
   const propre = async (o: PageOuverte, cas: string) => {
