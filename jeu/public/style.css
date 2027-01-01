@@ -676,7 +676,17 @@ button.listrow { cursor: pointer; min-height: 44px; }
      44 px de cible (`.opt`), et « Aucune de ces raisons » son écart */
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opts { gap: 3px; }
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opt { padding-block: 5px; }
-  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
+  /* Le soir sans texte, sous 700 px de haut (soir-sans-texte-trois-reponses-da.md, partie 2 ; revue de code des écrans,
+     constat 2) : 25 px repris sur l'attente, sans couleur, sans mot, sans rien cacher, sans corps de police changé, les
+     cibles de 44 px gardées.
+     a. « Voir mon portrait › » : sa cible de 44 px déborde sur la phrase du jour au-dessus et sur la marge basse du corps
+        (8 px) au-dessous, comme « Revoir la révélation › » dans l'en-tête ; jamais plus de −8 px en bas, où elle tombe au
+        pixel dans cette marge quand le lien est le dernier du corps (13 px) ;
+     b. la ligne de la carte se colle au compte à rebours, d'un bloc avec lui (8 px) ;
+     c. la carte : 10 px en haut, 8 en bas (4 px). */
+  [data-ecran="en_attendant"] .phrase-du-jour > .link { margin-block: -9px -8px; }
+  [data-ecran="en_attendant"] .soiree .ligne-du-soir { margin-top: -6px; line-height: 1.3; }
+  [data-ecran="en_attendant"] .soiree { padding-top: 10px; padding-bottom: 8px; }
 }
 
 /* Les Réglages en deux écrans (D-115, point 3 ; mots-jeu-entier.md, partie 6.1 ; lot 7) : la rangée des cercles, leurs

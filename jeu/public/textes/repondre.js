@@ -61,9 +61,11 @@ export const REPONDRE = Object.freeze({
      *  cadre : `annonceVeille` pendant le jour de jeu qui finit 24 h avant le premier soir vide d'une série
      *  (`Aujourdhui.annonceSansTexte` ; `{Jour}` : le jour en lettres, avec une majuscule) ; `pasDeNouveauTexte` pendant
      *  le jour de jeu dont le 18h n'a pas de texte (`Repere.soirSansTexte`), sous « Révélation à 18h, dans … », ou seule,
-     *  en grand, à la place de « Nouveau texte à 18h, dans … », qui serait faux. Jamais les deux ensemble. */
-    annonceVeille: '{Jour} à 18h, pas de nouveau texte.',
-    pasDeNouveauTexte: 'Pas de nouveau texte à 18h.',
+     *  en grand, à la place de « Nouveau texte à 18h, dans … », qui serait faux. Jamais les deux ensemble. L'espace
+     *  entre « à » et « 18h » est insécable, comme dans `rienARepondre.aDixHuit` : « 18h. » seul sur une ligne se lirait
+     *  comme un titre (soir-sans-texte-trois-reponses-da.md, partie 3). */
+    annonceVeille: '{Jour} à\u00a018h, pas de nouveau texte.',
+    pasDeNouveauTexte: 'Pas de nouveau texte à\u00a018h.',
     /** En haut de l'attente d'un jour de jeu sans texte à répondre (`Repere.rienARepondre`), sous la frise, dans le style
      *  de « Rien à deviner… » : `aDixHuit` quand le 18h qui vient a un texte et que la carte dit « Révélation à 18h,
      *  dans … » ; `pourLInstant` dans tous les autres cas. L'espace entre « à » et « 18h » est insécable (la Direction
@@ -110,5 +112,8 @@ export const REPONDRE = Object.freeze({
      *  joueur (D-198 point 5). Le bouton reste : il parle du message en général. */
     abonneSansRendezVous: 'C’est fait.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
+    /** Le refus, à la même condition que `abonneSansRendezVous` : « Ouvre Elenchos après 18h pour la révélation. » est
+     *  coupée, rien ne l'attend ce soir-là ; rien n'est ajouté (soir-sans-texte-phrase-du-refus-ux.md, partie 2). */
+    refuseSansRendezVous: 'Pas de message, c’est noté. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
   }),
 });

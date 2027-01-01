@@ -478,12 +478,17 @@ export const FRISE_LIGNE_OBJET = false;
  *   Deviner sans rien (« – » dans un rond en tirets, jamais barré, verbe en gris, filets doubles de part et d'autre),
  *   et VoiceOver lit « Rien à répondre. », jamais « fait » ni « à venir ». Le serveur envoie alors `repondre: 'fait'` :
  *   pour l'allumage du rond de 18h, `rien` compte comme `fait` (partie 2, le point de code) ;
- * - `objets.sansTexte` (l'écran le tire de `soirSansTexte`, quand rien ne se révèle) : sous le rond de 18h, « Pas de
- *   texte » en gris, le rond en tirets gris de 2 px, « 18h » gardé dedans, jamais allumé ni halo : un rond creux
- *   promettrait quelque chose à 18h. VoiceOver lit « Pas de nouveau texte à 18h. ». Aucune couleur nouvelle.
+ * - `objets.sansTexte` (l'écran le tire de `soirSansTexte`, quand rien ne se révèle) : sous le rond de 18h, le mot
+ *   « Pas de texte » (`objets.soir`, choisi par l'écran), et VoiceOver lit « Pas de nouveau texte à 18h. » ; le rond
+ *   ne s'allume jamais ;
+ * - `objets.tirets` (l'attente seulement, avec `sansTexte`) : le rond en tirets gris de 2 px, « 18h » gardé dedans, le
+ *   mot en gris, sans halo : sur l'attente, l'écran sait que rien n'arrive à 18h pour ce joueur. Sur Répondre, il ne
+ *   sait pas encore ce qui se révèle : le rond reste creux, à double filet, le mot à l'encre, comme « Nouveau texte » ;
+ *   seul le mot change (soir-sans-texte-trois-reponses-da.md, partie 1 ; revue de code, constat 4). Aucune couleur
+ *   nouvelle.
  * @param {Repere} r
  * @param {MotsFrise} mots
- * @param {{ objetRien: string, soir: string, objetSoir: string, sansTexte?: boolean }} objets
+ * @param {{ objetRien: string, soir: string, objetSoir: string, sansTexte?: boolean, tirets?: boolean }} objets
  */
 export function repere(r, mots, objets) {
   /** @param {string} etat */
@@ -493,6 +498,7 @@ export function repere(r, mots, objets) {
   // L'état dessiné de Répondre : `rien` un jour de jeu sans texte, sinon celui du contrat.
   const repondre = r.rienARepondre === true ? 'rien' : r.repondre;
   const sansTexte = objets.sansTexte === true;
+  const tirets = sansTexte && objets.tirets === true;
   const lu = [
     t(mots.lu.debut),
     r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
@@ -521,7 +527,7 @@ export function repere(r, mots, objets) {
       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
       station(repondre, rond(repondre, '2'), mots.repondre, objetRepondre),
       // La troisième station porte l'heure dans son rond, et ce qui arrive sous le rond (« Révélation »).
-      station(sansTexte ? 'soir sans-texte' : soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
+      station(tirets ? 'soir sans-texte' : soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }

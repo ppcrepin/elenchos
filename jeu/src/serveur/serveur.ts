@@ -313,8 +313,12 @@ export function creerServeur(d: DependancesServeur): Server {
     res.end(octets);
   }
 
-  function erreur(res: ServerResponse, code: CodeErreur, maintenant: Date, route?: Route): void {
-    envoyer(res, STATUTS[code], { ok: false, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), erreur: code }, route);
+  /** `sansTexte` : ce que porte `rien_a_reveler`, rendu par son gestionnaire (routeur.ts, `ErreurServie`). */
+  function erreur(res: ServerResponse, code: CodeErreur, maintenant: Date, route?: Route, sansTexte?: boolean): void {
+    envoyer(res, STATUTS[code], {
+      ok: false, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), erreur: code,
+      ...(sansTexte !== undefined ? { sansTexte } : {}),
+    }, route);
   }
 
   /** Une route `/api/` ou `/dev/`. Rend la route pour le journal. */
@@ -462,16 +466,16 @@ export function creerServeur(d: DependancesServeur): Server {
       maintenant, session, lecture: estUneLecture(route as NomRoute),
       ...(porte === 'web' ? { porte } : {}), ...(fabrication !== undefined ? { fabrication } : {}), ...(ecrans !== undefined ? { ecrans } : {}),
     };
-    let r: { donnees: unknown } | { erreur: CodeErreur };
+    let r: { donnees: unknown } | { erreur: CodeErreur; sansTexte?: boolean };
     try {
-      r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur }>)(ctx, envoi);
+      r = await (servie.traiter as (c: Contexte, e: unknown) => Promise<{ donnees: unknown } | { erreur: CodeErreur; sansTexte?: boolean }>)(ctx, envoi);
     } catch (e) {
       rendreLAccord();
       throw e;
     }
     if ('erreur' in r) {
       rendreLAccord();
-      erreur(res, r.erreur, maintenant, route);
+      erreur(res, r.erreur, maintenant, route, r.sansTexte);
     }
     else envoyer(res, 200, { ok: true, fabricationMinimale: config.fabricationMinimale, horloge: horlogeDe(maintenant), donnees: r.donnees }, route);
     return route;

@@ -9,9 +9,13 @@
 //   garde la minuterie de 18h ; « C'est fait. » sans « À 18h. » quand rien ne part ;
 // - Répondre : « Rien à deviner : pas de texte hier. » (`EtapeRepondre.hierSansTexte`), un seul bandeau ;
 // - la fin de la révélation : « Pas de nouveau texte après cette révélation. » et « Continuer » (`Revelation.sansTexte`) ;
-// - les champs sont facultatifs : une réponse sans eux, ou avec eux à faux, donne l'écran d'avant (le même DOM) ;
+//   la fin seule, sans révélation : « Pas de nouveau texte pour l'instant. » et « Continuer » (`sansTexte` dans
+//   l'enveloppe de `rien_a_reveler`) ;
+// - la minuterie de 18h : la phrase s'en va à 18h ; la relecture qui échoue montre le bandeau du réseau, et le retour au
+//   premier plan relit ; le refus du message sans « Ouvre Elenchos après 18h… » quand rien ne part ;
+// - les champs sont facultatifs : une réponse sans eux, ou avec eux à faux, donne le même DOM ;
 // - chaque écran d'un bloc, sans défiler (D-112), en 375 × 667 (zone sûre de 20 px), en 320 × 568 (avec la barre d'état
-//   de 20 px de l'application, le cas le plus serré), sur l'iPhone 15 et un Android de 360 × 780 ; en 320 × 568, le seul
+//   de 20 px de l'application, le cas le plus serré), sur l'iPhone 15, un Android de 360 × 780, et Chrome en 360 × 640 ; en 320 × 568, le seul
 //   cas rare combiné de la Direction artistique défile de moins de 30 px, bouton visible (précision du 24 décembre à
 //   D-112) ;
 // - aucune couleur nouvelle : les tirets et les mots sont en gris (`--muted`), sans halo (D-012, D-128).
@@ -72,12 +76,19 @@ const SE: Format = { nom: 'iPhone SE 375 × 667', taille: 'iphoneSE', ecran: { w
 const SE1: Format = { nom: 'iPhone SE (2016) 320 × 568, barre d’état de 20 px', taille: 'iphoneSE', ecran: { width: 320, height: 568 }, zones: { top: 20, bottom: 0 } };
 const I15: Format = { nom: 'iPhone 15 393 × 852', taille: 'iphone15', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
 const A360: Format = { nom: 'Android 360 × 780', taille: 'iphone15', ecran: { width: 360, height: 780 }, zones: null, web: true };
+/** Sous le plancher de D-112, mesuré à la demande d'UX et de la Direction artistique : Chrome en 360 × 640. */
+const A640: Format = { nom: 'Android 360 × 640 (sous le plancher)', taille: 'iphone15', ecran: { width: 360, height: 640 }, zones: null, web: true };
 
 /** Ouvre le jeu sur `a` (ou sur la révélation `rev`, ouverte d'elle-même). `journal` : les routes demandées. */
-async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apresDemande?: 'accepte'; defi?: boolean; rev?: Revelation;
-  journal?: string[]; horloge?: { instant: string; bascule: string } } = {}): Promise<PageOuverte> {
+/** `apres` : à partir de l'instant `des` (horloge du test, `Date.now()`), le serveur répond `a` et `horloge` (le jour
+ *  suivant), ou ne répond plus (`a: null`, le réseau coupé). `rien` : la révélation s'ouvre d'elle-même et le serveur
+ *  répond `rien_a_reveler`, avec `sansTexte` à cette valeur (`undefined` : sans le champ, un serveur d'avant). */
+async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; rev?: Revelation;
+  journal?: string[]; horloge?: { instant: string; bascule: string }; theme?: 'clair' | 'sombre';
+  apres?: { des: number; a: Aujourdhui | null; horloge?: { instant: string; bascule: string } }; rien?: { sansTexte?: boolean };
+  web?: { notifications?: 'refusees'; depuisLIcone?: boolean } } = {}): Promise<PageOuverte> {
   const f = o.format ?? SE;
-  let aOuvrir = o.rev !== undefined;
+  let aOuvrir = o.rev !== undefined || o.rien !== undefined;
   const etat = (): Etat => ({
     session: 'compte', parcours: { etape: 'jeu' }, accordAJour: true, revelationAOuvrir: aOuvrir, annonces: [],
     defi: o.defi ? { invitant: THOMAS, faits: 3 } : null,
@@ -86,10 +97,18 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apre
   });
   const api = (d: Demande) => {
     o.journal?.push(d.route);
+    const suite = o.apres !== undefined && Date.now() >= o.apres.des ? o.apres : null;
+    if (suite !== null && suite.a === null && (d.route === 'GET /api/etat' || d.route === 'GET /api/aujourdhui')) return null;
     switch (d.route) {
-      case 'GET /api/etat': return enveloppe(etat(), o.horloge ?? {});
-      case 'GET /api/aujourdhui': return enveloppe(a, o.horloge ?? {});
-      case 'GET /api/revelation': return o.rev ? enveloppe(o.rev) : erreur('rien_a_reveler', 409);
+      case 'GET /api/etat': return enveloppe(etat(), suite?.horloge ?? o.horloge ?? {});
+      case 'GET /api/aujourdhui': return enveloppe(suite?.a ?? a, suite?.horloge ?? o.horloge ?? {});
+      case 'GET /api/revelation': {
+        if (o.rev) return enveloppe(o.rev);
+        // Le serveur relu dirait qu'il n'y a plus rien à ouvrir.
+        aOuvrir = false;
+        const r = erreur('rien_a_reveler', 409);
+        return o.rien?.sansTexte === undefined ? r : { ...r, corps: { ...r.corps, sansTexte: o.rien.sansTexte } };
+      }
       case 'POST /api/vu': aOuvrir = false; return enveloppe({ note: true });
       case 'POST /api/abonnement': case 'POST /api/abonnement/web': return enveloppe({ abonne: true });
       case 'POST /api/repondre/ouvrir': case 'POST /api/geste': case 'POST /api/deviner/ouvrir': case 'POST /api/revelation/etape': return enveloppe({ note: true });
@@ -97,9 +116,12 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apre
     }
   };
   const p = f.web
-    ? await ouvrirPage({ porte: 'web', taille: 'android360', theme: 'clair', api, web: { jeton: 'C'.repeat(43), notifications: o.accord === 'deja' ? 'accordees' : 'a_demander' } })
-    : await ouvrirPage({ taille: f.taille, theme: 'clair', ecran: f.ecran, api,
-      pont: { jeton: 'j'.repeat(43), accord: o.accord === 'deja' ? 'granted' : 'prompt', ...(o.apresDemande ? { accordApresDemande: 'granted' as const } : {}) } });
+    ? await ouvrirPage({ porte: 'web', taille: 'android360', theme: o.theme ?? 'clair', api,
+      web: { jeton: 'C'.repeat(43), notifications: o.web?.notifications ?? (o.accord === 'deja' ? 'accordees' : 'a_demander'),
+        ...(o.web?.depuisLIcone ? { depuisLIcone: true } : {}) } })
+    : await ouvrirPage({ taille: f.taille, theme: o.theme ?? 'clair', ecran: f.ecran, api,
+      pont: { jeton: 'j'.repeat(43), accord: o.accord === 'deja' ? 'granted' : 'prompt',
+        ...(o.apresDemande ? { accordApresDemande: o.apresDemande === 'accepte' ? 'granted' as const : 'denied' as const } : {}) } });
   if (f.web) await p.page.setViewportSize(f.ecran);
   if (f.zones) {
     const cdp = await p.contexte.newCDPSession(p.page);
@@ -136,7 +158,7 @@ const style = (page: Page, sel: string, props: string[]) => page.evaluate(`(() =
   return Object.fromEntries(${JSON.stringify(props)}.map((p) => [p, s.getPropertyValue(p)])); })()`) as Promise<Record<string, string>>;
 
 describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise-da.md, parties 2 et 4)', () => {
-  const CAS: { cas: string; ecran: string; a: Aujourdhui; stations: string[]; ronds: string[]; verbes: string[]; lu: string; allume: number | null }[] = [
+  const CAS: { cas: string; ecran: string; a: Aujourdhui; stations: string[]; ronds: string[]; verbes: string[]; lu: string; allume: number | null; creux?: true }[] = [
     { cas: 'l’attente d’un jour sans texte, des cartes ce soir', ecran: 'en_attendant', a: jourSansTexte(),
       stations: ['station fait', 'station rien', 'station soir prochaine'], ronds: ['', '–', '18h'], verbes: ['Deviner', 'Répondre', 'Révélation'],
       lu: 'Ta journée. Deviner : fait. Rien à répondre. Révélation à 18h.', allume: 2 },
@@ -154,9 +176,15 @@ describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise
     { cas: 'Deviner un jour sans texte : Répondre en tirets, « Révélation » reste, éteinte', ecran: 'deviner', a: deviner({ rienARepondre: true, soirSansTexte: true }),
       stations: ['station en_cours', 'station rien', 'station soir'], ronds: ['1', '–', '18h'], verbes: ['Deviner', 'Répondre', 'Révélation'],
       lu: 'Ta journée. Deviner : en cours. Rien à répondre. Révélation à 18h.', allume: 0 },
-    { cas: 'Répondre sans rien à deviner, un soir sans texte : « Pas de texte »', ecran: 'repondre', a: repondre({}, { repere: rep({ deviner: 'rien', repondre: 'en_cours', soirSansTexte: true }) }),
-      stations: ['station rien', 'station en_cours', 'station soir sans-texte'], ronds: ['–', '2', '18h'], verbes: ['Deviner', 'Répondre', 'Pas de texte'],
-      lu: 'Ta journée. Rien à deviner. Répondre : en cours. Pas de nouveau texte à 18h.', allume: 1 },
+    // Sur Répondre, l'écran ne sait pas encore ce qui se révèle : le rond creux de « Nouveau texte », seul le mot change ;
+    // les tirets et le gris restent à l'attente (soir-sans-texte-trois-reponses-da.md, partie 1 ; revue, constat 4).
+    { cas: 'Répondre sans rien à deviner, un soir sans texte : « Pas de texte » sous le rond creux', ecran: 'repondre', a: repondre({}, { repere: rep({ deviner: 'rien', repondre: 'en_cours', soirSansTexte: true }) }),
+      stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', '18h'], verbes: ['Deviner', 'Répondre', 'Pas de texte'],
+      lu: 'Ta journée. Rien à deviner. Répondre : en cours. Pas de nouveau texte à 18h.', allume: 1, creux: true },
+    { cas: 'Répondre dans un cercle de moins de trois, un soir sans texte : le rond creux aussi', ecran: 'repondre',
+      a: repondre({ rienADeviner: 'pour_l_instant_moins_de_trois' }, { bandeau: 'cercle_incomplet', repere: rep({ deviner: 'rien', repondre: 'en_cours', soirSansTexte: true }) }),
+      stations: ['station rien', 'station en_cours', 'station soir'], ronds: ['–', '2', '18h'], verbes: ['Deviner', 'Répondre', 'Pas de texte'],
+      lu: 'Ta journée. Rien à deviner. Répondre : en cours. Pas de nouveau texte à 18h.', allume: 1, creux: true },
     { cas: 'Répondre après Deviner, un soir sans texte : des cartes se révèlent, « Révélation »', ecran: 'repondre',
       a: repondre({ rienADeviner: null }, { repere: rep({ repondre: 'en_cours', soirSansTexte: true }) }),
       stations: ['station fait', 'station en_cours', 'station soir'], ronds: ['', '2', '18h'], verbes: ['Deviner', 'Répondre', 'Révélation'],
@@ -186,6 +214,15 @@ describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise
           assert.deepEqual([s['border-top-style'], s['border-top-width'], s['box-shadow']], ['dashed', '2px', 'none'], sel);
           assert.equal(s['border-top-color'], await o.page.evaluate(`(() => { const e = document.createElement('i'); e.style.color = ${JSON.stringify(gris)}; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`), sel);
         }
+        if (x.creux) {
+          // Le dessin de « Nouveau texte » : ni tirets ni gris, le mot à l'encre, comme la station d'un soir ordinaire.
+          const s = await style(o.page, '.frise .station.soir .rond-etape', ['border-top-style', 'box-shadow']);
+          assert.notEqual(s['border-top-style'], 'dashed');
+          assert.equal(s['box-shadow'], 'none');
+          const verbe = await style(o.page, '.frise .station.soir .verbe', ['color']);
+          const encre = await style(o.page, '.frise .station.en_cours .verbe', ['color']);
+          assert.equal(verbe.color, encre.color, 'le mot à l’encre, pas en gris');
+        }
         if ((await o.page.locator('.frise .station.sans-texte').count()) > 0) {
           const s = await style(o.page, '.frise .station.sans-texte .rond-etape', ['font-family', 'font-weight', 'color']);
           assert.ok(s['font-family']?.startsWith('Alegreya,') || s['font-family']?.startsWith('"Alegreya"'), s['font-family']);
@@ -201,6 +238,40 @@ describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise
       }
     });
   }
+});
+
+describe('le thème sombre : le rond en tirets et la ligne de la carte (revue de code, constat 8)', () => {
+  test('les tirets de 2 px et le mot dans le gris de l’écran sombre ; la ligne de la carte dans le gris de la carte', async () => {
+    for (const [a, ligne] of [
+      [attente({ compteARebours: 'nouveau_texte', ceSoir: null }, { repere: rep({ deviner: 'rien', soirSansTexte: true }) }), null],
+      [attente({}, { repere: rep({ soirSansTexte: true }) }), 'Pas de nouveau texte à 18h.'],
+      [attente({}, { annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }), 'Jeudi à 18h, pas de nouveau texte.'],
+    ] as const) {
+      const o = await ouvrir(a, { accord: 'deja', theme: 'sombre' });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        await posee(o.page);
+        const gris = await o.page.evaluate(`(() => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.querySelector('section.ecran')).getPropertyValue('--muted').trim();
+          document.querySelector('section.ecran').append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`) as string;
+        const fond = await o.page.evaluate("getComputedStyle(document.body).backgroundColor") as string;
+        assert.notEqual(fond, 'rgb(255, 255, 255)', 'le thème sombre est bien posé');
+        if (ligne === null) {
+          const s = await style(o.page, '.frise .station.sans-texte .rond-etape', ['border-top-style', 'border-top-width', 'border-top-color', 'box-shadow', 'color']);
+          assert.deepEqual([s['border-top-style'], s['border-top-width'], s['box-shadow']], ['dashed', '2px', 'none']);
+          assert.equal(s['border-top-color'], gris);
+          assert.equal((await style(o.page, '.frise .station.sans-texte .verbe', ['color'])).color, gris);
+        } else {
+          assert.deepEqual((await carte(o.page)).ligne, [ligne]);
+          // La carte garde sa palette du soir, dans les deux thèmes : son gris, jamais le caramel.
+          assert.equal((await style(o.page, '.soiree .ligne-du-soir', ['color'])).color, 'rgb(184, 172, 162)');
+        }
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
+    }
+  });
 });
 
 describe('l’attente d’un soir sans texte (D-198 points 4 et 5 ; soir-sans-texte-ux-final.md, parties 1 et 3)', () => {
@@ -224,6 +295,10 @@ describe('l’attente d’un soir sans texte (D-198 points 4 et 5 ; soir-sans-te
       rien: RIEN, timer: ['Nouveau texte à 18h, dans 8 h 00'], rebours: ['Nouveau texte à 18h, dans 8 h 00'], ligne: [], question: null },
     { cas: 'un jour sans texte suivi d’un soir vide : « s’ouvre à 18h », puis l’annonce', a: jourSansTexte({}, {}, { annonceSansTexte: { date: '2027-01-20', jour: 'mercredi' } }),
       rien: RIEN_18H, timer: ['Révélation à 18h, dans 8 h 00'], rebours: ['Révélation à 18h, dans 8 h 00'], ligne: ['Mercredi à 18h, pas de nouveau texte.'], question: 'Qui avait dit quoi ?' },
+    { cas: 'la veille sans révélation : « Nouveau texte à 18h, dans … » et l’annonce ensemble', a: attente({ compteARebours: 'nouveau_texte', ceSoir: null }, { repere: rep({ deviner: 'rien' }), annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }),
+      rien: null, timer: ['Nouveau texte à 18h, dans 8 h 00'], rebours: ['Nouveau texte à 18h, dans 8 h 00'], ligne: ['Jeudi à 18h, pas de nouveau texte.'], question: null },
+    { cas: 'une annonce sans jour lisible : pas de ligne, l’attente se dessine (revue, constat 5)', a: attente({}, { annonceSansTexte: { date: '2027-01-21' } as never }),
+      rien: null, timer: ['Révélation à 18h, dans 8 h 00'], rebours: ['Révélation à 18h, dans 8 h 00'], ligne: [], question: 'Qui avait dit quoi ?' },
     { cas: 'une réponse incohérente, l’annonce et le soir vide ensemble : une seule ligne, celle de ce soir', a: attente({}, { repere: rep({ soirSansTexte: true }), annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }),
       rien: null, timer: ['Révélation à 18h, dans 8 h 00'], rebours: ['Révélation à 18h, dans 8 h 00'], ligne: [PAS], question: 'Qui avait dit quoi ?' },
   ];
@@ -251,9 +326,13 @@ describe('l’attente d’un soir sans texte (D-198 points 4 et 5 ; soir-sans-te
         }
         if (x.ligne.length > 0) {
           // La ligne de la carte : petite, dans le gris de la carte, centrée, en romain, jamais le caramel du compte à rebours.
+          // En 375 × 667 (sous 700 px de haut), collée au compte à rebours, d'interligne 1,3 (soir-sans-texte-trois-reponses-da.md,
+          // partie 2, règle b).
           const s = await style(o.page, '.soiree .ligne-du-soir', ['font-size', 'line-height', 'color', 'text-align', 'font-style', 'margin-top']);
-          assert.deepEqual([s['font-size'], s['line-height'], s.color, s['text-align'], s['font-style'], s['margin-top']], ['13.6px', '19.72px', 'rgb(184, 172, 162)', 'center', 'normal', '0px']);
+          assert.deepEqual([s['font-size'], s['line-height'], s.color, s['text-align'], s['font-style'], s['margin-top']], ['13.6px', '17.68px', 'rgb(184, 172, 162)', 'center', 'normal', '-6px']);
           assert.equal(await o.page.locator('.soiree .ligne-du-soir[role]').count(), 0);
+          // « à » et « 18h » liés par une espace insécable (même rapport, partie 3).
+          assert.ok((await o.page.locator('.soiree .ligne-du-soir').textContent())?.includes('à\u00a018h'));
         }
         if (x.timer.length === 0) {
           // À la place du compte à rebours, dans son style sans question : en grand, à l'encre de la carte.
@@ -321,28 +400,113 @@ describe('l’attente d’un soir sans texte (D-198 points 4 et 5 ; soir-sans-te
     }
   });
 
-  test('sans compte à rebours, l’attente garde sa minuterie : à 18h, l’état est relu, une fois', async () => {
-    // Le serveur dit 16h59 et 57 s, bascule à 17h00 : dans 3 s.
+  /** 16h59 et 57 s au serveur, bascule à 17h00 (18h à Paris) : dans 3 s. Le jour suivant : 18h et 1 s, bascule le
+   *  lendemain ; son 18h a un texte (« Nouveau texte à 18h, dans 23 h 59 »). */
+  const H = { instant: '2026-12-16T16:59:57.000Z', bascule: '2026-12-16T17:00:00.000Z' };
+  const LENDEMAIN = { instant: '2026-12-16T17:00:01.000Z', bascule: '2026-12-17T17:00:00.000Z' };
+  const SAMEDI = jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien', soirSansTexte: true });
+  const DIMANCHE = jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien' }, { jour: 'jeudi' });
+
+  test('sans compte à rebours, l’attente garde sa minuterie : à 18h, l’état est relu une fois, et la phrase s’en va', async () => {
     const journal: string[] = [];
     const etats = () => journal.filter((x) => x === 'GET /api/etat').length;
-    const o = await ouvrir(jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien', soirSansTexte: true }),
-      { accord: 'deja', journal, horloge: { instant: '2026-12-16T16:59:57.000Z', bascule: '2026-12-16T17:00:00.000Z' } });
+    // Le serveur sert le jour suivant dès 2,5 s : la relecture de 18h (à 3 s) le reçoit.
+    const o = await ouvrir(SAMEDI, { accord: 'deja', journal, horloge: H, apres: { des: Date.now() + 2500, a: DIMANCHE, horloge: LENDEMAIN } });
     try {
       await attendreEcran(o.page, 'en_attendant');
       const avant = etats();
-      assert.equal(await o.page.locator('[role="timer"]').count(), 0);
+      assert.deepEqual(await carte(o.page), { timer: [], rebours: [PAS], ligne: [] });
       await o.page.waitForTimeout(1200);
       assert.equal(etats(), avant, 'rien avant 18h');
       const fin = Date.now() + 6000;
       while (etats() === avant && Date.now() < fin) await o.page.waitForTimeout(100);
-      assert.ok(etats() > avant, 'l’état relu à 18h');
-      // Une fois par bascule : la réponse relue porte la même bascule, déjà passée ; rien ne tourne en rond.
-      const apres = etats();
+      assert.equal(etats(), avant + 1, 'l’état relu à 18h');
+      // L'écran redessiné dit le jour suivant : la phrase est partie, le compte à rebours du texte qui s'ouvre est là.
+      await o.page.locator('.soiree [role="timer"]').waitFor({ timeout: 3000 });
+      const c = await carte(o.page);
+      assert.deepEqual(c.rebours, c.timer);
+      assert.match(c.timer[0] ?? '', /^Nouveau texte à 18h, dans 2[34] h \d\d$/);
+      assert.equal((await o.page.locator('section.ecran').innerText()).includes('Pas de nouveau texte'), false);
+      assert.deepEqual((await o.page.locator('.rien-a-repondre').allInnerTexts()).map(un), [RIEN]);
+      // La nouvelle bascule est dans 24 h : plus aucune relecture.
       await o.page.waitForTimeout(2500);
-      assert.ok(etats() <= apres + 1, `${etats() - avant} relectures`);
+      assert.equal(etats(), avant + 1, `${etats() - avant} relectures`);
       assert.deepEqual(o.erreurs, []);
     } finally {
       await o.fermer();
+    }
+  });
+
+  test('à 18h, une relecture qui rend la même bascule, déjà passée : l’état n’est relu qu’une fois (la garde de `zeroPour`)', async () => {
+    const journal: string[] = [];
+    const etats = () => journal.filter((x) => x === 'GET /api/etat').length;
+    const o = await ouvrir(SAMEDI, { accord: 'deja', journal, horloge: H });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      const avant = etats();
+      const fin = Date.now() + 7000;
+      while (etats() === avant && Date.now() < fin) await o.page.waitForTimeout(100);
+      assert.equal(etats(), avant + 1, 'l’état relu à 18h');
+      await o.page.waitForTimeout(2500);
+      assert.equal(etats(), avant + 1, `${etats() - avant} relectures`);
+      assert.deepEqual(o.erreurs, []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('à 18h, la relecture échoue : ce que voit le joueur, puis le retour au premier plan relit (revue de code, constat 7)', async () => {
+    const journal: string[] = [];
+    const etats = () => journal.filter((x) => x === 'GET /api/etat').length;
+    const coupure = { des: Date.now() + 2500, a: null as Aujourdhui | null, horloge: LENDEMAIN };
+    const o = await ouvrir(SAMEDI, { accord: 'deja', journal, horloge: H, apres: coupure });
+    try {
+      await attendreEcran(o.page, 'en_attendant');
+      const avant = etats();
+      const fin = Date.now() + 6000;
+      while (etats() === avant && Date.now() < fin) await o.page.waitForTimeout(100);
+      assert.equal(etats(), avant + 1, 'l’état relu à 18h');
+      // Le serveur ne répond pas : l'écran du dernier état reçu reste, avec le bandeau du réseau dans l'en-tête (N18).
+      await o.page.waitForSelector('.hd > .reseau-entete', { timeout: 3000 });
+      const bandeau = un(await o.page.locator('.hd > .reseau-entete').innerText());
+      assert.equal(bandeau, 'Elenchos ne répond pas. Réessaie dans un moment.');
+      assert.deepEqual((await carte(o.page)).rebours, [PAS], 'la phrase reste, sous le bandeau');
+      // Le serveur revient ; le joueur ramène l'application au premier plan : l'état est relu, le jour suivant dessiné.
+      coupure.a = DIMANCHE;
+      const relus = etats();
+      await o.page.evaluate(`globalThis.__fauxPont.emettre('App', 'resume', {})`);
+      await o.page.locator('.soiree [role="timer"]').waitFor({ timeout: 3000 });
+      assert.ok(etats() > relus, 'relu au retour au premier plan');
+      assert.match((await carte(o.page)).timer[0] ?? '', /^Nouveau texte à 18h, dans 2[34] h \d\d$/);
+      assert.equal(await o.page.locator('.hd > .reseau-entete').count(), 0, 'le bandeau est parti');
+      // Seules erreurs : les demandes coupées, que le navigateur note.
+      assert.deepEqual(o.erreurs.filter((e) => !e.endsWith('net::ERR_CONNECTION_FAILED')), []);
+    } finally {
+      await o.fermer();
+    }
+  });
+
+  test('après le refus du message, un soir où rien ne part : la phrase sans « Ouvre Elenchos après 18h… », sur iPhone et dans Chrome', async () => {
+    const SEULE = jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien', soirSansTexte: true });
+    const ORDINAIRE = attente({}, { repere: rep({ soirSansTexte: true }) });
+    for (const [a, format, web, dit] of [
+      [SEULE, SE, undefined, 'Pas de message, c’est noté. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.'],
+      [ORDINAIRE, SE, undefined, 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.'],
+      [SEULE, A360, {}, 'Pas de message, c’est noté. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.'],
+      [SEULE, A360, { depuisLIcone: true }, 'Pas de message, c’est noté. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.'],
+      [ORDINAIRE, A360, {}, 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.'],
+    ] as const) {
+      const o = await ouvrir(a, { format, apresDemande: 'refuse', ...(web ? { web: { notifications: 'refusees' as const, ...web } } : {}) });
+      try {
+        await attendreEcran(o.page, 'en_attendant');
+        await o.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+        await o.page.locator('.soiree-message p.p[role="status"]').waitFor({ timeout: 3000 });
+        assert.equal(un(await o.page.locator('.soiree-message p.p[role="status"]').innerText()), dit);
+        assert.deepEqual(await verifierEcran(o.page), []);
+        assert.deepEqual(o.erreurs, []);
+      } finally {
+        await o.fermer();
+      }
     }
   });
 });
@@ -402,7 +566,39 @@ describe('la fin de la révélation qu’aucun texte ne suit (D-198 point 5)', (
   }
 });
 
-describe('les champs sont facultatifs : sans eux, ou à faux, l’écran d’avant', () => {
+describe('rien à révéler, la révélation ouverte d’elle-même : la fin seule lit `sansTexte` (revue de code, constat 1)', () => {
+  for (const [cas, rien, titre, bouton] of [
+    ['sansTexte : « Pas de nouveau texte pour l’instant. » et « Continuer »', { sansTexte: true }, 'Pas de nouveau texte pour l’instant.', 'Continuer'],
+    ['sansTexte à faux : la fin d’avant', { sansTexte: false }, 'Et maintenant, la question d’aujourd’hui.', 'Jouer'],
+    ['sans le champ (un serveur d’avant) : la fin d’avant', {}, 'Et maintenant, la question d’aujourd’hui.', 'Jouer'],
+  ] as const) {
+    for (const f of [SE, SE1]) {
+      test(`${f.nom}, ${cas}`, async () => {
+        const o = await ouvrir(attente(), { format: f, rien, accord: 'deja' });
+        try {
+          await attendreEcran(o.page, 'revelation_fin');
+          await posee(o.page);
+          assert.equal(un(await o.page.locator('section.ecran h1').innerText()), titre);
+          assert.deepEqual((await o.page.locator('section.ecran .bas button').allInnerTexts()).map(un), [bouton]);
+          // Aucune révélation n'a été montrée : ni « Le texte et ses sources », ni « après cette révélation ».
+          assert.equal(await o.page.getByText('Le texte et ses sources').count(), 0);
+          assert.deepEqual(await pli(o.page), { deborde: 0, caches: [] });
+          assert.deepEqual(await verifierEcran(o.page), []);
+          await o.page.getByRole('button', { name: bouton }).click();
+          await attendreEcran(o.page, 'en_attendant');
+          assert.deepEqual(o.erreurs, []);
+        } finally {
+          await o.fermer();
+        }
+      });
+    }
+  }
+});
+
+// Ce bloc compare le nouveau code à lui-même, « sans les champs » contre « champs à faux » : il prouve que les deux
+// donnent le même DOM, et qu'aucune marque du soir sans texte n'y paraît. Que ce soit l'écran d'avant ce travail tient
+// par la lecture du code (revue de code, partie 1) et par les tests d'avant, qui passent sans changement (constat 8).
+describe('les champs sont facultatifs : sans eux ou à faux, le même écran, sans aucune marque du soir sans texte', () => {
   /** L'écran, son compte à rebours vidé (il tourne) et la garde des boutons ôtée (l'heure de leur arrivée). */
   const dom = (page: Page) => page.evaluate(`(() => { const c = document.querySelector('section.ecran').cloneNode(true);
     c.querySelectorAll('[role="timer"]').forEach((e) => { e.textContent = ''; });
@@ -452,8 +648,12 @@ describe('d’un bloc, sans défiler (D-112) : les états nouveaux', () => {
     { cas: 'la veille, 1.13, le vote, le message, la phrase du jour de 100 signes, le défi, l’annonce « Mercredi »',
       a: incomplet({}, {}, { jour: 'mardi', annonceSansTexte: { date: '2027-01-20', jour: 'mercredi' } }), defi: true },
     { cas: 'Répondre : « Rien à deviner : pas de texte hier. », « Pas de texte » dans la frise', a: repondre({ hierSansTexte: true }, { repere: rep({ deviner: 'rien', repondre: 'en_cours', soirSansTexte: true }) }), ecran: 'repondre' },
+    // La règle a de la Direction artistique : la cible de « Voir mon portrait › » déborde de 8 px sous elle ; dernier du
+    // corps (personne n'a encore joué), elle tombe au pixel dans la marge basse du corps, sans rien faire défiler.
+    { cas: 'la phrase du jour en dernier : « Voir mon portrait › » au bord du corps', a: attente({ dejaJoue: [] }) },
+    { cas: 'la phrase du jour en dernier, l’annonce en plus', a: attente({ dejaJoue: [] }, { annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }) },
   ];
-  for (const f of [SE, SE1, I15, A360]) {
+  for (const f of [SE, SE1, I15, A360, A640]) {
     test(`${f.nom} : ${ETATS.length} états, rien sous le pli${f === SE1 ? ' (le cas rare combiné : moins de 30 px, bouton visible)' : ''}`, async (t) => {
       for (const x of ETATS) {
         // La veille de 1.13 avec la phrase du jour et un défi défile déjà aujourd'hui en 320 × 568, sans l'annonce : mesuré,

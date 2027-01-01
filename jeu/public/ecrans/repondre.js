@@ -398,11 +398,13 @@ const SIGNE_INFOS = 'ⓘ';
  *  l'onglet.
  *  `rienAffiche` est typographiée ici : la ligne des 5 secondes est posée telle quelle, comme tout avis, et le « ? »
  *  pouvait passer seul à la ligne (revue des corrections de l'intégration 1, remarque 7). Seule l'espace qui le précède
- *  change, en fine insécable. @param {PorteWeb} web */
-export function phrasesDuMessage(web) {
+ *  change, en fine insécable. `sansRendezVous` : la phrase du refus sans « Ouvre Elenchos après 18h pour la
+ *  révélation. » (`blocMessage`). @param {PorteWeb} web @param {boolean} [sansRendezVous] */
+export function phrasesDuMessage(web, sansRendezVous = false) {
   const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
   return {
-    refuse: icone ? W.message.refuseIcone : W.message.refuse,
+    refuse: sansRendezVous ? (icone ? W.message.refuseIconeSansRendezVous : W.message.refuseSansRendezVous)
+      : icone ? W.message.refuseIcone : W.message.refuse,
     rienAffiche: t(icone ? W.message.rienAfficheIcone : W.message.rienAffiche),
   };
 }
@@ -456,7 +458,8 @@ export function rendreLeBoutonDuMessage() {
  *  (`rendreLeBoutonDuMessage`) : rien ne s'ouvre sans un nouveau toucher (intégration 3, les deux côtés gardés).
  *
  *  `sansRendezVous` : la carte dit « Pas de nouveau texte à 18h. » seule, rien ne part ce soir-là pour ce joueur ; après
- *  l'abonnement, « C'est fait. » sans « À 18h. » (D-198 point 5).
+ *  le toucher, « C'est fait. » sans « À 18h. » (D-198 point 5), et le refus ou le navigateur qui ne peut pas, sans la
+ *  phrase qui renvoie à la révélation de 18h (`…SansRendezVous` ; soir-sans-texte-phrase-du-refus-ux.md, partie 2).
  *  @param {Vue} vue @param {Gestes} g @param {boolean} [sansRendezVous] */
 function blocMessage(vue, g, sansRendezVous = false) {
   const m = vue.message;
@@ -465,11 +468,12 @@ function blocMessage(vue, g, sansRendezVous = false) {
   // `phrasesDuMessage`). Le garde-fou de natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase
   // après le toucher, puis plus de bloc, comme après un refus (UX, porte-web-garde-fou-ux.md).
   const explication = g.web ? W.message.explication : R.message.explication;
-  const refuse = g.web ? phrasesDuMessage(g.web).refuse : R.message.refuse;
+  const refuse = g.web ? phrasesDuMessage(g.web, sansRendezVous).refuse : sansRendezVous ? R.message.refuseSansRendezVous : R.message.refuse;
   const impossible = g.web ? g.web.messageImpossible() : false;
   const panne = memoire.messageTouche && etatDuSysteme(m.avis);
   if (memoire.messageTouche && (impossible || m.abonne || m.accord === 'refuse')) {
-    const dit = impossible ? W.message.impossible : m.abonne ? (sansRendezVous ? R.message.abonneSansRendezVous : R.message.abonne) : refuse;
+    const dit = impossible ? (sansRendezVous ? W.message.impossibleSansRendezVous : W.message.impossible)
+      : m.abonne ? (sansRendezVous ? R.message.abonneSansRendezVous : R.message.abonne) : refuse;
     // Ce qui s'est passé (« C'est fait. À 18h. », le refus, ou le navigateur qui ne peut pas) prend la ligne d'annonce
     // de la carte, que VoiceOver lit quand elle paraît, et la main du bouton parti : la ligne porte sa marque (app.js,
     // `retrouverOuvreur`). Sans cela, la main tombait sur la page (revue de code du cinquième tour du lot A, constat 4).
@@ -611,13 +615,19 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   const rienARepondre = a.repere.rienARepondre === true;
   const sansTexte = a.repere.soirSansTexte === true;
   const seul = sansTexte && etape.compteARebours === 'nouveau_texte';
-  const annonce = !sansTexte && a.annonceSansTexte ? a.annonceSansTexte : null;
+  // Une annonce sans jour lisible (le serveur envoie toujours les deux champs) ne casse pas l'attente : pas de ligne
+  // (revue de code, constat 5).
+  const annonce = !sansTexte && typeof a.annonceSansTexte?.jour === 'string' ? a.annonceSansTexte : null;
   const ligneDeLaCarte = seul ? null
     : sansTexte ? t(R.attente.pasDeNouveauTexte)
       : annonce !== null ? remplir(R.attente.annonceVeille, { Jour: majuscule(annonce.jour) }) : null;
   /** @type {HTMLElement | null} */
   let rendezVous = null;
   if (seul) {
+    // Sans horloge (`recu` nul), la phrase reste, sans minuterie : elle vient de la réponse qui dessine cet écran, et
+    // elle est vraie à cet instant ; sans elle, la carte n'aurait plus rien à dire. Le compte à rebours, lui, ne peut pas
+    // se calculer sans horloge, d'où son absence. Aucun chemin connu n'y mène : `derniereReponse()` tient la réponse
+    // d'Aujourd'hui qui a servi au dessin (revue de code, constat 6). Le retour au premier plan relit l'état (app.js).
     const phrase = h('div', { classe: 'rebours' }, t(R.attente.pasDeNouveauTexte));
     rendezVous = recu !== null ? relireALaBascule(phrase, recu.horloge, recu.recuA, aZero) : phrase;
   } else if (recu !== null) rendezVous = compteARebours(gabarit, recu.horloge, recu.recuA, aZero);

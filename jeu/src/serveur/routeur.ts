@@ -16,7 +16,13 @@ import type { CodeErreur, Routes } from '../contrat.ts';
 import type { SessionLue } from './sessions.ts';
 
 export type NomRoute = keyof Routes;
-export type Resultat<T, E extends CodeErreur> = { readonly donnees: T } | { readonly erreur: E };
+export type Resultat<T, E extends CodeErreur> = { readonly donnees: T } | ErreurServie<E>;
+
+/** Une erreur rendue par un gestionnaire : son code, et, pour `rien_a_reveler` seulement, toujours `sansTexte`
+ *  (contrat.ts, `Reponse` ; le serveur le recopie dans l'enveloppe). Distribuée sur chaque code de la route. */
+export type ErreurServie<E extends CodeErreur> = E extends 'rien_a_reveler'
+  ? { readonly erreur: E; readonly sansTexte: boolean }
+  : { readonly erreur: E };
 
 export type Contexte = {
   /** L'heure du serveur à l'arrivée de la demande : elle seule juge « avant ou après 18h » (CONTRAT.md, partie 3). */

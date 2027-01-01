@@ -99,7 +99,7 @@ Une seule exception, qui ne touche pas au jeu : `GET /api/etat` prolonge l'éch�
 ### 1.7 La forme des échanges
 
 - **JSON en UTF-8.** Un `POST` porte `Content-Type: application/json` ; son corps fait 16 Kio au plus, et peut finir par des espaces, que le serveur accepte toujours. Un champ manquant, en trop ou hors liste donne `requete_invalide`. Une route qui n'attend rien (`envoi: null`, comme `POST /api/deconnexion`) accepte un corps vide ou `{}`. Un `GET` n'a pas de corps. Certaines réponses ont une taille fixe : elles finissent par des espaces et portent `Content-Type: application/vnd.elenchos+json; charset=utf-8` et `Cache-Control: no-store, no-transform` ; la liste est dans `DECISIONS-TECHNIQUES.md`, 1.18.
-- **Toute réponse est une enveloppe** `Reponse<T>` : `ok`, `fabricationMinimale`, `horloge`, puis `donnees` ou `erreur`. Statut 200 si `ok`, sinon celui de la partie 6. Seule exception : `POST /api/recu`, envoyée par l'extension, répond 204 sans corps.
+- **Toute réponse est une enveloppe** `Reponse<T>` : `ok`, `fabricationMinimale`, `horloge`, puis `donnees` ou `erreur`. Statut 200 si `ok`, sinon celui de la partie 6. Une seule erreur porte un champ de plus : `rien_a_reveler`, avec `sansTexte` (2.9). Seule exception : `POST /api/recu`, envoyée par l'extension, répond 204 sans corps.
 - **`Cache-Control: no-store`** sur toute réponse `/api/` ; `no-store, no-transform` sur les réponses de taille fixe (`DECISIONS-TECHNIQUES.md`, 1.18).
 - **Trois en-têtes envoyés par l'application** à chaque demande :
   - `Authorization: Bearer {jeton}` s'il y a une session (provisoire ou compte) ;
@@ -400,7 +400,7 @@ Le serveur vérifie au même moment le cercle complet (N15) et le pseudo (E7). P
 *Le contrat ne change pas pour autant : les deux étapes sont déjà dans `EtapeRevelation`, et l'application les aiguille vers leurs écrans (3.2, 3.3e) depuis le 20 décembre 2026 (`public/ecrans/revelation.js`).*
 
 - **Écrans** : 2.7a à 2.7f, 3.2, 3.3a à 3.3e, 5.4.
-- `GET /api/revelation` → `Revelation`, valable du 18h au 18h suivant : le texte révélé, les étapes dans l'ordre, et `reprise`. Et `sansTexte` (ajout du 1er janvier 2027, toujours envoyé, facultatif) : vrai quand aucun texte ne s'ouvre au 18h de cette révélation (2.8, le soir sans texte) ; la fin (2.7f) le dit. **Erreurs** : `rien_a_reveler`, `non_connecte`.
+- `GET /api/revelation` → `Revelation`, valable du 18h au 18h suivant : le texte révélé, les étapes dans l'ordre, et `reprise`. Et `sansTexte` (ajout du 1er janvier 2027, toujours envoyé, facultatif) : vrai quand aucun texte ne s'ouvre au 18h de cette révélation (2.8, le soir sans texte) ; la fin (2.7f) le dit. **Erreurs** : `rien_a_reveler`, `non_connecte`. Avec `rien_a_reveler`, aux deux routes qui la rendent (`GET /api/revelation`, `POST /api/revelation/etape`), l'enveloppe porte toujours `sansTexte` (ajout du 1er janvier 2027, facultatif : un serveur d'avant ne l'envoie pas) : vrai quand aucun texte ne s'est ouvert au dernier 18h, comme celui de `Revelation`. La fin seule (2.7f, sans révélation) dit alors « Pas de nouveau texte pour l'instant. », avec « Continuer » ; sinon, la fin d'avant.
 - **Les étapes, dans l'ordre de D-011 et de la règle 10**, calculé par le serveur :
   1. **les attributions, cercle par cercle**, dans l'ordre d'entrée (2.7a à 2.7c). La dernière carte d'un cercle porte tes points du jour et de la semaine dans ce cercle (« 1 point aujourd'hui · 4 cette semaine », 2.7c ; tes points seulement). Une manche jamais ouverte n'a pas d'étape : la révélation commence au vote (R10, E1) ;
   2. **le vote**, et l'avis de chaque cercle qui a au moins trois réponses, un graphique par cercle, jamais additionnés (2.7d ; D-025, règle 10) ;
@@ -718,7 +718,7 @@ Toute autre adresse est ignorée. L'application ne garde ni l'une ni l'autre.
 | `etape_incorrecte`, `accord_perime` | 409 | la demande ne correspond plus à l'étape du joueur (deux appareils, retour arrière) | `GET /api/etat`, puis l'écran qui convient |
 | `accord_requis` | 409 | réponse sans accord, ou nouvelle version de la carte | la carte (`GET /api/accord`) |
 | `texte_ferme`, `manche_fermee` | 409 | 18h (ou 18h10) est passé | le refus après 18h (2.8), puis « Continuer » : `GET /api/etat` |
-| `rien_a_reveler`, `rien_a_deviner` | 409 | il n'y a rien | `GET /api/etat` |
+| `rien_a_reveler`, `rien_a_deviner` | 409 | il n'y a rien ; `rien_a_reveler` porte `sansTexte` (2.9) | `GET /api/etat` ; pour `rien_a_reveler`, la fin seule (2.7f) avant |
 | `pas_encore_revele` | 409 | fiche d'un texte ni révélé ni servi | message neutre |
 | `deja_repondu`, `deja_validee` | 409 | geste déjà fait (deux appareils, renvoi) | `GET /api/aujourdhui` |
 | `carte_inconnue`, `visage_non_propose`, `visage_deja_pose`, `pourquoi_sans_visage` | 409 | geste impossible sur la manche | `GET /api/aujourdhui` ; l'écran ne doit pas permettre ces gestes |

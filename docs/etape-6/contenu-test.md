@@ -256,6 +256,7 @@ Replié : « « Sur l'écran d'accueil » n'apparaît pas ? » → « Tu n'es sa
 « Le message de 18h » / « Chaque soir à 18h, un message : la révélation t'attend. Pas de relance. » / bouton « Recevoir le message de 18h », puis la fenêtre d'iOS. iOS demande un toucher à soi pour cette autorisation ; c'est ce que fait déjà le test de 18h.
 - Accepté : « C'est fait. À 18h. »
 - Refusé : « Pas de message, c'est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d'avis : Réglages de l'iPhone › Notifications › Elenchos. »
+  - Un soir où la carte dit « Pas de nouveau texte à 18h. » seule (rien ne part ce soir-là), la phrase du milieu est coupée : « Pas de message, c'est noté. Pour changer d'avis : Réglages de l'iPhone › Notifications › Elenchos. » (D-198 point 5 ; `rapports/soir-sans-texte-phrase-du-refus-ux.md`, partie 2).
 - iPhone trop ancien : « Ton iPhone ne peut pas recevoir le message de 18h (il faut iOS 16.4 ou plus récent). Tu peux jouer quand même : ouvre Elenchos après 18h. »
 
 **N11. Bandeau dans Safari, une fois connecté**

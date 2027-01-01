@@ -62,6 +62,8 @@ const memoire = {
   mode: /** @type {'auto' | 'finir' | 'revoir'} */ ('auto'),
   /** @type {'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'rien'} */
   etat: /** @type {'a_charger' | 'en_cours' | 'chargee' | 'injoignable' | 'rien'} */ ('a_charger'),
+  /** `rien` seulement : l'enveloppe de `rien_a_reveler` dit qu'aucun texte ne s'est ouvert au dernier 18h (`sansTexte`). */
+  rienSansTexte: false,
   /** @type {Revelation | null} */
   revelation: null,
   /** Le 18h qui suivait son chargement (`horloge.bascule` de la réponse, l'heure du serveur, jamais celle du téléphone) :
@@ -208,6 +210,7 @@ async function chargerRevelation(g) {
       // Rien à révéler (18h vient de passer, ou un départ a tout emporté) : la fin, sans rien d'autre ; « Jouer » relit
       // l'état. Jamais de nouvelle demande d'elle-même, pour ne pas tourner en rond.
       memoire.etat = 'rien';
+      memoire.rienSansTexte = r.reponse.sansTexte === true;
       memoire.revelation = null;
       memoire.ecrans = [];
       memoire.index = 0;
@@ -854,15 +857,17 @@ function ecranPhrase(g, e) {
 
 /** 2.7f : la fin. Une révélation qu'aucun texte ne suit (`Revelation.sansTexte`, D-198 point 5) : « Pas de nouveau
  *  texte après cette révélation. », vraie jusqu'au 18h suivant, et « Continuer » à la place de « Jouer », le même geste
- *  (Aujourd'hui, qui mène à Deviner quand une manche attend). Sans le champ (une réponse plus ancienne), ou sans
- *  révélation (`rien_a_reveler`), la fin d'avant. @param {Gestes} g */
+ *  (Aujourd'hui, qui mène à Deviner quand une manche attend). Sans révélation (`rien_a_reveler`) et sans texte au
+ *  dernier 18h (`sansTexte` dans l'enveloppe) : « Pas de nouveau texte pour l'instant. », avec « Continuer ». Sans le
+ *  champ (une réponse plus ancienne), la fin d'avant. @param {Gestes} g */
 function ecranFin(g) {
   const texte = memoire.revelation?.texte ?? null;
-  const sansTexte = memoire.revelation?.sansTexte === true;
+  const rienSansTexte = memoire.etat === 'rien' && memoire.rienSansTexte;
+  const sansTexte = memoire.revelation?.sansTexte === true || rienSansTexte;
   return ecranDuSoir(g, {
     nom: 'revelation_fin',
     corps: [
-      titreDEtape('big', t(sansTexte ? R.fin.sansTexte : R.fin.texte)),
+      titreDEtape('big', t(rienSansTexte ? R.fin.rienSansTexte : sansTexte ? R.fin.sansTexte : R.fin.texte)),
       texte === null ? null : lien(R.fin.sources, () => ouvrirFiche(g, texte.id)),
       propositionDeLIcone(g),
     ],
