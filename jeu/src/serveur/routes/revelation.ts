@@ -98,7 +98,7 @@ import {
 import { champsExacts, rien, type Contexte } from '../routeur.ts';
 import {
   jourARepondre, jourDuTexte, lireTexte, raisonDeRang, raisonsAffichees, raisonsDansLOrdre, revelationDuTexte, texteDuJour,
-  texteNomme, type TexteGarde,
+  texteNomme, texteSOuvreLe, type TexteGarde,
 } from '../textes.ts';
 import { aLHeure, avecSession, commeJoueurDesigne, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import type { PartieRevoir } from './aujourdhui.ts';
@@ -840,6 +840,8 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         etapes,
         reprise: repriseDans(reprise, etapes, ids),
         jour,
+        // Aucun texte ne s'est ouvert au 18h de cette révélation : le dernier écran le dit (D-198 point 5).
+        sansTexte: !(await texteSOuvreLe(c, jour)),
       },
       fin: reprise === 'fin',
       vue: reprise,

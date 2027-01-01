@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import type pg from 'pg';
-import type { FichierTextes, MessageApns } from '../../src/contrat.ts';
+import { MESSAGES_18H_SANS_TEXTE, type FichierTextes, type MessageApns } from '../../src/contrat.ts';
 import { enTransaction } from '../../src/base/connexion.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { composerLaCarte, enregistrerLaCarte } from '../../src/serveur/accord.ts';
@@ -32,11 +32,12 @@ import { PERSONNAGES } from '../../src/serveur/demonstration.ts';
 import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
 import { creerPages } from '../../src/serveur/pages.ts';
-import { creerPlanificateur } from '../../src/serveur/planificateur.ts';
+import { creerPlanificateur, type CeQuiAttend } from '../../src/serveur/planificateur.ts';
 import { creerServeur } from '../../src/serveur/serveur.ts';
 import {
-  importerAuDemarrage, importerLot, JOURS_D_AVANCE, joursAServir, lireReglagesTextes, texteSOuvreLe, type ResultatImport,
+  importerAuDemarrage, importerLot, JOURS_D_AVANCE, joursAServir, lireReglagesTextes, soirsAutour, texteSOuvreLe, type ResultatImport,
 } from '../../src/serveur/textes.ts';
+import { annonceDuSoirVide } from '../../src/serveur/routes/aujourdhui.ts';
 import { fabriquerLienDeCreateur } from '../../outils/lien-createur.ts';
 import { fabriquerLienDeRelecture } from '../../outils/lien-relecture.ts';
 import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
@@ -208,26 +209,30 @@ describe('le lot épuisé, puis allongé en retard (D-075)', () => {
   before(async () => { base = await baseDeTest('roles'); });
   after(async () => { await base?.fin(); });
 
-  test('plus rien à servir après le 29 ; l’allongement du jeudi 31 saute le 30 et le 31, ouverts et vides ; le 1er janvier reprend', async () => {
+  test('plus rien à servir après le 29 ; l’allongement du jeudi 31 saute le 30 et le 31, ouverts et vides, et le 1er janvier, annoncé vide ce soir-là (D-198 point 7) ; le 2 janvier reprend', async () => {
     assert.equal((await importer(L7, MARDI_10H)).issue, 'importe');
     const mardi29 = instantParis('2026-12-29', 18, 30);
     assert.equal(await commeLeJeu((c) => joursAServir(c, mardi29)), 0);
     const jeudi = instantParis('2026-12-31', 10, 0);
     const r = await importer(L20, jeudi);
     assert.equal(r.issue, 'importe');
-    if (r.issue === 'importe') assert.equal(r.sautes, 2);
+    if (r.issue === 'importe') assert.equal(r.sautes, 3);
     const cal = await calendrier();
     const jours = cal.map((l) => l.jour);
     assert.ok(!jours.includes('2026-12-30') && !jours.includes('2026-12-31'), 'les deux jours ouverts restent vides');
+    // Le jeudi 31 à 10h, l'écran dit depuis la veille à 18h « Pas de nouveau texte à 18h. » : le soir du 31 (la ligne du
+    // 1er janvier) est figé vide, son texte est sauté ; le soir du 1er janvier, qui n'a pas été annoncé, reçoit le sien.
+    assert.ok(!jours.includes('2027-01-01'), 'le soir annoncé vide le reste');
     assert.ok(jours.includes('2026-12-29'));
-    assert.deepEqual(cal.find((l) => l.jour === '2027-01-01'), { jour: '2027-01-01', id: 'T13' }, 'rang 10 : le jour de jeu du 1er janvier');
-    assert.equal(cal.length, 18);
+    assert.deepEqual(cal.find((l) => l.jour === '2027-01-02'), { jour: '2027-01-02', id: 'T14' }, 'rang 11 : le jour de jeu du 2 janvier');
+    assert.equal(cal.length, 17);
     // Le texte d'un jour sauté est rangé, jamais servi.
-    assert.equal((await base.admin.query("SELECT 1 FROM texte WHERE id IN ('T11', 'T12')")).rowCount, 2);
-    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-31')), true, 'le texte du 1er janvier s’ouvre le 31 à 18h');
+    assert.equal((await base.admin.query("SELECT 1 FROM texte WHERE id IN ('T11', 'T12', 'T13')")).rowCount, 3);
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2026-12-31')), false, 'aucun texte ne s’ouvre le 31 à 18h');
+    assert.equal(await commeLeJeu((c) => texteSOuvreLe(c, '2027-01-01')), true, 'le texte du 2 janvier s’ouvre le 1er à 18h');
     const relance = await importer(L20, instantParis('2026-12-31', 11, 0));
     assert.equal(relance.issue, 'inchange');
-    if (relance.issue === 'inchange') assert.equal(relance.sautes, 2);
+    if (relance.issue === 'inchange') assert.equal(relance.sautes, 3);
   });
 
   test('l’import au démarrage dit les jours sautés au journal, par leur nombre seulement', async () => {
@@ -243,7 +248,7 @@ describe('le lot épuisé, puis allongé en retard (D-075)', () => {
       });
       assert.equal(r.issue, 'inchange');
       assert.deepEqual(lignes.map((l) => JSON.parse(l)), [
-        { evenement: 'demarrage', detail: 'textes inchanges' }, { evenement: 'demarrage', detail: 'jours sautes', nombre: 2 },
+        { evenement: 'demarrage', detail: 'textes inchanges' }, { evenement: 'demarrage', detail: 'jours sautes', nombre: 3 },
       ]);
     } finally {
       rmSync(dossier, { recursive: true, force: true });
@@ -251,7 +256,7 @@ describe('le lot épuisé, puis allongé en retard (D-075)', () => {
   });
 });
 
-describe('le planificateur et le lot qui s’épuise : pas de message un soir sans texte ; moins de sept jours, dit chaque jour', () => {
+describe('le planificateur et le lot qui s’épuise : un soir sans texte, le message de ce qui se révèle, et rien à qui rien ne se révèle ; moins de sept jours, dit chaque jour', () => {
   let base: BaseDeTest;
   const lignes: string[] = [];
   const journal = creerJournal((t) => lignes.push(t));
@@ -272,14 +277,17 @@ describe('le planificateur et le lot qui s’épuise : pas de message un soir sa
   }
   const commeLeJeu = <T>(f: (c: pg.PoolClient) => Promise<T>) => enTransaction(base.module('jeu'), {}, f, { lectureSeule: true });
   // Branché comme dans principal.ts.
-  const planificateur = (horloge: ReturnType<typeof horlogeReglable>, e: EnvoyeurApns, texteCeSoir?: (jour: string) => Promise<boolean>) =>
+  // `ceQuiAttend` : absent, la forme de repli (rien ne se révèle à personne).
+  const planificateur = (horloge: ReturnType<typeof horlogeReglable>, e: EnvoyeurApns, texteCeSoir?: (jour: string) => Promise<boolean>,
+    ceQuiAttend?: CeQuiAttend) =>
     creerPlanificateur({
       pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge, journal,
+      ...(ceQuiAttend ? { ceQuiAttend } : {}),
       texteCeSoir: texteCeSoir ?? ((jour) => commeLeJeu((c) => texteSOuvreLe(c, jour))),
       joursAServir: (maintenant) => commeLeJeu((c) => joursAServir(c, maintenant)), seuilJours: JOURS_D_AVANCE,
     });
 
-  test('lundi 19 à 18h, le texte du mardi s’ouvre : le message part ; mercredi 21 à 18h, aucun texte : rien ne part', async () => {
+  test('lundi 19 à 18h, le texte du mardi s’ouvre : le message part ; mercredi 21 à 18h, aucun texte : rien ne part à qui rien ne se révèle, le message de la réponse aux autres (D-198)', async () => {
     const { e, envoyes } = fauxEnvoyeur();
     const horloge = horlogeReglable(instantParis(JOURS.lundi, 18, 0));
     const p = planificateur(horloge, e);
@@ -291,16 +299,30 @@ describe('le planificateur et le lot qui s’épuise : pas de message un soir sa
     await p.tic();
     horloge.avancer(15_000);
     await p.tic();
-    assert.equal(envoyes.length, n, 'aucun message un soir sans texte');
+    assert.equal(envoyes.length, n, 'rien ne se révèle (la forme de repli) : aucun message');
     assert.deepEqual(lu().filter((l) => l.detail === 'aucun texte ce soir'), [{ evenement: 'planificateur', detail: 'aucun texte ce soir' }], 'une seule ligne');
-    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", [JOURS.mercredi])).rowCount, 0);
+    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", [JOURS.mercredi])).rowCount, 0, 'aucun verrou');
+    // Un autre serveur, à 18h01, où chacun a répondu au texte révélé : « Adopté ou rejeté ? La réponse t’attend. »
+    const vote: CeQuiAttend = async () => ({ avaitDesCartes: false, avaitReponduAuTexteRevele: true, titresCeSoir: false });
+    const q = planificateur(horlogeReglable(instantParis(JOURS.mercredi, 18, 1)), e, undefined, vote);
+    await q.tic();
+    const partis = envoyes.slice(n).map((m) => m.aps.alert.body);
+    assert.ok(partis.length > 0);
+    assert.ok(partis.every((t) => t === MESSAGES_18H_SANS_TEXTE[1]), partis.join(' | '));
+    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", [JOURS.mercredi])).rowCount, partis.length);
   });
 
-  test('une lecture qui échoue laisse partir le message, comme avant', async () => {
+  test('la lecture du calendrier qui échoue à 18h, sans lecture réussie plus tôt ce jour-là : rien ne part, aucun verrou, « soir inconnu » une fois (D-198 point 2)', async () => {
     const { e, envoyes } = fauxEnvoyeur();
-    const p = planificateur(horlogeReglable(instantParis('2026-10-22', 18, 0)), e, () => Promise.reject(new Error('base muette')));
+    lignes.length = 0;
+    const horloge = horlogeReglable(instantParis('2026-10-22', 18, 0));
+    const p = planificateur(horloge, e, () => Promise.reject(new Error('base muette')));
     await p.tic();
-    assert.ok(envoyes.length > 0);
+    horloge.avancer(15_000);
+    await p.tic();
+    assert.equal(envoyes.length, 0);
+    assert.deepEqual(lu().filter((l) => l.detail === 'soir inconnu'), [{ evenement: 'planificateur', detail: 'soir inconnu' }]);
+    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", ['2026-10-22'])).rowCount, 0);
   });
 
   test('chaque jour, dans le créneau du ménage : le nombre de jours encore à servir, sous sept ; une fois par jour', async () => {
@@ -454,7 +476,17 @@ describe('les réglages de production (CONTAINER) : le porteur, le relecteur d�
     assert.equal(ouverte.etape.cartes.length, 3);
   });
 
-  test('le lot épuisé (du 30 décembre au 2 janvier) : chaque écran répond, sans erreur', async () => {
+  test('le lot épuisé (du 30 décembre au 2 janvier) : chaque écran répond, sans erreur ; les champs du soir sans texte (D-198)', async () => {
+    // Le dernier texte s'ouvre le lundi 28 à 18h. Lundi midi : l'annonce « Mardi à 18h, pas de nouveau texte. ».
+    const champs = async (jour: string, h: number, mn: number) => {
+      s.horloge.regler(instantParis(jour, h, mn));
+      const a = (await appel(porteur, 'GET', '/api/aujourdhui')).json.donnees;
+      return { annonce: a.annonceSansTexte, soir: a.repere.soirSansTexte, rien: a.repere.rienARepondre };
+    };
+    assert.deepEqual(await champs('2026-12-27', 12, 0), { annonce: null, soir: false, rien: false });
+    assert.deepEqual(await champs('2026-12-28', 12, 0), { annonce: { date: '2026-12-29', jour: 'mardi' }, soir: false, rien: false });
+    assert.deepEqual(await champs('2026-12-28', 18, 5), { annonce: null, soir: true, rien: false }, 'le jour même : « Pas de nouveau texte à 18h. »');
+    assert.deepEqual(await champs('2026-12-30', 12, 0), { annonce: null, soir: true, rien: true }, 'rien à répondre');
     for (const jour of ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-02']) {
       for (const [h, mn] of [[12, 0], [18, 5]] as const) {
         s.horloge.regler(instantParis(jour, h, mn));
@@ -471,5 +503,36 @@ describe('les réglages de production (CONTAINER) : le porteur, le relecteur d�
     const a = (await appel(porteur, 'GET', '/api/aujourdhui')).json.donnees;
     assert.equal(a.etape.type, 'en_attendant', JSON.stringify(a.etape));
     assert.equal(a.etape.phraseDuJour, null);
+  });
+});
+
+describe('l’annonce du soir vide, posée ou jamais (D-198 points 5 et 7) : l’allongement importé avant 17h30 la veille l’efface ; après, le soir reste vide', () => {
+  let tot: BaseDeTest;
+  let tard: BaseDeTest;
+  before(async () => { tot = await baseDeTest('roles'); tard = await baseDeTest('roles'); });
+  after(async () => { await tot?.fin(); await tard?.fin(); });
+  const annonce = (base: BaseDeTest, maintenant: Date) => enTransaction(base.module('jeu'), {},
+    async (c) => annonceDuSoirVide(await soirsAutour(c, maintenant)), { lectureSeule: true });
+  const lundiMidi = instantParis('2026-12-28', 12, 0);
+
+  test('importé le dimanche 27 à 17h : aucune annonce, le mardi 18h a son texte', async () => {
+    const { importer, calendrier } = outilsDeBase(() => tot);
+    assert.equal((await importer(L7, MARDI_10H)).issue, 'importe');
+    assert.deepEqual(await annonce(tot, lundiMidi), { date: '2026-12-29', jour: 'mardi' }, 'sans allongement, l’annonce');
+    const r = await importer(L20, instantParis('2026-12-27', 17, 0));
+    if (r.issue === 'importe') assert.equal(r.sautes, 0); else assert.fail(r.issue);
+    assert.equal(await annonce(tot, instantParis('2026-12-27', 18, 5)), null, 'jamais posée');
+    assert.ok((await calendrier()).some((l) => l.jour === '2026-12-30'));
+  });
+
+  test('importé le dimanche 27 à 17h45 : l’annonce tient, le texte du mardi est sauté ; le mercredi reprend', async () => {
+    const { importer, calendrier } = outilsDeBase(() => tard);
+    assert.equal((await importer(L7, MARDI_10H)).issue, 'importe');
+    const r = await importer(L20, instantParis('2026-12-27', 17, 45));
+    if (r.issue === 'importe') assert.equal(r.sautes, 1); else assert.fail(r.issue);
+    assert.deepEqual(await annonce(tard, instantParis('2026-12-27', 18, 5)), { date: '2026-12-29', jour: 'mardi' });
+    assert.deepEqual(await annonce(tard, lundiMidi), { date: '2026-12-29', jour: 'mardi' });
+    const jours = (await calendrier()).map((l) => l.jour);
+    assert.ok(!jours.includes('2026-12-30') && jours.includes('2026-12-31'));
   });
 });

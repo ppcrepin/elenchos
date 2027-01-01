@@ -22,7 +22,8 @@
 // 3. « Déjà ouvert » (C30) : un texte du jour dont 18h, la veille de son jour de jeu, est passé ; un texte d'entrée dès
 //    qu'il est dans la base, car il peut être servi à tout moment, avant même le premier jour (le défi, le relecteur
 //    d'Apple). Un texte ouvert ne change qu'avec un erratum nouveau, et ne quitte ni son rôle, ni son rang, ni son jour.
-//    Le lot s'allonge en fin de calendrier sans toucher aux textes ouverts.
+//    Le lot s'allonge en fin de calendrier sans toucher aux textes ouverts. Un soir vide que l'écran a pu annoncer reste
+//    vide (le gel des soirs vides, `soirFigeVide`, D-198 point 7).
 // 4. La lecture : les autres travaux lisent les textes par les fonctions de la fin de ce fichier, dans leur propre
 //    transaction (module du jeu, qui a le droit de lire `texte` et `calendrier`). Les fonctions qui font un type du
 //    contrat posent la typographie d'affichage (phrases.ts, E10) et ne prennent que les champs permis avant 18h :
@@ -153,6 +154,38 @@ export function texteOuvert(jour: DateCivile, maintenant: Date): boolean {
   return maintenant.getTime() >= ouvertureDuTexte(jour).getTime();
 }
 
+/** Le gel des soirs vides (D-198 point 7 ; FORMAT.md, partie 10, C30). Un soir sans texte que l'écran a pu annoncer reste
+ *  sans texte, pour qu'aucun import ne démente l'annonce :
+ *  - ce soir, dès 18h la veille (« Pas de nouveau texte à 18h. ») ;
+ *  - demain soir, quand ce soir a un texte (« {Jour} à 18h, pas de nouveau texte. », pendant tout le jour de jeu qui le
+ *    précède ; l'annonce ne se fait que devant le premier soir vide d'une série).
+ *  Le texte qu'un lot met ensuite à ce rang est rangé, jamais servi : il est sauté, comme celui d'un jour déjà ouvert resté
+ *  vide (D-075), et le registre des entrées le déclare sauté. Le gel compte depuis le jour de jeu en cours une demi-heure
+ *  plus tard (`MARGE_DU_GEL_MS`) : un import qui démarre à 17h45 ne remplit pas un soir que l'écran dira vide à 18h, et la
+ *  lecture du calendrier que le planificateur fait à 17h45 n'est plus démentie (D-198 point 2). Le gel ne retient que
+ *  l'absence : un texte pas encore ouvert peut toujours quitter le lot (un retrait pour une erreur de fond n'attend
+ *  jamais, D-164 point 3), et son soir devient vide sans annonce, comme avant. La règle d'exploitation, et son exemple,
+ *  mot pour mot de FORMAT.md (partie 7, le registre des entrées) : « un texte nouveau est sauté si son soir a déjà pu
+ *  être annoncé vide : ce soir, ou demain soir quand ce soir a un texte ; après 17h30, compter depuis demain. » Exemple :
+ *  le dernier texte s'ouvre le mercredi à 18h. Importé le mardi à 10h, l'allongement voit son texte du jeudi 18h servi.
+ *  Importé le mardi à 17h45, ce texte est sauté (l'écran annonce « Jeudi à 18h, pas de nouveau texte. » dès 18h), et
+ *  celui du vendredi 18h est servi. */
+export const MARGE_DU_GEL_MS = 30 * 60_000;
+
+/** Le jour de jeu depuis lequel le gel compte : celui qui sera en cours dans une demi-heure. */
+export function jourDuGel(maintenant: Date): DateCivile {
+  return jourDeJeu(new Date(maintenant.getTime() + MARGE_DU_GEL_MS));
+}
+
+/** Vrai si le jour de jeu `jour` (son texte s'ouvre le soir `jour` − 1), sans ligne au calendrier, n'en recevra plus :
+ *  son soir a pu s'annoncer vide (`MARGE_DU_GEL_MS`, en tête). `aUnTexte` : la ligne d'un jour de jeu existe. Vrai aussi
+ *  pour un jour déjà ouvert, que C30 garde de toute façon. */
+export function soirFigeVide(jour: DateCivile, aUnTexte: (jour: DateCivile) => boolean, maintenant: Date): boolean {
+  const g = jourDuGel(maintenant);
+  const ecart = jourDeDateISO(jour) - jourDeDateISO(g);
+  return ecart <= 1 || (ecart === 2 && aUnTexte(ajouterJours(g, 1)));
+}
+
 /** Le jour de jeu dont on répond au texte à cet instant (le jour de jeu en cours). */
 export function jourARepondre(maintenant: Date): DateCivile {
   return jourDeJeu(maintenant);
@@ -234,7 +267,8 @@ function versLaBase(t: TexteDuLot): Record<string, unknown> {
 
 /** Ce que l'import a fait. `refuse` laisse la base telle qu'elle était. */
 export type ResultatImport =
-  /** `sautes` : les jours déjà ouverts, restés vides, dont le texte n'est jamais servi (D-075 ; C30, FORMAT.md, partie 10). */
+  /** `sautes` : les jours déjà ouverts restés vides, et ceux que le gel des soirs vides garde vides (`soirFigeVide`),
+   *  dont le texte n'est jamais servi (D-075 ; D-198 point 7 ; C30, FORMAT.md, partie 10). */
   | { readonly issue: 'importe'; readonly textes: number; readonly calendrier: number; readonly sautes: number; readonly verdict: Verdict }
   | { readonly issue: 'inchange'; readonly sautes: number; readonly verdict: Verdict }
   | { readonly issue: 'refuse'; readonly controle: Controle | 'fichier'; readonly motif: Motif | null; readonly verdict: Verdict | null };
@@ -298,7 +332,7 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   const jourImport = partiesParis(e.maintenant).dateISO;
   const verdict = controlerFichierTextes(e.octets, {
     confirmations: e.confirmations ?? new Set(), premierJour: e.premierJour, jourImport, entrees: e.entrees,
-    jourDeJeuImport: jourDeJeu(e.maintenant),
+    jourDeJeuImport: jourDeJeu(e.maintenant), jourDuGel: jourDuGel(e.maintenant),
   });
   const lot = verdict.lot;
   if (lot !== null && e.enLigne && (lot.lot.exemple || lot.lot.etat !== 'final')) {
@@ -370,19 +404,27 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
       // Un jour déjà ouvert ne reçoit pas de texte après coup, sauf au tout premier import (calendrier vide). Un jour
       // ouvert resté VIDE (le lot s'était épuisé avant son allongement, D-075) reste vide : son texte est rangé, jamais
       // servi, et les jours suivants reçoivent les leurs (`sautes`). Un jour ouvert qui avait un texte le garde (refus).
+      // De même un jour pas encore ouvert dont le soir, vide, a pu s'annoncer (le gel, `soirFigeVide`, D-198 point 7) :
+      // il reste vide, et son texte est sauté.
       const sautes = new Set<string>();
       if (calBase.size > 0) {
+        const aUnTexte = (j: string) => calBase.has(j);
         for (const [j, id] of calVoulu) {
-          if (!ouvert(j) || calBase.get(j) === id) continue;
-          if (calBase.has(j)) throw new Refus('C30', 'jour déjà ouvert');
-          sautes.add(j);
+          if (calBase.get(j) === id) continue;
+          if (ouvert(j)) {
+            if (calBase.has(j)) throw new Refus('C30', 'jour déjà ouvert');
+            sautes.add(j);
+          } else if (!calBase.has(j) && soirFigeVide(j, aUnTexte, e.maintenant)) sautes.add(j);
         }
       } else if (e.entrees) {
         // Une base neuve (calendrier vide) reproduit la production : les jours ouverts que le registre dit sautés restent
-        // vides (D-166 point 3 ; revue, I2). Sinon, elle refuserait à jamais un registre qui porte un texte sauté.
+        // vides (D-166 point 3 ; revue, I2), et ceux que le gel a pu figer (deux jours de jeu au plus après celui du gel,
+        // la règle même du contrôle, `OptionsControle.jourDuGel`). Sinon, elle refuserait à jamais un registre qui porte
+        // un texte sauté.
+        const gel = jourDeDateISO(jourDuGel(e.maintenant));
         for (const id of textesSautes(lot, e.entrees)) {
           const j = jourVoulu.get(id);
-          if (j !== undefined && ouvert(j)) sautes.add(j);
+          if (j !== undefined && (ouvert(j) || jourDeDateISO(j) - gel <= 2)) sautes.add(j);
         }
       }
       // C21 contre la base (D-162 ; D-164 point 1) : le registre dit quels textes sont sautés, le calendrier aussi.
@@ -525,6 +567,22 @@ export const JOURS_D_AVANCE = 7;
 /** Vrai si un texte du jour s'ouvre à 18h le jour civil `jour` : celui du jour de jeu `jour` + 1 (partie 2). */
 export async function texteSOuvreLe(c: pg.ClientBase, jour: DateCivile): Promise<boolean> {
   return ((await c.query('SELECT 1 FROM calendrier WHERE jour = $1', [ajouterJours(jour, 1)])).rowCount ?? 0) > 0;
+}
+
+/** Les soirs autour du jour de jeu en cours à `maintenant` (D-198 ; les écrans d'un soir sans texte) : `jourDeJeu`, ce
+ *  jour de jeu (il finit à 18h le jour civil du même nom) ; `aujourdhui`, il a un texte (ouvert la veille à 18h) ;
+ *  `ceSoir`, un texte s'ouvre à son 18h ; `demain`, un texte s'ouvre au 18h suivant. Ce que les écrans disent vide l'est
+ *  pour de bon : le gel des soirs vides (`soirFigeVide`) le garde (ce soir, et demain soir quand ce soir a un texte). Une
+ *  lecture, une requête. */
+export type SoirsAutour = {
+  readonly jourDeJeu: DateCivile; readonly aujourdhui: boolean; readonly ceSoir: boolean; readonly demain: boolean;
+};
+
+export async function soirsAutour(c: pg.ClientBase, maintenant: Date): Promise<SoirsAutour> {
+  const g = jourDeJeu(maintenant);
+  const jours = new Set((await c.query<{ jour: string }>(
+    'SELECT jour::text AS jour FROM calendrier WHERE jour BETWEEN $1 AND $2', [g, ajouterJours(g, 2)])).rows.map((l) => l.jour));
+  return { jourDeJeu: g, aujourdhui: jours.has(g), ceSoir: jours.has(ajouterJours(g, 1)), demain: jours.has(ajouterJours(g, 2)) };
 }
 
 /** Un texte par son identifiant, ou null. */

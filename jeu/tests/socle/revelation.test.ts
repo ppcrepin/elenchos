@@ -308,7 +308,8 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         assert.deepEqual(Object.keys(e).sort(), cles);
         if (e.type === 'attribution') assert.deepEqual(Object.keys(e.carte).sort(), ['auteur', 'pari', 'position', 'raison', 'saRaison', 'verdict']);
       }
-      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'texte']);
+      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'sansTexte', 'texte']);
+      assert.equal(r.sansTexte, false, 'un texte s’ouvre ce soir (D-198 point 4)');
       // La fiche de A, après : le vote, l'auteur, les quatre raisons et leurs députés, le lien.
       const apres = await appel('Marie', 'POST', '/api/fiche', { texte: id('A') });
       const A = textes.get('A') as TexteGarde;
@@ -502,7 +503,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         ...voteEtAuteurs('F', 'Marie', avisF),
       ]);
       const h = await revelation('Hugo');
-      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5) });
+      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5), sansTexte: false });
     });
 
     test('J7 · dimanche : entre 18h et 18h11, les titres se calculent sans s’écrire ; à 18h11, ils se figent, une fois', async () => {
@@ -582,6 +583,25 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
       assert.deepEqual(await lectureGardee('Marie'), [{ jour: JOUR(6), nettes: 0 }]);
       // Les tempéraments de chaque cercle se sont figés dans la même prise, sans erreur (règle 13 ; lot 1).
       assert.ok(!s.journal.some((l) => l.includes('"evenement":"erreur"')), s.journal.join('\n'));
+    });
+
+    // Écrit à l'aveugle le 1er janvier 2027 (aucune base là où il a été écrit ; revue de code du soir sans texte, constat 4).
+    // Le lot inventé couvre 63 jours : la ligne du lundi (le texte qui s'ouvre ce dimanche à 18h) est retirée le temps
+    // du test, puis remise.
+    test('D-198 · la révélation du dimanche sans texte à son 18h : `sansTexte` vrai ; la ligne remise, faux', async () => {
+      s.horloge.regler(A_PARIS(JOUR(6), 18, 12));
+      const lundi = JOUR(7);
+      const ligne = (await base.admin.query<{ texte_id: string }>('SELECT texte_id FROM calendrier WHERE jour = $1', [lundi])).rows[0];
+      assert.ok(ligne, 'la ligne du lundi');
+      await base.admin.query('DELETE FROM calendrier WHERE jour = $1', [lundi]);
+      try {
+        const r = await revelation('Marie');
+        assert.equal(r.sansTexte, true);
+        assert.equal(r.jour, JOUR(6));
+      } finally {
+        await base.admin.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [lundi, ligne.texte_id]);
+      }
+      assert.equal((await revelation('Marie')).sansTexte, false);
     });
 
     test('J7 · les titres figés se lisent dans Le Cercle (2-4), sous les visages et dans « la surprise de la semaine », une fois vus annoncés, ou au 18h suivant (D-115 point 22)', async () => {

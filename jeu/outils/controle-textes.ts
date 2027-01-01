@@ -12,6 +12,7 @@
 //                                  [--entrees fichier] [--inscrire-entrees] [--phrase-fixe "chaîne"]
 //                                  [--deplacements T12,T15] [--sautes T35] [--retraits T32] [--apres-retrait T15]
 //                                  [--phrase-attendue T12:9,T20:17]
+//                                  [--mise-en-ligne AAAA-MM-JJTHH:MM --lot-en-ligne fichier|aucun]
 // Sans fichier : `textes/exemple.json`, et le vrai lot s'il est là (`textes/a-ne-pas-ouvrir/lot-test.json`).
 // Les confirmations de Contenu sont lues à côté de chaque lot (`confirmations.json`), sauf `--confirmations`.
 // Le registre des entrées de C21 (D-162 ; controles-textes.ts, `lireEntrees`) est lu à côté de chaque lot
@@ -37,7 +38,9 @@
 // décalage d'un rang (D-097 point 3) et l'échange où aucun compte de forme ne bouge (D-159 point 3), deux textes déclarés
 // qui prennent chacun le rang de l'autre ; leur ligne prend leur nouveau rang, et ils ne sont pas rejugés. Tout autre
 // déplacement est refusé ; sans déclaration, un texte déplacé est rejugé. `--sautes` : des textes placés à un rang dont
-// le jour s'est ouvert vide (D-075) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
+// le jour s'est ouvert vide (D-075), ou dont le soir, vide, a pu s'annoncer (le gel des soirs vides, D-198 point 7 :
+// ce soir, et demain soir quand ce soir a un texte ; l'outil, sans base, accepte jusqu'à deux jours de jeu après celui du
+// gel, et l'import tranche) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
 // des textes du jour (D-164 point 3) ; leur ligne est retirée, et leur rang reste placé pour la passe (seconde revue,
 // D1). `--apres-retrait` : des textes dont le second décalage dans le même sens comble la case d'un retrait urgent
 // déclaré dans la même commande (D-166 point 1), par une chaîne de décalages déclarés dans le même sens jusqu'à la case
@@ -50,6 +53,17 @@
 // `--organes` : la copie réduite de l'open data (controles-textes.ts, `Organes`) pour C15 et C22.
 // `--lancement` (D-075) : contrôle chaque lot comme s'il portait `"lancement": true` (FORMAT.md, partie 2), sans
 // toucher au fichier : Contenu voit, avant la mise sous scellés, ce que donnerait le lot de lancement.
+// `--mise-en-ligne` (la répétition, revue de code du soir sans texte, constat 3 ; FORMAT.md, partie 7) : l'heure prévue
+// de la mise en ligne, heure de Paris, celle où le serveur démarre et importe ; tout le contrôle se fait à cette heure-là
+// (textes servis, gel des soirs vides). Avec `--premier-jour` et `--lot-en-ligne` (le lot que la base sert aujourd'hui,
+// ou « aucun » pour une base vide), l'outil rejoue le calcul des textes sautés, sans base : il écrit les textes que
+// l'import sauterait à cette heure, et ceux que le registre (après les déclarations de la commande) déclare sautés ; s'ils
+// diffèrent, l'import serait refusé (C21), et l'outil échoue. Il échoue aussi pour un texte nouveau posé sur un jour
+// ouvert qui a déjà le sien (C30 : un texte ouvert ne se remplace pas), et pour une heure entre 17h15 et 18h05 quand un
+// texte a un sort qui dépend de l'heure exacte (`textesALHeurePres`). Les autres refus de C30 et de C32 ne sont pas rejoués. Il écrit
+// l'échéance de son résultat (le premier 17h30 ou 18h où il changerait, et ce qu'il faudrait alors déclarer), et avertit
+// d'une heure déjà passée. Le calendrier de la base est déduit du lot en ligne, sans les textes que le registre y dit
+// sautés à leur rang : un retrait fait en urgence hors de ce lot n'y est pas.
 //
 // Ce qui fait échouer : un exemple qui ne passe pas les contrôles d'un texte ; un lot `final` qui ne passe pas tous
 // les siens. Un lot `provisoire` est seulement décrit : il n'est jamais mis en ligne (C31), et Contenu y travaille
@@ -63,8 +77,11 @@ import {
   lireConfirmations, lireEntrees, lireOrganes, registreDuLot, textesAPhrase, textesEnRetard, textesSautes, type LecturesDesEntrees, type Organes,
   type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
-import { jourDeJeu } from '../src/serveur/horloge.ts';
-import { jourDeJeuDuRang, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU } from '../src/serveur/textes.ts';
+import { ajouterJours, instantParis, jourDeDateISO, jourDeJeu, partiesParis } from '../src/serveur/horloge.ts';
+import {
+  jourDeJeuDuRang, jourDuGel, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU, soirFigeVide,
+} from '../src/serveur/textes.ts';
+import type { FichierTextes } from '../src/contrat.ts';
 
 export type OptionsOutil = {
   readonly fichiers?: readonly string[];
@@ -93,7 +110,107 @@ export type OptionsOutil = {
   readonly maintenant?: Date;
   /** Les lectures de C21 (controles-textes.ts, `LECTURES_DES_ENTREES` par défaut). */
   readonly lectures?: LecturesDesEntrees;
+  /** L'heure prévue de la mise en ligne, heure de Paris, « AAAA-MM-JJTHH:MM » (en tête) ; elle remplace `maintenant`. */
+  readonly miseEnLigne?: string | null;
+  /** Le lot que la base sert aujourd'hui (un chemin), ou « aucun » : une base vide. Avec `miseEnLigne`. */
+  readonly lotEnLigne?: string | null;
 };
+
+/** `--mise-en-ligne` : « AAAA-MM-JJTHH:MM », heure de Paris ; null si mal écrit. */
+export function lireHeureDeMiseEnLigne(texte: string): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(texte);
+  if (m === null || !dateValide(m[1] as string) || Number(m[2]) > 23 || Number(m[3]) > 59) return null;
+  return instantParis(m[1] as string, Number(m[2]), Number(m[3]));
+}
+
+/** Ce que l'import ferait des textes nouveaux à l'heure `quand` (en tête) : ceux qu'il sauterait, et ceux qu'il refuserait
+ *  parce que leur jour est ouvert et a déjà son texte (C30 : le texte ouvert quitte le lot ou change de rang, « texte
+ *  ouvert retiré » ou « déplacé », à défaut « jour déjà ouvert »). La base sert `enLigne` (null : base
+ *  vide), sans les textes que `registre` y dit sautés à leur rang (`textesSautes`). Le même calcul que `importerLot`
+ *  (textes.ts), sans base ; les autres refus de C30 et de C32 ne sont pas rejoués. */
+function sortsALImport(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): { sautes: string[]; surUnJourOuvert: string[] } {
+  const g = jourDeJeu(quand);
+  const ouvert = (rang: number) => jourDeJeuDuRang(premierJour, rang) <= g;
+  const dejaSautes = enLigne !== null && registre !== null ? textesSautes(enLigne, registre) : new Set<string>();
+  // Le calendrier de la base : un texte du jour du lot en ligne par rang, sauf ceux que le registre y dit sautés.
+  const base = new Map<string, string>();
+  for (const t of enLigne?.textes ?? []) {
+    if (t.role === 'jour' && !dejaSautes.has(t.id)) base.set(jourDeJeuDuRang(premierJour, t.rang), t.id);
+  }
+  const jours = lot.textes.filter((t) => t.role === 'jour').map((t) => ({ t, j: jourDeJeuDuRang(premierJour, t.rang) }));
+  const sautes: string[] = [];
+  const surUnJourOuvert: string[] = [];
+  if (base.size > 0) {
+    for (const { t, j } of jours) {
+      if (base.get(j) === t.id) continue;
+      if (base.has(j)) { if (ouvert(t.rang)) surUnJourOuvert.push(t.id); continue; }
+      if (ouvert(t.rang) || soirFigeVide(j, (x) => base.has(x), quand)) sautes.push(t.id);
+    }
+  } else if (registre) {
+    const gel = jourDeDateISO(jourDuGel(quand));
+    for (const { t, j } of jours) {
+      const e = registre.entrees.get(t.id);
+      if (e?.saute && e.rang === t.rang && (ouvert(t.rang) || jourDeDateISO(j) - gel <= 2)) sautes.push(t.id);
+    }
+  }
+  return { sautes: sautes.sort(), surUnJourOuvert: surUnJourOuvert.sort() };
+}
+
+/** La répétition de l'import (en tête) : les identifiants des textes que l'import sauterait à l'heure `quand`. */
+export function repeterLImport(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): string[] {
+  return sortsALImport(lot, enLigne, registre, premierJour, quand).sautes;
+}
+
+/** Les textes nouveaux que l'import refuserait à l'heure `quand` : leur jour est ouvert et la base lui sert déjà un autre
+ *  texte (C30 : un texte ouvert ne se remplace pas). */
+export function textesSurUnJourOuvert(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): string[] {
+  return sortsALImport(lot, enLigne, registre, premierJour, quand).surUnJourOuvert;
+}
+
+/** Le sort d'un texte à l'import, pour comparer deux heures : sauté, refusé (jour déjà ouvert), ou rien de cela. */
+function sortDesTextes(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): Map<string, string> {
+  const s = sortsALImport(lot, enLigne, registre, premierJour, quand);
+  return new Map([...s.sautes.map((id) => [id, 'saute'] as const), ...s.surUnJourOuvert.map((id) => [id, 'refuse'] as const)]);
+}
+
+/** Les textes dont le sort dépend de l'heure exacte quand la mise en ligne tombe entre 17h15 et 18h05 : sautés (ou
+ *  refusés, leur jour s'ouvrant à 18h) d'un côté de 17h30 ou de 18h, servis de l'autre (FORMAT.md, partie 7 : « jamais
+ *  entre 17h15 et 18h05 » pour un tel lot ; D-202 point 3). Vide hors de cette fenêtre. */
+export function textesALHeurePres(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): string[] {
+  const { dateISO, heure, minute } = partiesParis(quand);
+  const m = heure * 60 + minute;
+  if (m < 17 * 60 + 15 || m >= 18 * 60 + 5) return [];
+  const avant = sortDesTextes(lot, enLigne, registre, premierJour, instantParis(dateISO, 17, 15));
+  const apres = sortDesTextes(lot, enLigne, registre, premierJour, instantParis(dateISO, 18, 5));
+  return [...new Set([...avant.keys(), ...apres.keys()])].filter((id) => avant.get(id) !== apres.get(id)).sort();
+}
+
+/** L'échéance de la répétition (revue de code 2, A) : le premier instant après `quand` où l'import ne ferait plus la même
+ *  chose, si la mise en ligne glisse jusque-là, et ce qu'il ferait alors. Le résultat ne bouge qu'à 17h30 (le gel avance
+ *  d'un jour) et à 18h (un jour s'ouvre) ; null s'il ne bouge plus (aucun texte nouveau, ou tous déjà sautés). */
+export function echeanceDeLaRepetition(lot: FichierTextes, enLigne: FichierTextes | null, registre: RegistreDesEntrees | null,
+  premierJour: string, quand: Date): { jusquA: Date; sautes: string[]; surUnJourOuvert: string[] } | null {
+  const cle = (s: { sautes: string[]; surUnJourOuvert: string[] }) => `${s.sautes.join(',')}|${s.surUnJourOuvert.join(',')}`;
+  const ici = cle(sortsALImport(lot, enLigne, registre, premierJour, quand));
+  const dernier = Math.max(jourDeDateISO(jourDeJeu(quand)),
+    ...lot.textes.filter((t) => t.role === 'jour').map((t) => jourDeDateISO(jourDeJeuDuRang(premierJour, t.rang))));
+  const depart = partiesParis(quand).dateISO;
+  // Au-delà du dernier jour du lot, plus deux jours (le gel) et un de marge, plus rien ne change.
+  for (let k = 0; jourDeDateISO(ajouterJours(depart, k)) <= dernier + 3; k += 1) {
+    for (const [h, mn] of [[17, 30], [18, 0]] as const) {
+      const t = instantParis(ajouterJours(depart, k), h, mn);
+      if (t.getTime() <= quand.getTime()) continue;
+      const s = sortsALImport(lot, enLigne, registre, premierJour, t);
+      if (cle(s) !== ici) return { jusquA: t, ...s };
+    }
+  }
+  return null;
+}
 
 /** Un registre à écrire : son chemin et son contenu. */
 export type Inscription = { readonly fichier: string; readonly contenu: string };
@@ -122,6 +239,16 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
   if (o.premierJour !== undefined && o.premierJour !== null && !dateValide(o.premierJour)) {
     return { problemes: ['textes : --premier-jour n’est pas une date valide (AAAA-MM-JJ)'], lignes, inscriptions };
   }
+  // La répétition : l'heure prévue remplace l'horloge de la machine, pour tout le contrôle.
+  let miseEnLigne: Date | null = null;
+  if (o.miseEnLigne !== undefined && o.miseEnLigne !== null) {
+    miseEnLigne = lireHeureDeMiseEnLigne(o.miseEnLigne);
+    if (miseEnLigne === null) return { problemes: ['textes : --mise-en-ligne n’est pas une heure valide (AAAA-MM-JJTHH:MM, heure de Paris)'], lignes, inscriptions };
+    if (!o.lotEnLigne || o.premierJour === undefined || o.premierJour === null) {
+      return { problemes: ['textes : --mise-en-ligne demande --premier-jour et --lot-en-ligne (le lot que sert la base, ou « aucun »)'], lignes, inscriptions };
+    }
+  }
+  const maintenant = miseEnLigne ?? o.maintenant ?? new Date();
   let organes: Organes | null = null;
   if (o.organes) {
     organes = existsSync(chemin(o.organes)) ? lireOrganes(readFileSync(chemin(o.organes))) : null;
@@ -141,7 +268,7 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     const premierJour = o.premierJour ?? null;
     // La phrase donnée ici, en NFC ; une chaîne vide ou faite d'espaces est refusée plus bas (revue, B1).
     const phraseDonnee = typeof o.phraseFixe === 'string' ? (o.phraseFixe.trim() === '' ? '' : o.phraseFixe.normalize('NFC')) : o.phraseFixe;
-    const jourDeJeuImport = premierJour === null ? null : jourDeJeu(o.maintenant ?? new Date());
+    const jourDeJeuImport = premierJour === null ? null : jourDeJeu(maintenant);
     const ouvert = (rang: number) => premierJour !== null && jourDeJeuImport !== null && jourDeJeuDuRang(premierJour, rang) <= jourDeJeuImport;
     const declarations = (o.deplacements?.length ?? 0) + (o.sautes?.length ?? 0) + (o.retraits?.length ?? 0) + (o.apresRetrait?.length ?? 0);
     if (declarations > 0) {
@@ -169,6 +296,9 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     const options = {
       confirmations: confirmations ?? new Set<string>(), premierJour, organes, entrees,
       jourDeJeuImport,
+      // Le gel des soirs vides (D-198 point 7) : un texte peut être déclaré sauté jusqu'à deux jours de jeu après celui
+      // du gel ; l'import tranche avec la base.
+      jourDuGel: premierJour === null ? null : jourDuGel(maintenant),
       ...(o.lectures ? { lectures: o.lectures } : {}),
     };
     const v = o.lancement ? commeLancement(readFileSync(f), options) : controlerFichierTextes(readFileSync(f), options);
@@ -195,6 +325,57 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
       const servis = ouverts.filter((t) => !sautes.has(t.id)).length;
       lignes.push(`  Servis : ${servis} textes tenus pour servis, jusqu’au rang ${Math.max(0, ...ouverts.map((t) => t.rang))}, `
         + `et ${ouverts.length - servis} textes sautés, au premier jour donné et à l’heure du contrôle.`);
+    }
+    // La répétition de l'import, à l'heure prévue (en tête). Le registre est celui que l'import recevra : après les
+    // déclarations de cette commande (revue de code 2, B).
+    if (miseEnLigne !== null && premierJour !== null && v.lot !== null && !v.lot.lot.exemple) {
+      const fEnLigne = o.lotEnLigne === 'aucun' ? null : chemin(o.lotEnLigne as string);
+      const enLigne = fEnLigne === null ? null : existsSync(fEnLigne) ? controlerFichierTextes(readFileSync(fEnLigne)).lot : null;
+      if (fEnLigne !== null && enLigne === null) problemes.push(`textes, ${nom} : lot en ligne introuvable ou illisible (--lot-en-ligne)`);
+      else {
+        const registre = entrees ?? null;
+        const attendus = repeterLImport(v.lot, enLigne, registre, premierJour, miseEnLigne);
+        const declares = [...(entrees ? textesSautes(v.lot, entrees) : new Set<string>())].sort();
+        const { dateISO } = partiesParis(miseEnLigne);
+        const heure = (o.miseEnLigne as string).slice(11);
+        const liste = (l: readonly string[]) => `[${l.join(', ')}]`;
+        lignes.push(o.comptes
+          ? `  Mise en ligne prévue le ${dateISO} à ${heure} : ${attendus.length} textes sautés attendus, ${declares.length} déclarés au registre.`
+          : `  Mise en ligne prévue le ${dateISO} à ${heure} (heure de Paris) : textes sautés attendus ${liste(attendus)}, `
+            + `déclarés au registre ${liste(declares)}.`);
+        // Une heure déjà passée est sans doute une faute de frappe sur la date (revue de code 2, D).
+        if (miseEnLigne.getTime() < (o.maintenant ?? new Date()).getTime()) {
+          lignes.push('  Attention : l’heure prévue est déjà passée ; vérifier la date de --mise-en-ligne.');
+        }
+        // Jusqu'à quand ce résultat vaut, si la mise en ligne glisse (revue de code 2, A).
+        const e = echeanceDeLaRepetition(v.lot, enLigne, registre, premierJour, miseEnLigne);
+        if (e === null) lignes.push('  Échéance : aucune ; ce résultat ne change pas si la mise en ligne glisse.');
+        else {
+          const quand = partiesParis(e.jusquA);
+          const a = `${quand.dateISO} à ${String(quand.heure).padStart(2, '0')}h${String(quand.minute).padStart(2, '0')}`;
+          const refus = e.surUnJourOuvert.length === 0 ? ''
+            : o.comptes ? `, et ${e.surUnJourOuvert.length} textes qui remplacent un texte déjà ouvert (refus, C30)`
+              : `, et l’import serait refusé : ${liste(e.surUnJourOuvert)} remplace un texte déjà ouvert (C30)`;
+          lignes.push(o.comptes
+            ? `  Échéance : ce résultat vaut jusqu’au ${a} ; au-delà, ${e.sautes.length} textes sautés attendus${refus}.`
+            : `  Échéance : ce résultat vaut jusqu’au ${a} ; au-delà, déclarer ${liste(e.sautes)}${refus} ; répéter à la nouvelle heure.`);
+        }
+        if (entrees && attendus.join(',') !== declares.join(',')) {
+          problemes.push(o.comptes ? `textes, ${nom} : à l’heure prévue, l’import serait refusé (C21, les textes sautés)`
+            : `textes, ${nom} : à l’heure prévue, l’import serait refusé (C21) : sautés attendus ${liste(attendus)}, déclarés ${liste(declares)} ; déclarer (--sautes) ou changer l’heure`);
+        }
+        // Un texte nouveau sur un jour ouvert qui a déjà le sien : l'import refuse le lot (C30 ; revue de code 2, D).
+        const surUnJourOuvert = textesSurUnJourOuvert(v.lot, enLigne, registre, premierJour, miseEnLigne);
+        if (surUnJourOuvert.length > 0) {
+          problemes.push(o.comptes ? `textes, ${nom} : à l’heure prévue, l’import serait refusé (C30), ${surUnJourOuvert.length} textes remplacent un texte déjà ouvert`
+            : `textes, ${nom} : à l’heure prévue, l’import serait refusé (C30) : ${liste(surUnJourOuvert)} remplace un texte déjà ouvert`);
+        }
+        const aLHeurePres = textesALHeurePres(v.lot, enLigne, registre, premierJour, miseEnLigne);
+        if (aLHeurePres.length > 0) {
+          problemes.push(o.comptes ? `textes, ${nom} : mise en ligne entre 17h15 et 18h05, ${aLHeurePres.length} textes dont le sort dépend de l’heure exacte`
+            : `textes, ${nom} : mise en ligne entre 17h15 et 18h05, avec des textes dont le sort dépend de l’heure exacte ${liste(aLHeurePres)} : choisir une autre heure`);
+        }
+      }
     }
     if (v.lot !== null && !v.lot.lot.exemple) {
       lignes.push(entrees ? `  Entrées : registre lu, ${entrees.entrees.size} lignes ; C21 juge les textes qui entrent.`
@@ -263,7 +444,7 @@ export function ecrireLesInscriptions(r: ResultatOutil): number {
 export function optionsDeLaLigne(args: readonly string[]): OptionsOutil {
   const valeur = (nom: string): string | null => { const i = args.indexOf(nom); return i >= 0 ? (args[i + 1] ?? null) : null; };
   const avecValeur = new Set(['--premier-jour', '--confirmations', '--organes', '--entrees', '--phrase-fixe', '--deplacements', '--sautes',
-    '--retraits', '--apres-retrait', '--phrase-attendue']);
+    '--retraits', '--apres-retrait', '--phrase-attendue', '--mise-en-ligne', '--lot-en-ligne']);
   const liste = (nom: string): string[] => (valeur(nom) ?? '').split(',').map((x) => x.trim()).filter((x) => x !== '');
   // Une phrase fixe absente (rien après l'option, ou une autre option) ou vide vaut '' : l'outil la refuse. En NFC.
   const brute = valeur('--phrase-fixe');
@@ -278,6 +459,7 @@ export function optionsDeLaLigne(args: readonly string[]): OptionsOutil {
     ...(args.includes('--phrase-fixe') ? { phraseFixe: phrase === 'null' ? null : phrase } : {}),
     deplacements: liste('--deplacements'), sautes: liste('--sautes'), retraits: liste('--retraits'), apresRetrait: liste('--apres-retrait'),
     ...(args.includes('--phrase-attendue') ? { phraseAttendue: liste('--phrase-attendue') } : {}),
+    ...(args.includes('--mise-en-ligne') ? { miseEnLigne: valeur('--mise-en-ligne') ?? '', lotEnLigne: valeur('--lot-en-ligne') } : {}),
   };
 }
 

@@ -15,13 +15,13 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, describe, test } from 'node:test';
 import { enTransaction } from '../../src/base/connexion.ts';
-import { MESSAGES_18H, type EtapeRevelation, type FichierTextes, type MessageApns, type Revelation } from '../../src/contrat.ts';
+import { MESSAGES_18H, MESSAGES_18H_SANS_TEXTE, type EtapeRevelation, type FichierTextes, type MessageApns, type Revelation } from '../../src/contrat.ts';
 import type { EnvoyeurApns, ResultatApns } from '../../src/serveur/apns.ts';
 import { ceQuiAttend, ceSoir, creerCeQuiAttend, seRevele, veilleDe18h } from '../../src/serveur/attente.ts';
 import { b64url, chiffrerReponse } from '../../src/serveur/crypto.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { creerJournal } from '../../src/serveur/journal.ts';
-import { creerPlanificateur, type Attente } from '../../src/serveur/planificateur.ts';
+import { creerPlanificateur, texteDuMessage18hSansTexte, type Attente } from '../../src/serveur/planificateur.ts';
 import { insererPlace } from '../../src/serveur/routes/cercles.ts';
 import { compterLaReponseDejaDonnee } from '../../src/serveur/routes/repondre.ts';
 import { tirageDuServeur } from '../../src/serveur/routes/revelation.ts';
@@ -305,6 +305,34 @@ describe('ce qui attend à 18h (2-8) ; la réponse en retard, le compte à rebou
       assert.deepEqual(envoyes.filter((x) => x.jeton === J[nom].jeton).map((x) => x.corps), [formes[nom]], nom);
     }
     for (const x of envoyes) assert.ok((MESSAGES_18H as readonly string[]).includes(x.corps), 'liste fermée (P-05)');
+  });
+
+  test('D-198 · le même mardi, s’il était sans texte : le texte de ce qui se révèle ; rien, et aucun verrou, pour qui n’a rien à révéler', async () => {
+    const lire = creerCeQuiAttend({ garde: null, pool: base.module('jeu'), hasard });
+    const formes: Record<string, string | null> = {};
+    for (const nom of NOMS) formes[nom] = texteDuMessage18hSansTexte(await lire(J[nom].id, MARDI));
+    const [cartes, vote] = MESSAGES_18H_SANS_TEXTE;
+    assert.deepEqual(formes, {
+      Marie: cartes, Paul: cartes, Hugo: cartes, Xavier: cartes, Ines: vote, Zoe: vote, Yann: vote,
+      Thomas: null, Lea: null, Noe: null, Uma: null, Vic: null, Rose: null, // ni cartes, ni vote, ni titres : rien ne part
+    });
+    // Les verrous du test précédent s'effacent : le même soir se rejoue, cette fois sans texte.
+    await base.admin.query("DELETE FROM envoi WHERE jour = $1 AND sorte = 'soir'", [MARDI]);
+    const { e, envoyes } = fauxEnvoyeur();
+    const p = creerPlanificateur({
+      pools: { envoi: base.module('envoi'), menage: base.module('menage') }, envoyeur: e, horloge: s.horloge, journal: creerJournal(() => {}),
+      ceQuiAttend: lire, texteCeSoir: async () => false,
+    });
+    s.horloge.regler(A_PARIS(MARDI, 18, 0));
+    await p.tic();
+    s.horloge.regler(A_PARIS(MARDI, 18, 0, 20));
+    await p.tic();
+    for (const nom of NOMS) {
+      const attendu: string | null | undefined = formes[nom];
+      assert.deepEqual(envoyes.filter((x) => x.jeton === J[nom].jeton).map((x) => x.corps), attendu === null ? [] : [attendu], nom);
+    }
+    assert.equal((await base.admin.query("SELECT 1 FROM envoi WHERE jour = $1 AND sorte = 'soir'", [MARDI])).rowCount, 7,
+      'un verrou par message parti, aucun pour qui ne reçoit rien (le fichier « Emporter mes données » ne dit que ce qui est parti)');
   });
 
   test('point 5 · Le Fidèle à l’entrée : créer un cercle, ou y entrer comme Rejoindre, après avoir répondu ; pas deux fois ; rien sans réponse ni après 18h', async () => {

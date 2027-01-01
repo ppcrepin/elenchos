@@ -759,7 +759,10 @@ describe('15. les cas communs, pour les outils Python de Contenu', () => {
       }
       const sautes = registre ? textesSautes(lot, registre) : new Set<string>();
       assert.deepEqual(c.attendu.ecarts, Object.fromEntries([...ecartsMaximaux(lot.textes, registre?.phraseFixe ?? null, sautes)].map(([f, m]) => [f, m.ecart])), c.nom);
-      const options = { premierJour: c.premierJour, jourDeJeuImport: c.jourDeJeuImport, ...(c.lectures ? { lectures: c.lectures } : {}) };
+      const options = {
+        premierJour: c.premierJour, jourDeJeuImport: c.jourDeJeuImport, ...(c.lectures ? { lectures: c.lectures } : {}),
+        ...(c.jourDuGel ? { jourDuGel: c.jourDuGel } : {}), // le gel des soirs vides (D-198 point 7), absent sinon
+      };
       // Les déclarations (seconde revue, D2) : rejouées depuis le registre d'avant, elles rendent le registre du cas, ses
       // refus et ses rangs retirés ; un outil qui ne les rejoue pas lit le registre du cas et les rangs retirés, et rend
       // les mêmes constats.

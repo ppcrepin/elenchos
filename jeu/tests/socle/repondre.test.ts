@@ -193,9 +193,11 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
   test('Répondre (2.3) : le texte du jour, rien de plus que l’écran (P-26) ; listes fermées', async () => {
     horloge.regler(MIDI);
     const x = await aujourdhui(J.marie as Joueur);
-    assert.deepEqual(Object.keys(x).sort(), ['arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+    assert.deepEqual(Object.keys(x).sort(), ['annonceSansTexte', 'arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+    assert.equal(x.annonceSansTexte, null, 'le lot couvre ce soir et demain soir (D-198 point 5)');
     assert.equal(x.jour, 'mercredi');
-    assert.deepEqual(Object.keys(x.etape).sort(), ['rienADeviner', 'texte', 'type']);
+    assert.deepEqual(Object.keys(x.etape).sort(), ['hierSansTexte', 'rienADeviner', 'texte', 'type']);
+    assert.equal(x.etape.hierSansTexte, false);
     assert.deepEqual(Object.keys(x.etape.texte).sort(), ['id', 'lignes', 'raisons', 'titre']);
     assert.equal(x.etape.texte.id, 'T05');
     assert.equal(x.etape.texte.titre, typographier("Parkings de l'essai numéro 2"));
@@ -206,7 +208,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     for (const mot of ['auteur', 'vote', 'tension', 'depute', 'scrutin', 'adopte', 'rejete', 'sens', 'pole', 'cote', 'assemblee-nationale']) {
       assert.ok(!JSON.stringify(x).includes(mot), mot);
     }
-    assert.deepEqual(x.repere, { deviner: 'rien', repondre: 'en_cours', cercles: [] } satisfies Repere);
+    assert.deepEqual(x.repere, { deviner: 'rien', repondre: 'en_cours', cercles: [], rienARepondre: false, soirSansTexte: false } satisfies Repere);
   });
 
   test('le bandeau de Répondre quand il n’y a rien à deviner (1.12, 5.12) : moins de trois, le premier jour, aujourd’hui', async () => {
@@ -228,6 +230,28 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     } finally {
       deviner = () => ({ etape: null, repere: { deviner: 'rien', cercles: [] } });
     }
+  });
+
+  // Écrit à l'aveugle le 1er janvier 2027 (aucune base là où il a été écrit ; revue de code du soir sans texte, constat 4).
+  test('D-198 · « pas de texte hier » : la ligne du jour de jeu d’hier retirée, un ancien membre d’un cercle de trois a `hierSansTexte`, pas l’arrivant du jour', async () => {
+    horloge.regler(MIDI);
+    const hier = '2027-02-16'; // le jour de jeu de T04, que l'on devinerait aujourd'hui
+    const ligne = (await base.admin.query<{ texte_id: string }>('SELECT texte_id FROM calendrier WHERE jour = $1', [hier])).rows[0];
+    assert.ok(ligne, 'la ligne d’hier');
+    await base.admin.query('DELETE FROM calendrier WHERE jour = $1', [hier]);
+    try {
+      const m = (await aujourdhui(J.marie as Joueur)).etape;
+      assert.deepEqual([m.type, m.rienADeviner, m.hierSansTexte], ['repondre', 'pour_l_instant', true], 'Marie, membre depuis longtemps');
+      const u = (await aujourdhui(J.ugo as Joueur)).etape;
+      assert.deepEqual([u.rienADeviner, u.hierSansTexte], ['pour_l_instant', false], 'Ugo, entré ce matin : le premier jour');
+      const z = (await aujourdhui(J.zoe as Joueur)).etape;
+      assert.deepEqual([z.rienADeviner, z.hierSansTexte], ['pour_l_instant_moins_de_trois', false], 'Zoé, un cercle de deux');
+    } finally {
+      await base.admin.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [hier, ligne.texte_id]);
+    }
+    // La ligne remise : le bandeau d'avant.
+    const apres = (await aujourdhui(J.marie as Joueur)).etape;
+    assert.deepEqual([apres.rienADeviner, apres.hierSansTexte], ['aujourd_hui', false]);
   });
 
   test('l’écran Répondre signalé : noté une fois, à sa première heure ; fermé, futur, d’entrée, inconnu ; sans cercle ; refus', async () => {

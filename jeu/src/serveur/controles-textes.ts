@@ -190,14 +190,19 @@ export type OptionsControle = {
   /** Le jour de jeu de l'import (horloge.ts, `jourDeJeu`) : un texte du jour dont le jour de jeu est celui-ci ou un plus
    *  ancien est déjà ouvert (textes.ts, partie 3). Avec le premier jour, C21 en tire les textes servis (`jugerLesEntrees`). */
   readonly jourDeJeuImport?: string | null;
+  /** Le jour de jeu du gel des soirs vides (textes.ts, `jourDuGel` ; D-198 point 7) : un texte peut être déclaré sauté
+   *  avant que son jour ne s'ouvre, si ce jour vient au plus deux jours de jeu après celui-ci (son soir, vide, a pu
+   *  s'annoncer) ; l'import tranche avec le calendrier de la base (`desaccordsDesSautes`). Absent : un texte sauté doit
+   *  avoir son jour ouvert, la règle d'avant le gel (les cas communs de C21 la gardent). */
+  readonly jourDuGel?: string | null;
   /** Les lectures de C21 avec le registre (`LECTURES_DES_ENTREES` par défaut). */
   readonly lectures?: LecturesDesEntrees;
 };
 
 /** Une ligne du registre des entrées : un texte du jour entré au lot, son rang du moment, son rang d'entrée (le rang du
  *  socle, ou celui de son dernier jugement à l'entrée, D-166 point 1 : un décalage se compte depuis lui), sa clé de
- *  formes (`cleDeFormes`), et la marque `saute` : le texte est à un rang dont le jour s'est ouvert vide (D-075) ; il n'est
- *  jamais servi (`jugerLesEntrees`). */
+ *  formes (`cleDeFormes`), et la marque `saute` : le texte est à un rang dont le jour s'est ouvert vide (D-075), ou dont le
+ *  soir, vide, a pu s'annoncer (le gel, D-198 point 7) ; il n'est jamais servi (`jugerLesEntrees`). */
 export type EntreeDuRegistre = {
   readonly id: string; readonly rang: number; readonly rangEntree: number; readonly cle: string; readonly saute: boolean;
 };
@@ -890,6 +895,10 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
   const premierJour = o.premierJour && dateValide(o.premierJour) ? o.premierJour : null;
   const jourDeJeu = premierJour !== null && o.jourDeJeuImport && dateValide(o.jourDeJeuImport) ? o.jourDeJeuImport : null;
   const ouvert = (t: TexteDuLot): boolean => jourDeJeu !== null && premierJour !== null && jourDeJeuDuRang(premierJour, t.rang) <= jourDeJeu;
+  // Le gel des soirs vides (D-198 point 7) : un jour pas encore ouvert peut déjà être sauté, s'il vient au plus deux jours
+  // de jeu après celui du gel.
+  const gel = premierJour !== null && o.jourDuGel && dateValide(o.jourDuGel) ? jourDeDateISO(o.jourDuGel) : null;
+  const figeable = (t: TexteDuLot): boolean => gel !== null && premierJour !== null && jourDeDateISO(jourDeJeuDuRang(premierJour, t.rang)) - gel <= 2;
 
   // Le premier jour gardé au registre (seconde revue, D6) : un autre premier jour ferait tenir pour servis des textes
   // qui ne le sont pas (ou l'inverse). Le registre et le contrôle doivent dire le même.
@@ -906,7 +915,7 @@ function jugerLesEntrees(jour: readonly TexteDuLot[], registre: RegistreDesEntre
     const e = registre.entrees.get(t.id);
     if (e !== undefined && e.saute && e.rang === t.rang) {
       sautes.add(t.id);
-      if (jourDeJeu !== null && !ouvert(t)) c.ajouter('C21', 'bloquant', t.id, 'entrees', 'sauté avant son jour');
+      if (jourDeJeu !== null && !ouvert(t) && !figeable(t)) c.ajouter('C21', 'bloquant', t.id, 'entrees', 'sauté avant son jour');
       continue;
     }
     if (lectures.servisExemptes && ouvert(t)) {
@@ -1701,8 +1710,10 @@ export function registreDuLot(v: Verdict, reglage: { readonly phraseFixe: string
  *      (seconde revue, D4). Tout autre déplacement est refusé, et revient à Game design. Les décalages déclarés ensemble
  *      passent la condition de D-166 point 1 (`conditionDuDecalage`). La ligne prend le nouveau rang ; le rang d'entrée ne change
  *      pas ;
- *  - un texte sauté (D-075 ; un texte placé à un rang dont le jour s'est ouvert vide) : sa ligne est marquée `saute`, à
- *    son rang. Le contrôle vérifie que son jour est ouvert, l'import que le calendrier de la base le dit sauté.
+ *  - un texte sauté (D-075 ; un texte placé à un rang dont le jour s'est ouvert vide, ou dont le soir, vide, a pu
+ *    s'annoncer : le gel, D-198 point 7) : sa ligne est marquée `saute`, à son rang. Le contrôle vérifie que son jour est
+ *    ouvert, ou au plus deux jours de jeu après celui du gel (`OptionsControle.jourDuGel`) ; l'import, que le calendrier de
+ *    la base le dit sauté.
  *  Rend le registre changé, et une ligne par déclaration refusée (l'identifiant et la raison, jamais une valeur). */
 export function declarer(registre: RegistreDesEntrees, lot: FichierTextes,
   d: {

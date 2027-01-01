@@ -198,7 +198,8 @@ function aujourdhuiMax(): Aujourdhui {
       type: 'deviner', ouverte: true, cercle: cercleCourt, rang: CERCLES, total: CERCLES, texteHier: texteCourt,
       cartes: fois(CARTES, () => carte), proposes: fois(MEMBRES - 1, () => visage), raisonsHier: ([1, 2, 3, 4] as const).map(raison),
     },
-    { type: 'repondre', rienADeviner: 'pour_l_instant_moins_de_trois', texte: texteARepondre },
+    // `false` s'écrit plus long que `true` : les champs du soir sans texte (D-198) valent ici `false`.
+    { type: 'repondre', rienADeviner: 'pour_l_instant_moins_de_trois', hierSansTexte: false, texte: texteARepondre },
     {
       type: 'en_attendant', phraseDuJour: PHRASE_DU_JOUR, compteARebours: 'nouveau_texte', ceSoir: 'cartes', moinsDeTrois: false,
       nombreDeCercles: CERCLES, dejaJoue: fois(CERCLES, () => ({ cercle: NOM_CERCLE, visages: fois(MEMBRES, () => visage) })),
@@ -207,8 +208,12 @@ function aujourdhuiMax(): Aujourdhui {
   const etape = etapes.reduce((a, b) => (octets(b) > octets(a) ? b : a));
   return {
     jour: JOUR,
-    repere: { deviner: 'en_cours', repondre: 'en_cours', cercles: fois(CERCLES, () => ({ nom: NOM_CERCLE, etat: 'en_cours' })) },
-    bandeau: 'cercle_incomplet', arrivee: { cercle: cercleCourt }, revoirRevelation: 'revoir', etape,
+    repere: {
+      deviner: 'en_cours', repondre: 'en_cours', cercles: fois(CERCLES, () => ({ nom: NOM_CERCLE, etat: 'en_cours' })),
+      rienARepondre: false, soirSansTexte: false,
+    },
+    bandeau: 'cercle_incomplet', arrivee: { cercle: cercleCourt }, revoirRevelation: 'revoir',
+    annonceSansTexte: { date: '2026-12-31', jour: JOUR }, etape,
   };
 }
 
@@ -236,7 +241,7 @@ function revelationMax(): Revelation {
     etapes.push({ id: `s-${UUID}`, type: 'surprise_semaine', cercle: cercleCourt, texte: texteNomme });
   }
   etapes.push({ id: 'phrase', type: 'phrase_semaine', phrase: PHRASE_DIMANCHE, curseur });
-  return { texte: texteNomme, etapes, reprise: `b-${UUID}-pas_de_cote`, jour: '2026-12-26' };
+  return { texte: texteNomme, etapes, reprise: `b-${UUID}-pas_de_cote`, jour: '2026-12-26', sansTexte: false };
 }
 
 function ficheMax(): Fiche {

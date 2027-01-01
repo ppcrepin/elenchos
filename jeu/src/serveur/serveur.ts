@@ -115,15 +115,17 @@ export const LIMITES = {
 export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.freeze({
   // Route : sa taille, puis, en commentaire, la réponse la plus grande calculée (octets).
   'GET /api/etat': 3 * 1024, // 2 948, avec trois annonces d'arrivée
-  'GET /api/aujourdhui': 8 * 1024, // 7 956
-  'POST /api/repondre': 8 * 1024, // 8 109
-  'POST /api/deviner/ouvrir': 8 * 1024, // 7 956, comme Aujourd'hui, que chaque geste rend
-  'POST /api/deviner/poser': 8 * 1024, // 7 956
-  'POST /api/deviner/pourquoi': 8 * 1024, // 7 956
-  'POST /api/deviner/passer': 8 * 1024, // 7 956
-  'POST /api/deviner/valider': 8 * 1024, // 7 956
-  'GET /api/revelation': 55 * 1024, // 55 637
-  'POST /api/fiche': 10 * 1024, // 9 323
+  'GET /api/aujourdhui': 8 * 1024, // 8 059 (7 956 avant les champs du soir sans texte, D-198)
+  // 8 212 : les champs du soir sans texte (D-198, 103 octets au plus) passent les 8 Kio (8 109 avant) ; ils valent la même
+  // chose pour tous les joueurs ce jour-là (le calendrier, et l'arrivée dans un cercle pour « pas de texte hier »).
+  'POST /api/repondre': 9 * 1024,
+  'POST /api/deviner/ouvrir': 8 * 1024, // 8 059, comme Aujourd'hui, que chaque geste rend
+  'POST /api/deviner/poser': 8 * 1024, // 8 059
+  'POST /api/deviner/pourquoi': 8 * 1024, // 8 059
+  'POST /api/deviner/passer': 8 * 1024, // 8 059
+  'POST /api/deviner/valider': 8 * 1024, // 8 059
+  'GET /api/revelation': 55 * 1024, // 55 684
+  'POST /api/fiche': 10 * 1024, // 9 352
   'GET /api/moi': 3 * 1024, // 2 532
   'POST /api/proche': 11 * 1024, // 11 246, avec dix surprises
   'POST /api/cercle/voir': 10 * 1024, // 9 502
@@ -134,7 +136,7 @@ export const TAILLES_FIXES: Readonly<Partial<Record<Route, number>>> = Object.fr
   // Le défi et le miroir (ajoutés le 26 décembre 2026).
   'POST /api/lien': 5 * 1024, // 4 123
   'GET /api/entree': 5 * 1024, // 4 104
-  'POST /api/entree/repondre': 4 * 1024, // 3 310
+  'POST /api/entree/repondre': 4 * 1024, // 3 339
   'GET /api/entree/bilan': 1024, // 904
   'GET /api/miroir': 1024, // 852
   'POST /api/miroir/parier': 1024, // 708

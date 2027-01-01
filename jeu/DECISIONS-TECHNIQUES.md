@@ -41,6 +41,7 @@
 - **Le cloisonnement des cercles reste tenu par la base elle-même**, avec des rôles séparés, et le même repli si l'hébergeur ne permet pas de créer des rôles (1.6).
 - **L'identifiant de l'application est `io.github.ppcrepin.elenchos`** : il ne pourra plus changer après le premier envoi à Apple (1.7).
 - **La taille fixe des réponses** (1.18, 26 décembre 2026) : vingt-deux routes dont la longueur trahissait une part de la réponse ou d'un score (l'état, Aujourd'hui, Répondre, Deviner, la révélation, la fiche, Moi, l'écran d'un proche, Le Cercle et ses titres passés, Mes titres, le défi et le miroir, le fichier des données) rendent toujours le même nombre d'octets, sous un type que le routeur de Scalingo ne compresse pas (`application/vnd.elenchos+json`). L'équipe relit sa liste de compression à chaque version du serveur. Les demandes qui portent une réponse, une raison, un pari ou l'étape de la révélation partent elles aussi en taille fixe (`public/client.js`) : sur l'iPhone, dès la fabrication suivante.
+- **Le soir sans texte** (D-197 point 4, D-198 ; partie 8, 1er janvier 2027) : le message de 18h part un soir sans texte, à qui quelque chose se révèle ; l'écran reçoit cinq champs facultatifs ; un soir annoncé vide est figé en base (« le gel »), ce qui permet au planificateur de survivre à un redémarrage sans table nouvelle. Migration : non.
 - **La porte web** (D-094, 22 décembre 2026 ; partie 6) : la même interface, servie par le serveur à `/jouer/`, pour un proche qui joue dans Chrome ; son message de 18h passe par le service de Chrome, chiffré pour son seul navigateur. Elle n'existe que si `VOIE_WEB=oui` : éteinte, rien ne change pour l'iPhone.
 
 ## 1. Les choix arrêtés
@@ -281,6 +282,7 @@ jeu/
 - **Un abonnement refusé par Apple** (application désinstallée, jeton périmé : 410) est retiré. Un 400 « BadDeviceToken » ne retire rien : il viendrait aussi d'un service d'Apple mal réglé (production contre essai), et effacerait alors tous les abonnements.
 - **Couper le message** dans les Réglages (D-029) arrête l'envoi pour tous les appareils du joueur.
 - **Et par le navigateur** (la porte web, partie 6) : le même texte part aussi vers chaque navigateur abonné, par le service de Chrome seul (`fcm.googleapis.com`), chiffré pour ce navigateur (RFC 8291 ; P-06), dans une file à part qui ne retarde jamais celle d'Apple (`src/serveur/message-web.ts`, `planificateur.ts`). La requête d'Apple n'a pas changé.
+- **Un soir sans texte** (D-198 ; partie 8) : le texte vient de `MESSAGES_18H_SANS_TEXTE`, et rien ne part à qui rien ne se révèle. Le calendrier se lit une fois par réveil pour les deux files.
 
 ### 1.14 La connexion
 
@@ -377,10 +379,10 @@ jeu/
 | Route | La plus grande (octets) | Taille |
 |---|---|---|
 | `GET /api/etat` (trois annonces) | 2 948 | 3 Kio |
-| `GET /api/aujourdhui` et les cinq gestes de Deviner | 7 956 | 8 Kio |
-| `POST /api/repondre` | 8 109 | 8 Kio |
-| `GET /api/revelation` | 55 637 | 55 Kio |
-| `POST /api/fiche` | 9 323 | 10 Kio |
+| `GET /api/aujourdhui` et les cinq gestes de Deviner | 8 059 | 8 Kio |
+| `POST /api/repondre` | 8 212 | **9 Kio** (8 Kio avant le soir sans texte) |
+| `GET /api/revelation` | 55 684 | 55 Kio |
+| `POST /api/fiche` | 9 352 | 10 Kio |
 | `GET /api/moi` | 2 532 | 3 Kio |
 | `POST /api/proche` (dix surprises) | 11 246 | 11 Kio |
 | `POST /api/cercle/voir` | 9 502 | 10 Kio |
@@ -389,10 +391,12 @@ jeu/
 | `GET /api/reglages/donnees` | sans plus grande | pas de 64 Kio |
 | `POST /api/lien` | 4 123 | 5 Kio |
 | `GET /api/entree` | 4 104 | 5 Kio |
-| `POST /api/entree/repondre` | 3 310 | 4 Kio |
+| `POST /api/entree/repondre` | 3 339 | 4 Kio |
 | `GET /api/entree/bilan` | 904 | 1 Kio |
 | `GET /api/miroir` | 852 | 1 Kio |
 | `POST /api/miroir/parier` | 708 | 1 Kio |
+
+Relevé du 1er janvier 2027 (`RELEVE_DES_TAILLES=oui node --test tests/socle/taille-fixe-sans-base.test.ts`). Les champs du soir sans texte (partie 8) ajoutent 103 octets au plus à Aujourd'hui (l'annonce, avec le nom de jour le plus long, et les trois booléens, comptés `false`, plus long que `true`) et 18 à la révélation (`sansTexte`). Seule `POST /api/repondre` passe un Kio : 9 Kio. La révélation, la fiche et le défi avaient déjà grandi (55 637, 9 323 et 3 310 écrits ici avant ; 55 666, 9 352 et 3 339 mesurés avant ce travail) sans changer de Kio. Ces champs ne fuient rien : ils ne disent que le calendrier du jeu, le même pour tous les joueurs ce jour-là ; « pas de texte hier » dépend aussi de l'arrivée du joueur dans un cercle déjà lancé, jamais d'une réponse.
 
 Les bornes :
 - **4 octets par signe, partout.** Un pseudo (24 signes au plus, `config.ts`) et un nom de cercle (40, `routes/cercles.ts`), bornes que le test vérifie contre les vraies fonctions (`pseudoAcceptable`, `normaliserNom`), excluent les caractères de contrôle, seuls à s'écrire en 6 octets en JSON. Les textes du lot n'en ont pas non plus (`controles-textes.ts`). Le pire signe est donc un signe hors du plan de base, un émoji par exemple : 4 octets.
@@ -649,3 +653,36 @@ La phase 0 a tranché pour **l'option B : un joueur provisoire en base dès l'ac
 - **VoiceOver** n'a pas été essayé : la zone `aria-live` et le focus (la question, la phrase de l'état après un geste) sont vérifiés dans la page, pas à l'écoute. La zone contient les boutons et la phrase qui prend le focus : VoiceOver peut lire deux fois la question, ou la phrase de l'état, par la zone puis par le focus (cinquième revue, constat 4). Non écouté.
 - **Le retour par le cache** n'est vérifié que dans Chromium, et pas tel quel. Playwright éteint ce cache, et la coquille sans tête de Chromium aussi : le test prend le Chromium entier, sans ce réglage. Les réponses disent `no-store`, et Chromium ne garde pas une telle page (il la recharge, et la page lit l'état comme à l'ouverture) : le test retire l'en-tête. Que Safari garde la page malgré `no-store` n'est pas vérifié ; elle relit l'état dans les deux cas.
 - **Rien n'a été vu chez Scalingo** : la ligne à taper et deux vrais conteneurs ensemble sont prouvés sur la machine de l'équipe, pas chez l'hébergeur.
+
+## 8. Le soir sans texte
+
+*Back-end, 1er janvier 2027. D-197 point 4, D-198 (les points 1 à 7) ; les mots d'UX : `docs/etape-6/rapports/soir-sans-texte-ux-final.md` ; le plan de Front-end : `soir-sans-texte-frontend.md`. Le contrat : `CONTRAT.md`, 2.8, 2.9, 2.13, C8. Migration : non.*
+
+### 8.1 Ce qui est fait
+
+- **Le message** (`src/contrat.ts`, `MESSAGES_18H_SANS_TEXTE` ; `src/serveur/planificateur.ts`, `texteDuMessage18hSansTexte`) : cinq textes, une liste fermée à part, choisis dans l'ordre de `formeMessage18h` (cartes, sinon vote ; titres le dimanche). Rien ne se révèle : rien ne part.
+- **Le calendrier, lu une fois par réveil** pour Apple et pour le web (`etatDuSoir`) : `texte`, `sans texte` ou `inconnu`. Hors du créneau, avant 18h : au premier réveil du jour, puis à chaque réveil de 17h45 à 18h (`RELECTURE_DU_SOIR_MINUTES`), jamais deux lectures à la fois, attendue à la fin du réveil comme le reste. Dans le créneau : à chaque réveil. La lecture du créneau qui échoue prend la dernière réussie du jour ; sans elle, `inconnu` : rien ne part, aucun verrou, `soir inconnu` au journal une fois par soir.
+- **Un soir sans texte, ce qui attend le joueur se lit avant le verrou.** Rien ne se révèle : l'abonnement est noté en mémoire pour ce soir-là (`rienCeSoir`), et n'est plus relu ; le journal compte ces abonnements (`rien a reveler`, `rien a reveler web`), sans aucun identifiant. Ces abonnements sont écartés dans la requête elle-même, avant le choix d'un abonnement par appareil (`DISTINCT ON`) : deux comptes sur un même iPhone ou un même navigateur, celui qui n'a rien ne masque pas l'autre, lu au réveil suivant (revue de code, constat 1). Une lecture qui échoue : rien, aucun verrou, et le réveil suivant relit ; le journal ne le dit qu'une fois par soir et par file, comme l'échec de la lecture du calendrier, une fois par soir dans le créneau et une fois par jour avant (constat 8). Ce soir-là, « soir fini » ne s'écrit que si un message est parti ou si la liste « rien » a grandi, sinon une ligne par réveil (seconde revue, G) ; un soir ordinaire, la ligne est inchangée. Un envoi retenu par la coupure a déjà son verrou : il relit après, et ne part pas si rien ne se révèle plus. Un soir ordinaire, rien ne change (le verrou, puis la lecture, et la forme la plus neutre si elle échoue).
+- **Le gel des soirs vides** (`src/serveur/textes.ts`, `soirFigeVide`, `jourDuGel`, `MARGE_DU_GEL_MS`) : à l'import, un soir que la base n'a pas et qui a déjà pu être annoncé vide reste vide ; le texte qu'un lot y place est sauté, comme celui d'un jour ouvert vide (D-075, D-164). « Annoncé » : ce soir, ou demain soir quand ce soir a un texte, comptés depuis le jour de jeu une demi-heure plus tard. Le contrôle C21 (`src/serveur/controles-textes.ts`, option `jourDuGel`) accepte alors qu'un registre déclare sauté un texte qui n'est pas encore ouvert, s'il vient au plus deux jours de jeu après celui du gel ; l'outil de Contenu (`outils/controle-textes.ts`) passe la même option.
+- **La répétition avant une mise en ligne de textes** (`outils/controle-textes.ts`, `--mise-en-ligne`, `--lot-en-ligne` ; `repeterLImport`, `textesSurUnJourOuvert`, `textesALHeurePres`, `echeanceDeLaRepetition` ; revue de code, constat 3, et seconde revue, A à D) : le calcul des sautés de l'import, sans base, à l'heure prévue (celle où le serveur démarre et importe), avec le registre d'après les déclarations de la commande. L'outil échoue si le registre ne dit pas les mêmes sautés, si un texte nouveau remplace un texte déjà ouvert (C30), ou si l'heure tombe entre 17h15 et 18h05 avec un texte dont le sort dépend de l'heure exacte (`FORMAT.md`, partie 7). Il écrit l'échéance de son résultat : le premier 17h30 ou 18h où l'import ferait autre chose, et ce qu'il faudrait alors déclarer ; il avertit d'une heure déjà passée. Les autres refus de C30 et de C32 ne sont pas rejoués.
+- **Les champs de l'écran** (`routes/aujourdhui.ts`, `annonceDuSoirVide`, `soirsAutour` ; `routes/repondre.ts`, `hierSansTexte` ; `routes/revelation.ts`, `sansTexte`) : une lecture de trois lignes du calendrier de plus par Aujourd'hui, une par révélation.
+
+### 8.2 Les choix de détail
+
+- **Pourquoi le gel, et non une table qui garde la lecture du soir.** D-198 point 2 demande que la lecture du calendrier survive à un redémarrage. Une table demandait une migration, un droit du module de l'envoi sur elle, et un retour en arrière sûr (le même souci que la porte web, 6.4). Le calendrier figé dit la même chose à tout serveur, redémarré ou non : relire la base suffit. Le gel protège aussi l'écran : « Jeudi à 18h, pas de nouveau texte. » ne peut plus être démenti par un import.
+- **Le gel ne retient que l'absence.** Un retrait (D-164 point 3, urgent, jamais retardé) peut encore vider un soir qui avait un texte, même annoncé : refuser garderait servi le texte retiré, ce qui est pire. Ce soir-là devient vide sans annonce.
+- **La demi-heure de marge** : un import de 17h45 ne doit pas rendre un texte à un soir que l'écran annonce vide depuis la veille à 18h, ni à celui qui commence dans un quart d'heure. Elle couvre l'écart entre l'import et le premier écran servi après lui, et le démarrage d'un second serveur.
+- **La lecture avant le verrou, un soir sans texte seulement** : « Emporter mes données » (`emporter.ts`) liste chaque ligne `envoi` comme un message de 18h ; un verrou sans message y mentirait. Le coût : une lecture de plus par abonnement et par réveil tant qu'elle échoue ; la liste `rienCeSoir` borne le reste.
+- **Une lecture de ce qui attend qui échoue, un soir sans texte** : D-198 point 2 dit « rien ne part ». Le serveur relit au réveil suivant, jusqu'à 18h30, au lieu de renoncer pour le soir : un accroc d'une seconde ne prive personne de son message. C'est une lecture de la lettre, à confirmer.
+- **Pas de motif nouveau** : le texte placé sur un soir figé est sauté, comme sur un jour ouvert vide, et dit au journal par le même compte (`jours sautes`). Un registre qui ne le déclare pas est refusé par le motif qui existe (`texte sauté non déclaré`).
+- **Pas de jour vide déclaré dans le lot** (`rangsVides`, proposé, non construit) : il toucherait la contiguïté des rangs (C3), les fenêtres de 28 rangs de C21 (D-164, D-170) et C20 à C25. Il ne servira que si le porteur choisit un rythme avec des soirs vides prévus (D-196, D-197 point 5).
+
+### 8.3 Limites et doutes
+
+- **Le rattrapage coûte deux jours.** Pour qu'un soir qui allait être vide reçoive son texte, l'allongement doit être importé avant 17h30 l'avant-veille : dernier texte le mercredi à 18h, jeudi vide, import avant le mardi 17h30. Dans une série de soirs vides, le deuxième n'est figé qu'une fois qu'il est « ce soir ».
+- **Un retrait qui vide ce soir, le jour même**, défige demain soir jusqu'à 17h30 ce jour-là, alors que son annonce a déjà été servie. Sans registre, un allongement importé entre-temps la démentirait ; avec le registre, tout import, un redémarrage compris, est refusé jusqu'à 17h30 (« texte servi déclaré sauté »), sans effet sur le jeu. Une correction urgente (un erratum) est bloquée elle aussi jusqu'à 17h30 ce jour-là. La conduite à tenir est dans `FORMAT.md` (partie 10, C30) : rien à importer avant 17h30, rien à changer au registre. Cas rare, accepté.
+- **Un message faux reste possible dans un coin étroit** (revue de code, constat 7). Le planificateur lit « un texte ce soir » à 17h50 ; un retrait urgent, mis en ligne à 17h55, vide ce soir ; l'ancien serveur tourne encore à 18h, et sa lecture de 18h échoue : il prend celle de 17h50 et envoie un message du soir ordinaire (« La question d’aujourd’hui t’attend. », par exemple), faux ce soir-là. Il faut trois événements rares ensemble ; non corrigé.
+- **Le journal compte les abonnements à qui rien ne se révèle** (`rien a reveler`, un nombre) : dans un petit cercle, ce nombre laisse deviner combien de proches n'ont pas joué la veille, sans dire qui ; « soir fini » le laissait déjà déduire (revue de code, constat 8). À relire par Juridique, sans urgence. Après un redémarrage dans le créneau, la ligne revient avec le même nombre.
+- **Les tests avec base n'ont pas tourné** là où ce travail a été fait (aucun serveur de base) : `lancement.test.ts`, `attente.test.ts`, `repondre.test.ts`, `revelation.test.ts` ont été réécrits à l'aveugle, et sont à lancer, avec le reste de la suite avec base et les tests du navigateur. Les deux valeurs vraies (`hierSansTexte` dans `repondre.test.ts`, `Revelation.sansTexte` dans `revelation.test.ts`) aussi.
+- **Les cas communs de C21** (`c21-cas-communs.json`, partagés avec les outils de Contenu) ont trois cas du gel, avec `jourDuGel` : `saute-fige-par-le-gel` (à zéro jour du gel, accepté), `saute-a-deux-jours-du-gel` (la borne, acceptée) et `saute-hors-du-gel` (à trois jours, refusé). L'outil de Contenu a appris l'option ; il reste à vérifier qu'il passe `saute-a-deux-jours-du-gel`, ajouté après. La demi-heure n'y est pas : les cas donnent le jour du gel tout fait, et le calcul de ce jour par l'outil de Contenu n'a pas de test commun.
+- **Les champs ne se voient que dans Chrome** tant que la fabrication suivante n'est pas sur les iPhone ; le message, lui, part partout dès la mise en ligne du serveur.
