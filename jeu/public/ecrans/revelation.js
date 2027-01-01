@@ -852,17 +852,21 @@ function ecranPhrase(g, e) {
   });
 }
 
-/** 2.7f : la fin. @param {Gestes} g */
+/** 2.7f : la fin. Une révélation qu'aucun texte ne suit (`Revelation.sansTexte`, D-198 point 5) : « Pas de nouveau
+ *  texte après cette révélation. », vraie jusqu'au 18h suivant, et « Continuer » à la place de « Jouer », le même geste
+ *  (Aujourd'hui, qui mène à Deviner quand une manche attend). Sans le champ (une réponse plus ancienne), ou sans
+ *  révélation (`rien_a_reveler`), la fin d'avant. @param {Gestes} g */
 function ecranFin(g) {
   const texte = memoire.revelation?.texte ?? null;
+  const sansTexte = memoire.revelation?.sansTexte === true;
   return ecranDuSoir(g, {
     nom: 'revelation_fin',
     corps: [
-      titreDEtape('big', t(R.fin.texte)),
+      titreDEtape('big', t(sansTexte ? R.fin.sansTexte : R.fin.texte)),
       texte === null ? null : lien(R.fin.sources, () => ouvrirFiche(g, texte.id)),
       propositionDeLIcone(g),
     ],
-    bas: btn1(R.fin.jouer, () => quitter(g)),
+    bas: btn1(sansTexte ? C.boutons.continuer : R.fin.jouer, () => quitter(g)),
   });
 }
 
@@ -870,7 +874,8 @@ function ecranFin(g) {
  * La porte web : l'icône sur l'écran d'accueil, proposée une fois, à la fin de la première révélation (UX : il vient de
  * voir ce que vaut le rendez-vous, et l'icône lui sert dès le lendemain ; l'accord du message est venu avant). Seulement
  * si Chrome sait la poser ; la proposition est notée dès qu'elle se montre : elle ne revient pas, même sans toucher.
- * « Jouer » reste le geste principal. « Ajouter » ouvre la fenêtre de Chrome ; la proposition s'efface ensuite.
+ * « Jouer » (« Continuer » quand aucun texte ne suit) reste le geste principal. « Ajouter » ouvre la fenêtre de Chrome ;
+ * la proposition s'efface ensuite.
  * @param {Gestes} g @returns {HTMLElement | null}
  */
 function propositionDeLIcone(g) {
