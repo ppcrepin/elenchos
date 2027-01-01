@@ -43,3 +43,11 @@
   - 9 juin 2024, dissolution : fin de l'organe de la 16e (PO791932), de 577 mandats de député et des douze organes de groupe.
   - 18 juillet 2024, première séance de la 17e : Bureau d'âge (PO845352) et Bureau (PO845377) de la 17e, mandat de président et groupes commencent ce jour-là (l'organe de la 17e, PO838901, porte le 1er juillet 2024 ; le premier scrutin public de la 17e de l'index du 26 décembre est du 8 octobre 2024).
 - **Avis de Contenu sur la forme** : la marque par `scrutin.legislature` et la clé à confirmer me conviennent. Une réserve sur C22 : avec les textes de 2022-2024 hors du compte, l'égalité réelle du lot (ce que voient les joueurs, jusqu'à un texte sur trois) n'est vérifiée par aucun contrôle bloquant. Je propose que le serveur compte ces raisons pour le groupe équivalent de la table (une source, un contrôle) ; à défaut, un outil de Contenu qui fait la mesure mêlée à chaque lot, avec une règle écrite de ce qui se passe hors des bornes. À trancher par Back-end et Cohérence ; D-197 point 2 dit seulement « avec une table de correspondance des groupes ».
+
+## 1er janvier 2027 (suite 2) — la table dans le code du serveur
+
+- Back-end a retenu la proposition : C22 compte chaque raison d'un texte de 2022-2024 pour le groupe équivalent, par l'identifiant d'organe (`EQUIVALENCES_DES_GROUPES`, `jeu/src/serveur/controles-textes.ts`, branche `d197-c26-c27`, non fusionnée).
+- Contenu l'a remplie depuis `groupes-correspondance.json` : 11 lignes (les 11 organes de groupe de la 16e ; le groupe socialiste renommé a deux lignes vers le même équivalent). Commit `3c96a99d` dans l'arbre de travail de la branche, rien poussé.
+- Non-inscrits : aucune ligne. Dans le lot, leur `groupe` vaut `null` ; le code les saute avant de chercher un équivalent, et D-044 point 3 les met hors du compte. L'UDR n'a aucune ligne (pas d'organe de 2022-2024).
+- Contrôles dans l'arbre : tests sans base 325 sur 325 ; `npm run typer` code 0 ; `npm run controle` OK, code 0.
+- À refaire si un groupe de la 16e manquait à la table (toute raison de ce groupe serait refusée : « groupe sans équivalent »), et si la copie de l'AMO change.
