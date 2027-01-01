@@ -4703,6 +4703,9 @@ Le porteur, mot pour mot, vers 14h30 : « Merci. Et par ailleurs, tu peux... l'a
 4. **Android** : chantier nouveau. D-094 (les proches sur Android jouent dans Chrome) tient tant que le porteur n'a pas tranché.
 5. **Le plus pressé, d'après l'inventaire** : les textes au-delà du jour 31 (D-181 : la marge de 14 jours casse vers le 8 janvier ; le lot du jour 32 doit être en ligne avant le jeudi 21 janvier à 17h30) ; la question de la voie 2 est due après l'envoi à Apple (D-181 point 3).
 
+6. **Le message sur l'état du jeu** (`etape-6/message-etat-1er-janvier.md`) part le 1er janvier, relu par Cohérence (compatible avec réserves) et par le Vérificateur (OK avec corrections), corrections appliquées. Il ne porte aucune question. Il annonce sept questions, une à une : les textes à partir du 21 janvier (visée : d'ici le mercredi 6 janvier), l'alerte d'un import refusé, la vidéo (en premier si Apple accepte entre-temps), les départs en journée et les premières secondes, la tension et le nombre de tensions, retirer un membre, le financement ; puis un second message sur les pistes de la V2.
+7. **La voie 3, inscrite après coup** (Cohérence et Contenu, 1er janvier) : elle s'est ouverte fin décembre pour les cases des jours 32 à 36, sa condition étant remplie (D-181 point 4 ; `rapports/textes-voie-3-contenu.md`), sans l'entrée que ce point demande. Elle a donné une fiche écrite, non vérifiée, et rien pour trois cases. Elle est dite au porteur en une ligne dans le message du point 6. La lecture nouvelle de D-171 point 3 pour les cases jamais pourvues reste à inscrire par Contenu avant qu'une fiche de la voie 3 entre au lot.
+
 *Inscrit par l'orchestrateur. Aucun choix n'est fait ici : les propositions reviendront au porteur en messages courts, un à la fois, puis en QCM.*
 
 ### Points ouverts du §11 — toujours ouverts
