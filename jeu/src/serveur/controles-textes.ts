@@ -116,7 +116,7 @@ export const MOTIFS = [
   'vote avant l’Assemblée actuelle', 'trop de votes de plus de 18 mois', 'réserve en défaut', 'entrée servie aussi le jour',
   // C27 et C15, l'Assemblée précédente (D-197, point 2)
   'vote avant l’Assemblée précédente', 'législature du scrutin', 'vote de l’Assemblée précédente', 'législature du groupe',
-  'groupe sans équivalent', 'vote après l’import',
+  'groupe sans équivalent', 'équivalent inconnu', 'vote après l’import',
   // C21, le registre des entrées (D-162)
   'entrée sans texte', 'entrée changée', 'sauté avant son jour', 'premier jour différent du registre',
   // Notes
@@ -1104,8 +1104,11 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
   // Le groupe d'une raison se lit dans la législature du scrutin (C15). Une raison d'un texte de l'Assemblée précédente
   // compte pour le groupe équivalent de l'Assemblée du lot (D-197, point 2 : la mesure de l'égalité, D-044 point 3, passe
   // par une table de correspondance des groupes tenue par Contenu, `EQUIVALENCES_DES_GROUPES`) ; un groupe sans équivalent
-  // est refusé, sur tout texte de l'Assemblée précédente, réserve comprise. Les autres législatures restent hors du
-  // compte (la note « autre législature »).
+  // est refusé, sur tout texte de l'Assemblée précédente, réserve comprise ; un équivalent qui n'est pas un groupe de
+  // l'Assemblée du lot (la copie de l'open data si elle est passée, sinon les lignes de `groupes` de cette législature)
+  // est refusé une fois (« équivalent inconnu ») et n'entre pas dans le compte, où il ferait un groupe de plus. Les
+  // autres législatures restent hors du compte (la note « autre législature »).
+  const inconnus = new Set<string>();
   const groupeDeLaRaison = new Map(lot.groupes.filter((g) => g.chambre === 'assemblee').map((g) => [`${g.legislature}|${g.libelle}`, g]));
   const equivalences = new Map((o.equivalencesDesGroupes ?? EQUIVALENCES_DES_GROUPES).map((e) => [e.precedente, e.actuelle]));
   const equivalentDe = (t: TexteDuLot, r: RaisonDuTexte): string | undefined => {
@@ -1145,9 +1148,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (!principale) horsLeg += equivalents.length;
     if (horsLeg > 0) c.ajouter('C22', 'note', null, `fenetre:${i + 1}:raisons:${horsLeg}`, 'autre législature');
     if (!principale) continue;
-    const [leg, actuels] = principale;
-    const comptes = new Map(actuels);
-    for (const e of equivalents) comptes.set(e, (comptes.get(e) ?? 0) + 1);
+    const [leg, comptes] = principale;
     const duCompte = new Map<string, number>();
     if (o.organes) {
       for (const g of o.organes.groupes) if (g.chambre === 'assemblee' && g.legislature === leg) duCompte.set(g.identifiant, 0);
@@ -1155,7 +1156,15 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
       for (const g of lot.groupes) if (g.chambre === 'assemblee' && g.legislature === leg) duCompte.set(g.identifiant, 0);
       if (i === 0) c.ajouter('C22', 'note', null, `legislature:${leg}`, 'groupes pris dans le fichier');
     }
+    const connus = new Set(duCompte.keys());
     for (const [g, n] of comptes) duCompte.set(g, (duCompte.get(g) ?? 0) + n);
+    for (const e of equivalents) {
+      if (connus.has(e)) duCompte.set(e, (duCompte.get(e) ?? 0) + 1);
+      else if (!inconnus.has(e)) {
+        inconnus.add(e);
+        c.ajouter('C22', 'bloquant', null, `equivalent:${e}`, 'équivalent inconnu');
+      }
+    }
     // Lot de lancement plus court que la fenêtre de 84 : chaque texte du jour ajouté apporte au plus une raison par
     // groupe (C14) et quatre en tout.
     if (lancementCourt(84) && groupesPossibles(duCompte, 84 - jour.length)) continue;
@@ -1282,11 +1291,13 @@ export type EquivalenceDeGroupe = { readonly precedente: string; readonly actuel
 /** C22, la table d'équivalence des groupes (D-197, point 2 : la mesure de l'égalité entre groupes, D-044 point 3, passe
  *  pour les textes de l'Assemblée précédente par une table de correspondance tenue par Contenu). Une ligne par organe de
  *  groupe de la XVIe législature, non-inscrits exceptés (ils sont hors du compte) : un groupe qui a changé de nom pendant
- *  la législature a deux organes, donc deux lignes, vers le même équivalent. À remplir par Contenu, depuis sa table
- *  (`groupes-correspondance.json`), au format :
+ *  la législature a deux organes, donc deux lignes, vers le même équivalent. Remplie par Contenu le 1er janvier 2027,
+ *  depuis sa table de correspondance (`groupes-correspondance.json`), tirée de sa copie des élus et des organes du
+ *  26 décembre 2026 : à refaire par Contenu si cette copie change. Une ligne s'écrit :
  *    { precedente: 'PO…', actuelle: 'PO…' }, // libellé de 2022-2024 → libellé actuel
- *  Vide, tout texte de l'Assemblée précédente qui a une raison de groupe est refusé (« groupe sans équivalent »). Un test
- *  vérifie la forme des identifiants et qu'aucun organe n'a deux équivalents. */
+ *  Un organe de 2022-2024 absent de la table : « groupe sans équivalent » ; un équivalent qui n'est pas un groupe de
+ *  l'Assemblée du lot : « équivalent inconnu » (C22). Un test vérifie la forme des identifiants, qu'aucun organe n'a deux
+ *  équivalents et qu'aucun équivalent n'est un organe de 2022-2024. Changer la table demande une mise en ligne du code. */
 export const EQUIVALENCES_DES_GROUPES: readonly EquivalenceDeGroupe[] = [
   { precedente: 'PO800538', actuelle: 'PO845407' }, // Renaissance (2022-06-28 au 2024-06-09) → Ensemble pour la République
   { precedente: 'PO800520', actuelle: 'PO845401' }, // Rassemblement National (2022-06-28 au 2024-06-09) → Rassemblement National

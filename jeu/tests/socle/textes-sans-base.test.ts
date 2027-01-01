@@ -972,15 +972,38 @@ describe('C. le lot (C19 à C29)', () => {
         [jour(lot, 20).id, reserve].flatMap((id) => [0, 1, 2, 3].map((i) => [id, `raisons[${i}].depute.groupe`, 'groupe sans équivalent'])));
     });
 
-    test('la table d’équivalence du code : des identifiants d’organe, un seul équivalent par organe de 2022-2024', () => {
-      const vu = new Set<string>();
+    test('la table d’équivalence du code : des identifiants d’organe, un seul équivalent par organe de 2022-2024, aucun équivalent de 2022-2024', () => {
+      assert.ok(EQUIVALENCES_DES_GROUPES.length > 0, 'remplie par Contenu le 1er janvier 2027');
+      const precedentes = new Set<string>();
       for (const e of EQUIVALENCES_DES_GROUPES) {
         assert.match(e.precedente, /^PO[0-9]{1,10}$/);
         assert.match(e.actuelle, /^PO[0-9]{1,10}$/);
-        assert.ok(!vu.has(e.precedente), `${e.precedente} a deux équivalents`);
-        vu.add(e.precedente);
+        assert.ok(!precedentes.has(e.precedente), `${e.precedente} a deux équivalents`);
+        precedentes.add(e.precedente);
       }
-      for (const e of EQUIVALENCES_DES_GROUPES) assert.ok(!vu.has(e.actuelle), `${e.actuelle} est à la fois de 2022-2024 et d'aujourd'hui`);
+      // Aucun `actuelle` n'est un `precedente` : un équivalent est un groupe d'aujourd'hui, jamais un organe de 2022-2024.
+      for (const e of EQUIVALENCES_DES_GROUPES) assert.ok(!precedentes.has(e.actuelle), `${e.actuelle} est à la fois de 2022-2024 et d'aujourd'hui`);
+    });
+
+    test('C22 : un équivalent qui n’est pas un groupe de l’Assemblée du lot est refusé une fois, « équivalent inconnu », hors du compte', () => {
+      const dix = muter(lot, (l) => { for (let i = 0; i < 10; i++) versLaPrecedente(l, jour(l, 20 + 4 * i), '2023-03-14'); });
+      const cles = c27(controlerLot(dix, avecEquivalences({ premierJour: P }))).flatMap((x) => (x.cle === null ? [] : [x.cle]));
+      const avec = (table: typeof EQUIVALENCES_INVENTEES, o: OptionsControle = {}) =>
+        controlerLot(dix, { premierJour: P, confirmations: new Set(cles), equivalencesDesGroupes: table, ...o }).constats.filter((x) => x.controle === 'C22' && x.sorte === 'bloquant').map((x) => [x.texte, x.ou, x.motif]);
+      const [premier, second] = EQUIVALENCES_INVENTEES as [typeof EQUIVALENCES_INVENTEES[0], typeof EQUIVALENCES_INVENTEES[0]];
+      assert.deepEqual(avec(EQUIVALENCES_INVENTEES), []);
+      // Une faute de frappe, ou un organe de 2022-2024 pris pour un groupe d'aujourd'hui : un seul constat chacun, même
+      // pour plusieurs raisons et plusieurs lignes de la table, et aucune « égalité des groupes » sur lui.
+      const faute = EQUIVALENCES_INVENTEES.map((e) => (e === premier || e === second ? { ...e, actuelle: 'PO424242' } : e));
+      assert.deepEqual(avec(faute), [[null, 'equivalent:PO424242', 'équivalent inconnu']]);
+      const ancienne = EQUIVALENCES_INVENTEES.map((e) => (e === premier ? { ...e, actuelle: second.precedente } : e));
+      assert.deepEqual(avec(ancienne), [[null, `equivalent:${second.precedente}`, 'équivalent inconnu']]);
+      // Avec la copie de l'open data, les groupes connus sont ceux de la copie : un groupe de la copie absent du fichier
+      // est un équivalent connu ; un équivalent absent de la copie est inconnu, même s'il est une ligne du fichier.
+      const copie = { groupes: dix.groupes.filter((g) => g.legislature !== 16).map((g) => ({ ...g })) };
+      assert.deepEqual(avec(EQUIVALENCES_INVENTEES, { organes: copie }), []);
+      const sansLui = { groupes: copie.groupes.filter((g) => g.identifiant !== premier.actuelle) };
+      assert.ok(avec(EQUIVALENCES_INVENTEES, { organes: sansLui }).some((x) => x[1] === `equivalent:${premier.actuelle}` && x[2] === 'équivalent inconnu'));
     });
 
     test('C15 : le groupe d’une raison est de la législature du scrutin ; un libellé, une ligne par législature ; l’auteur, de toute législature', () => {
