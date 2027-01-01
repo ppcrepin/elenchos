@@ -1,13 +1,25 @@
 // La révélation, sans base (travail 2-7 ; src/serveur/routes/revelation.ts) : le jour qui se révèle, le moment où les
 // titres du dimanche se figent (18h10), le dernier dimanche pour le planificateur, la reprise quand une étape a disparu
-// (E3 ; CONTRAT.md, 2.9 : « le serveur donne la suivante »), la ligne d'erratum (règle 20).
+// (E3 ; CONTRAT.md, 2.9 : « le serveur donne la suivante »), la ligne d'erratum (règle 20), et `rien_a_reveler` avec
+// `sansTexte` (le soir sans texte, D-198 point 5 ; revue de code des écrans, constat 1), jusque dans l'enveloppe.
 
 import assert from 'node:assert/strict';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
+import type pg from 'pg';
 import type { EtapeRevelation } from '../../src/contrat.ts';
-import { instantParis } from '../../src/serveur/horloge.ts';
+import { lireConfig } from '../../src/serveur/config.ts';
+import { b64url } from '../../src/serveur/crypto.ts';
+import { horlogeReglable, instantParis } from '../../src/serveur/horloge.ts';
+import { creerJournal } from '../../src/serveur/journal.ts';
 import { typographier } from '../../src/serveur/phrases.ts';
-import { dernierDimanche, jourRevele, ligneErratum, remplaceLaMarque, repriseDans, titresFigeables } from '../../src/serveur/routes/revelation.ts';
+import {
+  dernierDimanche, jourRevele, ligneErratum, remplaceLaMarque, repriseDans, rienAReveler, titresFigeables,
+} from '../../src/serveur/routes/revelation.ts';
+import type { TableDesRoutes } from '../../src/serveur/routeur.ts';
+import { creerServeur, ORIGINE_APPLICATION } from '../../src/serveur/serveur.ts';
 
 const A = (jour: string, h: number, m = 0, s = 0) => new Date(instantParis(jour, h, m).getTime() + s * 1000);
 
@@ -85,4 +97,74 @@ test('la marque de la révélation ne recule pas ; « fin » reste ; une étape 
   assert.equal(remplaceLaMarque(`t-${A}-devin`, `t-${B}-mystere`, miens, (id) => presentes.has(id)), true, 'partie : avant les titres de tous les cercles');
   assert.equal(remplaceLaMarque(`b-${B}-sans_faute`, `t-${B}-mystere`, miens, (id) => presentes.has(id)), false, 'mais après les badges');
   assert.equal(remplaceLaMarque(`t-${A}-devin`, `t-${B}-devin`, miens, (id) => presentes.has(id)), false, 'présente : à son rang');
+});
+
+/** Un faux client de base : le calendrier ne tient que `jours` ; garde chaque jour demandé. */
+function calendrier(jours: readonly string[]) {
+  const demandes: unknown[] = [];
+  const c = {
+    async query(texte: string, valeurs: unknown[]) {
+      assert.equal(texte, 'SELECT 1 FROM calendrier WHERE jour = $1');
+      demandes.push(valeurs[0]);
+      return { rowCount: jours.includes(valeurs[0] as string) ? 1 : 0, rows: [] };
+    },
+  } as unknown as pg.ClientBase;
+  return { c, demandes };
+}
+
+test('rien à révéler : `sansTexte` dit si un texte s’est ouvert au 18h du jour révélé (le jour de jeu suivant a un texte)', async () => {
+  // Jeudi 7 janvier 2027 à 18h05, le jour révélé est le 7 : un texte s'y ouvre s'il y a un texte du jour de jeu du 8.
+  const jour = jourRevele(A('2027-01-07', 18, 5));
+  assert.equal(jour, '2027-01-07');
+  const vide = calendrier(['2027-01-07', '2027-01-09']);
+  assert.deepEqual(await rienAReveler(vide.c, jour), { erreur: 'rien_a_reveler', sansTexte: true });
+  assert.deepEqual(vide.demandes, ['2027-01-08']);
+  const ordinaire = calendrier(['2027-01-08']);
+  assert.deepEqual(await rienAReveler(ordinaire.c, jour), { erreur: 'rien_a_reveler', sansTexte: false });
+});
+
+/** Le serveur sans base, avec une seule route servie : `GET /api/revelation`, qui rend `rendu`. */
+async function serveurQuiRend(rendu: { erreur: 'rien_a_reveler'; sansTexte: boolean } | { erreur: 'non_connecte' }) {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const config = lireConfig({
+    ADRESSE_PUBLIQUE: 'https://elenchos.exemple.invalid', DATABASE_URL: 'postgresql://inutile@127.0.0.1:1/inutile',
+    SECRET_SESSION: b64url(randomBytes(32)), CLE_REPONSES: b64url(randomBytes(32)), CLE_IDENTITES: b64url(randomBytes(32)),
+    APPLE_ID_EQUIPE: 'ABCDE12345', APPLE_ID_APPLICATION: 'fr.exemple.elenchos', APPLE_ID_CLE_MESSAGES: 'KEY1234567',
+    APPLE_CLE_MESSAGES: Buffer.from(privateKey.export({ type: 'pkcs8', format: 'pem' }).toString()).toString('base64'),
+    FABRICATION_MINIMALE: '0', FIN_DU_TEST: '2027-03-31',
+  });
+  const table: TableDesRoutes = { 'GET /api/revelation': { lire: () => null, traiter: async () => rendu } };
+  const s = creerServeur({
+    config, pools: { comptes: null as unknown as pg.Pool }, horloge: horlogeReglable(A('2027-01-07', 18, 5)),
+    vitesse: 1, journal: creerJournal(() => {}), table, recu: async () => {},
+  });
+  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
+  const port = (s.address() as AddressInfo).port;
+  try {
+    return await new Promise<{ statut: number; corps: Record<string, unknown> }>((resoudre, rejeter) => {
+      const req = http.request({ host: '127.0.0.1', port, method: 'GET', path: '/api/revelation', headers: { origin: ORIGINE_APPLICATION } }, (res) => {
+        const morceaux: Buffer[] = [];
+        res.on('data', (m: Buffer) => morceaux.push(m));
+        res.on('end', () => resoudre({ statut: res.statusCode ?? 0, corps: JSON.parse(Buffer.concat(morceaux).toString('utf8')) as Record<string, unknown> }));
+      });
+      req.on('error', rejeter);
+      req.end();
+    });
+  } finally {
+    await new Promise<void>((r) => { s.close(() => r()); s.closeAllConnections(); });
+  }
+}
+
+test('l’enveloppe de `rien_a_reveler` porte `sansTexte`, vrai ou faux ; une autre erreur ne le porte pas', async () => {
+  for (const sansTexte of [true, false]) {
+    const r = await serveurQuiRend({ erreur: 'rien_a_reveler', sansTexte });
+    assert.equal(r.statut, 409);
+    assert.deepEqual(Object.keys(r.corps).sort(), ['erreur', 'fabricationMinimale', 'horloge', 'ok', 'sansTexte']);
+    assert.equal(r.corps.ok, false);
+    assert.equal(r.corps.erreur, 'rien_a_reveler');
+    assert.equal(r.corps.sansTexte, sansTexte);
+  }
+  const autre = await serveurQuiRend({ erreur: 'non_connecte' });
+  assert.equal(autre.statut, 401);
+  assert.deepEqual(Object.keys(autre.corps).sort(), ['erreur', 'fabricationMinimale', 'horloge', 'ok']);
 });

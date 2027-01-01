@@ -62,6 +62,12 @@ export const REVELATION = Object.freeze({
   fin: Object.freeze({
     texte: 'Et maintenant, la question d’aujourd’hui.',
     jouer: 'Jouer',
+    /** Une révélation qu'aucun texte ne suit (`Revelation.sansTexte`, D-198 point 5) : à la place de `texte`, vraie
+     *  jusqu'au 18h suivant ; le bouton devient « Continuer » (`COMMUN.boutons.continuer`). */
+    sansTexte: 'Pas de nouveau texte après cette révélation.',
+    /** La fin seule, sans révélation (`rien_a_reveler` avec `sansTexte`) : aucune révélation n'a été montrée, donc pas
+     *  « après cette révélation » ; avec « Continuer » (soir-sans-texte-phrase-du-refus-ux.md, partie 3). */
+    rienSansTexte: 'Pas de nouveau texte pour l’instant.',
     sources: 'Le texte et ses sources',
   }),
 

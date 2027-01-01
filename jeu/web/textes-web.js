@@ -84,15 +84,21 @@ export const WEB = Object.freeze({
    *  à l'intégration 3). `refuseIcone`,
    *  `rienAfficheIcone` : dans la fenêtre de l'icône, qui n'a pas de barre d'adresse (`depuisLIcone`, natif-web.js), à
    *  la place de `refuse` et `rienAffiche` (même rapport, point 1). `infos` : le nom que la lecture d'écran donne au
-   *  signe ⓘ, le libellé de Google. */
+   *  signe ⓘ, le libellé de Google. `refuseSansRendezVous`, `refuseIconeSansRendezVous` et `impossibleSansRendezVous` :
+   *  les mêmes, à la condition de `REPONDRE.message.abonneSansRendezVous` (la carte dit « Pas de nouveau texte à 18h. »
+   *  seule), sans la phrase qui renvoie à la révélation de 18h, coupée sans rien ajouter (D-198 point 5 ;
+   *  soir-sans-texte-phrase-du-refus-ux.md, partie 2). */
   message: Object.freeze({
     explication: 'Pas de relance. Ton téléphone va te demander ton accord.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
     refuseIcone: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
+    refuseSansRendezVous: 'Pas de message, c’est noté. Pour changer d’avis : dans Chrome, touche l’icône à gauche de l’adresse, puis Notifications.',
+    refuseIconeSansRendezVous: 'Pas de message, c’est noté. Pour changer d’avis : garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     rienAffiche: 'Rien ne s’est affiché ? Touche l’icône à gauche de l’adresse, puis Notifications.',
     rienAfficheIcone: 'Rien ne s’est affiché ? Garde le doigt sur l’icône Elenchos, touche ⓘ, puis Notifications.',
     infos: 'Infos sur l’appli',
     impossible: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même : ouvre Elenchos après 18h pour la révélation.',
+    impossibleSansRendezVous: 'Ici, le message de 18h ne peut pas arriver : il ne marche que dans Chrome. Tu peux jouer quand même.',
   }),
 
   /** Réglages, « Te déconnecter ? » : remplace `REGLAGES.deconnexion.texte`. Mots d'UX. */

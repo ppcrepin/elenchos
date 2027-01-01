@@ -155,7 +155,12 @@ export function derniereReponse() {
  * - pour la troisième station, « Révélation » ou « Nouveau texte » (et leurs objets), la même règle que le compte à
  *   rebours (« Révélation à 18h… », « Nouveau texte à 18h… ») : sur En attendant, le serveur la donne ; sur Deviner, et
  *   sur Répondre quand il y avait à deviner, des cartes se révèlent ce soir (attente.ts) ; sinon, l'écran ne le sait pas
- *   encore, et « Nouveau texte », vrai chaque soir, ne promet rien.
+ *   encore, et « Nouveau texte », vrai chaque soir, ne promet rien ;
+ * - un soir sans texte (`Repere.soirSansTexte`, D-198 point 5), « Pas de texte » partout où elle dirait « Nouveau
+ *   texte » ; « Révélation » reste là où elle est vraie. Le rond en tirets gris sur l'attente seulement ; sur Répondre,
+ *   le rond creux de « Nouveau texte » (soir-sans-texte-trois-reponses-da.md, partie 1). Sans le champ (une réponse
+ *   plus ancienne), comme avant.
+ * Le jour de jeu sans texte à répondre (`Repere.rienARepondre`), la station Répondre est dessinée par `repere`.
  * @param {Aujourdhui} a
  */
 export function friseDuJour(a) {
@@ -165,10 +170,16 @@ export function friseDuJour(a) {
     ? (e.rienADeviner === 'aujourd_hui' ? O.rien.aujourd_hui : O.rien.pour_l_instant)
     : (a.bandeau === 'cercle_incomplet' ? O.rien.pour_l_instant : O.rien.aujourd_hui);
   const revele = e.type === 'en_attendant' ? e.compteARebours === 'revelation' : (e.type === 'deviner' || e.rienADeviner === null);
+  // Sans le mot (un fichier de mots d'avant, dans Chrome, pendant le chevauchement d'une mise en ligne : seconde revue de
+  // code, constat 6), « Nouveau texte », comme sans le champ.
+  const sansTexte = !revele && a.repere.soirSansTexte === true && typeof D.repere.soirSansTexte === 'string';
   return repere(a.repere, D.repere, {
     objetRien: rien,
-    soir: revele ? D.repere.soir : D.repere.soirSansRevelation,
-    objetSoir: revele ? O.revelation : O.nouveauTexte,
+    soir: revele ? D.repere.soir : sansTexte ? D.repere.soirSansTexte : D.repere.soirSansRevelation,
+    objetSoir: revele ? O.revelation : sansTexte ? (O.sansTexte ?? O.nouveauTexte) : O.nouveauTexte,
+    sansTexte,
+    // Les tirets et le gris sur l'attente seulement : sur Répondre, le rond creux, seul le mot change (constat 4).
+    tirets: e.type === 'en_attendant',
   });
 }
 

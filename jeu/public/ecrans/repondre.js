@@ -26,10 +26,14 @@
 // de sept blocs à quatre : la frise ; la carte du soir (la question de ce qui se révèle, `EtapeEnAttendant.ceSoir`, le
 // compte à rebours, le message de 18h) ; la phrase du jour ; qui a déjà joué, en une phrase. La bannière de 1.12 et
 // 5.12 devient une ligne simple.
+// Le 1er janvier 2027 (D-198 points 4 et 5 ; soir-sans-texte-ux-final.md ; soir-sans-texte-frise-da.md), le soir sans
+// texte, par des champs facultatifs du serveur : sur l'attente, la frise et « Rien à répondre… » un jour sans texte, et
+// dans la carte du soir l'annonce de la veille ou « Pas de nouveau texte à 18h. » ; sur Répondre, « Rien à deviner : pas
+// de texte hier. ». Sans ces champs, les écrans d'avant.
 
 import {
   avis, boite, btn1, btn2, compteARebours, ecran, etatDuSysteme, h, label, lien, lignes, nomPosition, p, positions, raisons,
-  retour, small, t,
+  relireALaBascule, retour, small, t,
 } from '../composants.js';
 import { TEXTES } from '../textes.js';
 import { remplir } from '../typo.js';
@@ -194,10 +198,14 @@ function dessinerTexte(vue, g, a, etape, onglets) {
   //   `bandeau` (« cercle incomplet », compté sur les membres actifs depuis le lot 2) avec un `rienADeviner` qui n'est
   //   pas `pour_l_instant_moins_de_trois` (compté sur les membres). « Il faut trois joueurs » y serait faux, un cercle
   //   de quatre peut dormir ; « à 18h, ton cercle pourra te deviner » aussi, sans réveil il n'y a pas de manche ;
+  // - le jour de jeu qui suit un jour sans texte, pour qui était déjà membre d'un cercle lancé (`hierSansTexte`, avec
+  //   `pour_l_instant` ; D-198 point 5) : « Rien à deviner : pas de texte hier. », à la place de la phrase du premier
+  //   jour ; le cercle qui dort et le cercle de moins de trois gardent la leur. Sans le champ, comme avant ;
   // - sinon, 1.12 (`pour_l_instant`) et 5.12 (`aujourd_hui`), revenue le 23 décembre 2026 (premier-jour-ux.md, partie 2).
   const r = etape.rienADeviner;
   const dort = a.bandeau === 'cercle_incomplet' && r !== null && r !== 'pour_l_instant_moins_de_trois';
-  const mot = r === null ? null : r === 'pour_l_instant_moins_de_trois' ? M.cercle.incomplet : dort ? R.rien.aujourd_hui : R.rien[r];
+  const mot = r === null ? null : r === 'pour_l_instant_moins_de_trois' ? M.cercle.incomplet : dort ? R.rien.aujourd_hui
+    : r === 'pour_l_instant' && etape.hierSansTexte === true && typeof R.rien.hier_sans_texte === 'string' ? R.rien.hier_sans_texte : R.rien[r];
   const bandeau = mot === null ? null : h('p', { classe: 'small rien-a-deviner' }, t(mot));
   return ecran({
     nom: 'repondre',
@@ -399,6 +407,30 @@ export function phrasesDuMessage(web) {
   };
 }
 
+/**
+ * Ce que dit la ligne du message après le toucher, ou null s'il n'y a rien à dire (le bouton reste) : le navigateur qui
+ * ne peut pas (`impossible`), « C'est fait. À 18h. », ou le refus, dont la phrase suit la fenêtre dans le navigateur
+ * (onglet ou icône, comme `phrasesDuMessage`). `sansRendezVous` (la carte dit « Pas de nouveau texte à 18h. » seule) :
+ * les formes sans la phrase qui renvoie à 18h (`…SansRendezVous` ; soir-sans-texte-phrase-du-refus-ux.md, partie 2).
+ * Sans la clé courte, la phrase d'avant : dans le navigateur, une page chargée pendant le chevauchement d'une mise en
+ * ligne peut tenir cet écran avec un fichier de mots d'avant (les deux serveurs répondent ; seconde revue de code,
+ * constat 6). Sans DOM : testée hors du navigateur (tests/interface/message-soir-sans-texte.test.ts).
+ * @param {{ repondre: typeof R.message, web: typeof W.message }} mots
+ * @param {PorteWeb | undefined} web @param {Pick<Vue['message'], 'abonne' | 'accord'>} m @param {boolean} sansRendezVous
+ * @returns {string | null}
+ */
+export function ditApresLeToucher(mots, web, m, sansRendezVous) {
+  const impossible = web ? web.messageImpossible() : false;
+  if (!impossible && !m.abonne && m.accord !== 'refuse') return null;
+  /** @param {string | undefined} court @param {string} long */
+  const selon = (court, long) => (sansRendezVous && typeof court === 'string' ? court : long);
+  if (impossible) return selon(mots.web.impossibleSansRendezVous, mots.web.impossible);
+  if (m.abonne) return selon(mots.repondre.abonneSansRendezVous, mots.repondre.abonne);
+  if (!web) return selon(mots.repondre.refuseSansRendezVous, mots.repondre.refuse);
+  const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
+  return icone ? selon(mots.web.refuseIconeSansRendezVous, mots.web.refuseIcone) : selon(mots.web.refuseSansRendezVous, mots.web.refuse);
+}
+
 /** Un texte où le signe ⓘ porte son nom pour la lecture d'écran, « Infos sur l’appli » (TalkBack lirait « i cerclé »,
  *  ou rien ; UX, même rapport, point 1). Sans le signe, le texte tel quel : les mots du navigateur ne sont lus que s'il y
  *  est, jamais sur l'iPhone, où ils sont vides. @param {string | null} s @returns {Enfant} */
@@ -446,19 +478,22 @@ export function rendreLeBoutonDuMessage() {
  *  Dans le navigateur, la phrase du refus suit la fenêtre (`phrasesDuMessage`), et ⓘ y porte son nom, comme dans la
  *  ligne d'avis (`infosNommees`). Une réponse « à demander » (le bandeau de Chrome ignoré) rend le bouton
  *  (`rendreLeBoutonDuMessage`) : rien ne s'ouvre sans un nouveau toucher (intégration 3, les deux côtés gardés).
- *  @param {Vue} vue @param {Gestes} g */
-function blocMessage(vue, g) {
+ *
+ *  `sansRendezVous` : la carte dit « Pas de nouveau texte à 18h. » seule, rien ne part ce soir-là pour ce joueur ; après
+ *  le toucher, « C'est fait. » sans « À 18h. » (D-198 point 5), et le refus ou le navigateur qui ne peut pas, sans la
+ *  phrase qui renvoie à la révélation de 18h (`…SansRendezVous` ; soir-sans-texte-phrase-du-refus-ux.md, partie 2).
+ *  @param {Vue} vue @param {Gestes} g @param {boolean} [sansRendezVous] */
+function blocMessage(vue, g, sansRendezVous = false) {
   const m = vue.message;
   if (!m.disponible) return null;
   // La porte web : « ton téléphone », et le chemin pour changer d'avis après un refus, selon la fenêtre (textes/web.js,
   // `phrasesDuMessage`). Le garde-fou de natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase
   // après le toucher, puis plus de bloc, comme après un refus (UX, porte-web-garde-fou-ux.md).
   const explication = g.web ? W.message.explication : R.message.explication;
-  const refuse = g.web ? phrasesDuMessage(g.web).refuse : R.message.refuse;
   const impossible = g.web ? g.web.messageImpossible() : false;
   const panne = memoire.messageTouche && etatDuSysteme(m.avis);
-  if (memoire.messageTouche && (impossible || m.abonne || m.accord === 'refuse')) {
-    const dit = impossible ? W.message.impossible : m.abonne ? R.message.abonne : refuse;
+  const dit = memoire.messageTouche ? ditApresLeToucher({ repondre: R.message, web: W.message }, g.web, m, sansRendezVous) : null;
+  if (dit !== null) {
     // Ce qui s'est passé (« C'est fait. À 18h. », le refus, ou le navigateur qui ne peut pas) prend la ligne d'annonce
     // de la carte, que VoiceOver lit quand elle paraît, et la main du bouton parti : la ligne porte sa marque (app.js,
     // `retrouverOuvreur`). Sans cela, la main tombait sur la page (revue de code du cinquième tour du lot A, constat 4).
@@ -558,6 +593,12 @@ function dejaJoue(a, etape) {
   });
 }
 
+/** Le nom d'un jour du serveur (« jeudi », en minuscules, comme `Aujourdhui.jour`) avec sa majuscule : « Jeudi ».
+ *  @param {string} jour */
+function majuscule(jour) {
+  return jour.charAt(0).toLocaleUpperCase('fr-FR') + jour.slice(1);
+}
+
 /** @param {Vue} vue @param {Gestes} g @param {Aujourdhui} a @param {EtapeEnAttendant} etape @param {HTMLElement} onglets */
 export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   const recu = derniereReponse() ?? vue.horloge;
@@ -579,6 +620,44 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   // cartes, « Adopté ou rejeté ? » pour le vote ; aucune pour les titres seuls, ni les soirs « Nouveau texte ».
   // Sans le champ (un serveur d'avant le 24 décembre 2026), aucune : l'écran ne devine pas ce qu'il ne sait pas.
   const accroche = etape.ceSoir === 'cartes' ? R.attente.accroche.cartes : etape.ceSoir === 'vote' ? R.attente.accroche.vote : null;
+  // Le soir sans texte (D-198 points 4 et 5 ; soir-sans-texte-ux-final.md, parties 1 et 3 ; dessin :
+  // soir-sans-texte-frise-da.md, partie 4). Des champs facultatifs : sans eux (une réponse plus ancienne), l'écran
+  // d'avant, sans rien de changé.
+  // - Un jour de jeu sans texte à répondre (`rienARepondre`) : la frise, même sans phrase du jour (Répondre en tirets),
+  //   puis juste dessous « Rien à répondre… », dans le style de « Rien à deviner… » sur Répondre : « le prochain texte
+  //   s'ouvre à 18h » seulement si le 18h qui vient a un texte et que la carte dit « Révélation à 18h, dans … » ;
+  //   « pour l'instant » dans tous les autres cas.
+  // - Aucun texte à ce 18h (`soirSansTexte`) : si quelque chose se révèle, « Pas de nouveau texte à 18h. » s'ajoute sous
+  //   le compte à rebours, en petit ; sinon, elle prend sa place, dans son style sans question, sans rôle « timer », et
+  //   garde sa minuterie (l'écran se relit à 18h). Après l'abonnement, « C'est fait. » sans « À 18h. ».
+  // - La veille du premier soir vide d'une série (`annonceSansTexte`) : « Jeudi à 18h, pas de nouveau texte. » sous le
+  //   compte à rebours, en petit. Jamais avec la précédente : l'une suppose un texte à ce 18h, l'autre aucun.
+  //
+  // Un fichier de mots d'avant (Chrome, pendant le chevauchement d'une mise en ligne : les deux serveurs répondent, et
+  // une page peut recevoir cet écran avec les mots d'avant) n'a pas les clés du soir sans texte : l'écran fait alors comme
+  // sans le champ, la phrase d'avant, jamais `undefined` ni une ligne vide (seconde revue de code, constat 6).
+  // Ainsi : ni frise ni « Rien à répondre… » sans phrase du jour ; « Nouveau texte à 18h, dans … » à la place de la
+  // phrase seule ; ni annonce ni « Pas de nouveau texte à 18h. » sous le compte à rebours ; « C'est fait. À 18h. ».
+  const rienARepondre = a.repere.rienARepondre === true && typeof R.attente.rienARepondre?.pourLInstant === 'string'
+    && typeof R.attente.rienARepondre.aDixHuit === 'string';
+  const sansTexte = a.repere.soirSansTexte === true && typeof R.attente.pasDeNouveauTexte === 'string';
+  const seul = sansTexte && etape.compteARebours === 'nouveau_texte';
+  // Une annonce sans jour lisible (le serveur envoie toujours les deux champs) ne casse pas l'attente : pas de ligne
+  // (revue de code, constat 5).
+  const annonce = !sansTexte && typeof a.annonceSansTexte?.jour === 'string' && typeof R.attente.annonceVeille === 'string' ? a.annonceSansTexte : null;
+  const ligneDeLaCarte = seul ? null
+    : sansTexte ? t(R.attente.pasDeNouveauTexte)
+      : annonce !== null ? remplir(R.attente.annonceVeille, { Jour: majuscule(annonce.jour) }) : null;
+  /** @type {HTMLElement | null} */
+  let rendezVous = null;
+  if (seul) {
+    // Sans horloge (`recu` nul), la phrase reste, sans minuterie : elle vient de la réponse qui dessine cet écran, et
+    // elle est vraie à cet instant ; sans elle, la carte n'aurait plus rien à dire. Le compte à rebours, lui, ne peut pas
+    // se calculer sans horloge, d'où son absence. Aucun chemin connu n'y mène : `derniereReponse()` tient la réponse
+    // d'Aujourd'hui qui a servi au dessin (revue de code, constat 6). Le retour au premier plan relit l'état (app.js).
+    const phrase = h('div', { classe: 'rebours' }, t(R.attente.pasDeNouveauTexte));
+    rendezVous = recu !== null ? relireALaBascule(phrase, recu.horloge, recu.recuA, aZero) : phrase;
+  } else if (recu !== null) rendezVous = compteARebours(gabarit, recu.horloge, recu.recuA, aZero);
   return ecran({
     nom: 'en_attendant',
     onglets,
@@ -586,13 +665,16 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
       // « Tu as rejoint {nom}. » ou « Ton cercle {nom} est créé. » dans la ligne de l'en-tête, sauf quand le message du
       // réseau la tient (cercles.js, `ligneArrivee`).
       entete(a, ligneArrivee(a, g, vue.affichage.bandeau !== null)),
-      // Sans texte ce jour-là (avant le premier jour du calendrier), ni frise, ni phrase : rien n'est « fait ». La carte
-      // du soir reste seule.
-      etape.phraseDuJour !== null ? friseDuJour(a) : null,
+      // Sans texte ce jour-là et sans le champ qui le dit (une réponse plus ancienne), ni frise, ni phrase : rien n'est
+      // « fait ». La carte du soir reste seule.
+      etape.phraseDuJour !== null || rienARepondre ? friseDuJour(a) : null,
+      rienARepondre ? h('p', { classe: 'small rien-a-repondre' },
+        t(a.repere.soirSansTexte !== true && etape.compteARebours === 'revelation' ? R.attente.rienARepondre.aDixHuit : R.attente.rienARepondre.pourLInstant)) : null,
       h('section', { classe: `soiree${accroche === null ? ' sans-accroche' : ''}` },
         accroche !== null ? h('h2', { classe: 'accroche' }, t(accroche)) : null,
-        recu !== null ? compteARebours(gabarit, recu.horloge, recu.recuA, aZero) : null,
-        blocMessage(vue, g)),
+        rendezVous,
+        ligneDeLaCarte !== null ? h('p', { classe: 'ligne-du-soir' }, ligneDeLaCarte) : null,
+        blocMessage(vue, g, seul)),
       // « Voir mon portrait › » mène à Moi, où le portrait se montre (premier-jour-ux.md, partie 2).
       etape.phraseDuJour !== null
         ? h('div', { classe: 'phrase-du-jour' }, h('p', { classe: 'p' }, etape.phraseDuJour), lien(R.attente.voirPortrait, () => g.choisirOnglet('moi')))

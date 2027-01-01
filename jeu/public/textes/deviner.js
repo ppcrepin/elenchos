@@ -21,6 +21,11 @@ export const DEVINER = Object.freeze({
      *  « Nouveau texte » les soirs où rien ne se révèle (la même règle que le compte à rebours, E1). */
     soir: 'Révélation',
     soirSansRevelation: 'Nouveau texte',
+    /** Un soir sans texte (`Repere.soirSansTexte`, D-198 point 5) : partout où la frise dirait « Nouveau texte ».
+     *  « Révélation » reste là où elle est vraie. Le rond de 18h n'est alors jamais allumé ; sur l'attente seulement, il
+     *  passe en tirets gris et le mot en gris. Sur Répondre, il reste creux, le mot à l'encre : seul le mot change
+     *  (soir-sans-texte-frise-da.md, partie 2 ; soir-sans-texte-trois-reponses-da.md, partie 1 ; composants.js, `repere`). */
+    soirSansTexte: 'Pas de texte',
     heure: '18h',
     /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`
      *  (composants.js). Les mots de l'option A pour les deux étapes ; pour 18h, ceux de la Direction artistique, qui
@@ -33,6 +38,7 @@ export const DEVINER = Object.freeze({
       rien: Object.freeze({ pour_l_instant: 'rien pour l’instant', aujourd_hui: 'rien aujourd’hui' }),
       revelation: 'la révélation',
       nouveauTexte: 'un nouveau texte',
+      sansTexte: 'pas de nouveau texte',
     }),
     /** Ce que VoiceOver lit, à la place des trois stations dessinées : « Ta journée. Deviner : fait. Répondre : en
      *  cours. Révélation à 18h. » ; le rond en pointillé se lit « Rien à deviner. » (premier-jour-ux.md, partie 2 ;
@@ -43,6 +49,11 @@ export const DEVINER = Object.freeze({
       /** La troisième station, toujours à venir : « Révélation à 18h. » ou « Nouveau texte à 18h. ». */
       soir: '{quoi} à {heure}.',
       rien: 'Rien à deviner.',
+      /** Un jour de jeu sans texte (`Repere.rienARepondre`) : la station Répondre en tirets, jamais « fait » ni « à
+       *  venir » (D-198 point 5). */
+      rienRepondre: 'Rien à répondre.',
+      /** La troisième station d'un soir sans texte, à la place de « {quoi} à {heure}. ». */
+      soirSansTexte: 'Pas de nouveau texte à 18h.',
       fait: 'fait',
       enCours: 'en cours',
       aVenir: 'à venir',

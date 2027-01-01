@@ -452,10 +452,12 @@ export const FRISE_LIGNE_OBJET = false;
 
 /**
  * Les mots de la frise (textes/deviner.js, `DEVINER.repere`), avec l'objet de Deviner sans rien à deviner, le mot de la
- * troisième station et son objet déjà choisis par l'écran (`objetRien`, `soir`, `objetSoir`).
+ * troisième station et son objet déjà choisis par l'écran (`objetRien`, `soir`, `objetSoir`), et, un soir sans texte où
+ * rien ne se révèle, `sansTexte` (le mot « Pas de texte » est alors dans `soir`).
  * @typedef {{ deviner: string, repondre: string, soir: string, heure: string,
- *   objet: { deviner: string, repondre: string, fait: string },
- *   lu: { debut: string, etape: string, soir: string, rien: string, fait: string, enCours: string, aVenir: string } }} MotsFrise
+ *   objet: { deviner: string, repondre: string, fait: string, rien: { aujourd_hui: string } },
+ *   lu: { debut: string, etape: string, soir: string, rien: string, fait: string, enCours: string, aVenir: string,
+ *     rienRepondre: string, soirSansTexte: string } }} MotsFrise
  */
 
 /**
@@ -469,39 +471,65 @@ export const FRISE_LIGNE_OBJET = false;
  * VoiceOver lit une phrase à la place des stations, comme une image (`role="img"`, que VoiceOver ne saute pas, à la
  * différence d'un groupe sans rien de lisible dedans : constat 7) : « Ta journée. Deviner : fait. Répondre : en cours.
  * Révélation à 18h. » La ligne des cercles reste hors de l'image, lue comme du texte.
+ *
+ * Le soir sans texte (D-198 point 5 ; dessin : soir-sans-texte-frise-da.md, parties 2 et 4), deux champs facultatifs du
+ * repère, qu'une réponse plus ancienne n'a pas (la frise d'avant, alors, sans rien de changé) :
+ * - `rienARepondre` : un jour de jeu sans texte à répondre. La station Répondre prend l'état `rien`, le même dessin que
+ *   Deviner sans rien (« – » dans un rond en tirets, jamais barré, verbe en gris, filets doubles de part et d'autre),
+ *   et VoiceOver lit « Rien à répondre. », jamais « fait » ni « à venir ». Le serveur envoie alors `repondre: 'fait'` :
+ *   pour l'allumage du rond de 18h, `rien` compte comme `fait` (partie 2, le point de code) ;
+ * - `objets.sansTexte` (l'écran le tire de `soirSansTexte`, quand rien ne se révèle) : sous le rond de 18h, le mot
+ *   « Pas de texte » (`objets.soir`, choisi par l'écran), et VoiceOver lit « Pas de nouveau texte à 18h. » ; le rond
+ *   ne s'allume jamais ;
+ * - `objets.tirets` (l'attente seulement, avec `sansTexte`) : le rond en tirets gris de 2 px, « 18h » gardé dedans, le
+ *   mot en gris, sans halo : sur l'attente, l'écran sait que rien n'arrive à 18h pour ce joueur. Sur Répondre, il ne
+ *   sait pas encore ce qui se révèle : le rond reste creux, à double filet, le mot à l'encre, comme « Nouveau texte » ;
+ *   seul le mot change (soir-sans-texte-trois-reponses-da.md, partie 1 ; revue de code, constat 4). Aucune couleur
+ *   nouvelle.
  * @param {Repere} r
  * @param {MotsFrise} mots
- * @param {{ objetRien: string, soir: string, objetSoir: string }} objets
+ * @param {{ objetRien: string, soir: string, objetSoir: string, sansTexte?: boolean, tirets?: boolean }} objets
  */
 export function repere(r, mots, objets) {
   /** @param {string} etat */
   const etatLu = (etat) => (etat === 'en_cours' ? mots.lu.enCours : etat === 'fait' ? mots.lu.fait : mots.lu.aVenir);
   /** @param {string} verbe @param {string} etat */
   const phrase = (verbe, etat) => remplir(mots.lu.etape, { verbe, etat });
+  // L'état dessiné de Répondre : `rien` un jour de jeu sans texte, sinon celui du contrat. Sans les mots du soir sans
+  // texte (un fichier de mots d'avant, dans Chrome, pendant le chevauchement d'une mise en ligne : seconde revue de
+  // code, constat 6), la frise d'avant : « Répondre : fait. », « Nouveau texte à 18h. ».
+  const repondre = r.rienARepondre === true && typeof mots.lu.rienRepondre === 'string' ? 'rien' : r.repondre;
+  const sansTexte = objets.sansTexte === true && typeof mots.lu.soirSansTexte === 'string';
+  const tirets = sansTexte && objets.tirets === true;
   const lu = [
     t(mots.lu.debut),
     r.deviner === 'rien' ? t(mots.lu.rien) : phrase(mots.deviner, etatLu(r.deviner)),
-    phrase(mots.repondre, etatLu(r.repondre)),
-    // « Révélation à 18h. » (ou « Nouveau texte à 18h. ») : le mot de la station est choisi par l'écran.
-    remplir(mots.lu.soir, { quoi: objets.soir, heure: mots.heure }),
+    repondre === 'rien' ? t(mots.lu.rienRepondre) : phrase(mots.repondre, etatLu(repondre)),
+    // « Révélation à 18h. » (ou « Nouveau texte à 18h. ») : le mot de la station est choisi par l'écran ; un soir sans
+    // texte où rien ne se révèle, « Pas de nouveau texte à 18h. ».
+    sansTexte ? t(mots.lu.soirSansTexte) : remplir(mots.lu.soir, { quoi: objets.soir, heure: mots.heure }),
   ].join(' ');
   // Fait : le rond reste vide, la coche est dessinée par le style (style.css, `.station.fait .rond-etape::before`).
   /** @param {string} etat @param {string} chiffre */
   const rond = (etat, chiffre) => (etat === 'fait' ? null : etat === 'rien' ? '–' : chiffre);
   /** @param {string} etat @param {string} mot */
   const objet = (etat, mot) => (etat === 'fait' ? mots.objet.fait : etat === 'rien' ? objets.objetRien : mot);
+  // La ligne d'objet de Répondre sans texte (masquée tant que `FRISE_LIGNE_OBJET` vaut `false`) : « rien aujourd'hui ».
+  const objetRepondre = repondre === 'rien' ? mots.objet.rien.aujourd_hui : objet(repondre, mots.objet.repondre);
   /** @param {string} classe @param {Enfant} dans @param {string} verbe @param {string} ligne */
   const station = (classe, dans, verbe, ligne) => h('li', { classe: `station ${classe}` },
     h('span', { classe: 'rond-etape' }, dans),
     h('span', { classe: 'verbe' }, t(verbe)),
     FRISE_LIGNE_OBJET ? h('span', { classe: 'objet' }, t(ligne)) : null);
-  const soirAllume = r.repondre === 'fait' && r.deviner !== 'en_cours';
+  // Le rond de 18h s'allume quand Répondre est fait, ou sans texte à répondre, et que Deviner n'est plus en cours ;
+  // jamais le soir où il dit « Pas de texte ».
+  const soirAllume = (repondre === 'fait' || repondre === 'rien') && r.deviner !== 'en_cours' && !sansTexte;
   return h('div', { classe: 'frise' },
     h('div', { classe: 'frise-dessin', role: 'img', 'aria-label': lu }, h('ol', { classe: 'frise-etapes', 'aria-hidden': 'true' },
       station(r.deviner, rond(r.deviner, '1'), mots.deviner, objet(r.deviner, mots.objet.deviner)),
-      station(r.repondre, rond(r.repondre, '2'), mots.repondre, objet(r.repondre, mots.objet.repondre)),
+      station(repondre, rond(repondre, '2'), mots.repondre, objetRepondre),
       // La troisième station porte l'heure dans son rond, et ce qui arrive sous le rond (« Révélation »).
-      station(soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
+      station(tirets ? 'soir sans-texte' : soirAllume ? 'soir prochaine' : 'soir', t(mots.heure), objets.soir, objets.objetSoir))),
     r.cercles.length > 0 ? h('div', { classe: 'steps' }, r.cercles.map((c, i) => h('span', { classe: c.etat },
       t(`${i > 0 ? '· ' : ''}${c.nom}${c.etat === 'fait' ? ' ✓' : ''}`)))) : null);
 }
@@ -546,6 +574,31 @@ export function compteARebours(gabarit, horloge, recuA, aZero) {
   const minuterie = setInterval(() => {
     if (!e.isConnected) { clearInterval(minuterie); return; }
     maj();
+  }, 1000);
+  return e;
+}
+
+/**
+ * La minuterie du compte à rebours, sans compte à rebours à l'écran : posée sur `e`, elle appelle `aZero` une fois, à
+ * `horloge.bascule`, par la même règle (jamais l'heure du téléphone), et s'arrête quand `e` n'est plus dans la page.
+ * Pour l'attente d'un soir sans texte où rien ne se révèle : « Pas de nouveau texte à 18h. » y prend la place du compte
+ * à rebours, et l'écran doit se relire à 18h comme les autres ; sinon la phrase resterait après 18h, et désignerait le
+ * soir suivant (D-198 point 7 ; soir-sans-texte-ux-final.md, partie 1, « Pour Front-end »).
+ * @template {HTMLElement} E
+ * @param {E} e @param {Horloge} horloge @param {number} recuA @param {() => void} aZero
+ * @returns {E}
+ */
+export function relireALaBascule(e, horloge, recuA, aZero) {
+  let fini = false;
+  const voir = () => {
+    if (fini || tempsRestantMs(horloge, performance.now() - recuA) > 0) return;
+    fini = true;
+    aZero();
+  };
+  voir();
+  const minuterie = setInterval(() => {
+    if (!e.isConnected || fini) { clearInterval(minuterie); return; }
+    voir();
   }, 1000);
   return e;
 }

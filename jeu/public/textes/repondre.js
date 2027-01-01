@@ -27,6 +27,12 @@ export const REPONDRE = Object.freeze({
   rien: Object.freeze({
     pour_l_instant: 'Rien à deviner pour l’instant. Réponds : à 18h, ton cercle pourra te deviner.',
     aujourd_hui: 'Rien à deviner aujourd’hui.',
+    /** Le jour de jeu qui suit un jour sans texte, pour qui était déjà membre d'un cercle lancé
+     *  (`EtapeRepondre.hierSansTexte`, avec `pour_l_instant`) : elle remplace la phrase du premier jour, un seul bandeau.
+     *  Le nouveau venu garde celle du premier jour, le cercle qui dort « Rien à deviner aujourd'hui. », le cercle de
+     *  moins de trois « Il faut trois joueurs pour deviner. » (D-198 point 5 ; soir-sans-texte-ux-final.md, partie 1).
+     *  Repli d'UX si le test avec de vraies personnes échoue : « Rien à deviner : il n’y avait pas de texte. » */
+    hier_sans_texte: 'Rien à deviner : pas de texte hier.',
   }),
 
   /** 2.5, 1.13, 5.10 : en attendant 18h (aujourdhui-revu-ux-da.md, partie 1.4). */
@@ -50,6 +56,24 @@ export const REPONDRE = Object.freeze({
     /** Le compte à rebours dit l'heure du rendez-vous et ce qu'il reste (« Nouveau texte » les soirs sans révélation, E1). */
     revelationA: 'Révélation à 18h, dans {h} h {mm}',
     nouveauTexteA: 'Nouveau texte à 18h, dans {h} h {mm}',
+    /** Le soir sans texte (D-198 points 4 et 5 ; soir-sans-texte-ux-final.md, partie 1 ; dessin :
+     *  soir-sans-texte-frise-da.md, partie 4). Une ligne de la carte du soir, sous le compte à rebours, sans bouton ni
+     *  cadre : `annonceVeille` pendant le jour de jeu qui finit 24 h avant le premier soir vide d'une série
+     *  (`Aujourdhui.annonceSansTexte` ; `{Jour}` : le jour en lettres, avec une majuscule) ; `pasDeNouveauTexte` pendant
+     *  le jour de jeu dont le 18h n'a pas de texte (`Repere.soirSansTexte`), sous « Révélation à 18h, dans … », ou seule,
+     *  en grand, à la place de « Nouveau texte à 18h, dans … », qui serait faux. Jamais les deux ensemble. L'espace
+     *  entre « à » et « 18h » est insécable, comme dans `rienARepondre.aDixHuit` : « 18h. » seul sur une ligne se lirait
+     *  comme un titre (soir-sans-texte-trois-reponses-da.md, partie 3). */
+    annonceVeille: '{Jour} à\u00a018h, pas de nouveau texte.',
+    pasDeNouveauTexte: 'Pas de nouveau texte à\u00a018h.',
+    /** En haut de l'attente d'un jour de jeu sans texte à répondre (`Repere.rienARepondre`), sous la frise, dans le style
+     *  de « Rien à deviner… » : `aDixHuit` quand le 18h qui vient a un texte et que la carte dit « Révélation à 18h,
+     *  dans … » ; `pourLInstant` dans tous les autres cas. L'espace entre « à » et « 18h » est insécable (la Direction
+     *  artistique : la ligne tient à 1 px près en 320 de large, et « 18h » ne part jamais seul à la ligne). */
+    rienARepondre: Object.freeze({
+      aDixHuit: 'Rien à répondre : le prochain texte s’ouvre à\u00a018h.',
+      pourLInstant: 'Rien à répondre pour l’instant.',
+    }),
     /** Qui a déjà joué, en une phrase à côté des ronds (E10 ; jamais qui n'a pas joué). Plus de quatre noms : les trois
      *  premiers, puis « et {n} autres ». Avec plusieurs cercles, une phrase par cercle, son nom en tête ; quand aucun
      *  n'a trois membres, une seule phrase, sans nom de cercle (quatre-derniers-defilements-ux.md, cas 1 a). Deux lignes
@@ -84,6 +108,12 @@ export const REPONDRE = Object.freeze({
     // La formule de l'étape 1 (l'exception de D-068, sur l'écran provisoire) est retirée avec cette exception (2-9).
     bouton: 'Recevoir le message de 18h',
     abonne: 'C’est fait. À 18h.',
+    /** Après le toucher, quand la carte dit « Pas de nouveau texte à 18h. » seule : rien ne part ce soir-là pour ce
+     *  joueur (D-198 point 5). Le bouton reste : il parle du message en général. */
+    abonneSansRendezVous: 'C’est fait.',
     refuse: 'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
+    /** Le refus, à la même condition que `abonneSansRendezVous` : « Ouvre Elenchos après 18h pour la révélation. » est
+     *  coupée, rien ne l'attend ce soir-là ; rien n'est ajouté (soir-sans-texte-phrase-du-refus-ux.md, partie 2). */
+    refuseSansRendezVous: 'Pas de message, c’est noté. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.',
   }),
 });

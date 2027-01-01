@@ -226,6 +226,11 @@ button.face { cursor: pointer; min-width: 44px; min-height: 44px; }
   box-shadow: 0 0 0 3px var(--honey), 0 0 14px 3px var(--honey); }
 .station.soir.prochaine .verbe { font-weight: 700; }
 .station.soir.prochaine .objet { color: var(--ink); }
+/* un soir sans texte où rien ne se révèle (D-198 point 5 ; soir-sans-texte-frise-da.md, parties 2 et 4) : « Pas de
+   texte » en gris sous le rond de 18h, le rond en tirets gris de 2 px, « 18h » gardé dedans, dans sa police et en gris ;
+   jamais allumé, sans halo. Le trait de l'état « rien », sans couleur nouvelle. */
+.station.soir.sans-texte .rond-etape { border: 2px dashed var(--muted); color: var(--muted); }
+.station.soir.sans-texte .verbe { color: var(--muted); }
 /* avec plusieurs cercles, la ligne « Famille ✓ · Amis », sous la frise (classe d'avant, gardée) */
 .steps { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
 .steps .en_cours { color: var(--ink); font-weight: 700; }
@@ -493,8 +498,15 @@ button.listrow { cursor: pointer; min-height: 44px; }
 .deja > .p { margin: 0; font-size: 0.9rem; color: var(--muted); }
 /* 1.13 : la raison d'inviter, au-dessus du bouton, sans cadre */
 .bas .raison-inviter { margin: 0; text-wrap: pretty; }
-/* 1.12, 5.12 : « Rien à deviner… », sans cadre : la frise le dit aussi (rond en tirets) */
-.rien-a-deviner { margin: 0; text-wrap: pretty; }
+/* 1.12, 5.12 : « Rien à deviner… », sans cadre : la frise le dit aussi (rond en tirets). L'attente d'un jour sans texte
+   (D-198 point 5) reprend le même dessin, en miroir, sous la frise : « Rien à répondre… » (soir-sans-texte-frise-da.md,
+   partie 4) */
+.rien-a-deviner, .rien-a-repondre { margin: 0; text-wrap: pretty; }
+/* La ligne de la carte du soir (D-198 point 4 et 5) : « Jeudi à 18h, pas de nouveau texte. » ou « Pas de nouveau texte
+   à 18h. », sous le compte à rebours, à l'écart de la carte ; dans son gris, en romain, centrée, sans caramel (réservé
+   au compte à rebours) ; elle se lit avec l'heure, et le bloc du message garde ses 6 px au-dessus d'elle
+   (soir-sans-texte-frise-da.md, partie 4) */
+.soiree .ligne-du-soir { margin: 0; font: 400 0.85rem/1.45 var(--fb); color: var(--muted); }
 
 /* Aucune page ne défile (D-112 ; la seconde maquette d'UX et de la Direction artistique, aujourdhui-revu-ux-da-2.md,
    partie 1.5, « le resserrement général », mêmes valeurs que l'audit du défilement, partie 3.1). Les marges et écarts
@@ -664,7 +676,17 @@ button.listrow { cursor: pointer; min-height: 44px; }
      44 px de cible (`.opt`), et « Aucune de ces raisons » son écart */
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opts { gap: 3px; }
   :is([data-ecran="raison"], [data-ecran="entree_raison"]) .opt { padding-block: 5px; }
-  [data-ecran="en_attendant"] .soiree { padding-top: 12px; padding-bottom: 10px; }
+  /* Le soir sans texte, sous 700 px de haut (soir-sans-texte-trois-reponses-da.md, partie 2 ; revue de code des écrans,
+     constat 2) : 25 px repris sur l'attente, sans couleur, sans mot, sans rien cacher, sans corps de police changé, les
+     cibles de 44 px gardées.
+     a. « Voir mon portrait › » : sa cible de 44 px déborde sur la phrase du jour au-dessus et sur la marge basse du corps
+        (8 px) au-dessous, comme « Revoir la révélation › » dans l'en-tête ; jamais plus de −8 px en bas, où elle tombe au
+        pixel dans cette marge quand le lien est le dernier du corps (13 px) ;
+     b. la ligne de la carte se colle au compte à rebours, d'un bloc avec lui (8 px) ;
+     c. la carte : 10 px en haut, 8 en bas (4 px). */
+  [data-ecran="en_attendant"] .phrase-du-jour > .link { margin-block: -9px -8px; }
+  [data-ecran="en_attendant"] .soiree .ligne-du-soir { margin-top: -6px; line-height: 1.3; }
+  [data-ecran="en_attendant"] .soiree { padding-top: 10px; padding-bottom: 8px; }
 }
 
 /* Les Réglages en deux écrans (D-115, point 3 ; mots-jeu-entier.md, partie 6.1 ; lot 7) : la rangée des cercles, leurs

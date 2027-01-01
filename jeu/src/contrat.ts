@@ -170,6 +170,11 @@ export type Reponse<T> =
       readonly fabricationMinimale: number;
       readonly horloge: Horloge;
       readonly erreur: CodeErreur;
+      /** Avec `rien_a_reveler` seulement (`GET /api/revelation`, `POST /api/revelation/etape`), et toujours avec lui :
+       *  vrai quand aucun texte ne s'est ouvert au dernier 18h, comme `Revelation.sansTexte`. La fin seule (2.7f) dit
+       *  alors « Pas de nouveau texte pour l'instant. », avec « Continuer » (D-198 point 5 ; revue de code des écrans du
+       *  soir sans texte, constat 1). Ajout du 1er janvier 2027 ; optionnel : un serveur d'avant ne l'envoie pas. */
+      readonly sansTexte?: boolean;
     };
 
 // ============================================================================================================

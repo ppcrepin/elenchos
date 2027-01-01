@@ -153,6 +153,14 @@ export function jourRevele(maintenant: Date): string {
   return ajouterJours(jourDeJeu(maintenant), -1);
 }
 
+/** La réponse quand rien ne se révèle (`rien_a_reveler`, aux deux routes qui la rendent) : le code, et `sansTexte`, vrai
+ *  quand aucun texte ne s'est ouvert au 18h de `jour` (celui de `jourRevele`), comme `Revelation.sansTexte`. La fin
+ *  seule (2.7f) dit alors « Pas de nouveau texte pour l'instant. » (D-198 point 5 ; revue de code des écrans du soir sans
+ *  texte, constat 1). Vrai jusqu'au 18h suivant : le gel des soirs vides garde ce que l'écran a dit. Une requête. */
+export async function rienAReveler(c: pg.ClientBase, jour: string): Promise<{ readonly erreur: 'rien_a_reveler'; readonly sansTexte: boolean }> {
+  return { erreur: 'rien_a_reveler', sansTexte: !(await texteSOuvreLe(c, jour)) };
+}
+
 /** Vrai si le jour de jeu (« AAAA-MM-JJ ») est un dimanche : ses titres tombent à sa fin (règle 12). */
 const estDimanche = (jour: string): boolean => jourSemaine(jourDeDateISO(jour)) === 6;
 
@@ -981,15 +989,18 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         // tout ; la lecture se rejoue une fois, et le journal le dit, sans rien du joueur (revue du lot 3, constat 3).
         // La phrase sans curseur, seulement à un écran qui sait la dessiner (`connaitPhraseSansCurseur`).
         const phraseSansCurseur = connaitPhraseSansCurseur(ctx);
+        // Rien à révéler : la réponse dit aussi, dans la même transaction, si un texte s'est ouvert à ce 18h
+        // (`rienAReveler`).
+        const servir = async (c: pg.ClientBase, lu: Calcul) => (lu.revelation === null ? rienAReveler(c, lu.jour) : { donnees: lu.revelation });
         const lire = (rejeu: boolean) => commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const besoins: Besoins = { cercles: new Set(), joueurs: new Set(), phrase: false };
           const lu = await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: false, badges: true, besoins, phraseSansCurseur });
-          if (besoins.cercles.size === 0 && !besoins.phrase) return lu;
+          if (besoins.cercles.size === 0 && !besoins.phrase) return servir(c, lu);
           await verrouillerLesTemperaments(c, besoins.joueurs);
           for (const k of [...besoins.cercles].sort()) await verrouillerLeCercle(c, k);
-          return calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu, phraseSansCurseur });
+          return servir(c, await calculer(c, ctx.session.joueur, ctx.maintenant, { figer: true, badges: true, rejeu, phraseSansCurseur }));
         }, { figerUnCalcul: true });
-        let r: Calcul;
+        let r: Awaited<ReturnType<typeof lire>>;
         try {
           r = await lire(false);
         } catch (e) {
@@ -998,7 +1009,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
           d.journal.ecrire({ evenement: 'erreur', route: 'GET /api/revelation', erreur: `rejouee:${code}` });
           r = await lire(true);
         }
-        return r.revelation === null ? { erreur: 'rien_a_reveler' } : { donnees: r.revelation };
+        return r;
       },
     },
     'POST /api/revelation/etape': {
@@ -1015,7 +1026,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
         if (!avecSession(ctx)) return { erreur: 'non_connecte' };
         const issue = await commeLeJoueur(d.pools.jeu, ctx, async (c) => {
           const r = await calculer(c, ctx.session.joueur, ctx.maintenant, SANS_ECRIRE);
-          if (r.revelation === null) return 'rien' as const;
+          if (r.revelation === null) return rienAReveler(c, r.jour);
           // Le signal d'une révélation d'un autre jour (restée ouverte à travers 18h : Marie touche « Suivant » à 18h00:30
           // sur celle d'hier) ne déplace pas la reprise de celle du jour (revue du lot 3, constat 2).
           if (e.jour !== undefined && e.jour !== r.jour) return 'note' as const;
@@ -1048,7 +1059,7 @@ export function creerRevelation(d: DependancesRoutes, o: OptionsRevelation = {})
           }
           return 'note' as const;
         });
-        return issue === 'rien' ? { erreur: 'rien_a_reveler' } : { donnees: { note: true } };
+        return issue === 'note' ? { donnees: { note: true } } : issue;
       },
     },
     'POST /api/fiche': {
