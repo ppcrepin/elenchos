@@ -4708,6 +4708,23 @@ Le porteur, mot pour mot, vers 14h30 : « Merci. Et par ailleurs, tu peux... l'a
 
 *Inscrit par l'orchestrateur. Aucun choix n'est fait ici : les propositions reviendront au porteur en messages courts, un à la fois, puis en QCM.*
 
+### D-196 — Textes après le jour 31 : les leviers de l'équipe · Décidé par délégation (1er janvier 2027)
+
+Au titre de D-102 point 1 et de D-073 (arbitrages de l'équipe, renversables). Sources : `etape-6/rapports/tenir-apres-jour-31-contenu.md` (A1, A2, B1 à B4), `etape-6/rapports/soir-sans-texte-game-design.md` (partie 3), `etape-6/rapports/sources-apres-jour-31-juridique.md` (parties 1, 4 et 5). Dit au porteur en une ligne dans `etape-6/message-textes-apres-21-janvier.md`. Aucun texte ne part en ligne avant la réponse d'Apple (D-163, D-181 point 6).
+
+1. **Les tensions des cases à partir du jour 32 se refont d'après le stock** (Contenu A1), en passant par Game design : l'équilibre des tensions sur 56 jours et celui des sens (E9) tiennent. Touche la table seulement (D-097 points 1 et 3, D-159 point 3).
+2. **La fiche écrite et la piste ouverte sont finies** (Contenu A2), avec l'inscription de la voie 3 faite en D-195 point 7.
+3. **Trois textes d'un même dossier au lieu de deux** (D-073 point 6 modifié), à au moins 14 jours d'écart, sur des mesures distinctes, dossier jamais nommé dans les trois lignes. Conditions de Juridique (partie 4 a) : jamais deux textes d'un dossier dont le second vote contredit le premier sans que la ligne du vote le dise ; deux au plus si l'auteur ou le rapporteur du dossier est un candidat déclaré ; un erratum couvre tous les textes du dossier. **Les lois de budget restent à quatre** (D-074 point 5). Désaccord nommé : Contenu proposait six par budget ; Game design, quatre au plus par dossier ; retenu la lecture la plus prudente, à revoir avec les vrais comptes (D-074 point 4).
+4. **Le plafond par député (D-073 point 8) ne change pas pour l'instant.** Désaccord nommé : Contenu (B2, au plus 3 raisons en 8 semaines) et Game design (sur 28 jours) proposaient de le compter par période ; Juridique pose le plafond strict comme condition du troisième texte par dossier (les mêmes orateurs plus exposés, une erreur répétée). Retenu Juridique ; le gain perdu est estimé de 1 à 4 textes. À revoir à la mi-janvier avec les vrais comptes.
+5. **Des interventions plus courtes sont admises, toujours quatre raisons de quatre groupes** (Juridique, partie 4 b, première lecture) : la raison doit être dite dans le passage, jamais déduite ; la vérification de fidélité reçoit cette question. Moins de quatre raisons ou de groupes reste au porteur (règle 7, §8).
+6. **La voie 3 n'est pas étendue** (Contenu B4, gain de 0 à 2) : elle dépense une protection contre le vote qui se devine. Le rapporteur « à titre personnel » (Contenu B3) attend l'avis de Juridique sur sa fidélité.
+7. **Aucune nouvelle version n'est envoyée à Apple si le lot ne couvre pas au moins dix jours après l'envoi** (Juridique, partie 5) : un relecteur qui tombe sur un soir sans texte ferait échouer l'étape 4 des notes. Cela peut retarder la mise à jour de la raison écrite (D-142 point 6).
+8. **Si le porteur accepte les votes récents**, le délai entre le vote et le service passe de 14 à 7 jours seulement si Contenu mesure, sur les votes de décembre, que les mises au point et le compte rendu définitif paraissent en moins de 7 jours, avec un second contrôle la veille du service (Juridique, partie 1). Sinon, 14 jours.
+
+Restent au porteur, dans le message et son QCM : les votes récents (D-181 point 3), l'Assemblée précédente (D-074 point 2), les textes des essais, l'annonce d'un soir sans texte et le message de 18h ce soir-là (D-077 point 3, D-014). Plus tard, avec les vrais comptes : un soir sans texte par semaine (Contenu) ou trois soirs par semaine (Game design), et le Sénat (après l'élection, Juridique).
+
+*Inscrit par l'orchestrateur, relu avec le message par Cohérence et par le Vérificateur.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
