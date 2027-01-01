@@ -308,7 +308,8 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         assert.deepEqual(Object.keys(e).sort(), cles);
         if (e.type === 'attribution') assert.deepEqual(Object.keys(e.carte).sort(), ['auteur', 'pari', 'position', 'raison', 'saRaison', 'verdict']);
       }
-      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'texte']);
+      assert.deepEqual(Object.keys(r).sort(), ['etapes', 'jour', 'reprise', 'sansTexte', 'texte']);
+      assert.equal(r.sansTexte, false, 'un texte s’ouvre ce soir (D-198 point 4)');
       // La fiche de A, après : le vote, l'auteur, les quatre raisons et leurs députés, le lien.
       const apres = await appel('Marie', 'POST', '/api/fiche', { texte: id('A') });
       const A = textes.get('A') as TexteGarde;
@@ -502,7 +503,7 @@ describe('la révélation de 18h et les titres du dimanche (2-7)', () => {
         ...voteEtAuteurs('F', 'Marie', avisF),
       ]);
       const h = await revelation('Hugo');
-      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5) });
+      assert.deepEqual(h, { texte: { id: id('F'), titre: 'Texte F' }, etapes: voteEtAuteurs('F', 'Hugo', avisF), reprise: null, jour: JOUR(5), sansTexte: false });
     });
 
     test('J7 · dimanche : entre 18h et 18h11, les titres se calculent sans s’écrire ; à 18h11, ils se figent, une fois', async () => {

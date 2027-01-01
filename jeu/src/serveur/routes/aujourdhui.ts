@@ -13,7 +13,10 @@
 // - le repère (D-038) : Deviner tel que le dit sa partie ; Répondre « fait » une fois la réponse donnée, sinon « à
 //   venir » tant qu'une manche reste à deviner, et « en cours » quand c'est son tour ;
 // - le jour : le jour civil à Paris, en mots (« jeudi »), comme le dit aujourd'hui le contrat (`Aujourdhui.jour`) ;
-//   UX tranche le jour écrit entre 18h et minuit (CONTRAT.md, partie 9, point 9), et seul `jourAffiche` changera.
+//   UX tranche le jour écrit entre 18h et minuit (CONTRAT.md, partie 9, point 9), et seul `jourAffiche` changera ;
+// - les soirs sans texte (D-198 points 4 et 5 ; lus par `soirsAutour`, ../textes.ts, une requête) : rien à répondre ce
+//   jour de jeu (`Repere.rienARepondre`), pas de texte à son 18h (`Repere.soirSansTexte`), et l'annonce du soir vide
+//   qui suit un soir avec texte (`annonceSansTexte`). Des faits du calendrier, les mêmes pour tous ce jour-là.
 // Tant qu'une partie n'est pas construite (`partieAConstruire`, commun.ts), la route n'est pas montée et répond
 // `introuvable`, avec ou sans session : jamais un écran à moitié faux. Une lecture : la transaction est en lecture
 // seule (transaction.ts). Une seule écriture la précède, dans une courte transaction à part qui le dit
@@ -23,8 +26,9 @@
 import type pg from 'pg';
 import type { Aujourdhui, EtapeDeviner, EtapeEnAttendant, EtapeRepondre, Repere } from '../../contrat.ts';
 import { eveilFigeable, figerLesEveils } from '../eveil.ts';
-import { jourDeJeu, partiesParis } from '../horloge.ts';
+import { ajouterJours, jourDeJeu, partiesParis } from '../horloge.ts';
 import { jourEnMots } from '../phrases.ts';
+import { soirsAutour, type SoirsAutour } from '../textes.ts';
 import { PasEncoreConstruit, rien } from '../routeur.ts';
 import { avecSession, commeLeJoueur, type ContexteAvecSession } from '../transaction.ts';
 import { estAConstruire, type DependancesRoutes } from './commun.ts';
@@ -57,6 +61,14 @@ export function jourAffiche(maintenant: Date): string {
   return jourEnMots(partiesParis(maintenant).dateISO);
 }
 
+/** L'annonce du soir vide (D-198 point 4) : pendant un jour de jeu dont le 18h a un texte et dont le 18h suivant n'en a
+ *  pas, ce soir suivant, par sa date et son nom (« jeudi ») ; null sinon. */
+export function annonceDuSoirVide(s: SoirsAutour): Aujourdhui['annonceSansTexte'] {
+  if (!s.ceSoir || s.demain) return null;
+  const date = ajouterJours(s.jourDeJeu, 1);
+  return { date, jour: jourEnMots(date) };
+}
+
 /** L'assemblage, sans base. La partie Répondre est toujours demandée (le repère en a besoin) ; En attendant, seulement
  *  s'il n'y a ni manche à deviner, ni texte à répondre. */
 export function assemblerAujourdhui(m: {
@@ -66,16 +78,22 @@ export function assemblerAujourdhui(m: {
   enAttendant: EtapeEnAttendant | null;
   journee: Pick<Aujourdhui, 'bandeau' | 'arrivee'>;
   revoir: Aujourdhui['revoirRevelation'];
+  soirs: SoirsAutour;
 }): Aujourdhui {
   const etape = m.deviner.etape ?? m.repondre ?? m.enAttendant;
   if (etape === null) throw new Error('Aujourd’hui : aucune étape');
+  // Sans texte ce jour-là, `repondre` reste `fait`, ce que dessine une fabrication d'avant `rienARepondre`.
   const repondre: Repere['repondre'] = m.repondre === null ? 'fait' : m.deviner.etape !== null ? 'a_venir' : 'en_cours';
   return {
     jour: m.jour,
-    repere: { deviner: m.deviner.repere.deviner, repondre, cercles: m.deviner.repere.cercles },
+    repere: {
+      deviner: m.deviner.repere.deviner, repondre, cercles: m.deviner.repere.cercles,
+      rienARepondre: !m.soirs.aujourdhui, soirSansTexte: !m.soirs.ceSoir,
+    },
     bandeau: m.journee.bandeau,
     arrivee: m.journee.arrivee,
     revoirRevelation: m.revoir,
+    annonceSansTexte: annonceDuSoirVide(m.soirs),
     etape,
   };
 }
@@ -97,7 +115,7 @@ export function creerAujourdhui(d: DependancesRoutes, parties: PartiesAujourdhui
     const enAttendant = deviner.etape === null && repondre === null ? await parties.enAttendant(c, ctx) : null;
     return assemblerAujourdhui({
       jour: jourAffiche(ctx.maintenant), deviner, repondre, enAttendant,
-      journee: await parties.journee(c, ctx), revoir: await parties.revoir(c, ctx),
+      journee: await parties.journee(c, ctx), revoir: await parties.revoir(c, ctx), soirs: await soirsAutour(c, ctx.maintenant),
     });
   };
   if (aConstruire) return { table: {}, lireAujourdhui };

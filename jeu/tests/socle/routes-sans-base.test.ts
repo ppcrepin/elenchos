@@ -9,7 +9,7 @@ import { instantDuSaut } from '../../src/serveur/dev.ts';
 import { horlogeReglable, horlogeSautable } from '../../src/serveur/horloge.ts';
 import { ROUTES } from '../../src/serveur/journal.ts';
 import { AssemblageFautif, assembler } from '../../src/serveur/routes.ts';
-import { assemblerAujourdhui, jourAffiche, type ResultatDeviner } from '../../src/serveur/routes/aujourdhui.ts';
+import { annonceDuSoirVide, assemblerAujourdhui, jourAffiche, type ResultatDeviner } from '../../src/serveur/routes/aujourdhui.ts';
 import { estAConstruire, partieAConstruire } from '../../src/serveur/routes/commun.ts';
 import {
   estUneLecture, LECTURES_PAR_POST, MODULES_DE_ROUTES, ROUTES_PAR_MODULE, routesDuModule, TRAVAIL_DU_MODULE, type NomModule,
@@ -72,22 +72,52 @@ const manche: EtapeDeviner = { type: 'deviner', ouverte: false, cercle, rang: 1,
 const repondre: EtapeRepondre = { type: 'repondre', rienADeviner: null, texte: { id: 'T04', titre: 'Un titre', lignes: ['a', 'b', 'c'], raisons: [] } };
 const attente: EtapeEnAttendant = { type: 'en_attendant', phraseDuJour: 'Une phrase.', compteARebours: 'revelation', dejaJoue: [] };
 const dv = (etape: EtapeDeviner | null, deviner: ResultatDeviner['repere']['deviner']): ResultatDeviner => ({ etape, repere: { deviner, cercles: [] } });
-const commun = { jour: 'jeudi', journee: { bandeau: null, arrivee: null }, revoir: null };
+// Le jour de jeu du jeudi 17 décembre 2026 : un texte aujourd'hui, ce soir et demain soir.
+const ordinaire = { jourDeJeu: '2026-12-17', aujourdhui: true, ceSoir: true, demain: true };
+const commun = { jour: 'jeudi', journee: { bandeau: null, arrivee: null }, revoir: null, soirs: ordinaire };
+const repereOrdinaire = { rienARepondre: false, soirSansTexte: false };
 
 test('Aujourd’hui : Deviner, puis Répondre, puis En attendant ; le repère suit (D-038)', () => {
   const a = assemblerAujourdhui({ ...commun, deviner: dv(manche, 'en_cours'), repondre, enAttendant: null });
   assert.equal(a.etape, manche);
-  assert.deepEqual(a.repere, { deviner: 'en_cours', repondre: 'a_venir', cercles: [] });
+  assert.deepEqual(a.repere, { deviner: 'en_cours', repondre: 'a_venir', cercles: [], ...repereOrdinaire });
   const b = assemblerAujourdhui({ ...commun, deviner: dv(null, 'fait'), repondre, enAttendant: null });
   assert.equal(b.etape, repondre);
-  assert.deepEqual(b.repere, { deviner: 'fait', repondre: 'en_cours', cercles: [] });
+  assert.deepEqual(b.repere, { deviner: 'fait', repondre: 'en_cours', cercles: [], ...repereOrdinaire });
   const c = assemblerAujourdhui({ ...commun, deviner: dv(null, 'rien'), repondre: null, enAttendant: attente });
   assert.equal(c.etape, attente);
-  assert.deepEqual(c.repere, { deviner: 'rien', repondre: 'fait', cercles: [] });
+  assert.deepEqual(c.repere, { deviner: 'rien', repondre: 'fait', cercles: [], ...repereOrdinaire });
   // Une réponse déjà donnée reste « faite », même si une manche reste à deviner.
   assert.equal(assemblerAujourdhui({ ...commun, deviner: dv(manche, 'en_cours'), repondre: null, enAttendant: null }).repere.repondre, 'fait');
-  assert.deepEqual(Object.keys(a).sort(), ['arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+  assert.deepEqual(Object.keys(a).sort(), ['annonceSansTexte', 'arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+  assert.equal(a.annonceSansTexte, null);
   assert.throws(() => assemblerAujourdhui({ ...commun, deviner: dv(null, 'fait'), repondre: null, enAttendant: null }));
+});
+
+test('Aujourd’hui, un soir sans texte (D-198 points 4 et 5) : la station Répondre, le 18h, l’annonce ; toujours envoyés', () => {
+  // L'exemple d'UX : aucun texte ne s'ouvre le jeudi 24 décembre 2026 à 18h (pas de ligne pour le jour de jeu du 25).
+  // Le jour de jeu du mercredi 23 (de mardi 18h à mercredi 18h) : un texte ce soir, pas demain soir ; l'annonce.
+  const mercredi = { jourDeJeu: '2026-12-23', aujourdhui: true, ceSoir: true, demain: false };
+  const m = assemblerAujourdhui({ ...commun, soirs: mercredi, deviner: dv(null, 'fait'), repondre, enAttendant: null });
+  assert.deepEqual(m.annonceSansTexte, { date: '2026-12-24', jour: 'jeudi' });
+  assert.deepEqual([m.repere.rienARepondre, m.repere.soirSansTexte], [false, false]);
+  // Le jour de jeu du jeudi : pas de texte à son 18h ; l'annonce est passée.
+  const jeudi = { jourDeJeu: '2026-12-24', aujourdhui: true, ceSoir: false, demain: true };
+  const j = assemblerAujourdhui({ ...commun, soirs: jeudi, deviner: dv(null, 'rien'), repondre: null, enAttendant: attente });
+  assert.deepEqual([j.repere.rienARepondre, j.repere.soirSansTexte, j.annonceSansTexte], [false, true, null]);
+  // Le jour de jeu du vendredi : rien à répondre ; la station reste `fait` pour une application d'avant le champ.
+  const vendredi = { jourDeJeu: '2026-12-25', aujourdhui: false, ceSoir: true, demain: true };
+  const v = assemblerAujourdhui({ ...commun, soirs: vendredi, deviner: dv(manche, 'en_cours'), repondre: null, enAttendant: null });
+  assert.deepEqual([v.repere.repondre, v.repere.rienARepondre, v.repere.soirSansTexte, v.annonceSansTexte], ['fait', true, false, null]);
+  // Plusieurs soirs vides : l'annonce ne se fait que devant le premier ; ensuite, « Pas de nouveau texte à 18h. » seul.
+  const serie = { jourDeJeu: '2026-12-26', aujourdhui: false, ceSoir: false, demain: false };
+  const s = assemblerAujourdhui({ ...commun, soirs: serie, deviner: dv(null, 'rien'), repondre: null, enAttendant: attente });
+  assert.deepEqual([s.repere.rienARepondre, s.repere.soirSansTexte, s.annonceSansTexte], [true, true, null]);
+  // Le dernier texte de la série vide s'ouvre ce soir, le suivant manque : une nouvelle annonce.
+  assert.deepEqual(annonceDuSoirVide({ jourDeJeu: '2026-12-27', aujourdhui: false, ceSoir: true, demain: false }), { date: '2026-12-28', jour: 'lundi' });
+  // Un an qui change : la date, pas « demain ».
+  assert.deepEqual(annonceDuSoirVide({ jourDeJeu: '2026-12-30', aujourdhui: true, ceSoir: true, demain: false }), { date: '2026-12-31', jour: 'jeudi' });
+  assert.deepEqual(annonceDuSoirVide({ jourDeJeu: '2026-12-31', aujourdhui: true, ceSoir: true, demain: false }), { date: '2027-01-01', jour: 'vendredi' });
 });
 
 test('le jour de l’en-tête est le jour civil à Paris, y compris entre 18h et minuit (CONTRAT.md, partie 9, point 9)', () => {

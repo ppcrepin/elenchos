@@ -193,9 +193,11 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
   test('Répondre (2.3) : le texte du jour, rien de plus que l’écran (P-26) ; listes fermées', async () => {
     horloge.regler(MIDI);
     const x = await aujourdhui(J.marie as Joueur);
-    assert.deepEqual(Object.keys(x).sort(), ['arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+    assert.deepEqual(Object.keys(x).sort(), ['annonceSansTexte', 'arrivee', 'bandeau', 'etape', 'jour', 'repere', 'revoirRevelation']);
+    assert.equal(x.annonceSansTexte, null, 'le lot couvre ce soir et demain soir (D-198 point 5)');
     assert.equal(x.jour, 'mercredi');
-    assert.deepEqual(Object.keys(x.etape).sort(), ['rienADeviner', 'texte', 'type']);
+    assert.deepEqual(Object.keys(x.etape).sort(), ['hierSansTexte', 'rienADeviner', 'texte', 'type']);
+    assert.equal(x.etape.hierSansTexte, false);
     assert.deepEqual(Object.keys(x.etape.texte).sort(), ['id', 'lignes', 'raisons', 'titre']);
     assert.equal(x.etape.texte.id, 'T05');
     assert.equal(x.etape.texte.titre, typographier("Parkings de l'essai numéro 2"));
@@ -206,7 +208,7 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     for (const mot of ['auteur', 'vote', 'tension', 'depute', 'scrutin', 'adopte', 'rejete', 'sens', 'pole', 'cote', 'assemblee-nationale']) {
       assert.ok(!JSON.stringify(x).includes(mot), mot);
     }
-    assert.deepEqual(x.repere, { deviner: 'rien', repondre: 'en_cours', cercles: [] } satisfies Repere);
+    assert.deepEqual(x.repere, { deviner: 'rien', repondre: 'en_cours', cercles: [], rienARepondre: false, soirSansTexte: false } satisfies Repere);
   });
 
   test('le bandeau de Répondre quand il n’y a rien à deviner (1.12, 5.12) : moins de trois, le premier jour, aujourd’hui', async () => {

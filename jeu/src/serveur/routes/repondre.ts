@@ -144,9 +144,14 @@ export async function compterLaReponseDejaDonnee(c: pg.ClientBase, membre: strin
  *   trois membres à cette fermeture ;
  * - `aujourd_hui` sinon : personne n'a répondu hier (« Rien à deviner aujourd'hui. »).
  * null s'il y a quelque chose à deviner, ou si tout est déjà deviné.
+ * `hierSansTexte` (D-198 point 5) : pas de texte hier, et il n'est pas le nouveau venu de `pour_l_instant` (un de ses
+ * cercles de trois ou plus l'avait déjà, avec trois membres, à la fermeture d'hier) : « Rien à deviner : pas de texte
+ * hier. ». Le bandeau reste `pour_l_instant`, pour une fabrication plus ancienne.
  */
-async function bandeauRien(c: pg.ClientBase, ctx: ContexteAvecSession, deviner: ResultatDeviner): Promise<EtapeRepondre['rienADeviner']> {
-  if (deviner.etape !== null || deviner.repere.deviner !== 'rien') return null;
+async function bandeauRien(c: pg.ClientBase, ctx: ContexteAvecSession, deviner: ResultatDeviner): Promise<{
+  rien: EtapeRepondre['rienADeviner']; hierSansTexte: boolean;
+}> {
+  if (deviner.etape !== null || deviner.repere.deviner !== 'rien') return { rien: null, hierSansTexte: false };
   const hier = jourADeviner(ctx.maintenant);
   const fermeture = fermetureDuTexte(hier);
   const places = (await c.query<{ arrive: Date; membres: number; avant: number }>(
@@ -155,10 +160,10 @@ async function bandeauRien(c: pg.ClientBase, ctx: ContexteAvecSession, deviner: 
             (SELECT count(*) FROM membre x WHERE x.cercle_id = m.cercle_id AND x.arrive_le < $2)::int AS avant
        FROM membre m WHERE m.joueur_id = $1`, [ctx.session.joueur, fermeture])).rows;
   const lances = places.filter((p) => p.membres >= REGLES.membresEveilles);
-  if (lances.length === 0) return 'pour_l_instant_moins_de_trois';
-  if ((await texteDuJour(c, hier)) === null) return 'pour_l_instant';
+  if (lances.length === 0) return { rien: 'pour_l_instant_moins_de_trois', hierSansTexte: false };
   const neuf = (p: (typeof lances)[number]) => p.arrive.getTime() >= fermeture.getTime() || p.avant < REGLES.membresEveilles;
-  return lances.every(neuf) ? 'pour_l_instant' : 'aujourd_hui';
+  if ((await texteDuJour(c, hier)) === null) return { rien: 'pour_l_instant', hierSansTexte: !lances.every(neuf) };
+  return { rien: lances.every(neuf) ? 'pour_l_instant' : 'aujourd_hui', hierSansTexte: false };
 }
 
 /** « Déjà joué aujourd'hui » (E10) : dans chacun de ses cercles, dans l'ordre d'entrée, les autres membres qui ont
@@ -209,7 +214,8 @@ export function creerRepondre(d: DependancesRoutes, x: DependancesRepondre): {
   const partie: PartieRepondre = async (c, ctx, deviner) => {
     const t = await texteDuJour(c, jourARepondre(ctx.maintenant));
     if (t === null || await aRepondu(c, ctx.session.joueur, t.id)) return null;
-    return { type: 'repondre', rienADeviner: await bandeauRien(c, ctx, deviner), texte: texteARepondre(t) };
+    const { rien, hierSansTexte } = await bandeauRien(c, ctx, deviner);
+    return { type: 'repondre', rienADeviner: rien, hierSansTexte, texte: texteARepondre(t) };
   };
 
   const enAttendant: PartieEnAttendant = async (c, ctx) => {

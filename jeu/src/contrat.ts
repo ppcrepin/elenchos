@@ -650,6 +650,18 @@ export type Repere = {
   readonly repondre: 'en_cours' | 'fait' | 'a_venir';
   /** Vide avec un seul cercle. `rien` : « Rien à deviner dans {nom} aujourd'hui » (manche vidée, règle 3). */
   readonly cercles: readonly { readonly nom: string; readonly etat: 'fait' | 'en_cours' | 'a_venir' | 'rien' }[];
+  /** Vrai quand le jour de jeu n'a pas de texte à répondre (aucun ne s'est ouvert à son 18h de la veille) : la station
+   *  Répondre de la frise se dessine en tirets, « – » (VoiceOver : « Rien à répondre. »), et l'attente porte la frise
+   *  (D-198 point 5). `repondre` vaut alors `fait`, ce que dessine une fabrication plus ancienne. Ajout du 1er janvier
+   *  2027, toujours envoyé ; optionnel : une fabrication plus ancienne l'ignore. */
+  readonly rienARepondre?: boolean;
+  /** Vrai quand aucun texte ne s'ouvre au 18h qui clôt le jour de jeu : sous le rond de 18h, la frise dit « Pas de
+   *  texte » là où elle dirait « Nouveau texte » (VoiceOver : « Pas de nouveau texte à 18h. ») ; la carte du soir de
+   *  l'attente dit « Pas de nouveau texte à 18h. » (D-198 points 4 et 5), sous « Révélation à 18h, dans … », ou seule à
+   *  la place de « Nouveau texte à 18h, dans … ». Sur tous les écrans du jour, d'où sa place ici plutôt que dans
+   *  `EtapeEnAttendant`. Le gel des soirs vides le garde vrai jusqu'à ce 18h (src/serveur/textes.ts, `soirFigeVide`).
+   *  Ajout du 1er janvier 2027, toujours envoyé ; optionnel. */
+  readonly soirSansTexte?: boolean;
 };
 
 /** Une carte de Deviner, avant 18h : une réponse sans nom (P-26). */
@@ -690,6 +702,12 @@ export type EtapeRepondre = {
   readonly type: 'repondre';
   /** Le bandeau au-dessus du texte : 1.12 (`pour_l_instant`, `pour_l_instant_moins_de_trois`), 5.12 (`aujourd_hui`). */
   readonly rienADeviner: 'pour_l_instant' | 'pour_l_instant_moins_de_trois' | 'aujourd_hui' | null;
+  /** Vrai quand il n'y a rien à deviner parce que le jour de jeu d'hier n'avait pas de texte, et que le joueur était
+   *  déjà, à sa fermeture, dans un cercle qui avait trois membres (le contraire du nouveau venu de `pour_l_instant`) :
+   *  « Rien à deviner : pas de texte hier. » (D-198 point 5). `rienADeviner` vaut alors `pour_l_instant`, ce que dessine
+   *  une fabrication plus ancienne ; le cercle qui dort garde « Rien à deviner aujourd'hui. ». Ajout du 1er janvier
+   *  2027, toujours envoyé ; optionnel. */
+  readonly hierSansTexte?: boolean;
   readonly texte: TexteARepondre;
 };
 
@@ -698,7 +716,9 @@ export type EtapeEnAttendant = {
   /** Faite par le serveur (règle 18, R1, mots de D-053). null : aucun texte ne s'ouvre ce jour de jeu (avant le premier
    *  jour du calendrier, ou après le dernier) ; l'écran n'a alors ni phrase ni repère (ajout de 2-6). */
   readonly phraseDuJour: string | null;
-  /** « Révélation à 18h, dans … » ou « Nouveau texte à 18h, dans … » (E1) ; la cible est toujours `horloge.bascule`. */
+  /** « Révélation à 18h, dans … » ou « Nouveau texte à 18h, dans … » (E1) ; la cible est toujours `horloge.bascule`.
+   *  Un soir sans texte (`Repere.soirSansTexte`), `nouveau_texte` se dessine « Pas de nouveau texte à 18h. », sans
+   *  compte à rebours (D-198 point 5) ; la valeur ne change pas, pour une fabrication plus ancienne. */
   readonly compteARebours: 'revelation' | 'nouveau_texte';
   /** Ce qui se révèle ce soir-là, par la même règle (E1) et dans l'ordre du message de 18h : `cartes` (des cartes dans
    *  un de ses cercles), sinon `vote` (sa réponse au texte qui se révèle), sinon `titres` (le dimanche) ; null quand rien
@@ -734,6 +754,12 @@ export type Aujourdhui = {
   /** La ligne en haut d'Aujourd'hui, jusqu'au prochain 18h (E3, mots d'UX) : `finir` (« Finir la révélation › »), elle
    *  reprend à `Revelation.reprise` ; `revoir` (« Revoir la révélation › »), elle a été lue jusqu'à la fin ; null. */
   readonly revoirRevelation: 'finir' | 'revoir' | null;
+  /** L'annonce de la carte du soir (D-198 point 4) : « {Jour} à 18h, pas de nouveau texte. », pendant le jour de jeu
+   *  dont le 18h a un texte et dont le 18h suivant n'en a pas, donc seulement devant le premier soir vide d'une série.
+   *  `date` : le jour civil de ce soir vide ; `jour` : son nom en minuscules, comme `jour` (« jeudi ») ; l'écran met la
+   *  majuscule. Une date, pas « demain », qui deviendrait faux à minuit. null sinon. Le gel des soirs vides la garde vraie
+   *  (src/serveur/textes.ts, `soirFigeVide`). Ajout du 1er janvier 2027, toujours envoyé ; optionnel. */
+  readonly annonceSansTexte?: { readonly date: DateCivile; readonly jour: string } | null;
   readonly etape: EtapeDeviner | EtapeRepondre | EtapeEnAttendant;
 };
 
@@ -865,6 +891,10 @@ export type Revelation = {
    *  (`POST /api/revelation/etape`) : une révélation restée ouverte à travers 18h ne déplace pas la reprise de la
    *  suivante (revue du lot 3, constat 2 ; changement du contrat proposé, CONTRAT.md 2.9). */
   readonly jour: string;
+  /** Vrai quand aucun texte ne s'est ouvert au 18h de cette révélation (celui du jour civil `jour`) : le dernier écran
+   *  (2.7f) dit « Pas de nouveau texte après cette révélation. », avec « Continuer » à la place de « Jouer » (D-198
+   *  point 5). Vrai jusqu'au 18h suivant, quand on la revoit. Ajout du 1er janvier 2027, toujours envoyé ; optionnel. */
+  readonly sansTexte?: boolean;
 };
 
 /** 5.4. Avant la révélation : le texte et ta réponse seulement, sans lien officiel. */
@@ -1077,6 +1107,20 @@ export const MESSAGES_18H = [
   '18h. La question d’aujourd’hui t’attend. Ce soir, aussi : les titres de la semaine.',
 ] as const;
 export type Message18h = (typeof MESSAGES_18H)[number];
+
+/** Les textes possibles du message de 18h un soir sans texte, quand aucun texte ne s'ouvre à ce 18h (D-197 point 4 ;
+ *  D-198 point 1 ; mots d'UX, docs/etape-6/rapports/soir-sans-texte-ux-final.md, partie 2). Une liste fermée à part, comme
+ *  `MESSAGES_18H` (P-05) : des cartes ; le vote seul ; chacun avec les titres du dimanche ; les titres seuls, le dimanche.
+ *  Les quatre premiers sont ceux de D-014 et de D-180 sans « , et la question d’aujourd’hui » ; le cinquième est nouveau.
+ *  À qui rien ne se révèle ce soir-là, rien ne part (D-198 point 2 : la lettre de D-077 point 3 tient pour lui). */
+export const MESSAGES_18H_SANS_TEXTE = [
+  '18h. Qui avait dit quoi ? La révélation d’hier t’attend.',
+  '18h. Adopté ou rejeté ? La réponse t’attend.',
+  '18h. Qui avait dit quoi ? La révélation d’hier t’attend. Ce soir, aussi : les titres de la semaine.',
+  '18h. Adopté ou rejeté ? La réponse t’attend. Ce soir, aussi : les titres de la semaine.',
+  '18h. Les titres de la semaine t’attendent.',
+] as const;
+export type Message18hSansTexte = (typeof MESSAGES_18H_SANS_TEXTE)[number];
 
 /** Les textes possibles de l'annonce d'arrivée envoyée en message (UX ; à relire par Juridique). Sans le score, qui
  *  reste à l'écran (`AnnonceArrivee.texte`, D-011) : un message s'affiche sur l'écran verrouillé et passe par Apple.

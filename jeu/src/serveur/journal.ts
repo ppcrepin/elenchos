@@ -81,9 +81,12 @@ const DETAILS = [
   // champ `erreur` porte le seul numéro du contrôle (« C30 »), jamais un texte ; le champ `motif`, son motif, tiré de la
   // liste fermée des contrôles (controles-textes.ts, `MOTIFS` ; D-166 point 3), jamais une valeur du lot.
   'textes importes', 'textes inchanges', 'textes refuses',
-  // Le lot de lancement (D-075) : des jours ouverts restés vides, sautés à l'allongement (textes.ts) ; moins de sept
-  // jours à servir, dit chaque jour (planificateur.ts) ; un soir sans texte qui s'ouvre, sans message de 18h.
-  'jours sautes', 'jours bientot epuises', 'aucun texte ce soir',
+  // Le lot de lancement (D-075) : des jours ouverts restés vides, ou que le gel des soirs vides garde vides, sautés à
+  // l'allongement (textes.ts) ; moins de sept jours à servir, dit chaque jour (planificateur.ts) ; un soir sans texte
+  // qui s'ouvre (D-198 : le message ne part qu'à qui quelque chose se révèle) ; le nombre d'abonnements, par Apple ou
+  // par le web, à qui rien ne se révèle ce soir-là, et à qui rien ne part ; un soir dont le calendrier n'a pas pu se
+  // lire, ni dans la journée ni à 18h : rien ne part tant qu'il ne se lit pas.
+  'jours sautes', 'jours bientot epuises', 'aucun texte ce soir', 'rien a reveler', 'rien a reveler web', 'soir inconnu',
   // Le compte (étape 2, travail 2-3 ; connexion.ts) : un compte Google d'organisation refusé (P-41).
   'compte organisation',
   // « Tout effacer » (étape 2, travail 2-9 ; revocation.ts) : la révocation chez Apple, faite ou non ; la raison d'un

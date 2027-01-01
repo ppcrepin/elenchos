@@ -886,9 +886,11 @@ test('18h : coupé pendant la lecture du texte du soir, rien ne part, ni vers Ap
   let lacher = () => {};
   const retenue = new Promise<void>((r) => { lacher = r; });
   const s = soirDuPlanificateur({ texteCeSoir: async () => { lectures += 1; await retenue; return true; } });
-  s.p.demarrer(); // jeu ouvert : le tour de 18h00 part, et lit « un texte s'ouvre-t-il ce soir ? » (Apple et le web)
-  await s.attendre(() => lectures === 2, 'les deux lectures sont en cours');
-  s.p.arreter(); // le porteur coupe pendant ces lectures
+  // Jeu ouvert : le tour de 18h00 part, et lit « un texte s'ouvre-t-il ce soir ? », une fois pour les deux files (Apple
+  // et le web) depuis le soir sans texte (D-198 point 2).
+  s.p.demarrer();
+  await s.attendre(() => lectures === 1, 'la lecture est en cours');
+  s.p.arreter(); // le porteur coupe pendant cette lecture
   lacher();
   await new Promise((r) => setTimeout(r, 100));
   await s.p.attendreLeWeb();

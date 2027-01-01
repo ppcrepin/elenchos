@@ -37,7 +37,9 @@
 // décalage d'un rang (D-097 point 3) et l'échange où aucun compte de forme ne bouge (D-159 point 3), deux textes déclarés
 // qui prennent chacun le rang de l'autre ; leur ligne prend leur nouveau rang, et ils ne sont pas rejugés. Tout autre
 // déplacement est refusé ; sans déclaration, un texte déplacé est rejugé. `--sautes` : des textes placés à un rang dont
-// le jour s'est ouvert vide (D-075) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
+// le jour s'est ouvert vide (D-075), ou dont le soir, vide, a pu s'annoncer (le gel des soirs vides, D-198 point 7 :
+// ce soir, et demain soir quand ce soir a un texte ; l'outil, sans base, accepte jusqu'à deux jours de jeu après celui du
+// gel, et l'import tranche) ; ils ne sont ni jugés ni comptés par C21. `--retraits` : des textes qui ne sont plus
 // des textes du jour (D-164 point 3) ; leur ligne est retirée, et leur rang reste placé pour la passe (seconde revue,
 // D1). `--apres-retrait` : des textes dont le second décalage dans le même sens comble la case d'un retrait urgent
 // déclaré dans la même commande (D-166 point 1), par une chaîne de décalages déclarés dans le même sens jusqu'à la case
@@ -64,7 +66,7 @@ import {
   type RegistreDesEntrees,
 } from '../src/serveur/controles-textes.ts';
 import { jourDeJeu } from '../src/serveur/horloge.ts';
-import { jourDeJeuDuRang, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU } from '../src/serveur/textes.ts';
+import { jourDeJeuDuRang, jourDuGel, LOT_EN_LIGNE, LOT_LOCAL, NOM_CONFIRMATIONS, NOM_ENTREES, RACINE_DU_JEU } from '../src/serveur/textes.ts';
 
 export type OptionsOutil = {
   readonly fichiers?: readonly string[];
@@ -169,6 +171,9 @@ export function controlerLesTextes(o: OptionsOutil = {}): ResultatOutil {
     const options = {
       confirmations: confirmations ?? new Set<string>(), premierJour, organes, entrees,
       jourDeJeuImport,
+      // Le gel des soirs vides (D-198 point 7) : un texte peut être déclaré sauté jusqu'à deux jours de jeu après celui
+      // du gel ; l'import tranche avec la base.
+      jourDuGel: premierJour === null ? null : jourDuGel(o.maintenant ?? new Date()),
       ...(o.lectures ? { lectures: o.lectures } : {}),
     };
     const v = o.lancement ? commeLancement(readFileSync(f), options) : controlerFichierTextes(readFileSync(f), options);
