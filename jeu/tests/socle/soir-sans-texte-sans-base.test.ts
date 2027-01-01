@@ -29,7 +29,8 @@ const joueur = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, 
 /** Une fausse base : `n` joueurs, chacun avec un appareil (`a{i}`, jeton `j{i}`) et un navigateur (`w{i}`) abonnés ;
  *  `memeAppareil` : les joueurs dont l'abonnement porte le jeton (et le chemin de navigateur) du joueur 0, comme deux
  *  comptes sur un même iPhone. Elle rejoue ce que font les deux requêtes : les abonnements écartés (`$3`), puis un seul
- *  par appareil (`DISTINCT ON`, le plus petit identifiant), sans un appareil qui a déjà son verrou du soir. */
+ *  par appareil (`DISTINCT ON`, le plus petit identifiant), sans un appareil qui a déjà son verrou du soir. Elle vérifie
+ *  que la clause qui écarte (`a.id <> ALL($3::uuid[])`) est bien dans le texte des deux requêtes. */
 function fausseBase(n: number, memeAppareil: readonly number[] = []) {
   const verrous = { apple: new Map<string, string>(), web: new Map<string, string>() };
   const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
@@ -54,8 +55,11 @@ function fausseBase(n: number, memeAppareil: readonly number[] = []) {
   const pool = {
     query: async (texte: string, v: unknown[] = []) => {
       if (texte.includes('a.id = ANY($1)')) return rendre([]);
-      if (texte.includes('FROM abonnement a')) return rendre(choisir(apple, (a) => a.jeton, verrous.apple, v[0], v[2]));
-      if (texte.includes('FROM abonnement_web a')) return rendre(choisir(web, (a) => a.jeton_web, verrous.web, v[0], v[2]));
+      // La clause que la fausse base rejoue doit être dans la requête, pas seulement son paramètre (revue de code 2, E).
+      const choix = texte.includes('FROM abonnement a') ? 'apple' : texte.includes('FROM abonnement_web a') ? 'web' : null;
+      if (choix !== null) assert.ok(texte.includes('a.id <> ALL($3::uuid[])'), `la requête ${choix} n’écarte plus les abonnements ($3)`);
+      if (choix === 'apple') return rendre(choisir(apple, (a) => a.jeton, verrous.apple, v[0], v[2]));
+      if (choix === 'web') return rendre(choisir(web, (a) => a.jeton_web, verrous.web, v[0], v[2]));
       const sorte = texte.startsWith('INSERT INTO envoi_web ') ? 'web' : texte.startsWith('INSERT INTO envoi ') ? 'apple' : null;
       if (sorte === null) throw new Error(`requête inattendue : ${texte.slice(0, 40)}`);
       // Le verrou est pris par appareil dans cette fausse base (la vraie le prend par abonnement, et la requête regarde
@@ -195,12 +199,16 @@ test('un soir sans texte, la lecture de ce qui attend qui échoue : rien ne part
   await s.tour();
   // Deux réveils, deux abonnements par file : une ligne d'erreur par soir et par file (revue de code, constat 8).
   assert.deepEqual([s.details('creneau').length, s.details('creneau web').length], [1, 1]);
+  // Ni « soir fini » à chaque réveil : rien n'est parti, personne n'est entré dans la liste « rien » (revue de code 2, G).
+  assert.deepEqual([s.details('soir fini').length, s.details('soir web fini').length], [0, 0]);
   assert.ok(s.journal().every((l) => !('texte' in l) && !('joueur' in l)), 'le journal dit l’erreur, sans rien du joueur');
   panne = false;
   s.horloge.avancer(15_000);
   await s.tour();
   assert.deepEqual(s.partis.apple.map((x) => x.texte), [MESSAGES_18H_SANS_TEXTE[0], MESSAGES_18H_SANS_TEXTE[0]]);
   assert.equal(s.partis.web.length, 2);
+  assert.deepEqual(s.details('soir fini').map((l) => l.nombre), [2], 'le tour qui envoie écrit sa ligne');
+  assert.deepEqual(s.details('soir web fini').map((l) => l.nombre), [2]);
 });
 
 test('un soir ordinaire, rien ne change : la lecture qui échoue après le verrou donne la forme la plus neutre', async () => {

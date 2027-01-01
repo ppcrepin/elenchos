@@ -547,6 +547,14 @@ export function casCommuns(): Cas[] {
     attendu: [],
   });
   ajouter({
+    nom: 'saute-a-deux-jours-du-gel', lot: ySaute, jourDeJeuImport: jourDeJeu(instantParis(ajouterJours(P, 30), 10, 0)),
+    jourDuGel: jourDuGel(instantParis(ajouterJours(P, 30), 10, 0)),
+    avant: registreDe(ySaute, 31), declarees: { sautes: [idDuRang(32)] },
+    explication: 'Le même lot, contrôlé à 10h la veille : le jour de T35 vient exactement deux jours de jeu après celui du gel, '
+      + 'la borne, encore acceptée ; sa déclaration passe.',
+    attendu: [],
+  });
+  ajouter({
     nom: 'saute-hors-du-gel', lot: ySaute, jourDeJeuImport: jourDeJeu(instantParis(ajouterJours(P, 29), 10, 0)),
     jourDuGel: jourDuGel(instantParis(ajouterJours(P, 29), 10, 0)),
     avant: registreDe(ySaute, 31), declarees: { sautes: [idDuRang(32)] },

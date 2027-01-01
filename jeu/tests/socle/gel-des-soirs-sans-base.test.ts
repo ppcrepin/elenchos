@@ -19,8 +19,10 @@ import type { FichierTextes } from '../../src/contrat.ts';
 import { cleDeFormes, controlerLot, ecrireEntrees, estBloquant, type EntreeDuRegistre, type RegistreDesEntrees } from '../../src/serveur/controles-textes.ts';
 import { instantParis } from '../../src/serveur/horloge.ts';
 import { importerLot, jourDuGel, MARGE_DU_GEL_MS, soirFigeVide, type ResultatImport } from '../../src/serveur/textes.ts';
-import { lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
-import { controlerLesTextes, lireHeureDeMiseEnLigne, optionsDeLaLigne, repeterLImport, textesALHeurePres } from '../../outils/controle-textes.ts';
+import { avecEmpreinte, lotDeLancement, lotInvente } from '../../outils/lot-invente.ts';
+import {
+  controlerLesTextes, echeanceDeLaRepetition, lireHeureDeMiseEnLigne, optionsDeLaLigne, repeterLImport, textesALHeurePres, textesSurUnJourOuvert,
+} from '../../outils/controle-textes.ts';
 
 const P = '2026-12-22'; // mardi
 const COMPLET = lotInvente({ jours: 63, premierJour: P });
@@ -235,8 +237,42 @@ test('la répétition, sans base : les textes que l’import sauterait à l’he
   assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 17, 14)), []);
   assert.deepEqual(textesALHeurePres(L20, L7, null, P, instantParis('2026-12-27', 18, 5)), []);
   assert.deepEqual(textesALHeurePres(L20, L20, null, P, instantParis('2026-12-27', 17, 20)), [], 'rien de nouveau : rien ne dépend de l’heure');
+  // L'échéance : le dimanche à 10h, rien n'est sauté jusqu'à 17h30 ; le lundi à 10h, [T11] jusqu'au mardi 17h30.
+  const e1 = echeanceDeLaRepetition(L20, L7, null, P, instantParis('2026-12-27', 10, 0));
+  assert.deepEqual([e1?.jusquA.getTime(), e1?.sautes], [instantParis('2026-12-27', 17, 30).getTime(), [idDuRang(8)]]);
+  const e2 = echeanceDeLaRepetition(L20, L7, null, P, lundi);
+  assert.deepEqual([e2?.jusquA.getTime(), e2?.sautes], [instantParis('2026-12-29', 17, 30).getTime(), [idDuRang(8), idDuRang(9)]]);
+  assert.equal(echeanceDeLaRepetition(L7, L7, null, P, lundi), null, 'rien de nouveau : aucune échéance');
   assert.equal(lireHeureDeMiseEnLigne('2026-12-27T17:45')?.getTime(), instantParis('2026-12-27', 17, 45).getTime());
   for (const mal of ['2026-12-27 17:45', '2026-12-32T10:00', '2026-12-27T24:00', '2026-12-27T17:60', '']) assert.equal(lireHeureDeMiseEnLigne(mal), null, mal);
+});
+
+/** L20, dont le texte du rang 8 est remplacé par un texte nouveau (le mercredi 30 à 18h). */
+const REMPLACE: FichierTextes = { ...L20, textes: L20.textes.map((t) => (t.role === 'jour' && t.rang === 8 ? avecEmpreinte({ ...t, id: 'T99' }) : t)) };
+
+test('la répétition, un remplacement : le jour ouvert qui a déjà son texte (C30) ; un sauté déclaré à tort à un rang que la base sert', async () => {
+  const avecL8 = async () => {
+    const b = baseEnMemoire();
+    assert.equal((await b.importer(L8, MARDI_22_10H)).issue, 'importe');
+    return b;
+  };
+  // Le mardi 29 à 10h, le remplacement passe ; à 18h10, le texte du mercredi est ouvert et quitte le lot : l'import le
+  // refuse (C30).
+  const dixHeures = instantParis('2026-12-29', 10, 0);
+  const apres18h = instantParis('2026-12-29', 18, 10);
+  assert.deepEqual(textesSurUnJourOuvert(REMPLACE, L8, null, P, dixHeures), []);
+  assert.deepEqual(textesSurUnJourOuvert(REMPLACE, L8, null, P, apres18h), ['T99']);
+  const refus = await (await avecL8()).importer(REMPLACE, apres18h);
+  assert.deepEqual(refus.issue === 'refuse' ? [refus.controle, refus.motif] : refus.issue, ['C30', 'texte ouvert retiré']);
+  assert.equal((await (await avecL8()).importer(REMPLACE, dixHeures)).issue, 'importe');
+  // Dans la fenêtre, son sort dépend de l'heure exacte : servi avant 18h, refusé après.
+  assert.ok(textesALHeurePres(REMPLACE, L8, null, P, instantParis('2026-12-29', 17, 20)).includes('T99'));
+  // Déclaré sauté à tort : la base sert le rang 8 (T11 n'est pas sauté à son rang), la répétition ne le saute pas, et
+  // l'import refuse la déclaration (revue de code 2, C).
+  const lundi = instantParis('2026-12-28', 10, 0);
+  assert.deepEqual(repeterLImport(REMPLACE, L8, registre(REMPLACE, [8]), P, lundi), []);
+  const servi = await (await avecL8()).importer(REMPLACE, lundi, registre(REMPLACE, [8]));
+  assert.deepEqual(servi.issue === 'refuse' ? [servi.controle, servi.motif] : servi.issue, ['C21', 'texte servi déclaré sauté']);
 });
 
 test('la répétition, en ligne de commande : l’heure prévue, les sautés attendus et déclarés ; l’outil échoue si l’import serait refusé, ou dans la fenêtre', () => {
@@ -253,6 +289,12 @@ test('la répétition, en ligne de commande : l’heure prévue, les sautés att
     const tot = lancer('2026-12-27T10:00', []);
     assert.deepEqual(tot.problemes, []);
     assert.ok(tot.lignes.includes('  Mise en ligne prévue le 2026-12-27 à 10:00 (heure de Paris) : textes sautés attendus [], déclarés au registre [].'), tot.lignes.join('\n'));
+    // L'échéance, et l'heure déjà passée (l'horloge de la machine est après décembre 2026).
+    assert.ok(tot.lignes.includes('  Échéance : ce résultat vaut jusqu’au 2026-12-27 à 17h30 ; au-delà, déclarer [T11] ; répéter à la nouvelle heure.'), tot.lignes.join('\n'));
+    assert.ok(tot.lignes.includes('  Attention : l’heure prévue est déjà passée ; vérifier la date de --mise-en-ligne.'));
+    const avant = controlerLesTextes({ ...optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-27T10:00', '--lot-en-ligne', fEnLigne]),
+      maintenant: instantParis('2026-12-26', 9, 0) });
+    assert.ok(!avant.lignes.some((x) => x.includes('déjà passée')));
     // Le lundi à 10h, sans le sauté déclaré : l'import serait refusé.
     const tard = lancer('2026-12-28T10:00', []);
     assert.equal(tard.problemes.length, 1);
@@ -269,6 +311,12 @@ test('la répétition, en ligne de commande : l’heure prévue, les sautés att
     // Une base vide (le tout premier import) : rien n'est figé.
     assert.deepEqual(controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-28T10:00', '--lot-en-ligne', 'aucun'])).problemes
       .filter((x) => x.includes('serait refusé')), []);
+    // Une base vide, le sauté déclaré dans la même commande : la répétition lit le registre que l'import recevra, après
+    // la déclaration (revue de code 2, B).
+    writeFileSync(join(dossier, 'entrees.json'), ecrireEntrees(registre(L20, [])));
+    const vide = controlerLesTextes(optionsDeLaLigne([fLot, '--premier-jour', P, '--mise-en-ligne', '2026-12-28T10:00', '--lot-en-ligne', 'aucun', '--sautes', 'T11']));
+    assert.deepEqual(vide.problemes, [], vide.problemes.join('\n'));
+    assert.ok(vide.lignes.includes('  Mise en ligne prévue le 2026-12-28 à 10:00 (heure de Paris) : textes sautés attendus [T11], déclarés au registre [T11].'), vide.lignes.join('\n'));
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }

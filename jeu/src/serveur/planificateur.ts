@@ -492,7 +492,11 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     });
     await Promise.all(ouvriers);
     if (rien.size > avant) d.journal.ecrire({ evenement: 'planificateur', detail: 'rien a reveler web', nombre: rien.size - avant });
-    d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
+    // Un soir sans texte, la file ne se vide pas tant qu'une lecture de ce qui attend échoue : « soir fini » ne s'écrit
+    // que si le tour a fait quelque chose, sinon une ligne par réveil (revue de code 2, G). Un soir ordinaire, inchangé.
+    if (etat === 'texte' || envoyes > 0 || rien.size > avant) {
+      d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
+    }
   }
 
   /** Lance la file web du soir si elle ne tourne pas déjà, sans l'attendre. Ne lève jamais. `g` : la génération du
@@ -534,7 +538,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     await Promise.all(ouvriers);
     envoyeur.fermer();
     if (rien.size > avant) d.journal.ecrire({ evenement: 'planificateur', detail: 'rien a reveler', nombre: rien.size - avant });
-    d.journal.ecrire({ evenement: 'planificateur', detail: 'soir fini', nombre: envoyes });
+    // Un soir sans texte : « soir fini » seulement si le tour a fait quelque chose (revue de code 2, G ; plus haut).
+    if (etat === 'texte' || envoyes > 0 || rien.size > avant) {
+      d.journal.ecrire({ evenement: 'planificateur', detail: 'soir fini', nombre: envoyes });
+    }
   }
 
   /** Lit le calendrier : un texte s'ouvre-t-il à 18h le jour civil `jour` ? Garde la lecture réussie (en tête) ; rend null
