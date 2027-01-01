@@ -398,15 +398,37 @@ const SIGNE_INFOS = 'ⓘ';
  *  l'onglet.
  *  `rienAffiche` est typographiée ici : la ligne des 5 secondes est posée telle quelle, comme tout avis, et le « ? »
  *  pouvait passer seul à la ligne (revue des corrections de l'intégration 1, remarque 7). Seule l'espace qui le précède
- *  change, en fine insécable. `sansRendezVous` : la phrase du refus sans « Ouvre Elenchos après 18h pour la
- *  révélation. » (`blocMessage`). @param {PorteWeb} web @param {boolean} [sansRendezVous] */
-export function phrasesDuMessage(web, sansRendezVous = false) {
+ *  change, en fine insécable. @param {PorteWeb} web */
+export function phrasesDuMessage(web) {
   const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
   return {
-    refuse: sansRendezVous ? (icone ? W.message.refuseIconeSansRendezVous : W.message.refuseSansRendezVous)
-      : icone ? W.message.refuseIcone : W.message.refuse,
+    refuse: icone ? W.message.refuseIcone : W.message.refuse,
     rienAffiche: t(icone ? W.message.rienAfficheIcone : W.message.rienAffiche),
   };
+}
+
+/**
+ * Ce que dit la ligne du message après le toucher, ou null s'il n'y a rien à dire (le bouton reste) : le navigateur qui
+ * ne peut pas (`impossible`), « C'est fait. À 18h. », ou le refus, dont la phrase suit la fenêtre dans le navigateur
+ * (onglet ou icône, comme `phrasesDuMessage`). `sansRendezVous` (la carte dit « Pas de nouveau texte à 18h. » seule) :
+ * les formes sans la phrase qui renvoie à 18h (`…SansRendezVous` ; soir-sans-texte-phrase-du-refus-ux.md, partie 2).
+ * Sans la clé courte, la phrase d'avant : dans le navigateur, une page chargée pendant le chevauchement d'une mise en
+ * ligne peut tenir cet écran avec un fichier de mots d'avant (les deux serveurs répondent ; seconde revue de code,
+ * constat 6). Sans DOM : testée hors du navigateur (tests/interface/message-soir-sans-texte.test.ts).
+ * @param {{ repondre: typeof R.message, web: typeof W.message }} mots
+ * @param {PorteWeb | undefined} web @param {Pick<Vue['message'], 'abonne' | 'accord'>} m @param {boolean} sansRendezVous
+ * @returns {string | null}
+ */
+export function ditApresLeToucher(mots, web, m, sansRendezVous) {
+  const impossible = web ? web.messageImpossible() : false;
+  if (!impossible && !m.abonne && m.accord !== 'refuse') return null;
+  /** @param {string | undefined} court @param {string} long */
+  const selon = (court, long) => (sansRendezVous && typeof court === 'string' ? court : long);
+  if (impossible) return selon(mots.web.impossibleSansRendezVous, mots.web.impossible);
+  if (m.abonne) return selon(mots.repondre.abonneSansRendezVous, mots.repondre.abonne);
+  if (!web) return selon(mots.repondre.refuseSansRendezVous, mots.repondre.refuse);
+  const icone = typeof web.depuisLIcone === 'function' && web.depuisLIcone();
+  return icone ? selon(mots.web.refuseIconeSansRendezVous, mots.web.refuseIcone) : selon(mots.web.refuseSansRendezVous, mots.web.refuse);
 }
 
 /** Un texte où le signe ⓘ porte son nom pour la lecture d'écran, « Infos sur l’appli » (TalkBack lirait « i cerclé »,
@@ -468,12 +490,10 @@ function blocMessage(vue, g, sansRendezVous = false) {
   // `phrasesDuMessage`). Le garde-fou de natif-web.js : le message ne peut pas arriver dans ce navigateur ; la phrase
   // après le toucher, puis plus de bloc, comme après un refus (UX, porte-web-garde-fou-ux.md).
   const explication = g.web ? W.message.explication : R.message.explication;
-  const refuse = g.web ? phrasesDuMessage(g.web, sansRendezVous).refuse : sansRendezVous ? R.message.refuseSansRendezVous : R.message.refuse;
   const impossible = g.web ? g.web.messageImpossible() : false;
   const panne = memoire.messageTouche && etatDuSysteme(m.avis);
-  if (memoire.messageTouche && (impossible || m.abonne || m.accord === 'refuse')) {
-    const dit = impossible ? (sansRendezVous ? W.message.impossibleSansRendezVous : W.message.impossible)
-      : m.abonne ? (sansRendezVous ? R.message.abonneSansRendezVous : R.message.abonne) : refuse;
+  const dit = memoire.messageTouche ? ditApresLeToucher({ repondre: R.message, web: W.message }, g.web, m, sansRendezVous) : null;
+  if (dit !== null) {
     // Ce qui s'est passé (« C'est fait. À 18h. », le refus, ou le navigateur qui ne peut pas) prend la ligne d'annonce
     // de la carte, que VoiceOver lit quand elle paraît, et la main du bouton parti : la ligne porte sa marque (app.js,
     // `retrouverOuvreur`). Sans cela, la main tombait sur la page (revue de code du cinquième tour du lot A, constat 4).

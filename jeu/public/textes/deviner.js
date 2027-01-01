@@ -22,8 +22,9 @@ export const DEVINER = Object.freeze({
     soir: 'Révélation',
     soirSansRevelation: 'Nouveau texte',
     /** Un soir sans texte (`Repere.soirSansTexte`, D-198 point 5) : partout où la frise dirait « Nouveau texte ».
-     *  « Révélation » reste là où elle est vraie. Le rond de 18h passe alors en tirets gris, jamais allumé
-     *  (soir-sans-texte-frise-da.md, partie 2). */
+     *  « Révélation » reste là où elle est vraie. Le rond de 18h n'est alors jamais allumé ; sur l'attente seulement, il
+     *  passe en tirets gris et le mot en gris. Sur Répondre, il reste creux, le mot à l'encre : seul le mot change
+     *  (soir-sans-texte-frise-da.md, partie 2 ; soir-sans-texte-trois-reponses-da.md, partie 1 ; composants.js, `repere`). */
     soirSansTexte: 'Pas de texte',
     heure: '18h',
     /** La ligne d'objet sous chaque verbe : la variante, montrée seulement si `FRISE_LIGNE_OBJET` vaut `true`

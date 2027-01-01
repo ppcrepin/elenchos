@@ -76,6 +76,8 @@ const SE: Format = { nom: 'iPhone SE 375 × 667', taille: 'iphoneSE', ecran: { w
 const SE1: Format = { nom: 'iPhone SE (2016) 320 × 568, barre d’état de 20 px', taille: 'iphoneSE', ecran: { width: 320, height: 568 }, zones: { top: 20, bottom: 0 } };
 const I15: Format = { nom: 'iPhone 15 393 × 852', taille: 'iphone15', ecran: { width: 393, height: 852 }, zones: { top: 59, bottom: 34 } };
 const A360: Format = { nom: 'Android 360 × 780', taille: 'iphone15', ecran: { width: 360, height: 780 }, zones: null, web: true };
+/** Entre 661 et 700 px de haut : les règles de l'attente sous 700 px, sans celles sous 660 px (seconde revue, constat 1). */
+const A680: Format = { nom: 'Android 360 × 680 (entre 661 et 700 px de haut)', taille: 'iphone15', ecran: { width: 360, height: 680 }, zones: null, web: true };
 /** Sous le plancher de D-112, mesuré à la demande d'UX et de la Direction artistique : Chrome en 360 × 640. */
 const A640: Format = { nom: 'Android 360 × 640 (sous le plancher)', taille: 'iphone15', ecran: { width: 360, height: 640 }, zones: null, web: true };
 
@@ -208,8 +210,12 @@ describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise
         // Le dessin de « rien » : tirets de 2 px en gris, le verbe en gris ; le rond de 18h « Pas de texte » de même, « 18h »
         // gardé dedans, dans sa police ; aucune couleur nouvelle (D-012, D-128).
         const gris = await o.page.evaluate("getComputedStyle(document.querySelector('section.ecran')).getPropertyValue('--muted').trim()") as string;
-        for (const sel of ['.frise .station.rien .rond-etape', '.frise .station.sans-texte .rond-etape']) {
-          if ((await o.page.locator(sel).count()) === 0) continue;
+        // Autant de ronds de chaque dessin que la frise attendue en annonce : un sélecteur qui ne trouverait plus rien (une
+        // classe renommée) fait échouer le cas au lieu de le sauter (seconde revue de code, constat 3).
+        const nombre = (classe: string) => x.stations.filter((c) => c.split(' ').includes(classe)).length;
+        for (const [sel, n] of [['.frise .station.rien .rond-etape', nombre('rien')], ['.frise .station.sans-texte .rond-etape', nombre('sans-texte')]] as const) {
+          assert.equal(await o.page.locator(sel).count(), n, sel);
+          if (n === 0) continue;
           const s = await style(o.page, sel, ['border-top-style', 'border-top-width', 'border-top-color', 'box-shadow']);
           assert.deepEqual([s['border-top-style'], s['border-top-width'], s['box-shadow']], ['dashed', '2px', 'none'], sel);
           assert.equal(s['border-top-color'], await o.page.evaluate(`(() => { const e = document.createElement('i'); e.style.color = ${JSON.stringify(gris)}; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })()`), sel);
@@ -223,7 +229,7 @@ describe('la frise d’un soir sans texte (D-198 point 5 ; soir-sans-texte-frise
           const encre = await style(o.page, '.frise .station.en_cours .verbe', ['color']);
           assert.equal(verbe.color, encre.color, 'le mot à l’encre, pas en gris');
         }
-        if ((await o.page.locator('.frise .station.sans-texte').count()) > 0) {
+        if (nombre('sans-texte') > 0) {
           const s = await style(o.page, '.frise .station.sans-texte .rond-etape', ['font-family', 'font-weight', 'color']);
           assert.ok(s['font-family']?.startsWith('Alegreya,') || s['font-family']?.startsWith('"Alegreya"'), s['font-family']);
           assert.equal(s['font-weight'], '700');
@@ -653,11 +659,12 @@ describe('d’un bloc, sans défiler (D-112) : les états nouveaux', () => {
     { cas: 'la phrase du jour en dernier : « Voir mon portrait › » au bord du corps', a: attente({ dejaJoue: [] }) },
     { cas: 'la phrase du jour en dernier, l’annonce en plus', a: attente({ dejaJoue: [] }, { annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }) },
   ];
-  for (const f of [SE, SE1, I15, A360, A640]) {
-    test(`${f.nom} : ${ETATS.length} états, rien sous le pli${f === SE1 ? ' (le cas rare combiné : moins de 30 px, bouton visible)' : ''}`, async (t) => {
+  for (const f of [SE, SE1, I15, A360, A680, A640]) {
+    test(`${f.nom} : ${ETATS.length} états, rien sous le pli${f === SE1 ? ' (le cas rare combiné : au plus 4 px, bouton visible)' : ''}`, async (t) => {
       for (const x of ETATS) {
-        // La veille de 1.13 avec la phrase du jour et un défi défile déjà aujourd'hui en 320 × 568, sans l'annonce : mesuré,
-        // rapporté, hors de ce test (soir-sans-texte, rapport de Front-end).
+        // La veille de 1.13 avec la phrase du jour et un défi défile déjà en 320 × 568, avant ce travail et sans l'annonce
+        // (89 px, 72 depuis les règles de la Direction artistique ; 92 avec la barre d'état) : mesuré, rapporté, hors de ce
+        // test tant que le point n'est pas tranché (rapport de Front-end, point ouvert 3 ; les deux revues de code).
         if (f === SE1 && x.a.etape.type === 'en_attendant' && x.a.etape.phraseDuJour !== null && x.defi) continue;
         const o = await ouvrir(x.a, { format: f, ...(x.defi ? { defi: true } : {}) });
         try {
@@ -665,8 +672,17 @@ describe('d’un bloc, sans défiler (D-112) : les états nouveaux', () => {
           await posee(o.page);
           const p = await pli(o.page);
           t.diagnostic(`${x.cas} : défile de ${p.deborde} px`);
+          // Sous 700 px de haut, la carte de l'attente est à 10 px en haut et 8 en bas (règle c de la Direction artistique),
+          // entre 661 et 700 px comme en dessous : avant, 12 et 10 dans les deux plages.
+          if (f.ecran.height <= 700 && (x.ecran ?? 'en_attendant') === 'en_attendant') {
+            const s = await style(o.page, 'section.ecran .soiree', ['padding-top', 'padding-bottom']);
+            assert.deepEqual([s['padding-top'], s['padding-bottom']], ['10px', '8px'], x.cas);
+          }
+          // Le cas rare combiné, en 320 × 568 avec la barre d'état : mesuré à 0 px (12 avant les règles de la Direction
+          // artistique). 4 px de marge pour l'arrondi des polices : moins qu'une ligne de petite taille (17,7 px), qui
+          // échouerait donc (seconde revue de code, constat 2).
           if (f === SE1 && x.rare) {
-            assert.ok(p.deborde <= 30, `${x.cas} : ${p.deborde} px`);
+            assert.ok(p.deborde <= 4, `${x.cas} : ${p.deborde} px`);
             assert.deepEqual(p.caches, [], x.cas);
           } else assert.deepEqual(p, { deborde: 0, caches: [] }, x.cas);
           assert.deepEqual(await verifierEcran(o.page), [], x.cas);
