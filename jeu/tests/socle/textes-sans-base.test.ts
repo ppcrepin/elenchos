@@ -11,9 +11,10 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import type { FichierTextes, TexteDuLot } from '../../src/contrat.ts';
 import {
-  CONTROLES, comptesDuVerdict, controlerFichierTextes, controlerLot, DEBUT_DE_L_ASSEMBLEE_ACTUELLE, empreinteDuTexte, estBloquant,
-  jourDuService, jsonCanonique, lireConfirmations, lireOrganes, ligneDuConstat, moisAvant, ordreDesRaisons, type Controle,
-  type OptionsControle, type Verdict,
+  ASSEMBLEE_PRECEDENTE, CONTROLES, comptesDuVerdict, controlerFichierTextes, controlerLot, DEBUT_DE_L_ASSEMBLEE_ACTUELLE,
+  deLAssembleePrecedente, DELAI_DU_VOTE_AU_SERVICE, empreinteDuTexte, estBloquant, jourDuService, jsonCanonique,
+  lireConfirmations, lireOrganes, ligneDuConstat, moisAvant, ordreDesRaisons, type Controle, type OptionsControle,
+  type Verdict,
 } from '../../src/serveur/controles-textes.ts';
 import {
   fermetureDuTexte, jourADeviner, jourARepondre, jourDeJeuDuRang, lireReglagesTextes, LOT_EN_LIGNE, LOT_LOCAL, ouvertureDuTexte,
@@ -36,6 +37,27 @@ function muter(lot: FichierTextes, f: (l: { -readonly [K in keyof FichierTextes]
 }
 const texte = (l: any, id: string): any => l.textes.find((t: any) => t.id === id);
 const jour = (l: any, rang: number): any => l.textes.find((t: any) => t.role === 'jour' && t.rang === rang);
+/** Le vote d'un texte daté de `date` : le dépôt le précède de 40 jours, les séances des raisons tombent le même jour
+ *  (C8 : ni dépôt ni séance après le vote). */
+const voteLe = (t: any, date: string): void => {
+  t.vote.date = date;
+  t.auteur.depot = ajouterJours(date, -40);
+  for (const r of t.raisons) r.source.date = date;
+};
+/** Un texte de l'Assemblée précédente (D-197, point 2), voté le `date` : marqué `scrutin.legislature` = 16, son lien du
+ *  scrutin suit (C7) ; les groupes de ses raisons sont ceux de la législature 16, sous les mêmes libellés que ceux du lot
+ *  (une ligne de `groupes` par libellé et par législature, C15). */
+const versLaPrecedente = (l: any, t: any, date: string): void => {
+  t.scrutin.legislature = ASSEMBLEE_PRECEDENTE.legislature;
+  t.lienScrutin = `https://www.assemblee-nationale.fr/dyn/16/scrutins/${t.scrutin.numero}`;
+  voteLe(t, date);
+  for (const r of t.raisons) {
+    if (r.depute.groupe === null || l.groupes.some((g: any) => g.legislature === 16 && g.libelle === r.depute.groupe)) continue;
+    l.groupes.push({ libelle: r.depute.groupe, chambre: 'assemblee', legislature: 16, identifiant: `PO16${String(l.groupes.length).padStart(4, '0')}` });
+  }
+};
+/** Les rangs de `a` à `b`, compris. */
+const rangs = (a: number, b: number): number[] => Array.from({ length: b - a + 1 }, (_x, i) => a + i);
 
 function controles(v: Verdict, sorte: 'bloquant' | 'a_confirmer' | 'note' = 'bloquant'): Set<Controle> {
   return new Set(v.constats.filter((x) => (sorte === 'bloquant' ? estBloquant(x) && x.sorte === 'bloquant' : x.sorte === sorte && (sorte !== 'a_confirmer' || !x.confirme))).map((x) => x.controle));
@@ -604,10 +626,63 @@ describe('C. le lot (C19 à C29)', () => {
     });
   });
 
-  test('C26 : chaque vote avant le premier jour ; sans premier jour, avant le jour de l’import', () => {
-    refuse(lot, 'C26', { premierJour: '2027-01-01' });
-    refuse(lot, 'C26', { jourImport: '2027-01-01' });
-    assert.equal(controlerLot(lot, { jourImport: '2027-02-14' }).ok, true);
+  describe('C26, le délai entre le vote et le service (D-197, point 1 ; D-196, point 8), compté depuis le jour où chaque texte est servi', () => {
+    const DELAI = DELAI_DU_VOTE_AU_SERVICE;
+    const c26 = (v: Verdict) => v.constats.filter((x) => x.controle === 'C26').map((x) => [x.texte, x.sorte, x.ou, x.motif]);
+    const sansC26 = (l: FichierTextes, o: OptionsControle = { premierJour: P }) => assert.deepEqual(c26(controlerLot(l, o)), []);
+
+    test('le délai : 14 jours, ou 7 si Contenu le mesure, jamais une autre valeur ; FORMAT.md dit la même ; E11 tient au délai pile', () => {
+      assert.ok(DELAI === 14 || DELAI === 7, 'D-196, point 8 : 14 jours, 7 seulement après la mesure de Contenu, jamais moins');
+      const format = readFileSync(join(RACINE_DU_JEU, 'textes', 'FORMAT.md'), 'utf8');
+      assert.ok(format.includes(`au moins ${DELAI} jours`), 'FORMAT.md, partie 7 (C26), dit la valeur du délai : à changer avec la constante');
+      // E11 : le texte du jour de jeu d s'ouvre à 18h le jour d − 1 ; voté au délai pile, il est voté avant ce jour-là.
+      for (const rang of [1, 41, 63]) {
+        const service = jourDuService({ role: 'jour', rang }, P);
+        assert.equal(ouvertureDuTexte(service).getTime(), instantParis(ajouterJours(service, -1), 18, 0).getTime());
+        assert.ok(ajouterJours(service, -DELAI) < ajouterJours(service, -1));
+      }
+    });
+
+    test('un texte du jour : voté au plus tard `DELAI` jours avant son jour de jeu ; un vote d’après le premier jour passe, s’il est servi assez tard', () => {
+      const R10 = jour(lot, 10).id;
+      const limite = ajouterJours(jourDuService({ role: 'jour', rang: 10 }, P), -DELAI);
+      sansC26(muter(lot, (l) => voteLe(jour(l, 10), limite)));
+      const v = refuse(muter(lot, (l) => voteLe(jour(l, 10), ajouterJours(limite, 1))), 'C26');
+      assert.deepEqual(c26(v), [[R10, 'bloquant', 'vote.date', 'vote trop proche du service']]);
+      // D-197, point 1 : un vote de 2027, postérieur au premier jour, passe (avant, C26 le refusait).
+      const vote = ajouterJours(jourDuService({ role: 'jour', rang: 40 }, P), -DELAI);
+      assert.ok(vote > P);
+      assert.equal(controlerLot(muter(lot, (l) => voteLe(jour(l, 40), vote)), { premierJour: P }).ok, true);
+    });
+
+    test('un texte d’entrée ou de réserve, servi dès le premier jour : voté au plus tard `DELAI` jours avant le premier jour', () => {
+      const limite = ajouterJours(P, -DELAI);
+      const reserve = lot.textes.find((t) => t.role === 'reserve')?.id as string;
+      for (const id of ['T01', reserve]) {
+        sansC26(muter(lot, (l) => voteLe(texte(l, id), limite)));
+        assert.deepEqual(c26(refuse(muter(lot, (l) => voteLe(texte(l, id), ajouterJours(limite, 1))), 'C26')), [[id, 'bloquant', 'vote.date', 'vote trop proche du service']]);
+      }
+    });
+
+    test('sans premier jour, le jour de l’import sert de jour du service à tous les textes ; sans l’un ni l’autre, C26 ne tourne pas', () => {
+      // Le vote le plus récent du lot inventé : 25 jours avant le premier jour (outils/lot-invente.ts).
+      const dernier = lot.textes.map((t) => t.vote.date).sort().reverse()[0] as string;
+      assert.equal(dernier, ajouterJours(P, -25));
+      assert.equal(controlerLot(lot, { jourImport: ajouterJours(dernier, DELAI) }).ok, true);
+      refuse(lot, 'C26', { jourImport: ajouterJours(dernier, DELAI - 1) });
+      refuse(lot, 'C26', { jourImport: '2027-01-01' });
+      refuse(lot, 'C26', { premierJour: '2027-01-01' });
+      // Un texte du jour servi tard, voté après le premier jour : avec le premier jour, il passe ; sans, le jour de
+      // l'import le juge, comme s'il pouvait être servi ce jour-là.
+      const tard = muter(lot, (l) => voteLe(jour(l, 60), ajouterJours(P, 30)));
+      sansC26(tard);
+      refuse(tard, 'C26', { jourImport: ajouterJours(P, 30 + DELAI - 1) });
+      sansC26(tard, { jourImport: ajouterJours(P, 30 + DELAI) });
+      sansC26(tard, {});
+    });
+  });
+
+  test('l’âge en mois : le dernier jour du mois s’il n’existe pas', () => {
     assert.equal(moisAvant('2027-08-31', 18), '2026-02-28');
     assert.equal(moisAvant('2028-08-31', 18), '2027-02-28');
     assert.equal(moisAvant('2027-02-15', 18), '2025-08-15');
@@ -621,13 +696,6 @@ describe('C. le lot (C19 à C29)', () => {
     // servi le jour P + k. Le rang 10 est servi le 25 février 2027 : 18 mois avant, le 25 août 2025 ; 30 mois avant, le
     // 25 août 2024. Comptées depuis le premier jour, ces bornes tomberaient le 15 août : les cas entre les deux le
     // distinguent.
-    /** Le vote d'un texte daté de `date` : le dépôt le précède de 40 jours, les séances des raisons tombent le même jour
-     *  (C8 : ni dépôt ni séance après le vote). */
-    const voteLe = (t: any, date: string): void => {
-      t.vote.date = date;
-      t.auteur.depot = ajouterJours(date, -40);
-      for (const r of t.raisons) r.source.date = date;
-    };
     const c27 = (v: Verdict) => v.constats.filter((x) => x.controle === 'C27');
     const sortes = (v: Verdict) => c27(v).map((x) => [x.texte, x.sorte, x.motif]);
     /** Le verdict, toutes les clés C27 « à confirmer » posées par Contenu. */
@@ -723,6 +791,119 @@ describe('C. le lot (C19 à C29)', () => {
       const v = toutConfirme(l14);
       assert.equal(v.ok, false);
       assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => x.ou), ['plus-de-18-mois:14:plafond:13']);
+    });
+
+    // L'Assemblée précédente (D-197, point 2, décision du porteur du 1er janvier 2027 ; modifie D-074, point 2).
+    test('un vote de l’Assemblée précédente, marqué par `scrutin.legislature` = 16 : admis, à confirmer un par un, avec ou sans premier jour, sans relevé de 18 ou 30 mois', () => {
+      const precedente = muter(lot, (l) => versLaPrecedente(l, jour(l, 10), '2023-03-14'));
+      assert.equal(deLAssembleePrecedente(jour(precedente, 10)), true);
+      assert.equal(deLAssembleePrecedente(jour(lot, 10)), false);
+      const v = aConfirmer(precedente, 'C27');
+      assert.deepEqual(c27(v).map((x) => [x.texte, x.sorte, x.ou, x.motif]),
+        [[R10, 'a_confirmer', 'vote.date:assemblee-precedente', 'vote de l’Assemblée précédente']]);
+      const e8 = (v.empreintes.get(R10) ?? '').slice(0, 8);
+      assert.deepEqual(c27(v).map((x) => x.cle), [`C27:${R10}:${e8}:vote.date:assemblee-precedente`]);
+      assert.equal(toutConfirme(precedente).ok, true);
+      // La marque ne dépend d'aucun jour du calendrier : le relevé tourne aussi sans premier jour (le contrôle du code).
+      aConfirmer(precedente, 'C27', {});
+      assert.equal(toutConfirme(precedente, {}).ok, true);
+      // La confirmation d'un vote de plus de 30 mois, sur le même texte, ne la couvre pas.
+      assert.equal(controlerLot(precedente, { premierJour: P, confirmations: new Set([`C27:${R10}:${e8}:vote.date:30-mois`]) }).ok, false);
+      // Le même vote, sans la marque : refusé, comme avant D-197.
+      assert.deepEqual(sortes(refuse(muter(lot, (l) => voteLe(jour(l, 10), '2023-03-14')), 'C27', {})),
+        [[R10, 'bloquant', 'vote avant l’Assemblée actuelle']]);
+    });
+
+    test('les bornes de l’Assemblée précédente : du 28 juin 2022 au 9 juin 2024 ; avant, refusé, marqué ou non ; marqué et voté après, refusé', () => {
+      assert.deepEqual({ ...ASSEMBLEE_PRECEDENTE }, { legislature: 16, premiereSeance: '2022-06-28', fin: '2024-06-09' });
+      const marque = (date: string) => muter(lot, (l) => versLaPrecedente(l, jour(l, 10), date));
+      for (const date of ['2022-06-28', '2024-06-09']) assert.equal(toutConfirme(marque(date)).ok, true, date);
+      for (const l of [marque('2022-06-27'), muter(lot, (x) => voteLe(jour(x, 10), '2022-06-27'))]) {
+        assert.deepEqual(sortes(refuse(l, 'C27', {})), [[R10, 'bloquant', 'vote avant l’Assemblée précédente']]);
+        assert.equal(toutConfirme(l).ok, false);
+      }
+      for (const date of ['2024-06-10', '2024-07-18', '2025-03-04']) {
+        assert.deepEqual(c27(refuse(marque(date), 'C27', {})).map((x) => [x.texte, x.sorte, x.ou, x.motif]),
+          [[R10, 'bloquant', 'scrutin.legislature', 'législature du scrutin']], date);
+      }
+      // Entre les deux Assemblées, aucune ne siégeait : sans la marque, la borne de l'Assemblée actuelle refuse.
+      assert.deepEqual(sortes(refuse(muter(lot, (l) => voteLe(jour(l, 10), '2024-06-20')), 'C27', {})),
+        [[R10, 'bloquant', 'vote avant l’Assemblée actuelle']]);
+    });
+
+    test('le cinquième des votes de plus de 18 mois se compte sur les textes de l’Assemblée actuelle seuls', () => {
+      // 69 textes, dont 10 de l'Assemblée précédente (tous les quatre jours, sous la cible d'un sur trois) : 59 de
+      // l'Assemblée actuelle, donc 11 au plus de plus de 18 mois. Les 10 ne comptent pas parmi ces votes.
+      const avec = (anciens: number) => muter(lot, (l) => {
+        for (let k = 1; k <= anciens; k++) voteLe(jour(l, k), '2025-06-01');
+        for (let i = 0; i < 10; i++) versLaPrecedente(l, jour(l, 20 + 4 * i), '2023-03-14');
+      });
+      const onze = toutConfirme(avec(11));
+      assert.equal(onze.ok, true, onze.constats.filter(estBloquant).map(ligneDuConstat).join(' / '));
+      const v = toutConfirme(avec(12));
+      assert.equal(v.ok, false);
+      assert.deepEqual(c27(v).filter((x) => x.sorte === 'bloquant').map((x) => x.ou), ['plus-de-18-mois:12:plafond:11']);
+    });
+
+    test('au plus un texte sur trois sur quatre semaines de textes du jour (cible souple de Game design) : une note, jamais un blocage', () => {
+      const marquer = (base: FichierTextes, ks: readonly number[], ids: readonly string[] = []) => muter(base, (l) => {
+        for (const k of ks) versLaPrecedente(l, jour(l, k), '2023-03-14');
+        for (const id of ids) versLaPrecedente(l, texte(l, id), '2023-03-14');
+      });
+      const notes = (v: Verdict) => c27(v).filter((x) => x.sorte === 'note').map((x) => [x.ou, x.motif]);
+      const MOTIF = 'plus d’un texte sur trois de l’Assemblée précédente';
+      assert.deepEqual(notes(toutConfirme(marquer(lot, rangs(1, 9)))), []);
+      const dix = toutConfirme(marquer(lot, rangs(1, 10)));
+      assert.equal(dix.ok, true, dix.constats.filter(estBloquant).map(ligneDuConstat).join(' / '));
+      assert.deepEqual(notes(dix), [['precedente:rang:1:textes:10:sur:28', MOTIF]]);
+      // Deux suites de fenêtres en dépassement, séparées : deux notes, chacune avec son plus grand nombre.
+      assert.deepEqual(notes(toutConfirme(marquer(lot, [...rangs(1, 10), ...rangs(41, 51)]))),
+        [['precedente:rang:1:textes:10:sur:28', MOTIF], ['precedente:rang:23:textes:11:sur:28', MOTIF]]);
+      // Les textes d'entrée et de réserve n'y comptent pas : seuls les soirs comptent.
+      const reserves = lot.textes.filter((t) => t.role === 'reserve').map((t) => t.id);
+      assert.deepEqual(notes(toutConfirme(marquer(lot, rangs(1, 9), ['T01', 'T02', 'T03', ...reserves]))), []);
+      // Un lot plus court que quatre semaines : le lot entier, au plus un tiers (4 sur 12).
+      const court = lotInvente({ jours: 12 });
+      assert.deepEqual(notes(controlerLot(marquer(court, rangs(1, 4)), { premierJour: P })), []);
+      assert.deepEqual(notes(controlerLot(marquer(court, rangs(1, 5)), { premierJour: P })), [['precedente:rang:1:textes:5:sur:12', MOTIF]]);
+    });
+
+    test('C22 ne compte pas les raisons des textes de l’Assemblée précédente (D-197, point 2 : la table de correspondance de Contenu) ; une note les compte', () => {
+      const dix = muter(lot, (l) => { for (let i = 0; i < 10; i++) versLaPrecedente(l, jour(l, 20 + 4 * i), '2023-03-14'); });
+      const v = toutConfirme(dix);
+      assert.equal(v.ok, true, v.constats.filter(estBloquant).map(ligneDuConstat).join(' / '));
+      assert.deepEqual(v.constats.filter((x) => x.controle === 'C22' && x.motif === 'autre législature').map((x) => x.ou), ['fenetre:1:raisons:40']);
+      // Leurs groupes, de la législature 16, ne sont pas dans la part égale de la législature du lot.
+      assert.deepEqual(v.constats.filter((x) => x.controle === 'C22' && x.motif === 'groupes pris dans le fichier').map((x) => x.ou), ['legislature:99']);
+    });
+
+    test('C15 : le groupe d’une raison est de la législature du scrutin ; un libellé, une ligne par législature ; l’auteur, de toute législature', () => {
+      // Un texte de l'Assemblée précédente dont les groupes ne sont listés que pour la législature du lot : refusé.
+      const sansSesGroupes = muter(lot, (l) => {
+        const t = jour(l, 10);
+        t.scrutin.legislature = 16;
+        t.lienScrutin = `https://www.assemblee-nationale.fr/dyn/16/scrutins/${t.scrutin.numero}`;
+        voteLe(t, '2023-03-14');
+      });
+      const v = refuse(sansSesGroupes, 'C15', {});
+      assert.deepEqual(v.constats.filter((x) => x.controle === 'C15').map((x) => [x.texte, x.ou, x.motif]),
+        [0, 1, 2, 3].map((i) => [R10, `raisons[${i}].depute.groupe`, 'législature du groupe']));
+      // Le même libellé deux fois dans une même législature : refusé ; dans deux législatures, permis (versLaPrecedente).
+      const double = muter(lot, (l) => { l.groupes.push({ ...l.groupes[0], identifiant: 'PO009999' }); });
+      assert.ok(refuse(double, 'C15').constats.some((x) => x.controle === 'C15' && x.motif === 'libellé en double'));
+      assert.equal(toutConfirme(muter(lot, (l) => versLaPrecedente(l, jour(l, 10), '2023-03-14'))).ok, true);
+      // Une ligne de la législature 16 qu'aucune raison d'un texte de cette législature n'emploie : inutilisée.
+      const inutile = muter(lot, (l) => { l.groupes.push({ ...l.groupes[0], legislature: 16, identifiant: 'PO001600' }); });
+      assert.ok(refuse(inutile, 'C15').constats.some((x) => x.controle === 'C15' && x.ou === `groupes[${lot.groupes.length}]` && x.motif === 'groupe inutilisé'));
+      // L'auteur : un député qui a déposé, dans l'Assemblée précédente, un texte voté dans l'actuelle ; son groupe est celui
+      // du dépôt, d'une autre législature que le scrutin.
+      const navette = muter(lot, (l) => {
+        const t = texte(l, 'T05');
+        assert.equal(t.auteur.type, 'depute');
+        l.groupes.push({ libelle: 'Groupe inventé des Ifs', chambre: 'assemblee', legislature: 16, identifiant: 'PO001699' });
+        t.auteur.groupe = 'Groupe inventé des Ifs';
+      });
+      assert.equal(controlerLot(navette, { premierJour: P }).ok, true);
     });
   });
 

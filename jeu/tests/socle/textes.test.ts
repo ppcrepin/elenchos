@@ -326,7 +326,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await refuse(importer(muter(lot, (l) => { l.lot.etat = 'provisoire'; }), jeudi, { enLigne: true }), 'C31', 'lot provisoire');
       await refuse(importer(muter(lot, (l) => { l.lot.exemple = true; }), jeudi, { enLigne: true }), 'C31', 'lot d’exemple');
       await refuse(importer(muter(lot, (l) => { texte(l, 'T50').titre = 'Robots : la suite'; }), jeudi), 'C6', 'deux-points');
-      await refuse(importer(lot, jeudi, { premierJour: '2026-11-01' }), 'C26', 'vote après le premier jour');
+      await refuse(importer(lot, jeudi, { premierJour: '2026-11-01' }), 'C26', 'vote trop proche du service');
       await refuse(importer(Buffer.from('{ illisible'), jeudi), 'C1', 'fichier illisible');
       assert.equal((await importer(lot, jeudi, { enLigne: true })).issue, 'inchange');
     });
