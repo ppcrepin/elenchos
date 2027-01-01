@@ -1,4 +1,4 @@
-<!-- Message au porteur, 1er janvier 2027 : les textes après le 21 janvier (D-074 point 4, D-181 points 3 à 6, D-195 point 5). Écrit par l'orchestrateur d'après : rapports/tenir-apres-jour-31-contenu.md, rapports/soir-sans-texte-game-design.md, rapports/sources-apres-jour-31-juridique.md, rapports/textes-et-candidats-1er-janvier-contenu.md (partie A). Part seul (D-082) ; le QCM en bas de ce fichier suit quand le porteur a dit qu'il l'a lu. Les règles de l'équipe décidées par délégation sont inscrites en D-196. Relu par Cohérence (rapports/message-textes-coherence.md, compatible avec réserves) et par le Vérificateur (rapports/message-textes-verificateur.md, OK avec corrections) ; QCM relu par UX ; chiffres refaits par Contenu après D-196 (rapports/tenir-apres-jour-31-recompte-contenu.md) ; avis de Game design sur 2022-2024 et les essais (rapports/avis-2022-2024-essais-game-design.md). Corrections appliquées. « Une semaine après » (UX) non retenu : le délai est d'une à deux semaines (D-196 point 8). -->
+<!-- Message au porteur, 1er janvier 2027 : les textes après le 21 janvier (D-074 point 4, D-181 points 3 à 6, D-195 point 5). Écrit par l'orchestrateur d'après : rapports/tenir-apres-jour-31-contenu.md, rapports/soir-sans-texte-game-design.md, rapports/sources-apres-jour-31-juridique.md, rapports/textes-et-candidats-1er-janvier-contenu.md (partie A). Part seul (D-082) ; le QCM en bas de ce fichier suit quand le porteur a dit qu'il l'a lu. Les règles de l'équipe décidées par délégation sont inscrites en D-196. Relu par Cohérence (rapports/message-textes-coherence.md, compatible avec réserves) et par le Vérificateur (rapports/message-textes-verificateur.md, OK avec corrections) ; QCM relu par UX ; chiffres refaits par Contenu après D-196 (rapports/tenir-apres-jour-31-recompte-contenu.md) ; avis de Game design sur 2022-2024 et les essais (rapports/avis-2022-2024-essais-game-design.md). Passe finale du Vérificateur (rapports/message-textes-verificateur-2.md, OK avec corrections) appliquée ; « tension » défini d'un mot. Corrections appliquées. « Une semaine après » (UX) non retenu : le délai est d'une à deux semaines (D-196 point 8). -->
 
 # Les textes à partir du 21 janvier
 
@@ -9,7 +9,7 @@
 ## Ce que nous faisons de notre côté
 
 Sans toucher à vos règles, nous allons :
-- choisir la tension de chaque soir d'après les votes disponibles, au lieu de la fixer d'avance ;
+- choisir l'opposition de valeurs de chaque soir (la « tension ») d'après les votes disponibles, au lieu de la fixer d'avance ;
 - accepter trois textes tirés d'une même loi au lieu de deux, à au moins deux semaines d'écart ;
 - accepter des interventions plus courtes, toujours quatre raisons de quatre groupes.
 
@@ -25,11 +25,11 @@ Cela donnerait de 4 à 11 textes. Ce n'est pas assez.
    - De 10 à 20 textes d'ici fin février, jusqu'à 30 ensuite.
    - Ils auraient de deux ans et demi à quatre ans et demi. Leur issue est parfois connue, et certains sont tombés depuis : nous vérifierions chacun.
    - Cela revient sur votre réponse de décembre : seulement l'Assemblée actuelle. Et l'égalité entre groupes politiques ne se mesurerait plus comme aujourd'hui.
-   - Nos spécialistes des contenus et du jeu le déconseillaient en décembre. Ils le recommandent aujourd'hui : l'autre issue, ce sont des soirs vides. Notre spécialiste juridique le garderait en second, après les votes récents.
+   - Nos spécialistes des contenus et du jeu le déconseillaient en décembre. Ils le recommandent aujourd'hui : l'autre issue, ce sont des soirs vides. Notre game designer y met une limite : en complément des votes récents, et pas plus d'un texte sur trois si possible. Notre spécialiste juridique le garderait en second, après les votes récents.
 3. **Les textes de vos essais d'octobre.**
    - De 4 à 6 textes.
    - Vos proches ne les connaissent pas. Vous, si : ces soirs-là, vous connaîtriez déjà le vote et les raisons.
-   - Notre game designer ne les prendrait que pour un soir qui serait sinon vide, en tout dernier recours.
+   - Notre game designer penche pour le non : il ne les prendrait que pour un soir isolé, en tout dernier recours, pas pour quatre à six soirs.
 
 Selon notre spécialiste juridique, qui n'est pas avocat, les deux premiers choix tiennent en droit, à des conditions que nous suivrons.
 
@@ -40,7 +40,7 @@ Pour que ces textes arrivent à temps, il nous faut votre réponse d'ici le vend
 - Avec les trois choix, le jeu ne tient jusqu'à fin février que si tout se passe au mieux. Au milieu de nos estimations, il manque environ 7 textes.
 - Avec les deux premiers seulement, il ne tient pas.
 - Au pire, même avec les trois, le premier soir vide tombe vers le 11 ou 12 février.
-- Rien ne partira en ligne avant la réponse d'Apple. Si elle n'est pas arrivée vers le 18 janvier, le soir du 21 sera sans texte, quels que soient vos choix.
+- Rien ne partira en ligne avant la réponse d'Apple. Si elle n'est pas arrivée vers le 18 janvier, le premier soir après nos textes actuels, le 21 ou le 22, sera sans texte, quels que soient vos choix.
 
 ## Un soir sans texte
 
@@ -77,16 +77,16 @@ La question suit quand vous aurez lu ce message.
 <!-- QCM, à poser seulement après que le porteur a dit qu'il a lu (D-082). Mots relus par UX ; coûts du Vérificateur ; « une semaine après » remplacé par « avec recul » (délai d'une à deux semaines). -->
 
 **Q1 · Votes 2027** — « Pour les soirs à partir du 21 janvier, le jeu peut-il prendre aussi des votes de janvier et février 2027 ? »
-- **Oui, avec recul (Recommandé)** : de 3 à 5 textes dès fin janvier, une à deux semaines après le vote, aucun candidat cité ; mais des débats de campagne, et votre « allez-y » chaque semaine.
-- **Non** : aucun débat de campagne dans le jeu ; mais de 3 à 5 textes de moins.
+- **Oui, avec recul (Recommandé)** : de 3 à 5 textes, fin janvier au plus tôt, une à deux semaines après le vote, aucun candidat cité ; mais des débats de campagne, et votre « allez-y » chaque semaine.
+- **Non** : aucun vote de 2027 dans le jeu ; mais de 3 à 5 textes de moins.
 
 **Q2 · 2022-2024** — « Le jeu peut-il prendre aussi des votes de l'Assemblée précédente, de 2022 à 2024 ? »
 - **Oui (Recommandé)** : de 10 à 20 textes d'ici fin février, sans lesquels le jeu ne tient pas ; mais ils ont de deux ans et demi à quatre ans et demi, et cela revient sur votre choix de décembre.
-- **Non** : l'Assemblée actuelle seulement, comme vous l'avez choisi en décembre ; mais des soirs sans texte en février.
+- **Non** : l'Assemblée actuelle seulement, comme vous l'avez choisi en décembre ; mais bien plus de soirs sans texte en février.
 
 **Q3 · Vos essais** — « Le jeu peut-il reprendre les textes de vos essais d'octobre ? Vos proches ne les connaissent pas ; vous, si. »
 - **Oui, en dernier (Recommandé)** : de 4 à 6 textes, pris seulement pour un soir qui serait sinon vide ; mais ces soirs-là, vous connaîtrez déjà l'issue.
-- **Non** : vous découvrez chaque texte en même temps que vos proches ; mais de 4 à 6 textes de moins.
+- **Non** : vous découvrez chaque texte en même temps que vos proches, et c'est vers quoi penche notre game designer ; mais de 4 à 6 textes de moins.
 
 **Q4 · Soir vide** — « Un soir sans nouveau texte, la révélation a lieu, mais aucun message ne part. Que fait le jeu ? »
 - **Annonce et message de 18h (Recommandé)** : une ligne dans le jeu la veille, puis un nouveau message pour la révélation, donc le rendez-vous tient ; mais notre spécialiste juridique préférerait sans message.
