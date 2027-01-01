@@ -116,3 +116,14 @@ En bref, pour le contenu seulement. Dans les deux cas, S devient « la règle ou
   - après une raison sur un danger, voir bouger « la règle » et non « la sécurité » : est-ce compris ?
 
 Même méthode que le relevé précédent, en réutilisant les mêmes lectures. J'ai relu en plus les raisons des fiches 7260 et T04, et compté « audace » dans `(scratchpad) contenu-37/objets.json`. Aucun fichier écrit.
+
+
+---
+
+<!-- Complément : les corrections portent-elles sur des textes déjà joués ?, recopié mot pour mot par l'orchestrateur (2 janvier 2027). -->
+
+Toutes les corrections portent sur des textes déjà joués avant la fin janvier. Proposition 1 : les 4 à 6 corrections de P (T02, un texte d'entrée, et T43 toujours ; T13 seulement si ses deux raisons douteuses basculent). Proposition 2 : T10 r4. Dans les deux cas s'ajoute T06 r4, pour S.
+2. Le meilleur cas existe pour ces textes. Sur un texte ouvert, un erratum « etiquette » peut encore changer le côté d'une raison (C30). Son cas 3, « le lien entre une raison et une valeur », recalcule les curseurs après coup (règle 20). Ni les mots de la raison ni ses réponses ne changent. Le retrait se fait hors de 15h à 19h, jamais le dimanche.
+3. Limite : la règle 20 vise une erreur découverte après coup, pas un renommage. L'appliquer ici est une lecture de ma part, à faire confirmer par Cohérence. Si elle n'est pas retenue, ces textes n'ont pas de meilleur cas : il reste la sortie des portraits, qui revient au porteur.
+
+Formule pour le porteur : « Pour des textes déjà joués, le jeu peut encore corriger, après coup, la valeur que sert une raison, sans toucher à ses mots ni aux réponses : les portraits sont alors recalculés. »
