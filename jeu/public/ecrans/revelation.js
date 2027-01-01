@@ -862,8 +862,10 @@ function ecranPhrase(g, e) {
  *  champ (une réponse plus ancienne), la fin d'avant. @param {Gestes} g */
 function ecranFin(g) {
   const texte = memoire.revelation?.texte ?? null;
-  const rienSansTexte = memoire.etat === 'rien' && memoire.rienSansTexte;
-  const sansTexte = memoire.revelation?.sansTexte === true || rienSansTexte;
+  // Sans le mot (un fichier de mots d'avant, dans Chrome, pendant le chevauchement d'une mise en ligne : seconde revue
+  // de code, constat 6), la fin d'avant, « Et maintenant, la question d'aujourd'hui. » et « Jouer », comme sans le champ.
+  const rienSansTexte = memoire.etat === 'rien' && memoire.rienSansTexte && typeof R.fin.rienSansTexte === 'string';
+  const sansTexte = (memoire.revelation?.sansTexte === true && typeof R.fin.sansTexte === 'string') || rienSansTexte;
   return ecranDuSoir(g, {
     nom: 'revelation_fin',
     corps: [

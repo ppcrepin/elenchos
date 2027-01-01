@@ -495,9 +495,11 @@ export function repere(r, mots, objets) {
   const etatLu = (etat) => (etat === 'en_cours' ? mots.lu.enCours : etat === 'fait' ? mots.lu.fait : mots.lu.aVenir);
   /** @param {string} verbe @param {string} etat */
   const phrase = (verbe, etat) => remplir(mots.lu.etape, { verbe, etat });
-  // L'état dessiné de Répondre : `rien` un jour de jeu sans texte, sinon celui du contrat.
-  const repondre = r.rienARepondre === true ? 'rien' : r.repondre;
-  const sansTexte = objets.sansTexte === true;
+  // L'état dessiné de Répondre : `rien` un jour de jeu sans texte, sinon celui du contrat. Sans les mots du soir sans
+  // texte (un fichier de mots d'avant, dans Chrome, pendant le chevauchement d'une mise en ligne : seconde revue de
+  // code, constat 6), la frise d'avant : « Répondre : fait. », « Nouveau texte à 18h. ».
+  const repondre = r.rienARepondre === true && typeof mots.lu.rienRepondre === 'string' ? 'rien' : r.repondre;
+  const sansTexte = objets.sansTexte === true && typeof mots.lu.soirSansTexte === 'string';
   const tirets = sansTexte && objets.tirets === true;
   const lu = [
     t(mots.lu.debut),

@@ -205,7 +205,7 @@ function dessinerTexte(vue, g, a, etape, onglets) {
   const r = etape.rienADeviner;
   const dort = a.bandeau === 'cercle_incomplet' && r !== null && r !== 'pour_l_instant_moins_de_trois';
   const mot = r === null ? null : r === 'pour_l_instant_moins_de_trois' ? M.cercle.incomplet : dort ? R.rien.aujourd_hui
-    : r === 'pour_l_instant' && etape.hierSansTexte === true ? R.rien.hier_sans_texte : R.rien[r];
+    : r === 'pour_l_instant' && etape.hierSansTexte === true && typeof R.rien.hier_sans_texte === 'string' ? R.rien.hier_sans_texte : R.rien[r];
   const bandeau = mot === null ? null : h('p', { classe: 'small rien-a-deviner' }, t(mot));
   return ecran({
     nom: 'repondre',
@@ -632,12 +632,19 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
   //   garde sa minuterie (l'écran se relit à 18h). Après l'abonnement, « C'est fait. » sans « À 18h. ».
   // - La veille du premier soir vide d'une série (`annonceSansTexte`) : « Jeudi à 18h, pas de nouveau texte. » sous le
   //   compte à rebours, en petit. Jamais avec la précédente : l'une suppose un texte à ce 18h, l'autre aucun.
-  const rienARepondre = a.repere.rienARepondre === true;
-  const sansTexte = a.repere.soirSansTexte === true;
+  //
+  // Un fichier de mots d'avant (Chrome, pendant le chevauchement d'une mise en ligne : les deux serveurs répondent, et
+  // une page peut recevoir cet écran avec les mots d'avant) n'a pas les clés du soir sans texte : l'écran fait alors comme
+  // sans le champ, la phrase d'avant, jamais `undefined` ni une ligne vide (seconde revue de code, constat 6).
+  // Ainsi : ni frise ni « Rien à répondre… » sans phrase du jour ; « Nouveau texte à 18h, dans … » à la place de la
+  // phrase seule ; ni annonce ni « Pas de nouveau texte à 18h. » sous le compte à rebours ; « C'est fait. À 18h. ».
+  const rienARepondre = a.repere.rienARepondre === true && typeof R.attente.rienARepondre?.pourLInstant === 'string'
+    && typeof R.attente.rienARepondre.aDixHuit === 'string';
+  const sansTexte = a.repere.soirSansTexte === true && typeof R.attente.pasDeNouveauTexte === 'string';
   const seul = sansTexte && etape.compteARebours === 'nouveau_texte';
   // Une annonce sans jour lisible (le serveur envoie toujours les deux champs) ne casse pas l'attente : pas de ligne
   // (revue de code, constat 5).
-  const annonce = !sansTexte && typeof a.annonceSansTexte?.jour === 'string' ? a.annonceSansTexte : null;
+  const annonce = !sansTexte && typeof a.annonceSansTexte?.jour === 'string' && typeof R.attente.annonceVeille === 'string' ? a.annonceSansTexte : null;
   const ligneDeLaCarte = seul ? null
     : sansTexte ? t(R.attente.pasDeNouveauTexte)
       : annonce !== null ? remplir(R.attente.annonceVeille, { Jour: majuscule(annonce.jour) }) : null;

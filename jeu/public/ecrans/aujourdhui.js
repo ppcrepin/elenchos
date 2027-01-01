@@ -170,11 +170,13 @@ export function friseDuJour(a) {
     ? (e.rienADeviner === 'aujourd_hui' ? O.rien.aujourd_hui : O.rien.pour_l_instant)
     : (a.bandeau === 'cercle_incomplet' ? O.rien.pour_l_instant : O.rien.aujourd_hui);
   const revele = e.type === 'en_attendant' ? e.compteARebours === 'revelation' : (e.type === 'deviner' || e.rienADeviner === null);
-  const sansTexte = !revele && a.repere.soirSansTexte === true;
+  // Sans le mot (un fichier de mots d'avant, dans Chrome, pendant le chevauchement d'une mise en ligne : seconde revue de
+  // code, constat 6), « Nouveau texte », comme sans le champ.
+  const sansTexte = !revele && a.repere.soirSansTexte === true && typeof D.repere.soirSansTexte === 'string';
   return repere(a.repere, D.repere, {
     objetRien: rien,
     soir: revele ? D.repere.soir : sansTexte ? D.repere.soirSansTexte : D.repere.soirSansRevelation,
-    objetSoir: revele ? O.revelation : sansTexte ? O.sansTexte : O.nouveauTexte,
+    objetSoir: revele ? O.revelation : sansTexte ? (O.sansTexte ?? O.nouveauTexte) : O.nouveauTexte,
     sansTexte,
     // Les tirets et le gris sur l'attente seulement : sur Répondre, le rond creux, seul le mot change (constat 4).
     tirets: e.type === 'en_attendant',

@@ -21,6 +21,9 @@
 // - aucune couleur nouvelle : les tirets et les mots sont en gris (`--muted`), sans halo (D-012, D-128).
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import type { Aujourdhui, EtapeEnAttendant, EtapeRepondre, Etat, Repere, Revelation } from '../../src/contrat.ts';
 import {
@@ -88,7 +91,7 @@ const A640: Format = { nom: 'Android 360 × 640 (sous le plancher)', taille: 'ip
 async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apresDemande?: 'accepte' | 'refuse'; defi?: boolean; rev?: Revelation;
   journal?: string[]; horloge?: { instant: string; bascule: string }; theme?: 'clair' | 'sombre';
   apres?: { des: number; a: Aujourdhui | null; horloge?: { instant: string; bascule: string } }; rien?: { sansTexte?: boolean };
-  web?: { notifications?: 'refusees'; depuisLIcone?: boolean } } = {}): Promise<PageOuverte> {
+  web?: { notifications?: 'refusees'; depuisLIcone?: boolean }; remplacer?: readonly { fichier: string; de: string; par: string }[] } = {}): Promise<PageOuverte> {
   const f = o.format ?? SE;
   let aOuvrir = o.rev !== undefined || o.rien !== undefined;
   const etat = (): Etat => ({
@@ -121,7 +124,7 @@ async function ouvrir(a: Aujourdhui, o: { format?: Format; accord?: 'deja'; apre
     ? await ouvrirPage({ porte: 'web', taille: 'android360', theme: o.theme ?? 'clair', api,
       web: { jeton: 'C'.repeat(43), notifications: o.web?.notifications ?? (o.accord === 'deja' ? 'accordees' : 'a_demander'),
         ...(o.web?.depuisLIcone ? { depuisLIcone: true } : {}) } })
-    : await ouvrirPage({ taille: f.taille, theme: o.theme ?? 'clair', ecran: f.ecran, api,
+    : await ouvrirPage({ taille: f.taille, theme: o.theme ?? 'clair', ecran: f.ecran, api, ...(o.remplacer ? { remplacer: o.remplacer } : {}),
       pont: { jeton: 'j'.repeat(43), accord: o.accord === 'deja' ? 'granted' : 'prompt',
         ...(o.apresDemande ? { accordApresDemande: o.apresDemande === 'accepte' ? 'granted' as const : 'denied' as const } : {}) } });
   if (f.web) await p.page.setViewportSize(f.ecran);
@@ -690,6 +693,93 @@ describe('d’un bloc, sans défiler (D-112) : les états nouveaux', () => {
         } finally {
           await o.fermer();
         }
+      }
+    });
+  }
+});
+
+describe('les fichiers de mots d’avant, avec les écrans d’aujourd’hui : la phrase d’avant, jamais « undefined » ni une ligne vide (seconde revue, constat 6)', () => {
+  // Dans Chrome, pendant le chevauchement d'une mise en ligne, une page peut recevoir les écrans nouveaux et un fichier de
+  // mots d'avant. Simulé ici dans la page embarquée (le code des écrans est le même) : les trois fichiers de mots du soir
+  // sans texte servis tels qu'ils étaient avant ce travail (`a888708f`), puis après le premier commit des écrans
+  // (`335b6c77`, sans la fin seule ni la phrase courte du refus), lus dans l'historique du dépôt.
+  const FICHIERS = ['textes/repondre.js', 'textes/deviner.js', 'textes/revelation.js'];
+  const PUBLIC = join(import.meta.dirname, '..', '..', 'public');
+  const remplacer = (commit: string) => FICHIERS.map((fichier) => ({
+    fichier, de: readFileSync(join(PUBLIC, fichier), 'utf8'),
+    par: execFileSync('git', ['show', `${commit}:jeu/public/${fichier}`], { cwd: PUBLIC, encoding: 'utf8' }),
+  }));
+  const SEULE = jourSansTexte({ compteARebours: 'nouveau_texte', ceSoir: null }, { deviner: 'rien', soirSansTexte: true });
+  const propre = async (o: PageOuverte, cas: string) => {
+    const texte = await o.page.locator('section.ecran').innerText();
+    assert.ok(!texte.includes('undefined') && !texte.includes('null'), `${cas} : ${texte}`);
+    assert.equal(await o.page.locator('section.ecran :is(h1, .rebours, .ligne-du-soir, .rien-a-repondre, .rien-a-deviner, .verbe):empty').count(), 0, cas);
+    assert.deepEqual(await verifierEcran(o.page), [], cas);
+    assert.deepEqual(o.erreurs, [], cas);
+  };
+  for (const [commit, avant] of [['a888708f', true], ['335b6c77', false]] as const) {
+    test(`${commit} : l’attente, Répondre, la fin de la révélation, le message`, async () => {
+      const r = remplacer(commit);
+      // L'attente : la phrase seule, la veille avec l'annonce.
+      for (const [cas, a, attendu] of [
+        ['la phrase seule', SEULE, avant ? { timer: ['Nouveau texte à 18h, dans 8 h 00'], rebours: ['Nouveau texte à 18h, dans 8 h 00'], ligne: [] } : { timer: [], rebours: ['Pas de nouveau texte à 18h.'], ligne: [] }],
+        ['la veille', attente({}, { annonceSansTexte: { date: '2027-01-21', jour: 'jeudi' } }),
+          { timer: ['Révélation à 18h, dans 8 h 00'], rebours: ['Révélation à 18h, dans 8 h 00'], ligne: avant ? [] : ['Jeudi à 18h, pas de nouveau texte.'] }],
+      ] as const) {
+        const o = await ouvrir(a, { accord: 'deja', remplacer: r });
+        try {
+          await attendreEcran(o.page, 'en_attendant');
+          assert.deepEqual(await carte(o.page), attendu, cas);
+          // Avant : ni frise ni « Rien à répondre… » un jour sans phrase du jour ; après le premier commit, les deux.
+          assert.equal(await o.page.locator('.frise').count(), cas === 'la veille' || !avant ? 1 : 0, cas);
+          assert.equal(await o.page.locator('.rien-a-repondre').count(), cas === 'la phrase seule' && !avant ? 1 : 0, cas);
+          await propre(o, cas);
+        } finally {
+          await o.fermer();
+        }
+      }
+      // Répondre, le lendemain d'un jour sans texte, un soir sans texte.
+      const o = await ouvrir(repondre({ hierSansTexte: true }, { repere: rep({ deviner: 'rien', repondre: 'en_cours', soirSansTexte: true }) }), { accord: 'deja', remplacer: r });
+      try {
+        await attendreEcran(o.page, 'repondre');
+        assert.deepEqual((await o.page.locator('.rien-a-deviner').allInnerTexts()).map(un),
+          [avant ? 'Rien à deviner pour l’instant. Réponds : à 18h, ton cercle pourra te deviner.' : 'Rien à deviner : pas de texte hier.']);
+        assert.deepEqual(await o.page.locator('.frise .verbe').allInnerTexts(), ['Deviner', 'Répondre', avant ? 'Nouveau texte' : 'Pas de texte']);
+        assert.equal((await lireFrise(o.page))?.lu, `Ta journée. Rien à deviner. Répondre : en cours. ${avant ? 'Nouveau texte à 18h.' : 'Pas de nouveau texte à 18h.'}`);
+        await propre(o, 'Répondre');
+      } finally {
+        await o.fermer();
+      }
+      // La fin de la révélation, puis la fin seule (`rien_a_reveler`) : la fin d'avant quand le mot manque.
+      for (const [cas, opt, titre, bouton] of [
+        ['la fin', { rev: { ...REVELATION, sansTexte: true } }, avant ? 'Et maintenant, la question d’aujourd’hui.' : 'Pas de nouveau texte après cette révélation.', avant ? 'Jouer' : 'Continuer'],
+        ['la fin seule', { rien: { sansTexte: true } }, 'Et maintenant, la question d’aujourd’hui.', 'Jouer'],
+      ] as const) {
+        const p = await ouvrir(attente(), { accord: 'deja', remplacer: r, ...opt });
+        try {
+          if (cas === 'la fin') {
+            await attendreEcran(p.page, 'revelation_auteurs');
+            await p.page.getByRole('button', { name: 'Suivant' }).click();
+          }
+          await attendreEcran(p.page, 'revelation_fin');
+          assert.equal(un(await p.page.locator('section.ecran h1').innerText()), titre, cas);
+          assert.deepEqual((await p.page.locator('section.ecran .bas button').allInnerTexts()).map(un), [bouton], cas);
+          await propre(p, cas);
+        } finally {
+          await p.fermer();
+        }
+      }
+      // Le message refusé, la phrase seule : la phrase d'avant, entière, quand la courte manque.
+      const m = await ouvrir(SEULE, { apresDemande: 'refuse', remplacer: r });
+      try {
+        await attendreEcran(m.page, 'en_attendant');
+        await m.page.getByRole('button', { name: 'Recevoir le message de 18h' }).click();
+        await m.page.locator('.soiree-message p.p[role="status"]').waitFor({ timeout: 3000 });
+        assert.equal(un(await m.page.locator('.soiree-message p.p[role="status"]').innerText()),
+          'Pas de message, c’est noté. Ouvre Elenchos après 18h pour la révélation. Pour changer d’avis : Réglages de l’iPhone › Notifications › Elenchos.');
+        await propre(m, 'le refus');
+      } finally {
+        await m.fermer();
       }
     });
   }
