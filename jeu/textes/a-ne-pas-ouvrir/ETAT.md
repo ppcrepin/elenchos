@@ -2391,7 +2391,30 @@ Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-s
   - **au plus tard le jour 57** : 15 ou 16 février, lendemain de la dernière case de la table. Cette date suppose que chaque case trouve un texte, donc (c) près de son haut et prête dès le 18 janvier.
   - **La date avance** : au plus tôt de trois semaines par rapport à « au pire vers le 11 ou 12 février ». Ce compte-là comptait des textes sans les placer sur les cases.
 
-## 1er janvier 2027 — quarante et unième agent Contenu, suite : la version 4 appliquée à la table (premier soir vide reculé de deux soirs)
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : la version 4 appliquée à la table, puis défaite le même jour
+
+**Défaite (1er janvier 2027, demande de l'orchestrateur).** `table.json` est revenue à son état d'avant la version 4 (`git show 93f1f9f5^:…`), puis le jour 33 a été corrigé. `table.md` et `controles.md` sont régénérés. `notes/d196/table-repli-32-33.json` est supprimé, car il n'est pas valable. Ce qui suit, jusqu'à l'entrée suivante, est l'historique : les conditions, le repli et l'échéance du 14 ou du 15 janvier ne valent plus.
+- **Pourquoi elle est défaite.** Game design refuse le septième texte de la commission des affaires sociales (`notes/d196/septieme-texte-game-design.md`). D-074 point 3 ne le permet que pour une grande tension, et EM est une petite tension. Game design proposait donc d'inverser les jours 32 et 33. Mais le candidat réel du jour 33 est 3534, du même budget et de la même commission que 3492. La fenêtre de 28 jours qui finit au jour 32 compte déjà 6 textes de cette commission : tout texte de cette commission au jour 32 en fait 7. Ni l'inversion ni le repli ne tiennent donc, et le premier soir vide revient au jour 32.
+- **Mon erreur.** Le repli passait sans constat parce que la table portait encore, au jour 33, l'ancien candidat 7880 et sa commission. Or 7880 était écarté deux fois à la lecture : il se lit « indépendance ou ouverture ».
+- **Jour 33 corrigé.** Piste 3534 (sécurité sociale 2026, première lecture), commission des affaires sociales, « candidat, à lire », confiance basse, sort final à établir (D-073 point 7). La fenêtre qui finit au jour 33 compte alors 6 textes de la commission : aucun constat C25.
+- **Contrôles.**
+  - `construire.py` (premiers jours 21 et 22 décembre, `--en-ligne 27`) : 34 textes, 0 bloquant, 49 à confirmer. Lot et fiches identiques au dépôt ; `controles.md` est le même qu'avant la version 4.
+  - `cas_communs.py` : 72 cas, tout concorde.
+  - `npm run -s controle` : OK.
+- **Dernière piste pour le jour 32, essayée sur une copie, non appliquée** (`notes/d196/table-echange-jour-32-essai.json`). C'est une rotation de quatre cases, dont la sorte est identique (amendement, même issue, sans suppression) :
+  - jour 32 : de P1 à S0, piste 8429, venue du jour 44 ;
+  - jour 39 : de P0 à P1 ;
+  - jour 41 : de P1 à P0 ;
+  - jour 44 : de S0 à P1.
+  - **Premier soir vide : jour 34.**
+  - 8429 est pris plutôt que 5720 ou 1985, qui sont du dossier de T45 (jour 30), même tension, même sens, à deux jours. Le dossier de 8429 n'a aucun texte au lot.
+  - Pour 8429, il reste à établir le sort final (c'est une seconde délibération), à lire le côté « contre » selon le critère déjà inscrit, et à faire les quatre vérifications.
+  - Contrôles : 0 bloquant, 49 à confirmer, aucun constat nouveau, aucun écart de sens qui grandit, aucune tension deux jours de suite.
+  - La rotation à trois cases (32, 39 et 44) passe aussi, mais crée une paire P1 vide aux jours 39 et 41. L'échange simple des jours 32 et 44 fait grandir l'écart de P sur les fenêtres qui partent du jour 1.
+  - **À juger par Game design** : S0 revient aux jours 30 et 32, d'un dossier différent. S disparaît des jours 33 à 56, soit 24 jours : c'est le défaut que Game design reprochait à la version 5. P revient trois fois en six jours (39, 41 et 44). Si la rotation est retenue, 8429 entre au paquet A des lectures à l'aveugle (D-184).
+
+*Historique de l'entrée :*
+
 
 *Demande de l'orchestrateur, après l'avis de Game design (`notes/d196/redistribution-premier-soir-game-design.md` : la version 4, sous quatre conditions ; sinon le repli ; pas la version 5). Proposition : `notes/d196/redistribution-premier-soir-contenu.md`. Aucun commit ; dossiers des essais non ouverts.*
 
