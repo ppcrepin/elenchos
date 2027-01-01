@@ -2330,3 +2330,101 @@ Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-s
   - C21, forme de l'objet du vote : avec l'issue changée, la fenêtre 5 de l'essai sort de ses bornes (avec l'issue prévue, elle tient). La fenêtre réelle dépendra des jours 32 et 33 : à mesurer quand ils seront écrits, avec la mesure de D-171 point 3 sur la nouvelle version de la table (le côté, sur le lot écrit de l'essai : écart 0).
 - **Ce que l'orchestrateur lance ensuite** (pas Contenu) : la vérification de fidélité, sur le modèle de D-071, avec tout le passage (paragraphes 4063407 à 4063584) et la question « ce paragraphe est-il la raison de ce vote-là ? », en particulier pour r2 ; l'annotation à l'aveugle (paquets A puis B) ; la mesure de D-171 point 3, puis Game design ; la lecture nouvelle de D-171 point 3 à inscrire au journal ; Juridique sur la phrase du registre. La ligne au porteur (D-181 point 4) n'est due que si la case change vraiment d'issue.
 - **Contrôles du dépôt** : `construire.py` vers le scratchpad : 34 textes, 0 bloquant, 49 à confirmer ; lot, fiches et contrôles identiques à ceux du dépôt ; `cas_communs.py` : 72 cas, tout concorde ; `npm run -s controle` : code 0. Le lot, la table, les registres et les confirmations ne changent pas ; seul fichier nouveau : `source/en-attente/6183.json`.
+
+## 1er janvier 2027 — quarante et unième agent Contenu : les leviers de l'équipe (D-196) et deux des sources acceptées (D-197) ; aucune fiche écrite
+
+*Brief de l'orchestrateur : appliquer les leviers décidés par délégation (D-196 points 1, 2, 3, 5 et 8) et préparer deux des trois sources acceptées par le porteur (D-197 : les textes des essais d'octobre ; les votes récents, par la mesure du délai). Une autre passe Contenu travaille en même temps dans `legislature-precedente/`, non touché ici. Rapport complet : `notes/rapport-contenu-41-leviers.md`. Scripts : `contenu-41-scripts/` (scratchpad : `crible41.py`, `essais_flou41.py`, `b1_compte41.py`, `ecarts41.py`, `essais41.py`, `cr_meta.py`, `pres41.py`, `exposes41.py`, `dossiers41.py`) ; sorties : `contenu-41/` (`crible41.json`, `pres.json`, `dossiers-lot.json`, `essais-scrutins.json`, `b1-candidats.txt`, `triage-adoptes.txt`, `a1/`).*
+
+- **Règle de la ligne 92 levée pour cette passe** : le point 4 du brief (D-197 point 3) demandait les textes des essais ; `docs/essai/a-ne-pas-ouvrir/` et `docs/essai/a-ne-pas-ouvrir-2/` ont été ouverts (fichiers scellés, relevés des votes). Mon jugement de recoupement n'est plus à l'aveugle : le recoupement des fiches nées de cette passe, et celui des corrections du crible, vont à un vérificateur qui n'a pas ouvert ces dossiers. La règle vaut de nouveau pour les passes suivantes.
+- **Crible refait** (`crible41.py`) : amendements des deux issues, passage étroit et voie 1, seuils de 250 et 100 signes, dossiers recomptés (budgets à quatre, dossiers ordinaires à trois). **Défaut corrigé** : le drapeau « essai » ne voyait pas un vote au dossier vide ni un dossier retrouvé par le seul titre ; ajout des 39 scrutins des essais et d'un contrôle flou des titres. Effets : 15 adoptés ouverts deviennent « essai », plus 764 et 761 ; 6025 et 7406 (lus en passe 36) sont de dossiers de l'essai 1 ; 6183 est du dossier de deux textes de l'essai 2.
+- **A1 (D-196 point 1)** : proposition dans `notes/d196/table-a1.json` (copie de `table.json`, non appliquée), pour Game design. Issue, objet et suppression inchangés ; tension et sens changés aux rangs 32 (piste 6279) et 39 (piste 8429, repli 8289) ; variante `table-a1-variante.json` avec le rang 47 (piste 1621, à confirmer). Comptes sur 56 jours : S 9 (variante 10), SR 10, EP 9, SO 7, L 7, P 5, EM 5 (variante 4), T 4 ; C23 sans constat ; le plus grand écart de sens ne grandit sur aucune fenêtre partant du jour 1 ; mesure du côté identique ; `construire.py` sur la proposition : 0 bloquant, 51 à confirmer (contrôles dans `notes/d196/`). Pistes par case dans le rapport, section 1 : 11 cases sur 25 ont une piste nommée (1 fiche écrite, 5 pistes lues, 5 conditionnelles). Le stock des adoptés ne se lit presque qu'en « sécurité ou liberté » (doute lié à D-184, dit à Game design).
+- **A2 (D-196 point 2)** : **6183 tombe au recoupement (A.5)** : même dossier que deux textes de l'essai 2 et même mesure que l'un d'eux ; 2131, même dossier, aussi. Note ajoutée aux `_notes` de `source/en-attente/6183.json` (clé « Recoupement (passe 41) ») ; **retrait proposé à l'orchestrateur**, le fichier reste en place. La voie 3 n'a plus d'usage : la ligne au porteur (D-181 point 4) n'est pas due ; la lecture nouvelle de D-171 point 3 (D-195 point 7) devient sans objet.
+- **B1 et interventions courtes (D-196 points 3 et 5)** : 55 candidats au troisième texte, dans 4 des 5 dossiers à deux textes ; 35 après auteurs (15) et écarts déjà faits (5), soit 3 adoptés et 32 rejetés ; un seul troisième texte par dossier, donc 3 ou 4 au plus (DLR5L17N54006 n'a plus que 6620, court ; 6586 est déjà retiré). Quatrième texte du budget de l'État 2027 : 43 rejetés au crible, 22 jamais lus. Interventions courtes : 15 adoptés et 111 rejetés au crible (10 et 103 jamais lus), plus 13 dans les dossiers de B1 ; 5803 lu (rang 53, sans changer la table). **Condition de Juridique non vérifiable** : aucune liste datée des candidatures déclarées.
+- **Textes des essais (D-197 point 3)** : 35 servis (26 de la 17e législature, 9 de la 16e), plus deux réserves, une fiche légère et une réserve écartée. Relevé : `source/essais/releve.json`. **25 ébauches au format du lot** dans `source/essais/` (17e législature ; extraits trouvés par script, 99 sur 100, dont 11 peu sûrs ; commission, dépôt, étape, sort final et formes à établir). Pas d'ébauche pour l'entrée E1 de l'essai 1 (prénom d'un orateur refusé par le contrôle du dépôt) ni pour la 16e (comptes rendus absents, sites en maintenance, C26). Deux ébauches seulement vont à une case prévue sans rien changer (essai 2, 8 au rang 48 ; essai 2, E1 au rang 39 ou 44). Pour un soir qui serait sinon vide, en dernier.
+- **Délai de la voie 2 (D-196 point 8) : 14 jours.** Sites de l'Assemblée en maintenance (deux essais, 1er janvier vers 14 h 46 et 14 h 58 UTC). Hors ligne : comptes rendus des 24 séances de décembre générés en dernier 4,8 à 10,5 jours après la séance (médiane 7,3 ; 17 sur 24 au-delà de 7) ; tous en version « avant_JO » (le définitif ne se mesure pas) ; mises au point sans date. À remesurer en ligne au retour des sites.
+- **Aucune fiche écrite, rien au lot.** Lot, table, registres et confirmations inchangés. Fichiers nouveaux : `notes/rapport-contenu-41-leviers.md`, `notes/d196/` (deux tables proposées et leurs contrôles), `source/essais/` (25 ébauches et le relevé) ; fichier modifié : `source/en-attente/6183.json` (une note).
+- **Contrôles** : `construire.py` vers le scratchpad (P = 21 et 22, `--en-ligne 27`) : 34 textes, 0 bloquant, 49 à confirmer ; lot, fiches et contrôles identiques à ceux du dépôt ; `cas_communs.py` : 72 cas, tout concorde ; `npm run -s controle` : OK.
+- **À lancer ensuite (pas Contenu)** : Game design sur la table proposée ; l'orchestrateur sur le retrait de 6183 ; Juridique sur la liste des candidatures déclarées ; pour chaque fiche à venir et chaque ébauche d'essai, les quatre vérifications de D-071 sur le modèle de relecture (fidélité avec « raison dite, pas déduite » pour une intervention courte ; annotation à l'aveugle A puis B ; relevé indépendant ; recoupement par un vérificateur qui n'a pas ouvert les dossiers des essais) ; le recoupement indépendant des corrections du crible.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : retrait de la fiche de la voie 3
+
+*Décision de l'orchestrateur, sur le constat de la passe : retrait pour recoupement avec les essais, comme les autres retraits de ce type.*
+
+- **`source/en-attente/6183.json` déplacée dans `source/retirees/6183.json`**, avec une note « Retrait » dans ses `_notes` : même dossier que deux textes de l'essai 2, même mesure que l'un d'eux (règle A.5 de `verifications/recoupement/liste.md`). La piste 2131, du même dossier, est retirée avec elle (elle n'avait pas de fiche).
+- **Rien d'autre ne dépendait de la fiche** : ni la table, ni le lot, ni `source/cases-prevues.json`, ni les registres et confirmations ne la citent ; seules des notes (passes 36, 37, 40 et 41) et ce journal la mentionnent, comme trace.
+- La voie 3 n'a plus d'usage : la ligne au porteur de D-181 point 4 n'est pas due ; la lecture nouvelle de D-171 point 3 (D-195 point 7) est sans objet.
+- **La règle de la ligne 92 vaut de nouveau** : ne jamais ouvrir `docs/essai/a-ne-pas-ouvrir*/`.
+- Lot et table inchangés ; aucun commit.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : la table proposée (A1) après l'avis de Game design ; non appliquée
+
+*Avis de Game design : `notes/d196/table-a1-game-design.md` (la table proposée, pas la variante, à trois conditions). Demande de l'orchestrateur : vérifier les conditions, puis appliquer. Aucun commit ; dossiers des essais non ouverts.*
+
+- **Condition 1 (première priorité de D-097 point 1)** : aucun texte de « indépendance ou ouverture », sens 1, ne peut prendre les deux cases. Les amendements adoptés du stock qui se lisent dans cette tension sont tous de sens 0. Les deux seuls qui pourraient se lire en sens 1 sont du même article et du même dossier. Ils tombent : l'un parce que son auteur a déjà un texte du dossier au lot, l'autre parce qu'il n'a aucune raison « contre » sur le fond (ci-dessous).
+- **Critère de choix pour toute case de « sécurité ou liberté » redistribuée** (Game design, condition 1 de son avis ; aucune décision touchée) : le texte doit se lire sous les mots actuels et sous « l'autorité ↔ la liberté ». Côté sécurité, ses raisons défendent un pouvoir de contraindre (interdire, surveiller, punir, obliger). Aucune ne se limite à la protection de personnes, et aucune raison n'invoque la sécurité contre ce pouvoir. Si aucun candidat ne passe, la case revient à la règle de priorité (D-097 point 1), sans forcer.
+- **Plafond** : cette tension ne reçoit plus de case redistribuée avant que ses mots soient fixés (hors du repli décrit par Game design pour la variante).
+- **Rang 32 (piste 6279) : ne passe pas.** Dans le passage, les deux interventions du côté « contre » sont de procédure. Dans la discussion de l'article, le côté « contre » ne compte que le rapporteur et le président de la commission, exclus, et ils parlent d'un autre amendement. Il n'y a donc aucune raison « contre » en nom propre sur cet objet. Les autres pistes de ce sens tombent aussi :
+  - 6278 : son auteur a déjà un texte du dossier au lot (D-196 point 3) ;
+  - 1977 : même dossier que le jour 30, à deux jours, et tension douteuse ;
+  - 1621 : ne porte sur aucun pouvoir de contraindre.
+  **Le rang 32 revient à la règle de priorité, sans forcer.**
+- **Rang 39 (piste 8429) : passe sous réserve.** Côté « pour », les raisons défendent le pouvoir de punir. Côté « contre », plusieurs raisons invoquent la protection des enfants contre la mesure : elles sont à écarter. D'autres n'invoquent pas la sécurité (« textes inutilement répressifs », « mesure d'affichage ») : à choisir parmi elles, de deux groupes au moins, en nom propre. Le sort final de la mesure reste à établir (D-073 point 7). Le repli 8289 ne passe pas : côté sécurité, il ne défend que la protection de l'enfant.
+- **Conséquence : la table n'est pas appliquée.** Changer le seul rang 39 fait de la table entière un déséquilibre de « sécurité ou liberté » : 5 textes de sens 0 pour 3 de sens 1. `construire.py` le donne en bloquant (C23) sur une copie (`contenu-41/a1/table-39-seul.json`, scratchpad). D-097 point 1 exclut de créer un déséquilibre, et le rang 32 n'a aucun candidat de sens 1 qui passe. `table.json` et `table.md` restent tels quels. Les deux tables proposées restent dans `notes/d196/` comme trace. La proposition repasse par Game design si un candidat de sens 1 apparaît (votes de janvier, Assemblée précédente).
+- **Paquet A des lectures à l'aveugle de l'étude des mots** (D-184) : aucune case n'y entre aujourd'hui, puisqu'aucune n'est changée. Si la table est appliquée plus tard, ses deux cases y entrent, et 8429 avec elles s'il est écrit.
+- **Contrôles du dépôt** : `construire.py` (P = 21 et 22, `--en-ligne 27`) : 34 textes, 0 bloquant, 49 à confirmer ; lot, fiches et contrôles identiques à ceux du dépôt ; `cas_communs.py` : 72 cas, tout concorde ; `npm run -s controle` : OK.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : le recompte de D-196 avec la table en vigueur (D-200 point 5)
+
+*Demande de l'orchestrateur. Compté par case de la table en vigueur (jours 32 à 56, 25 cases), non plus en textes : un texte ne sert que sur une case de sa tension et de son sens. Rien remesuré en ligne (sites en maintenance) ; `legislature-precedente/` et dossiers des essais non ouverts ; aucun commit.*
+
+- **(a) L'équipe seule, écrit et vérifié d'ici le 18 janvier : 3 à 12 cases.**
+  - 1 fiche écrite et vérifiée (rang 51).
+  - 2 à 3 des 3 pistes lues dans la tension et le sens (rangs 44, 46, 53).
+  - 0 à 4 pistes conditionnelles (33, 52, 38, un seul de 48 et 50). Une sécurité sociale a trois pistes à moins de 14 jours (33, 46, 52) : 46 par 9242, qui écarte 55. Les troisièmes textes (38, 48 ou 50) restent bloqués tant que la liste datée des candidats déclarés manque.
+  - 0 à 2 quatrièmes textes de budget (rangs 45 et 56, candidats non lus).
+  - 0 à 2 interventions courtes non lues ou raisons de commission, sur une case sans piste. La mesure de D-199 point 5 n'est pas faite.
+  - S'y ajoutent les votes de janvier et février : 3 à 5, estimation de décembre, non remesurée. Aucun ne sert avant 14 jours après le vote, donc pas avant la fin janvier si l'Assemblée siège dès la semaine du 11 janvier (calendrier non vérifié).
+- **(b) Ébauches des essais : 0 à 2 cases.** Seules deux vont à une case de la table telle quelle (rangs 44 et 48), et ces deux cases ont déjà une piste : elles ne servent que si cette piste tombe. Les 23 autres ne servent qu'au-delà du jour 56.
+- **(c) Assemblée précédente : 10 à 20**, estimation de décembre, non remesurée. Bloquée tant que les sites sont en maintenance. Cible souple : un texte sur trois, dépassable plutôt qu'un soir vide.
+- **Premier soir sans texte, table en vigueur :**
+  - **au plus tôt le jour 32** : 21 janvier (premier jour le 21 décembre) ou 22 janvier (le 22). Le rang 32 n'a aucun candidat dans le stock ni parmi les ébauches. Aucun vote de 2027 ne peut y arriver à temps, et (c) est bloquée. Sans (c), cette date tient quoi que donnent (a) et (b). Plusieurs cases sans piste suivent de près (34 à 37) : les remplir demande (c) ou une source non lue.
+  - **au plus tard le jour 57** : 15 ou 16 février, lendemain de la dernière case de la table. Cette date suppose que chaque case trouve un texte, donc (c) près de son haut et prête dès le 18 janvier.
+  - **La date avance** : au plus tôt de trois semaines par rapport à « au pire vers le 11 ou 12 février ». Ce compte-là comptait des textes sans les placer sur les cases.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : la version 4 appliquée à la table (premier soir vide reculé de deux soirs)
+
+*Demande de l'orchestrateur, après l'avis de Game design (`notes/d196/redistribution-premier-soir-game-design.md` : la version 4, sous quatre conditions ; sinon le repli ; pas la version 5). Proposition : `notes/d196/redistribution-premier-soir-contenu.md`. Aucun commit ; dossiers des essais non ouverts.*
+
+- **Appliqué à `table.json` et `table.md`** (par `outils/table_md.py`) : une rotation de trois cases, sans changer leur sorte (amendement adopté, sans suppression).
+  - Jour 32 : P1 devient EM1, piste 3492 (sécurité sociale 2026, première lecture), « candidat, à lire », commission des affaires sociales.
+  - Jour 39 : P0 devient P1, à pourvoir.
+  - Jour 52 : EM1 devient P0, à pourvoir.
+  - Premier soir vide au plus tôt : jour 34 au lieu du jour 32.
+  - `controles.md` a été régénéré : une ligne C25 de plus, voir plus bas. Le lot et les fiches n'ont pas changé.
+- **Condition (a) de Game design.** Deux choses doivent être acquises environ une semaine avant le jour 32 : le sort final de 3492 (D-073 point 7) et ses quatre vérifications (D-071 : fidélité, annotation à l'aveugle en paquets A puis B, relevé indépendant du vote, recoupement par un vérificateur qui n'a pas ouvert les essais). Sinon, on passe au repli à cette même date.
+  - **Échéance : jeudi 14 janvier 2027** si le premier jour est le 21 décembre (jour 32 le jeudi 21 janvier).
+  - **Échéance : vendredi 15 janvier 2027** si le premier jour est le 22 décembre (jour 32 le vendredi 22 janvier).
+- **Condition (b) de Game design.** Elle vaut si le jour 33 reçoit un texte de la même loi de budget (piste 3534, sécurité sociale 2026). Pour les deux textes servis deux soirs de suite, quatre points doivent tenir, sinon repli :
+  - leurs tensions sont différentes ;
+  - ni le titre ni les trois lignes ne nomment le budget ;
+  - aucun député n'a une raison les deux soirs (D-073 point 8) ;
+  - le second vote ne contredit pas le premier sans que la ligne du vote le dise (Juridique, D-196 point 3).
+- **Condition (c).** La lecture de D-196 point 3 sur les budgets est inscrite au journal par l'orchestrateur.
+- **Condition (d).** La rotation crée deux paires de cases vides de même tension et de même sens, à deux jours d'écart : jours 39 et 41 en P1, jours 50 et 52 en P0. Quand des textes arrivent pour ces cases, on défait ces paires par un échange, au lieu de les remplir telles quelles. Les paires 34 et 36, 36 et 38 (L0), et 45 et 47 (EM0) existaient déjà avant la rotation.
+- **Nouveau constat, à confirmer (C25).** Au jour 32, la commission des affaires sociales passe à 7 textes dans la fenêtre 5, au lieu de 6 au plus. `construire.py` le donne « à confirmer », non bloquant. Un septième texte n'est permis que sur une grande tension (D-074 point 3), à désigner dans `confirmations.json` parmi les textes que le contrôle liste. Il faut aussi que la commission ne puisse pas revenir à six, ce qui est le cas sans autre candidat pour ce jour. Un texte du même budget au jour 33 ferait aussi 7 dans sa propre fenêtre. **À trancher avec la condition (a), avant l'échéance** : confirmer ce septième texte, ou prendre le repli.
+- **Repli exact, prêt à appliquer** : `notes/d196/table-repli-32-33.json`. C'est la table d'avant la version 4, avec les cases des jours 32 et 33 échangées (tension, sens, piste, commission, état, confiance ; la sorte ne change pas). Concrètement :
+  - jour 32 : EP0 avec la piste de l'ancien jour 33 ;
+  - jour 33 : P1, à pourvoir ;
+  - jour 39 : revient à P0 ;
+  - jour 52 : revient à EM1.
+  - Pour l'appliquer : copier le fichier sur `table.json`, puis `python3 -I outils/table_md.py table.json table.md`, puis relancer `construire.py`.
+  - Premier soir vide : jour 33.
+  - `construire.py` sur ce fichier : 34 textes, 0 bloquant, 49 à confirmer ; aucun écart de sens ne grandit.
+  - Si la table change d'ici là, refaire l'échange à la main sur la table du moment.
+- **Contrôles sur la table appliquée.**
+  - `construire.py` (premiers jours 21 et 22 décembre, `--en-ligne 27`) : 34 textes, 0 bloquant, 50 à confirmer (49 avant, plus la ligne C25). Lot et fiches identiques au dépôt.
+  - Comptes sur 56 jours, par tension et par sens : inchangés.
+  - Plus grand écart de sens sur les fenêtres qui partent du jour 1 : aucun ne grandit, celui de EM passe de 2 à 1.
+  - C24 : aucun constat nouveau.
+  - `cas_communs.py` : 72 cas, tout concorde.
+  - `npm run -s controle` : OK.

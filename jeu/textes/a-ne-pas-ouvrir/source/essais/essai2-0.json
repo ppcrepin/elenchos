@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-0",
+ "role": "jour",
+ "rang": null,
+ "titre": "Courtes peines de prison sans aménagement automatique",
+ "lignes": [
+  "Un juge pourrait de nouveau condamner à un mois de prison ferme, ou moins.",
+  "Aménager une courte peine, sous bracelet électronique notamment, ne serait plus la règle.",
+  "Une peine jusqu'à deux ans pourrait être aménagée, par exemple si le condamné travaille."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Horizons & Indépendants",
+  "nom": "Loïc Kervran",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-04-03",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 1262
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/1262",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Pour une courte peine, la prison ferme doit rester un dernier recours.",
+   "depute": {
+    "nom": "Hervé Saulignac",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N160",
+    "date": "2025-04-03",
+    "extrait": "Seulement voilà : les préjugés ont la vie dure et la prison demeure la référence suprême de la peine ; point de salut en dehors de la privation de liberté. L’enfermement n’est pourtant pas une garantie de résultats, c’est même souvent la plus inadaptée des peines. Le gouvernement avait lui-même validé ce constat dans la loi de programmation de la justice 2018-2022, laquelle réaffirmait que la privation de liberté devait rester l’exception et les mesures alternatives la norme. Seulement, six ans après le vote de la loi du 23 mars 2019 qui en était la conséquence, de l’eau semble avoir coulé sous les ponts, tant et si bien que vous ne résistez plus à la surenchère répressive. Vous validez ainsi, monsieur le garde des sceaux, l’antienne entonnée par les partisans de l’extrême droite qui voudraient que la justice, devenue laxiste, ait abdiqué face à la délinquance, les mêmes qui, ces derniers jours, ont sombré dans la contradiction, se plaignant d’une justice qui serait trop répressive avec eux et pas assez avec les autres."
+   },
+   "_proximite": 0.38,
+   "_paragraphe": "3695990"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Les courtes peines produisent de la récidive dans 62 % des cas.",
+   "depute": {
+    "nom": "Léa Balage El Mariky",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N160",
+    "date": "2025-04-03",
+    "extrait": "L’article 1er prévoit la réintroduction des peines de moins d’un mois. C’est une très mauvaise idée puisque, quand on veut sérieusement combattre la récidive, on lutte contre les courtes peines d’enfermement qui, dans 62 % des cas, produisent de la récidive.Chers collègues du Rassemblement national, je vais vous expliquer pourquoi vous mentez et vous vous trompez. Une courte peine de prison peut entraîner la rupture du lien social, la perte d’un logement ou d’un emploi…"
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "3696384"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "La récidive vient de l'impunité, pas de la prison.",
+   "depute": {
+    "nom": "Nicolas Ray",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N160",
+    "date": "2025-04-03",
+    "extrait": "Il s’agit en outre d’un texte équilibré, bien éloigné des caricatures qui en ont été faites sur certains bancs, puisqu’il prévoit également des aménagements de peine, en fonction de critères précis et moyennant une motivation spécifique de la part du juge.Le groupe de la Droite républicaine tient à rappeler que la prison n’est pas la cause de la récidive. Bien au contraire, la récidive vient de l’absence de sanction ferme, de l’impunité et du laxisme, de sorte que la peine d’incarcération doit rester au cœur de notre système pénal, du moins quand elle est justifiée.Nous regrettons que nos amendements visant à exclure les récidivistes du bénéfice des aménagements de peine n’aient pas été adoptés. Il n’est pas acceptable, à nos yeux, de leur octroyer de nouveaux sursis.Se pose finalement la question de l’applicabilité de cette proposition de loi, eu égard à ce que certains appellent la surpopulation carcérale. Je parlerai plutôt de sous-capacité carcérale, puisque nous souffrons d’un manque criant de places de prison, en raison du retard du programme immobilier, sur lequel mon groupe alerte depuis des années. Les promesses du président de la République ne seront pas tenues en 2027, c’est une déception pour les Français."
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "3698912"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Ne pouvant donner un mois, les juges donnent deux mois de prison.",
+   "depute": {
+    "nom": "Sylvie Josserand",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N160",
+    "date": "2025-04-03",
+    "extrait": "Vous voulez m’empêcher de parler mais je terminerai ce que j’ai à dire.Il existe un effet de seuil. Comme les magistrats savent qu’ils ne peuvent pas prononcer une peine d’emprisonnement inférieure à un mois, pour être sûrs que le prévenu ira en détention, ils le condamnent à deux mois d’emprisonnement. Du coup, les prisons se remplissent – alors que, normalement, ces personnes auraient dû être condamnées à un mois de prison. L’argument consistant à dire que les prisons se rempliront à cause de ce texte est totalement erroné.Nous voterons en faveur de la proposition de loi. (Applaudissements sur les bancs des groupes RN et UDR.)"
+   },
+   "_proximite": 0.43,
+   "_paragraphe": "3698868"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

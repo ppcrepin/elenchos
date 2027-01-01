@@ -1,0 +1,1075 @@
+{
+ "groupesLegislature": [
+  "Rassemblement National",
+  "Ensemble pour la République",
+  "La France insoumise - Nouveau Front Populaire",
+  "Socialistes et apparentés",
+  "Droite Républicaine",
+  "Écologiste et Social",
+  "Les Démocrates",
+  "Horizons & Indépendants",
+  "Libertés, Indépendants, Outre-mer et Territoires",
+  "Gauche Démocrate et Républicaine",
+  "Union des droites pour la République"
+ ],
+ "cases": [
+  {
+   "role": "entree",
+   "rang": 1,
+   "id": "T01",
+   "tension": "EM",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "amendement",
+   "formes": [
+    "Rétablir",
+    "objet:amendement"
+   ],
+   "scrutin": 8856,
+   "etat": "rédigé (fiche)",
+   "sujet": "Rétablir l'impôt sur la fortune au-delà d'un million"
+  },
+  {
+   "role": "entree",
+   "rang": 2,
+   "id": "T02",
+   "tension": "P",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "texte",
+   "formes": [
+    "Examiner",
+    "objet:texte"
+   ],
+   "scrutin": 10285,
+   "etat": "rédigé (fiche)",
+   "sujet": "Examiner les chromosomes des embryons en FIV"
+  },
+  {
+   "role": "entree",
+   "rang": 3,
+   "id": "T03",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": null,
+   "objet": "resolution",
+   "formes": [
+    "Contrôles",
+    "objet:resolution"
+   ],
+   "scrutin": 8611,
+   "etat": "rédigé (fiche)",
+   "sujet": "Contrôles aux frontières nationales dans Schengen"
+  },
+  {
+   "role": "jour",
+   "rang": 1,
+   "id": "T35",
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "article",
+   "formes": [
+    "Maintenir",
+    "objet:article"
+   ],
+   "scrutin": 6229,
+   "etat": "rédigé (fiche)",
+   "sujet": "Maintenir cinq jours une surveillance annulée par un juge"
+  },
+  {
+   "role": "jour",
+   "rang": 2,
+   "id": "T12",
+   "tension": "EP",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "article",
+   "formes": [
+    "Parkings",
+    "objet:article"
+   ],
+   "scrutin": 3274,
+   "etat": "rédigé (fiche)",
+   "sujet": "Parkings gratuits dans les hôpitaux publics"
+  },
+  {
+   "role": "jour",
+   "rang": 3,
+   "id": "T06",
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission spéciale chargée d'examiner le projet de loi relatif à la résilience des infrastructures critiques et au renforcement de la cybersécurité",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 9794,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'interdiction d'affaiblir le chiffrement"
+  },
+  {
+   "role": "jour",
+   "rang": 4,
+   "id": "T07",
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 3261,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le retour du délit de séjour irrégulier"
+  },
+  {
+   "role": "jour",
+   "rang": 5,
+   "id": "T25",
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 6900,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer la baisse des droits après rupture conventionnelle"
+  },
+  {
+   "role": "jour",
+   "rang": 6,
+   "id": "T09",
+   "tension": "EP",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires économiques",
+   "objet": "texte",
+   "formes": [
+    "Relancer",
+    "objet:texte"
+   ],
+   "scrutin": 10102,
+   "etat": "rédigé (fiche)",
+   "sujet": "Relancer la construction et la location de logements"
+  },
+  {
+   "role": "jour",
+   "rang": 7,
+   "id": "T11",
+   "tension": "S",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 6201,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer la rétention des terroristes après leur peine"
+  },
+  {
+   "role": "jour",
+   "rang": 8,
+   "id": "T10",
+   "tension": "SR",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 3685,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le gel des retraites et des aides en 2026"
+  },
+  {
+   "role": "jour",
+   "rang": 9,
+   "id": "T14",
+   "tension": "S",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 4789,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'interdiction de paraître aux grands événements"
+  },
+  {
+   "role": "jour",
+   "rang": 10,
+   "id": "T13",
+   "tension": "P",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission du développement durable et de l'aménagement du territoire",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 10316,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'encadrement des coupes rases en forêt"
+  },
+  {
+   "role": "jour",
+   "rang": 11,
+   "id": "T16",
+   "tension": "EP",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement"
+   ],
+   "scrutin": 5830,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le minimum de 25 % pour les journalistes"
+  },
+  {
+   "role": "jour",
+   "rang": 12,
+   "id": "T17",
+   "tension": "EM",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "amendement",
+   "formes": [
+    "Tripler",
+    "objet:amendement"
+   ],
+   "scrutin": 8797,
+   "etat": "rédigé (fiche)",
+   "sujet": "Tripler la contribution sur les très hauts revenus"
+  },
+  {
+   "role": "jour",
+   "rang": 13,
+   "id": "T18",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": null,
+   "objet": "resolution",
+   "formes": [
+    "Priorité",
+    "objet:resolution"
+   ],
+   "scrutin": 8610,
+   "etat": "rédigé (fiche)",
+   "sujet": "Priorité à la production française dans les achats publics"
+  },
+  {
+   "role": "jour",
+   "rang": 14,
+   "id": "T20",
+   "tension": "S",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 8517,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer la perpétuité pour le meurtre d'une prostituée"
+  },
+  {
+   "role": "jour",
+   "rang": 15,
+   "id": "T26",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission spéciale chargée d'examiner la proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants et la proposition de loi organique visant à adapter l'autorité judiciaire à la lutte contre les violences sexuelles et intrafamiliales",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 8641,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le séjour protégé des victimes étrangères"
+  },
+  {
+   "role": "jour",
+   "rang": 16,
+   "id": "T05",
+   "tension": "EM",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "amendement",
+   "formes": [
+    "Heures",
+    "objet:amendement"
+   ],
+   "scrutin": 8750,
+   "etat": "rédigé (fiche)",
+   "sujet": "Heures supplémentaires sans impôt, sans plafond"
+  },
+  {
+   "role": "jour",
+   "rang": 17,
+   "id": "T24",
+   "tension": "EP",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 5384,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le contrôle des grands groupes de médias"
+  },
+  {
+   "role": "jour",
+   "rang": 18,
+   "id": "T27",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 4746,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer le renouvellement automatique des titres de séjour"
+  },
+  {
+   "role": "jour",
+   "rang": 19,
+   "id": "T28",
+   "tension": "SR",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": null,
+   "objet": "resolution",
+   "formes": [
+    "Demander",
+    "objet:resolution"
+   ],
+   "scrutin": 2257,
+   "etat": "rédigé (fiche)",
+   "sujet": "Demander l'abrogation de la retraite à 64 ans"
+  },
+  {
+   "role": "jour",
+   "rang": 20,
+   "id": "T29",
+   "tension": "EP",
+   "sens": 0,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "article",
+   "formes": [
+    "Nationaliser",
+    "objet:article"
+   ],
+   "scrutin": 7372,
+   "etat": "rédigé (fiche)",
+   "sujet": "Nationaliser ArcelorMittal France"
+  },
+  {
+   "role": "jour",
+   "rang": 21,
+   "id": "T41",
+   "tension": "SR",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "formes": [
+    "Débloquer",
+    "objet:amendement"
+   ],
+   "scrutin": 9900,
+   "etat": "rédigé (fiche)",
+   "sujet": "Débloquer jusqu'à 10 000 euros d'épargne salariale"
+  },
+  {
+   "role": "jour",
+   "rang": 22,
+   "id": "T33",
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission du développement durable et de l'aménagement du territoire",
+   "objet": "amendement",
+   "formes": [
+    "Interdire",
+    "objet:amendement"
+   ],
+   "scrutin": 6615,
+   "etat": "rédigé (fiche)",
+   "sujet": "Interdire les constructions nouvelles sur les glaciers"
+  },
+  {
+   "role": "jour",
+   "rang": 23,
+   "id": "T42",
+   "tension": "SR",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "formes": [
+    "Débloquer",
+    "objet:amendement"
+   ],
+   "scrutin": 9904,
+   "etat": "rédigé (fiche)",
+   "sujet": "Débloquer l'épargne salariale dès le premier enfant"
+  },
+  {
+   "role": "jour",
+   "rang": 24,
+   "id": "T34",
+   "tension": "L",
+   "sens": 1,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires économiques",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement"
+   ],
+   "scrutin": 10090,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'essai qui confie le droit au logement aux villes"
+  },
+  {
+   "role": "jour",
+   "rang": 25,
+   "id": "T36",
+   "tension": "SO",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires économiques",
+   "objet": "article",
+   "formes": [
+    "Indiquer",
+    "objet:article"
+   ],
+   "scrutin": 3264,
+   "etat": "rédigé (fiche)",
+   "sujet": "Indiquer le pays d'origine de tous les aliments"
+  },
+  {
+   "role": "jour",
+   "rang": 26,
+   "id": "T39",
+   "tension": "EP",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des lois",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 2745,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'expropriation d'urgence à Mayotte"
+  },
+  {
+   "role": "jour",
+   "rang": 27,
+   "id": "T38",
+   "tension": "SO",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires étrangères",
+   "objet": "resolution",
+   "formes": [
+    "Soutenir",
+    "objet:resolution"
+   ],
+   "scrutin": 6525,
+   "etat": "rédigé (fiche)",
+   "sujet": "Soutenir l'avenir européen de la Géorgie"
+  },
+  {
+   "role": "jour",
+   "rang": 28,
+   "id": "T43",
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission du développement durable et de l'aménagement du territoire",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 6605,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer la nouvelle règle pour bâtir en montagne"
+  },
+  {
+   "role": "jour",
+   "rang": 29,
+   "id": "T44",
+   "tension": "EP",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des finances",
+   "objet": "amendement",
+   "formes": [
+    "Supprimer",
+    "objet:amendement",
+    "ligne fixe de suppression"
+   ],
+   "scrutin": 5227,
+   "etat": "rédigé (fiche)",
+   "sujet": "Supprimer l'établissement prévu pour les bâtiments de l'État"
+  },
+  {
+   "role": "jour",
+   "rang": 30,
+   "id": "T45",
+   "tension": "S",
+   "sens": 0,
+   "issue": "rejete",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "amendement",
+   "formes": [
+    "Réserver",
+    "objet:amendement"
+   ],
+   "scrutin": 7536,
+   "etat": "rédigé (fiche)",
+   "sujet": "Réserver l'aide à mourir aux souffrances que rien ne soulage"
+  },
+  {
+   "role": "jour",
+   "rang": 31,
+   "id": "T46",
+   "tension": "SR",
+   "sens": 1,
+   "issue": "adopte",
+   "procedure": false,
+   "commission": "commission des affaires sociales",
+   "objet": "article",
+   "formes": [
+    "Suspendre",
+    "objet:article"
+   ],
+   "scrutin": 5801,
+   "etat": "rédigé (fiche)",
+   "sujet": "Suspendre l'allocation chômage sur des indices de fraude"
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement AI)",
+   "sujet": "Redistribution proposée (passe 41, non appliquée) : reprend la case prévue au jour 52. À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 32
+  },
+  {
+   "scrutin": 7880,
+   "tension": "EP",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "commission des affaires culturelles et de l'éducation",
+   "sujet": "Sport professionnel : amendement après l'article 9",
+   "supprimer": false,
+   "etat": "candidat, à lire",
+   "confiance": "moyenne",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 33
+  },
+  {
+   "scrutin": null,
+   "tension": "S",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement A)",
+   "sujet": "Redistribution proposée (passe 41, non appliquée) : reprend la case prévue au jour 44. À remplacer (recoupement, ancien jour 40)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 34
+  },
+  {
+   "scrutin": null,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AJ)",
+   "sujet": "À remplacer (3478 écarté : discussion commune de dix amendements, sur le coût du travail plus que sur la solidarité)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 35
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement V)",
+   "sujet": "À remplacer (case ajoutée : 3061 pris pour le jour 12)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 36
+  },
+  {
+   "scrutin": null,
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement X)",
+   "sujet": "À remplacer (7001 écarté : article qui demande un rapport)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 37
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement L)",
+   "sujet": "À remplacer (8887 retiré : amendement adopté d un budget rejeté ensuite, arbitrage a) ; un amendement de suppression adopté (C21)",
+   "supprimer": true,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
+   ],
+   "role": "jour",
+   "rang": 38
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (fenêtre de 24 mois) ter",
+   "sujet": "Redistribution proposée (passe 41, non appliquée) : reprend la case prévue au jour 32. À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 39
+  },
+  {
+   "scrutin": null,
+   "tension": "SO",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement D)",
+   "sujet": "À remplacer (place laissée par 3261, passé au jour 4)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 40
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (fenêtre de 24 mois) quater",
+   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 41
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "à déterminer (fenêtre de 24 mois)",
+   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 42
+  },
+  {
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "scrutin": null,
+   "tension": "T",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AB)",
+   "sujet": "À remplacer (T23, 8322, retirée : mesure rétablie par la commission mixte paritaire, D-073 point 7) ; tradition",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 43
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Z)",
+   "sujet": "Redistribution proposée (passe 41, non appliquée) : reprend la case prévue au jour 34. À remplacer (8421 écarté : aucune raison « décision nationale »)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 44
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement J)",
+   "sujet": "À remplacer (8828 écarté : pas d attendue « mérite » côté contre)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 45
+  },
+  {
+   "scrutin": 9242,
+   "tension": "SR",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "commission des affaires sociales",
+   "sujet": "Jeunes majeurs sortant de l'aide sociale à l'enfance (sous-amendement)",
+   "supprimer": false,
+   "etat": "candidat, à lire",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 46
+  },
+  {
+   "scrutin": null,
+   "tension": "EM",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement F)",
+   "sujet": "À remplacer (8738 écarté : tension illisible)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 47
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement AH)",
+   "sujet": "À remplacer (5428 écarté le 21 décembre 2026 : amendement technique, aucun député du côté « contre » n en parle)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 48
+  },
+  {
+   "scrutin": null,
+   "tension": "T",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement S)",
+   "sujet": "À remplacer (8612 écarté : le débat porte sur l auteur de la résolution et la méthode, pas sur une valeur) ; tradition",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 49
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement E)",
+   "sujet": "À remplacer (T31, 10277, retirée le 22 décembre 2026 : même question que l'entrée 2, vote devinable)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 50
+  },
+  {
+   "scrutin": 3061,
+   "tension": "T",
+   "sens": 1,
+   "issue": "adopte",
+   "commission": "commission des lois",
+   "objet": "texte",
+   "supprimer": false,
+   "jour_min": 29,
+   "etat": "fiche écrite, vérifiée, en attente (texte entier adopté : jour 29 ou après, C21)",
+   "confiance": "fiche écrite",
+   "sujet": "Inscrire le consentement dans la définition du viol (T15, en attente : source/en-attente/)",
+   "formes": [
+    "objet:texte"
+   ],
+   "role": "jour",
+   "rang": 51
+  },
+  {
+   "scrutin": null,
+   "tension": "P",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (fenêtre de 18 mois)",
+   "objet": "amendement",
+   "sujet": "Redistribution proposée (passe 41, non appliquée) : reprend la case prévue au jour 39. À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 52
+  },
+  {
+   "scrutin": null,
+   "tension": "SR",
+   "sens": 0,
+   "issue": "adopte",
+   "commission": "à déterminer (remplacement Q)",
+   "sujet": "À remplacer (3434 retiré : sécurité sociale 2026 déjà deux fois au lot, arbitrage b) ; un amendement de suppression adopté (C21) ; sens 0 depuis l'entrée de T46 au jour 31 (26 décembre 2026, recommandation de Contenu retenue par délégation : au sens 1, C23)",
+   "supprimer": true,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
+   ],
+   "role": "jour",
+   "rang": 53
+  },
+  {
+   "scrutin": null,
+   "tension": "L",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "à déterminer (fenêtre de 24 mois) bis",
+   "sujet": "À pourvoir : décision nationale, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "supprimer": false,
+   "etat": "à pourvoir",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 54
+  },
+  {
+   "scrutin": 8956,
+   "tension": "SR",
+   "sens": 1,
+   "issue": "rejete",
+   "commission": "commission des affaires sociales",
+   "sujet": "Supprimer le plafond d'exonération des indemnités de rupture (sécurité sociale 2027, article 6)",
+   "supprimer": true,
+   "etat": "candidat, à lire",
+   "confiance": "moyenne",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement",
+    "Supprimer",
+    "ligne fixe de suppression"
+   ],
+   "role": "jour",
+   "rang": 55
+  },
+  {
+   "scrutin": null,
+   "tension": "EP",
+   "sens": 0,
+   "issue": "rejete",
+   "commission": "à déterminer (remplacement O)",
+   "sujet": "À remplacer (9143 retiré : budget 2027 déjà deux fois au lot, arbitrage b)",
+   "supprimer": false,
+   "etat": "à remplacer",
+   "confiance": "basse",
+   "objet": "amendement",
+   "formes": [
+    "objet:amendement"
+   ],
+   "role": "jour",
+   "rang": 56
+  }
+ ]
+}

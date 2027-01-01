@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-12",
+ "role": "jour",
+ "rang": null,
+ "titre": "Supprimer les nouveaux contrôles près des frontières",
+ "lignes": [
+  "Des policiers spécialisés pourraient contrôler quelqu'un, quel que soit son comportement.",
+  "Ce serait permis contre les trafics, en aéroport et jusqu'à 40 km des frontières et côtes.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "S",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+  "nom": "Max Mathiasin",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-07-10",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 8167
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/8167",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "On pourrait être contrôlé et fouillé sans avoir rien fait de suspect.",
+   "depute": {
+    "nom": "Roger Vicot",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N012",
+    "date": "2026-07-10",
+    "extrait": "Il tend à supprimer l’article 9, qui instaure un régime autonome de contrôles d’identité, de fouilles et d’inspections, confié à la fois à la police et à la gendarmerie. Ce dispositif permettra de mener des fouilles sans soupçon individualisé dans des zones très vastes, qui couvrent notamment les frontières, les ports, les aéroports, soit les principaux points d’entrée et de sortie du territoire.Il y a un risque réel d’atteinte aux libertés publiques, car les contrôles d’identité et les fouilles de personnes, de bagages ou de véhicules seront autorisés en l’absence de tout comportement suspect. C’est une évolution majeure de notre droit. Procéder ainsi, sans le moindre soupçon ni le moindre indice, soulève un problème sérieux. Je pense en particulier aux alinéas 2, 3 et 5 à 14."
+   },
+   "_proximite": 0.22,
+   "_paragraphe": "4155701"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Pour lutter contre les trafics, mieux vaut renforcer les douanes, plus efficaces.",
+   "depute": {
+    "nom": "Nicolas Sansu",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N012",
+    "date": "2026-07-10",
+    "extrait": "Le gouvernement porte atteinte aux services des douanes en permettant aux policiers et aux gendarmes de procéder à des contrôles d’identité, des fouilles et des visites dans des zones dans lesquelles agissent les douaniers. Cette confusion des rôles risque d’entraîner à la fois une perte d’efficacité et une forme d’injustice dans la conduite des contrôles. En effet, les forces de police et de gendarmerie ne sont pas formées à ces tâches particulières, qui demandent autant une expertise juridique qu’une connaissance précise des flux logistiques utilisés par les réseaux criminels. J’ajoute que cela laisse entendre que les contrôles douaniers ne porteraient que sur les stupéfiants, ce qui est faux : les douanes ont bien d’autres missions à accomplir.Les services douaniers sont efficaces. Avec un effectif vingt fois moindre, la douane obtient des résultats 40 % supérieurs à ceux de la police et de la gendarmerie en matière de lutte contre les stupéfiants. Leur service d’enquête judiciaire, l’Office national antifraude (Onaf), a saisi près de 600 millions d’euros d’avoirs criminels en 2024 et démantelé quarante-quatre organisations criminelles. Améliorer la lutte contre le narcotrafic impliquerait donc de renforcer les effectifs douaniers plutôt que de faire des économies en élargissant le champ de compétence de la police aux zones douanières. Les policiers, à effectifs constants, sont déjà chargés du maintien de l’ordre et de la sécurité publique.Alors que la douane française acc"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "4155711"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Ce serait cantonné à 40 km des frontières et à douze heures.",
+   "depute": {
+    "nom": "Xavier Albertini",
+    "feminin": false,
+    "groupe": "Horizons & Indépendants",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N012",
+    "date": "2026-07-10",
+    "extrait": "L’article 9 répond aux menaces de tous ordres auxquelles sont confrontés les services chargés de lutter contre la criminalité. Les communes frontalières ou côtières constituent des points d’entrée des transports internationaux et concentrent une part importante du trafic d’armes, de stupéfiants, et aussi, malheureusement, de traite d’êtres humains et de flux migratoires irréguliers.En 2024, les douanes françaises ont saisi plus de 110 tonnes de stupéfiants, dont 53 tonnes de cocaïne. Les flux criminels ne se limitent pas aux stupéfiants : le blanchiment de capitaux transite également par les frontières et les trafics de marchandises illicites connaissent une progression préoccupante. Les autorités françaises ont interpellé en 2024 plus de 147 000 personnes en situation irrégulière.L’article 9, dont vous demandez la suppression, s’inspire largement du régime de contrôle des flux régi par l’article L. 422-2, ancien article L. 60-1, du code des douanes. Il transpose l’ensemble des opérationnalités. Il intègre un certain nombre de garanties, en particulier la saisine du procureur. Il est cantonné dans le temps et dans l’espace – rayon de 40 kilomètres, sur une durée opérationnelle de douze heures. J’émets donc un avis défavorable sur l’ensemble des amendements. Ce dispositif s’inscrit dans une logique de complémentarité, et non de subsidiarité ou d’effacement du travail des douanes, dont l’action est essentielle.Nous aussi, nous avons auditionné l’ensemble des syndicats de douani"
+   },
+   "_proximite": 0.8,
+   "_paragraphe": "4155715"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Chassés de Rotterdam puis d'Anvers, les trafiquants arrivent au Havre.",
+   "depute": {
+    "nom": "Michaël Taverne",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N012",
+    "date": "2026-07-10",
+    "extrait": "Ce qui est proposé c’est de la complémentarité et cela se fait déjà partout en France. Sachez, si vous vous intéressez un peu à la criminalité organisée, qu’on constate entre Rotterdam et Anvers un phénomène de glissement. La criminalité organisée travaillait d’abord à Rotterdam, et comme les douanes et les policiers ont mis énormément de moyens, elle s’est déplacée vers le port d’Anvers. Puis, comme les Belges ont fait exactement la même chose, elle arrive aujourd’hui en France, notamment au Havre. C’est la raison pour laquelle il faut absolument adopter cet article.Ne vous inquiétez pas, cher collègue communiste, les policiers savent fouiller un coffre, pas de problème ! Il n’y a pas besoin d’avoir fait une formation de deux ans pour ça."
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "4155347"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

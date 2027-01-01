@@ -12,11 +12,18 @@
 //   soit adopté et rejeté à parts égales (C21) ;
 // - les quatre raisons d'un texte viennent de quatre groupes, et les huit groupes fournissent autant de raisons (C14,
 //   C22) ; les sept commissions tournent (C25) ;
-// - chaque vote précède le premier jour de 10 à 120 jours environ (C26, C27).
+// - chaque vote précède le premier jour de 41 à 140 jours environ (C26, C27) : au moins 14 jours avant tout service
+//   (C26, D-197 point 1), même pour l'entrée et la réserve, servies dès le premier jour ; et avant le jour de l'import
+//   des tests, qui importent jusqu'à 31 jours avant le premier jour (C26, « vote après l'import ») ; tous de la
+//   législature 99, inventée, qui suit la règle de l'Assemblée actuelle et ne part jamais en ligne (C31).
 //
 // En ligne de commande, pour le développement local :
 //   node outils/lot-invente.ts /chemin/lot.json [--jours 63] [--premier-jour 2027-02-15]
 // puis lancer le serveur local avec FICHIER_TEXTES=/chemin/lot.json et PREMIER_JOUR=… (src/serveur/textes.ts).
+// Attention : le dernier vote tombe 41 jours avant le premier jour. Un premier jour à plus de 41 jours du jour de
+// l'import (le 15 février 2027, par défaut, jusqu'au 5 janvier 2027 inclus) fait refuser le lot par le serveur local : des
+// votes qui n'ont pas encore eu lieu (C26, « vote après l'import »). Donner alors un `--premier-jour` plus proche.
+// Les dates restent celles-là : les tests en dépendent.
 
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -67,7 +74,7 @@ export function lotInvente(o: OptionsLotInvente = {}): FichierTextes {
     const rejete = role === 'entree' ? k === 1 : k % 2 === 1;
     const titre = role === 'entree' ? `Bancs de l'essai numéro ${k + 1}`
       : role === 'jour' ? `${MOTS_DU_TITRE[k % 7] as string} de l'essai numéro ${k + 1}` : `Lampadaires de l'essai numéro ${k + 1}`;
-    const vote = ajouterJours(premierJour, -(10 + total - j));
+    const vote = ajouterJours(premierJour, -(40 + total - j));
     const depot = ajouterJours(vote, -40);
     const com = commission(role === 'entree' ? k : k);
     const auteur: TexteDuLot['auteur'] = j % 3 === 0 ? { type: 'gouvernement', depot }
@@ -130,12 +137,15 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
   const sortie = args.find((a) => !a.startsWith('--') && !/^\d/.test(a));
   const valeur = (nom: string) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : undefined; };
   if (!sortie) {
-    process.stdout.write('Usage : node outils/lot-invente.ts /chemin/lot.json [--jours 63] [--premier-jour AAAA-MM-JJ]\n');
+    process.stdout.write('Usage : node outils/lot-invente.ts /chemin/lot.json [--jours 63] [--premier-jour AAAA-MM-JJ]\n'
+      + 'Le dernier vote tombe 41 jours avant le premier jour (15 février 2027 par défaut) : importé avant ce vote, le lot\n'
+      + 'est refusé (C26, « vote après l’import »). Donner un premier jour à 41 jours au plus du jour de l’import.\n');
     process.exit(2);
   }
   const jours = valeur('--jours');
   const premierJour = valeur('--premier-jour');
   const lot = lotInvente({ ...(jours ? { jours: Number(jours) } : {}), ...(premierJour ? { premierJour } : {}) });
   writeFileSync(sortie, JSON.stringify(lot, null, 2) + '\n');
-  process.stdout.write(`Lot inventé écrit : ${lot.textes.length} textes.\n`);
+  const dernier = lot.textes.map((t) => t.vote.date).sort().at(-1) as string;
+  process.stdout.write(`Lot inventé écrit : ${lot.textes.length} textes ; dernier vote le ${dernier} : importé ce jour-là ou avant, il est refusé (C26).\n`);
 }

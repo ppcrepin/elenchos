@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-13",
+ "role": "jour",
+ "rang": null,
+ "titre": "Paris, Lyon, Marseille : un vote à l'échelle de la ville",
+ "lignes": [
+  "À Paris, Lyon et Marseille, le conseil municipal serait élu par toute la ville.",
+  "Les conseils d'arrondissement seraient élus à part, dans une seconde urne.",
+  "La liste en tête aurait un bonus d'un quart des sièges, contre la moitié ailleurs."
+ ],
+ "tension": "L",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "EPR",
+  "nom": "Sylvain Maillard",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-04-09",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 1330
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/1330",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Les arrondissements, au plus près des habitants, seraient affaiblis.",
+   "depute": {
+    "nom": "Léa Balage El Mariky",
+    "feminin": true,
+    "groupe": "EcoS",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N166",
+    "date": "2025-04-09",
+    "extrait": "Nous en sommes désormais à la fin de l’examen d’une proposition de loi qui aurait pu rester dans les cartons, derrière une armoire, dans un coin poussiéreux, tant en réalité elle ne sert pas la démocratie locale à Paris, Lyon et Marseille, mais scelle de toute évidence un deal avec le Rassemblement national. Il est même très clairement expliqué dans l’exposé des motifs de plusieurs de ses amendements quelles furent les lignes rouges de la négociation avec le groupe EPR. Les écologistes ne sont pas dupes et ne seront pas les idiots utiles de la mascarade électorale que vous essayez de faire voter – vous allez sûrement réussir, mais j’espère que le trajet de cette proposition de loi s’arrêtera à la sortie de l’Assemblée nationale.Cette proposition de loi ne vise pas à renforcer la démocratie dans les arrondissements : au contraire, elle conduira à leur paupérisation puisqu’ils n’auront plus le même poids dans les conseils municipaux.Elle ne permettra pas davantage de renforcer la voix des élus locaux dans les conseils métropolitains de Paris et de Marseille et sera inapplicable, dans ces conditions, pour la ville de Lyon.Tous les correctifs que nous avons essayé d’apporter ont été rejetés parce que ce qui vous intéressait, c’était de conserver votre deal avec le Rassemblement national, que vous ne cessez de favoriser tout en prétendant vouloir lui faire obstacle.Les écologistes ne s’opposent pas à la réforme d’un mode de scrutin dès lors qu’elle est bien faite et bien pensée ma"
+   },
+   "_proximite": 0.4,
+   "_paragraphe": "3705517"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Ces villes éliraient leur conseil comme toutes les autres villes de France.",
+   "depute": {
+    "nom": "Nicolas Ray",
+    "feminin": false,
+    "groupe": "DR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N166",
+    "date": "2025-04-09",
+    "extrait": "Cette proposition de loi visait à corriger les effets pervers de la loi PLM – loi portant modification de certaines dispositions du code électoral relatives à l’élection des membres du Conseil de Paris et des conseils municipaux de Lyon et de Marseille – et à réformer le système électoral trop complexe en vigueur dans ces trois villes. Au terme de nos débats et au regard des amendements adoptés, l’objectif est globalement atteint. Cette réforme permettra aux habitants des trois villes d’élire directement les membres de leurs conseils municipaux, les dirigeants de leurs villes, comme dans toutes les autres villes de France. Le principe d’égalité, suivant lequel un électeur est égal à une voix et la voix de chaque électeur a le même poids, quel que soit son arrondissement ou son secteur, sera enfin respecté.Le texte répond aussi aux attentes des habitants des trois villes, qui sont largement favorables à une telle réforme – 91 % des Parisiens, 88 % des Marseillais, 81 % des Lyonnais."
+   },
+   "_proximite": 0.86,
+   "_paragraphe": "3705509"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ces trois villes sont trop différentes pour un même mode de scrutin.",
+   "depute": {
+    "nom": "Stéphane Delautrette",
+    "feminin": false,
+    "groupe": "SOC",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N164",
+    "date": "2025-04-08",
+    "extrait": "J’ai eu l’occasion, en commission des lois, d’exprimer les regrets du groupe Socialistes et apparentés quant à la méthode employée par les auteurs de la proposition de loi. Je n’y reviendrai donc pas en détail. Nous avons aussi des regrets quant aux arguments qu’ont choisis ses défenseurs, sachant que la défiance élevée de nos concitoyens envers le politique et leur demande d’une démocratie plus directe légitiment l’ouverture d’un débat relatif aux modes de scrutin. Nous regrettons enfin qu’ils aient refusé – contrairement à ce que vient de dire l’auteur du texte – de mener une véritable concertation avec les communes concernées et de demander au Conseil d’État un avis qui aurait pu utilement éclairer nos débats. Que l’on soutienne le texte ou que l’on s’y oppose, nous devons nous assurer de sa complétude et de sa solidité juridique dans l’hypothèse où il viendrait à s’appliquer. Or la matière électorale est complexe et ne souffre aucune ambiguïté, aucun angle mort, qu’il s’agisse de l’organisation pratique du scrutin le jour J ou encore de la tenue des comptes de campagne. Nous en sommes encore bien loin.Je souhaiterais à nouveau remercier notre rapporteur, Jean-Paul Mattei : vous avez tenté en commission de proposer des solutions alternatives et de mener le débat sans invectives. Cependant, votre proposition alternative n’a pas trouvé d’écho et c’est une version amendée de la proposition initiale qui a été adoptée. Ayant, pour certains, préparé l’examen en commission en nou"
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "3703831"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Chaque voix doit compter autant, quel que soit l'arrondissement.",
+   "depute": {
+    "nom": "Bastien Lachaud",
+    "feminin": false,
+    "groupe": "LFI-NFP",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N166",
+    "date": "2025-04-09",
+    "extrait": "Lundi, cette assemblée a voté la réforme du mode de scrutin dans les communes de moins de 1 000 habitants. Cette avancée est la bienvenue : non seulement les règles de la parité sont dorénavant applicables à l’ensemble des communes de France mais le principe de l’élection proportionnelle est également généralisé. Ce sont de grands progrès pour le droit des femmes à accéder aux fonctions électives et pour la démocratie locale.Aujourd’hui, le tour des grandes villes de Paris, Lyon et Marseille est venu. Il faut encourager les progrès démocratiques à toutes les échelles. La loi de 1982 instaurant une dérogation au mode de scrutin de droit commun pour les trois plus grandes villes de France a éloigné les citoyens et les citoyennes de la prise de décision municipale. Elle a opacifié le scrutin puisque les habitants et habitantes ne peuvent élire directement le conseil municipal de leurs villes. Selon l’arrondissement ou le secteur dans lequel ils sont inscrits, leurs voix ne comptent pas autant les unes que les autres pour l’élection du maire central. Ces disparités ne sont pas acceptables.Selon le Centre de recherches politiques de Sciences Po, le Cevipof, 45 % des Français ressentent de la méfiance à l’égard de la politique et 52 % d’entre eux considèrent qu’il n’y a pas de quoi être fier de notre système démocratique.Il est donc indispensable de lever cette opacité et d’instaurer un suffrage universel direct, à la fois pour les conseils d’arrondissement et les conseils municipa"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3705490"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

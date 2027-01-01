@@ -1,0 +1,261 @@
+{
+ "format": "elenchos-correspondance-groupes/1 (proposé par Contenu)",
+ "source": "AMO30 tous acteurs, tous mandats, tous organes, historique (open data de l Assemblée), copie du 26 décembre 2026",
+ "regle": "Une raison ou un auteur de la 16e législature compte, pour l égalité entre groupes, au groupe équivalent de la 17e ; il s affiche sous le nom de son groupe à la date du vote (du dépôt pour l auteur).",
+ "groupes16": [
+  {
+   "identifiant": "PO800538",
+   "legislature": 16,
+   "libelle": "Renaissance",
+   "sigle": "RE",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845407",
+    "libelle": "Ensemble pour la République",
+    "sigle": "EPR"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 104,
+    "versEquivalent": 99,
+    "ailleurs": {
+     "HOR": 2,
+     "DEM": 1,
+     "NI": 1,
+     "SOC": 1
+    }
+   }
+  },
+  {
+   "identifiant": "PO800520",
+   "legislature": 16,
+   "libelle": "Rassemblement National",
+   "sigle": "RN",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845401",
+    "libelle": "Rassemblement National",
+    "sigle": "RN"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 80,
+    "versEquivalent": 79,
+    "ailleurs": {
+     "NI": 1
+    }
+   }
+  },
+  {
+   "identifiant": "PO800490",
+   "legislature": 16,
+   "libelle": "La France insoumise - Nouvelle Union Populaire écologique et sociale",
+   "sigle": "LFI-NUPES",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845413",
+    "libelle": "La France insoumise - Nouveau Front Populaire",
+    "sigle": "LFI-NFP"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 61,
+    "versEquivalent": 56,
+    "ailleurs": {
+     "ECOS": 5
+    }
+   }
+  },
+  {
+   "identifiant": "PO800508",
+   "legislature": 16,
+   "libelle": "Les Républicains",
+   "sigle": "LR",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845425",
+    "libelle": "Droite Républicaine",
+    "sigle": "DR"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 46,
+    "versEquivalent": 41,
+    "ailleurs": {
+     "AD": 2,
+     "NI": 2,
+     "LIOT": 1
+    }
+   }
+  },
+  {
+   "identifiant": "PO800484",
+   "legislature": 16,
+   "libelle": "Démocrate (MoDem et Indépendants)",
+   "sigle": "DEM",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845454",
+    "libelle": "Les Démocrates",
+    "sigle": "DEM"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 39,
+    "versEquivalent": 39,
+    "ailleurs": {}
+   }
+  },
+  {
+   "identifiant": "PO800496",
+   "legislature": 16,
+   "libelle": "Socialistes et apparentés (membre de l’intergroupe NUPES)",
+   "sigle": "SOC",
+   "debut": "2022-06-28",
+   "fin": "2023-10-18",
+   "equivalent": {
+    "identifiant": "PO845419",
+    "libelle": "Socialistes et apparentés",
+    "sigle": "SOC"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 0,
+    "versEquivalent": 0,
+    "ailleurs": {}
+   }
+  },
+  {
+   "identifiant": "PO800514",
+   "legislature": 16,
+   "libelle": "Horizons et apparentés",
+   "sigle": "HOR",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845470",
+    "libelle": "Horizons & Indépendants",
+    "sigle": "HOR"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 25,
+    "versEquivalent": 25,
+    "ailleurs": {}
+   }
+  },
+  {
+   "identifiant": "PO830170",
+   "legislature": 16,
+   "libelle": "Socialistes et apparentés",
+   "sigle": "SOC-A",
+   "debut": "2023-10-19",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845419",
+    "libelle": "Socialistes et apparentés",
+    "sigle": "SOC"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 27,
+    "versEquivalent": 27,
+    "ailleurs": {}
+   }
+  },
+  {
+   "identifiant": "PO800502",
+   "legislature": 16,
+   "libelle": "Gauche démocrate et républicaine - NUPES",
+   "sigle": "GDR-NUPES",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845514",
+    "libelle": "Gauche Démocrate et Républicaine",
+    "sigle": "GDR"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 16,
+    "versEquivalent": 15,
+    "ailleurs": {
+     "SOC": 1
+    }
+   }
+  },
+  {
+   "identifiant": "PO800532",
+   "legislature": 16,
+   "libelle": "Libertés, Indépendants, Outre-mer et Territoires",
+   "sigle": "LIOT",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845485",
+    "libelle": "Libertés, Indépendants, Outre-mer et Territoires",
+    "sigle": "LIOT"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 14,
+    "versEquivalent": 14,
+    "ailleurs": {}
+   }
+  },
+  {
+   "identifiant": "PO800526",
+   "legislature": 16,
+   "libelle": "Écologiste - NUPES",
+   "sigle": "ECOLO",
+   "debut": "2022-06-28",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO845439",
+    "libelle": "Écologiste et Social",
+    "sigle": "ECOS"
+   },
+   "horsCompte": false,
+   "passage": {
+    "derniersMembresReelus": 20,
+    "versEquivalent": 19,
+    "ailleurs": {
+     "LFI-NFP": 1
+    }
+   }
+  },
+  {
+   "identifiant": "PO793087",
+   "legislature": 16,
+   "libelle": "Non inscrit",
+   "sigle": "NI",
+   "debut": "2022-06-22",
+   "fin": "2024-06-09",
+   "equivalent": {
+    "identifiant": "PO840056",
+    "libelle": "Non inscrit",
+    "sigle": "NI"
+   },
+   "horsCompte": true,
+   "passage": {
+    "derniersMembresReelus": 2,
+    "versEquivalent": 1,
+    "ailleurs": {
+     "LIOT": 1
+    }
+   }
+  }
+ ],
+ "groupes17SansEquivalent": [
+  {
+   "identifiant": "PO872880",
+   "libelle": "Union des droites pour la République",
+   "sigle": "UDR"
+  }
+ ]
+}

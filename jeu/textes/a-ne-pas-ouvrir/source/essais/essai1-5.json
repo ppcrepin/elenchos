@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-5",
+ "role": "jour",
+ "rang": null,
+ "titre": "L'Alsace hors de la région Grand Est",
+ "lignes": [
+  "L'Alsace quitterait la région Grand Est aux élections régionales de 2028.",
+  "Une seule collectivité alsacienne ferait le travail du département et de la région.",
+  "Elle gérerait aussi les lycées, les transports régionaux et l'aide aux entreprises."
+ ],
+ "tension": "L",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": true,
+  "groupe": "EPR",
+  "nom": "Brigitte Klinkert",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-04-08",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6045
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6045",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Ce n'est pas le moment de diviser le pays, mais d'être unis.",
+   "depute": {
+    "nom": "Dominique Potier",
+    "feminin": false,
+    "groupe": "SOC",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Même si nos collègues, amis et voisins alsaciens faisaient ici et maintenant vœu de pauvreté, je resterais méfiant. Je le dis non pas en tant que Lorrain, mais en tant que républicain, m’exprimant au nom du groupe Socialistes et apparentés.Nous sommes à un moment de notre histoire où nous ne pouvons pas être conservateurs. Une réorganisation de la puissance publique qui vise à plus d’enracinement et d’universel est indispensable, mais elle ne peut pas être le fruit d’une politique de gribouille ou d’un découpage à la va-vite : elle doit être pensée pour le XXIe siècle. C’est pourquoi nous refusons votre manœuvre, mais cela ne fait pas de nous des conservateurs.Notre monde a changé. Le 9 mai 1950, lors de la déclaration de Robert Schuman, les Européens constituaient un cinquième de l’humanité ; en 2050, ils n’en représenteront plus que 5 %. Est-ce le moment, pour les plus riches, de faire sécession ? Est-ce le moment de nous fragmenter ? Au contraire, c’est le moment d’être unis face au défi du dérèglement climatique et ses conséquences géopolitiques."
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "4054311"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Les grandes régions ont éloigné les décisions des habitants.",
+   "depute": {
+    "nom": "Théo Bernhardt",
+    "feminin": false,
+    "groupe": "RN",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N193",
+    "date": "2026-04-07",
+    "extrait": "Voilà dix ans que cette promesse est moquée, ignorée, balayée d’un revers de main par ceux-là mêmes qui, aujourd’hui, tentent à cette tribune d’en récupérer la paternité. Il faut rétablir la vérité que beaucoup ici préféreraient taire : la sortie de l’Alsace du Grand Est n’est pas née dans les cabinets ministériels de la Macronie ; c’est un combat que le Rassemblement national mène depuis 2015, depuis le jour où une réforme territoriale bâclée, votée dans la précipitation, sans référendum, sans consultation des populations, a rayé l’Alsace de la carte administrative de la France.Rayer l’Alsace : mesurons un instant la signification d’un tel acte. L’Alsace n’est pas une circonscription ordinaire ; c’est une terre arrachée à la France en 1871, pour laquelle sont morts des millions de soldats entre 1914 et 1918, une terre payée au prix du sang dans les tranchées de Verdun, la boue des Vosges et l’enfer du Hartmannswillerkopf. C’est une terre annexée une seconde fois, dont les habitants furent incorporés de force dans la Wehrmacht, déportés, martyrisés, et qui a choisi la France, encore et toujours !En 2015, certains ont pourtant estimé que cette terre pouvait être diluée dans un ensemble technocratique allant de Strasbourg à Troyes ; que son identité, son droit local, son bilinguisme, ses particularismes forgés par des siècles d’histoire pouvaient être noyés dans une région sans âme, sans cohérence ni légitimité. Ceux qui ont voté cette réforme ont insulté l’histoire. Ils ont mé"
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "4054560"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Une réforme doit servir tous les Français, pas seulement les Alsaciens.",
+   "depute": {
+    "nom": "Jérémie Iordanoff",
+    "feminin": false,
+    "groupe": "EcoS",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N195",
+    "date": "2026-04-08",
+    "extrait": "J’ai assisté au débat, j’ai écouté les prises de parole et j’ai tenté de répondre à plusieurs questions que je me posais. Pourquoi une telle réforme ? Pourquoi maintenant ? Pourquoi une proposition de loi et non un projet de loi ? Pourquoi pas une réforme sur l’ensemble du territoire national ? Ma conclusion demeure inchangée : ce texte relève du bricolage et n’est fondé sur aucune raison valable. D’ailleurs, chacun le sait, il n’ira pas à son terme, car il ne sera pas repris par le Sénat : notre débat est donc inutile. En outre, ce texte est inconséquent parce qu’il ne dessine pas les mesures qu’il faudra prendre un jour sur l’ensemble du territoire de la République.Plusieurs arguments ont été invoqués. On nous explique que la réforme territoriale de 2015 aurait été insatisfaisante : mais alors, c’est l’ensemble du découpage territorial qu’il faudrait revoir – pourquoi se limiter à l’Alsace ?Une proposition de loi, par nature, n’est pas accompagnée d’étude d’impact. Le gouvernement nous dit qu’il sera possible d’en produire une ultérieurement, mais le législateur doit délibérer après la réalisation de l’étude d’impact, pas avant.Enfin, monsieur le rapporteur, il ne s’agit pas ici de conduire une expérimentation sur un territoire de la République. Avant d’appliquer une réforme, on s’assure qu’elle sera efficace et qu’elle produira des effets positifs pour tous les Français, pas seulement pour les Alsaciens.Au fond, il existe dans ce texte un non-dit que notre collègue Louise "
+   },
+   "_proximite": 0.86,
+   "_paragraphe": "4056406"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Les Alsaciens demandent leur région : ils y ont droit.",
+   "depute": {
+    "nom": "Paul Molac",
+    "feminin": false,
+    "groupe": "LIOT",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N195",
+    "date": "2026-04-08",
+    "extrait": "L’égalité n’est donc pas une réalité homogène. Les Alsaciens ont droit à leur région parce qu’ils la demandent et veulent être ensemble. Cette demande vient du terrain et ne date pas d’hier. En 2015, déjà, ils avaient contesté leur intégration dans la région Grand Est, mais on ne leur avait pas demandé leur avis. Aujourd’hui, cette demande persiste, et elle continuera de s’exprimer. La République doit savoir l’entendre.D’autres questions ne sont pas réglées, mais comme on dit chez nous, un lièvre vaut mieux que deux tu l’auras. On commence par l’Alsace, et j’espère bien qu’on se penchera aussi sur le Pays basque – n’est-ce pas, Peio ? – et sur la Bretagne, qui est amputée de la Loire-Atlantique."
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "4056432"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

@@ -1,0 +1,117 @@
+{
+ "id": "ESSAI1-E3",
+ "role": "reserve",
+ "rang": null,
+ "titre": "Autonomie de la Corse dans la Constitution",
+ "lignes": [
+  "La Corse aurait un statut d'autonomie, lié à sa géographie et à sa communauté.",
+  "Dans certains domaines, ses élus pourraient adapter les lois ou écrire leurs règles.",
+  "Le Parlement fixerait ces domaines, après avis des Corses, hors ceux réservés à l'État."
+ ],
+ "tension": "L",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "type": "gouvernement",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-06-23",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7454
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7454",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "À chaque élection, les Corses choisissent largement l'autonomie : respectons ce choix.",
+   "depute": {
+    "nom": "Éric Coquerel",
+    "feminin": false,
+    "groupe": "LFI-NFP",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+    "date": "2026-06-23",
+    "extrait": "La responsabilité revient à l’exécutif, qui a mis des années à répondre au compromis historique proposé par l’exécutif corse, l’autonomie dans la République, pour sortir par le haut et pacifiquement de soixante ans de luttes. Au moins pouvons-nous aujourd’hui envoyer un signal fort et positif. Ce n’est pas un choix juridique, c’est un choix politique. (Mêmes mouvements.)Nous avions, avant ce débat, deux lignes directrices.D’abord, effacer toute dérive ethnique. Nous aurions préféré l’expression de la loi Joxe : un peuple corse, composante du peuple français. L’exécutif ne l’a pas voulu. D’où des formules insatisfaisantes qui étaient inacceptables avant d’être amendées, notamment grâce aux efforts du rapporteur Boudié, que je salue. Parce qu’il s’agit maintenant d’une communauté insulaire, parce qu’elle est sans distinction d’origine, de race et de religion, nous parlons bien du peuple qui compose actuellement la Corse et non d’un fantasme ethnique. Le RN ne s’y est d’ailleurs pas trompé, qui a voté contre en revendiquant une préférence corse, reflet local de leur préférence nationale.Ensuite, intégrer le principe de non-régression sociale et environnementale, voulu par la grande majorité de l’Assemblée de Corse en juillet 2023 pour éviter qu’à l’avenir, si la Corse devait tomber entre de mauvaises mains libérales – ce qui n’est pas le cas aujourd’hui –, l’autonomie ne se transforme en dumping généralisé. Nous sommes parvenus à l’inscrire pour la première fois dans la Constitu"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "4128323"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Une communauté liée à la terre, ça fragilise la cohésion du pays.",
+   "depute": {
+    "nom": "Stéphane Peu",
+    "feminin": false,
+    "groupe": "GDR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N272",
+    "date": "2026-06-16",
+    "extrait": "Sur le fond, la rédaction actuelle soulève de sérieuses difficultés constitutionnelles. Les notions de « communauté historique » et de « lien singulier à sa terre », en particulier, ont été expressément réfutées par le Conseil d’État. Ces expressions enferment le débat dans un cadre identitaire, alors même que les enjeux essentiels portent davantage sur le développement économique, la justice sociale et fiscale, la santé et l’éducation.Introduire, même implicitement, l’idée d’un attachement originel au territoire, pourrait créer une distinction entre ceux qui seraient « de » la Corse et ceux qui n’y seraient qu’établis. Une telle approche charrie une vision essentialiste de la relation des Corses à leur territoire, qui fragilise la cohésion nationale et entre en contradiction avec le principe d’égalité entre citoyens, qui repose sur le droit du sol."
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "4123545"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Le Parlement n'aurait plus la main sur les règles écrites en Corse.",
+   "depute": {
+    "nom": "Olivier Fayssat",
+    "feminin": false,
+    "groupe": "UDR",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+    "date": "2026-06-23",
+    "extrait": "Nous arrivons au terme d’un cheminement de quatre années. Le texte qui nous est soumis n’est plus celui du 27 avril. Il a été débattu, amendé, parfois amélioré. Mais sur les points décisifs, l’Assemblée a fait des choix que le groupe UDR n’accompagnera pas. La Corse a des spécificités réelles et notre groupe est favorable à une évolution institutionnelle. Notre désaccord ne porte pas sur l’ambition mais sur la sécurité du texte, car une révision constitutionnelle est, par nature, presque impossible à corriger une fois adoptée. Nous n’avons pas droit à l’à-peu-près.Mon premier point d’alerte porte sur le mot « communauté ». Le texte inscrit dans la Constitution la mention d’une « communauté insulaire, historique, linguistique et culturelle » liée à la terre corse. On nous assure que l’adjectif « insulaire » suffit à écarter tout risque, puisque ce mot désignerait simplement les habitants de l’île. Mais soit cette communauté désigne tous les habitants, et alors la mention ne sert à rien car ils sont déjà des citoyens français comme les autres ; soit elle désigne autre chose, et alors elle crée dans notre loi suprême une catégorie à part au sein du peuple français. En 1991, le Conseil constitutionnel avait précisément censuré la notion de peuple corse au nom de l’unité du peuple français. Inscrire de notre plein gré dans la Constitution ce que le juge avait écarté, ce n’est pas une garantie de plus, c’est un renoncement.L’absence de contre-pouvoirs est pour nous une deuxième sou"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "4128272"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "On ne bâtit pas Ajaccio avec les règles d'une banlieue parisienne.",
+   "depute": {
+    "nom": "Pierre Cazeneuve",
+    "feminin": false,
+    "groupe": "EPR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N280",
+    "date": "2026-06-23",
+    "extrait": "Après cinquante ans de tâtonnements institutionnels et d’une histoire de la Corse qui s’est écrite au fil des heurts, de la méfiance, parfois de la violence voire de l’insurrection, une occasion historique s’offre à nous aujourd’hui. Même si ce texte est né d’un drame, l’assassinat d’Yvan Colonna, il a été façonné par quatre années d’un dialogue patient, apaisé, construit et respectueux entre le gouvernement, les représentants de l’État, les élus corses, les forces vives de l’île. Ces quatre années d’échanges, d’aller-retour, de recherche de compromis ont permis d’aboutir à un texte voté à la quasi-unanimité de l’Assemblée de Corse en mars 2024.Le train de l’histoire passe rarement deux fois. Ce temps long, cet esprit de dialogue, ce respect mutuel se sont retrouvés à l’Assemblée nationale, en commission comme en séance publique où, la semaine dernière, nous avons parfois affiché nos désaccords avec certains collègues, mais surtout cherché des compromis et une voie de passage.À cet égard, je veux saluer le rapporteur, Florent Boudié, qui détient désormais le record de la suspension de séance la plus longue (Sourires). Par sa volonté de mettre l’ensemble des groupes autour de la table, y compris ceux qui ne souhaitaient pas entrer dans cette logique de compromis, il a su maintenir l’esprit de dialogue qui prévaut depuis le début du processus de Beauvau, sous l’impulsion de Gérald Darmanin et du président de la République.À propos du projet de loi de financement de la sécurité "
+   },
+   "_proximite": 0.33,
+   "_paragraphe": "4128309"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

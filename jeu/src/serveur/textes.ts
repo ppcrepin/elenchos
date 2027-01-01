@@ -63,7 +63,7 @@ import type { TexteMoteur } from '../regles/types.ts';
 import type { ModeRoles } from './config.ts';
 import {
   controlerFichierTextes, estBloquant, jourDeJeuDuRang, jsonCanonique, lireConfirmations, lireEntrees, ordreDesRaisons, textesEnRetard,
-  textesSautes,
+  textesSautes, LEGISLATURE_INVENTEE,
   type Constat, type Controle, type Motif, type RegistreDesEntrees, type Verdict,
 } from './controles-textes.ts';
 import { environnementProtege } from './garde-horaires.ts';
@@ -335,6 +335,11 @@ export async function importerLot(pool: pg.Pool, e: EntreeImport): Promise<Resul
   const lot = verdict.lot;
   if (lot !== null && e.enLigne && (lot.lot.exemple || lot.lot.etat !== 'final')) {
     return { issue: 'refuse', controle: 'C31', motif: lot.lot.exemple ? 'lot d’exemple' : 'lot provisoire', verdict };
+  }
+  // La législature inventée des tests (C27) ne part jamais en ligne, même dans un lot final.
+  if (lot !== null && e.enLigne && (lot.textes.some((t) => t.scrutin.legislature === LEGISLATURE_INVENTEE)
+    || lot.groupes.some((g) => g.legislature === LEGISLATURE_INVENTEE))) {
+    return { issue: 'refuse', controle: 'C31', motif: 'législature inventée', verdict };
   }
   if (!verdict.ok || lot === null) {
     const premier: Constat | undefined = verdict.constats.find(estBloquant);

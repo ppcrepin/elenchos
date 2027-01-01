@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-4",
+ "role": "jour",
+ "rang": null,
+ "titre": "Réseaux sociaux interdits aux moins de 15 ans",
+ "lignes": [
+  "Les réseaux sociaux seraient interdits aux moins de 15 ans, pas les messageries privées.",
+  "Ce serait aux plateformes de vérifier l'âge, sous peine d'amende.",
+  "Au lycée, le téléphone serait interdit dans les bâtiments, mais permis dans la cour."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": true,
+  "groupe": "EPR",
+  "nom": "Laure Miller",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-01-26",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 5192
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5192",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "On courra d'interdiction en interdiction, des réseaux aux jeux en ligne.",
+   "depute": {
+    "nom": "Cyrielle Chatelain",
+    "feminin": true,
+    "groupe": "EcoS",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N125",
+    "date": "2026-01-26",
+    "extrait": "Nous avons le même objectif : protéger les plus jeunes et les plus vulnérables des réseaux sociaux. Nous reconnaissons que les réseaux sociaux ont un effet négatif pour la santé des plus jeunes, mais aussi pour celle des adultes.Toutefois, nous sommes en désaccord sur la manière de procéder. Vous voulez interdire les réseaux sociaux aux moins de 15 ans, alors que nous pensons qu’il faut agir au cœur du modèle économique des plateformes, sur la question de la captation de l’attention et des données.Si les plus jeunes sont autant sur les réseaux sociaux, c’est parce qu’ils sont soumis à des injonctions contradictoires. Aujourd’hui, les réseaux structurent nos interactions sociales. Tout passe par des écrans. Même les devoirs sont consultables sur une application. D’un côté, on dit aux enfants de lâcher les écrans et, de l’autre, on ne leur propose que ça. Cette injonction contradictoire peut rendre fou.Ensuite, beaucoup de choses se jouent au niveau européen. J’ai cru comprendre qu’Emmanuel Macron avait convaincu les autres États que l’interdiction des réseaux sociaux était possible. Mais pourquoi n’a-t-il pas aussi pesé pour interdire les publications trompeuses et les algorithmes, qui deviennent de plus en plus addictifs ? Ces problèmes sont traités dans le DSA.Pourquoi, au lieu de s’en prendre au cœur de la machine, à ce qui génère de l’argent, préfère-t-on interdire l’accès aux réseaux sociaux ? C’est une manière de se donner bonne conscience sans remettre en cause ce modèl"
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "4000158"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Ces réseaux exposent les jeunes à des idées violentes et dangereuses.",
+   "depute": {
+    "nom": "Ayda Hadizadeh",
+    "feminin": true,
+    "groupe": "SOC",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N125",
+    "date": "2026-01-26",
+    "extrait": "Nous ne voterons pas cet amendement de suppression parce qu’il faut que le débat ait lieu.Chers collègues, vous nous dites que si cette loi était votée, elle serait contournée. Malheureusement, c’est le principe de toutes les lois, même les plus vertueuses. Les tribunaux sont remplis de personnes – y compris des personnages très connus de la République – qui, tous les jours, contournent les lois.Les réseaux sociaux actuels présentent un problème de design. La moyenne d’âge de cet hémicycle est de 50 ans. La plupart d’entre nous ont donc connu le Facebook des origines. On s’abonnait alors aux comptes de proches pour recevoir des nouvelles. Cette époque est révolue. Aujourd’hui, nous sommes bombardés de contenus que nous ne choisissons pas. Il arrive même de se retrouver ensuite inondé de pubs liées à un sujet on a préalablement discuté. C’est troublant et cela pose des questions sur le respect de la démocratie et de la vie intime. C’est ce à quoi les jeunes sont exposés. Il existe donc un problème massif et l’interdiction doit être débattue.Il faut fixer des limites claires et envoyer un signal aux jeunes : tant que les réseaux sociaux seront conçus par des prédateurs qui ne sont intéressés que par le business et qui vénèrent l’argent roi, ce ne sont pas des lieux qu’ils peuvent fréquenter. En plus de l’étalage de marchandises inutiles, tel qu’on peut le voir dans les centres commerciaux, ces lieux font aussi étalage d’idées violentes et dangereuses.Tant que nous ne parviendro"
+   },
+   "_proximite": 0.83,
+   "_paragraphe": "3998599"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "À cet âge, on a moins de recul sur ce qu'on voit.",
+   "depute": {
+    "nom": "Joël Bruneau",
+    "feminin": false,
+    "groupe": "LIOT",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N125",
+    "date": "2026-01-26",
+    "extrait": "La proposition de loi tend à répondre à une préoccupation majeure, devenue même centrale : l’usage des réseaux sociaux par les enfants et les adolescents.Le problème n’épargne personne. Chacun peut mesurer à quel point ces outils, omniprésents, ont transformé nos habitudes, nos échanges, nos loisirs, notre façon de nous informer.Si les adultes eux-mêmes ne sont pas à l’abri des mécanismes d’addiction, de comparaison sociale ou d’anxiété que ces nouveaux outils font naître, ce sont nos enfants qui en demeurent les principales victimes. Leur maturité psychique, leur rapport encore fragile à l’image de soi et leur capacité inégale à prendre du recul face à ce qu’ils voient les exposent de manière disproportionnée aux dérives de ces plateformes.Les travaux de la commission d’enquête sur les effets psychologiques de TikTok, menée par Laure Miller, que je salue, ont mis cette réalité en lumière. L’exposition répétée des mineurs à des contenus violents, qui incitent parfois à l’automutilation et même au suicide, a contribué à la hausse des troubles anxieux et, dans certains cas, à des passages à l’acte dramatiques.En enfermant les adolescents dans des flux de contenus homogènes, les spirales algorithmiques encouragent l’obsession et l’hypercomparaison, nourrissant parfois un profond sentiment de dévalorisation.Cela vaut notamment pour les jeunes filles, qui subissent des injonctions permanentes à la minceur ou à une certaine idée de la perfection physique alimentant une profonde dég"
+   },
+   "_proximite": 0.6,
+   "_paragraphe": "3999091"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Ça revient à nier l'autonomie des ados et leur discernement.",
+   "depute": {
+    "nom": "Arnaud Saint-Martin",
+    "feminin": false,
+    "groupe": "LFI-NFP",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N126",
+    "date": "2026-01-26",
+    "extrait": "En réalité, vous avez peur des réseaux sociaux parce que vous ne les comprenez pas, ce qui vous conduit à accuser les jeunes et à nier leur autonomie et leur capacité de discernement."
+   },
+   "_proximite": 0.6,
+   "_paragraphe": "4000301"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-8",
+ "role": "jour",
+ "rang": null,
+ "titre": "Eau, les communes pourraient la reprendre",
+ "lignes": [
+  "Une loi de 2015 oblige les communes à confier l'eau à leur communauté de communes en 2026.",
+  "Le texte lèverait cette obligation, mais pas pour les communes qui l'ont déjà fait.",
+  "Cet amendement leur rendrait l'eau, si la moitié des conseils municipaux l'accepte."
+ ],
+ "tension": "L",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "nom": "René Pilato",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-03-13",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 989
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/989",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Reprendre l'eau aurait un coût, de nouvelles études après celles du transfert.",
+   "depute": {
+    "nom": "Marc Fesneau",
+    "feminin": false,
+    "groupe": "Les Démocrates",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N129",
+    "date": "2025-03-13",
+    "extrait": "Monsieur Vigier, l’amendement no 4 n’autoriserait pas seulement les territoires de montagne à revenir sur le transfert de compétences, puisqu’il dispose au sujet des communautés de communes ou des communautés d’agglomération dont tout ou partie des communes sont situées en zone de montagne. On engagerait de fait un grand détricotage !Je suis souvent d’accord avec Mme Pantel, qui connaît bien les territoires ruraux, mais ouvrir cette boîte de Pandore entraînera plusieurs conséquences.Premièrement, les conditions de sortie d’un EPCI deviendront plus lâches que les conditions d’entrée : il faudra donc assouplir les conditions d’entrée – d’autant plus que l’assouplissement des seules conditions de sortie aura pour effet d’affaiblir la solidarité au sein des conseils communautaires, puisqu’au gré des alternances, chacun voudra tirer la couverture à soi.Deuxièmement, alors que nous sommes tous soucieux de l’état des finances publiques, en particulier des collectivités, cela entraînera des coûts, puisque des dépenses ont déjà été engagées pour le transfert des compétences, notamment pour les services de gestion qui ont été créés et les études qui ont été réalisées au sujet de la création des EPCI. Après les études réalisées pour y entrer, il faudrait en réaliser de nouvelles pour en sortir ?Par ailleurs, comment définir l’investissement structurant ? Par une somme ? Par l’infrastructure qu’il concerne ? Il y a là une imprécision légistique qui ouvrira la voie à des recours devant le"
+   },
+   "_proximite": 0.56,
+   "_paragraphe": "3662563"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "L'eau appartient à tous, il faut une stratégie cohérente pour le pays.",
+   "depute": {
+    "nom": "Nicole Le Peih",
+    "feminin": true,
+    "groupe": "Ensemble pour la République",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N129",
+    "date": "2025-03-13",
+    "extrait": "…et qu’une réponse plus profonde était nécessaire.Si je regrette que ce processus ait pris dix ans, je salue néanmoins un travail collectif qui nous permet de répondre aux attentes des élus locaux. Je souhaite adresser mes remerciements à ces derniers et en particulier à ceux qui ont relevé avec succès le défi du transfert de ces compétences. Anciennement adjointe au maire et élue d’une communauté de communes, je mesure pleinement les efforts auxquels ils ont dû consentir et l’énergie qu’ils ont dû mobiliser. Je veux rappeler à ceux d’entre eux qui feront usage des nouvelles marges de manœuvre permises par cette proposition de loi combien il est essentiel de poursuivre le travail engagé ces dernières années en vue d’une mutualisation des compétences liées à l’eau et à l’assainissement.Le dérèglement climatique est un signal d’alarme. L’eau devient une ressource de plus en plus fragile : la pénurie à laquelle plus de 1 000 communes ont été confrontées en 2022 en témoigne. Nos services publics doivent s’adapter et se renforcer : la mutualisation reste en cela une solution efficace pour garantir une gestion optimisée et durable de l’eau.Pour 14 % des communes, au demeurant, principalement en milieu rural et montagnard, l’intercommunalisation n’est pas pertinente. Nous voterons donc pour l’article 1er de la proposition de loi qui leur permet de conserver ces compétences, sans revenir sur les transferts déjà réalisés.Nous continuerons néanmoins à défendre une gestion de l’eau s’in"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3661522"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Laissons les communes choisir démocratiquement de reprendre ou non leur eau.",
+   "depute": {
+    "nom": "Gabriel Amard",
+    "feminin": false,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N129",
+    "date": "2025-03-13",
+    "extrait": "Vous donnez enfin raison à celles et ceux qui, depuis plus de dix ans, notamment dans les communes rurales et leurs associations, entendent faire respecter leurs compétences et leurs connaissances, dans chaque bassin de vie, sur les réalités de la source, des réseaux, du captage et de la distribution – à celles et ceux qui ne souhaitent pas que la maîtrise d’ouvrage, pour un tel enjeu, dans un contexte de dérèglement climatique et de sécheresse, soit systématiquement déléguée à une plus lointaine intercommunalité.La loi Notre de 2015, avec son transfert obligatoire de compétences des communes vers les EPCI, a heurté beaucoup d’élus locaux, ainsi que de citoyennes et de citoyens. Elle a rendu plus difficile la compréhension de l’accès au service public.Le groupe La France insoumise a toujours défendu l’abrogation de cette loi et continuera à défendre une intercommunalité choisie. Nous devons soutenir les échelons d’organisation décentralisée, notamment la commune et le département, pour mettre fin aux intercommunalités géantes qui éloignent les citoyens des prises de décision.Cette proposition de loi arrive à temps pour que l’échéance de 2026 ne soit pas fatidique. Saluons l’action de l’Association des maires ruraux de France, qui a bataillé afin que la souveraineté communale soit respectée.Mon groupe est très attaché à la libre administration des communes, et plaide toujours en faveur des assouplissements favorables à ce principe.L’eau doit être gérée au plus près des usagers"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3661530"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Transférée, l'eau a parfois fini au privé, avec des prix qui explosent.",
+   "depute": {
+    "nom": "Sophie Pantel",
+    "feminin": true,
+    "groupe": "Socialistes et apparentés",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N129",
+    "date": "2025-03-13",
+    "extrait": "Je suis d’accord avec les arguments de M. Amard.Les transferts de compétences ont été opérés de façon très rapide et, comme l’a rappelé M. Vigier, parfois sous la pression des préfets pour les accélérer.On ne peut pas à la fois monter à la tribune pour tenir des discours sur la libre administration et le droit à la différenciation, prétendre que la France souhaitait l’uniformisation des dispositifs, et ne pas prendre en considération les spécificités des territoires, en particulier des territoires de montagne.Concernant ces derniers, il existe une définition des communes de montagne. On n’ouvre donc pas la boîte de Pandore.J’en appelle à votre soutien pour l’amendement no 4, dans l’intérêt de communes qui sont aujourd’hui dans une impasse. Certaines ont transféré leurs compétences eau et assainissement, pourtant, il ne se passe rien. Il y aura un trou dans la raquette, madame la ministre."
+   },
+   "_proximite": 0.38,
+   "_paragraphe": "3662576"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

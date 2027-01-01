@@ -1,0 +1,117 @@
+{
+ "id": "ESSAI2-7",
+ "role": "jour",
+ "rang": null,
+ "titre": "Centres de données, faciliter leur construction",
+ "lignes": [
+  "Les grands centres de données stratégiques pourraient être déclarés d'intérêt national.",
+  "Ils pourraient alors s'installer par exception aux règles locales d'urbanisme.",
+  "L'État pourrait leur réserver à l'avance un raccordement au réseau électrique."
+ ],
+ "tension": "P",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "type": "gouvernement",
+  "depot": null
+ },
+ "vote": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-05-28",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 2139
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/2139",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Pas de centres en France, pas de souveraineté française sur ces centres.",
+   "depute": {
+    "nom": "Matthias Renault",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N180",
+    "date": "2025-04-30",
+    "extrait": "Si les centres de données ne s’installent pas en France, par définition, il n’y aura pas de souveraineté française sur les centres de données.Nous ne sommes évidemment pas défavorables au développement d’un cloud souverain, et de solutions souveraines pour les centres de données français. Mais, en l’espèce, comment faire pour attirer et faciliter l’installation de centres de données en France ?"
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "3723410"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Un emploi pour dix mille mètres carrés, c'est très peu d'emplois.",
+   "depute": {
+    "nom": "Claire Lejeune",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N219",
+    "date": "2025-05-28",
+    "extrait": "Par l’article 15, vous souhaitez ouvrir grand la porte à l’installation de centaines de centres de données sur notre territoire. Nous avons souligné les risques liés à un tel projet, notamment en matière de consommation d’énergie. L’Irlande en est un bon exemple : le développement à tout va de centres de données devrait augmenter la consommation d’électricité du pays de 11 à 27 %, ce qui entraînera des risques de blackout.Si, en détricotant le ZAN et en permettant le développement sans limite des centres de données, vous pensez faire un cadeau aux territoires ou à la ruralité, vous vous trompez. (Mmes Ségolène Amiot et Manon Meunier applaudissent.) L’installation de centres de données permet la création d’un emploi pour 10 000 mètres carrés ; elle crée donc très peu d’emplois, n’assure pas notre souveraineté numérique et met seulement en danger notre accès aux ressources vitales que sont l’eau et l’énergie. Nous vous invitons donc à voter contre l’amendement. (Mme Manon Meunier applaudit.)"
+   },
+   "_proximite": 0.75,
+   "_paragraphe": "3772400"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ces centres consomment énormément d'eau, alors que nos réserves diminuent.",
+   "depute": {
+    "nom": "Cyrielle Chatelain",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N180",
+    "date": "2025-04-30",
+    "extrait": "Non ! Un data center, c’est un emploi.Ensuite, ces installations sont extrêmement consommatrices d’eau. Google, par exemple, a utilisé à l’échelle mondiale 28 milliards de litres d’eau en 2023 pour refroidir les siennes. Alors que notre réserve en eau diminue, veut-on vraiment utiliser celle-ci pour refroidir des data centers qui vont stocker des données pour l’IA ? C’est sympa, on pourra faire son starter pack grâce à l’intelligence artificielle, mais l’eau doit-elle être utilisée pour cela ?Enfin, les data centers consomment beaucoup d’énergie. Chez moi, à Eybens, un nouveau data center va être installé. (« La chance ! » sur les bancs du groupe RN.) Non seulement il ne créera pas d’emplois, mais il ne garantira pas non plus la souveraineté de nos données, puisqu’il appartient à une société américaine et à une société des Émirats arabes unis. En plus, il consommera 1 gigawattheure d’énergie, soit l’équivalent d’un réacteur nucléaire. Doit-on utiliser un réacteur nucléaire…"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3724027"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "S'y opposer, c'est avoir vingt ou trente ans de retard.",
+   "depute": {
+    "nom": "Charles Sitzenstuhl",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N180",
+    "date": "2025-04-30",
+    "extrait": "Votre position dans ce débat sur les data centers est effarante. Il faut mettre à jour votre logiciel économique, je l’ai déjà dit. Toutes vos interventions démontrent que vous avez vingt, voire trente ans de retard sur le monde moderne. (Applaudissements sur quelques bancs des groupes EPR et Dem.)"
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "3724134"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

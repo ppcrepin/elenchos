@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-E2",
+ "role": "reserve",
+ "rang": null,
+ "titre": "Drones autorisés pour pulvériser sur certaines cultures",
+ "lignes": [
+  "Un drone pourrait pulvériser des produits sur des cultures : c'est interdit aujourd'hui.",
+  "Sur les pentes de 20 % et plus, bananeraies et certaines vignes ; ailleurs, après essais.",
+  "Seuls des produits bio, de biocontrôle ou à faible risque seraient permis."
+ ],
+ "tension": "P",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "EPR",
+  "nom": "Jean-Luc Fugit",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-01-27",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 617
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/617",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Plus besoin de porter un pulvérisateur de 40 kilos sous la chaleur.",
+   "depute": {
+    "nom": "Hubert Ott",
+    "feminin": false,
+    "groupe": "Dem",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N082",
+    "date": "2025-01-27",
+    "extrait": "Il permet de réduire significativement la pénibilité du travail en éliminant la nécessité de porter un pulvérisateur de quarante kilos sous une chaleur accablante, tout en étant équipé d’une combinaison de protection.Comme cela a été dit, l’usage des drones limite la dérive des produits lors de la pulvérisation, réduit le gaspillage et préserve ainsi les écosystèmes. Il représente un grand progrès car il n’altère pas les sols cultivés, à la différence des engins terrestres, qui provoquent un tassement, une érosion et parfois des ravinements préjudiciables à l’équilibre des sols, plus particulièrement fragiles en forte pente.Nos agriculteurs ont prouvé leur attachement à une agriculture durable. En Alsace, 38 % des surfaces viticoles sont cultivées en culture biologique, record national qui témoigne de l’exemplarité des exploitants. Avec l’adoption de ce texte, nous souhaitons les soutenir davantage en leur offrant des outils modernes, sûrs et respectueux de l’environnement, à la hauteur du travail remarquable qu’ils accomplissent déjà.Loin de représenter une régression écologique, ce texte apporte une réponse sécurisée et maîtrisée à des problématiques agricoles et humaines bien identifiées. En soutenant cette proposition de loi, nous réitérons notre engagement envers nos agriculteurs, dont le rôle est indispensable à la société française. (Applaudissements sur les bancs du groupe Dem et sur quelques bancs du groupe EPR.)"
+   },
+   "_proximite": 0.83,
+   "_paragraphe": "3608757"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "On rouvre la porte aux pulvérisations aériennes, risquées pour les riverains.",
+   "depute": {
+    "nom": "Chantal Jourdan",
+    "feminin": true,
+    "groupe": "SOC",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N082",
+    "date": "2025-01-27",
+    "extrait": "Nous ne sommes pas opposés par principe aux évolutions technologiques dans l’agriculture, mais elles doivent respecter deux conditions : permettre d’améliorer les conditions de travail des agriculteurs de manière universelle ; accroître l’efficacité des traitements dans le respect de la santé humaine et environnementale. Telle est, depuis le début de l’examen de ce texte, la position du groupe Socialistes et apparentés.À l’issue de l’expérimentation ouverte en 2018 par la loi Egalim 1, l’Anses a rendu, en 2022, une évaluation complète et très nuancée. Si l’utilisation d’un drone peut se justifier pour le traitement des cultures dans certaines parcelles dès lors qu’elle libère les travailleurs agricoles d’un équipement particulièrement lourd – c’est le cas pour les vignes cultivées sur des terrains accidentés, c’est-à-dire présentant une pente égale ou supérieure à 30 % –, l’Anses ne conclut à aucun moment qu’elle est d’un intérêt généralisé pour tous les types de cultures.Il est problématique et inquiétant que certains d’entre nous fassent une autre lecture de l’évaluation de l’Anses. À cet égard, l’alinéa 6 de l’article 1er, qui prévoit la généralisation des essais sur tous les types de culture en l’absence de condition relative au caractère accidenté des terrains, ouvre la porte au développement massif du drone. Qui plus est, outre les produits phytopharmaceutiques de biocontrôle autorisés en agriculture biologique, des produits à faible risque pourront être pulvérisés. Aus"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3608014"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "N'ayons pas peur d'une technique nouvelle quand elle prouve son utilité.",
+   "depute": {
+    "nom": "Virginie Duby-Muller",
+    "feminin": true,
+    "groupe": "DR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N082",
+    "date": "2025-01-27",
+    "extrait": "Je m’exprime ici en vertu de mon expérience de députée de Haute-Savoie, une terre agricole de montagne où les défis liés au relief sont nombreux. Dans nos territoires pentus, vallonnés et montagneux, le recours aux drones représente un atout majeur pour soutenir l’activité agricole et préserver la sécurité des agriculteurs. En 2022, j’ai moi-même déposé une proposition de loi visant à prolonger l’expérimentation, lancée par la loi Egalim de 2018 et qui venait de s’achever. Je me réjouis que nous ayons l’occasion de légiférer sur ce sujet crucial et je remercie notre collègue Jean-Luc Fugit d’avoir soumis au débat ce texte ambitieux et nécessaire, malgré l’obstruction du Nouveau Front populaire en décembre."
+   },
+   "_proximite": 0.14,
+   "_paragraphe": "3607942"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Les scientifiques sont très divisés sur les dégâts pour la santé.",
+   "depute": {
+    "nom": "Aurélie Trouvé",
+    "feminin": true,
+    "groupe": "LFI-NFP",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N058",
+    "date": "2024-12-02",
+    "extrait": "Je veux d’abord rendre compte de nos débats en commission sur cette proposition de loi défendue par mon collègue, Jean-Luc Fugit, et me faire l’écho de discussions très vives.Certains commissaires ont avancé des arguments en faveur du texte : limitation de la pénibilité du travail des agriculteurs sur les terrains les plus difficiles d’accès ; liste des produits restreinte aux produits phytopharmaceutiques de biocontrôle, aux produits autorisés en agriculture biologique et à ceux à faible risque selon le droit européen.D’autres ont montré que ce texte remettait en cause un engagement du Grenelle de l’environnement – un fait dont nous pourrons débattre, mais que personne ne peut nier.Quelles sont les principales critiques avancées en commission ? D’abord, risque de dérive des produits phytosanitaires, qui contamineraient ainsi les cultures environnantes, les habitats et les écosystèmes – motif, d’ailleurs, de l’interdiction de l’épandage aérien. Insuffisance, ensuite, des données scientifiques concernant les impacts de cette pratique pour la santé humaine et l’environnement ; l’évaluation de l’expérimentation et la note de l’Anses ne sont pas concluantes. On peut même parler d’une controverse scientifique, qui pourrait amener à s’interroger sur l’application du principe de précaution.Permettez-moi, maintenant, d’exprimer un point de vue plus personnel. J’estime que les modifications que la commission a apportées au texte sont salutaires. Elle a encadré beaucoup plus strictemen"
+   },
+   "_proximite": 0.6,
+   "_paragraphe": "3582484"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

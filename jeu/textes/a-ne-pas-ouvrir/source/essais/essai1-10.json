@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-10",
+ "role": "jour",
+ "rang": null,
+ "titre": "Tir des policiers et gendarmes présumé légitime",
+ "lignes": [
+  "Quand un policier national ou un gendarme tire, son tir serait présumé conforme à la loi.",
+  "Une preuve contraire pourrait faire tomber cette présomption.",
+  "Face à un tueur qui risque de recommencer, ils pourraient tirer sans signe distinctif."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "DR",
+  "nom": "Éric Pauget",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-07-07",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7987
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7987",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Par peur des conséquences, un policier peut hésiter, et en mourir.",
+   "depute": {
+    "nom": "Michaël Taverne",
+    "feminin": false,
+    "groupe": "RN",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N122",
+    "date": "2026-01-22",
+    "extrait": "Les violences envers les policiers nationaux et les gendarmes sont exponentielles, où que l’on se situe sur le territoire national. Chaque jour, une cinquantaine de policiers et une trentaine de gendarmes sont blessés dans l’exercice de leurs fonctions. À titre de comparaison, au Royaume-Uni, en 2022, 11 700 policiers ont été blessés, soit trente-deux par jour – deux fois moins qu’en France. En Allemagne, en 2023, 793 policiers ont été blessés, soit deux par jour, quasiment quarante fois moins qu’en France. En Belgique, il existe une présomption légale de légitime défense, tout comme au Royaume-Uni, en Italie et en Allemagne, où la légitime défense est élargie, notamment pour les forces de l’ordre.Il faut donc soutenir nos policiers et nos gendarmes, garants de notre sécurité, qui mettent en danger la leur – souvent au péril de leur vie. Je pense particulièrement à Éric Masson, tué par arme à feu à Avignon, en mai 2021, lors d’un contrôle d’identité, ou à Anne Pavageau, policière tuée à la préfecture de Bourges, en 2011, par un individu porteur d’un sabre. Cette policière avait sorti son arme mais n’avait pas tiré. Pourquoi ? Très certainement par peur des conséquences de son usage. Cette décision lui a coûté la vie.Dernier exemple : en juin 2012, à Collobrières, dans le Var, Audrey Bertaut et Alicia Champlon, deux gendarmes qui intervenaient pour un cambriolage, ont été tuées par un individu qui avait réussi à subtiliser à mains nues l’arme de l’une d’elles. Lui n’a pas hési"
+   },
+   "_proximite": 0.33,
+   "_paragraphe": "3997556"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Il faudrait d'abord mieux former les policiers au tir.",
+   "depute": {
+    "nom": "Elsa Faucillon",
+    "feminin": true,
+    "groupe": "GDR",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N122",
+    "date": "2026-01-22",
+    "extrait": "Ce n’est pas un détail. Ces mobilisations témoignent de la rupture de confiance entre une partie de la population et ceux qui sont chargés de protéger toute la population.Voter un texte amoindrissant l’exigence de responsabilité ne réparera évidemment rien. Pire, cela aggravera cette défiance, fragilisera nos institutions et affaiblira l’État de droit en dissociant l’exercice de la force publique de l’obligation stricte de rendre des comptes.La mort de Nahel, comme celle de M. El Hacen Diarra, doit nous alerter sur les dangers d’une extension du principe de légitime défense, sur les morts qu’elle peut engendrer et sur le désordre public qu’elle provoque. Créer par la loi une présomption de légitimité, ou toute autre forme de protection automatique, c’est envoyer un signal terrible : celui que la force publique pourrait s’exercer sans contrepartie, sans exigence de contrôle et sans responsabilité. Ce texte est en fait une promesse d’impunité policière, inversion radicale de la promesse républicaine.La présomption de légitime défense au bénéfice des forces de l’ordre est une revendication de longue date du Front national puis du Rassemblement national, défendue par des syndicats de police. Elle figure aujourd’hui dans cette proposition de loi déposée par le groupe Droite républicaine et se voit soutenue par le ministre de l’intérieur. Collègues de la majorité, même si vous n’êtes pas nombreux, je vous le demande : ne faites pas cela. Ne permettez pas que soit votée une mesure h"
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "3997409"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Si un tir abusif tue, la victime ne pourra plus rien prouver.",
+   "depute": {
+    "nom": "Sacha Houlié",
+    "feminin": false,
+    "groupe": "SOC",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N005",
+    "date": "2026-07-07",
+    "extrait": "Ils en pointaient déjà les limites et soulignaient la nécessité d’en réécrire les termes, notamment en matière de refus d’obtempérer. La loi enserre strictement les conditions de présomption de légitime défense, qu’elle prévoit dans deux cas : l’entrée par effraction de nuit, par la violence ou la ruse, dans un lieu habité, et la défense contre les auteurs de vol ou pillage exécutés avec violence.Rien ne pousse à remettre en cause ce cadre, sauf la démagogie et le populisme. Cette remise en cause, que vous vous apprêtez peut-être à soutenir, c’est l’évaporation des garanties qui entourent le procès et l’usage de l’arme.Qui, monsieur le ministre, renversera la preuve de la charge lorsque le feu ouvert aura pour conséquence un cadavre ? Comptez-vous sur le défunt pour porter plainte, fournir une vidéo ou démontrer l’usage abusif de l’arme ? Que se serait-il passé pour Michel Zecler, à l’hiver 2020 à Paris, si les policiers auteurs des violences avaient été conscients de pouvoir ouvrir le feu en restant présumés innocents ? (Applaudissements sur les bancs des groupes SOC, EcoS et GDR.)L’exposé des motifs dit tout de l’intention des auteurs, en particulier leur volonté de soustraire les auteurs de tirs à la justice en dénonçant la judiciarisation des procédures d’ouverture de feu. La motivation même du texte est la réduction, voire la disparition, du contrôle judiciaire des actions de l’exécutif. Qui pour ouvrir une enquête à défaut de plaignant ? Personne ici ne remet en cause l"
+   },
+   "_proximite": 0.29,
+   "_paragraphe": "4150563"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Pour empêcher d'autres meurtres, il faut pouvoir intervenir vite.",
+   "depute": {
+    "nom": "Éric Martineau",
+    "feminin": false,
+    "groupe": "Dem",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N122",
+    "date": "2026-01-22",
+    "extrait": "Ce changement est essentiel : il s’inscrit dans le cadre existant, harmonisé et déjà validé, sans créer de régime d’exception ou de rupture d’égalité devant la justice pénale. Ensuite, l’amendement précise et renforce le dispositif applicable aux situations de périple meurtrier. Il permet aux policiers et aux gendarmes de faire usage de leur arme, lorsque cela est absolument nécessaire et strictement proportionné, afin d’empêcher la réitération imminente de meurtres ou de tentatives de meurtre, dès lors qu’ils disposent de raisons réelles et objectives d’estimer que ce danger est probable.Il supprime également une condition devenue inadaptée aux réalités opérationnelles, celle du port obligatoire de l’uniforme ou des insignes, afin de garantir l’efficacité et la rapidité de l’intervention dans ces situations extrêmes. Enfin, et surtout, la réécriture gouvernementale introduit une présomption simple : lorsque les forces de l’ordre font usage de leur arme, elles sont présumées avoir agi dans l’un des cas autorisés par la loi et dans le respect des principes d’absolue nécessité et de stricte proportionnalité. Cette présomption n’est ni automatique ni définitive ; elle peut être renversée à tout moment par tout élément de preuve contraire si les circonstances le justifient.Ce mécanisme apporte une réponse concrète à une difficulté bien identifiée : éviter que les policiers et les gendarmes soient systématiquement traités comme des suspects, placés en garde à vue dès lors qu’ils o"
+   },
+   "_proximite": 0.29,
+   "_paragraphe": "3996756"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

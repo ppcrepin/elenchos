@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-1",
+ "role": "jour",
+ "rang": null,
+ "titre": "Transports : plus de pouvoirs aux agents de sûreté",
+ "lignes": [
+  "Les agents de sûreté SNCF et RATP pourraient palper plus facilement les passagers.",
+  "Un juge pourrait interdire des réseaux de transport à un condamné pour violences.",
+  "Les contrôleurs pourraient filmer leurs interventions avec une caméra portée sur eux."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Les Républicains",
+  "nom": "Philippe Tabarot",
+  "type": "senateur",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-02-11",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 788
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/788",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Une palpation laissée au jugement de l'agent, c'est trop intrusif.",
+   "depute": {
+    "nom": "Roger Vicot",
+    "feminin": false,
+    "groupe": "SOC",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N097",
+    "date": "2025-02-10",
+    "extrait": "Tel qu’il est rédigé, le texte étend très largement le champ de compétence ouvert aux agents du GPSR et de la Suge, dont nous saluons le travail, bien entendu, mais dont nous rappelons également qu’ils ne sont pas policiers et ne sont formés que durant quatre mois tout au plus.Voici un premier exemple de ce que nous considérons comme un flou préjudiciable : l’article 1er prévoit de nouvelles possibilités de procéder à des palpations, geste intrinsèquement intrusif (Exclamations sur plusieurs du groupe RN), pour peu que « des éléments objectifs laissent à penser qu’une personne pourrait détenir des objets susceptibles de présenter un risque pour la sécurité des personnes ou des biens ».Le texte aurait gagné à être beaucoup plus clair, à fixer des objectifs beaucoup plus précis, au lieu de laisser un tel champ à l’appréciation subjective des agents chargés d’effectuer ces palpations."
+   },
+   "_proximite": 0.17,
+   "_paragraphe": "3626162"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Pour repérer les interdits de métro, il faudra la reconnaissance faciale.",
+   "depute": {
+    "nom": "Élisa Martin",
+    "feminin": true,
+    "groupe": "LFI-NFP",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N097",
+    "date": "2025-02-10",
+    "extrait": "…d’autant plus que des amendes sont déjà prévues dans chacune des situations évoquées.De surcroît, dans la version du texte déposée à l’Assemblée, il était prévu de créer une peine complémentaire d’interdiction de paraître dans les transports. Or on ne peut appliquer une telle mesure sans avoir recours à la reconnaissance faciale. Heureusement, notre commission des lois a supprimé cette mesure. J’espère que cela n’aura pas été reculer pour mieux sauter."
+   },
+   "_proximite": 0.33,
+   "_paragraphe": "3626030"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "On ne peut pas demander aux agents de nous protéger sans moyens.",
+   "depute": {
+    "nom": "Ian Boucard",
+    "feminin": false,
+    "groupe": "DR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N097",
+    "date": "2025-02-10",
+    "extrait": "Ces chiffres sont insupportables et appellent une réponse ferme et déterminée.C’est précisément l’objectif de cette proposition de loi déposée par M. Philippe Tabarot, alors sénateur des Alpes-Maritimes, nommé ministre des transports depuis ; le groupe de la Droite républicaine et moi-même nous réjouissons de cette nomination et soutenons pleinement cette proposition de loi.En effet, ce texte vise à renforcer les prérogatives des agents de sûreté interne de la SNCF et de la RATP, à améliorer la coopération entre les différents acteurs du continuum de sécurité et à moderniser l’arsenal pénal pour mieux sanctionner les délinquants qui sévissent dans nos transports. Grâce à cette proposition de loi, les agents de sûreté disposeront enfin de moyens plus adaptés : ils pourront inspecter visuellement les bagages et les fouiller avec le consentement de leurs propriétaires, interdire l’accès aux transports aux personnes troublant l’ordre public ou encore intervenir aux abords des infrastructures de transport. Il était temps de leur donner ces droits, car nous ne pouvons pas leur demander d’assurer la sécurité sans leur en donner les moyens.Par ailleurs, ce texte introduit des avancées essentielles, comme l’usage des caméras individuelles, l’accès en temps réel aux images de vidéoprotection pour mieux coordonner les interventions ou encore la création d’un numéro national unique permettant aux usagers de signaler des incidents."
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "3626175"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Les femmes sont les premières victimes des vols et des violences.",
+   "depute": {
+    "nom": "Jean Moulliere",
+    "feminin": false,
+    "groupe": "HOR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N097",
+    "date": "2025-02-10",
+    "extrait": "Le groupe Horizons & indépendants votera bien évidemment contre la motion de rejet préalable déposée par nos collègues mélenchonistes. (Exclamations sur les bancs du groupe LFI-NFP.) La proposition de loi à l’ordre du jour se justifie par son seul titre : son objet est le renforcement de la sûreté dans les transports ; comment ne pas souhaiter évoquer ce sujet important pour les millions d’usagers des transports en commun et pour les agents qui y travaillent ?En 2023, 118 440 personnes ont été victimes de vol ou de violence dans les transports. Parmi elles, les femmes sont au premier rang puisqu’elles subissent 56 % des vols avec ou sans violence et plus de 95 % des violences sexuelles."
+   },
+   "_proximite": 0.8,
+   "_paragraphe": "3626625"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

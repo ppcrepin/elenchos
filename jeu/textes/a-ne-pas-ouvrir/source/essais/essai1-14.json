@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-14",
+ "role": "jour",
+ "rang": null,
+ "titre": "Vidéosurveillance automatique contre le vol en magasin",
+ "lignes": [
+  "Certains magasins pourraient utiliser des caméras qui repèrent seules les gestes de vol.",
+  "Les clients seraient prévenus, et le commerçant alerté déciderait quoi faire.",
+  "Ce serait permis jusqu'à fin 2027, sans reconnaissance faciale."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "EPR",
+  "nom": "Paul Midy",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-02-16",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 5427
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5427",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Des miroirs ou un vendeur de plus, c'est moins intrusif.",
+   "depute": {
+    "nom": "Julien Brugerolles",
+    "feminin": false,
+    "groupe": "GDR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "Nous pouvons a priori soutenir l’objectif affiché par cette proposition de loi de « garantir la pérennité des commerces de proximité », notamment en les aidant à lutter contre le vol à l’étalage, mais ce texte, qui autorise la surveillance algorithmique dans les lieux et les établissements ouverts au public, apparaît profondément déséquilibré et présente en réalité de nombreux risques.La genèse même de cette proposition de loi nous amène à nous interroger. En effet, pour justifier son texte, le rapporteur avance que « 2 000 à 3 000 commerces utilisent déjà cette technologie ». Il s’agit ainsi de valider, de légaliser a posteriori, une pratique illégale, particulièrement dangereuse pour les libertés fondamentales.À cet égard, rappelons le contentieux entre la Cnil et l’entreprise Veesion, start-up française qui commercialise un logiciel de vidéosurveillance algorithmique détectant les comportements suspects dans les commerces. La Cnil a relevé de multiples manquements au règlement général sur la protection des données (RGPD) et souligné l’illégalité du système commercialisé, notamment en l’absence de base légale autorisant l’analyse en temps réel des images du public dans les commerces.Dans ce contexte, cette proposition de loi, fondée sur des motifs vagues et extensifs, sans données chiffrées probantes ni évaluation précise préalable, semble répondre avant tout aux intérêts de la grande distribution et des entreprises de sécurité privée développant et commercialisant des tech"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "4006682"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Le commerçant repérerait les vols sur le moment, pour s'en protéger.",
+   "depute": {
+    "nom": "Annaïg Le Meur",
+    "feminin": true,
+    "groupe": "EPR",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N136",
+    "date": "2026-02-02",
+    "extrait": "…bonne santé de nos commerces, notamment de proximité, fait le dynamisme et l’attractivité de nos villages, de nos bourgs, de nos villes et de nos centres-villes.En tant que législateurs, et dans le contexte économique difficile que nous connaissons, nous avons le devoir de préserver les commerçants et, quels que soient nos couleurs politiques ou les territoires où nous sommes élus, nous avons tous intérêt à leur permettre de mieux faire face aux incertitudes actuelles et à la concurrence accrue.Parmi les défis auxquels les commerçants sont confrontés et qui tirent leurs marges vers le bas, le vol à l’étalage tient une place particulière. Il pèse en effet de plus en plus sur les commerces, en particulier les commerces de proximité dont les moyens pour lutter contre le vol sont limités. Les chiffres sont éloquents : en 2024, 82 % des commerçants ont déclaré avoir été victimes de vol à l’étalage, soit une hausse de 15 % par rapport à 2023, quand plus de 42 000 vols à l’étalage ont été recensés par le ministère de l’intérieur.Nous avons donc la responsabilité de sonder les différentes solutions. Le recours à la vidéosurveillance algorithmique, c’est-à-dire aux technologies d’analyse automatique des images captées par les systèmes de vidéoprotection, pourrait constituer une réponse utile et facile. En effet, les commerces sont souvent dotés de caméras de surveillance et celles-ci joueraient pleinement leur rôle si l’intelligence artificielle venait, par l’analyse de certains comp"
+   },
+   "_proximite": 0.2,
+   "_paragraphe": "4006723"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Tout le monde serait surveillé en permanence, sans preuve que ça marche.",
+   "depute": {
+    "nom": "Hervé Saulignac",
+    "feminin": false,
+    "groupe": "SOC",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N150",
+    "date": "2026-02-16",
+    "extrait": "…de la loi de 2023 relative aux Jeux olympiques, sur lesquels vous êtes revenu en séance, monsieur le rapporteur – ce qui témoigne de votre précipitation, pour ne pas dire plus.Ensuite, je m’adresse au bloc central : le soutien acharné de l’extrême droite à ce texte devrait vous interpeller. Ils n’ont rien à retirer à cette proposition de loi ; ils auraient même pu la signer sans aucune hésitation. Manifestement, tout cela ne vous fait pas broncher.Ce texte ne résout rien. Pourquoi avez-vous été contraints de la déposer ? Parce que nous sommes rattrapés par la technologie, qui va plus vite que le législateur."
+   },
+   "_proximite": 0.25,
+   "_paragraphe": "4018737"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Vols, dégradations, agressions, ce sont des réalités qui épuisent les commerçants.",
+   "depute": {
+    "nom": "Katiana Levavasseur",
+    "feminin": true,
+    "groupe": "RN",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N150",
+    "date": "2026-02-16",
+    "extrait": "Le groupe Rassemblement national votera en faveur de ce texte, pour la simple et bonne raison qu’il s’attaque – certes modestement – à l’insécurité du quotidien, que trop de responsables politiques refusent encore de regarder en face. Les vols, les dégradations et les agressions ne sont pas des abstractions ; ce sont des réalités qui épuisent les commerçants, fragilisent les centres-villes et nourrissent un sentiment d’abandon.Le dispositif retenu est clair et encadré : une expérimentation limitée, strictement cantonnée à la prévention du vol – ce que l’on peut d’ailleurs regretter –, qui exclut la reconnaissance faciale et la décision automatisée, en prévoyant des contrôles humains permanents. Nous sommes très loin des fantasmes de surveillance généralisée agités par certains.Ce texte ne règle pas tout. Il ne remplacera jamais une politique pénale ferme ni la présence des forces de l’ordre. Toutefois, face à l’insécurité, refuser par principe toute évolution serait irresponsable. C’est pourquoi, fidèle à notre défense de la sécurité du quotidien, de ceux qui travaillent et qui font vivre nos territoires, nous voterons en faveur de cette proposition de loi. (Applaudissements sur les bancs du groupe RN.)"
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "4018729"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}
