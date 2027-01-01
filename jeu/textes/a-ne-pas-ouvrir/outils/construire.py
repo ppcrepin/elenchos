@@ -1,7 +1,8 @@
 """Construit le lot au format de jeu/textes/FORMAT.md, les fiches lisibles, et passe les contrôles automatiques.
 
 Usage : python3 -I construire.py <source.json> <table.json> <sortie lot.json> <sortie fiches.md> <sortie controles.md>
-        [--premier-jour AAAA-MM-JJ ...] [--entree Tnn ...] [--entrees fichier] [--jour-de-jeu AAAA-MM-JJ]
+        [--premier-jour AAAA-MM-JJ ...] [--entree Tnn ...] [--entrees fichier] [--jour-de-jeu AAAA-MM-JJ
+        [--jour-du-gel AAAA-MM-JJ]]
 
 - source.json : les textes, au format de FORMAT.md, avec en plus un champ « _notes » par texte (jamais publié).
 - table.json : la table des cases (entrée, jours, réserve) ; sert aux contrôles du lot sur les cases encore à écrire.
@@ -21,7 +22,10 @@ bloque jamais un texte qui ne la porte pas ; un texte qui porte une forme est ju
 des entrées est le registre du serveur (`entrees.json`, à côté du lot, ou --entrees fichier), écrit par l'outil du
 serveur et seulement lu ici, par outils/entrees.py, qui reprend le calcul du serveur (cas communs : cas_communs.py).
 - Registre lisible : C21 du lot écrit est celle du serveur (entrees.c21), pour chaque premier jour P donné, le jour de
-  jeu étant celui de l'horloge (ou --jour-de-jeu AAAA-MM-JJ) : un texte dont le jour est ouvert passe pour servi et
+  jeu étant celui de l'horloge (ou --jour-de-jeu AAAA-MM-JJ), et le jour du gel des soirs vides (D-202) le jour de jeu
+  une demi-heure plus tard (avec --jour-de-jeu, ce jour-là, ou --jour-du-gel : ce jour ou le lendemain) ; un texte
+  déclaré sauté dont le jour n'est pas ouvert bloque, sauf s'il vient au plus deux jours de jeu après le jour du gel
+  (alors ni jugé ni compté) ; un texte dont le jour est ouvert passe pour servi et
   n'est jamais jugé (D-164 point 2 : ces outils ne bloquent jamais un texte dont le jour est passé, ils le signalent) ;
   un texte entré (même rang, même clé de formes) n'est jamais rejugé ; un texte qui entre, ou qui a changé (rang,
   premier mot, objet, issue, phrase), est jugé pour chaque forme qu'il porte, dans l'ordre des rangs : pour chaque
@@ -560,14 +564,16 @@ EXPLICATIONS_C21 = {
     'jour ouvert sans ligne': ' : jour passé, sans ligne à ce rang au registre ; servi ou sauté, le serveur tranche '
                               "(D-164 point 2 : ces outils ne bloquent jamais un texte dont le jour est passé) ; un texte "
                               "sauté se déclare à l'outil du serveur (--sautes)",
-    'sauté avant son jour': " : déclaré sauté, alors que son jour n'est pas ouvert",
+    'sauté avant son jour': " : déclaré sauté, alors que son jour n'est pas ouvert et vient plus de deux jours de jeu "
+                            'après le jour du gel (D-202 point 2)',
     'forme vieillie': ' : fenêtre du lot écrit hors bornes, où aucun texte n’entre avec cette forme (vieillissement)',
 }
 
 
-def controles_entrees(lot, registre, chemin, premiers_jours, jour_de_jeu, pb, conf):
+def controles_entrees(lot, registre, chemin, premiers_jours, jour_de_jeu, pb, conf, jour_du_gel=None):
     """C21 du lot écrit avec le registre des entrées (D-162 ; D-164), comme le serveur (entrees.c21), pour chaque premier
-    jour donné ; sans premier jour, aucun jour n'est tenu pour ouvert."""
+    jour donné ; sans premier jour, aucun jour n'est tenu pour ouvert. `jour_du_gel` (D-202) : un texte déclaré sauté
+    dont le jour n'est pas ouvert passe s'il vient au plus deux jours de jeu après ce jour-là."""
     jour = sorted((t for t in lot['textes'] if t['role'] == 'jour'), key=lambda t: t['rang'])
     if registre['phraseFixe'] != PHRASE_SUPPRESSION:
         pb.append('C21 (entrées) : la phrase fixe du registre n’est pas celle de Contenu ('
@@ -578,8 +584,10 @@ def controles_entrees(lot, registre, chemin, premiers_jours, jour_de_jeu, pb, co
                       f'clé de formes, peuvent différer de celles du serveur (outils/entrees.py)')
     place = E.FENETRE - len(jour) if lot['lot'].get('lancement') and len(jour) < E.FENETRE else None
     for p in (premiers_jours or [None]):
-        quand = f'premier jour {p}, jour de jeu {jour_de_jeu}' if p else 'sans premier jour, aucun jour ouvert'
-        for sorte, texte, ou, motif in E.c21(jour, registre, p, jour_de_jeu if p else None, None, place):
+        quand = (f'premier jour {p}, jour de jeu {jour_de_jeu}, jour du gel {jour_du_gel}' if p
+                 else 'sans premier jour, aucun jour ouvert')
+        for sorte, texte, ou, motif in E.c21(jour, registre, p, jour_de_jeu if p else None, None, place,
+                                             jour_du_gel if p else None):
             (pb if sorte == 'bloquant' else conf).append(f"C21 (entrées, {quand}) {texte or 'lot'} {ou} : {motif}"
                                                          + EXPLICATIONS_C21.get(motif, ''))
     phrase = registre['phraseFixe']
@@ -667,7 +675,7 @@ def controles_cote(cases_table, dernier_ecrit, sautes, en_ligne, conf):
 
 
 def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controles, premiers_jours=(), entrees=(),
-         chemin_entrees=None, jour_de_jeu=None, en_ligne=None):
+         chemin_entrees=None, jour_de_jeu=None, en_ligne=None, jour_du_gel=None):
     with open(chemin_source, encoding='utf-8') as f:
         src = simple(json.load(f))
     with open(chemin_table, encoding='utf-8') as f:
@@ -739,7 +747,12 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
     conf += controles_lot(cases_ecrites, pb, 'lot écrit', c21_fenetres=not avec_registre)
     registre = None
     if avec_registre:
-        controles_entrees(lot, registre_entrees, chemin_reg, premiers_jours, jour_de_jeu or E.jour_de_jeu(), pb, conf)
+        # Le jour de jeu et le jour du gel (D-202) se lisent à la même heure, celle du contrôle. Avec --jour-de-jeu seul,
+        # l'heure n'est pas connue : le jour du gel est ce jour-là, la lecture la plus stricte.
+        maintenant = datetime.datetime.now(datetime.timezone.utc)
+        jj = jour_de_jeu or E.jour_de_jeu(maintenant)
+        gel = jour_du_gel or (jj if jour_de_jeu else E.jour_du_gel(maintenant))
+        controles_entrees(lot, registre_entrees, chemin_reg, premiers_jours, jj, pb, conf, gel)
         for i in sorted(set(entrees)):
             conf.append(f'--entree {i} : sans objet ; le registre des entrées est tenu par le serveur (D-162), '
                         f'{NOM_REGISTRE} ne l’est plus')
@@ -829,24 +842,31 @@ def main(chemin_source, chemin_table, sortie_lot, sortie_fiches, sortie_controle
 
 if __name__ == '__main__':
     reste = sys.argv[6:]
-    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree', '--entrees', '--jour-de-jeu', '--en-ligne')
-                             for r in reste[::2]):
+    if len(reste) % 2 or any(r not in ('--premier-jour', '--entree', '--entrees', '--jour-de-jeu', '--jour-du-gel',
+                                       '--en-ligne') for r in reste[::2]):
         sys.exit('arguments en trop : seuls --premier-jour AAAA-MM-JJ et --entree Tnn (répétables), --entrees fichier, '
-                 '--jour-de-jeu AAAA-MM-JJ et --en-ligne R (le dernier jour en ligne) suivent les cinq chemins')
+                 '--jour-de-jeu AAAA-MM-JJ, --jour-du-gel AAAA-MM-JJ et --en-ligne R (le dernier jour en ligne) suivent '
+                 'les cinq chemins')
     premiers = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--premier-jour']
     entrees = [v for o, v in zip(reste[::2], reste[1::2]) if o == '--entree']
     uniques = {o: [v for o2, v in zip(reste[::2], reste[1::2]) if o2 == o]
-               for o in ('--entrees', '--jour-de-jeu', '--en-ligne')}
+               for o in ('--entrees', '--jour-de-jeu', '--jour-du-gel', '--en-ligne')}
     if any(len(v) > 1 for v in uniques.values()):
-        sys.exit('--entrees, --jour-de-jeu et --en-ligne se donnent une fois au plus')
+        sys.exit('--entrees, --jour-de-jeu, --jour-du-gel et --en-ligne se donnent une fois au plus')
     if uniques['--en-ligne'] and not re.fullmatch(r'[0-9]+', uniques['--en-ligne'][0]):
         sys.exit('--en-ligne : un rang (un entier) est attendu')
-    for p in premiers + uniques['--jour-de-jeu']:
+    for p in premiers + uniques['--jour-de-jeu'] + uniques['--jour-du-gel']:
         if not E.date_valide(p):
             sys.exit(f'{p} : une date AAAA-MM-JJ est attendue')
+    if uniques['--jour-du-gel'] and not uniques['--jour-de-jeu']:
+        sys.exit('--jour-du-gel se donne avec --jour-de-jeu (sans eux, les deux se lisent à l’horloge)')
+    if uniques['--jour-du-gel']:
+        jj_, gel_ = (datetime.date.fromisoformat(uniques[o][0]) for o in ('--jour-de-jeu', '--jour-du-gel'))
+        if not jj_ <= gel_ <= jj_ + datetime.timedelta(days=1):
+            sys.exit('--jour-du-gel : le jour de jeu ou le lendemain est attendu (une demi-heure après le contrôle)')
     for e in entrees:
         if not re.fullmatch(r'T\d\d', e):
             sys.exit(f'--entree {e} : un identifiant de texte (Tnn) est attendu')
     main(*sys.argv[1:6], premiers_jours=premiers, entrees=entrees, chemin_entrees=(uniques['--entrees'] or [None])[0],
-         jour_de_jeu=(uniques['--jour-de-jeu'] or [None])[0],
+         jour_de_jeu=(uniques['--jour-de-jeu'] or [None])[0], jour_du_gel=(uniques['--jour-du-gel'] or [None])[0],
          en_ligne=int(uniques['--en-ligne'][0]) if uniques['--en-ligne'] else None)

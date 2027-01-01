@@ -12,8 +12,9 @@ jour de jeu de l'import, les lectures (null : celles par défaut) et ce qu'il at
 récrits), « ecarts » (l'écart maximal de chaque forme, `ecartsMaximaux`) et « c21 ». Tous les cas sont des lots de
 lancement. Un cas avec déclarations (« declarations », seconde revue, D2) : ces outils ne rejouent pas la déclaration
 (elle se fait avec l'outil du serveur) ; ils lisent « entrees », le registre qu'elle donne, et comptent comme placés les
-rangs qu'elle retire (« attendu.declarations.rangsRetires »), comme l'en-tête du fichier le prévoit. Code de sortie 0 si
-tout concorde, 1 sinon.
+rangs qu'elle retire (« attendu.declarations.rangsRetires »), comme l'en-tête du fichier le prévoit. Un cas peut donner
+« jourDuGel » (AAAA-MM-JJ, facultatif ; D-202, le gel des soirs vides) : il est passé à C21 tel quel ; sans lui, la règle
+d'avant. Code de sortie 0 si tout concorde, 1 sinon.
 """
 import importlib.util
 import json
@@ -59,7 +60,8 @@ def rejouer(base, cas):
     sautes = {t['id'] for t in jour if t['id'] in lignes and lignes[t['id']]['saute'] and lignes[t['id']]['rang'] == t['rang']}
     ecarts = {f: e for f, (e, _) in sorted(E.ecarts_maximaux(jour, phrase, sautes).items())}
     place = E.FENETRE - len(jour) if len(jour) < E.FENETRE else None
-    constats = E.c21(jour, registre, cas['premierJour'], cas['jourDeJeuImport'], cas['lectures'], place)
+    constats = E.c21(jour, registre, cas['premierJour'], cas['jourDeJeuImport'], cas['lectures'], place,
+                     cas.get('jourDuGel'))
     return cles, ecarts, [E.ecrit(x) for x in constats]
 
 

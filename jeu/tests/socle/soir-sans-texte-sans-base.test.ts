@@ -26,26 +26,45 @@ import { creerPlanificateur, type Attente } from '../../src/serveur/planificateu
 const ADRESSE = 'https://elenchos.exemple.invalid';
 const joueur = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`;
 
-/** Une fausse base : `n` joueurs, chacun avec un appareil (`a{i}`) et un navigateur (`w{i}`) abonnés, et les verrous du
- *  soir, par jour. Les abonnements, les verrous et les transactions de l'envoi ; rien d'autre. */
-function fausseBase(n: number) {
+/** Une fausse base : `n` joueurs, chacun avec un appareil (`a{i}`, jeton `j{i}`) et un navigateur (`w{i}`) abonnés ;
+ *  `memeAppareil` : les joueurs dont l'abonnement porte le jeton (et le chemin de navigateur) du joueur 0, comme deux
+ *  comptes sur un même iPhone. Elle rejoue ce que font les deux requêtes : les abonnements écartés (`$3`), puis un seul
+ *  par appareil (`DISTINCT ON`, le plus petit identifiant), sans un appareil qui a déjà son verrou du soir. Elle vérifie
+ *  que la clause qui écarte (`a.id <> ALL($3::uuid[])`) est bien dans le texte des deux requêtes. */
+function fausseBase(n: number, memeAppareil: readonly number[] = []) {
   const verrous = { apple: new Map<string, string>(), web: new Map<string, string>() };
   const rendre = (rows: unknown[]) => ({ rows, rowCount: rows.length }) as unknown as pg.QueryResult;
   const client = { query: async () => rendre([]), release() {} };
-  const cle = (id: unknown, jour: unknown) => `${String(id)}|${String(jour)}`;
-  const apple = (jour: unknown) => Array.from({ length: n }, (_, i) => ({ id: `a${i}`, jeton: `j${i}`, joueur_id: joueur(i) }))
-    .filter((a) => !verrous.apple.has(cle(a.id, jour)));
-  const web = (jour: unknown) => Array.from({ length: n }, (_, i) => ({
-    id: `w${i}`, jeton_web: `https://push.exemple.invalid/${i}`, p256dh: 'p', auth: 'a', joueur_id: joueur(i),
-  })).filter((a) => !verrous.web.has(cle(a.id, jour)));
+  const appareil = (i: number) => (memeAppareil.includes(i) ? 0 : i);
+  const apple = Array.from({ length: n }, (_, i) => ({ id: `a${i}`, jeton: `j${appareil(i)}`, joueur_id: joueur(i) }));
+  const web = Array.from({ length: n }, (_, i) => ({
+    id: `w${i}`, jeton_web: `https://push.exemple.invalid/${appareil(i)}`, p256dh: 'p', auth: 'a', joueur_id: joueur(i),
+  }));
+  const cleApple = (id: string) => apple.find((a) => a.id === id)?.jeton;
+  const cleWeb = (id: string) => web.find((a) => a.id === id)?.jeton_web;
+  function choisir<T extends { id: string }>(lignes: T[], cle: (a: T) => string, verrou: Map<string, string>, jour: unknown, sauf: unknown) {
+    const ecartes = new Set(sauf as string[]);
+    const verrouilles = new Set([...verrou.keys()].filter((k) => k.endsWith(`|${String(jour)}`)).map((k) => k.split('|')[0]));
+    const un = new Map<string, T>();
+    for (const a of [...lignes].sort((x, y) => x.id.localeCompare(y.id))) {
+      if (ecartes.has(a.id) || verrouilles.has(cle(a)) || un.has(cle(a))) continue;
+      un.set(cle(a), a);
+    }
+    return [...un.values()];
+  }
   const pool = {
     query: async (texte: string, v: unknown[] = []) => {
       if (texte.includes('a.id = ANY($1)')) return rendre([]);
-      if (texte.includes('FROM abonnement a')) return rendre(apple(v[0]));
-      if (texte.includes('FROM abonnement_web a')) return rendre(web(v[0]));
+      // La clause que la fausse base rejoue doit être dans la requête, pas seulement son paramètre (revue de code 2, E).
+      const choix = texte.includes('FROM abonnement a') ? 'apple' : texte.includes('FROM abonnement_web a') ? 'web' : null;
+      if (choix !== null) assert.ok(texte.includes('a.id <> ALL($3::uuid[])'), `la requête ${choix} n’écarte plus les abonnements ($3)`);
+      if (choix === 'apple') return rendre(choisir(apple, (a) => a.jeton, verrous.apple, v[0], v[2]));
+      if (choix === 'web') return rendre(choisir(web, (a) => a.jeton_web, verrous.web, v[0], v[2]));
       const sorte = texte.startsWith('INSERT INTO envoi_web ') ? 'web' : texte.startsWith('INSERT INTO envoi ') ? 'apple' : null;
       if (sorte === null) throw new Error(`requête inattendue : ${texte.slice(0, 40)}`);
-      const k = cle(v[1], v[2]);
+      // Le verrou est pris par appareil dans cette fausse base (la vraie le prend par abonnement, et la requête regarde
+      // l'appareil) : le même effet pour ces tests.
+      const k = `${String(sorte === 'apple' ? cleApple(v[1] as string) : cleWeb(v[1] as string))}|${String(v[2])}`;
       if (verrous[sorte].has(k)) return rendre([]);
       verrous[sorte].set(k, v[0] as string);
       return rendre([{ id: v[0] }]);
@@ -62,10 +81,10 @@ const VOTE: Attente = { ...RIEN, avaitReponduAuTexteRevele: true };
 /** Le planificateur, à l'heure donnée. `attentes` : ce qui attend chaque joueur (par son numéro ; absent : rien) ;
  *  `calendrier` : la lecture du calendrier (un texte s'ouvre-t-il ce jour civil ?). Compte les lectures. */
 function planificateur(o: {
-  a: Date; joueurs: number; attentes?: (i: number, jour: string) => Attente | Promise<Attente>;
+  a: Date; joueurs: number; memeAppareil?: readonly number[]; attentes?: (i: number, jour: string) => Attente | Promise<Attente>;
   calendrier?: (jour: string) => Promise<boolean>;
 }) {
-  const base = fausseBase(o.joueurs);
+  const base = fausseBase(o.joueurs, o.memeAppareil);
   const horloge = horlogeReglable(o.a);
   const lignes: string[] = [];
   const partis = { apple: [] as { appareil: string; texte: string }[], web: [] as { appareil: string; texte: string }[] };
@@ -128,6 +147,23 @@ test('un soir sans texte : le texte de ce qui se révèle, par Apple et par le w
   for (const x of [...s.partis.apple, ...s.partis.web]) assert.ok(!x.texte.includes('question'));
 });
 
+test('deux comptes sur un même appareil, un soir sans texte : celui qui n’a rien ne masque pas l’autre, par Apple et par le web (revue de code, constat 1)', async () => {
+  // Joueurs 0 et 1 sur le même iPhone et le même navigateur : 0 (le plus petit identifiant) n'a rien, 1 a des cartes.
+  const s = planificateur({
+    a: instantParis(JEUDI, 18, 0), joueurs: 2, memeAppareil: [1], calendrier: sansTexte, attentes: (i) => (i === 0 ? RIEN : CARTES),
+  });
+  await s.tour();
+  // Au premier réveil, 0 est lu et écarté ; le second réveil choisit 1.
+  s.horloge.avancer(15_000);
+  await s.tour();
+  assert.deepEqual(s.partis.apple, [{ appareil: 'j0', texte: MESSAGES_18H_SANS_TEXTE[0] }]);
+  assert.deepEqual(s.partis.web, [{ appareil: 'https://push.exemple.invalid/0', texte: MESSAGES_18H_SANS_TEXTE[0] }]);
+  // Jamais deux fois : l'appareil a son verrou.
+  s.horloge.avancer(15_000);
+  await s.tour();
+  assert.deepEqual([s.partis.apple.length, s.partis.web.length, s.lectures.attente], [1, 1, 4]);
+});
+
 test('un dimanche sans texte : les titres, avec ou sans cartes et vote, et les titres seuls (textes 3, 4 et 5)', async () => {
   const titres = (a: Attente): Attente => ({ ...a, titresCeSoir: true });
   const quoi = [titres(CARTES), titres(VOTE), titres(RIEN), RIEN];
@@ -159,12 +195,20 @@ test('un soir sans texte, la lecture de ce qui attend qui échoue : rien ne part
   });
   await s.tour();
   assert.deepEqual([s.partis.apple.length, s.partis.web.length, s.base.verrous.apple.size, s.base.verrous.web.size], [0, 0, 0, 0]);
-  assert.ok(s.details('creneau').length >= 1 && s.journal().every((l) => !('texte' in l)), 'le journal dit l’erreur, sans rien du joueur');
+  s.horloge.avancer(15_000);
+  await s.tour();
+  // Deux réveils, deux abonnements par file : une ligne d'erreur par soir et par file (revue de code, constat 8).
+  assert.deepEqual([s.details('creneau').length, s.details('creneau web').length], [1, 1]);
+  // Ni « soir fini » à chaque réveil : rien n'est parti, personne n'est entré dans la liste « rien » (revue de code 2, G).
+  assert.deepEqual([s.details('soir fini').length, s.details('soir web fini').length], [0, 0]);
+  assert.ok(s.journal().every((l) => !('texte' in l) && !('joueur' in l)), 'le journal dit l’erreur, sans rien du joueur');
   panne = false;
   s.horloge.avancer(15_000);
   await s.tour();
   assert.deepEqual(s.partis.apple.map((x) => x.texte), [MESSAGES_18H_SANS_TEXTE[0], MESSAGES_18H_SANS_TEXTE[0]]);
   assert.equal(s.partis.web.length, 2);
+  assert.deepEqual(s.details('soir fini').map((l) => l.nombre), [2], 'le tour qui envoie écrit sa ligne');
+  assert.deepEqual(s.details('soir web fini').map((l) => l.nombre), [2]);
 });
 
 test('un soir ordinaire, rien ne change : la lecture qui échoue après le verrou donne la forme la plus neutre', async () => {
@@ -218,6 +262,7 @@ test('aucune lecture réussie du jour, et celle de 18h échoue : rien ne part, a
   await s.tour();
   assert.deepEqual([s.partis.apple.length, s.partis.web.length, s.base.verrous.apple.size, s.base.verrous.web.size], [0, 0, 0, 0]);
   assert.deepEqual(s.details('soir inconnu'), [{ evenement: 'planificateur', detail: 'soir inconnu' }]);
+  assert.equal(s.details('creneau').length, 1, 'l’erreur de lecture du calendrier, une fois par soir');
   assert.equal(s.lectures.attente, 0, 'ce qui attend les joueurs ne se lit pas');
   assert.equal(s.lectures.calendrier, 2, 'chaque réveil du créneau relit');
   // Le calendrier se lit de nouveau : le message habituel part, par Apple et par le web.

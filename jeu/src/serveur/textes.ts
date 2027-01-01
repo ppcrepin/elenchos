@@ -164,10 +164,12 @@ export function texteOuvert(jour: DateCivile, maintenant: Date): boolean {
  *  plus tard (`MARGE_DU_GEL_MS`) : un import qui démarre à 17h45 ne remplit pas un soir que l'écran dira vide à 18h, et la
  *  lecture du calendrier que le planificateur fait à 17h45 n'est plus démentie (D-198 point 2). Le gel ne retient que
  *  l'absence : un texte pas encore ouvert peut toujours quitter le lot (un retrait pour une erreur de fond n'attend
- *  jamais, D-164 point 3), et son soir devient vide sans annonce, comme avant. Exemple : un lot qui finit au texte du
- *  mercredi 18h, regardé le mardi à 10h ; le soir du mercredi a un texte, celui du jeudi n'en a pas et s'annonce ; un
- *  allongement importé ce mardi saute le texte du jeudi 18h, et celui du vendredi 18h est servi. Importé le lundi avant
- *  17h30, il n'en saute aucun. */
+ *  jamais, D-164 point 3), et son soir devient vide sans annonce, comme avant. La règle d'exploitation, et son exemple,
+ *  mot pour mot de FORMAT.md (partie 7, le registre des entrées) : « un texte nouveau est sauté si son soir a déjà pu
+ *  être annoncé vide : ce soir, ou demain soir quand ce soir a un texte ; après 17h30, compter depuis demain. » Exemple :
+ *  le dernier texte s'ouvre le mercredi à 18h. Importé le mardi à 10h, l'allongement voit son texte du jeudi 18h servi.
+ *  Importé le mardi à 17h45, ce texte est sauté (l'écran annonce « Jeudi à 18h, pas de nouveau texte. » dès 18h), et
+ *  celui du vendredi 18h est servi. */
 export const MARGE_DU_GEL_MS = 30 * 60_000;
 
 /** Le jour de jeu depuis lequel le gel compte : celui qui sera en cours dans une demi-heure. */

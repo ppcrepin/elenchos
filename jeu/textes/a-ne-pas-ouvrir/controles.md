@@ -54,7 +54,6 @@ Lot écrit : 34 textes. Table : 59 cases.
 - C24 (table entière) : tension SR : 10 textes (attendu 6 à 8)
 - C24 (table entière) : tension T : 4 textes (attendu 6 à 8)
 - C24 (table entière) : tension EP : 9 textes (attendu 6 à 8)
-- C25 (table entière) : commission des affaires sociales : 7 dans les fenêtres 5 (des cases encore à écrire parmi les sept) ; septième texte permis seulement sur une grande tension (D-074 point 3), à désigner dans confirmations.json (clé donnée par controle-textes.ts, valable pour ces sept textes seulement), et seulement si la commission ne peut pas revenir à six dans cette fenêtre (FORMAT.md, C25) : textes possibles T25 (SR), T10 (SR), T41 (SR), T42 (SR), T45 (S), T46 (SR)
 - C21 (table entière, D-162) : 25 case(s) prévue(s) à forme jugée(s) à leur entrée
 - D-171 point 3, issue des cases : chaque texte écrit a l'issue de sa case
 - Côté (D-171 point 3), lot écrit, jours 1 à 31, en ligne jusqu'au jour 27 : écart maximal indice A 0 (fenêtre 1-28), indice B 0 (fenêtre 1-28) ; écart de deux ou plus avec un soir pas encore en ligne (retour à Game design) : aucun

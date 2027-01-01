@@ -232,6 +232,28 @@ describe('Répondre et l’attente de 18h (2-6)', () => {
     }
   });
 
+  // Écrit à l'aveugle le 1er janvier 2027 (aucune base là où il a été écrit ; revue de code du soir sans texte, constat 4).
+  test('D-198 · « pas de texte hier » : la ligne du jour de jeu d’hier retirée, un ancien membre d’un cercle de trois a `hierSansTexte`, pas l’arrivant du jour', async () => {
+    horloge.regler(MIDI);
+    const hier = '2027-02-16'; // le jour de jeu de T04, que l'on devinerait aujourd'hui
+    const ligne = (await base.admin.query<{ texte_id: string }>('SELECT texte_id FROM calendrier WHERE jour = $1', [hier])).rows[0];
+    assert.ok(ligne, 'la ligne d’hier');
+    await base.admin.query('DELETE FROM calendrier WHERE jour = $1', [hier]);
+    try {
+      const m = (await aujourdhui(J.marie as Joueur)).etape;
+      assert.deepEqual([m.type, m.rienADeviner, m.hierSansTexte], ['repondre', 'pour_l_instant', true], 'Marie, membre depuis longtemps');
+      const u = (await aujourdhui(J.ugo as Joueur)).etape;
+      assert.deepEqual([u.rienADeviner, u.hierSansTexte], ['pour_l_instant', false], 'Ugo, entré ce matin : le premier jour');
+      const z = (await aujourdhui(J.zoe as Joueur)).etape;
+      assert.deepEqual([z.rienADeviner, z.hierSansTexte], ['pour_l_instant_moins_de_trois', false], 'Zoé, un cercle de deux');
+    } finally {
+      await base.admin.query('INSERT INTO calendrier (jour, texte_id) VALUES ($1, $2)', [hier, ligne.texte_id]);
+    }
+    // La ligne remise : le bandeau d'avant.
+    const apres = (await aujourdhui(J.marie as Joueur)).etape;
+    assert.deepEqual([apres.rienADeviner, apres.hierSansTexte], ['aujourd_hui', false]);
+  });
+
   test('l’écran Répondre signalé : noté une fois, à sa première heure ; fermé, futur, d’entrée, inconnu ; sans cercle ; refus', async () => {
     horloge.regler(a(8, 0));
     const m = J.marie as Joueur;

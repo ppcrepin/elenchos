@@ -46,13 +46,16 @@
 //   ne se révèle, rien ne part, et aucun verrou n'est pris : ce qui l'attend se lit avant le verrou, et le serveur s'en
 //   souvient jusqu'à la fin du soir (le journal en dit le nombre, « rien a reveler »). Un joueur en pause suit la même
 //   règle (D-198 point 3). Une lecture qui échoue ne fait rien partir, et se refait au réveil suivant, jusqu'à 18h30 :
-//   ce soir-là, aucune forme n'est vraie pour tous. Le journal dit le soir une fois (« aucun texte ce soir »).
+//   ce soir-là, aucune forme n'est vraie pour tous. Le journal dit le soir une fois (« aucun texte ce soir »), et une
+//   lecture qui échoue une fois par soir et par file. Les abonnements à qui rien ne se révèle sont écartés dans la
+//   requête, avant le choix d'un abonnement par appareil : deux comptes sur un même appareil, l'autre est lu.
 // - Un soir ordinaire, rien ne change : le verrou, puis la lecture, et sur une lecture qui échoue la forme la plus
 //   neutre (`rienNAttendEncore`, « La question d'aujourd'hui t'attend. »), vraie ce soir-là.
 // - Le calendrier se lit dans la journée : au démarrage (au premier réveil du jour), puis à chaque réveil de 17h45 à
 //   18h, et se relit à chaque réveil du créneau. Une lecture du créneau qui échoue prend la dernière lecture réussie du
 //   jour ; sans elle, le soir est inconnu : rien ne part, aucun verrou n'est pris, et le réveil suivant relit, jusqu'à
-//   18h30 (le journal le dit une fois, « soir inconnu »). Aucun message plutôt qu'un message faux.
+//   18h30 (le journal le dit une fois, « soir inconnu », et l'erreur de lecture une fois par jour et par moment).
+//   Aucun message plutôt qu'un message faux.
 // - Ce qui survit à un redémarrage, c'est le calendrier lui-même : le gel des soirs vides (textes.ts, `soirFigeVide`)
 //   fige l'absence d'un texte dès la veille à 17h30, et sa présence ne change plus que par un retrait. Un serveur
 //   redémarré relit donc la même chose que celui d'avant ; seule sa copie en mémoire est perdue, et elle ne sert que
@@ -246,6 +249,9 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   let prelectureEnCours = false;
   // Un soir sans texte, les abonnements à qui rien ne se révèle : lus une fois, sans verrou, jamais relus ce soir-là.
   let rienCeSoir = { jour: '', apple: new Set<string>(), web: new Set<string>() };
+  // Les erreurs de lecture déjà écrites au journal, une ligne par soir (ou par jour, pour la lecture de la journée) :
+  // une lecture qui échoue durablement, réveil après réveil, ne remplit pas le journal (revue de code, constat 8).
+  let erreursDites = { jour: '', apple: false, web: false, journee: false, creneau: false };
   let joursLus: string | null = null;
   let joursEchouesLe = -Infinity;
   let attente: { annuler(): void } | null = null;
@@ -294,14 +300,17 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     return r.rows.flatMap((ab) => { const v = verrous.get(ab.id); return v === undefined ? [] : [{ ab, verrou: v }]; });
   }
 
-  async function abonnementsSansEnvoi(jour: string): Promise<LigneAbonnement[]> {
+  /** `sauf` : les abonnements à qui rien ne se révèle ce soir sans texte, écartés avant le `DISTINCT ON` : deux comptes
+   *  sur un même appareil, celui qui n'a rien à révéler ne masque pas l'autre (revue de code, constat 1). */
+  async function abonnementsSansEnvoi(jour: string, sauf: readonly string[]): Promise<LigneAbonnement[]> {
     const r = await d.pools.envoi.query<LigneAbonnement>(
       `SELECT DISTINCT ON (a.jeton) a.id, a.jeton, a.joueur_id FROM abonnement a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
           AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi e JOIN abonnement b ON b.id = e.abonnement_id
                            WHERE b.jeton = a.jeton AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton, a.id`, [jour, d.horloge.maintenant()]);
+          AND a.id <> ALL($3::uuid[])
+        ORDER BY a.jeton, a.id`, [jour, d.horloge.maintenant(), sauf]);
     return r.rows;
   }
 
@@ -313,12 +322,23 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     try {
       attente = await ceQuiAttend(ab.joueur_id, jour);
     } catch (e) {
-      d.journal.ecrire({ evenement: 'erreur', detail: sorte === 'apple' ? 'creneau' : 'creneau web', erreur: typeErreur(e) });
+      // Une ligne par soir et par file : la lecture se refait à chaque réveil, pour chaque abonnement (en tête).
+      if (premiereErreur(jour, sorte)) {
+        d.journal.ecrire({ evenement: 'erreur', detail: sorte === 'apple' ? 'creneau' : 'creneau web', erreur: typeErreur(e) });
+      }
       return null;
     }
     const texte = texteDuMessage18hSansTexte(attente);
     if (texte === null) rienDuSoir(jour)[sorte].add(ab.id);
     return texte;
+  }
+
+  /** Vrai la première fois, ce jour-là, qu'une lecture de cette sorte échoue : elle seule va au journal. */
+  function premiereErreur(jour: string, sorte: 'apple' | 'web' | 'journee' | 'creneau'): boolean {
+    if (erreursDites.jour !== jour) erreursDites = { jour, apple: false, web: false, journee: false, creneau: false };
+    if (erreursDites[sorte]) return false;
+    erreursDites[sorte] = true;
+    return true;
   }
 
   /** Les abonnements à qui rien ne se révèle ce soir sans texte ; la liste repart vide chaque soir. */
@@ -390,14 +410,16 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
 
   // --- La file web ---------------------------------------------------------------------------------------------------
 
-  async function abonnementsWebSansEnvoi(jour: string): Promise<LigneAbonnementWeb[]> {
+  /** `sauf` : comme pour Apple (`abonnementsSansEnvoi`), écartés avant le `DISTINCT ON`. */
+  async function abonnementsWebSansEnvoi(jour: string, sauf: readonly string[]): Promise<LigneAbonnementWeb[]> {
     const r = await d.pools.envoi.query<LigneAbonnementWeb>(
       `SELECT DISTINCT ON (a.jeton_web) a.id, a.jeton_web, a.cle_publique AS p256dh, a.cle_auth AS auth, a.joueur_id FROM abonnement_web a
         WHERE NOT EXISTS (SELECT 1 FROM message_coupe c WHERE c.joueur_id = a.joueur_id)
           AND cloison_a_un_cercle(a.joueur_id) AND NOT cloison_carte_refusee(a.joueur_id, $2)
           AND NOT EXISTS (SELECT 1 FROM envoi_web e JOIN abonnement_web b ON b.id = e.abonnement_web_id
                            WHERE b.jeton_web = a.jeton_web AND e.jour = $1 AND e.sorte = 'soir')
-        ORDER BY a.jeton_web, a.id`, [jour, d.horloge.maintenant()]);
+          AND a.id <> ALL($3::uuid[])
+        ORDER BY a.jeton_web, a.id`, [jour, d.horloge.maintenant(), sauf]);
     return r.rows;
   }
 
@@ -447,7 +469,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     etat: 'texte' | 'sans texte'): Promise<void> {
     const rien = rienDuSoir(jour).web;
     const avant = rien.size;
-    const nouveaux = (await abonnementsWebSansEnvoi(jour)).filter((ab) => etat === 'texte' || !rien.has(ab.id));
+    const nouveaux = await abonnementsWebSansEnvoi(jour, etat === 'texte' ? [] : [...rien]);
     // Les envois retenus par une coupure de ce soir passent d'abord, sous leur verrou, une fois confirmés ; ceux d'un
     // autre soir sont perdus. Une lecture qui échoue les garde pour le tour suivant.
     const repris = await retenusWebConfirmes(jour);
@@ -470,7 +492,11 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     });
     await Promise.all(ouvriers);
     if (rien.size > avant) d.journal.ecrire({ evenement: 'planificateur', detail: 'rien a reveler web', nombre: rien.size - avant });
-    d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
+    // Un soir sans texte, la file ne se vide pas tant qu'une lecture de ce qui attend échoue : « soir fini » ne s'écrit
+    // que si le tour a fait quelque chose, sinon une ligne par réveil (revue de code 2, G). Un soir ordinaire, inchangé.
+    if (etat === 'texte' || envoyes > 0 || rien.size > avant) {
+      d.journal.ecrire({ evenement: 'planificateur', detail: 'soir web fini', nombre: envoyes });
+    }
   }
 
   /** Lance la file web du soir si elle ne tourne pas déjà, sans l'attendre. Ne lève jamais. `g` : la génération du
@@ -490,7 +516,7 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
   async function envoyerLeSoir(envoyeur: EnvoyeurApns, jour: string, g: number, etat: 'texte' | 'sans texte'): Promise<void> {
     const rien = rienDuSoir(jour).apple;
     const avant = rien.size;
-    const nouveaux = (await abonnementsSansEnvoi(jour)).filter((ab) => etat === 'texte' || !rien.has(ab.id));
+    const nouveaux = await abonnementsSansEnvoi(jour, etat === 'texte' ? [] : [...rien]);
     const repris = await retenusConfirmes(jour);
     retenus = [];
     const file: { ab: LigneAbonnement; verrou?: string }[] = [...repris, ...nouveaux.map((ab) => ({ ab }))];
@@ -512,7 +538,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
     await Promise.all(ouvriers);
     envoyeur.fermer();
     if (rien.size > avant) d.journal.ecrire({ evenement: 'planificateur', detail: 'rien a reveler', nombre: rien.size - avant });
-    d.journal.ecrire({ evenement: 'planificateur', detail: 'soir fini', nombre: envoyes });
+    // Un soir sans texte : « soir fini » seulement si le tour a fait quelque chose (revue de code 2, G ; plus haut).
+    if (etat === 'texte' || envoyes > 0 || rien.size > avant) {
+      d.journal.ecrire({ evenement: 'planificateur', detail: 'soir fini', nombre: envoyes });
+    }
   }
 
   /** Lit le calendrier : un texte s'ouvre-t-il à 18h le jour civil `jour` ? Garde la lecture réussie (en tête) ; rend null
@@ -524,7 +553,10 @@ export function creerPlanificateur(d: DependancesPlanificateur): Planificateur {
       lecture = { jour, ouvre };
       return ouvre;
     } catch (e) {
-      d.journal.ecrire({ evenement: 'erreur', ...(dansLeCreneau ? { detail: 'creneau' as const } : {}), erreur: typeErreur(e) });
+      // Une ligne par jour pour la lecture de la journée, une par soir pour celle du créneau (revue de code, constat 8).
+      if (premiereErreur(jour, dansLeCreneau ? 'creneau' : 'journee')) {
+        d.journal.ecrire({ evenement: 'erreur', ...(dansLeCreneau ? { detail: 'creneau' as const } : {}), erreur: typeErreur(e) });
+      }
       return null;
     }
   }

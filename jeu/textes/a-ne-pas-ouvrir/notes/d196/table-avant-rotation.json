@@ -640,15 +640,15 @@
    "sujet": "Suspendre l'allocation chômage sur des indices de fraude"
   },
   {
-   "scrutin": 7880,
-   "tension": "EP",
-   "sens": 0,
+   "scrutin": null,
+   "tension": "P",
+   "sens": 1,
    "issue": "adopte",
-   "commission": "commission des affaires culturelles et de l'éducation",
-   "sujet": "Repli de la version 4 (Game design, 1er janvier 2027) : échange des jours 32 et 33 sur la table d'avant la version 4 ; reprend la case du jour 33. Sport professionnel : amendement après l'article 9",
+   "commission": "à déterminer (fenêtre de 24 mois) ter",
+   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
    "supprimer": false,
-   "etat": "candidat, à lire",
-   "confiance": "moyenne",
+   "etat": "à pourvoir",
+   "confiance": "basse",
    "objet": "amendement",
    "formes": [
     "objet:amendement"
@@ -657,14 +657,14 @@
    "rang": 32
   },
   {
-   "scrutin": null,
-   "tension": "P",
-   "sens": 1,
+   "scrutin": 3534,
+   "tension": "EP",
+   "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 24 mois) ter",
-   "sujet": "Repli de la version 4 (Game design, 1er janvier 2027) : échange des jours 32 et 33 sur la table d'avant la version 4 ; reprend la case du jour 32. À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "commission": "commission des affaires sociales",
+   "sujet": "Candidat corrigé le 1er janvier 2027 (passe 41) : piste 3534 (sécurité sociale 2026, première lecture, amendement à l'article 11), sort final à établir (D-073 point 7). L'ancien candidat 7880 est écarté deux fois à la lecture (il se lit « indépendance ou ouverture »). Ancien sujet : Sport professionnel : amendement après l'article 9",
    "supprimer": false,
-   "etat": "à pourvoir",
+   "etat": "candidat, à lire",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
