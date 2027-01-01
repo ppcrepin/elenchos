@@ -1,0 +1,35 @@
+# Liste de prudence, 1er janvier 2027 (Contenu) : personnes déclarées ou pressenties à la présidentielle 2027.
+# Ce n'est PAS la liste datée des candidatures déclarées (à tenir par Contenu, partie B.3 c de Juridique), encore à faire,
+# ni la liste officielle (Conseil constitutionnel, après les parrainages). Faite de mémoire (connaissance jusqu'à mi-2026)
+# et de résumés de recherche non vérifiés (les sites de presse ne sont pas joignables depuis la session).
+# Elle sert au crible (stock_lp.py) : un orateur qui y figure n'est pas compté. Mieux vaut trop large que trop étroite.
+# Format : « Prénom Nom », comme l'AMO les écrit (outils/debats.py).
+Marine Le Pen
+Fabien Roussel
+Nicolas Dupont-Aignan
+François Ruffin
+Clémentine Autain
+Éric Ciotti
+Olivier Faure
+Delphine Batho
+Gabriel Attal
+Gérald Darmanin
+Bruno Retailleau
+Édouard Philippe
+Jean-Luc Mélenchon
+Raphaël Glucksmann
+Marine Tondelier
+David Lisnard
+Dominique de Villepin
+Xavier Bertrand
+Laurent Wauquiez
+Sarah Knafo
+Éric Zemmour
+Jordan Bardella
+Marion Maréchal
+Nathalie Arthaud
+Philippe Poutou
+Natacha Polony
+François Hollande
+Bernard Cazeneuve
+Lucie Castets

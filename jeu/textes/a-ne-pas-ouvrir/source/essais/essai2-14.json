@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-14",
+ "role": "jour",
+ "rang": null,
+ "titre": "Supprimer l'article sur les pesticides près de l'eau potable",
+ "lignes": [
+  "Autour des points de pompage d'eau potable, des plans d'action seraient obligatoires.",
+  "Près des plus menacés, l'État limiterait ou interdirait engrais et pesticides avant 2030.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "P",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Droite Républicaine",
+  "nom": "Nicolas Tryzna",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-02-12",
+  "suite": "texte_retire",
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 5359
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/5359",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Traiter l'eau coûte plus cher qu'aider les agriculteurs à changer de pratiques.",
+   "depute": {
+    "nom": "Mathilde Hignet",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N148",
+    "date": "2026-02-12",
+    "extrait": "Nous sommes évidemment contre ces amendements de suppression.J’ai une pensée pour les membres de la commission locale de l’eau du bassin de la Vilaine, qui se sont réunis ce matin dans ma circonscription, à Laillé, sous la protection des gendarmes, pour ne pas céder aux pressions de certains syndicats agricoles. (Applaudissements sur les bancs du groupe LFI-NFP et sur plusieurs bancs des groupes EcoS et GDR. – Mme Chantal Jourdan applaudit également.) Alors qu’ils ont travaillé sérieusement pendant trois ans avec tous les acteurs, dont les agriculteurs, sur un schéma d’aménagement et de gestion de l’eau (Sage) ambitieux pour protéger la qualité de l’eau, leur travail est balayé en un instant par l’annonce, par le premier ministre, d’un moratoire sur l’eau.En Ille-et-Vilaine, 97 % des masses d’eau sont en mauvais état. Il est plus coûteux pour la collectivité de traiter l’eau pour la rendre potable que d’accompagner les agriculteurs et agricultrices à changer de pratiques. (Applaudissements sur les bancs du groupe LFI-NFP. – M. le rapporteur applaudit également.)Renforcer la loi pour protéger les captages d’eau, c’est protéger la population mais aussi les agriculteurs et agricultrices qui utilisent des pesticides et sont toujours plus nombreux à tomber malades. (Applaudissements sur les bancs du groupe LFI-NFP. – MM. Benjamin Lucas-Lundy et Marcellin Nadeau applaudissent également.)Arrêtez de faire croire que vous protégez les intérêts des agriculteurs et des agricultrices qua"
+   },
+   "_proximite": 0.62,
+   "_paragraphe": "4015386"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "On interdit d'avance et en bloc, sans évaluer d'abord les effets.",
+   "depute": {
+    "nom": "Lionel Duparay",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N147",
+    "date": "2026-02-12",
+    "extrait": "Nous proposons de supprimer l’article 1er, parce qu’il modifie en profondeur le cadre juridique applicable aux aires d’alimentation des captages. Il renforce de manière très significative les obligations qui pèsent sur les collectivités territoriales et les acteurs économiques, notamment les professionnels agricoles, durement touchés par ailleurs.Bien entendu, nous en convenons tous ici, il est indispensable de préserver durablement la qualité de la ressource en eau. Mais les dispositions proposées procèdent d’une logique excessivement prescriptive et uniforme, qui ne tient pas compte de la diversité des situations locales, des dynamiques territoriales existantes ni des démarches volontaires déjà engagées par de nombreux acteurs, de manière concertée et collaborative.En substituant des obligations automatiques à des dispositifs jusqu’alors fondés sur la concertation et l’adaptation locale, l’article 1er risque de fragiliser l’acceptabilité des politiques de protection des captages, de susciter des contentieux et de compromettre l’adhésion des acteurs concernés, pourtant indispensable à leur efficacité. Or, dans bien des cas, l’adhésion et l’acceptabilité constituent des leviers plus efficaces que la contrainte pour atteindre les objectifs fixés.Par ailleurs, l’instauration d’interdictions générales et anticipées, notamment en matière d’utilisation d’intrants agricoles, sans évaluation préalable de leurs impacts économiques, techniques et sociaux, fait peser un risque importan"
+   },
+   "_proximite": 0.14,
+   "_paragraphe": "4017734"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Près de vingt millions de personnes ont bu une eau hors normes.",
+   "depute": {
+    "nom": "Julie Laernoes",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N147",
+    "date": "2026-02-12",
+    "extrait": "L’été 2025 a été marqué par une mobilisation citoyenne sans précédent : plus de 2 millions de Françaises et de Français, angoissés à l’idée que l’eau du robinet puisse les empoisonner, ont signé la pétition contre la loi Duplomb. De la Bretagne aux Ardennes, des Vosges à la Nouvelle-Aquitaine, des millions de citoyennes et de citoyens se lèvent aujourd’hui pour défendre un droit fondamental : celui de boire une eau saine.« Je veux pouvoir boire l’eau du robinet en toute confiance, et que mes enfants et leurs enfants puissent faire de même » : ces mots sont prononcés partout en France. Je pense, en particulier, au rassemblement de militants qui s’est tenu hier devant l’usine de l’eau du Plessis-Pas-Brunet, à Nort-sur-Erdre, dans la circonscription de M. Raux.Agriculteurs biologiques, pêcheurs, familles, élus locaux, victimes des pesticides, tous expriment une angoisse simple, profonde et partagée : l’eau que nous buvons empoisonne nos vies. Cette inquiétude ne relève pas du fantasme. Elle repose sur des faits, rien que des faits, des faits scientifiques. Les contaminations de notre eau potable sont de plus en plus documentées. Les données sont implacables : en 2024, près de 20 millions de personnes ont consommé au moins une fois une eau non conforme aux normes en matière de pesticides.Depuis 1980, plus de 14 000 captages ont été fermés en France, dont des milliers à cause de pollutions agricoles. Fin 2025, l’Agence nationale de sécurité sanitaire de l’alimentation, de l’enviro"
+   },
+   "_proximite": 0.75,
+   "_paragraphe": "4015625"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Interdire sans financer la recherche de produits de remplacement est une hérésie.",
+   "depute": {
+    "nom": "Sébastien Humbert",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N147",
+    "date": "2026-02-12",
+    "extrait": "Interdire les produits phytosanitaires sans donner les moyens requis à la recherche de produits de substitution est une hérésie. La littérature scientifique considère qu’une quinzaine d’années est nécessaire pour découvrir et commercialiser une nouvelle molécule.Actuellement, 53 % des aires d’alimentation des captages d’eau potable sont couvertes par des diagnostics territoriaux des pressions et émissions agricoles, afin de déterminer précisément l’impact des activités agricoles sur la qualité de l’eau. Traduction concrète des efforts considérables entrepris par le monde agricole, entre 2000 et 2020, on a constaté une baisse de 61 % de la présence d’azote ammoniacal dans l’eau, et de 53 % de celle de phosphore."
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "4016823"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

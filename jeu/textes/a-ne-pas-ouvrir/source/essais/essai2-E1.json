@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-E1",
+ "role": "reserve",
+ "rang": null,
+ "titre": "Appareils mobiles activés à distance pour écouter et filmer",
+ "lignes": [
+  "Les enquêteurs pourraient activer à distance micro et caméra d'un téléphone, par exemple.",
+  "Ce serait réservé aux affaires graves de crime organisé, trafic de drogue ou meurtre.",
+  "Faute d'autre moyen, un juge l'autoriserait pour un mois ou six mois au plus selon le cas."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Rassemblement National",
+  "nom": "Michaël Taverne",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-03-24",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 1161
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/1161",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Même des appareils de santé ou intimes pourraient être activés à distance.",
+   "depute": {
+    "nom": "Sandra Regol",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N143",
+    "date": "2025-03-24",
+    "extrait": "Monsieur le ministre, monsieur le rapporteur, j’ai bien noté toutes les restrictions que vous apportiez sur la durée et le cadre judiciaire de ces écoutes, dont vous rappelez le caractère exceptionnel.Toutefois, je ne vous ai pas entendus évoquer l’exclusion de certains appareils pouvant être activés à distance, comme les appareils de santé ou à usage intime. C’est pourtant la typologie des appareils qui a fondé la censure du Conseil constitutionnel.Il s’agit de faire respecter l’équilibre entre, d’un côté, les besoins des policiers et de l’enquête et, de l’autre, le droit, qui nous protège toutes et tous. Aux députés du Rassemblement national, qui nous accusent de faire durer les débats, je rappelle qu’il est essentiel de défendre les droits des citoyens. S’il n’y avait pas la gauche et les écologistes pour faire un rappel au droit à chaque moment, votre loi ressemblerait à Mad Max et les Français n’auraient plus aucun droit qui les protège.Malheureusement, vous êtes très nombreux – il est vrai que la coalition présidentielle s’appuie beaucoup sur vous. (Exclamations sur quelques bancs du groupe RN.) Heureusement, les Français peuvent compter sur une gauche toujours vivante pour rappeler le cadre du droit et faire sévir le Conseil constitutionnel lorsque les lois vont trop loin. (M. Maxime Laisney applaudit.)"
+   },
+   "_proximite": 0.62,
+   "_paragraphe": "3680163"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Seul ce qui sert l'enquête serait retranscrit, pas la vie privée.",
+   "depute": {
+    "nom": "Sébastien Huyghe",
+    "feminin": false,
+    "groupe": "Ensemble pour la République",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N143",
+    "date": "2025-03-24",
+    "extrait": "Il tend à rétablir l’article 15 quater en encadrant fortement les dispositions qu’il prévoit afin d’apporter des garanties procédurales.Le recours à l’activation à distance est conditionné aux nécessités de l’enquête ou de l’instruction, tenant à l’impossibilité d’identifier les lieux où pourrait être placé un dispositif d’enregistrement ou aux risques d’atteinte à la vie et à l’intégrité physique des enquêteurs. De plus, le recours à ce procédé est limité aux infractions du haut du spectre. L’autorisation est accordée par ordonnance écrite et motivée du juge des libertés et de la détention, pour une durée maximale de quinze jours, renouvelable une fois, dans le cadre de l’enquête de flagrance ou préliminaire, et de deux mois, renouvelable jusqu’à six mois, dans le cadre de l’information judiciaire. Seules les données utiles à la manifestation de la vérité feront l’objet d’une retranscription et seront versées au dossier, les séquences relatives à la vie privée ou étrangères aux infractions visées ne seront pas concernées. Enfin, le recours à ce procédé est interdit s’il vise certains lieux protégés. Vous le voyez, toutes les garanties de protection de la vie privée ont été apportées."
+   },
+   "_proximite": 0.43,
+   "_paragraphe": "3680032"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Le Conseil constitutionnel a déjà censuré une mesure presque identique.",
+   "depute": {
+    "nom": "Gabrielle Cathala",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N143",
+    "date": "2025-03-24",
+    "extrait": "Comme vous l’avez dit, monsieur le rapporteur, il s’agit de techniques particulièrement intrusives. Les articles 15 ter et 15 quater tendent à autoriser la police à activer à distance des caméras et micros d’appareils, notamment de téléphones et d’ordinateurs, pour espionner des personnes qui appartiendraient au haut du spectre – en réalité, nous n’en savons rien, car ces dispositifs pourraient servir à espionner n’importe qui.Nous avons obtenu la suppression de ces articles en commission, de nombreux collègues s’étant montrés sensibles à l’argument selon lequel le Conseil constitutionnel, saisi par notre groupe, avait censuré en 2023 une disposition quasi identique. C’est d’ailleurs cette disposition particulièrement attentatoire aux libertés fondamentales qui nous avait poussés à voter contre la loi d’orientation et de programmation du ministère de la justice de M. Dupond-Moretti. Le Conseil constitutionnel a souligné que cette disposition constituait une « atteinte particulièrement importante » à l’article 2 de la Déclaration des droits de l’homme et du citoyen, dont découle le droit au respect de la vie privée.L’article 15 quater légalise les logiciels espions, tels que Pegasus, développé par NSG Group, ou ceux qui sont développés par la société Paragon, qui pourront infiltrer les systèmes et se fonder sur la compromission des systèmes informatiques pour espionner un large spectre de personnes.Nous invitons donc l’ensemble des collègues à voter contre le rétablissement de"
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "3680016"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Face à des criminels qui séquestrent et tuent, il faut ces moyens.",
+   "depute": {
+    "nom": "Michaël Taverne",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N143",
+    "date": "2025-03-24",
+    "extrait": "Il vise à rétablir l’article 15 quater. Les policiers qui luttent contre la criminalité organisée n’ont pas à revenir au XIXe siècle à cause de la gauche. (Exclamations sur les bancs du groupe LFI-NFP.)La gauche est contre la vidéoprotection, contre les drones, contre les quartiers de sécurité, contre les techniques spéciales d’enquête, contre le dossier coffre. Elle s’oppose maintenant à l’activation à distance des appareils électroniques aux fins d’enregistrement, alors que les écoutes sont systématiquement réalisées sous le contrôle d’un juge.Si on veut lutter efficacement contre la criminalité organisée, il faut s’en donner les moyens. Je rappelle que nous parlons du haut du spectre, d’individus qui mettent des contrats sur la tête des autres, font du trafic d’armes, séquestrent et tuent. Si vous empêchez les policiers d’utiliser la technologie, comme les y autorisent pourtant 90 % des pays occidentaux et développés, nous n’arriverons jamais à lutter contre ces groupes.Ces dispositions ne feront pas l’objet d’une censure du Conseil constitutionnel car elles sont relativement encadrées, notamment grâce au travail de rédaction du Sénat. La logique même nous impose de donner aux policiers des moyens d’interpeller ces organisations criminelles et de protéger la société. Il faut donc voter ces amendements qui tendent à rétablir l’article 15 quater. (Applaudissements sur les bancs des groupes RN et UDR.)"
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "3680028"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

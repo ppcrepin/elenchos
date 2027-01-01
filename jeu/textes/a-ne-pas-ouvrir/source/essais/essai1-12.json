@@ -1,0 +1,116 @@
+{
+ "id": "ESSAI1-12",
+ "role": "jour",
+ "rang": null,
+ "titre": "PFAS interdits dans les cosmétiques et les vêtements",
+ "lignes": [
+  "Ces substances chimiques très résistantes seraient interdites dès 2026, sauf exceptions.",
+  "Les usines qui en rejettent dans l'eau paieraient pour cela et devraient en rejeter moins.",
+  "L'eau du robinet serait analysée pour un plus grand nombre de ces substances."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Écolo-NUPES",
+  "nom": "Nicolas Thierry",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "definitif",
+  "date": "2025-02-20",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 852
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/852",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Pour des cosmétiques ou des habits, inutile de prendre ce risque.",
+   "depute": {
+    "nom": "Cyrille Isaac-Sibille",
+    "feminin": false,
+    "groupe": "Dem",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N110",
+    "date": "2025-02-20",
+    "extrait": "L’article 1er revêt une importance particulière : il interdit les usages de Pfas que je qualifiais de futiles dans mon rapport du 27 mars 2024. Dans les produits de fart, les produits textiles et les cosmétiques, on peut très bien s’en passer. D’ailleurs, les industriels que j’ai auditionnés se disent prêts à modifier leurs processus de production en conséquence. Ainsi, les industriels de la filière cosmétique, pourtant attaqués aux États-Unis à cause de la présence de Pfas dans leurs produits, m’ont dit avoir compris le message que nous envoyons grâce à cet article 1er – c’est dire son importance – et modifié leurs procédés de fabrication pour qu’ils n’en contiennent plus. Cependant, d’autres Pfas sont essentiels, notamment pour la santé ou la transition énergétique : ceux-là doivent être conservés et contrôlés."
+   },
+   "_proximite": 0.2,
+   "_paragraphe": "3639655"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "On interdit en bloc, même ce qui est sans danger.",
+   "depute": {
+    "nom": "Philippe Juvin",
+    "feminin": false,
+    "groupe": "DR",
+    "elision": false
+   },
+   "source": null,
+   "_proximite": 0,
+   "_paragraphe": null
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Ce texte va faire fermer des usines en France.",
+   "depute": {
+    "nom": "Emeric Salmon",
+    "feminin": false,
+    "groupe": "RN",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N110",
+    "date": "2025-02-20",
+    "extrait": "Il s’agit d’un sujet primordial. Arrêtons de mettre des bâtons dans les roues des industriels par ce type de réglementation ! Prétendre promouvoir ainsi la réindustrialisation de la France n’est pas acceptable.Ensuite, cette proposition de loi ne présente aucun caractère scientifique. Comme l’a rappelé mon collègue Pierre Meurin, toutes les données qui y figurent en matière d’indices ou de montants relèvent du pifomètre. Par un amendement de notre collègue Frédéric-Pierre Vos, nous avons voulu renforcer le caractère scientifique du texte pour tenir compte de la valeur toxicologique des Pfas. Malheureusement, cet amendement a été jugé irrecevable.Enfin, permettez-moi d’aborder un dernier point important, que vous ne cachez même pas, monsieur le rapporteur, puisque vous avez déclaré dans la presse et sur différents médias que ce texte constituait une première étape – je vous reconnais au moins cette honnêteté. Vous voulez fixer un premier cran, pour ne plus revenir en arrière. Je regrette la naïveté du bloc central, qui ne comprend pas que nous ne pourrons plus revenir en arrière une fois cette première étape franchie. (M. Mathieu Lefèvre s’exclame.) Le palier suivant consistera à interdire tous les Pfas de façon globale, quelle que soit leur dangerosité. Or c’est précisément ce que nous déplorons. Certes, certaines substances sont dangereuses et il importe d’en connaître la valeur toxicologique. Néanmoins, il existe aussi des Pfas inoffensifs et utiles. Par conséquent, ce prem"
+   },
+   "_proximite": 0.4,
+   "_paragraphe": "3640368"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Ces polluants éternels sont déjà partout, jusque dans nos assiettes.",
+   "depute": {
+    "nom": "Édouard Bénard",
+    "feminin": false,
+    "groupe": "GDR",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N110",
+    "date": "2025-02-20",
+    "extrait": "Nous tenons tout d’abord à remercier le rapporteur Nicolas Thierry et nos collègues du groupe écologiste de proposer aujourd’hui, avec ce texte, que la France prenne enfin les devants en Europe dans la lutte contre les Pfas.Largement utilisée depuis les années cinquante dans une grande diversité de produits de consommation courante, cette grande famille de substances représente une menace réelle pour la santé humaine et pour l’environnement. Ces polluants éternels se sont accumulés partout, dans l’air que nous respirons, dans l’eau que nous consommons, dans nos aliments, dans les sols…La première certitude est leur niveau de toxicité. La connaissance scientifique, encore partielle, progresse rapidement, et ses conclusions sont sans appel : les liens avec une série de pathologies graves sont désormais bien documentés. Responsables de cancers des testicules et du rein, d’affections du foie, de maladies thyroïdiennes, les Pfas sont encore suspectés d’être impliqués dans le développement d’autres affections telles que le cancer du sein, le diabète, l’endométriose ou la puberté précoce.La seconde certitude est que l’ensemble de la population française y est exposée à des niveaux variables. Nous devrons attendre les résultats de la nouvelle étude en cours, mais l’étude Esteban publiée en 2019 par Santé publique France a montré que, sur dix-sept Pfas, sept étaient régulièrement quantifiés chez les adultes et six chez les enfants. Le PFOA et le PFOS sont, quant à eux, présents chez t"
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "3640070"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

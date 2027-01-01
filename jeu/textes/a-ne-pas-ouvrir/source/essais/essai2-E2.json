@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-E2",
+ "role": "reserve",
+ "rang": null,
+ "titre": "Pétrole et gaz outre-mer, rouvrir recherche et exploitation",
+ "lignes": [
+  "Depuis 2017, la loi interdit de chercher de nouveaux gisements de pétrole ou de gaz.",
+  "L'interdiction serait levée en Guyane et dans les autres régions d'outre-mer.",
+  "La région pourrait y accorder des permis de chercher, puis d'exploiter, pétrole et gaz."
+ ],
+ "tension": "P",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "Rassemblement des démocrates, progressistes et indépendants",
+  "nom": "Georges Patient",
+  "type": "senateur",
+  "depot": null
+ },
+ "vote": {
+  "objet": "article",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-06-11",
+  "suite": "texte_tombe",
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7386
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7386",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Mieux vaut prendre le risque de décider que subir sans fin l'inaction.",
+   "depute": {
+    "nom": "Davy Rimane",
+    "feminin": false,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N268",
+    "date": "2026-06-11",
+    "extrait": "Je vais vous faire une confidence. Lorsque je suis arrivé dans cet hémicycle en 2022, je pensais que nos désaccords porteraient sur les solutions. Je découvre année après année que la discrimination prend naissance dans l’action politique et que c’est en ces lieux qu’elle fait son lit. Nous avons perdu de vue que nous sommes ici pour apporter des réponses aux problèmes de nos concitoyens. En ce jour, je suis en rupture, mais aligné. En rupture avec l’hypocrisie qui prédomine sur les bancs de cette assemblée et avec ceux qui se drapent avec complaisance dans une vertu complètement hors sol. Aligné avec ce qui m’anime : la défense de ceux qui, à des milliers de kilomètres d’ici, attendent, dans des conditions de vie souvent indignes, que leur situation évolue.On nous explique que voter ce texte serait une faute écologique. Permettez-moi de poser une question simple : qui a construit sa prospérité pendant deux siècles grâce au charbon, au pétrole et au gaz ? Pas la Guyane. Mais les pauvres doivent rester verts, n’est-ce pas ? Le réchauffement climatique est une réalité ; personne ici ne le conteste, certainement pas nous, Guyanais, qui vivons sur une terre qui abrite l’un des plus grands massifs forestiers de la planète. Mais il existe une différence entre l’écologie et l’injustice. L’écologie, c’est réduire les émissions. L’injustice, c’est demander les mêmes efforts à ceux qui ont bâti leur richesse grâce aux énergies fossiles et à ceux qui n’ont jamais eu accès au même niveau"
+   },
+   "_proximite": 0.78,
+   "_paragraphe": "4119863"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "S'interdire de forer et importer de loin n'aide en rien le climat.",
+   "depute": {
+    "nom": "Matthieu Bloch",
+    "feminin": false,
+    "groupe": "Union des droites pour la République",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N268",
+    "date": "2026-06-11",
+    "extrait": "Ce débat nous offre un moment de vérité. Nous avons pu assister, lors de l’examen du texte en commission, à la continuation de la très mauvaise tambouille de 2024, qui aura fait perdre encore trois ans à notre pays. Nous avons vu La France insoumise, les écologistes, les socialistes et les macronistes voter ensemble pour supprimer l’article 1er de ce texte : la gauche idéologique et l’extrême centre dans le même bateau, unis par le même réflexe.Je veux toutefois, sans sectarisme, saluer le travail du collègue Jean-Victor Castor. En tant que rapporteur, il a essayé, patiemment, d’expliquer aux collègues de son propre camp politique, malheureusement imperméables à ses arguments, que la réalité de la Guyane n’est pas une abstraction écologique : c’est une crise sociale permanente, un enclavement organisé, une dépendance entretenue. Quelle a été leur réponse ? Des amendements de suppression, votés à l’unisson. Voilà la bien-pensance à l’œuvre ! Ce qui rend ce vote proprement scandaleux est que ce texte ne propose pas d’ouvrir des plateformes pétrolières demain matin, mais de rouvrir juridiquement la possibilité d’explorer et d’évaluer – bref, de savoir. Cette possibilité n’a rien d’irréversible ni d’automatique ; elle sera soumise à des procédures de contrôle. Mais, visiblement, même le droit de savoir est de trop.Dans les années 1970, on disait : « En France, on n’a pas de pétrole, mais on a des idées ». En 2026, on peut dire : « En France, on a peut-être du pétrole, mais la gau"
+   },
+   "_proximite": 0.43,
+   "_paragraphe": "4120040"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "La nature guyanaise subirait des dégâts graves et irréversibles.",
+   "depute": {
+    "nom": "Karim Benbrahim",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N268",
+    "date": "2026-06-11",
+    "extrait": "Les manifestations du dérèglement climatique s’enchaînent. Elles se succèdent à une fréquence croissante et leur intensité se fait de plus en plus forte. Nous avons tous en mémoire le passage de l’ouragan Chido à Mayotte ; et l’intensification, annoncée par les météorologues, du phénomène El Niño aura un impact dévastateur sur tous les territoires ultramarins. Dans notre pays, ce sont les territoires d’outre-mer qui sont les plus exposés aux conséquences de la surexploitation des énergies fossiles.Les scientifiques sont formels : pour gagner le combat contre le dérèglement climatique, il faut s’abstenir d’exploiter tous les gisements fossiles. Le consensus scientifique établit qu’il faut laisser entre 60 et 90 % des énergies fossiles dans le sol. L’Agence internationale de l’énergie (AIE) elle-même, qui n’est pourtant pas hostile au pétrole, le dit très clairement : pour atteindre la neutralité carbone en 2050 et limiter le réchauffement climatique à 1,5 oC, objectif désormais quasi inatteignable, il ne faut plus développer de nouveaux champs pétroliers et gaziers. Ouvrir de nouvelles exploitations entraîne l’augmentation de notre consommation de carbone. Il y a déjà trop de gisements exploités ; en exploiter davantage ne fera qu’aggraver nos difficultés.La crise énergétique que nous connaissons rappelle aussi l’impératif de réduire notre consommation de pétrole et de gaz. Il ne peut y avoir de souveraineté sans rompre avec notre addiction aux énergies fossiles. La loi Hulot "
+   },
+   "_proximite": 0.33,
+   "_paragraphe": "4120504"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Misons sur les technologies d'avenir, pas sur un modèle du passé.",
+   "depute": {
+    "nom": "Olga Givernet",
+    "feminin": true,
+    "groupe": "Ensemble pour la République",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N268",
+    "date": "2026-06-11",
+    "extrait": "Je veux d’abord reconnaître la sincérité des préoccupations qui ont conduit au dépôt de cette proposition de loi. Derrière ce texte, il y a une ambition que personne ici ne peut contester : celle d’ouvrir davantage de perspectives économiques pour les territoires ultramarins. Elle exprime une interrogation légitime sur notre souveraineté énergétique dans un contexte international devenu instable.Ces préoccupations méritent d’être entendues, mais c’est précisément parce qu’elles sont sérieuses que nous devons nous demander si la réponse proposée est bien la bonne. Voulons-nous revenir sur le choix qu’a fait la France, en 2017, d’interdire la recherche et l’exploration des hydrocarbures sur son territoire ? Les effets du dérèglement climatique sont déjà visibles partout et plus encore dans les outre-mer et les territoires vulnérables. Ce texte nous engagerait dans une direction inverse de celle que nous devons suivre. Il nous propose en effet de rouvrir la porte à de nouveaux projets pétroliers et gaziers, à l’heure même où la communauté scientifique nous appelle à réduire notre dépendance aux énergies fossiles.Certains voudraient réduire ce débat au seul sujet de l’exploration. Or l’impact est beaucoup plus large, puisque l’exploration n’est pas une fin en soi – derrière elle, il y a toujours une perspective d’exploitation. Et cette dernière n’est pas la réponse à nos enjeux de souveraineté énergétique. Les perspectives économiques avancées pour justifier cette proposition de "
+   },
+   "_proximite": 0.8,
+   "_paragraphe": "4120058"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

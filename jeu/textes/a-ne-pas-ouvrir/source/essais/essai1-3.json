@@ -1,0 +1,117 @@
+{
+ "id": "ESSAI1-3",
+ "role": "jour",
+ "rang": null,
+ "titre": "Exporter le CO2 des usines pour le stocker sous la mer",
+ "lignes": [
+  "Le CO2 capté à la sortie des usines pourrait être envoyé dans d'autres pays.",
+  "Ces pays le stockeraient dans des roches profondes, sous le fond de la mer.",
+  "La France ratifierait pour cela une modification d'un traité sur la pollution des mers."
+ ],
+ "tension": "P",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "type": "gouvernement",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "definitif",
+  "date": "2025-06-17",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 2460
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/2460",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Rien ne garantit que le gaz reste enfermé à long terme.",
+   "depute": {
+    "nom": "Sabrina Sebaihi",
+    "feminin": true,
+    "groupe": "EcoS",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N244",
+    "date": "2025-06-17",
+    "extrait": "Si nous sommes encore ici en cette fin de journée, c’est parce qu’un gouvernement obstiné veut nous forcer la main sur un texte que cette assemblée a rejeté à juste titre. Permettez-moi, au nom du groupe Écologiste et social, de redire avec fermeté que nous voterons contre ce texte.La semaine dernière, Emmanuel Macron accueillait le monde, à Nice, pour la grande conférence des Nations unies pour l’océan. Il y a promis une révolution bleue, des mers préservées et un élan planétaire pour la biodiversité marine. Dans le même temps, on nous sert pourtant ici une ratification allant exactement dans le sens inverse : elle transforme nos océans en poubelles invisibles pour le CO2 industriel.Tout le cynisme de la Macronie est là : sanctuariser l’océan au micro, et le sacrifier sous les tuyaux. D’un côté, s’afficher en champion du climat, de l’autre, signer un chèque en blanc aux gros pollueurs pour qu’ils continuent à cracher du carbone tout en promettant de le cacher au fond de l’eau. Derrière votre rhétorique de la neutralité carbone se cache une véritable imposture, car cette neutralité ne vaut qui si l’on diminue en priorité les émissions à la source, avant de songer à les compenser ou à les enfouir.Ce projet de ratification, pourtant, autorise les gros pollueurs à poursuivre leurs rejets de CO2 industriel dans l’atmosphère en se retranchant derrière le prétendu miracle technique du captage et du stockage – au moyen d’un procédé coûteux et énergivore, comme le Giec, notamment, l’"
+   },
+   "_proximite": 0.43,
+   "_paragraphe": "3799471"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "La technique est au point, la Norvège en stocke depuis 1996.",
+   "depute": {
+    "nom": "Xavier Lacombe",
+    "feminin": false,
+    "groupe": "HOR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N244",
+    "date": "2025-06-17",
+    "extrait": "Nous avons déjà examiné ce texte à plusieurs reprises, ici comme en commission. La version sur laquelle nous devons voter est identique à celle débattue en première lecture le 10 avril dernier. Il s’agit donc d’adopter définitivement ce texte, dans le prolongement des conclusions de la commission mixte paritaire.Même si le rapporteur l’a déjà très bien fait, je souhaite rappeler brièvement le contexte dans lequel s’inscrit ce texte : le protocole de Londres de 1996, conclu sous l’égide de l’Organisation maritime internationale, interdit par principe le rejet de déchets en mer, sauf exceptions strictement encadrées. Une première évolution est intervenue en 2006, avec l’autorisation du stockage sous-marin de CO2. En 2009, la résolution LP.3(4), objet du présent projet de loi, a autorisé le transfert transfrontalier de CO2 capté pour séquestration géologique.Ratifier cette résolution est devenu indispensable. La lutte contre le changement climatique se heurte à des émissions dites incompressibles – notamment dans la sidérurgie, la fabrication de ciment ou de chaux et la chimie lourde – pour lesquelles il n’existe pas encore d’alternative technologique à grande échelle.Pour atteindre la neutralité carbone à l’horizon 2050, nous devons activer tous les leviers : la sobriété, l’électrification, la préservation des puits naturels sont essentielles, mais ne suffisent pas à traiter les émissions résiduelles. C’est là que le procédé de captage et de stockage du carbone prend tout son s"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3798599"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Sans ça, nos usines risquent de partir ailleurs en Europe.",
+   "depute": {
+    "nom": "Alexandra Masson",
+    "feminin": true,
+    "groupe": "RN",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N244",
+    "date": "2025-06-17",
+    "extrait": "Le projet de loi visant à ratifier l’amendement à l’article 6 du protocole de Londres de 1996 a été présenté comme un pas en avant pour la protection du climat. Au cours de nos débats en commission des affaires étrangères, comme en CMP, il est pourtant apparu évident qu’il ne fallait pas se laisser tromper par des discours simplistes. Derrière cette proposition de ratification se cache en effet une réalité : la banalisation de l’immersion de déchets au fond des mers.Cet amendement du protocole de Londres autorise l’exportation du CO2 liquéfié vers des pays capables de le stocker dans les fonds marins. En d’autres termes, faute d’avoir développé ses propres capacités de stockage, la France s’apprête à envoyer ses émissions de CO2 sous les océans en dehors de son espace maritime. Ce qui est présenté comme une solution propre est, en réalité, une manière déguisée de repousser le problème hors de nos frontières, dans les profondeurs de la mer.Tout cela relève aussi d’un manque criant de stratégie nationale : le pays aurait dû depuis longtemps investir dans des plateformes offshore sur ses propres espaces. Les océans ne doivent pas devenir des zones où l’on enfouit ce que l’on ne sait plus gérer sur terre. Les fonds marins abritent en effet une biodiversité précieuse, fragile, souvent encore méconnue et essentielle à l’équilibre de la planète.Au lendemain de la conférence des Nations unies sur l’océan, qui s’est déroulée à Nice et à laquelle j’ai participé comme représentante du g"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3798731"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ces stockages vont abîmer des fonds marins déjà fragiles.",
+   "depute": {
+    "nom": "Michel Castellani",
+    "feminin": false,
+    "groupe": "LIOT",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N244",
+    "date": "2025-06-17",
+    "extrait": "Nous devons à nouveau nous prononcer sur un texte que nous avons déjà eu l’occasion d’examiner il y a deux mois. On comprendra donc que les arguments développés à l’époque n’ont pas eu le temps de vieillir et demeurent d’actualité.La convention de Londres de 1972 et le protocole de 1996 constituent le cadre international de prévention de la pollution marine causée par l’immersion des déchets. Cette réglementation, pilotée par l’Organisation maritime internationale, a évolué progressivement pour interdire l’immersion de certaines substances dangereuses et encadrer strictement le rejet en mer d’autres matières résiduelles.Le projet de loi vise, à rebours de cette logique, à autoriser la ratification de la résolution adoptée en 2009, portant amendement à l’article 6 du protocole, afin de permettre l’exportation transfrontalière de flux de dioxyde de carbone en vue de leur séquestration géologique sous-marine. Cette modification a pour but officiel d’offrir une solution supplémentaire à la réduction des émissions de CO2 tout en garantissant, en principe, l’absence d’impact négatif sur les écosystèmes marins.De nombreux pays européens, à l’instar de la Norvège et des Pays-Bas, ont déjà développé des infrastructures permettant ce type de stockage sous-marin.Nous connaissons les arguments des uns et des autres. Certains mettent en avant la nécessité de recourir à cette technique. La France, ne disposant pas de capacités suffisantes de stockage sur le territoire national, pourrait ai"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3798610"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-9",
+ "role": "jour",
+ "rang": null,
+ "titre": "Supprimer les nouveaux usages de l'ADN dans les enquêtes",
+ "lignes": [
+  "L'ADN de crimes anciens ou en série pourrait être comparé à des bases privées étrangères.",
+  "Le fichier ADN viserait d'autres délits, et l'accès policier aux fichiers serait élargi.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "S",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": true,
+  "groupe": "Gauche Démocrate et Républicaine",
+  "nom": "Émeline K/Bidi",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-07-01",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7922
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7922",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Ces outils permettent de neutraliser des tueurs en série et des pédocriminels.",
+   "depute": {
+    "nom": "Laurent Marcangeli",
+    "feminin": false,
+    "groupe": "Horizons & Indépendants",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N002",
+    "date": "2026-07-01",
+    "extrait": "Je ne sais pas quels pays, États-Unis ou autres, sont nos alliés ou nos amis. En revanche, je sais que nous pouvons compter au rang de nos alliés et amis tous les systèmes qui nous permettront de mettre définitivement hors d’état de nuire un pédocriminel, un tueur en série ou une personne qui commet des crimes répétés. (Applaudissements sur les bancs des groupes HOR, RN, EPR et Dem.)Plutôt que de supprimer l’article 3, je vous invite à modifier sa rédaction afin d’éviter, comme vous venez de le dire, de mettre tout dans le même panier. Ne proposez pas sa suppression, car il permet de lutter efficacement contre des criminels en série. C’est aussi simple que ça ! (Applaudissements sur les bancs des groupes HOR, RN, EPR, Dem et UDR.)"
+   },
+   "_proximite": 0.17,
+   "_paragraphe": "4146767"
+  },
+  {
+   "id": "r2",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Un cousin pourrait être impliqué dans une enquête sans avoir jamais consenti.",
+   "depute": {
+    "nom": "Elsa Faucillon",
+    "feminin": true,
+    "groupe": "Gauche Démocrate et Républicaine",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N002",
+    "date": "2026-07-01",
+    "extrait": "Je suis surprise d’entendre des réprobations à l’annonce des amendements de suppression. L’article 3 représente une bascule inédite : il vise à étendre le recours aux données génétiques dans les enquêtes pénales, notamment en légalisant la généalogie génétique d’investigation et en autorisant des comparaisons avec des bases de données étrangères. Nos collègues ont souvent le mot de souveraineté à la bouche ; peut-être devraient-ils ici se rappeler les conséquences que cet article entraînera.Ces dispositions portent une atteinte disproportionnée au respect de la vie privée. Elles risquent d’impliquer dans le cadre d’une enquête des personnes n’ayant jamais consenti à l’utilisation de leurs données génétiques, uniquement en raison de leurs liens familiaux – un cousin, un oncle, une tante pourraient être concernés par l’utilisation ou la recherche de données, alors même qu’ils ne sont pas impliqués.L’article 3 soulève en outre de sérieuses inquiétudes en matière de protection des données personnelles et de souveraineté numérique. Aucune garantie suffisante n’est apportée quant aux conditions de contrôle, de conservation ou d’effacement des données échangées avec des bases étrangères.Même si on peut se dire que ces données sont essentielles pour la poursuite de l’enquête, il faut viser la proportionnalité et s’interroger sur les implications de ces recherches pour la souveraineté numérique et nos libertés individuelles – ce n’est pas une petite question, à plus forte raison dans "
+   },
+   "_proximite": 0.56,
+   "_paragraphe": "4146721"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Les bases utilisées recueillent le consentement éclairé de leurs utilisateurs.",
+   "depute": {
+    "nom": "Natalia Pouzyreff",
+    "feminin": true,
+    "groupe": "Ensemble pour la République",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N002",
+    "date": "2026-07-01",
+    "extrait": "Il s’agit de remonter jusqu’à ces criminels par voie d’enquête, en utilisant les données ADN issues de personnes qui recherchent leurs origines. Les bases de données ADN qui peuvent collaborer avec le FBI sont très bien identifiées et recueillent le consentement éclairé des personnes. Sachez que certaines personnes choisissent de s’inscrire sur ces bases de données, plutôt que sur d’autres, précisément parce qu’elles souhaitent participer à la recherche de criminels. Ce que vous dites est donc complètement aberrant."
+   },
+   "_proximite": 0.67,
+   "_paragraphe": "4146927"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Au vu du nombre d'affaires qu'on pourrait résoudre, cela paraît disproportionné.",
+   "depute": {
+    "nom": "Élisa Martin",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026E1N002",
+    "date": "2026-07-01",
+    "extrait": "L’article 3 comprend au moins deux dispositions problématiques. La première est l’habilitation générale des officiers et agents de police judiciaire (OPJ et APJ) à consulter différents fichiers ; pour notre part, nous sommes favorables à des habilitations spécifiques, concernant tel ou tel type de fichiers – nous y reviendrons. La seconde est le recours à des bases de données étrangères qui recensent l’identité et les caractéristiques génétiques dans le cadre de la généalogie dite récréative – les personnes veulent savoir d’où elles viennent, ce que l’on peut concevoir, sauf que ce procédé est interdit en France. Il est étonnant que l’on veuille autoriser par la loi le recours, dans le cadre pénal, à des dispositifs interdits en France. Si c’est interdit, ce n’est pas pour rien : il s’agit de protéger les personnes et leurs données les plus individuelles et les plus sensibles.Qui plus est, on sollicitera des bases de données étrangères et on utilisera ces informations sans le consentement des personnes – elles ne sauront pas que lorsqu’elles cherchent à savoir, par exemple, si elles viennent de telle ou telle partie du monde, leurs données peuvent être utilisées dans un cadre pénal.Le dispositif cible les cold cases – les affaires anciennes non résolues –, mais paraît manifestement disproportionné par rapport au nombre d’affaires susceptibles d’être résolues ainsi. C’est la raison pour laquelle nous vous invitons à voter pour la suppression de cet article."
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "4146729"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

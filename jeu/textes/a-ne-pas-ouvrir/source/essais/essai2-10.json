@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-10",
+ "role": "jour",
+ "rang": null,
+ "titre": "Supprimer l'article facilitant les réserves d'eau agricoles",
+ "lignes": [
+  "Cet article faciliterait les réserves d'eau pour irriguer et allégerait leurs procédures.",
+  "Si un juge annulait un droit de pomper, l'État pourrait laisser pomper jusqu'à deux ans.",
+  "Cet amendement supprimerait tout l'article qui prévoit ces mesures."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": true,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "nom": "Mathilde Hignet",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2026-05-21",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 6770
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/6770",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Selon les chercheurs, ces réserves aggraveront les risques de sécheresse et d'inondation.",
+   "depute": {
+    "nom": "Anne Stambach-Terrenoir",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N240",
+    "date": "2026-05-21",
+    "extrait": "En commission, Mme la ministre nous a dit vouloir mettre fin à la guerre de l’eau.Selon le haut-commissariat à la stratégie et au plan, d’ici à 2050, plus de 88 % de notre territoire seront soumis chaque été à des tensions sur la ressource en eau. Or l’eau est un bien commun vital pour toutes et tous. La question de savoir comment la partager est donc cruciale.Votre projet est de favoriser les retenues en tous genres, dont les mégabassines, alors que les hydrologues et les chercheurs vous disent tous que c’est une mal-adaptation face au changement climatique (Applaudissements sur quelques bancs du groupe LFI-NFP) et qu’au contraire, ces installations aggraveront les risques de sécheresse mais aussi d’inondations en empêchant l’eau de s’infiltrer dans les sols. Cela rendra les agriculteurs et l’agriculture plus vulnérables encore.En fait, madame la ministre de l’agriculture, les inondations ne sont pas une bonne nouvelle ! Cela ne veut pas dire qu’il y a plus d’eau ! C’est tout de même incroyable d’entendre des choses pareilles ! (Applaudissements sur les bancs du groupe LFI-NFP.)Et tout cela, effectivement, au bénéfice d’à peine 7 % des surfaces agricoles : des monocultures géantes de céréales destinées à nourrir des animaux toujours trop nombreux, pour soutenir une consommation de viande de plus en plus insupportable. (Exclamations sur quelques bancs du groupe EPR.) Bref, vous voulez littéralement maintenir sous perfusion tout le système agro-industriel au détriment de toute"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "4093830"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Ces retenues d'eau servent d'abord à lutter contre les incendies.",
+   "depute": {
+    "nom": "Jean-Pierre Vigier",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N240",
+    "date": "2026-05-21",
+    "extrait": "Ce ne sont pas des mégabassines, on ne pompe pas l’eau dans les nappes, et ces retenues collinaires sont multi-usages – ce mot est très important –, l’usage prioritaire étant la sécurité incendie. Je rappelle qu’en zone de montagne, le réchauffement climatique se traduit par une augmentation des températures de 2 oC, contre 1,4 oC en plaine. Chez moi, où nous subissons des incendies durant l’été, nous sommes bien heureux de disposer de retenues collinaires pour limiter leur progression. Je prends un exemple : grâce à ces retenues, un incendie qui menaçait un village et 200 hectares de terre a été circonscrit sur 80 hectares.Je rappelle en outre, mesdames les ministres, que l’élevage est une activité économique créatrice d’emplois dans nos territoires, notamment en montagne, et qu’il entretient les paysages. En l’absence de retenues collinaires, quid de l’abreuvement et de l’élevage ?Il est important de conserver l’article 5 et d’écarter ces amendements de suppression, parce que nous avons besoin de stocker l’eau, de la restituer et de l’utiliser au moment opportun. (Applaudissements sur les bancs du groupe DR. – M. Jean-René Cazeneuve applaudit également.)"
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "4094704"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Le stockage de l'eau doit progresser, c'est le cœur de l'urgence agricole.",
+   "depute": {
+    "nom": "Philippe Schreck",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N240",
+    "date": "2026-05-21",
+    "extrait": "Nous avons besoin de progresser en matière de stockage de l’eau car nous avons pris du retard. C’est le cœur de l’urgence agricole.Alors que notre agriculture connaît des crises profondes, que nos agriculteurs sont en plein désarroi et que la souveraineté alimentaire devient problématique, la plupart des amendements de suppression reprennent tous les totems d’une gauche qui défie la ruralité et stigmatise nos agriculteurs."
+   },
+   "_proximite": 0.86,
+   "_paragraphe": "4094691"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "L'article vise surtout à laisser l'État ignorer les décisions de justice.",
+   "depute": {
+    "nom": "Delphine Batho",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N240",
+    "date": "2026-05-21",
+    "extrait": "Certains territoires de France sont dans une grande souffrance, liée aux conflits qui éclatent autour de l’usage de l’eau. C’est le cas de celui dont je suis élue. Le nouveau régime climatique auquel nous sommes soumis menace gravement la ressource en eau pour tous les usagers, aussi bien les consommateurs d’eau potable que les agriculteurs, l’agriculture étant la première victime en France du changement climatique.Vous proposez cet article 5 en semblant ignorer que le changement climatique intervient dans un contexte où la ressource en eau est déjà très gravement abîmée en France. Faut-il rappeler que des zones de répartition des eaux existent depuis les années 1990, que nous déplorons une surconsommation de la ressource pour l’irrigation agricole par rapport à ce que les milieux peuvent fournir et, surtout, que nous devons affronter un problème majeur de santé publique, celui de la pollution de l’eau potable par les pesticides et les nitrates, ce qui a valu à la France d’être condamnée à plus de quatre reprises par la Cour de justice de l’Union européenne ?Cet article 5 s’inscrit dans la fuite en avant dans laquelle nous sommes entraînés depuis le tournant des années 2010 par ceux qui vivent dans l’illusion que le stockage serait un remède magique. Cette solution n’en est pas une. Outre qu’elle est extrêmement onéreuse pour les finances publiques, les scientifiques en recommandent bien d’autres pour nous adapter au changement climatique : planter des haies, renaturer les co"
+   },
+   "_proximite": 0.88,
+   "_paragraphe": "4093794"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

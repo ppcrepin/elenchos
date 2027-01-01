@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-E3",
+ "role": "reserve",
+ "rang": null,
+ "titre": "Moins d'argent de l'État aux communes qui aident la corrida",
+ "lignes": [
+  "Une commune verrait l'argent de l'État baisser du montant de son aide à la corrida.",
+  "Les dons aux associations de corrida ne réduiraient plus l'impôt sur le revenu.",
+  "La corrida resterait permise là où elle est une tradition locale ininterrompue."
+ ],
+ "tension": "T",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "La France insoumise - Nouveau Front Populaire",
+  "nom": "Aymeric Caron",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-11-13",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 3708
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3708",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Mieux vaudrait consacrer cet argent public à des choses plus utiles.",
+   "depute": {
+    "nom": "Sandra Regol",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N048",
+    "date": "2025-11-13",
+    "extrait": "Peut-être pouvons-nous collectivement considérer – y compris ceux qui défendent la corrida – qu’il serait préférable de ne pas utiliser les niches fiscales pour ces pratiques, et d’utiliser cet argent pour des choses plus utiles.Messieurs les grands défenseurs de l’économie française, c’est une mesure pragmatique et utile pour le pays. Nous voterons cet amendement."
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3908210"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "C'est contraire à la Constitution, qui laisse les communes gérer leurs affaires.",
+   "depute": {
+    "nom": "Charles de Courson",
+    "feminin": false,
+    "groupe": "Libertés, Indépendants, Outre-mer et Territoires",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N048",
+    "date": "2025-11-13",
+    "extrait": "Cet amendement est inconstitutionnel. Pourquoi ? Parce que la Constitution garantit la libre administration des collectivités territoriales. Vous ne pouvez donc pas déposer un amendement visant à interdire la corrida avec un tel dispositif. Il suffit de déposer un amendement qui modifie le code pénal, mais cela sort du cadre du débat budgétaire."
+   },
+   "_proximite": 0.17,
+   "_paragraphe": "3908213"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "Des régions de corrida, comme la Catalogne, y ont déjà mis fin.",
+   "depute": {
+    "nom": "Anne Stambach-Terrenoir",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N048",
+    "date": "2025-11-13",
+    "extrait": "C’est un véritable problème. Vous évoquez la tradition régionale pour excuser la perpétuation de telles cruautés. Mais les corridas sont désormais interdites dans de nombreuses régions où elles étaient de tradition. C’est le cas à Toulouse, par exemple, où les arènes sont devenues un lycée, et non plus un lieu de corrida.La Catalogne, qui fut l’un des hauts lieux de la corrida dans le monde, a également mis fin à cette pratique, car la population a estimé qu’elle n’était plus tolérable. (Applaudissements sur les bancs du groupe LFI-NFP.)"
+   },
+   "_proximite": 0.62,
+   "_paragraphe": "3908203"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Respectons ceux qui souhaitent préserver cette coutume, même sans l'aimer.",
+   "depute": {
+    "nom": "Marine Le Pen",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N048",
+    "date": "2025-11-13",
+    "extrait": "Pour notre part, même lorsque nous n’aimons pas, nous essayons de respecter la Constitution et, accessoirement, la liberté de ceux qui souhaitent préserver ces traditions."
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3908218"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

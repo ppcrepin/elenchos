@@ -1,0 +1,118 @@
+{
+ "id": "ESSAI2-3",
+ "role": "jour",
+ "rang": null,
+ "titre": "Supprimer les zones à faibles émissions",
+ "lignes": [
+  "Dans une zone à faibles émissions, les véhicules trop polluants peuvent être interdits.",
+  "Une quarantaine de villes et d'agglomérations en ont mis en place.",
+  "Cet article supprimerait ces zones partout en France."
+ ],
+ "tension": "S",
+ "sens": 1,
+ "commission": null,
+ "auteur": {
+  "libelle": "commission spéciale sur la simplification de la vie économique",
+  "type": "commission",
+  "depot": null
+ },
+ "vote": {
+  "objet": "article",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2025-05-28",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 2190
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/2190",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "En Italie ou à Bruxelles, ces zones fonctionnent, mieux vaut les améliorer.",
+   "depute": {
+    "nom": "Thierry Sother",
+    "feminin": false,
+    "groupe": "Socialistes et apparentés",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N219",
+    "date": "2025-05-28",
+    "extrait": "Nous entamons une longue discussion commune au sujet des ZFE. Ne tombons pas dans la caricature ou dans le populisme ! La qualité de l’air et sa pollution sont des sujets importants, comme les moyens que nous pouvons mettre au service des Français pour améliorer leur vie quotidienne.Un certain nombre d’agglomérations ont choisi de créer des ZFE ces dernières années. Elles s’y sont engagées et ont investi en ce sens, notamment en créant des aides pour le changement de véhicule et en développant d’autres formes de mobilité – le train ou le bus. À Montpellier, par exemple, les transports sont gratuits. Les moyens de lutter pour la qualité de l’air ne manquent pas.Supprimer les ZFE ou les restreindre à Paris et à Lyon, comme le souhaite le gouvernement, ne me semble pas une bonne chose. Je propose que, dans un délai de six mois à compter de la promulgation de la présente loi, le gouvernement remette au Parlement un rapport qui permettrait de mesurer et de corriger les effets néfastes des ZFE.Dans de nombreuses villes européennes, les ZFE fonctionnent. Il ne faut pas faire du cas français une généralité. Être antiscience, c’est tendance, parfois même dans notre hémicycle, mais il faut que nous puissions objectiver la situation. Que ce soit en Italie ou en Belgique, à Bruxelles, les ZFE fonctionnent. Nous devons comprendre le mécanisme correctement et nous l’approprier pleinement afin qu’il soit opérationnel. Supprimer le dispositif n’est pas une bonne chose ; transformons-le pour "
+   },
+   "_proximite": 0.57,
+   "_paragraphe": "3773107"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Les enfants des quartiers les plus pollués souffrent souvent d'asthme.",
+   "depute": {
+    "nom": "Sabrina Sebaihi",
+    "feminin": true,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N219",
+    "date": "2025-05-28",
+    "extrait": "Comme ma collègue Belluco, j’estime qu’il est important que les ZFE n’apparaissent pas comme une contrainte ; il faut donc faciliter au maximum le respect des règles qui s’y rapportent. Il ne s’agit pas d’entraver les déplacements mais de faire en sorte que la qualité de l’air s’améliore, là où la pollution est la plus grande, là où des enfants très jeunes souffrent souvent d’asthme – les maladies respiratoires et les allergies se développent de plus en plus dans les territoires les plus pollués.Par cet amendement, nous proposons plusieurs critères, inspirés de ceux mis en place dans les villes écologistes – je sais que cela va vous faire hurler ! –, afin d’intégrer le plus de personnes possibles dans le dispositif. Ces critères doivent bien sûr être adaptés aux urgences et aux priorités de chaque territoire, sans exclure personne, afin que le plus grand nombre bénéfice d’une qualité de l’air respirable et que le nombre de morts dues à cette pollution diminue."
+   },
+   "_proximite": 0.83,
+   "_paragraphe": "3773661"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Des ruraux auraient plus de mal à aller se soigner en ville.",
+   "depute": {
+    "nom": "Christophe Bentz",
+    "feminin": false,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N220",
+    "date": "2025-05-28",
+    "extrait": "En effet, avec les ZFE, des milliers de Français des zones périurbaines et des zones rurales seront exclus de l’accès aux grandes agglomérations. Depuis des décennies, les Français ruraux voient leurs services publics de proximité délocalisés dans les centres urbains. Les empêcher d’accéder aux services vitaux que les gouvernements successifs ont supprimés, voilà l’injustice sociale et territoriale !La désertification médicale des zones rurales rend l’accès aux soins toujours plus difficile : l’offre de soins recule et l’accessibilité est de plus en plus réduite. Ces deux problèmes concrets participent au renoncement aux soins de nos compatriotes qui souffrent. En Haute-Marne, dans mon département, les Sud-Marnais dépendent désormais grandement de tous les services de santé de la ZFE de Dijon. Les empêchera-t-on d’accéder à leurs rendez-vous médicaux ? Leur demandera-t-on une dérogation pour aller se soigner parce qu’ils n’ont pas les moyens d’avoir le bon véhicule ? Aggravera-t-on encore leurs difficultés d’accès aux soins ? Nous avons adopté hier une proposition de loi pour développer les soins palliatifs partout et pour tous, et nous empêcherions des milliers de Français d’y accéder ? Quel scandale ! Quelle injustice ! Votons pour l’article 15 ter et supprimons les ZFE ! (Applaudissements sur les bancs des groupes RN et UDR.)"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3772873"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 1,
+   "texte": "On ne peut pas interdire aux artisans d'entrer dans les grandes villes.",
+   "depute": {
+    "nom": "Guillaume Lepers",
+    "feminin": false,
+    "groupe": "Droite Républicaine",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N219",
+    "date": "2025-05-28",
+    "extrait": "À un moment donné, il faut de la cohérence !Je pense aussi à nos artisans : on ne peut pas leur interdire d’entrer dans nos grandes villes, il y va de leur liberté.Je me bats pour la ruralité. Pour elle, il faut supprimer les ZFE. (Applaudissements sur quelques bancs du groupe RN. – M. Olivier Marleix applaudit également.)"
+   },
+   "_proximite": 1.0,
+   "_paragraphe": "3773087"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

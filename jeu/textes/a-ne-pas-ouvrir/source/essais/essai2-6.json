@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI2-6",
+ "role": "jour",
+ "rang": null,
+ "titre": "Mineurs dès 13 ans sans réduction de peine automatique",
+ "lignes": [
+  "Un mineur de 13 ans ou plus risque en principe deux fois moins de prison qu'un adulte.",
+  "Cette réduction ne serait plus automatique, c'est le juge qui déciderait.",
+  "Il trancherait au cas par cas, selon l'acte et la personnalité du jeune."
+ ],
+ "tension": "S",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": true,
+  "groupe": "Droite Républicaine",
+  "nom": "Alexandra Martin",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "amendement",
+  "issue": "rejete",
+  "etape": "aucune",
+  "date": "2025-02-13",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 795
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/795",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Des trafiquants se servent de jeunes parce que leurs peines sont réduites.",
+   "depute": {
+    "nom": "Alexandra Martin",
+    "feminin": true,
+    "groupe": "Droite Républicaine",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N102",
+    "date": "2025-02-13",
+    "extrait": "Sans revenir sur tous les débats que nous avons eus depuis hier, je veux citer un chiffre tiré d’un sondage Odoxa sorti il y a quelques jours : 88 % des Français veulent la suppression de l’excuse de minorité. Pourquoi ? Parce que, face à la gravité de certains de leurs comportements, il est crucial de repenser l’approche judiciaire des mineurs délinquants.L’excuse de minorité, une protection importante, doit demeurer mais être nuancée pour tenir compte de la réalité d’une société où certains jeunes, dès l’âge de 13, 14 ou 15 ans, se livrent à des actes de plus en plus graves. Je veux également envoyer un signal aux adultes qui, notamment dans le cadre du narcotrafic, instrumentalisent des jeunes en raison de l’atténuation des peines qu’ils encourent ou menacent leurs familles.Je propose donc de modifier le régime de l’excuse de minorité en supprimant l’automaticité de la réduction de peine à partir de 13 ans. Actuellement, cette réduction repose sur l’idée que les jeunes n’ont pas entièrement développé leur discernement. Cette règle est critiquée, notamment dans le cas d’une infraction grave.L’amendement vise à inverser le principe en faisant de l’exception – le retrait de l’excuse de minorité – la règle générale. S’il était adopté, il reviendrait au juge de décider, en fonction de l’infraction et de la personnalité du mineur, s’il convient ou non d’appliquer cette excuse. Et si l’excuse est retenue, la décision devrait être motivée. L’objectif de l’amendement est de respons"
+   },
+   "_proximite": 0.5,
+   "_paragraphe": "3631994"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": 0,
+   "texte": "Allonger les peines de prison des jeunes fait augmenter la récidive.",
+   "depute": {
+    "nom": "Marianne Maximi",
+    "feminin": true,
+    "groupe": "La France insoumise - Nouveau Front Populaire",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N102",
+    "date": "2025-02-13",
+    "extrait": "Je suis surprise d’entendre un ministre de la justice se référer au Larousse pour définir ce qu’est un enfant alors que la loi le fait. Ce n’est pas banal ! Je ne pense d’ailleurs pas seulement à la loi française, mais aussi à la Convention internationale des droits de l’enfant (CIDE). (Applaudissements sur les bancs du groupe LFI-NFP.) Cela vous semble apparemment accessoire, mais il s’agit d’un texte que la France a ratifié, que nous brandissons régulièrement et que le texte en débat piétine.L’enfant y est défini comme « tout être humain âgé de moins de 18 ans ». Ce n’est pas moi qui le dis ; c’est ce qui est écrit dans nos codes et dans des textes que nous avons ratifiés. Par ailleurs, nous avons adopté en 2022 la loi Taquet, relative à la protection des enfants, qui demande aux départements et à l’État d’organiser un accompagnement jusqu’à 21 ans. (Mêmes mouvements.) Nous pourrions donc débattre d’accompagnements éducatifs nécessaires allant un peu plus loin que la majorité.Je ne trouve pas banal non plus de vous entendre dire que nous voudrions contraindre les magistrats et rogner leur indépendance, alors que c’est exactement ce que vous êtes en train de faire. Les magistrats ont déjà la liberté de lever l’excuse de minorité. Vous voulez obliger les juges pour enfants à le faire systématiquement ou à se justifier s’ils ne le font pas. Votre discours est totalement paradoxal.Enfin, alors que les peines de prison pour les jeunes sont de plus en plus longues, on observe, en"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3632021"
+  },
+  {
+   "id": "r3",
+   "cote": "pour",
+   "pole": "aucun",
+   "texte": "Qui peut conduire un scooter peut comprendre ses actes et en répondre.",
+   "depute": {
+    "nom": "Sylvie Josserand",
+    "feminin": true,
+    "groupe": "Rassemblement National",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N102",
+    "date": "2025-02-13",
+    "extrait": "On ne peut pas dire à la fois qu’ils peuvent conduire des scooters sur la voie publique et voter à des élections, et qu’ils ne peuvent pas comprendre leurs actes ni en répondre pénalement ! (Applaudissements sur les bancs des groupes RN et UDR.)Une dernière remarque : si l’on adopte les amendements qui subordonnent la mise à l’écart de l’excuse de minorité à la double récidive et à des conditions très strictes, je crains fort que ces éléments se trouvent si rarement réunis que cette disposition ne sera pas appliquée fréquemment – les statistiques le montreront. Cette proposition est donc une coquille vide."
+   },
+   "_proximite": 0.83,
+   "_paragraphe": "3632111"
+  },
+  {
+   "id": "r4",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Un mineur qui commet un délit n'a pas le discernement d'un adulte.",
+   "depute": {
+    "nom": "Pouria Amirshahi",
+    "feminin": false,
+    "groupe": "Écologiste et Social",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N102",
+    "date": "2025-02-13",
+    "extrait": "Nous sommes tous des adultes et, pour certains d’entre nous, des parents. Nous discutons de quelque chose de grave qui aboutirait à lever l’excuse de minorité. Pourtant, non seulement dans la loi, mais aussi dans toute notre approche de la jeunesse, il a toujours été considéré qu’un mineur n’avait pas la même capacité de discernement qu’un adulte, y compris – et peut-être surtout – lorsqu’il commet des actes délictueux ou, pire, criminels.Voilà ce qui explique, aussi, notre position. L’excuse de minorité, qui renvoie à l’atténuation de la peine en fonction de l’âge de l’auteur d’une infraction, existe depuis 1791 et a été réaffirmée en 1945.Par ailleurs, les exceptions que vous évoquez existent déjà : si le juge, au vu des éléments qui lui sont fournis et fort de son discernement, estime qu’il est indispensable de durcir la peine, c’est tout à fait possible. Mais la décision est laissée à l’appréciation du magistrat, qui dispose de toute latitude en la matière.Vous proposez d’inverser les choses en rendant la culpabilité du mineur systématique."
+   },
+   "_proximite": 0.8,
+   "_paragraphe": "3632028"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 2, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-9",
+ "role": "jour",
+ "rang": null,
+ "titre": "Urbanisme : de nouvelles règles pour les communes",
+ "lignes": [
+  "Les communes pourraient changer plus vite le plan qui fixe où et comment on construit.",
+  "Pour construire des logements, on pourrait déroger à ce plan, avec l'accord du maire.",
+  "Le délai pour contester un permis de construire auprès de la mairie passerait à un mois."
+ ],
+ "tension": "L",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "LIOT",
+  "nom": "Harold Huwart",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "definitif",
+  "date": "2025-10-15",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 3056
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/3056",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Faisons confiance aux maires, donnons-leur les outils pour construire et rénover.",
+   "depute": {
+    "nom": "Mickaël Cosson",
+    "feminin": false,
+    "groupe": "Dem",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N004",
+    "date": "2025-10-15",
+    "extrait": "Le groupe Les Démocrates salue le travail de M. Huwart. Ce texte était attendu. Il apporte une réponse à une double urgence : la crise profonde du logement et la complexité asphyxiante du droit de l’urbanisme. Il est le fruit d’un travail constructif et pragmatique, notamment en commission mixte paritaire.Il est urgent de permettre à tous les Français de se loger de manière décente. C’est la condition pour pouvoir étudier, travailler, bien vieillir et faire ensemble société. L’urgence est factuelle. Les chiffres sont éloquents. Avec seulement 295 000 autorisations d’urbanisme délivrées en 2024 – en chute de plus de 22 % par rapport à 2022 –, la production de logements, déjà insuffisante, est en net recul. Dans le même temps, la demande explose : 2,7 millions de ménages attendent un logement social, sans compter toutes les personnes qui vivent dans des logements qui ne sont pas, ou plus, adaptés à leurs besoins – ou qui sont de véritables passoires thermiques.Face à cette urgence, que nous constatons au quotidien dans tous les territoires, les maires ne doivent plus être des funambules, marchant sur le fil d’un droit de l’urbanisme toujours plus complexe, mais des bâtisseurs armés pour agir avec efficacité. Nous ne pouvons plus accepter que les élus locaux, en première ligne face à la demande, soient paralysés par des lourdeurs administratives.Le temps est venu d’agir concrètement pour lever ces freins. Face à l’instabilité juridique, à la multiplication des normes, il est ess"
+   },
+   "_proximite": 0.86,
+   "_paragraphe": "3850383"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Sous couvert de simplifier, ce texte affaiblit les outils qui protègent l'environnement.",
+   "depute": {
+    "nom": "Julie Ozenne",
+    "feminin": true,
+    "groupe": "EcoS",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N004",
+    "date": "2025-10-15",
+    "extrait": "Le projet de loi de finances pour 2026 qui nous a été présenté hier nous inquiète. Il s’inscrit dans une série de reculs alarmants, à l’instar de la diminution inquiétante des financements destinés à la transition écologique et énergétique. Parmi les signaux les plus préoccupants, citons la réduction drastique du budget alloué au fonds Vert, dont les autorisations d’engagement sont tout simplement divisées par deux dans le projet de budget. Ce choix envoie un message clair, celui du désengagement de l’État face à l’urgence climatique et à l’effondrement du vivant. La biodiversité n’est pourtant pas un luxe ; elle est essentielle à la préservation du bien-être humain, à l’équilibre des écosystèmes, à la sécurité alimentaire, à la qualité de l’air, des sols, de l’eau. Quand elle est menacée, la question même de la survie de notre espèce se pose.L’artificialisation des sols figure parmi les causes principales de la disparition de la biodiversité rappelle l’IPBES – la Plateforme intergouvernementale scientifique et politique sur la biodiversité et les services écosystémiques, est l’équivalent, pour la biodiversité, du Groupe d’experts intergouvernemental sur l’évolution du climat (Giec). En France, chaque année, 20 000 à 30 000 hectares de terres naturelles ou agricoles sont artificialisés. D’après le ministère de l’agriculture et de la souveraineté alimentaire, la France métropolitaine a perdu 2,4 millions d’hectares de terres agricoles entre 1982 et 2018 – l’artificialisation a"
+   },
+   "_proximite": 0.88,
+   "_paragraphe": "3850376"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "Les mêmes règles pour tous, sans exceptions au bon vouloir d'un élu.",
+   "depute": {
+    "nom": "Ségolène Amiot",
+    "feminin": true,
+    "groupe": "LFI-NFP",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2025O1N194",
+    "date": "2025-05-15",
+    "extrait": "Monsieur le rapporteur, nous ne disons pas que les maires sont corrompus, bien au contraire. Toutefois, il suffit qu’un seul se rende coupable de prise illégale d’intérêts ou de clientélisme pour jeter l’opprobre sur l’ensemble des élus, quelle que soit leur couleur politique ou leur attitude. De plus, l’accumulation de tous les assouplissements proposés voile la transparence nécessaire à la vie démocratique. Pour que chacun puisse se dire que les mêmes règles s’appliquent à toutes et à tous, qu’il n’existe pas d’exception à la discrétion d’un tel ou d’une telle, il faut que toutes les décisions soient prises collectivement et de façon transparente. Pour nous, l’accumulation de ce que vous appelez des simplifications risque de donner à certains la possibilité d’aller trop loin et de faire, en toute discrétion, des choses qui ne sont pas correctes."
+   },
+   "_proximite": 0.38,
+   "_paragraphe": "3739879"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Les élus de terrain connaissent la réalité, laissons-les agir plus vite.",
+   "depute": {
+    "nom": "Thomas Lam",
+    "feminin": false,
+    "groupe": "HOR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N004",
+    "date": "2025-10-15",
+    "extrait": "Le droit de l’urbanisme est devenu l’un des domaines les plus complexes de notre système juridique. Ce constat est largement partagé, aussi bien par les élus locaux que par les acteurs de la construction. Tous disent la même chose : la complexité du droit est l’une des sources de la crise du logement et l’un des freins au développement de projets locaux.Concrètement, cette complexité se traduit par des coûts en forte hausse pour les collectivités. Au-delà de la question financière, c’est la sécurité juridique des projets qui est en jeu. L’instabilité et la multiplicité des règles, conjuguées au nombre croissant de contentieux, créent un climat d’incertitude permanent, aussi bien pour l’autorité publique que pour les porteurs de projets.Cette proposition de loi ne vise pas seulement à simplifier les règles ; elle vise à libérer les initiatives locales et à redonner du sens à l’action publique. Redonner du sens à l’action publique, c’est avant tout permettre aux élus de terrain d’agir plus vite et plus efficacement ; c’est aussi reconnaître la légitimité de celles et de ceux qui connaissent le mieux les réalités locales.Cette proposition de loi n’est pas un simple texte technique : c’est un texte de confiance et de responsabilité. Elle offre davantage de souplesse aux collectivités pour mener leurs projets en matière de logement, d’aménagement et de développement local. L’objectif n’est pas de bouleverser les équilibres du droit de l’urbanisme, mais d’intégrer des ajustements c"
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "3850534"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}

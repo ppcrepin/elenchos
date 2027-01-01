@@ -1,0 +1,120 @@
+{
+ "id": "ESSAI1-8",
+ "role": "jour",
+ "rang": null,
+ "titre": "Limiter le cadmium dans les engrais",
+ "lignes": [
+  "Les engrais au phosphate devraient contenir moins de cadmium, un métal lourd.",
+  "Le plafond passerait de 90 mg par kilo (60 en Europe) à 40 en 2027, puis à 20 en 2030.",
+  "Les engrais au-dessus du plafond ne pourraient plus être importés, vendus ni utilisés."
+ ],
+ "tension": "P",
+ "sens": 0,
+ "commission": null,
+ "auteur": {
+  "feminin": false,
+  "groupe": "EcoS",
+  "nom": "Benoît Biteau",
+  "type": "depute",
+  "depot": null
+ },
+ "vote": {
+  "objet": "texte",
+  "issue": "adopte",
+  "etape": "navette",
+  "date": "2026-06-03",
+  "suite": null,
+  "rejetDeProcedure": false
+ },
+ "scrutin": {
+  "legislature": 17,
+  "numero": 7303
+ },
+ "lienScrutin": "https://www.assemblee-nationale.fr/dyn/17/scrutins/7303",
+ "raisons": [
+  {
+   "id": "r1",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "Ce métal va des champs à nos assiettes et s'accumule en nous.",
+   "depute": {
+    "nom": "Jean-Luc Fugit",
+    "feminin": false,
+    "groupe": "EPR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N261",
+    "date": "2026-06-03",
+    "extrait": "Venons-en maintenant au sujet de la proposition de loi. Il est important car les instances scientifiques, qu’elles soient nationales ou européennes, de l’Anses à l’Efsa en passant par Santé publique France, dressent un constat sans appel : le cadmium contamine durablement nos sols, s’infiltre dans la chaîne alimentaire et s’accumule dangereusement dans nos organismes.D’après les données publiées par l’Anses en avril, en France, environ un quart des enfants dépassent aujourd’hui la dose journalière tolérable par ingestion, tandis que près de la moitié des adultes dépassent le seuil de concentration urinaire au-delà duquel les effets du cadmium sur la santé deviennent préoccupants.Eu égard à ce constat scientifique, l’Anses préconise de limiter l’apport annuel en cadmium dans les usages agricoles à 2 grammes par hectare, sans pour autant proposer de calendrier. Pour les engrais et les minéraux phosphatés, largement utilisés en agriculture, cela correspond à un plafond de l’ordre de 20 milligrammes de cadmium par kilogramme d’anhydride phosphorique – ou P2O5, pour ceux qui, comme moi, aiment les formules chimiques.La question n’est donc pas celle du but à atteindre, mais celle de la trajectoire qui nous y conduira avec efficacité. Il est urgent de mettre fin à une anomalie : la France demeure en situation de sous-transposition,…"
+   },
+   "_proximite": 0.4,
+   "_paragraphe": "4117036"
+  },
+  {
+   "id": "r2",
+   "cote": "contre",
+   "pole": "aucun",
+   "texte": "Nos récoltes seront remplacées par des importations tout aussi chargées en cadmium.",
+   "depute": {
+    "nom": "Olivier Fayssat",
+    "feminin": false,
+    "groupe": "UDR",
+    "elision": true
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N261",
+    "date": "2026-06-03",
+    "extrait": "Le cadmium est un métal lourd naturellement présent dans certains sols, notamment ceux qui sont calcaires. Cette molécule est très toxique pour le corps humain, qui ne l’élimine que très lentement. On sait que le cadmium est responsable de certaines affections rénales, de fragilités osseuses ou encore de plusieurs formes de cancer, notamment du rein, du poumon et du pancréas.Nous sommes principalement exposés au cadmium via l’alimentation, mais aussi par la consommation de tabac et dans certaines situations professionnelles. On estime que le cadmium présent dans les sols agricoles, et donc dans notre alimentation, provient à 54 % de l’utilisation d’engrais phosphatés. Il s’agit donc bien d’un problème de santé publique qui doit nous inciter à tendre vers une réduction du taux de cadmium dans les engrais, même si nous manquons encore de statistiques fiables sur les maladies graves et les décès directement liés à son absorption.Le cadmium des engrais fait déjà l’objet d’un encadrement réglementaire important : la France fixe une teneur maximale de 90 milligrammes par kilogramme de phosphate tandis qu’un règlement européen prévoit un plafond de 60 milligrammes par kilogramme de fertilisant mis sur le marché avec un marquage CE – conformité européenne. Par ailleurs, l’usage d’engrais phosphatés a été massivement réduit ces dernières décennies, puisqu’on peut relever une baisse d’environ 70 % des apports depuis les années 1980.Enfin, pour appréhender la problématique dans sa globa"
+   },
+   "_proximite": 0.56,
+   "_paragraphe": "4117004"
+  },
+  {
+   "id": "r3",
+   "cote": "contre",
+   "pole": 1,
+   "texte": "La prudence poussée à l'excès tue petit à petit notre agriculture.",
+   "depute": {
+    "nom": "Josiane Corneloup",
+    "feminin": true,
+    "groupe": "DR",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N262",
+    "date": "2026-06-03",
+    "extrait": "…nous tuons petit à petit l’agriculture française. Au nom de ce précautionnisme délétère, nous piétinons notre souveraineté alimentaire."
+   },
+   "_proximite": 0.43,
+   "_paragraphe": "4114805"
+  },
+  {
+   "id": "r4",
+   "cote": "pour",
+   "pole": 0,
+   "texte": "On a tardé pour l'amiante, il vaut généralement mieux prendre les devants.",
+   "depute": {
+    "nom": "Paul Molac",
+    "feminin": false,
+    "groupe": "LIOT",
+    "elision": false
+   },
+   "source": {
+    "adresse": "https://www.assemblee-nationale.fr/dyn/17/comptes-rendus/seance/CRSANR5L17S2026O1N262",
+    "date": "2026-06-03",
+    "extrait": "Le chlordécone a été largement utilisé dans les bananeraies à la fois en Martinique et en Guadeloupe et nous connaissons les conséquences de cette utilisation : des atteintes graves à la santé, des sols contaminés pour des siècles et une parole publique qui a perdu de sa crédibilité. Certes, les deux situations ne sont pas les mêmes, mais le scandale du chlordécone nous a appris ce qu’il en coûte de vouloir différer des mesures indispensables. Ce n’est pas le seul scandale sanitaire que nous avons connu. Pour l’amiante également nous avons tardé à agir, si bien que l’on a fini par indemniser des gens malades du cancer. Il est généralement préférable de prendre les devants plutôt que d’avoir à annoncer après des mesures curatives. C’est ce que nous devons faire aujourd’hui avec le cadmium.Les taux de cadmium tolérés en France sont largement supérieurs à ceux que l’Europe autorise."
+   },
+   "_proximite": 0.71,
+   "_paragraphe": "4115213"
+  }
+ ],
+ "erratum": null,
+ "empreinte": "",
+ "_notes": [
+  "Ébauche de la passe 41 (D-197 point 3) : texte de l'essai 1, servi au porteur en octobre ; pour un soir qui serait sinon vide, en dernier.",
+  "Extraits trouvés par script (paragraphe de l'orateur le plus proche de la raison) : à relire un par un ; _proximite et _paragraphe sont à retirer avant l'entrée.",
+  "À établir : commission, date de dépôt de l'auteur, étape au format du lot, sort final (D-073 point 7), plafond des orateurs (D-073 point 8), formes à l'entrée (C21).",
+  "Les quatre vérifications (D-071) sont à relancer, comme pour une fiche neuve."
+ ]
+}
