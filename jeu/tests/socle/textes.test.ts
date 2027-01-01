@@ -320,7 +320,7 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await base.admin.query(`UPDATE texte SET contenu = jsonb_set(contenu, '{ordreRaisons}', $1::jsonb) WHERE id = 'T40'`, [JSON.stringify(texteOrdre(lot, 'T40'))]);
     });
 
-    test('C31 : en ligne, un lot provisoire ou d’exemple est refusé ; un lot en défaut aussi, avec le numéro de son contrôle', async () => {
+    test('C31 : en ligne, un lot provisoire, d’exemple ou de la législature inventée est refusé ; un lot en défaut aussi, avec le numéro de son contrôle', async () => {
       const lot = await lotDeLaBase();
       const jeudi = instantParis('2027-02-25', 10, 0);
       await refuse(importer(muter(lot, (l) => { l.lot.etat = 'provisoire'; }), jeudi, { enLigne: true }), 'C31', 'lot provisoire');
@@ -328,7 +328,9 @@ for (const mode of ['roles', 'repli'] as ModeRoles[]) {
       await refuse(importer(muter(lot, (l) => { texte(l, 'T50').titre = 'Robots : la suite'; }), jeudi), 'C6', 'deux-points');
       await refuse(importer(lot, jeudi, { premierJour: '2026-11-01' }), 'C26', 'vote trop proche du service');
       await refuse(importer(Buffer.from('{ illisible'), jeudi), 'C1', 'fichier illisible');
-      assert.equal((await importer(lot, jeudi, { enLigne: true })).issue, 'inchange');
+      // Le lot inventé porte la législature inventée 99 : en ligne, refusé même final (C31) ; hors ligne, inchangé.
+      await refuse(importer(lot, jeudi, { enLigne: true }), 'C31', 'législature inventée');
+      assert.equal((await importer(lot, jeudi)).issue, 'inchange');
     });
 
     test('deux imports en même temps (deux conteneurs pendant une mise en ligne) : l’un importe, l’autre ne change rien', async () => {

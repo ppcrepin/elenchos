@@ -30,12 +30,13 @@
 //   d'État », « États-Unis » et « Assemblée nationale » (ce dernier ajouté par Back-end) ;
 // - C18 : les pays et les nationalités d'une liste fermée, France et « français » compris ;
 // - C21 et C22 : un rejet de procédure n'entre dans aucun compte (comme C19 et C20) ; C22 ne compte que la législature
-//   qui fournit le plus de raisons, les autres sont hors du compte (relevé en note), et les textes de l'Assemblée
-//   précédente toujours (D-197, point 2 : leur égalité se mesure par la table de correspondance de Contenu) ;
+//   qui fournit le plus de raisons, les autres sont hors du compte (relevé en note) ; une raison d'un texte de
+//   l'Assemblée précédente compte pour le groupe équivalent de l'Assemblée du lot (`EQUIVALENCES_DES_GROUPES`) ;
 // - C15 et C22 : le groupe d'une raison se cherche dans la législature du scrutin ; un même libellé peut figurer une
-//   fois par législature (D-197, point 2) ;
+//   fois par législature (D-197, point 2) ; un auteur emploie toutes les lignes de son libellé dans sa chambre ;
 // - C26 : le délai entre le vote et le service (D-197, point 1) se compte depuis le jour où le texte est servi, comme
-//   l'âge de C27 ; sans date du premier jour, depuis le jour de l'import, pour tous les textes ;
+//   l'âge de C27 ; sans date du premier jour, depuis le jour de l'import, pour tous les textes ; et un vote du jour de
+//   l'import ou d'après est refusé ;
 // - C27 : l'âge d'un vote se compte depuis le jour où le texte est servi (D-074, point 2, « avant leur service ») ; un
 //   texte d'entrée ou de réserve, qui n'a pas de jour dans le calendrier, compte depuis le premier jour. Une réserve
 //   mise à la place d'un texte du jour (règle 20) prend son rang, et C27 la recompte à ce jour-là. Un texte de
@@ -115,6 +116,7 @@ export const MOTIFS = [
   'vote avant l’Assemblée actuelle', 'trop de votes de plus de 18 mois', 'réserve en défaut', 'entrée servie aussi le jour',
   // C27 et C15, l'Assemblée précédente (D-197, point 2)
   'vote avant l’Assemblée précédente', 'législature du scrutin', 'vote de l’Assemblée précédente', 'législature du groupe',
+  'groupe sans équivalent', 'vote après l’import',
   // C21, le registre des entrées (D-162)
   'entrée sans texte', 'entrée changée', 'sauté avant son jour', 'premier jour différent du registre',
   // Notes
@@ -124,7 +126,7 @@ export const MOTIFS = [
   'plus d’un texte sur trois de l’Assemblée précédente',
   // C30 à C32 (import), et C21 contre le calendrier de la base
   'texte ouvert changé sans erratum', 'texte ouvert retiré', 'texte ouvert déplacé', 'erratum repondu changé de sorte',
-  'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple',
+  'champ hors de l’erratum', 'jour déjà ouvert', 'premier jour absent', 'lot provisoire', 'lot d’exemple', 'législature inventée',
   'ordre des raisons changé', 'heure du retrait', 'étiquette changée par un repondu',
   'texte sauté non déclaré', 'texte servi déclaré sauté', 'registre des entrées en retard',
 ] as const;
@@ -173,10 +175,15 @@ export type OptionsControle = {
   readonly confirmations?: ReadonlySet<string>;
   /** La date du premier jour (« AAAA-MM-JJ »), connue à l'import : C26 et C27. */
   readonly premierJour?: string | null;
-  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26 sans premier jour. Sans premier jour, C27 ne garde que sa borne
-   *  fixe (l'Assemblée actuelle) ; sans premier jour ni jour d'import, C26 ne tourne pas. */
+  /** Le jour de l'import (« AAAA-MM-JJ », à Paris) : C26, qui refuse un vote de ce jour ou d'après, et qui en fait le
+   *  jour du service sans premier jour. Sans premier jour, C27 ne garde que ce qui ne dépend d'aucun jour (les bornes
+   *  des deux Assemblées, le relevé de l'Assemblée précédente, la cible d'un sur trois) ; sans premier jour ni jour
+   *  d'import, C26 ne tourne pas. L'import du serveur passe toujours les deux (textes.ts, `importerLot`). */
   readonly jourImport?: string | null;
   readonly organes?: Organes | null;
+  /** La table d'équivalence des groupes (C22) : `EQUIVALENCES_DES_GROUPES` par défaut ; les tests en passent une
+   *  inventée. */
+  readonly equivalencesDesGroupes?: readonly EquivalenceDeGroupe[];
   /** Le registre des entrées (`lireEntrees`), pour C21 (D-162). Absent : la règle sur le lot entier. `null` : le fichier
    *  est là mais illisible ; la règle sur le lot entier aussi, et une note le dit. */
   readonly entrees?: RegistreDesEntrees | null;
@@ -1000,18 +1007,17 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
 
   // C15 (lot) : chaque ligne des deux tables sert ; libellés uniques, identifiants d'organe, sigles, open data. Un libellé
   // est unique dans sa chambre et sa législature (D-197, point 2). Une ligne sert si une raison l'emploie dans un texte de
-  // sa législature, ou un auteur : la ligne de la législature du scrutin si elle existe, sinon toute ligne de ce libellé
-  // dans sa chambre (un dépôt d'une autre législature, C15, texte).
+  // sa législature, ou un auteur : toutes les lignes de ce libellé dans sa chambre, quelle que soit leur législature (un
+  // dépôt peut être d'une autre législature que le vote, C15, texte ; le libellé seul ne dit pas laquelle). La copie de
+  // l'open data écrit parfois l'apostrophe courbe ; le fichier, toujours la droite (C2) : la comparaison ne tient pas
+  // compte de ce seul écart.
   const cleDuGroupe = (chambre: string, libelle: string, legislature: number | null | '*') => `${chambre}|${legislature ?? '-'}|${libelle}`;
   const employes = new Set<string>();
   const commissionsEmployees = new Set<string>();
   for (const t of tous) {
     const a = t.auteur;
     if (a.type === 'senateur' && a.groupe !== null) employes.add(cleDuGroupe('senat', a.groupe, null));
-    if (a.type === 'depute' && a.groupe !== null) {
-      const memeLegislature = lot.groupes.some((g) => g.chambre === 'assemblee' && g.libelle === a.groupe && g.legislature === t.scrutin.legislature);
-      employes.add(cleDuGroupe('assemblee', a.groupe, memeLegislature ? t.scrutin.legislature : '*'));
-    }
+    if (a.type === 'depute' && a.groupe !== null) employes.add(cleDuGroupe('assemblee', a.groupe, '*'));
     if (a.type === 'commission') commissionsEmployees.add(a.libelle);
     for (const r of t.raisons) if (r.depute.groupe !== null) employes.add(cleDuGroupe('assemblee', r.depute.groupe, t.scrutin.legislature));
     if (t.commission !== null) commissionsEmployees.add(t.commission);
@@ -1031,7 +1037,7 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     if (o.organes) {
       const org = o.organes.groupes.find((x) => x.identifiant === g.identifiant);
       if (!org) c.ajouter('C15', 'bloquant', null, ouG, 'organe inconnu');
-      else if (org.libelle !== g.libelle || org.chambre !== g.chambre || org.legislature !== g.legislature) {
+      else if (org.libelle.replaceAll('’', "'") !== g.libelle || org.chambre !== g.chambre || org.legislature !== g.legislature) {
         c.ajouter('C15', 'bloquant', null, ouG, 'libellé de l’organe');
       }
     }
@@ -1095,16 +1101,35 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
   }
 
   // C22 : l'égalité entre groupes, sur les textes d'entrée et du jour (lot entier, ou fenêtres de 84 textes du jour).
-  // Le groupe d'une raison se lit dans la législature du scrutin (C15). Les textes de l'Assemblée précédente sont hors du
-  // compte, avec les autres législatures (la note « autre législature ») : D-197, point 2, renvoie leur mesure de
-  // l'égalité (D-044, point 3) à une table de correspondance des groupes tenue par Contenu.
+  // Le groupe d'une raison se lit dans la législature du scrutin (C15). Une raison d'un texte de l'Assemblée précédente
+  // compte pour le groupe équivalent de l'Assemblée du lot (D-197, point 2 : la mesure de l'égalité, D-044 point 3, passe
+  // par une table de correspondance des groupes tenue par Contenu, `EQUIVALENCES_DES_GROUPES`) ; un groupe sans équivalent
+  // est refusé, sur tout texte de l'Assemblée précédente, réserve comprise. Les autres législatures restent hors du
+  // compte (la note « autre législature »).
   const groupeDeLaRaison = new Map(lot.groupes.filter((g) => g.chambre === 'assemblee').map((g) => [`${g.legislature}|${g.libelle}`, g]));
+  const equivalences = new Map((o.equivalencesDesGroupes ?? EQUIVALENCES_DES_GROUPES).map((e) => [e.precedente, e.actuelle]));
+  const equivalentDe = (t: TexteDuLot, r: RaisonDuTexte): string | undefined => {
+    const g = r.depute.groupe === null ? undefined : groupeDeLaRaison.get(`${t.scrutin.legislature}|${r.depute.groupe}`);
+    return g === undefined ? undefined : equivalences.get(g.identifiant);
+  };
+  for (const t of tous) {
+    if (!deLAssembleePrecedente(t)) continue;
+    t.raisons.forEach((r, k) => {
+      // Un libellé absent de la législature 16 est déjà refusé en C15 (« législature du groupe »).
+      if (r.depute.groupe === null || !groupeDeLaRaison.has(`${t.scrutin.legislature}|${r.depute.groupe}`)) return;
+      if (equivalentDe(t, r) === undefined) c.ajouter('C22', 'bloquant', t.id, `raisons[${k}].depute.groupe`, 'groupe sans équivalent');
+    });
+  }
   const fen22 = jour.length > 84 ? fenetres(jour, 84).map((f, i) => (i === 0 ? [...entree, ...f] : f)) : [[...entree, ...jour]];
   for (const [i, f] of fen22.entries()) {
     const parLeg = new Map<number, Map<string, number>>();
     let horsLeg = 0;
+    const equivalents: string[] = [];
     for (const t of f) {
-      if (deLAssembleePrecedente(t)) { horsLeg += t.raisons.filter((r) => r.depute.groupe !== null).length; continue; }
+      if (deLAssembleePrecedente(t)) {
+        for (const r of t.raisons) { const e = equivalentDe(t, r); if (e !== undefined) equivalents.push(e); }
+        continue;
+      }
       for (const r of t.raisons) {
         if (r.depute.groupe === null) continue;
         const g = groupeDeLaRaison.get(`${t.scrutin.legislature}|${r.depute.groupe}`);
@@ -1117,9 +1142,12 @@ function controlerLeLot(lot: FichierTextes, empreintes: ReadonlyMap<string, stri
     const legislatures = [...parLeg.entries()].sort((a, b) => sommeMap(b[1]) - sommeMap(a[1]));
     const principale = legislatures[0];
     for (const [, m] of legislatures.slice(1)) horsLeg += sommeMap(m);
+    if (!principale) horsLeg += equivalents.length;
     if (horsLeg > 0) c.ajouter('C22', 'note', null, `fenetre:${i + 1}:raisons:${horsLeg}`, 'autre législature');
     if (!principale) continue;
-    const [leg, comptes] = principale;
+    const [leg, actuels] = principale;
+    const comptes = new Map(actuels);
+    for (const e of equivalents) comptes.set(e, (comptes.get(e) ?? 0) + 1);
     const duCompte = new Map<string, number>();
     if (o.organes) {
       for (const g of o.organes.groupes) if (g.chambre === 'assemblee' && g.legislature === leg) duCompte.set(g.identifiant, 0);
@@ -1232,8 +1260,7 @@ function sommeMap(m: ReadonlyMap<string, number>): number {
 
 /** Les deux Assemblées dont le jeu prend les votes (C27). Une Assemblée est une législature : le numéro de l'open data,
  *  que le lot porte dans `scrutin.legislature` et que C7 recoupe avec le lien du scrutin (`…/dyn/{legislature}/…`).
- *  Dates écrites par Back-end de mémoire, à vérifier par Contenu sur sa copie de l'open data (le site de l'Assemblée
- *  était en maintenance le 1er janvier 2027, jour de l'écriture) :
+ *  Dates vérifiées par Contenu sur la copie de l'open data du 26 décembre 2026 (1er janvier 2027) :
  *  - l'Assemblée actuelle, la XVIIe législature : première séance le 18 juillet 2024. D-074, point 2 (décision du
  *    porteur, 21 décembre 2026) ; lecture : D-080, point 2. Seule définition de cette date dans le code ; à revoir si
  *    l'Assemblée est dissoute ;
@@ -1241,6 +1268,27 @@ function sommeMap(m: ReadonlyMap<string, number>): number {
  *    elle cesse de siéger. D-197, point 2 (décision du porteur, 1er janvier 2027 ; modifie D-074, point 2). */
 export const DEBUT_DE_L_ASSEMBLEE_ACTUELLE = '2024-07-18';
 export const ASSEMBLEE_PRECEDENTE = { legislature: 16, premiereSeance: '2022-06-28', fin: '2024-06-09' } as const;
+/** Le numéro de l'Assemblée actuelle, et celui des lots inventés (tests, `exemple.json`), qui suit sa règle. `scrutin.
+ *  legislature` est l'un des trois (C27, « législature du scrutin ») ; la législature inventée ne part jamais en ligne
+ *  (C31, `importerLot`), comme un lot d'exemple ou provisoire. */
+export const LEGISLATURE_ACTUELLE = 17;
+export const LEGISLATURE_INVENTEE = 99;
+const LEGISLATURES_PERMISES: ReadonlySet<number> = new Set([ASSEMBLEE_PRECEDENTE.legislature, LEGISLATURE_ACTUELLE, LEGISLATURE_INVENTEE]);
+
+/** Un groupe de l'Assemblée précédente et son équivalent dans l'Assemblée actuelle, par leurs identifiants d'organe
+ *  (« PO… », ceux de la liste `groupes` et de la copie de l'open data). */
+export type EquivalenceDeGroupe = { readonly precedente: string; readonly actuelle: string };
+
+/** C22, la table d'équivalence des groupes (D-197, point 2 : la mesure de l'égalité entre groupes, D-044 point 3, passe
+ *  pour les textes de l'Assemblée précédente par une table de correspondance tenue par Contenu). Une ligne par organe de
+ *  groupe de la XVIe législature, non-inscrits exceptés (ils sont hors du compte) : un groupe qui a changé de nom pendant
+ *  la législature a deux organes, donc deux lignes, vers le même équivalent. À remplir par Contenu, depuis sa table
+ *  (`groupes-correspondance.json`), au format :
+ *    { precedente: 'PO…', actuelle: 'PO…' }, // libellé de 2022-2024 → libellé actuel
+ *  Vide, tout texte de l'Assemblée précédente qui a une raison de groupe est refusé (« groupe sans équivalent »). Un test
+ *  vérifie la forme des identifiants et qu'aucun organe n'a deux équivalents. */
+export const EQUIVALENCES_DES_GROUPES: readonly EquivalenceDeGroupe[] = [
+];
 
 /** Un vote de l'Assemblée précédente, marqué comme tel dans le lot : `scrutin.legislature` vaut 16 (D-197, point 2).
  *  C'est la seule marque : la date seule ne fait jamais d'un texte un texte de l'Assemblée précédente ; C27 recoupe la
@@ -1269,8 +1317,9 @@ export const DELAI_DU_VOTE_AU_SERVICE = 14;
 const MOIS_DU_RELEVE = 18;
 const MOIS_AU_PLUS = 30;
 /** C27, la cible de Game design pour l'Assemblée précédente (D-196, point 10 ; D-197, point 2) : au plus un texte sur
- *  trois, sur quatre semaines de textes du jour. Une cible souple, « dépassable plutôt que de laisser un soir vide » :
- *  une note, jamais un blocage ; chaque dépassement est dit au porteur en une ligne. */
+ *  trois, sur quatre semaines de textes du jour, soit 9 sur 28. Une cible souple, « dépassable plutôt que de laisser un
+ *  soir vide » : une note, jamais un blocage ; chaque dépassement est dit au porteur en une ligne. Le seuil reste 9, même
+ *  sur un lot plus court que 28 textes du jour : un lot de 2 textes dont 1 marqué ne sonne pas. */
 const CIBLE_DE_L_ASSEMBLEE_PRECEDENTE = { fenetre: 28, unSur: 3 } as const;
 
 /** Le jour de jeu du texte du jour de rang k : P + k (FORMAT.md, partie 3). Seule définition : le calendrier de l'import
@@ -1291,11 +1340,15 @@ export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour:
  *    `DELAI_DU_VOTE_AU_SERVICE` jours le jour où son texte est servi (`jourDuService`), et non plus le premier jour.
  *    E11 tient : le texte du jour de jeu d s'ouvre à 18h le jour d − 1, après son vote. Sans premier jour, rien n'a de
  *    jour dans le calendrier : le jour de l'import sert de jour du service à tous les textes, le plus tôt où un texte
- *    d'entrée peut être servi (lecture de Back-end). Sans l'un ni l'autre, C26 ne tourne pas.
+ *    d'entrée peut être servi (lecture de Back-end). Le jour de l'import connu (l'import du serveur le passe toujours,
+ *    avec le premier jour), un vote de ce jour ou d'après est refusé, avec son propre motif (« vote après l'import ») :
+ *    une date fausse, « 2027-02-01 » pour « 2027-01-02 », passerait sinon le délai d'un texte servi tard. Sans l'un ni
+ *    l'autre, C26 ne tourne pas.
  *  - C27, D-074, point 2 (décision du porteur, 21 décembre 2026 ; modifie D-064) : « des textes de l'Assemblée actuelle
  *    jusqu'à environ deux ans et demi avant leur service, avec au plus un cinquième du lot voté il y a plus de 18 mois » ;
  *    modifié par D-197, point 2 (1er janvier 2027) : aussi des votes de l'Assemblée précédente (2022-2024).
- *    1. bloquant, avec ou sans premier jour : un vote antérieur à la première séance de l'Assemblée précédente ; un
+ *    1. bloquant, avec ou sans premier jour : un numéro de législature autre que 16, 17 et 99 (« législature du
+ *       scrutin ») ; un vote antérieur à la première séance de l'Assemblée précédente ; un
  *       texte marqué de l'Assemblée précédente (`deLAssembleePrecedente`) voté après sa dissolution (« législature du
  *       scrutin ») ; un texte non marqué voté avant la première séance de l'Assemblée actuelle ;
  *    2. à confirmer, avec ou sans premier jour : chaque texte de l'Assemblée précédente, un par un, avec son propre
@@ -1311,8 +1364,7 @@ export function jourDuService(t: Pick<TexteDuLot, 'role' | 'rang'>, premierJour:
  *       entrée et réserve comprises) votés plus de 18 mois avant leur service, ceux de plus de 30 mois compris. Chacun de
  *       ces textes reste aussi relevé seul, à confirmer par Contenu, comme avant D-074 (une seule fois : au-delà de
  *       30 mois, le relevé de 30 mois remplace celui de 18). Les textes de l'Assemblée précédente ne comptent ni dans ces
- *       votes ni dans n (D-197, point 2 : le cinquième « reste la règle de l'Assemblée actuelle » ; lecture de Back-end,
- *       qui ne change rien à un lot sans eux) ;
+ *       votes ni dans n (lecture de Back-end, qui précise D-080 point 4 ; elle ne change rien à un lot sans eux) ;
  *    5. note : plus d'un texte sur trois de l'Assemblée précédente dans quatre semaines de textes du jour
  *       (`CIBLE_DE_L_ASSEMBLEE_PRECEDENTE`), une note par suite de fenêtres en dépassement.
  *    La base des âges est le jour du service (`jourDuService`), et non le premier jour : D-074 le dit pour les deux ans
@@ -1324,6 +1376,10 @@ function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<st
   const precedente = ASSEMBLEE_PRECEDENTE;
   // C27, points 1 et 2 : les bornes des deux Assemblées et la marque, avec ou sans premier jour.
   for (const t of lot.textes) {
+    if (!LEGISLATURES_PERMISES.has(t.scrutin.legislature)) {
+      c.ajouter('C27', 'bloquant', t.id, 'scrutin.legislature', 'législature du scrutin');
+      continue;
+    }
     if (!dateValide(t.vote.date)) continue;
     const d = t.vote.date;
     if (d < precedente.premiereSeance) c.ajouter('C27', 'bloquant', t.id, 'vote.date', 'vote avant l’Assemblée précédente');
@@ -1341,6 +1397,8 @@ function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<st
   if (premierJour === null && jourImport === null) return;
   for (const t of lot.textes) {
     if (!dateValide(t.vote.date)) continue;
+    // Un vote qui n'a pas encore eu lieu : refusé avec son propre motif, même servi assez tard pour le délai.
+    if (jourImport !== null && t.vote.date >= jourImport) { c.ajouter('C26', 'bloquant', t.id, 'vote.date', 'vote après l’import'); continue; }
     const service = premierJour !== null ? jourDuService(t, premierJour) : jourImport as string;
     if (t.vote.date > ajouterJours(service, -DELAI_DU_VOTE_AU_SERVICE)) c.ajouter('C26', 'bloquant', t.id, 'vote.date', 'vote trop proche du service');
   }
@@ -1364,13 +1422,13 @@ function controlerLesDatesDImport(lot: FichierTextes, empreintes: ReadonlyMap<st
 }
 
 /** C27, point 5 : les fenêtres glissantes de 28 textes du jour (le lot entier s'il est plus court), et, dans chacune, au
- *  plus ⌊taille/3⌋ textes de l'Assemblée précédente (9 sur 28). Une note par suite de fenêtres voisines en dépassement :
+ *  plus 9 textes de l'Assemblée précédente (⌊28/3⌋, même dans une fenêtre plus courte). Une note par suite de fenêtres voisines en dépassement :
  *  le rang où commence la première, le plus grand nombre de ces textes dans une fenêtre de la suite, et la taille des
  *  fenêtres (`precedente:rang:12:textes:11:sur:28`). Des nombres, jamais un texte. */
 function noterLaCibleDeLAssembleePrecedente(jour: readonly TexteDuLot[], c: Collecteur): void {
   const { fenetre, unSur } = CIBLE_DE_L_ASSEMBLEE_PRECEDENTE;
   const taille = Math.min(fenetre, jour.length);
-  const auPlus = Math.floor(taille / unSur);
+  const auPlus = Math.floor(fenetre / unSur);
   let suite: { rang: number; max: number } | null = null;
   const noter = (s: { rang: number; max: number }) =>
     c.ajouter('C27', 'note', null, `precedente:rang:${s.rang}:textes:${s.max}:sur:${taille}`, 'plus d’un texte sur trois de l’Assemblée précédente');
