@@ -4721,6 +4721,8 @@ Au titre de D-102 point 1 et de D-073 (arbitrages de l'équipe, renversables). S
 7. **Aucune nouvelle version n'est envoyée à Apple si le lot ne couvre pas au moins dix jours après l'envoi** (Juridique, partie 5) : un relecteur qui tombe sur un soir sans texte ferait échouer l'étape 4 des notes. Cela peut retarder la mise à jour de la raison écrite (D-142 point 6).
 8. **Si le porteur accepte les votes récents**, le délai entre le vote et le service passe de 14 à 7 jours seulement si Contenu mesure, sur les votes de décembre, que les mises au point et le compte rendu définitif paraissent en moins de 7 jours, avec un second contrôle la veille du service (Juridique, partie 1). Sinon, 14 jours.
 
+9. **Le Fidèle ne demande pas de retouche** (vérifié par l'orchestrateur dans le code, 1er janvier) : le calcul compte déjà les textes réellement servis dans la semaine, lus au calendrier (`jeu/src/serveur/routes/revelation.ts`, « textesDeLaSemaine »), et non sept. Un soir sans texte ne fait donc perdre ce titre à personne. La retouche proposée par Game design (`rapports/coupe-en-deux-1er-janvier-game-design.md`, `rapports/soir-sans-texte-game-design.md`) et annoncée « à vérifier » dans le message sur l'état du jeu tombe ; dit au porteur en une ligne.
+
 Restent au porteur, dans le message et son QCM : les votes récents (D-181 point 3), l'Assemblée précédente (D-074 point 2), les textes des essais, l'annonce d'un soir sans texte et le message de 18h ce soir-là (D-077 point 3, D-014). Plus tard, avec les vrais comptes : un soir sans texte par semaine (Contenu) ou trois soirs par semaine (Game design), et le Sénat (après l'élection, Juridique).
 
 *Inscrit par l'orchestrateur, relu avec le message par Cohérence et par le Vérificateur.*
