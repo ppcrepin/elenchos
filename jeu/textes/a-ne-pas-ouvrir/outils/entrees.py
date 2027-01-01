@@ -14,7 +14,10 @@ Le registre (`entrees.json`, à côté du lot ; FORMAT.md, partie 7) : {"format"
 l'inscription (seconde revue, D6, commit 322b90a0) : un autre premier jour bloque C21. Il est écrit par
 l'outil du serveur (`--inscrire-entrees`), jamais par Contenu. Un texte du jour est, au moment du contrôle : sauté (sa
 ligne porte `saute` à son rang), servi (son jour est ouvert), entré (même rang, même clé), ou il entre et il est jugé
-pour chaque forme qu'il porte (aucune pour un rejet de procédure).
+pour chaque forme qu'il porte (aucune pour un rejet de procédure). Un texte sauté dont le jour n'est pas ouvert bloque
+(« sauté avant son jour »), sauf si son jour de jeu vient au plus deux jours après le jour du gel (D-202 points 1 et 2 :
+le gel des soirs vides ; le jour du gel est le jour de jeu une demi-heure après l'heure du contrôle, `jour_du_gel`) ;
+sans jour du gel, la règle d'avant. Accepté, il n'est ni jugé ni compté, comme tout texte sauté.
 
 Les fenêtres (D-170, qui précise D-155 point 1 et modifie D-159 point 2, D-164 point 5 et D-166 point 2) :
 - à l'entrée, les fenêtres de 28 jours complètes qui contiennent le jour du texte (`juger_les_entrees`, en rangs, comme
@@ -49,6 +52,11 @@ import unicodedata
 FORMAT_ENTREES = 'elenchos-entrees/1'
 NOM_ENTREES = 'entrees.json'
 FENETRE = 28
+# Le gel des soirs vides (D-202 points 1 et 2) : le jour du gel est le jour de jeu MARGE_DU_GEL_MINUTES après l'heure du
+# contrôle ; un texte pas encore ouvert peut être déclaré sauté si son jour vient au plus GEL_JOURS_SAUTABLES jours de
+# jeu après le jour du gel, comme au serveur.
+MARGE_DU_GEL_MINUTES = 30
+GEL_JOURS_SAUTABLES = 2
 # D-164 point 5 : on revient vers Game design dès un écart de deux textes, sur une fenêtre, pour une forme.
 ECART_GAME_DESIGN = 2
 # D-170 point 3 : la mesure lit aussi les fenêtres qui finissent dans les 7 jours après le dernier jour écrit.
@@ -300,16 +308,34 @@ def jour_de_jeu(maintenant=None):
     return (m.date() + datetime.timedelta(days=1 if m.hour >= 18 else 0)).isoformat()
 
 
-def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None, lectures=None, place=None):
+def jour_du_gel(maintenant=None):
+    """Le jour du gel des soirs vides (D-202 point 1) : le jour de jeu une demi-heure après l'heure du contrôle. Après
+    17h30 (heure de Paris), c'est donc le lendemain. La marge est une prudence, non une mesure."""
+    m = maintenant or datetime.datetime.now(datetime.timezone.utc)
+    return jour_de_jeu(m + datetime.timedelta(minutes=MARGE_DU_GEL_MINUTES))
+
+
+def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None, lectures=None, place=None,
+                      jour_du_gel=None):
     """`jugerLesEntrees` : les constats de C21 avec le registre, [(sorte, texte ou None, endroit, motif)], dans l'ordre
-    du serveur. `jour` : les textes du jour, par rang."""
+    du serveur. `jour` : les textes du jour, par rang. `jour_du_gel` (AAAA-MM-JJ, facultatif ; D-202 point 2) : un texte
+    déclaré sauté dont le jour n'est pas ouvert passe s'il vient au plus `GEL_JOURS_SAUTABLES` jours de jeu après ce
+    jour-là ; sans lui, il est « sauté avant son jour »."""
     lectures = lectures or LECTURES_PAR_DEFAUT
     phrase = registre['phraseFixe']
     pj = premier_jour if premier_jour and date_valide(premier_jour) else None
     jj = jour_de_jeu_import if pj is not None and jour_de_jeu_import and date_valide(jour_de_jeu_import) else None
 
+    gel = jour_du_gel if pj is not None and jour_du_gel and date_valide(jour_du_gel) else None
+    borne_du_gel = ((datetime.date.fromisoformat(gel) + datetime.timedelta(days=GEL_JOURS_SAUTABLES)).isoformat()
+                    if gel is not None else None)
+
     def ouvert(t):
         return jj is not None and pj is not None and jour_de_jeu_du_rang(pj, t['rang']) <= jj
+
+    def fige(t):
+        # Le soir du texte a déjà pu être annoncé vide (D-202 point 2) : il vient au plus deux jours après le gel.
+        return borne_du_gel is not None and jour_de_jeu_du_rang(pj, t['rang']) <= borne_du_gel
 
     c = []
     # Le premier jour gardé au registre (seconde revue du serveur, D6) : un autre premier jour bloque.
@@ -325,7 +351,7 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
         e = registre['entrees'].get(t['id'])
         if e is not None and e['saute'] and e['rang'] == t['rang']:
             sautes.add(t['id'])
-            if jj is not None and not ouvert(t):
+            if jj is not None and not ouvert(t) and not fige(t):
                 c.append(('bloquant', t['id'], 'entrees', 'sauté avant son jour'))
             continue
         if lectures['servisExemptes'] and ouvert(t):
@@ -395,14 +421,14 @@ def juger_les_entrees(jour, registre, premier_jour=None, jour_de_jeu_import=None
     return c
 
 
-def c21(jour, registre, premier_jour=None, jour_de_jeu_import=None, lectures=None, place=None):
+def c21(jour, registre, premier_jour=None, jour_de_jeu_import=None, lectures=None, place=None, jour_du_gel=None):
     """La partie C21 du contrôle du serveur : avec un registre lisible, `juger_les_entrees` ; illisible (None), une note
     et la règle sur le lot entier ; absent (ABSENT), la règle sur le lot entier (premier mot du titre, objet du vote)."""
     c = []
     if registre is None:
         c.append(('note', None, 'entrees', 'registre des entrées illisible'))
     if registre not in (None, ABSENT):
-        return c + juger_les_entrees(jour, registre, premier_jour, jour_de_jeu_import, lectures, place)
+        return c + juger_les_entrees(jour, registre, premier_jour, jour_de_jeu_import, lectures, place, jour_du_gel)
     vues = set()
     for forme, fenetre, _ in formes_hors_bornes(jour, lambda t: formes_du_texte(t, None), place):
         if forme in vues:
