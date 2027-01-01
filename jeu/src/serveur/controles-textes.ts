@@ -1288,6 +1288,17 @@ export type EquivalenceDeGroupe = { readonly precedente: string; readonly actuel
  *  Vide, tout texte de l'Assemblée précédente qui a une raison de groupe est refusé (« groupe sans équivalent »). Un test
  *  vérifie la forme des identifiants et qu'aucun organe n'a deux équivalents. */
 export const EQUIVALENCES_DES_GROUPES: readonly EquivalenceDeGroupe[] = [
+  { precedente: 'PO800538', actuelle: 'PO845407' }, // Renaissance (2022-06-28 au 2024-06-09) → Ensemble pour la République
+  { precedente: 'PO800520', actuelle: 'PO845401' }, // Rassemblement National (2022-06-28 au 2024-06-09) → Rassemblement National
+  { precedente: 'PO800490', actuelle: 'PO845413' }, // La France insoumise - Nouvelle Union Populaire écologique et sociale (2022-06-28 au 2024-06-09) → La France insoumise - Nouveau Front Populaire
+  { precedente: 'PO800508', actuelle: 'PO845425' }, // Les Républicains (2022-06-28 au 2024-06-09) → Droite Républicaine
+  { precedente: 'PO800484', actuelle: 'PO845454' }, // Démocrate (MoDem et Indépendants) (2022-06-28 au 2024-06-09) → Les Démocrates
+  { precedente: 'PO800496', actuelle: 'PO845419' }, // Socialistes et apparentés (membre de l'intergroupe NUPES) (2022-06-28 au 2023-10-18) → Socialistes et apparentés
+  { precedente: 'PO800514', actuelle: 'PO845470' }, // Horizons et apparentés (2022-06-28 au 2024-06-09) → Horizons & Indépendants
+  { precedente: 'PO830170', actuelle: 'PO845419' }, // Socialistes et apparentés (2023-10-19 au 2024-06-09) → Socialistes et apparentés
+  { precedente: 'PO800502', actuelle: 'PO845514' }, // Gauche démocrate et républicaine - NUPES (2022-06-28 au 2024-06-09) → Gauche Démocrate et Républicaine
+  { precedente: 'PO800532', actuelle: 'PO845485' }, // Libertés, Indépendants, Outre-mer et Territoires (2022-06-28 au 2024-06-09) → Libertés, Indépendants, Outre-mer et Territoires
+  { precedente: 'PO800526', actuelle: 'PO845439' }, // Écologiste - NUPES (2022-06-28 au 2024-06-09) → Écologiste et Social
 ];
 
 /** Un vote de l'Assemblée précédente, marqué comme tel dans le lot : `scrutin.legislature` vaut 16 (D-197, point 2).
