@@ -2451,3 +2451,35 @@ Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-s
   - C24 : aucun constat nouveau.
   - `cas_communs.py` : 72 cas, tout concorde.
   - `npm run -s controle` : OK.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : la rotation à quatre cases appliquée (premier soir vide au jour 34 si ses deux candidats sont prêts)
+
+*Avis de Game design : `notes/d196/rotation-quatre-cases-game-design.md` (la rotation, sous une seule condition). Demande de l'orchestrateur. Aucun commit ; dossiers des essais non ouverts.*
+
+- **Appliqué à `table.json`**, depuis `notes/d196/table-echange-jour-32-essai.json`. J'ai d'abord vérifié que les deux tables ne diffèrent que par ces quatre cases. Seul le préfixe des sujets a changé. `table.md` et `controles.md` ont été régénérés. La sorte de chaque case est inchangée (amendement, même issue, sans suppression).
+  - Jour 32 : de P1 à S0, piste 8429, venue du jour 44, « candidat, à lire », confiance basse.
+  - Jour 39 : de P0 à P1.
+  - Jour 41 : de P1 à P0.
+  - Jour 44 : de S0 à P1.
+  - Jour 33 : inchangé (EP0, piste 3534, corrigé juste avant).
+- **Condition de Game design : le candidat du jour 32 est prêt le jeudi 14 janvier 2027**, ou le vendredi 15 janvier si le premier jour était le 22 décembre. C'est une semaine avant le jour 32, et avant l'annonce d'un soir vide, faite la veille (D-198 point 4). Prêt veut dire trois choses :
+  - son sort final est établi (D-073 point 7) : c'est une seconde délibération, et le texte final doit la porter ;
+  - il a passé les quatre vérifications de D-071 (fidélité, annotation à l'aveugle en paquets A puis B, relevé indépendant du vote, recoupement par un vérificateur qui n'a pas ouvert les essais) ;
+  - il se lit sous les mots actuels et sous « l'autorité ↔ la liberté » : côté sécurité, ses raisons défendent un pouvoir de contraindre (critère inscrit plus haut). Il entre au paquet A des lectures à l'aveugle de l'étude des mots (D-184).
+- **Sinon, défaire la rotation** : la case S revient à son ancien jour. Laisser le jour 32 vide ne suffit pas. Sans calcul :
+  - `cp notes/d196/table-avant-rotation.json table.json` ;
+  - `python3 -I outils/table_md.py table.json table.md` ;
+  - puis `construire.py`, pour régénérer `controles.md`.
+  - `table-avant-rotation.json` est la table en vigueur juste avant la rotation, jour 33 corrigé compris. `construire.py` la donne à 0 bloquant, 49 à confirmer.
+  - Si la table change d'ici là, refaire à la main le retour des quatre cases sur la table du moment.
+- **Si seul le candidat du jour 33 échoue**, on garde la rotation, et le premier soir vide tombe au jour 33.
+- **Premier soir vide, selon le cas** (avec le stock seul) :
+  - rotation défaite : jour 32, le 21 ou le 22 janvier ;
+  - rotation gardée, candidat du jour 32 prêt mais pas celui du jour 33 : jour 33, le 22 ou le 23 janvier ;
+  - rotation gardée, les deux candidats prêts : jour 34, le 23 ou le 24 janvier.
+- **Point à regarder plus tard** (Game design, pas une condition) : quand les cases P seront réattribuées, leur issue suivrait presque leur sens, ce qui laisse deviner le vote.
+- **Contrôles sur la table appliquée.**
+  - `construire.py` (premiers jours 21 et 22 décembre, `--en-ligne 27`) : 34 textes, 0 bloquant, 49 à confirmer. Lot, fiches et contrôles identiques au dépôt d'avant la rotation : aucun constat nouveau, pas de C25.
+  - Aucun écart de sens ne grandit sur les fenêtres qui partent du jour 1.
+  - `cas_communs.py` : 72 cas, tout concorde.
+  - `npm run -s controle` : OK.
