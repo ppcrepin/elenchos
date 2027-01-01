@@ -4820,6 +4820,14 @@ Applique D-198 point 7 (« comment le calendrier se fige une fois l'annonce fait
 
 *Inscrit par l'orchestrateur. Relu par Cohérence (`rapports/d202-coherence.md`, compatible avec réserves) et par le Vérificateur (`rapports/d202-verificateur.md`, OK avec corrections : le statut par délégation tient) ; corrections appliquées.*
 
+### D-203 — La tension « la sécurité ou la liberté » : « la règle ou la liberté » à l'étude · Décision du porteur, 1er janvier 2027 (QCM)
+
+Suit `etape-6/message-autorite-liberte.md`. Le porteur a écrit : « Je ne suis pas fan autorité vs liberté ». Deux questions lui ont été posées.
+
+1. **« Que fait-on de la tension « la sécurité ou la liberté » ? » : « Chercher d'autres mots (Recommandé) ».** On garde l'idée que la recherche oppose le plus souvent à la liberté (le pouvoir d'interdire, de surveiller, de punir ou d'obliger), avec un mot moins marqué qu'« autorité ». Écartés : « Garder les mots actuels » et « Changer d'opposition ». « L'autorité ou la liberté » n'est donc pas retenue, ni la coupe en deux qui la contenait (D-184).
+2. **« Lesquels vous parlent, face à « la liberté » ? » : « La règle »** (plusieurs choix possibles ; non retenus : « L'ordre », recommandé, « Le contrôle », « La protection »). Phrase du jeu : « Aujourd'hui, tu as fait passer la règle avant la liberté. » Risque dit dans la question : la confondre avec « la tradition ».
+3. **Ce qui suit, avant de confirmer les mots** : Contenu relit le lot et le stock avec « la règle » (comme pour « l'autorité » : la règle de rangement des raisons, les mots « règle », « règlement », « réglementation » dans les raisons, que la règle des mots de valeur (C17) toucherait) ; Game design dit ce que la recherche en pense et juge la confusion avec « la tradition ou le changement » ; UX juge la phrase du jeu et celle du dimanche. L'équipe revient vers le porteur avec ce qu'elle a trouvé ; si un texte doit sortir du portrait, la question lui revient (règle 20). Le renommage demande une nouvelle version de l'application, donc après la sortie sur l'App Store (D-163). La question des sept ou huit tensions reste à part.
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
