@@ -640,14 +640,14 @@
    "sujet": "Suspendre l'allocation chômage sur des indices de fraude"
   },
   {
-   "scrutin": null,
-   "tension": "P",
+   "scrutin": 3492,
+   "tension": "EM",
    "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 24 mois) ter",
-   "sujet": "À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
+   "commission": "commission des affaires sociales",
+   "sujet": "Redistribution D-196 point 1, version 4 retenue par Game design (1er janvier 2027, `notes/d196/redistribution-premier-soir-game-design.md`) : reprend la tension et le sens du jour 52. Piste 3492 (sécurité sociale 2026, première lecture) : sort final à établir (D-073 point 7) ; conditions (a), (b) et (d) et repli dans ETAT.md. Ancien motif du jour 52 : À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite »)",
    "supprimer": false,
-   "etat": "à pourvoir",
+   "etat": "candidat, à lire",
    "confiance": "basse",
    "objet": "amendement",
    "formes": [
@@ -763,10 +763,10 @@
   {
    "scrutin": null,
    "tension": "P",
-   "sens": 0,
+   "sens": 1,
    "issue": "adopte",
-   "commission": "à déterminer (fenêtre de 18 mois)",
-   "sujet": "À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées",
+   "commission": "à déterminer (fenêtre de 24 mois) ter",
+   "sujet": "Redistribution D-196 point 1, version 4 retenue par Game design (1er janvier 2027, `notes/d196/redistribution-premier-soir-game-design.md`) : reprend la tension et le sens du jour 32. À pourvoir : innovation, stock de 18 mois seulement (D-073 point 3 : la fenêtre de 24 mois ne vaut que pour « tradition ou changement »)",
    "supprimer": false,
    "etat": "à pourvoir",
    "confiance": "basse",
@@ -984,14 +984,14 @@
   },
   {
    "scrutin": null,
-   "tension": "EM",
-   "sens": 1,
+   "tension": "P",
+   "sens": 0,
    "issue": "adopte",
-   "commission": "à déterminer (remplacement AI)",
+   "commission": "à déterminer (fenêtre de 18 mois)",
    "objet": "amendement",
-   "sujet": "À remplacer (T19, 10429, retirée le 21 décembre 2026 : quatrième lecture à l aveugle en « sécurité ou liberté », pas en « égalité ou mérite »)",
+   "sujet": "Redistribution D-196 point 1, version 4 retenue par Game design (1er janvier 2027, `notes/d196/redistribution-premier-soir-game-design.md`) : reprend la tension et le sens du jour 39. À pourvoir : précaution, stock de 18 mois (D-073 point 3) ; les deux pistes notées avant (eau potable, ZFE) sont en conflit avec l'essai 2 (recoupement de la vague 5) : écartées",
    "supprimer": false,
-   "etat": "à remplacer",
+   "etat": "à pourvoir",
    "confiance": "basse",
    "formes": [
     "objet:amendement"

@@ -2390,3 +2390,41 @@ Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-s
   - **au plus tôt le jour 32** : 21 janvier (premier jour le 21 décembre) ou 22 janvier (le 22). Le rang 32 n'a aucun candidat dans le stock ni parmi les ébauches. Aucun vote de 2027 ne peut y arriver à temps, et (c) est bloquée. Sans (c), cette date tient quoi que donnent (a) et (b). Plusieurs cases sans piste suivent de près (34 à 37) : les remplir demande (c) ou une source non lue.
   - **au plus tard le jour 57** : 15 ou 16 février, lendemain de la dernière case de la table. Cette date suppose que chaque case trouve un texte, donc (c) près de son haut et prête dès le 18 janvier.
   - **La date avance** : au plus tôt de trois semaines par rapport à « au pire vers le 11 ou 12 février ». Ce compte-là comptait des textes sans les placer sur les cases.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : la version 4 appliquée à la table (premier soir vide reculé de deux soirs)
+
+*Demande de l'orchestrateur, après l'avis de Game design (`notes/d196/redistribution-premier-soir-game-design.md` : la version 4, sous quatre conditions ; sinon le repli ; pas la version 5). Proposition : `notes/d196/redistribution-premier-soir-contenu.md`. Aucun commit ; dossiers des essais non ouverts.*
+
+- **Appliqué à `table.json` et `table.md`** (par `outils/table_md.py`) : une rotation de trois cases, sans changer leur sorte (amendement adopté, sans suppression).
+  - Jour 32 : P1 devient EM1, piste 3492 (sécurité sociale 2026, première lecture), « candidat, à lire », commission des affaires sociales.
+  - Jour 39 : P0 devient P1, à pourvoir.
+  - Jour 52 : EM1 devient P0, à pourvoir.
+  - Premier soir vide au plus tôt : jour 34 au lieu du jour 32.
+  - `controles.md` a été régénéré : une ligne C25 de plus, voir plus bas. Le lot et les fiches n'ont pas changé.
+- **Condition (a) de Game design.** Deux choses doivent être acquises environ une semaine avant le jour 32 : le sort final de 3492 (D-073 point 7) et ses quatre vérifications (D-071 : fidélité, annotation à l'aveugle en paquets A puis B, relevé indépendant du vote, recoupement par un vérificateur qui n'a pas ouvert les essais). Sinon, on passe au repli à cette même date.
+  - **Échéance : jeudi 14 janvier 2027** si le premier jour est le 21 décembre (jour 32 le jeudi 21 janvier).
+  - **Échéance : vendredi 15 janvier 2027** si le premier jour est le 22 décembre (jour 32 le vendredi 22 janvier).
+- **Condition (b) de Game design.** Elle vaut si le jour 33 reçoit un texte de la même loi de budget (piste 3534, sécurité sociale 2026). Pour les deux textes servis deux soirs de suite, quatre points doivent tenir, sinon repli :
+  - leurs tensions sont différentes ;
+  - ni le titre ni les trois lignes ne nomment le budget ;
+  - aucun député n'a une raison les deux soirs (D-073 point 8) ;
+  - le second vote ne contredit pas le premier sans que la ligne du vote le dise (Juridique, D-196 point 3).
+- **Condition (c).** La lecture de D-196 point 3 sur les budgets est inscrite au journal par l'orchestrateur.
+- **Condition (d).** La rotation crée deux paires de cases vides de même tension et de même sens, à deux jours d'écart : jours 39 et 41 en P1, jours 50 et 52 en P0. Quand des textes arrivent pour ces cases, on défait ces paires par un échange, au lieu de les remplir telles quelles. Les paires 34 et 36, 36 et 38 (L0), et 45 et 47 (EM0) existaient déjà avant la rotation.
+- **Nouveau constat, à confirmer (C25).** Au jour 32, la commission des affaires sociales passe à 7 textes dans la fenêtre 5, au lieu de 6 au plus. `construire.py` le donne « à confirmer », non bloquant. Un septième texte n'est permis que sur une grande tension (D-074 point 3), à désigner dans `confirmations.json` parmi les textes que le contrôle liste. Il faut aussi que la commission ne puisse pas revenir à six, ce qui est le cas sans autre candidat pour ce jour. Un texte du même budget au jour 33 ferait aussi 7 dans sa propre fenêtre. **À trancher avec la condition (a), avant l'échéance** : confirmer ce septième texte, ou prendre le repli.
+- **Repli exact, prêt à appliquer** : `notes/d196/table-repli-32-33.json`. C'est la table d'avant la version 4, avec les cases des jours 32 et 33 échangées (tension, sens, piste, commission, état, confiance ; la sorte ne change pas). Concrètement :
+  - jour 32 : EP0 avec la piste de l'ancien jour 33 ;
+  - jour 33 : P1, à pourvoir ;
+  - jour 39 : revient à P0 ;
+  - jour 52 : revient à EM1.
+  - Pour l'appliquer : copier le fichier sur `table.json`, puis `python3 -I outils/table_md.py table.json table.md`, puis relancer `construire.py`.
+  - Premier soir vide : jour 33.
+  - `construire.py` sur ce fichier : 34 textes, 0 bloquant, 49 à confirmer ; aucun écart de sens ne grandit.
+  - Si la table change d'ici là, refaire l'échange à la main sur la table du moment.
+- **Contrôles sur la table appliquée.**
+  - `construire.py` (premiers jours 21 et 22 décembre, `--en-ligne 27`) : 34 textes, 0 bloquant, 50 à confirmer (49 avant, plus la ligne C25). Lot et fiches identiques au dépôt.
+  - Comptes sur 56 jours, par tension et par sens : inchangés.
+  - Plus grand écart de sens sur les fenêtres qui partent du jour 1 : aucun ne grandit, celui de EM passe de 2 à 1.
+  - C24 : aucun constat nouveau.
+  - `cas_communs.py` : 72 cas, tout concorde.
+  - `npm run -s controle` : OK.
