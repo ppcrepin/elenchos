@@ -1,4 +1,4 @@
-<!-- Inventaire, 1er janvier 2027 : les badges et les chantiers en attente, recopié mot pour mot par l'orchestrateur (1 décembre 2026). -->
+<!-- Inventaire, 1er janvier 2027 : les badges et les chantiers en attente, recopié mot pour mot par l'orchestrateur (1er janvier 2027). -->
 
 **1. Les badges**
 

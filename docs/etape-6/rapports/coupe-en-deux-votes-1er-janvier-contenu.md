@@ -1,4 +1,4 @@
-<!-- Contenu, 1er janvier 2027 : les votes pour chaque moitié de la coupe en deux (synthèse expurgée), recopié mot pour mot par l'orchestrateur (1 décembre 2026). -->
+<!-- Contenu, 1er janvier 2027 : les votes pour chaque moitié de la coupe en deux (synthèse expurgée), recopié mot pour mot par l'orchestrateur (1er janvier 2027). -->
 
 **1. Les votes pour chaque moitié**
 

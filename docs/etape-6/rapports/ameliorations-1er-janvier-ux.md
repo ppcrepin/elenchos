@@ -1,4 +1,4 @@
-<!-- UX, 1er janvier 2027 : les améliorations à préparer pendant la relecture d'Apple, recopié mot pour mot par l'orchestrateur (1 décembre 2026). -->
+<!-- UX, 1er janvier 2027 : les améliorations à préparer pendant la relecture d'Apple, recopié mot pour mot par l'orchestrateur (1er janvier 2027). -->
 
 **1. Les améliorations**
 
