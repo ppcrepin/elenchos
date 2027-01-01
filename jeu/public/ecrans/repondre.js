@@ -669,7 +669,7 @@ export function dessinerEnAttendant(vue, g, a, etape, onglets) {
       // « fait ». La carte du soir reste seule.
       etape.phraseDuJour !== null || rienARepondre ? friseDuJour(a) : null,
       rienARepondre ? h('p', { classe: 'small rien-a-repondre' },
-        t(!sansTexte && etape.compteARebours === 'revelation' ? R.attente.rienARepondre.aDixHuit : R.attente.rienARepondre.pourLInstant)) : null,
+        t(a.repere.soirSansTexte !== true && etape.compteARebours === 'revelation' ? R.attente.rienARepondre.aDixHuit : R.attente.rienARepondre.pourLInstant)) : null,
       h('section', { classe: `soiree${accroche === null ? ' sans-accroche' : ''}` },
         accroche !== null ? h('h2', { classe: 'accroche' }, t(accroche)) : null,
         rendezVous,
