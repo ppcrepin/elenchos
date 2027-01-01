@@ -2372,3 +2372,21 @@ Commande : `python3 -I planifier.py ../source/cases-prevues.json ../source/lot-s
 - **Conséquence : la table n'est pas appliquée.** Changer le seul rang 39 fait de la table entière un déséquilibre de « sécurité ou liberté » : 5 textes de sens 0 pour 3 de sens 1. `construire.py` le donne en bloquant (C23) sur une copie (`contenu-41/a1/table-39-seul.json`, scratchpad). D-097 point 1 exclut de créer un déséquilibre, et le rang 32 n'a aucun candidat de sens 1 qui passe. `table.json` et `table.md` restent tels quels. Les deux tables proposées restent dans `notes/d196/` comme trace. La proposition repasse par Game design si un candidat de sens 1 apparaît (votes de janvier, Assemblée précédente).
 - **Paquet A des lectures à l'aveugle de l'étude des mots** (D-184) : aucune case n'y entre aujourd'hui, puisqu'aucune n'est changée. Si la table est appliquée plus tard, ses deux cases y entrent, et 8429 avec elles s'il est écrit.
 - **Contrôles du dépôt** : `construire.py` (P = 21 et 22, `--en-ligne 27`) : 34 textes, 0 bloquant, 49 à confirmer ; lot, fiches et contrôles identiques à ceux du dépôt ; `cas_communs.py` : 72 cas, tout concorde ; `npm run -s controle` : OK.
+
+## 1er janvier 2027 — quarante et unième agent Contenu, suite : le recompte de D-196 avec la table en vigueur (D-200 point 5)
+
+*Demande de l'orchestrateur. Compté par case de la table en vigueur (jours 32 à 56, 25 cases), non plus en textes : un texte ne sert que sur une case de sa tension et de son sens. Rien remesuré en ligne (sites en maintenance) ; `legislature-precedente/` et dossiers des essais non ouverts ; aucun commit.*
+
+- **(a) L'équipe seule, écrit et vérifié d'ici le 18 janvier : 3 à 12 cases.**
+  - 1 fiche écrite et vérifiée (rang 51).
+  - 2 à 3 des 3 pistes lues dans la tension et le sens (rangs 44, 46, 53).
+  - 0 à 4 pistes conditionnelles (33, 52, 38, un seul de 48 et 50). Une sécurité sociale a trois pistes à moins de 14 jours (33, 46, 52) : 46 par 9242, qui écarte 55. Les troisièmes textes (38, 48 ou 50) restent bloqués tant que la liste datée des candidats déclarés manque.
+  - 0 à 2 quatrièmes textes de budget (rangs 45 et 56, candidats non lus).
+  - 0 à 2 interventions courtes non lues ou raisons de commission, sur une case sans piste. La mesure de D-199 point 5 n'est pas faite.
+  - S'y ajoutent les votes de janvier et février : 3 à 5, estimation de décembre, non remesurée. Aucun ne sert avant 14 jours après le vote, donc pas avant la fin janvier si l'Assemblée siège dès la semaine du 11 janvier (calendrier non vérifié).
+- **(b) Ébauches des essais : 0 à 2 cases.** Seules deux vont à une case de la table telle quelle (rangs 44 et 48), et ces deux cases ont déjà une piste : elles ne servent que si cette piste tombe. Les 23 autres ne servent qu'au-delà du jour 56.
+- **(c) Assemblée précédente : 10 à 20**, estimation de décembre, non remesurée. Bloquée tant que les sites sont en maintenance. Cible souple : un texte sur trois, dépassable plutôt qu'un soir vide.
+- **Premier soir sans texte, table en vigueur :**
+  - **au plus tôt le jour 32** : 21 janvier (premier jour le 21 décembre) ou 22 janvier (le 22). Le rang 32 n'a aucun candidat dans le stock ni parmi les ébauches. Aucun vote de 2027 ne peut y arriver à temps, et (c) est bloquée. Sans (c), cette date tient quoi que donnent (a) et (b). Plusieurs cases sans piste suivent de près (34 à 37) : les remplir demande (c) ou une source non lue.
+  - **au plus tard le jour 57** : 15 ou 16 février, lendemain de la dernière case de la table. Cette date suppose que chaque case trouve un texte, donc (c) près de son haut et prête dès le 18 janvier.
+  - **La date avance** : au plus tôt de trois semaines par rapport à « au pire vers le 11 ou 12 février ». Ce compte-là comptait des textes sans les placer sur les cases.
