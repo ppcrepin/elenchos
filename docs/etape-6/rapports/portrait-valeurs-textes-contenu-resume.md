@@ -1,0 +1,23 @@
+<!-- Contenu, 2 janvier 2027 : résumé pour l'équipe, sans identifiant (rapport complet gardé à part), recopié mot pour mot par l'orchestrateur (2 janvier 2027). -->
+
+- **Ce que chaque modèle demande**
+  - Les tensions : rien de nouveau.
+  - Des dimensions à un seul pôle : une ou deux directions par texte. Environ deux tiers du lot se traduisent mécaniquement, un tiers se relit texte par texte.
+  - Schwartz et une liste de priorités : une valeur par raison.
+  - Des archétypes : rien de plus que le modèle de base, mais des prototypes, et une vérification qu'aucun ne se confond avec un groupe politique (ligne rouge).
+- **Les mots interdits dans les raisons** : faisable partout, si les noms des dimensions évitent « protéger », « public », « pouvoir » et « choisir ». Les noms de Schwartz ne passent pas (« le pouvoir », « la conformité » sonnent comme des défauts).
+- **L'essai Schwartz sur nos raisons**
+  - Une raison sur trois ne porte aucune valeur. Parmi les autres : l'universalisme environ 40 %, la sécurité environ un quart, l'autonomie environ un cinquième.
+  - Deux valeurs vides, quatre presque vides.
+  - Les valeurs tournées vers les autres pèsent environ cinq fois plus que celles de l'affirmation de soi, car la droite économique argumente par l'efficacité. Le cercle serait biaisé.
+- **La sécurité et le libéralisme économique**
+  - Chez Schwartz, la sécurité mêle l'ordre et la protection économique.
+  - Le libéralisme économique se disperse, en partie dans l'autonomie, qu'il partage avec les libertés de la personne.
+  - Le profil simulé du porteur : deux pétales opposés, et plus d'un quart de ses réponses ne compte pas.
+  - Seules des dimensions à un pôle séparent nettement ces deux traits.
+- **Le volume**
+  - Tant que le stock tient : 5 à 8 textes par tension en 8 semaines, moins pour les tensions rares.
+  - En croisière, avec les nouvelles sources : 8 à 19 textes en tout par 8 semaines. Moins il y a de dimensions, mieux le stock tient.
+- **Les textes déjà servis** : la règle du texte corrigé ne couvre pas un nouveau modèle. Une table d'étiquettes à part laisse chaque texte intact. La relecture des réponses passées revient au porteur, avec le choix du modèle.
+- **Les méthodes publiées** : lues en extraits seulement, deux sites sont bloqués par le réseau. Les trois outils rattachent chaque question à un axe avec un signe et des poids égaux ; aucun ne se sert d'une raison.
+- **Avis** : le meilleur appui côté textes, ce sont peu de dimensions à un pôle, portées par le texte. Une valeur sur la raison peut servir à une phrase, pas à la mesure.
