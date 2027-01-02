@@ -4900,6 +4900,18 @@ Un fait, pas un choix. Le communiqué de l'Élysée du 23 décembre 2026 avance 
 
 *Inscrit par l'orchestrateur.*
 
+### D-211 — La carte des valeurs : aucune des quatre ; partir de ce que la recherche utilise · Décision du porteur, 2 janvier 2027 (QCM, réponse libre)
+
+Suit `etape-6/message-carte-des-valeurs.md` et ses quatre images. Au QCM « Voulez-vous une carte à deux axes dans le portrait de chaque joueur ? » (« La carte, chacun pour soi », recommandée ; « La carte et la devinette » ; « Deux règles, chacun pour soi » ; « Pas de carte »), le porteur a répondu en texte libre, mot pour mot : « Désolé, je ne suis fan d'aucun. Il n'y a pas deux autres. Enfin, t'es trop biaisé par ce que je dis. Les partis politiques, on ne peut pas les distinguer suivant deux axes, essentiellement. Sans forcément faire apparaître les partis politiques, mais utiliser un peu des choses utilisées par les anciens, par de la recherche, par autre chose, quoi. »
+
+1. **Aucune des quatre formes n'est retenue.** L'écran actuel du portrait reste (D-209 point 1). Rien n'est adopté.
+2. **La critique, à tenir** : l'équipe a trop suivi ce que le porteur dit de lui-même (ses mots, son profil). Les axes et leurs noms venaient de là, pas assez de la recherche.
+3. **La demande** : partir de ce que la recherche et les outils existants utilisent vraiment pour situer des valeurs politiques, tels que leurs auteurs les définissent, sans faire apparaître de parti. Répondre franchement à sa question : les partis se distinguent-ils, pour l'essentiel, sur deux axes ?
+4. **L'étude** : Game design (la recherche, cadre par cadre), Contenu (ce que nos réponses peuvent nourrir), Direction artistique (chaque cadre dessiné sous sa forme d'origine, sur un joueur d'exemple qui n'est pas le porteur). Relue par UX, Cohérence et le Vérificateur. Elle part en message court avec des dessins, puis en QCM.
+5. **Tiennent** : D-209 point 4 (la promesse, le §9 et le §10 sont à dire), D-207 points 1 et 4, D-210 (les dates), D-012 et D-128, D-112.
+
+*Inscrit par l'orchestrateur.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
