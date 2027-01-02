@@ -4869,6 +4869,16 @@ Suit `etape-6/message-revue-des-tensions.md`. Avant le QCM, le porteur a écrit 
 
 *Inscrit par l'orchestrateur.*
 
+### D-208 — Le portrait des valeurs : voir des dessins avant de choisir · Décision du porteur, 2 janvier 2027 (QCM)
+
+Suit `etape-6/message-portrait-des-valeurs.md`. Au QCM « Comment montrer votre portrait dans le jeu ? » (« La liste de vos choix », recommandée ; « Une toile d'araignée » ; « Attendre les joueurs »), le porteur a répondu en texte libre : « pas fan de ces nouvelles propositions ». À la question suivante, « Que préférez-vous pour la suite ? », il a choisi **« Voir des dessins (Recommandé) »** : nous dessinons son portrait de trois ou quatre façons, dont une vraie toile d'araignée, et il choisit à l'œil. Non retenus : « Garder l'écran actuel » (rien ne change, on reprend avec les premiers joueurs) et « Autre chose que les tensions » (un système sans valeurs opposées deux à deux).
+
+1. **Rien n'est adopté.** La liste n'est pas adoptée ; la toile n'est pas écartée. Les recommandations de l'étude (`rapports/portrait-valeurs-*.md`) restent des avis.
+2. **Les dessins** : des maquettes de l'écran Moi, en 375 × 667, avec un même profil inventé d'après ce qu'il a dit de lui (libéral en économie, attaché à la sécurité), dont une vraie toile d'araignée et l'écran d'aujourd'hui pour comparer. Chacune porte une ligne qui dit ce qu'elle montre et son défaut connu. Par la Direction artistique ; relues par UX, Cohérence et le Vérificateur. Tiennent : D-012 et D-128 (une seule teinte), D-112 (tout d'un bloc), les lignes rouges (§9), D-207 points 1 et 4 (aucun test passé par lui ; rien avant la sortie).
+3. **Ce qui ne change pas** : la mesure (règle 17) ; D-203 points 1 et 2 ; les mots restent à revoir à part.
+
+*Inscrit par l'orchestrateur.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
