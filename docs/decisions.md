@@ -4890,6 +4890,16 @@ Suit `etape-6/message-portrait-dessins.md` et ses quatre images. Réponse du por
 
 *Inscrit par l'orchestrateur.*
 
+### D-210 — Correction de fait : la présidentielle a lieu les 11 et 25 avril 2027 · Inscrit par l'orchestrateur, 2 janvier 2027
+
+Un fait, pas un choix. Le communiqué de l'Élysée du 23 décembre 2026 avance la présidentielle d'une semaine : premier tour le dimanche 11 avril, second le dimanche 25 avril 2027, et non plus les 18 avril et 2 mai. Vérifié le 2 janvier 2027 : la page de l'Élysée du 23 décembre 2026 (vue seulement dans les résultats de recherche), et la presse du même jour, dont Toute l'Europe, LCP et l'AFP. Signalé plusieurs fois comme « non vérifié » (`rapports/video-fil3-juridique.md`, `rapports/mot-assemblee-juridique.md`, `rapports/carte-des-valeurs-game-design.md`).
+
+1. **Nos règles suivent l'événement, pas la date.** Dans les décisions, les rapports et `sortie/echeances.md`, « le second tour (2 mai 2027) », « jusqu'au 2 mai » ou « avant le 3 mai » se lisent : le second tour, le 25 avril 2027, et « avant le 26 avril ». « Le 18 avril » se lit : le premier tour, le 11 avril. Sont concernés D-074 point 2, D-076 point 2, D-103 point 3, D-098 point 3, D-145 (la vitrine), D-152 point 9, D-205 point 1, et les questions de campagne (D-142). Aucun choix du porteur ne change : il a choisi « jusqu'au second tour ».
+2. **Ce que le changement avance** : la fin du lancement discret, et la fin de la réserve sur la vidéo, la vitrine et les questions de campagne. Chacune vient une semaine plus tôt. Les échéances de `sortie/echeances.md` sont corrigées ; le second contrôle des captures passe de début avril à fin mars.
+3. **À redire au porteur en une ligne.**
+
+*Inscrit par l'orchestrateur.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
