@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- Planche de la Direction artistique (D-208), 2 janvier 2027 : le portrait des valeurs dessiné de quatre façons. -->
+<!-- Planche de la Direction artistique (D-208), 2 janvier 2027, reprise : le portrait des valeurs dessiné de quatre
+     façons. Vue d'ensemble facultative ; les quatre images à envoyer sont dans png/ (1-ecran-actuel.png…). -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -7,27 +8,26 @@
 <style>
 @font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-700.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-400.woff2") format("woff2"); }
-@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-700.woff2") format("woff2"); }
-:root { --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); color-scheme: light; }
+:root { --screen: #F2EEE8; --ink: #2A211C; --line: rgba(42, 33, 28, 0.18); color-scheme: light; }
 html, body { margin: 0; background: #E8E2DA; color: var(--ink); font-family: "Alegreya Sans", system-ui, sans-serif; }
 .planche { width: max-content; padding: 36px 48px 40px; }
-h1 { font: 700 24px/1.25 "Alegreya", Georgia, serif; margin: 0 0 28px; }
+h1 { font: 700 24px/1.3 "Alegreya", Georgia, serif; margin: 0 0 28px; max-width: 1400px; }
 .rangee { display: flex; gap: 40px; align-items: flex-start; }
 figure { margin: 0; width: 375px; }
-.nom { font: 700 19px/1.25 "Alegreya", Georgia, serif; margin: 0 0 10px; }
+.nom { font: 700 20px/1.25 "Alegreya", Georgia, serif; margin: 0 0 10px; }
 iframe { display: block; width: 375px; height: 667px; border: 0; border-radius: 6px; background: var(--screen);
   box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(42, 33, 28, 0.09), 0 8px 24px rgba(42, 33, 28, 0.10); }
-.legende { margin: 12px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.legende { margin: 12px 0 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
 </style>
 </head>
 <body>
 <div class="planche">
-<h1>Votre portrait, dessiné de quatre façons. Profil inventé d’après ce que vous nous avez dit de vous.</h1>
+<h1>Votre portrait après environ trois mois, dessiné de quatre façons. Profil inventé : la sécurité et l’économie viennent de ce que vous nous avez dit, le reste est supposé.</h1>
 <div class="rangee">
-<figure><figcaption class="nom">Aujourd’hui</figcaption><iframe src="aujourdhui.html" width="375" height="667" title="Aujourd’hui" scrolling="no"></iframe><p class="legende">Une piste par tension, un mot à chaque bout. Défaut : vos choix tombent tantôt à gauche, tantôt à droite, et la fin passe en page 2.</p></figure>
-<figure><figcaption class="nom">La liste de vos choix</figcaption><iframe src="liste.html" width="375" height="667" title="La liste de vos choix" scrolling="no"></iframe><p class="legende">Chaque ligne commence par ce que vous faites passer d’abord. Défaut : elle se lit bien, mais n’a pas de forme à elle.</p></figure>
-<figure><figcaption class="nom">La toile d’araignée</figcaption><iframe src="toile.html" width="375" height="667" title="La toile d’araignée" scrolling="no"></iframe><p class="legende">Une branche par tension. Défaut : elle se lit mal, sa forme change selon l’ordre des branches, et un profil nuancé y paraît tout petit.</p></figure>
-<figure><figcaption class="nom">La table ronde</figcaption><iframe src="table-ronde.html" width="375" height="667" title="La table ronde" scrolling="no"></iframe><p class="legende">Une place par tension, éclairée si le choix est net. Défaut : un emblème, lent à lire, et l’ordre des places ne veut rien dire.</p></figure>
+<figure><figcaption class="nom">L’écran actuel</figcaption><iframe src="aujourdhui.html" width="375" height="667" title="L’écran actuel" scrolling="no"></iframe><p class="legende">Un curseur par tension, un mot à chaque bout. Défaut : vos choix tombent tantôt à gauche, tantôt à droite, et sur un petit écran la fin passe en page 2.</p></figure>
+<figure><figcaption class="nom">La liste de vos choix</figcaption><iframe src="liste.html" width="375" height="667" title="La liste de vos choix" scrolling="no"></iframe><p class="legende">Chaque ligne nette commence par ce que vous faites passer d’abord. Défaut : elle n’a pas de forme à elle, et sur un petit écran la fin passe parfois en page 2.</p></figure>
+<figure><figcaption class="nom">La toile d’araignée</figcaption><iframe src="toile.html" width="375" height="667" title="La toile d’araignée" scrolling="no"></iframe><p class="legende">Une branche par tension : une forme à vous. Défaut : cette forme dépend de l’ordre des branches, et un profil nuancé y paraît tout petit.</p></figure>
+<figure><figcaption class="nom">La table ronde</figcaption><iframe src="table-ronde.html" width="375" height="667" title="La table ronde" scrolling="no"></iframe><p class="legende">Une place par tension, éclairée quand le choix est marqué. Défaut : un profil nuancé y paraît éteint, et l’ordre des places ne veut rien dire.</p></figure>
 </div>
 </div>
 </body>
