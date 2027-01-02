@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Maquette de la Direction artistique (D-209), 2 janvier 2027 : Le losange à deux libertés. Un second graphe, une page après le portrait
+     actuel (qui reste tel quel). Profil inventé, thème clair, iPhone SE (375 × 667, barre d'état de 20 px). Aucune donnée
+     de joueur. Les mots des axes sont des mots de maquette, provisoires, pas une proposition. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>Elenchos · carte des valeurs · Le losange à deux libertés</title>
+<style>
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 500; font-display: block; src: url("../../../jeu/public/polices/alegreya-italique-500.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-italique-400.woff2") format("woff2"); }
+:root { --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); --fill: #FFFFFF;
+  --caramel: #8A5714; --honey: #E9B45A; --shadow: rgba(42, 33, 28, 0.09); --plateau: #F9F6F2;
+  --ft: "Alegreya", Georgia, serif; --fb: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif; --gouttiere: 16px; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--screen); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--fb); font-size: 16px; line-height: 1.45; font-synthesis: none; }
+button { color: var(--ink); }
+.telephone { width: 375px; height: 667px; overflow: hidden; position: relative; }
+.ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen); padding: 20px 0 0; }
+.corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(var(--screen) 30%, transparent) center top, linear-gradient(transparent, var(--screen) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
+  background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
+.corps > * { flex-shrink: 0; }
+.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) 8px; }
+.link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 8px; background: var(--screen); }
+.tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
+  color: var(--muted) !important; min-height: 44px; position: relative; }
+.tab::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px double currentColor; }
+.tab[aria-current="page"] { color: var(--ink) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hd-titre { font-family: var(--ft); font-weight: 700; font-size: 1.3rem; margin: 0; line-height: 1.25; }
+.hd .droite { font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.texte-systeme { font-family: system-ui, -apple-system, sans-serif; text-decoration: none; display: inline-block; font-variant-emoji: text; }
+.hd .reglages { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; flex: none; white-space: nowrap; text-decoration: none; align-self: center; margin-block: -9px; }
+.hd .reglages .roue { font-size: 1.15rem; line-height: 1; }
+.hd .reglages .roue + span { text-decoration: underline; text-underline-offset: 3px; }
+.label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.small { font-size: 0.85rem; color: var(--muted); }
+.p { font-size: 1rem; margin: 0; }
+.avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
+.subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
+.subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; min-width: 44px; text-align: center; }
+.portrait { display: grid; gap: 8px; }
+.portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
+
+.second { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0; }
+.tete-second { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.second .provisoire { line-height: 1.3; font-style: italic; }
+.second .ressort { flex: 1 1 0; min-height: 6px; }
+.cle { font-size: 0.78rem; color: var(--muted); text-align: center; margin: 12px 0 0; line-height: 1.35; }
+.mot { font-size: 0.78rem; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+.fleche { display: inline-block; width: 11px; height: 9px; vertical-align: 0; overflow: visible; }
+.fleche path { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+
+.losange-fig { margin: 0 auto; width: 343px; }
+.losange-fig svg.plan { display: block; overflow: visible; }
+.plan .cadre { fill: var(--plateau); stroke: rgba(42, 33, 28, 0.30); stroke-width: 1; stroke-linejoin: miter; }
+.plan .milieu { fill: none; stroke: rgba(42, 33, 28, 0.42); stroke-width: 1; }
+.plan .axe-fleche { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.mot-svg { font-family: var(--fb); font-size: 12.48px; fill: var(--muted); }
+</style>
+</head>
+<body>
+<div class="telephone"><section class="ecran avec-onglets" data-ecran="moi" data-maquette="losange">
+<div class="corps">
+<div class="hd"><h1 class="hd-titre">Moi</h1><button type="button" class="link droite reglages"><span class="texte-systeme roue" aria-hidden="true">⚙</span><span>Réglages</span></button></div>
+<div class="subtabs"><span aria-current="page">Portrait</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
+<section class="portrait second"><div class="tete-second"><h2 class="portrait-titre">Tes deux libertés</h2><span class="small provisoire">mots provisoires</span></div>
+<div class="ressort"></div>
+<figure class="losange-fig" role="img" aria-label="Losange : la liberté économique monte vers la droite, la liberté de la personne vers la gauche. Toi : haut en liberté économique, plus bas en liberté de la personne, à cause de la sécurité." style="margin:0 auto">
+<svg class="plan" width="343" height="272" viewBox="0 0 343 272" aria-hidden="true"><defs><filter id="moi-l" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.0 3.5"/></filter>
+<radialGradient id="moi-l-fond"><stop offset="0%" stop-color="#8A5714" stop-opacity="0.96"/><stop offset="50%" stop-color="#8A5714" stop-opacity="0.8"/><stop offset="100%" stop-color="#8A5714" stop-opacity="0.2"/></radialGradient></defs>
+<polygon points="171.5,2.0 305.5,136.0 171.5,270.0 37.5,136.0" class="cadre"/>
+<path d="M104.5 203.0L109.4 198.1M238.5 69.0L233.6 73.9M238.5 203.0L233.6 198.1M104.5 69.0L109.4 73.9M168.3 132.8L174.7 139.2M168.3 139.2L174.7 132.8" class="milieu"/>
+<path d="M200.7 256.3L291.8 165.2M290.4 172.3L291.8 165.2L284.8 166.6" class="axe-fleche" data-pointe="droite"/><path d="M142.3 256.3L51.2 165.2M58.2 166.6L51.2 165.2L52.6 172.3" class="axe-fleche" data-pointe="gauche"/>
+<ellipse cx="248.6" cy="119.3" rx="22.7" ry="43.9" fill="url(#moi-l-fond)" filter="url(#moi-l)" transform="rotate(-45 248.6 119.3)"/>
+<text x="258.3" y="224.8" class="mot-svg"><tspan x="258.3">liberté</tspan><tspan x="258.3" dy="16">économique</tspan></text>
+<text x="84.7" y="224.8" class="mot-svg" text-anchor="end"><tspan x="84.7">liberté</tspan><tspan x="84.7" dy="16">de la personne</tspan></text>
+</svg>
+</figure>
+<p class="cle">Le nuage se resserre à chaque réponse.</p>
+<div class="ressort"></div>
+</section>
+<p class="avis-ligne" role="status"></p>
+</div>
+<div class="bas"><div class="hd"><button type="button" class="link">← Retour</button></div></div><nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
+</section></div>
+</body>
+</html>
