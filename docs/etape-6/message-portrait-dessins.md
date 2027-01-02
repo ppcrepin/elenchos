@@ -9,13 +9,13 @@
 Voici quatre images. Chacune montre le même portrait, dessiné autrement.
 
 - Le profil est inventé. La sécurité et l'économie viennent de ce que vous nous avez dit ; le reste est supposé.
-- C'est votre portrait après environ trois mois. Les premières semaines, presque tout est encore flou, quel que soit le dessin.
+- C'est un portrait après environ trois mois de jeu. Les premières semaines, presque tout est encore flou, quel que soit le dessin.
 - Seul le dessin compte aujourd'hui. Les mots, comme « la liberté », seront revus à part.
-- Sous chaque image, une ligne dit ce qu'elle montre et son défaut.
+- Au bas de chaque image, une phrase dit ce qu'elle montre et son défaut.
 
 Deux choses ne se voient pas sur les images :
-- La toile ne montre que ce que vous faites passer d'abord. Il n'y a donc pas de branche « liberté » courte, mais « avant la liberté » disparaît aussi.
-- Sur l'écran d'un proche, la liste pose votre marque sur chacune de ses lignes. Une toile ou une table ronde devraient superposer deux dessins de la même couleur.
+- Sur leurs lignes nettes, la toile et la table ronde ne gardent que le mot que vous faites passer d'abord. « Avant la liberté » n'y figure donc plus.
+- Sur l'écran d'un proche, la liste poserait votre marque sur chaque ligne, comme l'écran actuel. Une toile ou une table ronde devraient superposer deux dessins de la même couleur.
 
 Rien ne change avant la sortie sur l'App Store.
 
@@ -23,12 +23,12 @@ Une question suivra quand vous aurez regardé.
 
 ---
 
-Renvois : D-208 ; D-207 ; D-012 et D-128 (une seule teinte) ; règle 19 (l'écran d'un proche) ; relectures `rapports/portrait-valeurs-maquettes-ux.md`, `-coherence.md`, `-verificateur.md`.
+Renvois : D-208 ; D-207 ; D-012 et D-128 (une seule teinte) ; règle 19 (l'écran d'un proche) ; relectures `rapports/portrait-valeurs-maquettes-ux.md`, `-coherence.md`, `-verificateur.md`, puis `-coherence-2.md` (compatible avec réserves) et `-verificateur-2.md` (OK avec corrections, 8/10).
 
 ## Brouillon de la question (après « J'ai regardé »)
 
 **Dessin** : « Quel dessin voulez-vous pour votre portrait ? »
-- **La liste de vos choix (Recommandé)** : notre game designer, notre spécialiste des écrans et notre directeur artistique la recommandent ; elle montre bien l'écran d'un proche.
+- **La liste de vos choix (Recommandé)** : notre game designer et notre spécialiste des écrans la recommandent, notre directeur artistique s'y range ; elle n'a pas de forme à elle.
 - **La toile d'araignée** : une forme à vous ; sa forme dépend de l'ordre des branches.
-- **La table ronde** : un emblème à vous ; il faut lire les places une à une.
-- **L'écran actuel** : rien ne change ; vos choix restent de part et d'autre.
+- **La table ronde** : une image à vous ; l'ordre des places ne veut rien dire.
+- **L'écran actuel** : rien ne change ; vos choix tombent tantôt à gauche, tantôt à droite.
