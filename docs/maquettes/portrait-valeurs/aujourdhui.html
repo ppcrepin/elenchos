@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Maquette de la Direction artistique (D-208), 2 janvier 2027 : Aujourd’hui. Profil inventé, thème clair, iPhone SE
+     (375 × 667, barre d'état de 20 px). Aucune donnée de joueur. Les mots des valeurs sont ceux de
+     jeu/public/textes/commun.js et de jeu/src/contrat.ts (TENSIONS, D-053). -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>Elenchos · portrait des valeurs · Aujourd’hui</title>
+<style>
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 500; font-display: block; src: url("../../../jeu/public/polices/alegreya-italique-500.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-italique-400.woff2") format("woff2"); }
+:root { --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); --fill: #FFFFFF;
+  --caramel: #8A5714; --honey: #E9B45A; --shadow: rgba(42, 33, 28, 0.09);
+  --ft: "Alegreya", Georgia, serif; --fb: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif; --gouttiere: 16px; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--screen); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--fb); font-size: 16px; line-height: 1.45; font-synthesis: none; }
+button { color: var(--ink); }
+/* le téléphone : l'iPhone SE, 375 × 667, barre d'état de 20 px (comme les captures du jeu) */
+.telephone { width: 375px; height: 667px; overflow: hidden; position: relative; }
+.ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen); padding: 20px 0 0; }
+.corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(var(--screen) 30%, transparent) center top, linear-gradient(transparent, var(--screen) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
+  background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
+.corps > * { flex-shrink: 0; }
+.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) 8px; }
+.link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 8px; background: var(--screen); }
+.tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
+  color: var(--muted) !important; min-height: 44px; position: relative; }
+.tab::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px double currentColor; }
+.tab[aria-current="page"] { color: var(--ink) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hd-titre { font-family: var(--ft); font-weight: 700; font-size: 1.3rem; margin: 0; line-height: 1.25; }
+.hd .droite { font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.texte-systeme { font-family: system-ui, -apple-system, sans-serif; text-decoration: none; display: inline-block; font-variant-emoji: text; }
+.hd .reglages { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; flex: none; white-space: nowrap; text-decoration: none; align-self: center; margin-block: -9px; }
+.hd .reglages .roue { font-size: 1.15rem; line-height: 1; }
+.hd .reglages .roue + span { text-decoration: underline; text-underline-offset: 3px; }
+.label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.small { font-size: 0.85rem; color: var(--muted); }
+.p { font-size: 1rem; margin: 0; }
+.avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
+.subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
+.subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; min-width: 44px; text-align: center; }
+.slider { display: grid; gap: 4px; }
+.poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+.curseur { --depart: 0.75; --fondu: 6px; }
+.curseur .poles { font-size: 0.78rem; }
+.piste { position: relative; height: 18px; }
+.piste::after { --bornes: var(--ink); content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 10px;
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
+.bande { --fondu-g: var(--fondu); --fondu-d: var(--fondu); position: absolute; top: 5px; height: 8px; background: var(--caramel);
+  opacity: calc(var(--depart) + (1 - var(--depart)) * var(--densite, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent); }
+.bande.rogne-g { --fondu-g: 0px; }
+.bande.rogne-d { --fondu-d: 0px; }
+.bande.net { -webkit-mask-image: none; mask-image: none; border-radius: 2px; }
+.portrait { display: grid; gap: 8px; }
+.portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
+.curseurs { display: grid; gap: 12px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="telephone"><section class="ecran avec-onglets" data-ecran="moi" data-maquette="aujourdhui">
+<div class="corps">
+<div class="hd"><h1 class="hd-titre">Moi</h1><button type="button" class="link droite reglages"><span class="texte-systeme roue" aria-hidden="true">⚙</span><span>Réglages</span></button></div>
+<div class="subtabs"><span aria-current="page">Portrait</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
+<p class="p">Ton pseudo</p>
+<section class="portrait"><div class="curseurs"><div class="slider curseur" role="img" aria-label="Sécurité ou Liberté : net vers Sécurité"><div class="poles" aria-hidden="true"><span>Sécurité</span><span>Liberté</span></div><div class="piste"><span class="bande net" style="left:2.5%;width:25%;--densite:1.000"></span></div></div>
+<div class="slider curseur" role="img" aria-label="État ou Privé : net vers Privé"><div class="poles" aria-hidden="true"><span>État</span><span>Privé</span></div><div class="piste"><span class="bande net" style="left:71.5%;width:25%;--densite:1.000"></span></div></div>
+<div class="slider curseur" role="img" aria-label="Solidarité collective ou Responsabilité individuelle : net vers Responsabilité individuelle"><div class="poles" aria-hidden="true"><span>Solidarité collective</span><span>Responsabilité individuelle</span></div><div class="piste"><span class="bande net" style="left:63.5%;width:25%;--densite:1.000"></span></div></div>
+<div class="slider curseur" role="img" aria-label="Égalité ou Mérite : net vers Mérite"><div class="poles" aria-hidden="true"><span>Égalité</span><span>Mérite</span></div><div class="piste"><span class="bande net" style="left:55.5%;width:25%;--densite:1.000"></span></div></div>
+<div class="label">Encore flous</div>
+<div class="slider curseur" role="img" aria-label="Précaution ou Innovation : encore flou, plutôt vers Innovation"><div class="poles" aria-hidden="true"><span>Précaution</span><span>Innovation</span></div><div class="piste"><span class="bande" style="left:40%;width:48%;--densite:0.671"></span></div></div>
+<div class="slider curseur" role="img" aria-label="Indépendance ou Ouverture : encore flou, plutôt vers Ouverture"><div class="poles" aria-hidden="true"><span>Indépendance</span><span>Ouverture</span></div><div class="piste"><span class="bande" style="left:20%;width:62%;--densite:0.471"></span></div></div></div></section>
+<p class="avis-ligne" role="status"></p>
+</div>
+<div class="bas"><div class="hd"><button type="button" class="link" style="margin-left:auto">Suivant ›</button></div></div><nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
+</section></div>
+</body>
+</html>

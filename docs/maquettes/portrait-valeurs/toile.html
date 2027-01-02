@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- Maquette de la Direction artistique (D-208), 2 janvier 2027 : La toile d’araignée. Profil inventé, thème clair, iPhone SE
+     (375 × 667, barre d'état de 20 px). Aucune donnée de joueur. Les mots des valeurs sont ceux de
+     jeu/public/textes/commun.js et de jeu/src/contrat.ts (TENSIONS, D-053). -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375">
+<title>Elenchos · portrait des valeurs · La toile d’araignée</title>
+<style>
+@font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya"; font-style: italic; font-weight: 500; font-display: block; src: url("../../../jeu/public/polices/alegreya-italique-500.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-style: italic; font-weight: 400; font-display: block; src: url("../../../jeu/public/polices/alegreya-sans-italique-400.woff2") format("woff2"); }
+:root { --screen: #F2EEE8; --ink: #2A211C; --muted: #6B5F57; --line: rgba(42, 33, 28, 0.18); --fill: #FFFFFF;
+  --caramel: #8A5714; --honey: #E9B45A; --shadow: rgba(42, 33, 28, 0.09);
+  --ft: "Alegreya", Georgia, serif; --fb: "Alegreya Sans", "Trebuchet MS", system-ui, sans-serif; --gouttiere: 16px; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--screen); color: var(--ink); -webkit-text-size-adjust: 100%; }
+body { font-family: var(--fb); font-size: 16px; line-height: 1.45; font-synthesis: none; }
+button { color: var(--ink); }
+/* le téléphone : l'iPhone SE, 375 × 667, barre d'état de 20 px (comme les captures du jeu) */
+.telephone { width: 375px; height: 667px; overflow: hidden; position: relative; }
+.ecran { height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--screen); padding: 20px 0 0; }
+.corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px var(--gouttiere) 8px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(var(--screen) 30%, transparent) center top, linear-gradient(transparent, var(--screen) 70%) center bottom,
+    radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
+  background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
+.corps > * { flex-shrink: 0; }
+.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) 8px; }
+.link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 8px; background: var(--screen); }
+.tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
+  color: var(--muted) !important; min-height: 44px; position: relative; }
+.tab::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 3px double currentColor; }
+.tab[aria-current="page"] { color: var(--ink) !important; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hd-titre { font-family: var(--ft); font-weight: 700; font-size: 1.3rem; margin: 0; line-height: 1.25; }
+.hd .droite { font-size: 0.9rem; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.texte-systeme { font-family: system-ui, -apple-system, sans-serif; text-decoration: none; display: inline-block; font-variant-emoji: text; }
+.hd .reglages { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; flex: none; white-space: nowrap; text-decoration: none; align-self: center; margin-block: -9px; }
+.hd .reglages .roue { font-size: 1.15rem; line-height: 1; }
+.hd .reglages .roue + span { text-decoration: underline; text-underline-offset: 3px; }
+.label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.small { font-size: 0.85rem; color: var(--muted); }
+.p { font-size: 1rem; margin: 0; }
+.avis-ligne { min-height: 1.45em; margin: 0; font-size: 0.9rem; }
+.subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
+.subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; min-width: 44px; text-align: center; }
+.slider { display: grid; gap: 4px; }
+.poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+.curseur { --depart: 0.75; --fondu: 6px; }
+.curseur .poles { font-size: 0.78rem; }
+.piste { position: relative; height: 18px; }
+.piste::after { --bornes: var(--ink); content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 10px;
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
+.bande { --fondu-g: var(--fondu); --fondu-d: var(--fondu); position: absolute; top: 5px; height: 8px; background: var(--caramel);
+  opacity: calc(var(--depart) + (1 - var(--depart)) * var(--densite, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent); }
+.bande.rogne-g { --fondu-g: 0px; }
+.bande.rogne-d { --fondu-d: 0px; }
+.bande.net { -webkit-mask-image: none; mask-image: none; border-radius: 2px; }
+.portrait { display: grid; gap: 8px; }
+.portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
+.curseurs { display: grid; gap: 12px; margin-top: 4px; }
+
+.figure { gap: 0; flex: 1 0 auto; display: flex; flex-direction: column; }
+.figure .ressort { flex: 1 1 0; }
+.figure .ressort.bas-figure { flex-grow: 2; }
+.figure .cle { margin-top: 4px; }
+.figure-zone { position: relative; width: 343px; height: 290px; margin: 0 auto; }
+.figure-zone svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.etiquette { position: absolute; white-space: nowrap; line-height: 1.2; }
+.etiquette.a-droite { text-align: left; }
+.etiquette.a-gauche { text-align: right; }
+.mot-net { font-weight: 700; font-size: 0.95rem; color: var(--ink); line-height: 1.15; display: inline-block; }
+.mot-flou { font-size: 0.78rem; color: var(--muted); display: inline-block; }
+.cle { font-size: 0.78rem; color: var(--muted); text-align: center; margin: 0; line-height: 1.3; }
+
+.fil { fill: none; stroke: rgba(42, 33, 28, 0.16); stroke-width: 1; }
+.fil.bord { stroke: rgba(42, 33, 28, 0.30); }
+.forme { fill: var(--caramel); fill-opacity: 0.16; stroke: var(--caramel); stroke-width: 2; stroke-linejoin: round; }
+.point { fill: var(--caramel); stroke: var(--screen); stroke-width: 2; }
+.point.creux { fill: var(--screen); stroke: var(--caramel); stroke-width: 1.5; }
+</style>
+</head>
+<body>
+<div class="telephone"><section class="ecran avec-onglets" data-ecran="moi" data-maquette="toile">
+<div class="corps">
+<div class="hd"><h1 class="hd-titre">Moi</h1><button type="button" class="link droite reglages"><span class="texte-systeme roue" aria-hidden="true">⚙</span><span>Réglages</span></button></div>
+<div class="subtabs"><span aria-current="page">Portrait</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
+<p class="p">Ton pseudo</p>
+<section class="portrait figure"><h2 class="portrait-titre">Ce que tu fais passer d’abord</h2>
+<div class="ressort"></div>
+<div class="figure-zone" role="img" aria-label="Toile : une branche par tension"><svg width="343" height="290" viewBox="0 0 343 290" aria-hidden="true"><path d="M180.7 122.8 Q185.8 130.7 193.7 135.8 Q191.7 145.0 193.7 154.2 Q185.8 159.3 180.7 167.2 Q171.5 165.2 162.3 167.2 Q157.2 159.3 149.3 154.2 Q151.3 145.0 149.3 135.8 Q157.2 130.7 162.3 122.8 Q171.5 124.8 180.7 122.8" class="fil"/><path d="M189.9 100.7 Q200.0 116.5 215.8 126.6 Q211.9 145.0 215.8 163.4 Q200.0 173.5 189.9 189.3 Q171.5 185.4 153.1 189.3 Q143.0 173.5 127.2 163.4 Q131.1 145.0 127.2 126.6 Q143.0 116.5 153.1 100.7 Q171.5 104.6 189.9 100.7" class="fil"/><path d="M199.1 78.5 Q214.3 102.2 238.0 117.4 Q232.0 145.0 238.0 172.6 Q214.3 187.8 199.1 211.5 Q171.5 205.5 143.9 211.5 Q128.7 187.8 105.0 172.6 Q111.0 145.0 105.0 117.4 Q128.7 102.2 143.9 78.5 Q171.5 84.5 199.1 78.5" class="fil"/><path d="M208.2 56.3 Q228.6 87.9 260.2 108.3 Q252.2 145.0 260.2 181.7 Q228.6 202.1 208.2 233.7 Q171.5 225.7 134.8 233.7 Q114.4 202.1 82.8 181.7 Q90.8 145.0 82.8 108.3 Q114.4 87.9 134.8 56.3 Q171.5 64.3 208.2 56.3" class="fil bord"/><line x1="171.5" y1="145.0" x2="208.2" y2="56.3" class="fil"/><line x1="171.5" y1="145.0" x2="260.2" y2="108.3" class="fil"/><line x1="171.5" y1="145.0" x2="260.2" y2="181.7" class="fil"/><line x1="171.5" y1="145.0" x2="208.2" y2="233.7" class="fil"/><line x1="171.5" y1="145.0" x2="134.8" y2="233.7" class="fil"/><line x1="171.5" y1="145.0" x2="82.8" y2="181.7" class="fil"/><line x1="171.5" y1="145.0" x2="82.8" y2="108.3" class="fil"/><line x1="171.5" y1="145.0" x2="134.8" y2="56.3" class="fil"/><polygon points="185.5,111.3 179.5,141.7 185.7,150.9 204.2,223.9 168.6,152.1 89.9,178.8 120.1,123.7 144.3,79.4" class="forme"/><circle cx="185.5" cy="111.3" r="2.8" class="point creux"/><circle cx="179.5" cy="141.7" r="2.8" class="point creux"/><circle cx="185.7" cy="150.9" r="2.8" class="point creux"/><circle cx="204.2" cy="223.9" r="4" class="point"/><circle cx="168.6" cy="152.1" r="2.8" class="point creux"/><circle cx="89.9" cy="178.8" r="4" class="point"/><circle cx="120.1" cy="123.7" r="4" class="point"/><circle cx="144.3" cy="79.4" r="4" class="point"/></svg>
+<div class="etiquette a-droite" style="left:210.9px;top:49.8px;transform:translate(-6px,-100%)"><span class="mot-flou">Précaution<br>ou innovation</span></div>
+<div class="etiquette a-droite" style="left:266.7px;top:105.6px;transform:translate(0,calc(-50% - 3.4px))"><span class="mot-flou">Tradition<br>ou changement</span></div>
+<div class="etiquette a-droite" style="left:266.7px;top:184.4px;transform:translate(0,calc(-50% - -3.4px))"><span class="mot-flou">Indépendance<br>ou ouverture</span></div>
+<div class="etiquette a-droite" style="left:210.9px;top:240.2px;transform:translate(-6px,0)"><span class="mot-net">Privé</span></div>
+<div class="etiquette a-gauche" style="left:132.1px;top:240.2px;transform:translate(calc(-100% + 6px),0)"><span class="mot-flou">Décision locale<br>ou décision nationale</span></div>
+<div class="etiquette a-gauche" style="left:76.3px;top:184.4px;transform:translate(-100%,calc(-50% - -3.4px))"><span class="mot-net">Sécurité</span></div>
+<div class="etiquette a-gauche" style="left:76.3px;top:105.6px;transform:translate(-100%,calc(-50% - 3.4px))"><span class="mot-net">Mérite</span></div>
+<div class="etiquette a-gauche" style="left:132.1px;top:49.8px;transform:translate(calc(-100% + 6px),-100%)"><span class="mot-net">Responsabilité<br>individuelle</span></div></div>
+<p class="cle">Plus la branche est longue, plus ton choix est net.</p>
+<div class="ressort bas-figure"></div>
+</section>
+<p class="avis-ligne" role="status"></p>
+</div>
+<nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
+</section></div>
+</body>
+</html>
