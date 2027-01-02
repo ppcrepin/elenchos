@@ -524,7 +524,7 @@ Une version corrigée repart chez Apple avec un nouvel « allez-y » de votre pa
 3. Elenchos apparaît sur l'App Store dans les heures qui suivent, parfois jusqu'à 24 heures (de mémoire ▲). Écrivez-nous l'heure de votre geste.
 4. **Vos proches sur iPhone** : leur invitation part après 6.2 (voir la fin de 6.2).
 
-**Le lancement discret, jusqu'au second tour de la présidentielle (2 mai 2027)** :
+**Le lancement discret, jusqu'au second tour de la présidentielle (25 avril 2027)** :
 - du bouche-à-oreille entre proches : vous envoyez Elenchos à ceux que vous voulez voir jouer ;
 - aucune publicité payante ;
 - aucune prise de parole qui relie le jeu à la campagne, et jamais les mots « sondage », « intention de vote » ni « présidentielle » (`juridique.md`, partie 6).

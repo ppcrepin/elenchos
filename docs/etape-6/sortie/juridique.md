@@ -542,7 +542,7 @@ Deux phrases changent. Le reste est celui de A, mot pour mot. **3 934 octets** (
 6. **Nouveau, la communication** : jamais « sondage », « intention de vote » ni « présidentielle » sur la page du jeu ou dans les messages. Aucune publicité ciblée sur des centres d'intérêt politiques (règlement sur les services numériques, art. 26.3 ; règlement 2024/900 sur la publicité politique ; de mémoire).
 7. **Nouveau, les erreurs** : une erreur de l'IA sur un député devenu candidat ou porte-parole pèse plus lourd. Correction datée au plus vite, en visant 24 heures, et droit de réponse honoré (délai proposé, sans décision antérieure ; D-044, point 1, ne fixe que l'erratum daté).
 8. **Nouveau, l'analyse d'impact** : elle devient la parade principale (risque 2, partie 7), parce qu'une fuite en pleine campagne est le pire scénario.
-9. **Dates** : premier tour le 18 avril 2027, second le 2 mai (annoncées, encore modifiables ; recherche du 20 décembre). Elles restent un simple réglage.
+9. **Dates** : premier tour le 11 avril 2027, second le 25 avril (annonce de l'Élysée du 23 décembre 2026, qui avance d'une semaine les 18 avril et 2 mai d'abord annoncés ; D-210). Elles restent un simple réglage.
 
 ---
 
