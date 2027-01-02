@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- Maquette de la Direction artistique (D-209), 2 janvier 2027 : Trois règles. Un second graphe, une page après le portrait
-     actuel (qui reste tel quel). Profil inventé, thème clair, iPhone SE (375 × 667, barre d'état de 20 px). Aucune donnée
-     de joueur. Les mots des axes sont des mots de maquette, provisoires, pas une proposition. -->
+<!-- Maquette de la Direction artistique (D-209, reprise), 2 janvier 2027 : Deviner un proche. Profil inventé, thème clair, iPhone SE
+     (375 × 667, barre d'état de 20 px). Aucune donnée de joueur. Les mots des axes sont des mots de maquette,
+     provisoires (UX, partie 5). Zones : Game design, 1.2. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=375">
-<title>Elenchos · carte des valeurs · Trois règles</title>
+<title>Elenchos · carte des valeurs · Deviner un proche</title>
 <style>
 @font-face { font-family: "Alegreya"; font-style: normal; font-weight: 700; font-display: block; src: url("../../../jeu/public/polices/alegreya-700.woff2") format("woff2"); }
 @font-face { font-family: "Alegreya"; font-style: italic; font-weight: 500; font-display: block; src: url("../../../jeu/public/polices/alegreya-italique-500.woff2") format("woff2"); }
@@ -27,9 +27,10 @@ button { color: var(--ink); }
     radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
   background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
 .corps > * { flex-shrink: 0; }
-.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) 8px; }
 .link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
 .link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.back { font-size: 0.9rem; align-self: flex-start; min-height: 44px; min-width: 44px; }
+.big { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; text-wrap: balance; }
 .tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 8px; background: var(--screen); }
 .tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
   color: var(--muted) !important; min-height: 44px; position: relative; }
@@ -49,56 +50,68 @@ button { color: var(--ink); }
 .subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
 .subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; min-width: 44px; text-align: center; }
+.slider { display: grid; gap: 4px; }
+.poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+.curseur { --depart: 0.75; --fondu: 6px; }
+.curseur .poles { font-size: 0.78rem; }
+.piste { position: relative; height: 18px; }
+.piste::after { --bornes: var(--ink); content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 10px;
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
+.bande { --fondu-g: var(--fondu); --fondu-d: var(--fondu); position: absolute; top: 5px; height: 8px; background: var(--caramel);
+  opacity: calc(var(--depart) + (1 - var(--depart)) * var(--densite, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent); }
+.bande.net { -webkit-mask-image: none; mask-image: none; border-radius: 2px; }
 .portrait { display: grid; gap: 8px; }
 .portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
 
 .second { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0; }
 .tete-second { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.second .provisoire { line-height: 1.3; font-style: italic; }
-.second .ressort { flex: 1 1 0; min-height: 6px; }
-.cle { font-size: 0.78rem; color: var(--muted); text-align: center; margin: 12px 0 0; line-height: 1.35; }
+.second .provisoire, .provisoire { line-height: 1.3; font-style: italic; white-space: nowrap; }
+.second .sous-titre { margin: 2px 0 0; line-height: 1.3; }
+.second .ressort { flex: 1 1 0; min-height: 8px; }
 .mot { font-size: 0.78rem; color: var(--muted); line-height: 1.3; white-space: nowrap; }
-.fleche { display: inline-block; width: 11px; height: 9px; vertical-align: 0; overflow: visible; }
-.fleche path { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dapres { font-size: 0.78rem; color: var(--muted); margin: 14px 0 0; line-height: 1.35; text-align: center; text-wrap: balance; }
 
-.regles { display: grid; gap: 22px; }
-.regle { display: grid; gap: 5px; }
-.regle .label { line-height: 1.2; margin-bottom: 1px; }
-.regle .bouts { display: flex; justify-content: space-between; gap: 12px; }
-.regle .bouts > div { display: grid; }
-.regle .bouts .d { justify-items: end; text-align: right; }
-.grande-piste { position: relative; height: 24px; }
-.grande-piste::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 18px;
-  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 0 / 1.5px 100% no-repeat,
-    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
-.grande-bande { --fondu: 14px; position: absolute; top: 5px; height: 14px; background: var(--caramel); border-radius: 3px; }
-.grande-bande.flou { border-radius: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu), #000 calc(100% - var(--fondu)), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu), #000 calc(100% - var(--fondu)), transparent); }
+.carte-fig { margin: 0; display: grid; grid-template-columns: 1fr 250px 1fr; align-items: center; column-gap: 6px; row-gap: 4px; }
+.carte-fig .vers-haut, .carte-fig .vers-bas { grid-column: 2; text-align: center; }
+.carte-fig .vers-g { grid-column: 1; grid-row: 2; justify-self: end; }
+.carte-fig .vers-d { grid-column: 3; grid-row: 2; justify-self: start; }
+.carte-fig svg.plan { grid-column: 2; grid-row: 2; display: block; overflow: visible; }
+.plan .cadre { fill: var(--plateau); stroke: rgba(42, 33, 28, 0.30); stroke-width: 1; }
+.plan .pari-anneau { fill: none; stroke: var(--ink); stroke-width: 1; }
+.plan .pari-lettre { font: italic 500 15px/1 var(--ft); fill: var(--ink); }
+
+[data-ecran="cercle"] .corps > .back { margin-bottom: -10px; }
+.devine .verdict { margin: 18px 0 0; }
+.devine .prive { margin: 4px 0 0; }
 </style>
 </head>
 <body>
-<div class="telephone"><section class="ecran avec-onglets" data-ecran="moi" data-maquette="trois-regles">
+<div class="telephone"><section class="ecran avec-onglets" data-ecran="cercle" data-maquette="devinette">
 <div class="corps">
-<div class="hd"><h1 class="hd-titre">Moi</h1><button type="button" class="link droite reglages"><span class="texte-systeme roue" aria-hidden="true">⚙</span><span>Réglages</span></button></div>
-<div class="subtabs"><span aria-current="page">Portrait</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
-<section class="portrait second"><div class="tete-second"><h2 class="portrait-titre">Tes trois axes</h2><span class="small provisoire">mots provisoires</span></div>
-<div class="ressort" style="flex-grow:0.35"></div>
-<div class="regles"><div class="regle" role="img" aria-label="L’économie : net, du côté de le privé, la responsabilité, le mérite"><div class="label" aria-hidden="true">L’économie</div>
-<div class="bouts mot" aria-hidden="true"><div class="g"><span>l’État</span><span>la solidarité</span><span>l’égalité</span></div><div class="d"><span>le privé</span><span>la responsabilité</span><span>le mérite</span></div></div>
-<div class="grande-piste" aria-hidden="true"><span class="grande-bande" style="left:72.50%;width:25.00%"></span></div></div>
-<div class="regle" role="img" aria-label="La société : moins net, du côté de la sécurité, la tradition"><div class="label" aria-hidden="true">La société</div>
-<div class="bouts mot" aria-hidden="true"><div class="g"><span>la sécurité</span><span>la tradition</span></div><div class="d"><span>la liberté</span><span>le changement</span></div></div>
-<div class="grande-piste" aria-hidden="true"><span class="grande-bande flou" style="left:2.50%;width:50.00%;--fondu:18px;opacity:0.911"></span></div></div>
-<div class="regle" role="img" aria-label="L’ouverture : encore flou, au milieu"><div class="label" aria-hidden="true">L’ouverture</div>
-<div class="bouts mot" aria-hidden="true"><div class="g"><span>l’indépendance</span></div><div class="d"><span>l’ouverture</span></div></div>
-<div class="grande-piste" aria-hidden="true"><span class="grande-bande flou" style="left:15.00%;width:70.00%;--fondu:24px;opacity:0.839"></span></div></div></div>
-<p class="cle">La bande se resserre à chaque réponse.</p>
+<button type="button" class="plain back">← Le Cercle</button>
+<div class="tete-second"><h1 class="hd-titre">Où placerais-tu Hugo ?</h1><span class="small provisoire">mots provisoires</span></div>
+<section class="portrait second devine">
+<div class="ressort" style="flex-grow:0.6"></div>
+<figure class="carte-fig" role="img" aria-label="La carte d’Hugo, d’après ses réponses déjà révélées : un peu du côté de l’État, un peu du côté du choix de chacun. Ton pari est dans sa zone.">
+<div class="mot vers-haut" style="grid-row:1">la règle commune</div>
+<div class="mot vers-g">l’État</div>
+<svg class="plan" width="250" height="250" viewBox="0 0 250 250" aria-hidden="true"><defs><filter id="hugo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+<rect x="0.5" y="0.5" width="249" height="249" class="cadre"/>
+<ellipse cx="100.0" cy="155.0" rx="35.0" ry="35.0" fill="#8A5714" fill-opacity="0.7" filter="url(#hugo)"/><g class="pari" aria-hidden="true"><circle cx="107.5" cy="150.0" r="14.5" class="pari-anneau"/><circle cx="107.5" cy="150.0" r="12" class="pari-anneau"/>
+<text x="107.5" y="155.0" text-anchor="middle" class="pari-lettre">H</text></g></svg>
+<div class="mot vers-d">le privé</div>
+<div class="mot vers-bas" style="grid-row:3">le choix de chacun</div>
+</figure>
+<div class="big verdict">Tu connais ton monde.</div>
+<p class="small prive">Hugo ne voit pas où tu l’as placé.</p>
 <div class="ressort"></div>
 </section>
 <p class="avis-ligne" role="status"></p>
 </div>
-<div class="bas"><div class="hd"><button type="button" class="link">← Retour</button></div></div><nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
+<nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab" aria-current="page">Le Cercle</button><button type="button" class="tab">Moi</button></nav>
 </section></div>
 </body>
 </html>

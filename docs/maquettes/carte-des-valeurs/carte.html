@@ -1,7 +1,7 @@
 <!doctype html>
-<!-- Maquette de la Direction artistique (D-209), 2 janvier 2027 : La carte à deux axes. Un second graphe, une page après le portrait
-     actuel (qui reste tel quel). Profil inventé, thème clair, iPhone SE (375 × 667, barre d'état de 20 px). Aucune donnée
-     de joueur. Les mots des axes sont des mots de maquette, provisoires, pas une proposition. -->
+<!-- Maquette de la Direction artistique (D-209, reprise), 2 janvier 2027 : La carte à deux axes. Profil inventé, thème clair, iPhone SE
+     (375 × 667, barre d'état de 20 px). Aucune donnée de joueur. Les mots des axes sont des mots de maquette,
+     provisoires (UX, partie 5). Zones : Game design, 1.2. -->
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -27,9 +27,10 @@ button { color: var(--ink); }
     radial-gradient(farthest-side at 50% 0, var(--shadow), transparent) center top, radial-gradient(farthest-side at 50% 100%, var(--shadow), transparent) center bottom;
   background-repeat: no-repeat; background-size: 100% 36px, 100% 36px, 100% 12px, 100% 12px; background-attachment: local, local, scroll, scroll; }
 .corps > * { flex-shrink: 0; }
-.bas { flex: none; display: grid; gap: 8px; padding: 8px var(--gouttiere) 8px; }
 .link, .plain { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
 .link { text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; min-height: 44px; }
+.back { font-size: 0.9rem; align-self: flex-start; min-height: 44px; min-width: 44px; }
+.big { font-family: var(--ft); font-weight: 700; font-size: 1.8rem; line-height: 1.15; text-wrap: balance; }
 .tabbar { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); padding: 8px 0 8px; background: var(--screen); }
 .tab { font: inherit; background: none; border: 0; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 0.78rem;
   color: var(--muted) !important; min-height: 44px; position: relative; }
@@ -49,57 +50,63 @@ button { color: var(--ink); }
 .subtabs { display: flex; align-items: baseline; gap: 14px; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .subtabs [aria-current="page"] { color: var(--ink); font-weight: 700; }
 .subtabs .plain { color: var(--muted) !important; font-size: inherit; min-height: 44px; min-width: 44px; text-align: center; }
+.slider { display: grid; gap: 4px; }
+.poles { display: flex; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
+.curseur { --depart: 0.75; --fondu: 6px; }
+.curseur .poles { font-size: 0.78rem; }
+.piste { position: relative; height: 18px; }
+.piste::after { --bornes: var(--ink); content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 10px;
+  background: linear-gradient(var(--bornes), var(--bornes)) 0 0 / 1.5px 100% no-repeat, linear-gradient(var(--bornes), var(--bornes)) 100% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 50% / 100% 1.5px no-repeat; }
+.bande { --fondu-g: var(--fondu); --fondu-d: var(--fondu); position: absolute; top: 5px; height: 8px; background: var(--caramel);
+  opacity: calc(var(--depart) + (1 - var(--depart)) * var(--densite, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fondu-g), #000 calc(100% - var(--fondu-d)), transparent); }
+.bande.net { -webkit-mask-image: none; mask-image: none; border-radius: 2px; }
 .portrait { display: grid; gap: 8px; }
 .portrait-titre { font: 700 1.1rem/1.25 var(--ft); margin: 0; }
 
 .second { flex: 1 0 auto; display: flex; flex-direction: column; gap: 0; }
 .tete-second { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.second .provisoire { line-height: 1.3; font-style: italic; }
-.second .ressort { flex: 1 1 0; min-height: 6px; }
-.cle { font-size: 0.78rem; color: var(--muted); text-align: center; margin: 12px 0 0; line-height: 1.35; }
+.second .provisoire, .provisoire { line-height: 1.3; font-style: italic; white-space: nowrap; }
+.second .sous-titre { margin: 2px 0 0; line-height: 1.3; }
+.second .ressort { flex: 1 1 0; min-height: 8px; }
 .mot { font-size: 0.78rem; color: var(--muted); line-height: 1.3; white-space: nowrap; }
-.fleche { display: inline-block; width: 11px; height: 9px; vertical-align: 0; overflow: visible; }
-.fleche path { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dapres { font-size: 0.78rem; color: var(--muted); margin: 14px 0 0; line-height: 1.35; text-align: center; text-wrap: balance; }
 
-.carte-fig { margin: 0 auto; width: 220px; display: grid; justify-items: center; }
-.carte-fig .mot.vers-haut { margin-bottom: 5px; }
-.carte-fig .mot.vers-bas { margin-top: 4px; }
-.carte-fig svg.plan { display: block; overflow: visible; }
+.carte-fig { margin: 0; display: grid; grid-template-columns: 1fr 250px 1fr; align-items: center; column-gap: 6px; row-gap: 4px; }
+.carte-fig .vers-haut, .carte-fig .vers-bas { grid-column: 2; text-align: center; }
+.carte-fig .vers-g { grid-column: 1; grid-row: 2; justify-self: end; }
+.carte-fig .vers-d { grid-column: 3; grid-row: 2; justify-self: start; }
+.carte-fig svg.plan { grid-column: 2; grid-row: 2; display: block; overflow: visible; }
 .plan .cadre { fill: var(--plateau); stroke: rgba(42, 33, 28, 0.30); stroke-width: 1; }
-.plan .milieu { fill: none; stroke: rgba(42, 33, 28, 0.42); stroke-width: 1; }
-.plan .contour { fill: none; stroke: var(--caramel); stroke-width: 1.5; }
-.eco { width: 100%; display: flex; justify-content: space-between; margin-top: 8px; }
-.eco > div { display: grid; }
-.eco .g { justify-items: start; }
-.eco .d { justify-items: end; text-align: right; }
-.eco .g .fleche { margin-left: -16px; margin-right: 5px; }
-.eco .d .fleche { margin-right: -16px; margin-left: 5px; }
-.cle .temoin { display: inline-block; vertical-align: -2px; }
+.plan .pari-anneau { fill: none; stroke: var(--ink); stroke-width: 1; }
+.plan .pari-lettre { font: italic 500 15px/1 var(--ft); fill: var(--ink); }
 </style>
 </head>
 <body>
 <div class="telephone"><section class="ecran avec-onglets" data-ecran="moi" data-maquette="carte">
 <div class="corps">
 <div class="hd"><h1 class="hd-titre">Moi</h1><button type="button" class="link droite reglages"><span class="texte-systeme roue" aria-hidden="true">⚙</span><span>Réglages</span></button></div>
-<div class="subtabs"><span aria-current="page">Portrait</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
-<section class="portrait second"><div class="tete-second"><h2 class="portrait-titre">Ta carte</h2><span class="small provisoire">mots provisoires</span></div>
-<div class="ressort"></div>
-<figure class="carte-fig" role="img" aria-label="Carte : l’économie en largeur, la société en hauteur. Toi : net, du côté du privé, de la responsabilité, du mérite ; moins net, du côté de la sécurité et de la tradition." style="margin:0 auto">
-<div class="mot vers-haut"><svg class="fleche" viewBox="0 0 9 11" style="width:9px;height:11px;vertical-align:-1px" aria-hidden="true"><path d="M4.5 10.5V1M1 4.5L4.5 1 8 4.5"/></svg> la sécurité · la tradition</div>
-<svg class="plan" width="220" height="220" viewBox="0 0 220 220" aria-hidden="true"><defs><filter id="moi" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.0 3.5"/></filter>
-<radialGradient id="moi-fond"><stop offset="0%" stop-color="#8A5714" stop-opacity="0.96"/><stop offset="50%" stop-color="#8A5714" stop-opacity="0.8"/><stop offset="100%" stop-color="#8A5714" stop-opacity="0.2"/></radialGradient></defs>
-<rect x="0.5" y="0.5" width="219" height="219" class="cadre"/>
-<path d="M110 1V8M110 219V212M1 110H8M219 110H212M105.5 110H114.5M110 105.5V114.5" class="milieu"/>
-<ellipse cx="187.0" cy="60.5" rx="26.5" ry="51.5" fill="url(#moi-fond)" filter="url(#moi)"/></svg>
-<div class="mot vers-bas"><svg class="fleche" viewBox="0 0 9 11" style="width:9px;height:11px;vertical-align:-1px" aria-hidden="true"><path d="M4.5 0.5V10M1 6.5L4.5 10 8 6.5"/></svg> la liberté · le changement</div>
-<div class="eco"><div class="g mot"><span><svg class="fleche" viewBox="0 0 11 9" aria-hidden="true"><path d="M10.5 4.5H1M4.5 1L1 4.5 4.5 8"/></svg>l’État</span><span>la solidarité</span><span>l’égalité</span></div><div class="d mot"><span>le privé<svg class="fleche" viewBox="0 0 11 9" aria-hidden="true"><path d="M0.5 4.5H10M6.5 1L10 4.5 6.5 8"/></svg></span><span>la responsabilité</span><span>le mérite</span></div></div>
+<div class="subtabs"><button type="button" class="plain">Portrait</button><span aria-current="page">Deux axes</span><button type="button" class="plain">Titres</button><button type="button" class="plain">Historique</button></div>
+<section class="portrait second"><div class="tete-second"><h2 class="portrait-titre">En deux axes</h2><span class="small provisoire">mots provisoires</span></div>
+<div class="small sous-titre">Chacun résume plusieurs de tes curseurs.</div>
+<div class="ressort" style="flex-grow:1"></div>
+<figure class="carte-fig" role="img" aria-label="En deux axes. Économie : nettement du côté du privé. Société : à mi-chemin du côté de la règle commune.">
+<div class="mot vers-haut" style="grid-row:1">la règle commune</div>
+<div class="mot vers-g">l’État</div>
+<svg class="plan" width="250" height="250" viewBox="0 0 250 250" aria-hidden="true"><defs><filter id="moi" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+<rect x="0.5" y="0.5" width="249" height="249" class="cadre"/>
+<ellipse cx="201.9" cy="62.5" rx="35.6" ry="31.3" fill="#8A5714" fill-opacity="0.7" filter="url(#moi)"/></svg>
+<div class="mot vers-d">le privé</div>
+<div class="mot vers-bas" style="grid-row:3">le choix de chacun</div>
 </figure>
-<p class="cle">Le nuage se resserre à chaque réponse.</p>
+<p class="dapres">D’après tes curseurs les plus nets : le privé, la responsabilité, la sécurité.</p>
 <div class="ressort"></div>
 </section>
 <p class="avis-ligne" role="status"></p>
 </div>
-<div class="bas"><div class="hd"><button type="button" class="link">← Retour</button></div></div><nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
+<nav class="tabbar" aria-label="Onglets"><button type="button" class="tab">Aujourd’hui</button><button type="button" class="tab">Le Cercle</button><button type="button" class="tab" aria-current="page">Moi</button></nav>
 </section></div>
 </body>
 </html>
