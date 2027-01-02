@@ -4879,6 +4879,17 @@ Suit `etape-6/message-portrait-des-valeurs.md`. Au QCM « Comment montrer votre 
 
 *Inscrit par l'orchestrateur.*
 
+### D-209 — Le portrait : l'écran actuel reste ; étudier une carte à deux ou trois axes · Décision du porteur, 2 janvier 2027
+
+Suit `etape-6/message-portrait-dessins.md` et ses quatre images. Réponse du porteur, mot pour mot : « Non, finalement, je préfère la première. La première, c'est juste qu'encore une fois. En fait, il y a deux types de liberté, on va dire. Il y a la liberté économique, puis la liberté peut-être. Pour moi, c'est totalement absurde d'opposer les deux, quoi. Parce qu'en fait, derrière sécurité et derrière liberté, il y a plusieurs notions. En fait, on oppose des notions qui sont pas du tout les mêmes, quoi. Ou alors, on garde ça, est-ce qu'il n'y a pas un deuxième graphe, tu vois, juste en 2-3 axes, peut-être 2 axes, pour se situer un peu sur... est-ce qu'on peut pas, par exemple, au niveau des parties, sans nommer les parties, est-ce qu'il n'y a pas 2 ou 3 dimensions maximum qui définissent un peu les parties, par exemple, plutôt étatiste ou plutôt ancien libéral, enfin socialiste ou plutôt libéral, et puis sur une autre dimension peut-être plus conservateur, enfin bref. Ce serait intéressant ça. Est-ce que tu pourrais réfléchir à ça ? »
+
+1. **L'écran actuel du portrait reste** (« je préfère la première »). La liste, la toile et la table ronde ne sont pas retenues. D-208 est close.
+2. **Son objection demeure** : « sécurité » et « liberté » recouvrent chacune plusieurs notions, et la liberté économique n'est pas la liberté de la personne. L'opposition elle-même, pas seulement le mot, lui paraît fausse. Rejoint D-203 et D-207 ; reste ouvert, et l'étude du point 3 y répond.
+3. **Étude demandée : un second graphe**, en deux ou trois axes au plus, pour se situer comme se situent les partis, sans nommer de parti (par exemple « plutôt étatiste ou plutôt libéral », puis « plus ou moins conservateur »). Game design (le modèle et le jeu), Contenu (ce que nos textes soutiennent), UX (la lecture), Direction artistique (les dessins), Juridique (en bref : l'année d'élection). Elle part au porteur en message court avec des dessins, puis en QCM.
+4. **Ce que l'étude touche, à dire au porteur** : le §9 (le jeu ne rapproche personne d'un parti) et ce que disait `message-portrait-des-valeurs.md` (« un coin se lit comme un parti ») ; la vision (D-002). La décision lui revient (D-102 point 3). Tiennent : D-012 et D-128, D-112, D-065 point 1, D-207 point 1 (aucun test) et point 4 (rien avant la sortie sur l'App Store).
+
+*Inscrit par l'orchestrateur.*
+
 ### Points ouverts du §11 — toujours ouverts
 
 (1) Web ou application : **tranché, D-005** · (2) Onboarding : **tranché, D-006** (`docs/onboarding.md`) · (3) Modèle économique : **tranché, D-042** (gratuit, contribution libre à l'ouverture) · (4) Juridique · (5) Mortalité du cercle : **tranché, D-010** · (6) Plafond d'attributions : **tranché, D-010** · (7) Surcouche 2027 · (8) Étapes suivantes (la partie technique « iOS puis Android » est remplacée par D-005). Les autres restent ouverts.
